@@ -25,7 +25,7 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import { alignProps, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -1384,7 +1384,6 @@ const needWoRender = isArrayPayload
                     </View>
                   </View>
 
-                  {Object?.keys(contactDisplayObj)?.length === 0 && (
                     <TouchableOpacity
                       onPress={() => {
                         setCreateContactModal(!createContactModal);
@@ -1407,7 +1406,7 @@ const needWoRender = isArrayPayload
                         />
                       </View>
                     </TouchableOpacity>
-                  )}
+                  {/* )} */}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
@@ -1708,6 +1707,7 @@ const needWoRender = isArrayPayload
                         pageName={'workorder'}
                         equipmentUpdate={equipmentUpdate}
                         taglistupdate={value => tagUpdated(value)}
+                        deleteProp={equipmentDeleteProp?.workorder}
                       />
                     ))}
                 </View>

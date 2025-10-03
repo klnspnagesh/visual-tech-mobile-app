@@ -49,7 +49,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
+import { equipmentDeleteProp, FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -57,7 +57,7 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
-import { getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const EquipmentCard = ({ 
   item,
@@ -71,6 +71,7 @@ const EquipmentCard = ({
   referencetype,
   work_order_workflow_id,
   taglistupdate,
+  deleteProp,
 }) => {
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
@@ -284,79 +285,6 @@ const EquipmentCard = ({
     }
   }, [getWoEquipmentAttachments]);
 
-  const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId, woWfIds) => {
-    return new Promise((resolve, reject) => {
-      const workOrderId = woId || route?.params?.sono;
-      const custId = route?.params?.custNo || route?.params?.custItem;
-      if (!equipmentId || !workOrderId) {
-        return reject({
-          success: false,
-          message: 'Missing equipmentId or workOrderId',
-        });
-      }
-
-      db.transaction(tx => {
-        const isNumeric = /^\d+$/.test(equipmentId);
-        if (!isNumeric) {
-          tx.executeSql(
-            'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
-            [equipmentId, custId],
-            (tx, deleteResults) => {
-              const equipmentDeleted = deleteResults.rowsAffected > 0;
-            },
-          );
-        }
-        
-        for(let i=0; i<woWfIds?.length; i++){
-          tx.executeSql(
-            `UPDATE work_order_workflow
-               SET equipment_id = ?
-               WHERE work_order_workflow_id = ?`,
-            ['', MathTruncHandler(woWfIds[i])],
-            () => {
-              resolve({
-                success: true,
-                message: 'workflow updated',
-              });
-            },
-            (tx, error) => {
-              console.error('workflow Update failed:', error);
-              reject({
-                success: false,
-                message: 'workflow update failed',
-                error,
-              });
-            },
-          );
-        }
-        if (workOrderWorkflowId) {
-          return;
-        }
-
-        tx.executeSql(
-          'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
-          [equipmentId, workOrderId],
-          (tx, deleteResults) => {
-            const equipmentDeleted = deleteResults.rowsAffected > 0;
-            if(equipmentDeleted){
-              resolve({
-                success: true,
-                message: 'Equipment Removed',
-              });
-            }
-          },
-          (tx, error) => {
-            console.error('Remove failed:', error);
-            reject({
-              success: false,
-              message: 'Failed to remove equipment',
-              error,
-            });
-          },
-        );
-      });
-    });
-  };
   const deleteAttachmentsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -450,6 +378,7 @@ const EquipmentCard = ({
   const HandleEquipdelete = async () => {
     try {
       setEquipDeleteProgress(true);
+     if(deleteProp === equipmentDeleteProp?.workorder){
       const uuidNo = await generateUuidGlobal();
       const ids = await getAttachmentsEquipment(
         MathTruncHandler(eqpDeleteItem?.equipment_id),
@@ -472,11 +401,12 @@ const EquipmentCard = ({
           await taglistupdate(eqptTagsData[i]);
         }
       }
-
+     }
+     const wowfId = deleteProp === equipmentDeleteProp?.workorder ? 0 : MathTruncHandler(workorderworkflowid)
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
-        MathTruncHandler(workorderworkflowid),
+        wowfId,
       );
       const woWfIds = await getWoWfIdsByEquipmentId(
         String(eqpDeleteItem?.equipment_id),
@@ -484,12 +414,14 @@ const EquipmentCard = ({
       );
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
-        MathTruncHandler(workorderworkflowid),
-        workorderworkflowid ? [...woWfIds, workorderworkflowid] : woWfIds,
+        wowfId,
+        deleteProp !== equipmentDeleteProp?.workorder ? [workorderworkflowid] : woWfIds,
+        woId || route?.params?.sono,
+        route?.params?.custNo || route?.params?.custItem,
       );
       equipmentUpdate(
         String(eqpDeleteItem?.equipment_id),
-        MathTruncHandler(workorderworkflowid),
+        wowfId,
       );
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),

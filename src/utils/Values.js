@@ -353,6 +353,10 @@ export const signTypes = {
   workorder: 'workorder_sign',
 }
 
+export const equipmentDeleteProp = {
+  workflow: 'workflow',
+  workorder: 'workorder',
+}
 
 export const getPersistentDeviceId = async () => {
   try {

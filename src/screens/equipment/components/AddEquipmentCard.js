@@ -21,7 +21,7 @@ import {
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
-import {updateWoWfEquipment} from '../../../services/EquipmentServices';
+import {equipmentDelete, updateWoWfEquipment} from '../../../services/EquipmentServices';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {createWorkflowEquipFun} from '../workflows/workflowEquipUtils';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -31,6 +31,7 @@ import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { checkNumberOrString } from '../../../services/WorkOrderService';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const AddEquipmentCard = ({
   item,
@@ -47,6 +48,7 @@ const AddEquipmentCard = ({
   addToCurrentEquipments,
   removeFromCurrentEquipments,
   creation_type,
+  custNo,
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
@@ -56,6 +58,21 @@ const AddEquipmentCard = ({
   const handlewfEqpt = async item => {
     if (globalProcessing) return;
     setGlobalProcessing(true);
+    const equipment = await getEquipmentBasedOnWoWfId(woWfId,sono);
+    if (equipment?.length > 0) {
+      await equipmentDelete(
+        equipment[0]?.equipment_id,
+        sono,
+        woWfId,
+      );
+      await deleteEquipmentByIdLocal(
+        String(equipment[0]?.equipment_id),
+        woWfId,
+        [woWfId],
+        sono,
+        custNo,
+      );
+    }
     const uuidNo = await generateUuiduuidv4();
     const transId = await getTransactionIdFun(uuidNo);
     const userId = await getUserFromStorageAsync(Strings.TECH_ID);

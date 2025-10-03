@@ -11,7 +11,7 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
-import { SearchDimensions, FontsFamily } from '../../utils/Values';
+import { SearchDimensions, FontsFamily, equipmentDeleteProp } from '../../utils/Values';
 import Search from '../workorder/search/Search';
 
 import Colors from '../../utils/Colors';
@@ -364,6 +364,7 @@ const Equipment = ({ route, navigation, dynamicHeader, eqptData, pageName }) => 
                           customerDesc: WoData?.WorkOrderDetails?.description,
                           WoData: WoData,
                         }}
+                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.workorder}
                       />
                     ))}
 
@@ -409,6 +410,7 @@ const Equipment = ({ route, navigation, dynamicHeader, eqptData, pageName }) => 
                           WoData: WoData,
                         }}
                         equipmentUpdate={equipmentUpdate}
+                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.workorder}
                       />
                     ))}
 

@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
 import {
+  equipmentDeleteProp,
   FlexProps,
   IconNames,
   IconSizes,
@@ -1678,23 +1679,22 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     });
   };
 
-  const handleCreateButton = (item, work_order_workflow_id) => {
+  const addWorkflowEquipment = (item) => {
     SubNavigation({
-      to: CREATEEQUIPMENT,
+      to: ADDEQUIPMENT,
       navigation: navigation,
       params: {
         sono: route?.params?.sono,
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
-        pageName: 'workflows',
-        interfacenumber: route.params.interfacenumber,
-        customerDesc: route.params.customerDesc,
-        work_order_workflow_id: work_order_workflow_id || 0,
+        work_order_workflow_id:
+          item?.work_order_workflow_id,
         workorder_step_id: 0,
-        equipObj: item[0],
-        type: 'Edit',
-        refreshnewEquipment: refreshnewEquipment,
+        pageName: 'workflows',
+        interfacenumber: route?.params?.interfacenumber,
+        customerDesc: route?.params?.customerDesc,
+        type: 'Add',
       },
     });
   };
@@ -2019,10 +2019,7 @@ const caputeScrollOnUnmount = (event) => {
                   {it?.Equipments?.length > 0 ? (
                     <TouchableOpacity
                       onPress={() =>
-                        handleCreateButton(
-                          it?.Equipments,
-                          it?.work_order_workflow_id,
-                        )
+                        addWorkflowEquipment(it)
                       } testID='WorkFlowEqptEdit'>
                       <Image
                         source={require('../../assets/Images/EditEqptimg.png')}
@@ -2058,23 +2055,7 @@ const caputeScrollOnUnmount = (event) => {
                         } else {
                           // setAddEquipmentModal(true);
                           // setSelectedWfId(it?.work_order_workflow_id);
-                          SubNavigation({
-                            to: ADDEQUIPMENT,
-                            navigation: navigation,
-                            params: {
-                              sono: route?.params?.sono,
-                              jobStatus: route?.params?.jobStatus,
-                              custNo: route?.params?.custNo,
-                              customerName: route?.params?.customerName,
-                              work_order_workflow_id:
-                                it?.work_order_workflow_id,
-                              workorder_step_id: 0,
-                              pageName: 'workflows',
-                              interfacenumber: route?.params?.interfacenumber,
-                              customerDesc: route?.params?.customerDesc,
-                              type: 'Add',
-                            },
-                          });
+                          addWorkflowEquipment(it);
                         }
                       }}>
                       <EquipmentAddIcon
@@ -2176,6 +2157,7 @@ const caputeScrollOnUnmount = (event) => {
               equipmentUpdate={equipmentUpdate}
               referencetype={'workflows'}
               work_order_workflow_id={it?.work_order_workflow_id}
+              deleteProp={equipmentDeleteProp?.workflow}
             />
           ))}
         </View>
