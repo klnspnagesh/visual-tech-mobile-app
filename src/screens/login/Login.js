@@ -2,18 +2,17 @@ import React, {useEffect, useState} from 'react';
 import {
   View,
   TouchableOpacity,
-  ActivityIndicator,
   Text,
   Image,
   Platform,
 } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginUserDataAsync} from '../../services/AuthService';
-
+import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
 import {
   getUserFromStorageAsync,
   removeUserFromStorageAsync,
@@ -26,6 +25,7 @@ import {
   ENTERPASSCODE,
   equipmentAssignArr,
   FORGET_PASSWORD,
+  loadingMessages,
   manufactureAssignArr,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -64,6 +64,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DeviceInfo from 'react-native-device-info';
+import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import { InteractionManager } from 'react-native';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -82,8 +84,9 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [internetConnection, setinternetConnection] =useState(false);
   const [isChecked, setIsChecked] =useState(false);
   const state = UseAppContext();
-  const {hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword} =
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin } =
     state;
+    const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
   EsLintIssues &&
     setIsChecked(false) &&
@@ -98,6 +101,16 @@ const Login = ({ navigation, EsLintIssues }) => {
     getUserId();
     createQueryTables();
   }, []);
+
+  useEffect(() => {
+    if (!isLoading) return; // exit early if not loading
+  
+    const interval = setInterval(() => {
+      setLoadingTextIndex(prev => (prev + 1) % loadingMessages.length);
+    }, 3000); // change text every 3 seconds
+  
+    return () => clearInterval(interval); // clean up on unmount or when isLoading changes
+  }, [isLoading]);
 
   const createQueryTables = () => {
     new Promise((resolve, reject) => {
@@ -144,113 +157,159 @@ const Login = ({ navigation, EsLintIssues }) => {
     setStoredCompanyId(company_Id);
   };
 
+  // -----------------------------
+  // 1️⃣ onLoginSuccessApiHandlers
+  // -----------------------------
   const onLoginSuccessApiHandlers = async () => {
-    await insertWorkFlowlistFn();
-    await localdbStepSummary();
-    localEquipAndManufactureTypes(undefined)
-      .then(res => {
-        equipmentAssignArr(res.data[0]?.objects);
-        manufactureAssignArr(res.data[1]?.objects);
-      })
-      .catch({});
-
-    Promise.all([
-      localdbAllTechnicians(),
-      // localEquipAndManufactureTypes(undefined),
-      localdbStepChoice(undefined),
-      // downloadPreferences(),
-      // localdbAllCustomers(),
-      downloadPreferences(),
-      downloadMasterFields(),
-      localdbSponsor(),
-      localdbSponsorMaintanance(),
-      downloadTagsBasedOnSponsor(),
-      localdbMultiplePdfs(),
-      initialBrowseData(),
-    ])
-      .then(() => {})
-      .catch(_error => {});
-  };
-
-  const createTable = async () => {
     try {
-      UserData();
-      if (Platform.OS === 'android') {
-        CustomisedBGActions(onLoginSuccessApiHandlers);
-        scheduleLoginSuccess();
-      } else {
-        await onLoginSuccessApiHandlers();
-      }
+      await insertWorkFlowlistFn();
+      await localdbStepSummary();
 
-      if (!hasPin) {
-        SubNavigation({to: 'PinLogin', params: username, navigation});
-      } else if (usePasswordLogin && hasPin) {
-        clearPin();
-        SubNavigation({to: 'PinLogin', params: username, navigation});
-      } else {
-        SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
-      }
-      // }
-    } catch (error) {}
-  };
+      const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
+      equipmentAssignArr(equipAndManufacture.data[0]?.objects);
+      manufactureAssignArr(equipAndManufacture.data[1]?.objects);
 
-  const handleButton = async () => {
-    if (username.length === 0 || password.length === 0) {
-      setisvalid(true);
-    } else {
-      try {
-        setIsLoading(true);
-        await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-
-        const res = await LoginValidation(
-          internetConnection ? username : storedUser,
-          internetConnection ? password : storedPswd,
-          0,
-        );
-        if (internetConnection) {
-          await onlineLoginHandler(res);
-        } else {
-          await offlinePinLoginHandler(res);
-        }
-      } catch (error) {
-      } finally {
-        setIsLoading(false);
-      }
+      await Promise.all([
+              
+        localdbAllTechnicians(),
+  localdbStepChoice(undefined),
+        downloadPreferences(),
+        downloadMasterFields(),
+        localdbSponsor(),
+        localdbSponsorMaintanance(),
+        downloadTagsBasedOnSponsor(),
+        localdbMultiplePdfs(),
+        initialBrowseData(),
+      ]);
+    } catch (err) {
+      console.log('onLoginSuccessApiHandlers error:', err);
+      throw err;
     }
   };
 
-  const onlineLoginHandler = async res => {
-    if (res.success) {
-      const responseData = res?.data;
-      const storageData = {
-        ['create_work_order']: responseData?.create_work_order === '1',
-        ['create_equipment']: responseData?.create_equipment === '1',
-        ['create_contact']: responseData?.create_contact === '1',
-        ['communication_enable']: responseData?.communication_enable === '1',
-        [Strings.TECHEMAIL]: responseData?.email,
-        [Strings.VIEWLIMIT]: responseData?.viewLimit,
-        [Strings.SPONSOR]: responseData?.sponsor,
-        [Strings.TECH_ID]: responseData?.techid,
-        [Strings.PSWD]: password,
-        [Strings.COMPANYID2]: responseData?.company_id,
-        [Strings.ISCHECKED]: isChecked,
-        [Strings.EMPID]: responseData?.techcode,
-        [Strings.DIVISION_ID]: responseData?.company_id,
-        [Strings.TECH_AVATAR]: responseData?.technician_avatar,
-        [Strings.TECH_NAME]: responseData?.technician_name,
-        [Strings.USER_ID]: responseData?.user_id,
-      };
+  // -----------------------------
+  // 2️⃣ Run login tasks directly (no background fetch)
+  // -----------------------------
+  const runOnLoginSuccessDirectly = async () => {
+    await onLoginSuccessApiHandlers();
+    // if (Platform.OS === 'android' && scheduleLoginSuccess) {
+    //   await scheduleLoginSuccess(); // just schedule future tasks
+    // }
+  };
 
-      for (const [key, value] of Object.entries(storageData)) {
-        await saveUserInLocalStorageAsync(value, key);
-      }
+  // -----------------------------
+  // 3️⃣ createTable
+  // -----------------------------
+  const createTable = async () => {
+    try {
+      await runOnLoginSuccessDirectly();
 
-      setisvalid(false);
-      await createTable();
-      clearTextInputs();
-    } else {
+      const res = await workorderListAsync();
+      if (!res?.data) throw new Error('workorderListAsync returned no data');
+
+      await new Promise(resolve => {
+        InteractionManager.runAfterInteractions(async () => {
+          try {
+            await insertOrReplaceBulkObjects(res.data);
+          } catch (err) {
+            console.log('insertOrReplaceBulkObjects error:', err);
+          }
+          resolve();
+        });
+      });
+
+      return true;
+    } catch (error) {
+      console.log('createTable error:', error);
+      throw error;
+    }
+  };
+
+  // -----------------------------
+  // 4️⃣ onlineLoginHandler
+  // -----------------------------
+  const onlineLoginHandler = async (res) => {
+    if (!res.success) {
       setisvalid(true);
       seterrTxt(res.reason);
+      return;
+    }
+
+    const responseData = res?.data;
+    // detect first login → for example, no stored user yet
+  const isFirstLogin = true;  
+
+  // 🔹 update context
+  handleSetInitialLogin(isFirstLogin);
+    const storageData = {
+      create_work_order: responseData?.create_work_order === '1',
+      create_equipment: responseData?.create_equipment === '1',
+      create_contact: responseData?.create_contact === '1',
+      communication_enable: responseData?.communication_enable === '1',
+      [Strings.TECHEMAIL]: responseData?.email,
+      [Strings.VIEWLIMIT]: responseData?.viewLimit,
+      [Strings.SPONSOR]: responseData?.sponsor,
+      [Strings.TECH_ID]: responseData?.techid,
+      [Strings.PSWD]: password,
+      [Strings.COMPANYID2]: responseData?.company_id,
+      [Strings.ISCHECKED]: isChecked,
+      [Strings.EMPID]: responseData?.techcode,
+      [Strings.DIVISION_ID]: responseData?.company_id,
+      [Strings.TECH_AVATAR]: responseData?.technician_avatar,
+      [Strings.TECH_NAME]: responseData?.technician_name,
+      [Strings.USER_ID]: responseData?.user_id,
+    };
+
+    for (const [key, value] of Object.entries(storageData)) {
+      await saveUserInLocalStorageAsync(value, key);
+    }
+
+    setisvalid(false);
+
+    // Run DB and inserts safely
+    await createTable();
+
+    // Navigation
+    if (!hasPin) {
+      SubNavigation({ to: 'PinLogin', params: username, navigation });
+    } else if (usePasswordLogin && hasPin) {
+      handleClearPassword();
+      SubNavigation({ to: 'PinLogin', params: username, navigation });
+    } else {
+      SubNavigation({ to: Strings.HOMEPAGE, params: username, navigation });
+    }
+
+    clearTextInputs();
+  };
+
+  // -----------------------------
+  // 5️⃣ handleButton
+  // -----------------------------
+  const handleButton = async () => {
+    if (!username || !password) {
+      setisvalid(true);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
+
+      const res = await LoginValidation(
+        internetConnection ? username : storedUser,
+        internetConnection ? password : storedPswd,
+        0,
+      );
+
+      if (internetConnection) {
+        await onlineLoginHandler(res);
+      } else {
+        offlinePinLoginHandler(res);
+      }
+    } catch (error) {
+      console.log('handleButton error:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -285,9 +344,7 @@ const Login = ({ navigation, EsLintIssues }) => {
 
   return (
     <SafeAreaView style={{flex:1}} edges={['left','right']}>
-      <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow: 1}} 
-      bounces={false}
-      keyboardShouldPersistTaps={'handled'} enableOnAndroid>
+      {!isLoading ?  <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow: 1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
 
 
         <LoginHeader /> 
@@ -442,7 +499,29 @@ const Login = ({ navigation, EsLintIssues }) => {
             color: Colors.grey12,
           }}>{Strings.COPYRIGHT}</Text>
         </View>
-      </KeyboardAwareScrollView>
+      </KeyboardAwareScrollView>: (
+      <View style={LoginStyles.overlay} pointerEvents="auto">
+    <ActivityIndicator animating={true} size={48} color={Colors.blue7} />
+    
+    <Text style={LoginStyles.loadingTextt}>
+      {loadingMessages[loadingTextIndex]}
+    </Text>
+
+    {/* Optional small footer inside overlay */}
+    <View style={{ position: 'absolute', bottom: '8%', width: '100%', alignItems: 'center' }}>
+      <Text
+        style={{
+          textAlign: 'center',
+          fontFamily: FontsFamily.SOFIAPROREGULAR,
+          color: Colors.grey12,
+          fontSize: 11,
+        }}
+      >
+        {Strings.COPYRIGHT}
+      </Text>
+    </View>
+  </View>
+    )}
     </SafeAreaView>
   );
 };

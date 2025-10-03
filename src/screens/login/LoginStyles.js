@@ -436,5 +436,20 @@ const Loginstyles = StyleSheet.create({
     fontStyle: FontStyle.NORMAL,
     color: Colors.grey12,
   },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.92)', // or semi-transparent black 'rgba(0,0,0,0.5)'
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  loadingTextt: {
+    marginTop: 14,
+    textAlign: 'center',
+    fontSize: 14,
+    lineHeight: 18,
+    color: Colors.grey12,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });
 export default Loginstyles;

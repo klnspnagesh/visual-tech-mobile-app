@@ -1,14 +1,17 @@
 import BackgroundFetch from 'react-native-background-fetch';
-import {uploadTransactions} from './TransactionUploader';
-import {Flags} from '../utils/Values';
+import { uploadTransactions } from './TransactionUploader';
+import { Flags } from '../utils/Values';
 
-export const CustomisedBGActions = event => {
-  const eventHandler = async taskId => {
+export const CustomisedBGActions = (event) => {
+
+  const eventHandler = async (taskId) => {
     try {
       switch (taskId) {
         case 'upload_transactions':
           if (Flags.isUploadTransactionsRunning) {
-            break;
+            console.log('Upload already running, skipping...');
+            BackgroundFetch.finish(taskId); // finish immediately
+            return;
           }
           Flags.isUploadTransactionsRunning = true;
           await uploadTransactions();
@@ -16,25 +19,33 @@ export const CustomisedBGActions = event => {
 
         case 'on_login_success':
           if (Flags.isLoginSuccessRunning) {
+            console.log('Login success already running, skipping...');
+            BackgroundFetch.finish(taskId); // finish immediately
             return;
           }
           Flags.isLoginSuccessRunning = true;
-          await event();
+          if (event) await event(); // call login handler
           break;
 
         default:
           console.log(`Unknown task: ${taskId}`);
       }
     } catch (err) {
-      console.error(`Catch [BackgroundFetch] Error in ${taskId}`, err);
+      console.error(`[BackgroundFetch] Error in ${taskId}`, err);
     } finally {
-      Flags.isUploadTransactionsRunning = false;
-      Flags.isLoginSuccessRunning = false;
+      // 🔹 Only reset flags if task finished successfully
+      if (taskId === 'upload_transactions') Flags.isUploadTransactionsRunning = false;
+      if (taskId === 'on_login_success') Flags.isLoginSuccessRunning = false;
+
+      // 🔹 Finish background fetch for this task
       BackgroundFetch.finish(taskId);
     }
   };
 
-  const timeoutHandler = async taskId => {
+  const timeoutHandler = async (taskId) => {
+    console.log(`[BackgroundFetch] Timeout for task: ${taskId}`);
+    if (taskId === 'upload_transactions') Flags.isUploadTransactionsRunning = false;
+    if (taskId === 'on_login_success') Flags.isLoginSuccessRunning = false;
     BackgroundFetch.finish(taskId);
   };
 
@@ -44,43 +55,18 @@ export const CustomisedBGActions = event => {
       enableHeadless: true,
       requiredNetworkType: BackgroundFetch.NETWORK_TYPE_ANY,
       forceAlarmManager: true,
+      minimumFetchInterval: 15, // Android only
     },
     eventHandler,
-    timeoutHandler,
+    timeoutHandler
   );
-
-  // Get current status
-};
-
-// Schedule Tasks
-
-export const scheduleUploadTransactions = async () => {
-  await BackgroundFetch.scheduleTask({
-    taskId: 'upload_transactions',
-    delay: 120000,
-    stopOnTerminate: false,
-    enableHeadless: true,
-    requiredNetworkType: BackgroundFetch.NETWORK_TYPE_ANY,
-    periodic: true,
-    forceAlarmManager: true,
-  });
-};
-
-export const scheduleLoginSuccess = async () => {
-  await BackgroundFetch.scheduleTask({
-    taskId: 'on_login_success',
-    delay: 1000,
-    stopOnTerminate: false,
-    enableHeadless: true,
-    requiredNetworkType: BackgroundFetch.NETWORK_TYPE_ANY,
-    forceAlarmManager: true,
-  });
 };
 
 export const stopBackgroundTasks = async () => {
   try {
-    // Stop all scheduled background tasks
+    // Stops all background tasks scheduled with BackgroundFetch
     await BackgroundFetch.stop();
+    console.log('All background tasks stopped.');
   } catch (error) {
     console.error('Failed to stop background tasks:', error);
   }

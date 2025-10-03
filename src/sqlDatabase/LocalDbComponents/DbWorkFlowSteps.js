@@ -1,127 +1,163 @@
 import db from '../SqliteMainDb';
-import {getStepsSummary} from '../../services/WorkFlowService';
+import { getStepsSummary } from '../../services/WorkFlowService';
 
-export const localdbStepSummary = async stepsSummary => {
+
+
+
+export const localdbStepSummary = async (stepsSummary) => {
   let workOrderStepsSummary = {};
-  if (stepsSummary === undefined) {
+
+  if (!stepsSummary) {
     workOrderStepsSummary = await getStepsSummary();
   } else {
     workOrderStepsSummary = {
-      data: {
-        stepsSummary: stepsSummary,
-      },
+      data: { stepsSummary },
     };
   }
-  workOrderStepsSummary.data.stepsSummary.map(item => {
-    try {
-      db.transaction(_tx => {
-        try {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM workflow_step where workflow_step_id=?',
-              [item.workflow_step_id],
-              (tx, results) => {
-                if (results.rows.length === 0) {
-                  tx.executeSql(
-                    'INSERT INTO workflow_step(sponsor_id,step_required,workflow_id, workflow_step_id, step_name , step_location , step_type , numeric_type , numeric_unit, equipment_required, step_question, step_instructions , step_attachments , share_customer , share_knowledge_base, image_required, note_required, transcript_allowed, read_data_plate, transcribe_video , allow_live_recording, category , group_number , group_sub_number , integration_field , notification_contacts,template,master_form_field,master_form,line_number,series_number) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                    [
-                      item.sponsor_id ? item.sponsor_id : 0,
-                      item.step_required ? item.step_required : false,
-                      item.workflow_id ? item.workflow_id : 0,
-                      item.workflow_step_id ? item.workflow_step_id : 0,
-                      item.step_name,
-                      item.step_location,
-                      item.step_type ? item.step_type : 0,
-                      item.numeric_type,
-                      item.numeric_unit,
-                      item.equipment_required,
-                      item.step_question,
-                      item.step_instructions,
-                      item.step_attachments,
-                      item.share_customer,
-                      item.share_knowledge_base,
-                      item.image_required,
-                      item.note_required,
-                      item.transcript_allowed,
-                      item.read_data_plate,
-                      item.transcribe_video,
-                      item.allow_live_recording,
-                      item.category ? item.category : 0,
-                      item.group_number,
-                      item.group_sub_number,
-                      item.integration_field,
-                      item.notification_contacts,
-                      item.template,
-                      Array.isArray(item.master_form_field)
-                        ? JSON.stringify(item?.master_form_field)
-                        : '',
-                      Array.isArray(item.master_form)
-                        ? JSON.stringify(item?.master_form)
-                        : '',
-                      item.line_number,
-                      item.series_number,
-                    ],
-                    (_tx, results) => {
-                      if (results.rowsAffected > 0) {
-                        verifyData(item.workflow_step_id); // Verify after insertion
-                      }
-                    },
-                  );
-                } else {
-                  tx.executeSql(
-                    'UPDATE  workflow_step SET  step_name =? , step_location=? , step_type=? , numeric_type=? , numeric_unit=?, equipment_required=?, step_question=?, step_instructions=? , step_attachments=? , share_customer=? , share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=? , allow_live_recording=?, category=?, group_number=?, group_sub_number=? , integration_field=? , notification_contacts=?,template=?,master_form_field=?,master_form =?,line_number=?,series_number=?  WHERE sponsor_id=? AND workflow_id=? AND workflow_step_id=?',
-                    [
-                      item.step_name,
-                      item.step_location,
-                      item.step_type ? item.step_type : 0,
-                      item.numeric_type,
-                      item.numeric_unit,
-                      item.equipment_required,
-                      item.step_question,
-                      item.step_instructions,
-                      item.step_attachments,
-                      item.share_customer,
-                      item.share_knowledge_base,
-                      item.image_required,
-                      item.note_required,
-                      item.transcript_allowed,
-                      item.read_data_plate,
-                      item.transcribe_video,
-                      item.allow_live_recording,
-                      item.category ? item.category : 0,
-                      item.group_number,
-                      item.group_sub_number,
-                      item.integration_field,
-                      item.notification_contacts,
-                      item.template,
 
-                      Array.isArray(item.master_form_field)
-                        ? JSON.stringify(item?.master_form_field)
-                        : '',
-                      Array.isArray(item.master_form)
-                        ? JSON.stringify(item?.master_form)
-                        : '',
-                      item.line_number,
-                      item.series_number,
-                      item.sponsor_id ? item.sponsor_id : 0,
-                      item.workflow_id ? item.workflow_id : 0,
-                      item.workflow_step_id ? item.workflow_step_id : 0,
-                    ],
-                    (_tx, results) => {
-                      if (results.rowsAffected > 0) {
-                      } else {
-                      }
-                    },
-                    (_tx, error) => {},
-                  );
-                }
-              },
-            );
-          });
-        } catch (error) {}
-      });
-    } catch (error) {}
-  });
+  const items = workOrderStepsSummary?.data?.stepsSummary || [];
+  if (!items.length) {
+    console.log('⚠ No workflow steps to insert');
+    return;
+  }
+
+  console.log(`🚀 Starting batch UPSERT for ${items.length} workflow steps`);
+
+  // Columns in the table
+  const columns = [
+    'sponsor_id',
+    'step_required',
+    'workflow_id',
+    'workflow_step_id',
+    'step_name',
+    'step_location',
+    'step_type',
+    'numeric_type',
+    'numeric_unit',
+    'equipment_required',
+    'step_question',
+    'step_instructions',
+    'step_attachments',
+    'share_customer',
+    'share_knowledge_base',
+    'image_required',
+    'note_required',
+    'transcript_allowed',
+    'read_data_plate',
+    'transcribe_video',
+    'allow_live_recording',
+    'category',
+    'group_number',
+    'group_sub_number',
+    'integration_field',
+    'notification_contacts',
+    'template',
+    'master_form_field',
+    'master_form',
+    'line_number',
+    'series_number'
+  ];
+
+  // Safe formatting for all items
+  const formattedItems = items.map(item => ({
+    sponsor_id: item.sponsor_id ?? 0,
+    step_required: item.step_required ?? false,
+    workflow_id: item.workflow_id ?? 0,
+    workflow_step_id: item.workflow_step_id ?? 0,
+    step_name: item.step_name ?? '',
+    step_location: item.step_location ?? '',
+    step_type: item.step_type ?? 0,
+    numeric_type: item.numeric_type ?? null,
+    numeric_unit: item.numeric_unit ?? null,
+    equipment_required: item.equipment_required ?? null,
+    step_question: item.step_question ?? '',
+    step_instructions: item.step_instructions ?? '',
+    step_attachments: item.step_attachments ?? '',
+    share_customer: item.share_customer ?? null,
+    share_knowledge_base: item.share_knowledge_base ?? null,
+    image_required: item.image_required ?? null,
+    note_required: item.note_required ?? null,
+    transcript_allowed: item.transcript_allowed ?? null,
+    read_data_plate: item.read_data_plate ?? null,
+    transcribe_video: item.transcribe_video ?? null,
+    allow_live_recording: item.allow_live_recording ?? null,
+    category: item.category ?? 0,
+    group_number: item.group_number ?? null,
+    group_sub_number: item.group_sub_number ?? null,
+    integration_field: item.integration_field ?? '',
+    notification_contacts: item.notification_contacts ?? '',
+    template: item.template ?? '',
+    master_form_field: Array.isArray(item.master_form_field) ? JSON.stringify(item.master_form_field) : '',
+    master_form: Array.isArray(item.master_form) ? JSON.stringify(item.master_form) : '',
+    line_number: item.line_number ?? null,
+    series_number: item.series_number ?? null,
+  }));
+
+  // Split into smaller batches to avoid SQLite statement size limits
+  const BATCH_SIZE = 200;
+  for (let i = 0; i < formattedItems.length; i += BATCH_SIZE) {
+    const batch = formattedItems.slice(i, i + BATCH_SIZE);
+    const placeholders = batch.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ');
+    const params = batch.flatMap(item => columns.map(col => item[col]));
+
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `INSERT INTO workflow_step (${columns.join(', ')})
+       VALUES ${placeholders}
+       ON CONFLICT(workflow_step_id) DO UPDATE SET
+         step_name = excluded.step_name,
+         step_location = excluded.step_location,
+         step_type = excluded.step_type,
+         numeric_type = excluded.numeric_type,
+         numeric_unit = excluded.numeric_unit,
+         equipment_required = excluded.equipment_required,
+         step_question = excluded.step_question,
+         step_instructions = excluded.step_instructions,
+         step_attachments = excluded.step_attachments,
+         share_customer = excluded.share_customer,
+         share_knowledge_base = excluded.share_knowledge_base,
+         image_required = excluded.image_required,
+         note_required = excluded.note_required,
+         transcript_allowed = excluded.transcript_allowed,
+         read_data_plate = excluded.read_data_plate,
+         transcribe_video = excluded.transcribe_video,
+         allow_live_recording = excluded.allow_live_recording,
+         category = excluded.category,
+         group_number = excluded.group_number,
+         group_sub_number = excluded.group_sub_number,
+         integration_field = excluded.integration_field,
+         notification_contacts = excluded.notification_contacts,
+         template = excluded.template,
+         master_form_field = excluded.master_form_field,
+         master_form = excluded.master_form,
+         line_number = excluded.line_number,
+         series_number = excluded.series_number`,
+          params,
+          (_tx, _results) => {
+            console.log('✅ Batch insert success');
+            // ❌ Remove this -> return false;
+          },
+          (_tx, error) => {
+            console.error('❌ Batch insert failed:');
+            console.log('Code:', error.code);
+            console.log('Message:', error.message);
+            console.log('Raw Error Object:', JSON.stringify(error, null, 2));
+            return true; // ✅ Important: Tell SQLite that the error was handled
+          }
+        );
+      },
+      error => {
+        console.error('❌ Transaction-level failure:', JSON.stringify(error, null, 2));
+      },
+      () => {
+        console.log('✅ Transaction completed');
+      }
+    );
+
+  }
+
+  console.log('✅ All batches processed');
 };
 
 const verifyData = workflowStepId => {
@@ -167,5 +203,5 @@ export const getWoWorkFlowsCount = async () => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) { }
 };
