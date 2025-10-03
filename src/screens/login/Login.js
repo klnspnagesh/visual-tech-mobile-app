@@ -169,8 +169,9 @@ const Login = ({ navigation, EsLintIssues }) => {
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
 
       await Promise.all([
+              
         localdbAllTechnicians(),
-        localdbStepChoice(undefined),
+  localdbStepChoice(undefined),
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
