@@ -257,7 +257,7 @@ export default {
   PHOTOSCREEN: 'Photoscreen',
   NOWORKFLOWS: 'No Workflows.',
   NOWORKFLOW: 'No workflows available.',
-  NOWORKFLOWSMATCH: 'There are no matching Workflows',
+  NOWORKFLOWSMATCH: 'There are no matching workflows',
   NORELATEDSTEPS: 'There are no Related Steps',
   ADD_MEM_SEARCH: 'Type a name or number.',
   SUPPORT_CHAT: 'Support Chat',
