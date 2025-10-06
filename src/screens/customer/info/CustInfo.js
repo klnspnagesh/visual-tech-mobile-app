@@ -488,6 +488,27 @@ const CustInfo = ({ route, navigation, data }) => {
   }, [customerData[0]]);
 
 
+  const info = customerData[0];
+  const fullAddress = [
+    info?.address,
+    info?.address_2,
+    info?.address?.city,
+    info?.address?.state,
+    info?.address?.zip_code,
+    info?.address?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  
+  
+      const mapUrl = hasValidCoordinates
+    ? `https://www.google.com/maps?q=${info?.latitude},${info?.longitude}`
+    : fullAddress
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
+    : null;
+  
+    const iconColor = mapUrl ? Colors.black : '#f0eeed';
+
 
   const getAvatarInitials = (item) => {
     return item?.name?.trim()
@@ -537,29 +558,19 @@ const CustInfo = ({ route, navigation, data }) => {
                         marginTop: 5,
                       }}>
                       <View style={WoDetailsStyles.servicedateView}>
-                        {hasValidCoordinates ? (
-                          <TouchableOpacity
-                            onPress={() =>
-                              Linking.openURL(
-                                `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
-                              )
-                            }
-                            style={{ marginRight: 3 }}>
+                          <TouchableOpacity style={{ marginRight: 5 }}
+                            onPress={() => Linking.openURL(mapUrl)}
+                            disabled={!mapUrl}
+                          >
                             <View style={styles.imageicons}>
                               <LocationIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
-                                style={{ marginRight: 5 }}
+                                style={{ color: iconColor }}
                               />
                             </View>
                           </TouchableOpacity>
-                        ) : (
-                          <LocationIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{ color: '#f0eeed', marginRight: 8 }}
-                          />
-                        )}
+
                         {communicationEnable === true && (
                           <TouchableOpacity
                             onPress={() => {
