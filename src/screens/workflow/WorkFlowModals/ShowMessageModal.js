@@ -15,6 +15,8 @@ const ShowMessageModal = ({
     handleMessageModal,
     messageModalVisible,
     showMessage,
+    type,
+    closeModal,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -38,13 +40,25 @@ const ShowMessageModal = ({
                       {showMessage}
                     </Text>
                   </ScrollView>
+                  <View style={{flexDirection: 'row',justifyContent: JustifyContentProps.CONTENTCENTER}}>
+                  {type === 'equipmentDelete' &&
+                    <View style={styles.customButtonView}>
+                    <CustomButton
+                      btnStyle={styles.cancelButton}
+                      text={Strings.BTNNEGITIVE}
+                      onClick={closeModal}
+                      textStyle={styles.buttonText2(fontSize)}
+                    />
+                  </View>
+                  }
                   <View style={styles.customButtonView}>
                     <CustomButton
                       btnStyle={styles.cancelButton}
-                      text={Strings.BTNPOSITIVE}
+                      text={type === 'equipmentDelete' ? Strings.REMOVE : Strings.BTNPOSITIVE}
                       onClick={handleMessageModal}
                       textStyle={styles.buttonText2(fontSize)}
                     />
+                  </View>
                   </View>
                 </View>
               </View>
@@ -72,7 +86,7 @@ const styles = StyleSheet.create({
     // elevation: 5,
   },
   cancelButton: {
-    width: '25%',
+    width: '55%',
     backgroundColor: Colors.blue7,
     height: 38,
     justifyContent: JustifyContentProps.CONTENTCENTER,

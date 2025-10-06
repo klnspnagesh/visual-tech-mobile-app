@@ -284,25 +284,25 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
           latitude: 0,
         };
 
-        const res = await loginAsync(user, pswd, company_Id, inpObj);
+        const res = loginAsync(user, pswd, company_Id, inpObj);
         //await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        if (network && res.success === true) {
-          //const maintenanceData = await getmaintenanceData();
+        // if (network && res.success === true) {
+        //   //const maintenanceData = await getmaintenanceData();
 
-          const downloadcount = await getUserFromStorageAsync('DownloadCount');
+        //   const downloadcount = await getUserFromStorageAsync('DownloadCount');
 
-          // Execute these methods in the background
-          Promise.all([
-            // insertWorkFlowlistFn(),
-            // localdbStepSummary(),
-            // localdbStepChoice(),
-            // localEquipAndManufactureTypes(),
-            localdbSponsor(),
-            localdbSponsorMaintanance(),
-          ])
-            .then(() => {})
-            .catch(error => {});
-        }
+        //   // Execute these methods in the background
+        //   Promise.all([
+        //     // insertWorkFlowlistFn(),
+        //     // localdbStepSummary(),
+        //     // localdbStepChoice(),
+        //     // localEquipAndManufactureTypes(),
+        //     localdbSponsor(),
+        //     localdbSponsorMaintanance(),
+        //   ])
+        //     .then(() => {})
+        //     .catch(error => {});
+        // }
       }
     } catch (error) {}
   };
