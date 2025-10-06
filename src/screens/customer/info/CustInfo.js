@@ -487,27 +487,27 @@ const CustInfo = ({ route, navigation, data }) => {
     checkCoordinates();
   }, [customerData[0]]);
 
+
+  const info = customerData[0];
   const fullAddress = [
-    customerData[0]?.address,
-    customerData[0]?.address_2,
-    customerData[0]?.address?.city,
-    customerData[0]?.address?.state,
-    customerData[0]?.address?.zip_code,
-    customerData[0]?.address?.country,
+    info?.address,
+    info?.address_2,
+    info?.address?.city,
+    info?.address?.state,
+    info?.address?.zip_code,
+    info?.address?.country,
   ]
-      .filter(Boolean)
-      .join(", ");
+    .filter(Boolean)
+    .join(", ");
   
   
       const mapUrl = hasValidCoordinates
-    ? `https://www.google.com/maps?q=${customerData[0].latitude},${customerData[0].longitude}`
+    ? `https://www.google.com/maps?q=${info?.latitude},${info?.longitude}`
     : fullAddress
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
     : null;
   
-  
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
-
 
 
   const getAvatarInitials = (item) => {
@@ -558,17 +558,19 @@ const CustInfo = ({ route, navigation, data }) => {
                         marginTop: 5,
                       }}>
                       <View style={WoDetailsStyles.servicedateView}>
-                          {mapUrl ? (
-                            <TouchableOpacity onPress={() => Linking.openURL(mapUrl)} style={{ marginRight: 5 }}>
-                              <View style={styles.imageicons}>
-                                <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
-                              </View>
-                            </TouchableOpacity>
-                          ) : (
-                            <View>
-                              <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+                          <TouchableOpacity style={{ marginRight: 5 }}
+                            onPress={() => Linking.openURL(mapUrl)}
+                            disabled={!mapUrl}
+                          >
+                            <View style={styles.imageicons}>
+                              <LocationIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                                style={{ color: iconColor }}
+                              />
                             </View>
-                          )}
+                          </TouchableOpacity>
+
                         {communicationEnable === true && (
                           <TouchableOpacity
                             onPress={() => {

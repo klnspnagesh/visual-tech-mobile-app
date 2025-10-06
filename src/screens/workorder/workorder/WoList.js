@@ -320,13 +320,14 @@ const WoList = ({ item, params, navigation, isFocused }) => {
     checkCoordinates();
   }, [item]);
 
+  const woInfo =  item?.Customer?.address
   const fullAddress = [
-    item?.Customer?.address?.street_1,
-    item?.Customer?.address?.street_2,
-    item?.Customer?.address?.city,
-    item?.Customer?.address?.state,
-    item?.Customer?.address?.zip,
-    item?.Customer?.address?.country,
+    woInfo?.street_1,
+    woInfo?.street_2,
+    woInfo?.city,
+    woInfo?.state,
+    woInfo?.zip,
+    woInfo?.country,
   ]
     .filter(Boolean)
     .join(", ");
@@ -340,8 +341,6 @@ const WoList = ({ item, params, navigation, isFocused }) => {
 
 
   const iconColor = mapUrl ? Colors.black : '#f0eeed';
-
-
 
   const iconSizeValue = increaseIconSize(22, iconSize);
   return (
@@ -536,17 +535,19 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                   </TouchableOpacity>
                 )}
 
-                {mapUrl ? (
-                  <TouchableOpacity onPress={() => Linking.openURL(mapUrl)}>
-                    <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                      <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
-                    </View>
-                  </TouchableOpacity>
-                ) : (
+                <TouchableOpacity
+                  onPress={() => Linking.openURL(mapUrl)}
+                  disabled={!mapUrl}
+                >
                   <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                    <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+                    <LocationIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{ color: iconColor }}
+                    />
                   </View>
-                )}
+                </TouchableOpacity>
+
 
                 <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
                   <ShareIcon width={iconSizeValue} height={iconSizeValue} />

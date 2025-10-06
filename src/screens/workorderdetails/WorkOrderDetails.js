@@ -899,13 +899,14 @@ const needWoRender = isArrayPayload
     checkCoordinates();
   }, [woDetails]);
 
+  const detailsInfo = woDetails?.Customer?.address
     const fullAddress = [
-    woDetails?.Customer?.address?.street_1,
-    woDetails?.Customer?.address?.street_2,
-    woDetails?.Customer?.address?.city,
-    woDetails?.Customer?.address?.state,
-    woDetails?.Customer?.address?.zip,
-    woDetails?.Customer?.address?.country,
+   detailsInfo?.street_1,
+   detailsInfo?.street_2,
+   detailsInfo?.city,
+   detailsInfo?.state,
+   detailsInfo?.zip,
+   detailsInfo?.country,
   ]
     .filter(Boolean)
     .join(", ");
@@ -963,18 +964,18 @@ const needWoRender = isArrayPayload
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
-
-                        {mapUrl ? (
-                          <TouchableOpacity onPress={() => Linking.openURL(mapUrl)}>
-                            <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                              <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
-                            </View>
-                          </TouchableOpacity>
-                        ) : (
+                        <TouchableOpacity
+                          onPress={() => Linking.openURL(mapUrl)}
+                          disabled={!mapUrl}
+                        >
                           <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                            <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+                            <LocationIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                              style={{ color: iconColor }}
+                            />
                           </View>
-                        )}
+                        </TouchableOpacity>
 
                       {communicationEnable === true && (
                         <TouchableOpacity
