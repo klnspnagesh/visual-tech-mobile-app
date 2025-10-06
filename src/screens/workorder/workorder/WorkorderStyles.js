@@ -379,7 +379,7 @@ const Workorderstyles = StyleSheet.create({
   personIconFigma: iconSize => ({
     // width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     // height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    marginRight: 12,
+    marginRight: 8,
   }),
   personIconFigmablur: iconSize => ({
     // width: increaseIconSize(IconSizes.MEDIUM, iconSize),

@@ -899,6 +899,26 @@ const needWoRender = isArrayPayload
     checkCoordinates();
   }, [woDetails]);
 
+  const detailsInfo = woDetails?.Customer?.address
+    const fullAddress = [
+   detailsInfo?.street_1,
+   detailsInfo?.street_2,
+   detailsInfo?.city,
+   detailsInfo?.state,
+   detailsInfo?.zip,
+   detailsInfo?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+      const mapUrl = hasValidCoordinates
+    ? `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`
+    : fullAddress
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
+    : null;
+  
+    const iconColor = mapUrl ? Colors.black : '#f0eeed';
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -944,28 +964,19 @@ const needWoRender = isArrayPayload
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
-                      {hasValidCoordinates ? (
                         <TouchableOpacity
-                          onPress={() =>
-                            Linking.openURL(
-                              `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`,
-                            )
-                          } style={{marginRight: 8}}>
-                          <LocationIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
+                          onPress={() => Linking.openURL(mapUrl)}
+                          disabled={!mapUrl}
+                        >
+                          <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                            <LocationIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                              style={{ color: iconColor }}
+                            />
+                          </View>
                         </TouchableOpacity>
-                      ) : (
-                        <View
-                          style={Workorderstyles.locationIconFigma(iconSize)}>
-                          <LocationIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{ color: '#f0eeed' }}
-                          />
-                        </View>
-                      )}
+
                       {communicationEnable === true && (
                         <TouchableOpacity
                           onPress={() => {
