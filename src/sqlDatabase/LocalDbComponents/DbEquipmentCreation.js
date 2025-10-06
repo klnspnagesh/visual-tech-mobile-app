@@ -622,13 +622,23 @@ export const getWoWfIdsByEquipmentId = (eqpId,sono) => {
         [eqpId, MathTruncHandler(sono)],
         (tx, selectResults) => {
           if (selectResults?.rows?.length > 0) {
-            let items = [];
+            let wowfids = [];
+            let wowfnames = [];
             for (let i = 0; i < selectResults?.rows?.length; i++) {
-              items.push(selectResults?.rows.item(i).work_order_workflow_id);
+            console.log(selectResults?.rows.item(i),'jbjwdjufgu')
+              const attribute = JSON.parse(selectResults?.rows.item(i)?.attribute);
+              wowfids.push(selectResults?.rows.item(i).work_order_workflow_id);
+              wowfnames.push(attribute[0].name);
             }
-            resolve(items);
+            resolve({
+              ids: wowfids,
+              woWfNames: wowfnames,
+            });
           } else {
-            resolve([]);
+            resolve({
+              ids: [],
+              woWfNames: [],
+            });
           }
         },
         (tx, error) => ({}),
