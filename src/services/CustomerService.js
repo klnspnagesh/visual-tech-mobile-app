@@ -1497,7 +1497,6 @@ export const customerCommonDataDownload = async (item) => {
       customer_id: String(item?.customer_id),
       interface_number: String(item?.interface_number),
     };
-    console.log(payload,'payload')
     const response = await fetch(
       `${Environment.middleWareUrl}/CommonData/Download/ContactsAndEquipments`,
       {

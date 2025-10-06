@@ -625,7 +625,6 @@ export const getWoWfIdsByEquipmentId = (eqpId,sono) => {
             let wowfids = [];
             let wowfnames = [];
             for (let i = 0; i < selectResults?.rows?.length; i++) {
-            console.log(selectResults?.rows.item(i),'jbjwdjufgu')
               const attribute = JSON.parse(selectResults?.rows.item(i)?.attribute);
               wowfids.push(selectResults?.rows.item(i).work_order_workflow_id);
               wowfnames.push(attribute[0].name);

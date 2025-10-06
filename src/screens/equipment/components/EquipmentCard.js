@@ -383,7 +383,6 @@ const EquipmentCard = ({
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
-    console.log(item,'jgfjgefjkhhk')
     if(item?.woWfNames.length > 0){
       const wfNamesList = item?.woWfNames
         .map((field, index) => `${index + 1}. ${field}`)
@@ -443,7 +442,6 @@ const EquipmentCard = ({
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
-      console.log(woWfIds,'jgfjgefjkhhk')
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
         wowfId,
