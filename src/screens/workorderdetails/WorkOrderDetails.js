@@ -899,6 +899,25 @@ const needWoRender = isArrayPayload
     checkCoordinates();
   }, [woDetails]);
 
+    const fullAddress = [
+    woDetails?.Customer?.address?.street_1,
+    woDetails?.Customer?.address?.street_2,
+    woDetails?.Customer?.address?.city,
+    woDetails?.Customer?.address?.state,
+    woDetails?.Customer?.address?.zip,
+    woDetails?.Customer?.address?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+      const mapUrl = hasValidCoordinates
+    ? `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`
+    : fullAddress
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
+    : null;
+  
+    const iconColor = mapUrl ? Colors.black : '#f0eeed';
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -944,28 +963,19 @@ const needWoRender = isArrayPayload
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
-                      {hasValidCoordinates ? (
-                        <TouchableOpacity
-                          onPress={() =>
-                            Linking.openURL(
-                              `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`,
-                            )
-                          } style={{marginRight: 8}}>
-                          <LocationIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </TouchableOpacity>
-                      ) : (
-                        <View
-                          style={Workorderstyles.locationIconFigma(iconSize)}>
-                          <LocationIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{ color: '#f0eeed' }}
-                          />
-                        </View>
-                      )}
+
+                        {mapUrl ? (
+                          <TouchableOpacity onPress={() => Linking.openURL(mapUrl)}>
+                            <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                              <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+                            </View>
+                          </TouchableOpacity>
+                        ) : (
+                          <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                            <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+                          </View>
+                        )}
+
                       {communicationEnable === true && (
                         <TouchableOpacity
                           onPress={() => {
