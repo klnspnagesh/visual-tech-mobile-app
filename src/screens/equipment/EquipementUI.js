@@ -1046,6 +1046,12 @@ const EquipementUI = ({
   **Additional Fields to Extract:**
   Each item in the list below is a field that may appear with variations or abbreviations. Match even if the name is different (e.g., Field 1 may appear as "Fld 1" or similar). Use the exact name in "name" and return empty string if not found.
   
+  For additional fields needs to match the name with the name of the field extracted from the image, if not found return empty value.
+ If the name of the additional field name is "extra_field_1" value needs to be blank.
+
+
+ If an additional field is for example "Volts" and the image contaisn "Voltage", or "Volt", it should still be recognized and extracted.
+ 
   "AdditionalFields": [
   ${additionalFieldNames}
   ]
