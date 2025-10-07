@@ -166,6 +166,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       component: DivisionTypeTable,
       content: allTablesData.division,
     },
+     {
+      id: 19,
+      title: 'work order type',
+      component: EquipmentTypeTables,
+      content: allTablesData.work_order_type,
+    },
     {
       id: 21,
       title: 'master_form',
@@ -194,6 +200,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     Contact: require('../../assets/Images/ContactTables.png'),
     manufacturer: require('../../assets/Images/WoEqptTables.png'),
     'Equipment type': require('../../assets/Images/WoEqptTables.png'),
+    'work order type': require('../../assets/Images/WoEqptTables.png'),
     Division: require('../../assets/Images/woflowTable.png'),
     master_form: require('../../assets/Images/NotesTable.png'),
   };
@@ -215,15 +222,18 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       style={{
         flex: 1,
         paddingHorizontal: 10,
-        // justifyContent: 'center',
-        // alignItems: 'center',
-        // width: '100%',
       }}>
+       
       <FlatList
-        data={accordionData}
+        data={[...accordionData].sort((a, b) =>
+          a?.title?.toLowerCase().localeCompare(b?.title?.toLowerCase())
+        )}
         keyExtractor={item => item.id.toString()}
-        renderItem={({item}) => {
+        renderItem={({ item }) => {
           const isExpanded = expandedId === item.id;
+          if (!item?.content || item?.content?.length === 0) {
+            return null
+          }
           return (
             <View
               style={[
@@ -262,8 +272,13 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                       }}
                     />
                     <Text style={styles.headerTextStyle(fontSize)}>
-                      {item?.title?.toLowerCase().replace(/\s+/g, '_')}
+                      {item?.title
+                        ?.replace(/\s+/g, ' ')              // replace multiple spaces with one
+                        .replace(/[-_]/g, ' ')              // remove dashes and underscores, replace with space
+                        .replace(/^./, (char) => char.toUpperCase())}
                     </Text>
+
+
                   </View>
                   <Icon
                     name={
@@ -271,7 +286,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                     }
                     size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     color={Colors.shadow}
-                    style={{marginLeft: 3}}
+                    style={{ marginLeft: 3 }}
                   />
                 </View>
               </TouchableOpacity>
@@ -279,7 +294,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
           );
         }}
         showsVerticalScrollIndicator={false}
-        ListFooterComponent={<View style={{marginBottom: 20}} />}
+        ListFooterComponent={<View style={{ marginBottom: 20 }} />}
       />
     </View>
   );

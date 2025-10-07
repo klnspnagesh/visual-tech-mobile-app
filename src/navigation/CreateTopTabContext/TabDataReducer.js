@@ -35,9 +35,8 @@ export const initialState = {
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
   workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
-
+  eqptWoAttachments: []
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-  
 
 };
 
@@ -89,8 +88,10 @@ export const tabDataReducer = (state, action) => {
     case 'YES_OR_NO_MODAL_DATA':
       return {
         ...state,
-        yesOrNoModalData: {...state.yesOrNoModalData, ...action.payload},
-      };
+        yesOrNoModalData:{...state.yesOrNoModalData,...action.payload},
+      }
+    case 'SET_EQUP_ATTACH':
+      return {...state, eqptWoAttachments: action.payload};
     case 'RESET_STATE':
       return initialState; // Reset state to initial state
 

@@ -30,6 +30,7 @@ import {
   increaseIconSize,
   increaseFontSize,
   FontsValues,
+  equipmentDeleteProp
 } from '../../utils/Values';
 import Search from '../workorder/search/Search';
 
@@ -529,6 +530,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                           customerDesc: WoData?.WorkOrderDetails?.description,
                           WoData: WoData,
                         }}
+                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.workorder}
                       />
                     ))}
 
@@ -574,6 +576,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                           WoData: WoData,
                         }}
                         equipmentUpdate={equipmentUpdate}
+                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.workorder}
                       />
                     ))}
 

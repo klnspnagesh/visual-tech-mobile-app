@@ -57,6 +57,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    textAlignVertical: 'center'
     // marginTop: 8,
   }),
 

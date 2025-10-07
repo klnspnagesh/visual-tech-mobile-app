@@ -311,7 +311,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp.dev;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp;
 				PRODUCT_NAME = VTMAPP;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -342,7 +342,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp.dev;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp;
 				PRODUCT_NAME = VTMAPP;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -712,7 +712,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp.dev;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp;
 				PRODUCT_NAME = VTMAPP;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

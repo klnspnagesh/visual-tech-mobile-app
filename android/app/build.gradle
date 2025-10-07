@@ -25,8 +25,8 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053153
-        versionName "0.0.53"
+        versionCode 2025053175
+        versionName "0.0.75"
     }
 
     packagingOptions {
@@ -56,7 +56,7 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
-        }
+        }     
         release {
             resValue "string", "app_name", 
             project.hasProperty("MY_ENV") &&

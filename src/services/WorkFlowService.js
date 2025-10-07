@@ -126,6 +126,8 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         : Number(inpObj.reference_id),
       reference_type: inpObj.reference_type,
       uuid_uuid: inpObj.uuid_uuid,
+      device_local_db_id: 2,
+      action: APIMETHODS.POST,
     };
     console.log('checklineon130?????',newObj)
     const requestUrl =
@@ -151,6 +153,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
       handleAttachmentTable,
+      inpObj?.isConnected
     );
     console.log('checklineon155')
     if (results.rowsAffected > 0) {
@@ -262,6 +265,10 @@ export const UpdateWorkorderstep = async inpObj => {
       workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result || null,
+      reference_type: notesTagsTypes.work_order_workflow_step,
+      device_local_db_id: 2,
+      action: APIMETHODS.POST,
+      uuid: inpObj?.uuid_id
     };
     await insertTransactionFun(
       'step complete',
@@ -397,8 +404,8 @@ export const deleteWorkFlowAsync = async (
     const requestUrl =
       Environment.ninePackUrl +
       `/workorder_workflow/workflow/${MathTruncHandler(workflow_id)}/workorder_workflow/${MathTruncHandler(
-        MathTruncHandler(work_order_workflow_id),
-      )}/workorder_id/${MathTruncHandler(sono)}`;
+        work_order_workflow_id,
+      )}/workorder_id/${MathTruncHandler(sono)}/${uuidNo}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'workorder_workflow Delete',

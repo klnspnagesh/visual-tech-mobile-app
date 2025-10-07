@@ -169,7 +169,9 @@ const AddMemoryBoardNote = ({
 
   const clearDescription = () => {
     Keyboard.dismiss();
-    setDescription('');
+    setTimeout(() => {
+      setDescription('');
+    },150)
   };
 
 
@@ -194,8 +196,10 @@ const AddMemoryBoardNote = ({
 
   const handleCancelButton = () => {
     Keyboard.dismiss();
-    setDescription('');
-    ModalVisible();
+    setTimeout(() => {
+      setDescription('');
+      ModalVisible();
+    },150)
   };
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
@@ -209,40 +213,39 @@ const AddMemoryBoardNote = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}
-        style={{flex: 1,}}
-        onRequestClose={clearDescription}>
-                <KeyboardAvoidingView
-             style={{flex: 1}}
-             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-             >
-                  <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-
-        <TouchableOpacity
-          onPress={handleCancelButton}
-          style={styles.modalfirst}
-          disabled={loading}>
-          <View style={styles.centeredView}>
+        onRequestClose={clearDescription}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View style={styles.modalOverlay}>
+            <KeyboardAvoidingView
+              style={{ flex: 1 }}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+            >
+            <View style={styles.centeredView}>
               <View
                 style={styles.settingsmodalView(orientation)}
-                pointerEvents={loading === true ? 'none' : 'auto'}>
+                pointerEvents={loading ? 'none' : 'auto'}
+              >
+                {/* Header */}
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    text={`Add Memory Board Note`}
+                    text="Add Memory Board Note"
                   />
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                  <View
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}
+                  >
                     <TouchableOpacity onPress={aiHandler}>
-                      <MoleculeIcon width={iconSizeValue} height={iconSizeValue}  />
+                      <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={handleCancelButton}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
-              
-                </View>
+                  </View>
 
-                <View>
+                  {/* Note Label */}
                   <Text
                     style={{
                       marginRight: 10,
@@ -250,60 +253,62 @@ const AddMemoryBoardNote = ({
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                       letterSpacing: LettersSpacing.NORMAL,
                       color: Colors.Icon_black,
-                    }}>
+                    }}
+                  >
                     Note :
                   </Text>
-                </View>
+
+                {/* Text Input */}
                 <View style={styles.memorycontainer}>
                   <TextInput
                     multiline
                     placeholder="Please enter description."
                     value={description}
                     onChangeText={handleChange}
-
                     ref={memoryNoteRef}
                     style={{ color: Colors.black }}
-                  // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}
                   </Text>
                 </View>
 
-                <View>
+                  {/* Buttons */}
                   <View style={styles.buttons}>
                     <TouchableOpacity
                       style={styles.cancelButton}
-                      onPress={handleCancelButton}>
+                      onPress={handleCancelButton}
+                    >
                       <View
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'center',
-                        }}>
-                        <Text style={styles.buttonText2(fontSize)}>
-                          {Strings.CANCEL}
-                        </Text>
-
+                        }}
+                      >
+                        <Text style={styles.buttonText2(fontSize)}>{Strings.CANCEL}</Text>
                         <CloseMainIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
                       </View>
                     </TouchableOpacity>
+
                     <TouchableOpacity
                       style={styles.saveButton}
                       onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
                         saveMemoryBoardNote(uuidNo);
                       }}
-                      disabled={loading}>
+                      disabled={loading}
+                    >
                       <View
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'center',
-                        }}>
+                        }}
+                      >
                         {loading ? (
                           <ActivityIndicator
                             size="small"
@@ -326,21 +331,24 @@ const AddMemoryBoardNote = ({
                   </View>
                 </View>
               </View>
+            </KeyboardAvoidingView>
           </View>
-        </TouchableOpacity>
         </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
-     
-      {messageModalVisible && (<ShowMessageModal
+
+    {/* Optional: Additional modals */}
+    {messageModalVisible && (
+      <ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
         }}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
-      />)}
-       </Modal>
-    </>
+      />
+    )}
+  </Modal>
+</>
+
   );
 };
 
@@ -350,6 +358,12 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
     backgroundColor: Colors.modalbgColor,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // The background shade
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   headertext: fontSize => ({

@@ -42,7 +42,7 @@ export const FontsFamily = Platform.select({
   ios: {
     SOFIAPROBOLD: 'Roboto-Bold',
     SOFIAPRO: 'Roboto-Regular',
-    SOFIAPROSEMIBOLD: 'Roboto-Semi-Bold',
+    SOFIAPROSEMIBOLD: 'Roboto-Black',
     SOFIAPROREGULAR: 'Roboto-Regular',
     SOFIAPROMEDIUM: 'Roboto-Medium',
     ROBOTO: 'Roboto',
@@ -364,6 +364,10 @@ export const signTypes = {
   workorder: 'workorder_sign',
 }
 
+export const equipmentDeleteProp = {
+  workflow: 'workflow',
+  workorder: 'workorder',
+}
 
 export const getPersistentDeviceId = async () => {
   try {

@@ -132,7 +132,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   stepsIconsContainer: {
     flexDirection: 'row',
-    // backgroundColor: 'orange',
+    //  backgroundColor: 'orange',
     // alignItems: 'center',
     marginRight: 5,
   },
@@ -302,6 +302,7 @@ export const WorkFlowStyles = StyleSheet.create({
     // marginTop: 5,
     marginLeft: 25,
     paddingHorizontal: 5,
+    textAlignVertical: 'center' 
   }),
     eyeRequired: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -743,7 +744,6 @@ export const WorkFlowStyles = StyleSheet.create({
   addInpt: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    // marginTop: 2,
     paddingHorizontal: 5,
     borderRadius: 8,
     // backgroundColor: Colors.white,

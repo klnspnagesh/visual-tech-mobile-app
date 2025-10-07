@@ -7,26 +7,32 @@ import { MathTruncHandler } from "../../../components/MathTruncHandler";
 
 
 export const getSignFormMappings = async (
-    workFlowId,
-    workorder_workflow_id,
     currentAttachments,
     signatureBase64,
-    sono) => {
+    sono,
+    sinatureStep,
+) => {
+    const {
+        workflow_id: workFlowId,
+        work_order_workflow_id: workorder_workflow_id,
+        workorder_step_id,
+    } = sinatureStep
 
     // 1. Fetch workOrderWorkflowStep
     const workOrderWorkflowStep = await new Promise((resolve, reject) => {
         db.transaction(tx => {
             tx.executeSql(
                 'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-                [sono ? sono : 0, workorder_workflow_id ? workorder_workflow_id : 0],
+                [MathTruncHandler(sono) ? MathTruncHandler(sono) : 0, MathTruncHandler(workorder_workflow_id) ? MathTruncHandler(workorder_workflow_id) : 0],
                 (_, results) => resolve(results.rows.raw()),
                 (_, err) => reject(err)
             );
         });
     });
-
+    console.log(workOrderWorkflowStep,'workOrderWorkflowStep')
     // 2. Parse workflow steps
     const workflowSteps = workOrderWorkflowStep?.map(item => {
+      
         try {
             return {
                 choice_attribute: JSON.parse(item?.attribute)[0],
@@ -62,9 +68,12 @@ export const getSignFormMappings = async (
         });
     });
 
-    const matchedWorkflowStep = workflowSteps?.find((step) =>
+    const matchedViewFormStep = workflowSteps?.find((step) =>
         step?.choice_attribute?.step_type === 'Complete Form'
     )
+    const signatureStep = workflowSteps.find(
+        step => String(step?.woStepId) === String(workorder_step_id)
+    );
     const folderName = 'ninepack';
 
     const externalDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
@@ -75,7 +84,7 @@ export const getSignFormMappings = async (
 
     const originalFilePath = `${folderPath}/${originalFileName}`;
 
-    const newFileName = 'original_' + `${MathTruncHandler(matchedWorkflowStep?.woStepId)}_${mappings[0].name}`;
+    const newFileName = 'original_' + `${MathTruncHandler(matchedViewFormStep?.woStepId)}_${mappings[0].name}`;
 
     const newFilePath = `${folderPath}/${newFileName}`;
 
@@ -116,16 +125,14 @@ export const getSignFormMappings = async (
             } else {
                 fieldName = fieldName;
             }
-            const matchedStep = workflowSteps.find(
-                step =>
-                    step?.choice_attribute.master_form_field?.trim().toLowerCase() ===
-                    fieldName?.trim().toLowerCase(),
-            );
+            // compare fieldname with master form field of the desired signature step
+            const fieldNameMatched = signatureStep?.choice_attribute.master_form_field?.trim().toLowerCase() ===
+                fieldName?.trim().toLowerCase();
+            const matchedStep = fieldNameMatched ? signatureStep : null;
+            if (!matchedStep) {
+                return; // skip to next field
+            }
             if (matchedStep.choice_attribute.step_type === 'Signature') {
-                if (!matchedStep) {
-                    return; // skip to next field
-                }
-
                 const stepId = matchedStep ? matchedStep?.choice_attribute.workflow_step_id : null;
                 const woStep = workOrderWorkflowStep.find(
                     step => step?.workflow_step_id === stepId,
@@ -293,3 +300,66 @@ export const getSignFormMappings = async (
         };
     }
 }
+
+export const formatIfDate = (value) => {
+  if (!value) return value;
+
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return formatToMMDDYY(value);
+  }
+
+  if (typeof value === "string") {
+    value = value.trim();
+
+    // Only treat as ISO if it matches YYYY-MM-DDT... pattern
+    if (/^\d{1,4}-\d{1,4}-\d{1,4}T/.test(value)) {
+      value = value.split('T')[0]; // take date part only
+    }
+
+    // YYYY-MM-DD
+    const isoDashMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
+    if (isoDashMatch) return parseManualDate(isoDashMatch[2], isoDashMatch[3], isoDashMatch[1]);
+
+    // MM-DD-YY or DD-MM-YY / DD-MM-YYYY
+    const dashMatch = /^(\d{1,2})-(\d{1,2})-(\d{2}|\d{4})$/.exec(value);
+    if (dashMatch) return parseManualDate(dashMatch[1], dashMatch[2], dashMatch[3]);
+
+    // MM/DD/YY or DD/MM/YY
+    const slashMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(value);
+    if (slashMatch) return parseManualDate(slashMatch[1], slashMatch[2], slashMatch[3]);
+
+    // YYYY/MM/DD or YY/MM/DD
+    const ymdMatch = /^(\d{2}|\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(value);
+    if (ymdMatch) return parseManualDate(ymdMatch[2], ymdMatch[3], ymdMatch[1]);
+  }
+
+  return value;
+};
+
+// Parse manually and build Date safely
+const parseManualDate = (p1, p2, yearStr) => {
+  const n1 = parseInt(p1, 10);
+  const n2 = parseInt(p2, 10);
+  const year = parseInt(yearStr.length === 2 ? (parseInt(yearStr) < 50 ? '20'+yearStr : '19'+yearStr) : yearStr, 10);
+
+  // Heuristic: if part >12 → it must be day
+  let month, day;
+  if (n1 > 12 && n2 <= 12) { day = n1; month = n2; }
+  else if (n2 > 12 && n1 <= 12) { month = n1; day = n2; }
+  else { month = n1; day = n2; } // ambiguous → assume MM-DD
+
+  const date = new Date(year, month - 1, day);
+  if (!isNaN(date.getTime())) return formatToMMDDYY(date);
+
+  return `${pad2(month)}-${pad2(day)}-${String(year).slice(-2)}`;
+};
+
+// Format Date to MM-DD-YY
+const formatToMMDDYY = (date) => {
+  const month = String(date.getMonth()+1).padStart(2,'0');
+  const day = String(date.getDate()).padStart(2,'0');
+  const year = String(date.getFullYear());
+  return `${month}-${day}-${year}`;
+};
+
+const pad2 = (n) => String(n).padStart(2,'0');

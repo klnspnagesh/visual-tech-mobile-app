@@ -531,21 +531,21 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
 };
 
 export const getModifiedWoByDate = async workOrderNum => {
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-  const TechncianDate = await getLoginTimeStampStorageAsync(
-    Strings.FORMATTEDLOGINDATE,
-  );
-
-  const inpObj = {
-    TechCode: Tech_Id,
-    TechDate: TechncianDate,
-    SponsorId: Sponsor,
-    WoNo: Number(workOrderNum),
-  };
-
   try {
+    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+    const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const TechncianDate = await getLoginTimeStampStorageAsync(
+      Strings.FORMATTEDLOGINDATE,
+    );
     const token = await getUserFromStorageAsync(TOKEN);
+
+    const inpObj = {
+      TechCode: Tech_Id,
+      TechDate: TechncianDate,
+      SponsorId: Sponsor,
+      WoNo: workOrderNum ? Number(workOrderNum) : 0,
+    };
+
     const response = await fetch(
       Environment.middleWareUrl + `/CommonData/GetWobydate`,
       {
@@ -555,17 +555,16 @@ export const getModifiedWoByDate = async workOrderNum => {
           Accept: 'application/json',
           Authorization: `Bearer ${token}`,
         },
-
         body: JSON.stringify(inpObj),
       },
     );
 
     if (!response.ok) {
-      throw new Error('Network response was not ok');
+      const errorText = await response.text();
+      throw new Error(`Network response not ok: ${response.status}`);
     }
 
     const responseData = await response.json();
-
     return responseData?.data;
   } catch (error) {
     throw error;

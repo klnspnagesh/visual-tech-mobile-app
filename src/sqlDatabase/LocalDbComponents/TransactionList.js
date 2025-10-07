@@ -9,6 +9,7 @@ import React, {useState, useMemo} from 'react';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
+import JSONTree from 'react-native-json-tree'
 
 export default function TransactionList({item}) {
   const {fontSize} = useFontSize();
@@ -23,8 +24,42 @@ export default function TransactionList({item}) {
     item?.table_name === 'attachment'
       ? item?.transaction_data?.substring(0, 100)
       : item?.transaction_data;
+      
+      
+  function sortObjectKeys(obj) {
+    if (Array.isArray(obj)) {
+      return obj.map(sortObjectKeys); // sort inside array elements too
+    } else if (obj && typeof obj === 'object') {
+      return Object.keys(obj)
+        .sort()
+        .reduce((acc, key) => {
+          acc[key] = sortObjectKeys(obj[key]);
+          return acc;
+        }, {});
+    }
+    return obj; // primitive values (string, number, etc.)
+  }
+const whiteTheme = {
+  base00: Colors.white, // background
+  base01: Colors.white,
+  base02: Colors.white,
+  base03: Colors.black, // faint text
+  base04: Colors.black,
+  base05: Colors.black, // normal text
+  base06: Colors.black,
+  base07: Colors.black,
+  base08: Colors.black,
+  base09: Colors.black,
+  base0A: Colors.black,
+  base0B: Colors.black,
+  base0C: Colors.black,
+  base0D: Colors.black,
+  base0E: Colors.black,
+  base0F: Colors.black,
+};
 
-  const dataLines = transactionData?.split(/[\n,]+/) || [];
+const parsedItem = JSON.parse(transactionData);
+const sortedItem = sortObjectKeys(parsedItem);
 
   const containerStyle = useMemo(
     () => ({
@@ -40,6 +75,29 @@ export default function TransactionList({item}) {
     }),
     [isLandscape, width],
   );
+   
+
+  function cleanObject(obj) {
+  if (Array.isArray(obj)) {
+    return obj.map(cleanObject);
+  } else if (obj && typeof obj === 'object') {
+    return Object.keys(obj)
+      .filter(key => {
+        const val = obj[key];
+        // remove empty objects or null/undefined
+        return !(val && typeof val === 'object' && Object.keys(val).length === 0);
+      })
+      .reduce((acc, key) => {
+        const newKey = key.replace(/_/g, ' '); // replace underscores with space
+        acc[newKey] = cleanObject(obj[key]);
+        return acc;
+      }, {});
+  }
+  return obj; // primitive value
+}
+
+
+  const cleanedItem = cleanObject(sortedItem);
 
   return (
     <View style={containerStyle}>
@@ -80,19 +138,9 @@ export default function TransactionList({item}) {
           <Text style={styles.valueText}>{item?.client_id}</Text>
         </View>
       </TouchableOpacity>
-
       {expanded && (
-        <View style={{marginTop: 10}}>
-          {dataLines.map((line, index) => (
-            <Text
-              key={index}
-              style={[
-                styles.transactionDataValue(fontSize),
-                {marginBottom: 6},
-              ]}>
-              {line.trim()}
-            </Text>
-          ))}
+        <View style={{ marginTop: 10, backgroundColor: 'white', }}>
+          <JSONTree data={cleanedItem} invertTheme={false} theme={whiteTheme} hideRoot={true} shouldExpandNode={() => true} />
         </View>
       )}
     </View>

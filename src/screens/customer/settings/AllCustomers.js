@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Alert,
   FlatList,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -19,6 +20,8 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import {
+  customerCommonDataDownload,
+  getAllCustomersList,
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
   getCustomersOnlineAsync,
@@ -50,14 +53,15 @@ const AllCustomers = ({ route, navigation }) => {
   const [customerList, setCustomerList] = React.useState([]);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filteredCustomerList, setFilteredCustomerList] = React.useState([]);
+  const [custSearchLoad, setCustSearchLoad] = React.useState(false);
 
   const getCustomersList = React.useCallback(async () => {
     setLoading(true);
     try {
       if (route?.params?.IsConnected) {
-        const res = await getCustomersOnlineAsync();
-        setCustomerList(res?.data[0]?.objects);
-        setFilteredCustomerList(res?.data[0]?.objects);
+        const res = await getAllCustomersList();
+        setCustomerList(res?.data);
+        setFilteredCustomerList(res?.data);
       } else {
         const response = await getAllExistedCustomers();
         setCustomerList(response);
@@ -104,11 +108,15 @@ const AllCustomers = ({ route, navigation }) => {
 
   const handleSearchChange = text => {
     setSearchTerm(text);
-    const filteredAndSorted = customerList
-      .filter(item => item?.name?.toLowerCase().includes(text.toLowerCase()))
-      .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-    setFilteredCustomerList(filteredAndSorted);
   };
+
+  const getCustomerOnSearch = async() => {
+    setCustSearchLoad(true);
+    const res = await getAllCustomersList(searchTerm);
+    setCustomerList(res?.data);
+    setFilteredCustomerList(res?.data);
+    setCustSearchLoad(false);
+  }
 
   const goBackFun = () => {
     navigation.goBack();
@@ -121,6 +129,7 @@ const AllCustomers = ({ route, navigation }) => {
       await insertOneCustomerOnSelect(item);
       if (exists) {
         try {
+          await customerCommonDataDownload(item);
           const response = await getCustomerContactsOnlineAsync(
             Number(item.customer_id),
           );
@@ -176,7 +185,7 @@ const AllCustomers = ({ route, navigation }) => {
           saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
         ]);
 
-        route.params.getUserFromStorage(item);
+        route?.params?.getUserFromStorage(item);
         navigation.goBack();
       } catch (error) {
         Alert.alert('An error occurred while processing your request.');
@@ -229,12 +238,12 @@ const AllCustomers = ({ route, navigation }) => {
 
       <View style={styles.blueLine} />
 
-      <View style={WoDetailsStyles.searchTop}>
+      <View style={styles.searchView}>
         <Search
           onChangeText={handleSearchChange}
           placeholder={Strings.SEARCHCUSTOMER}
           placeholderTextColor={Colors.detailsSearch}
-          width={'98%'}
+          width={'83%'}
           height={SearchDimensions.HEIGHT}
           inputStyle={{
             fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -250,6 +259,19 @@ const AllCustomers = ({ route, navigation }) => {
           borderColor={Colors.gray4}
           iconColor={Colors.iconColor}
         />
+
+        <TouchableOpacity onPress={getCustomerOnSearch} disabled={custSearchLoad}>
+          {!custSearchLoad ? (
+            <View style={styles.searchButton}>
+              <Text style={styles.searchButtonText}>Search</Text>
+            </View>
+          ) : (
+            <View style={styles.searchButton}>
+              <ActivityIndicator size="small" color={Colors.white} />
+            </View>
+          )}
+        </TouchableOpacity>
+ 
       </View>
 
       {loading ? (
@@ -343,4 +365,23 @@ const styles = StyleSheet.create({
     color: Colors.black,
     marginTop: 10,
   }),
+  searchButton: {
+    padding: 8,
+    backgroundColor: Colors.blue7,
+    borderRadius: 8,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 5,
+    minWidth: '15%',
+  },
+  searchButtonText: {
+    textAlign: 'center',
+    color: Colors.white
+  },
+  searchView: {
+    marginTop: 4,
+    flexDirection: 'row',
+    paddingHorizontal: 8
+  }
 });

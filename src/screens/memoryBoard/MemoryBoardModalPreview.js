@@ -203,7 +203,9 @@ const MemoryBoardModalPreview = ({
 
   const clearDescription = () => {
     Keyboard.dismiss();
-    setDescription('');
+      setTimeout(() => {
+      setDescription('');
+    }, 150);
   };
 
   let orientation = HandleModeChange();
@@ -273,8 +275,10 @@ const MemoryBoardModalPreview = ({
 
   const handleCancelButton = () => {
     Keyboard.dismiss();
-    setDescription('');
+       setTimeout(() => {
+          setDescription('');
     ModalVisible();
+    }, 150);
   };
 
   const maxChars = 200;

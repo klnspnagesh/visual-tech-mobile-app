@@ -65,6 +65,7 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     // textAlign: 'center',
     // padding: 5,
     marginTop: 2,
+    textAlignVertical: 'center'
   }),
   instructionStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

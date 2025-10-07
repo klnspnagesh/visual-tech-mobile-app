@@ -62,6 +62,48 @@ export const getCustomersOnlineAsync = async () => {
   }
 };
 
+export const getAllCustomersList = async (custName) => {
+  try {
+
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const inputObj = {
+      custnameOrId: custName ? custName : "",
+      tags: "",
+      city: "",
+      contact: "",
+      page_no: 1,
+      count: 2000,
+    }
+
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/GetCustomersList`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body : JSON.stringify(inputObj)
+      },
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch customers: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getAllCustomersList error:', error);
+    throw error;
+  }
+};
+
 export const getCustomerContactsOnlineAsync = async custId => {
   try {
     if (!custId) {
@@ -1430,6 +1472,45 @@ export const getContactId = async () => {
       throw new Error('No network connection');
     }
   } catch (error) {
+    throw error;
+  }
+};
+
+export const customerCommonDataDownload = async (item) => {
+  try {
+    if (!item) {
+      throw new Error('Customer ID is required');
+    }
+    const token = await getUserFromStorageAsync(TOKEN);
+    const payload = {
+      customer_id: String(item?.customer_id),
+      interface_number: String(item?.interface_number),
+    };
+    console.log(payload,'payload')
+    const response = await fetch(
+      `${Environment.middleWareUrl}/CommonData/Download/ContactsAndEquipments`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch contacts: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getCustomerContactsOnlineAsync error:', error);
     throw error;
   }
 };

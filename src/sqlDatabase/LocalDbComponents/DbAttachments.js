@@ -14,7 +14,9 @@ import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
+import { generateUuidGlobal } from '../../services/Uuid';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -57,39 +59,51 @@ const insertattachmentlistFn = async (
 export const insertOrUpdateAttachment = async (
   attachment,
   handleAttachmentTable,
+  isConnected,
 ) => {
-  console.log('insertOrUpdateAttachment')
-  try {
-    return new Promise((resolve, reject) => {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
-            [MathTruncHandler(attachment?.reference_id), attachment?.filename],
-            (_, resultSet) => {
-              console.log(resultSet,'resultSet73',attachment,resultSet.rows.length > 0 &&
-                !attachment?.filename?.toLowerCase()?.includes('signature'))
-              if (
-                resultSet.rows.length > 0 &&
-                !attachment?.filename?.toLowerCase()?.includes('signature')
-              ) {
-                console.log('checkline73')
-                resolve(false);
-                return;
-              }
+  let step_type = '';
+  if (attachment?.reference_type === notesTagsTypes.work_order_workflow_step) {
+    step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
+    if (step_type === 'Signature') {
+      const item = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
+      if (item) {
+        const uuidNo = await generateUuidGlobal();
+        await DeleteAttachmnetById(isConnected, uuidNo, item?.id ? item?.id : item?.attachment_id);
+        await DeleteAttachmentFromDb(
+          item?.id ? item?.id : item?.attachment_id,
+          item?.reference_type,
+          item?.reference_id,
+          item?.file_name,
+        );
 
-              const updateQuery = `
-                UPDATE attachment
-                SET work_order_id = ?, 
-                    path_url = ?, 
-                    original_path_url = ?, 
-                    type = ?, 
-                    file_name = ?, 
-                    file_type = ?, 
-                    reference_type = ?, 
-                    uuid_id = ?
-                WHERE reference_id = ? AND file_name = ?
-              `;
+      }
+    }
+  }
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
+          [MathTruncHandler(attachment?.reference_id), attachment?.filename],
+          (_, resultSet) => {
+            if (resultSet.rows.length > 0 && step_type !== 'Signature') {
+              resolve(false);
+              return;
+            }
+
+            if(resultSet.rows.length > 0){
+            const updateQuery = `
+            UPDATE attachment
+            SET work_order_id = ?, 
+                path_url = ?, 
+                original_path_url = ?, 
+                type = ?, 
+                file_name = ?, 
+                file_type = ?, 
+                reference_type = ?, 
+                uuid_id = ?
+            WHERE reference_id = ? AND file_name = ?
+          `;
 
               const updateParams = [
                 attachment?.work_order_id,
@@ -112,65 +126,65 @@ export const insertOrUpdateAttachment = async (
                   // handleAttachmentTable();
                   typeof handleAttachmentTable === 'function' && handleAttachmentTable();
                   resolve('updated');
-                } else {
-                  const insertQuery = `
+                }
+              },
+              (_, updateError) => {
+                console.error('Update error:', updateError);
+                reject(updateError);
+              },
+            );
+            } else {
+              const insertQuery = `
                   INSERT INTO attachment 
                   (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id,created_date)
                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
                 `;
 
-                    const insertParams = [
-                      attachment?.uuid_uuid,
-                      attachment?.work_order_id,
-                      attachment?.file_path,
-                      attachment?.original_file_path,
-                      attachment?.file_type,
-                      attachment?.filename,
-                      attachment?.file_type,
-                      attachment?.reference_type,
-                      attachment?.reference_id,
-                      attachment?.uuid_uuid,
-                      attachment?.created_date,
-                    ];
+              const insertParams = [
+                attachment?.uuid_uuid,
+                attachment?.work_order_id,
+                attachment?.file_path,
+                attachment?.original_file_path,
+                attachment?.file_type,
+                attachment?.filename,
+                attachment?.file_type,
+                attachment?.reference_type,
+                attachment?.reference_id,
+                attachment?.uuid_uuid,
+                attachment?.created_date
+              ];
 
-                    tx.executeSql(
-                      insertQuery,
-                      insertParams,
-                      (_, insertResult) => {
-                        if (insertResult.rowsAffected > 0) {
-                          resolve('inserted');
-                        } else {
-                          resolve(false);
-                        }
-                      },
-                      (_, insertError) => {
-                        reject(insertError);
-                        return false;
-                      },
+              tx.executeSql(
+                insertQuery,
+                insertParams,
+                (_, insertResult) => {
+                  if (insertResult.rowsAffected > 0) {
+                    resolve('inserted');
+                  } else {
+                    console.warn(
+                      'Insert operation completed, but no rows were affected.',
                     );
                   }
                 },
-                (_, updateError) => {
-                  reject(updateError);
-                  return false;
+                (_, insertError) => {
+                  console.error('Insert error:', insertError);
+                  reject(insertError);
                 },
               );
-            },
-            (_, selectError) => {
-              reject(selectError);
-              return false;
-            },
-          );
-        },
-        transactionError => {
-          reject(transactionError);
-        },
-      );
-    });
-  } catch (error) {
-    console.error('insertOrUpdateAttachment error:', error);
-    throw error;
-  }
+            }
+          },
+          (_, selectError) => {
+            console.error('Select error:', selectError);
+            reject(selectError);
+          },
+        );
+      },
+      transactionError => {
+        console.error('Transaction error:', transactionError);
+        reject(transactionError);
+      },
+    );
+  });
 };
 
 
@@ -526,7 +540,7 @@ export const insertAttachment = async (
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
-      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete`;
+      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Attachment Delete',

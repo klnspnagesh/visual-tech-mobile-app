@@ -31,6 +31,7 @@ import {
   IconSizes,
   increaseIconSize,
   JustifyContentProps,
+  equipmentDeleteProp
 } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
@@ -965,7 +966,7 @@ const needWoRender = isArrayPayload
                             Linking.openURL(
                               `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`,
                             )
-                          }>
+                          } style={{marginRight: 8}}>
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1396,7 +1397,6 @@ const needWoRender = isArrayPayload
                     </View>
                   </View>
 
-                  {Object?.keys(contactDisplayObj)?.length === 0 && (
                     <TouchableOpacity
                       onPress={() => {
                         setCreateContactModal(!createContactModal);
@@ -1419,7 +1419,7 @@ const needWoRender = isArrayPayload
                         />
                       </View>
                     </TouchableOpacity>
-                  )}
+                  {/* )} */}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
@@ -1490,9 +1490,8 @@ const needWoRender = isArrayPayload
                               )}
                           </View>
                         </View>
-                        {communicationEnable === true && (
-                          <View style={WoDetailsStyles.callUser}>
-                            {contactDisplayObj?.telephone?.length !== 0 ? (
+                        <View style={WoDetailsStyles.callUser}>
+                                {contactDisplayObj?.telephone?.length !== 0 ? (
                               <TouchableOpacity
                                 onPress={() => {
                                   Linking.openURL(
@@ -1515,6 +1514,9 @@ const needWoRender = isArrayPayload
                               </View>
                             )}
 
+                        </View>
+                        {communicationEnable === true && (
+                          <View style={WoDetailsStyles.callUser}>
                             <TouchableOpacity
                               onPress={() =>
                                 navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -1618,7 +1620,7 @@ const needWoRender = isArrayPayload
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
                       {createEqpenable === true && (
-                        <TouchableOpacity
+                        <TouchableOpacity testID='DetailsEqpt'
                           onPress={() => {
                             if (workOrderList?.length > 0 || equipList > 0) {
                               setAddEquipmentModal(true);
@@ -1715,6 +1717,7 @@ const needWoRender = isArrayPayload
                         pageName={'workorder'}
                         equipmentUpdate={equipmentUpdate}
                         taglistupdate={value => tagUpdated(value)}
+                        deleteProp={equipmentDeleteProp?.workorder}
                       />
                     ))}
                 </View>
@@ -1776,7 +1779,7 @@ const needWoRender = isArrayPayload
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          <TouchableOpacity
+                          <TouchableOpacity testID='DetailsNote'
                             onPress={() => {
                               setNoteModalVisible(!isNoteModalVisible);
                             }}>

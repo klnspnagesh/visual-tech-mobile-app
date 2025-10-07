@@ -242,7 +242,7 @@ const WorkFlowAttachments = ({
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.flexContainer}>
       {/* First Row */}
       <View style={styles.mainView}>
         {firstRow?.map((it, index) => (
@@ -268,7 +268,7 @@ const WorkFlowAttachments = ({
         {!imageViewExpanded && hasRemaining && (
           <TouchableOpacity
             onPress={() => setImageViewExpanded(true)}
-            style={{ marginLeft: 4 }}>
+            style={styles.ml4}>
             <Image
               source={require('../../assets/Images/elipsehorizontal.png')}
               style={Workorderstyles.imgthreedots(iconSize)}
@@ -291,12 +291,7 @@ const WorkFlowAttachments = ({
               key={rowIndex}
               style={[
                 Workorderstyles.secondimgExpanded,
-                {
-                  flexDirection: 'row',
-                  flexWrap: 'nowrap',
-                  alignItems: 'center',
-
-                },
+                styles.imageViewStyles,
               ]}>
               {rowItems.map((it, index) => {
                 const adjustedIndex = firstRowCount + start + index;
@@ -319,7 +314,7 @@ const WorkFlowAttachments = ({
                     name={IconNames.CHEVRONUPOUTLINE}
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     color={Colors.black2}
-                    style={[Workorderstyles.imgLstIcon, { marginLeft: 6 }]}
+                    style={[Workorderstyles.imgLstIcon, styles.ml6]}
                   />
                 </TouchableOpacity>
               )}
@@ -363,7 +358,7 @@ const WorkFlowAttachments = ({
         handleImageIndex={handleImageIndex}
       />)}
 
-      {/* <View style={{padding: 3}} /> */}
+      
     </View>
   );
 };
@@ -382,6 +377,15 @@ const styles = StyleSheet.create({
     // marginLeft: 2,
     borderRadius: 3,
   }),
+  flexContainer:{flex:1},
+  ml4:{marginLeft: 4},
+  ml6:{marginLeft: 6},
+  imageViewStyles:{
+                  flexDirection: 'row',
+                  flexWrap: 'nowrap',
+                  alignItems: 'center',
+                  
+                }
 });
 
 export default React.memo(WorkFlowAttachments);

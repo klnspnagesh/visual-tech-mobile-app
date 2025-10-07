@@ -1215,6 +1215,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       } catch (error) { }
     };
     fetchData();
+
+    return () => { enableBackButton(navigation) };
   }, []);
 
   const convertToDateFormat = date => {
@@ -3057,6 +3059,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                             {item?.name}
                                           </Text>
                                         )}
+                                        {/* <ChatIcon
+                                          width={iconSizeValue}
+                                          height={iconSizeValue}
+                                        /> */}
                                       </View>
                                     </View>
                                     {item?.additional === true && (
@@ -3160,7 +3166,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                               {item.control_type !==
                                                 'Date' ? (
                                                 <TextInput
-                                                  multiline={true}
+                                                multiline={item.control_type === 'Numeric'
+                                                  ? false : true}
+                                                  returnKeyType='done'
                                                   maxLength={100}
                                                   style={[
                                                     CreateWoUiStyles.custEquipNbrInput(

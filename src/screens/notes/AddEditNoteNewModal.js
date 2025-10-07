@@ -544,8 +544,10 @@ const AddEditNoteNewModal = ({
     } else {
       setDiscription('');
     }
-        Keyboard.dismiss()
-    handleNoteModal();
+    Keyboard.dismiss()
+    setTimeout(() => {
+      handleNoteModal();
+    }, 175);
   };
   useEffect(() => {
     if (NoteModalVisible) {
@@ -576,17 +578,14 @@ const AddEditNoteNewModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={openModal}
-      style={{flex:1}}>
+      style={{flex: 1}}>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={styles.modalOverlay}>
           <KeyboardAvoidingView
-                     style={{flex: 1}}
-                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                     keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-                     >
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <TouchableOpacity
-        onPress={handleCancelButton}
-        style={styles.modalfirst}
-        disabled={noteLoading}>
+            style={{flex: 1}}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
+          {/* Modal actual content */}
         <View style={styles.centeredView}>
             <View
               style={styles.settingsmodalView(
@@ -595,26 +594,37 @@ const AddEditNoteNewModal = ({
                 keyboardVisible,
               )}
               pointerEvents={noteLoading ? 'none' : 'auto'}>
+              {/* HEADER */}
               <View style={styles.settingstxtView}>
                 <CustomText
                   txtStyle={styles.headertext(fontSize)}
                   text={isEdited ? `Edit Note` : `Add Note`}
                 />
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 15,
+                  }}>
                   <TouchableOpacity onPress={aiHandler}>
-                    <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                    <MoleculeIcon
+                      width={20}
+                      height={20}
+                      style={{marginTop: 2}}
+                    />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={handleCancelButton}>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
               </View>
+
+              {/* TEXT INPUT */}
               <View
                 style={[
                   styles.memorycontainer,
                   {minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 0},
                 ]}>
-                <View>
                   <TextInput
                     multiline
                     placeholder="Please enter description."
@@ -625,13 +635,15 @@ const AddEditNoteNewModal = ({
                       const newHeight = event.nativeEvent.contentSize.height;
                       setInputHeight(newHeight);
                     }}
-                    style={{color: colorScheme === 'dark' ? 'black' : 'black',margin: 8, }}
-                    // autoFocus={true}
+                    style={{
+                      color: 'black',
+                      margin: 8,
+                    }}
                     ref={noteRef}
                   />
-                </View>
               </View>
 
+              {/* BUTTONS */}
               <View style={styles.buttons}>
                 <TouchableOpacity
                   onPress={handleCancelButton}
@@ -672,26 +684,30 @@ const AddEditNoteNewModal = ({
                     <SaveIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 )}
-              
               </View>
             </View>
-        </View>
-      </TouchableOpacity>
-      </TouchableWithoutFeedback>
-</KeyboardAvoidingView>
-      {noteCannotBeSavedModal && (<NoteCannotBeSavedModal
+          </View>
+        </KeyboardAvoidingView>
+      </View>
+    </TouchableWithoutFeedback>
+
+    {noteCannotBeSavedModal && (
+      <NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
         props3={noteCannotBeSavedModal}
         navigation={navigation}
-      />)}
-      {messageModalVisible && (<ShowMessageModal
+      />
+    )}
+    {messageModalVisible && (
+      <ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
         }}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
-      />)}
+      />
+    )}
     </Modal>
   );
 };
@@ -702,6 +718,12 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: Colors.modalbgColor,
   },
+  modalOverlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0, 0, 0, 0.5)', // This adds the dimmed background
+  justifyContent: 'center',
+  alignItems: 'center',
+},
   buttonText2: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

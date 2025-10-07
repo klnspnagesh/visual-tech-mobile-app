@@ -802,15 +802,15 @@ const EquipementUI = ({
                     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     color: Colors.black,
                   }}>
-                  {item?.name}{' '}
+                  {item?.name}
                 </Text>
               </View>
-              <View>
+    
                 <Text>
-                  : {!item?.required && ' '}
-                  {item?.required && <Text style={{ color: 'red' }}> *</Text>}
+                  : {!item?.required && '   '}
+                  {item?.required && <Text style={{color: 'red'}}> *</Text>}
                 </Text>
-              </View>
+           
 
               {item.control_type !== 'Date' ? (
                 item?.additional === true && item?.control_type === 'Browse' ? (
@@ -2374,7 +2374,7 @@ const EquipementUI = ({
               justifyContent: 'center',
             }}
             mode={Strings.DATEE}
-            minimumDate={new Date()}
+            // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
             date={new Date(previousDate)}
             display="inline"
@@ -2410,7 +2410,7 @@ const EquipementUI = ({
             onConfirm={handleDateConfirmWarranty}
             display="inline"
             date={new Date(previousWarrentyDate)}
-            minimumDate={new Date()}
+            // minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
             onReset={() => {
               setWarrantyDate('');

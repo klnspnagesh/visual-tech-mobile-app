@@ -79,6 +79,7 @@ const DynamicTableInfo = ({route}) => {
 
     Contact: require('../../assets/Images/ContactTables.png'),
     'Equipment type': require('../../assets/Images/ContactTables.png'),
+     'Work Order type': require('../../assets/Images/ContactTables.png'),
     Division: require('../../assets/Images/WoWoFlowTable.png'),
     master_form: require('../../assets/Images/NotesTable.png'),
   };
@@ -119,13 +120,12 @@ const DynamicTableInfo = ({route}) => {
 
       manufacturer: item?.manufacturer_name,
       'Equipment type': item?.equipment_code,
+      'work order type': item?.work_order_type_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
       Division: ` ${item?.division_name}  ${item?.division_id}`,
-      master_form: `form_id :${item?.master_form_id}`,
+      master_form: ` ${item?.name} (${item?.master_form_id})`,
     };
-
-    const textValue = mapping[title];
-
+    const textValue = mapping[title]; 
     if (title === 'UUID' || title === 'WorkFlows') {
       return <Text style={styles.uuidtext(fontSize)}>{textValue}</Text>;
     }
@@ -138,18 +138,20 @@ const DynamicTableInfo = ({route}) => {
       );
     }
 
-    if (title === 'Contact') {
-      return (
-        <>
-          <Text style={styles.itemName(fontSize)}>{textValue}</Text>
-        </>
-      );
-    }
 
     return textValue ? (
       <Text style={styles.itemName(fontSize)}>{textValue}</Text>
     ) : null;
   };
+
+  const sortedData = Array.isArray(totalObj?.content)
+  ? [...totalObj.content].sort((a, b) => {
+      const valA = String(a.name || a.equipment_type || a.manufacturer_name || a.tag_data || a.work_order_type_code || a.label_workflow || a.workflow_name || '');
+      const valB = String(b.name || b.equipment_type || b.manufacturer_name || b.tag_data || b.work_order_type_code || b.label_workflow || b.workflow_name || '');
+      return valA.localeCompare(valB);
+    })
+  : [];
+
 
   return (
     <SafeAreaView style={styles.mainView}>
@@ -166,22 +168,33 @@ const DynamicTableInfo = ({route}) => {
             style={{
               fontSize: 18,
               fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-            }}>
-            {totalObj?.title?.trim().toLowerCase().replace(/\s+/g, '_')}
+            }}
+          >
+            {totalObj?.title
+              ?.trim()
+              .toLowerCase()
+              .replace(/[_\s]+/g, ' ')
+              .replace(/^./, (char) => char.toUpperCase())}
           </Text>
         </View>
+
       </View>
 
       <View style={{borderBottomColor: Colors.blue7, borderBottomWidth: 2}} />
 
       <View style={{marginBottom: 10, marginTop: 10}}>
         <Text style={styles.headerTextStyle(fontSize)}>
-          {totalObj?.title?.trim().toLowerCase().replace(/\s+/g, '_')}
+          {totalObj?.title
+            ?.trim()
+            .toLowerCase()
+            .replace(/[_\s]+/g, ' ')
+            .replace(/^./, (char) => char.toUpperCase())}
         </Text>
+
       </View>
 
       <FlatList
-        data={Array.isArray(totalObj?.content) ? totalObj.content : []}
+        data={sortedData}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({item, index}) => {
           const masterData = Object.hasOwn(item, 'pdf_mapping_fields')
@@ -205,9 +218,20 @@ const DynamicTableInfo = ({route}) => {
                 </View>
               </View>
               {expandedItems.includes(index) && (
-                <Text style={styles.itemDetails(fontSize)}>
-                  {JSON.stringify(masterData, null, 2)}
-                </Text>
+                <View style={{ padding: 10 }}>
+                  {Object.keys(masterData)
+                    .sort((a, b) => a.localeCompare(b))
+                    .map((key) => {
+                      const displayKey = key.replace(/_/g, ' ');
+                      const value = masterData[key];
+                      return (
+                        <Text key={key} style={styles.itemDetails(fontSize)}>
+                          {displayKey}: {String(value)}
+                        </Text>
+                      );
+                    })}
+                </View>
+
               )}
             </TouchableOpacity>
           );

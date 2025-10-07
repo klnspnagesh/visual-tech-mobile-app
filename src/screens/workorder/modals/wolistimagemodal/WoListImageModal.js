@@ -197,39 +197,39 @@ export const WoListImageModal = ({
   const progress = duration > 0 ? currentPosition / duration : 0;
 
   // --- Storage Permission ---
-  const requestStoragePermission = async () => {
-    try {
-      if (Platform.OS === 'android') {
-        if (Platform.Version >= 33) {
-          const readImages = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
-          );
-          const readVideos = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
-          );
-          if (readImages === PermissionsAndroid.RESULTS.GRANTED || readVideos === PermissionsAndroid.RESULTS.GRANTED) {
-            return true;
-          } else {
-            showToast('Permission Denied. This app needs permission to access media files.');
-            return false;
-          }
-        } else {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-            return true;
-          } else {
-            showToast('Permission Required. Please grant storage access to download files.');
-            return false;
-          }
-        }
-      }
-      return true;
-    } catch (error) {
-      return false;
-    }
-  };
+  // const requestStoragePermission = async () => {
+  //   try {
+  //     if (Platform.OS === 'android') {
+  //       if (Platform.Version >= 33) {
+  //         const readImages = await PermissionsAndroid.request(
+  //           PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
+  //         );
+  //         const readVideos = await PermissionsAndroid.request(
+  //           PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
+  //         );
+  //         if (readImages === PermissionsAndroid.RESULTS.GRANTED || readVideos === PermissionsAndroid.RESULTS.GRANTED) {
+  //           return true;
+  //         } else {
+  //           showToast('Permission Denied. This app needs permission to access media files.');
+  //           return false;
+  //         }
+  //       } else {
+  //         const granted = await PermissionsAndroid.request(
+  //           PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
+  //         );
+  //         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+  //           return true;
+  //         } else {
+  //           showToast('Permission Required. Please grant storage access to download files.');
+  //           return false;
+  //         }
+  //       }
+  //     }
+  //     return true;
+  //   } catch (error) {
+  //     return false;
+  //   }
+  // };
 
   const getUserFromStorage = React.useCallback(async () => {
     const loginuserName = await getUserFromStorageAsync(Strings.TECH_NAME);

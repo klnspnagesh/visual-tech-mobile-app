@@ -222,22 +222,22 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_MEMORY_BOARD_NOTE:
       await UpdateTransactionFun(
         transID,
-        data?.notesResponse?.note_id,
+        data?.recentview?.recent_view_id,
         JSON.stringify(data),
       );
       await UpdateTransactionInUUID(data, transID, clientId);
-      await upDateRecentViewAfterAsyn(transID, data, clientId, type);
-      await EditTransactionFun(clientId, tableName, data?.recent_view_id);
+      await upDateRecentViewAfterAsyn(transID, data?.recentview, clientId, type);
+      await EditTransactionFun(clientId, tableName, data?.recentview?.recent_view_id);
       break;
 
     case transactionType.TYPE_EDIT_MEMORY_BOARD_NOTE:
       await UpdateTransactionFun(
         transID,
-        data?.notesResponse?.note_id,
+        data?.recentview?.recent_view_id,
         JSON.stringify(data),
       );
       await UpdateTransactionInUUID(data, transID, clientId);
-      await InsertUpDateRecentViewAfterAsyn(data, data?.recent_view_id);
+      await InsertUpDateRecentViewAfterAsyn(data, data?.recentview?.recent_view_id);
       break;
 
     case transactionType.TYPE_ADD_TAGS:

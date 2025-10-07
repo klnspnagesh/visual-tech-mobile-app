@@ -49,7 +49,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
+import { equipmentDeleteProp, FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -57,8 +57,9 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
+import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
-const EquipmentCard = ({
+const EquipmentCard = ({ 
   item,
   index,
   woId,
@@ -70,6 +71,7 @@ const EquipmentCard = ({
   referencetype,
   work_order_workflow_id,
   taglistupdate,
+  deleteProp,
 }) => {
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
@@ -113,6 +115,8 @@ const EquipmentCard = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [equipDeleteProgress, setEquipDeleteProgress] = React.useState(false);
+
+   const {eqptWoAttachments, seteqptWoAttachments } = useTabData();
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -277,79 +281,11 @@ const EquipmentCard = ({
   }, [item?.equipment_id]);
 
   React.useEffect(() => {
-    getWoEquipmentAttachments();
+    if(eqptWoAttachments?.length == 0){
+      getWoEquipmentAttachments();
+    }
   }, [getWoEquipmentAttachments]);
 
-  const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
-    return new Promise((resolve, reject) => {
-      const workOrderId = woId || route?.params?.sono;
-      const custId = route?.params?.custNo || route?.params?.custItem;
-      if (!equipmentId || !workOrderId) {
-        return reject({
-          success: false,
-          message: 'Missing equipmentId or workOrderId',
-        });
-      }
-
-      db.transaction(tx => {
-        const isNumeric = /^\d+$/.test(equipmentId);
-        if (!isNumeric) {
-          tx.executeSql(
-            'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
-            [equipmentId, custId],
-            (tx, deleteResults) => {
-              const equipmentDeleted = deleteResults.rowsAffected > 0;
-            },
-          );
-        }
-        tx.executeSql(
-          'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
-          [equipmentId, workOrderId],
-          (tx, deleteResults) => {
-            const equipmentDeleted = deleteResults.rowsAffected > 0;
-
-            if (equipmentDeleted && workOrderWorkflowId !== 0) {
-              tx.executeSql(
-                `UPDATE work_order_workflow
-               SET equipment_id = ?
-               WHERE work_order_workflow_id = ?`,
-                ['', workOrderWorkflowId],
-                () => {
-                  resolve({
-                    success: true,
-                    message: 'Equipment deleted and workflow updated',
-                  });
-                },
-                (tx, error) => {
-                  console.error('Update failed:', error);
-                  reject({
-                    success: false,
-                    message: 'Equipment deleted but workflow update failed',
-                    error,
-                  });
-                },
-              );
-            } else {
-              resolve({
-                success: equipmentDeleted,
-                message: equipmentDeleted
-                  ? 'Equipment deleted'
-                  : 'No equipment found to delete',
-              });
-            }
-          },
-          (tx, error) => {
-            console.error('Delete failed:', error);
-            reject({
-              success: false,
-              message: 'Failed to delete equipment',
-              error,
-            });
-          },
-        );
-      });
-    });
-  };
   const deleteAttachmentsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -443,6 +379,7 @@ const EquipmentCard = ({
   const HandleEquipdelete = async () => {
     try {
       setEquipDeleteProgress(true);
+     if(deleteProp === equipmentDeleteProp?.workorder){
       const uuidNo = await generateUuidGlobal();
       const ids = await getAttachmentsEquipment(
         MathTruncHandler(eqpDeleteItem?.equipment_id),
@@ -465,18 +402,27 @@ const EquipmentCard = ({
           await taglistupdate(eqptTagsData[i]);
         }
       }
-
+     }
+     const wowfId = deleteProp === equipmentDeleteProp?.workorder ? 0 : MathTruncHandler(workorderworkflowid)
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
+        eqpDeleteItem?.work_order_id || route?.params?.sono,
+        wowfId,
+      );
+      const woWfIds = await getWoWfIdsByEquipmentId(
+        String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
-        MathTruncHandler(workorderworkflowid),
+        wowfId,
+        deleteProp !== equipmentDeleteProp?.workorder ? [workorderworkflowid] : woWfIds,
+        woId || route?.params?.sono,
+        route?.params?.custNo || route?.params?.custItem,
       );
       equipmentUpdate(
         String(eqpDeleteItem?.equipment_id),
-        MathTruncHandler(workorderworkflowid),
+        wowfId,
       );
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
@@ -601,6 +547,7 @@ const EquipmentCard = ({
     });
   };
   return (
+    <>
     <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity
         style={{ width: '100%', alignItems: 'center' }}
@@ -732,34 +679,28 @@ const EquipmentCard = ({
           <View
             style={{
               width: '100%',
-              justifyContent: 'flex-end',
+              justifyContent:"space-evenly",
               flexDirection: 'row',
+              flexWrap: 'wrap',
             }}>
-            <View style={{ width: '50%' }}>
               <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
-                {item?.model_number}
+                Model: {item?.model_number}
               </Text>
-            </View>
-            <View
-              style={{
-                width: '50%',
-                alignItems: 'flex-end',
-              }}>
               <Text
                 style={{
                   textAlign: 'right',
                   alignSelf: 'stretch',
                   fontFamily: FontsFamily.SOFIAPROMEDIUM,
                 }}>
-                {item?.serial_number}
+                Serial No: {item?.serial_number}
               </Text>
-            </View>
           </View>
           {cardViewExpanded === true && (
             <View>
               <ScrollView
                 contentContainerStyle={{ flexGrow: 1 }}
                 horizontal={false}
+                keyboardShouldPersistTaps={"handled"}
                 showsVerticalScrollIndicator={false}>
                 <View
                   style={{
@@ -841,7 +782,12 @@ const EquipmentCard = ({
             )}
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
-          <ColorModal
+
+          
+        </View>
+      </TouchableOpacity>
+    </View>
+    {ColorModalVisible && (<ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -854,7 +800,8 @@ const EquipmentCard = ({
             equipmentTag={true}
             referenceType={notesTagsTypes.equipment}
             pageName={route?.params?.pageName}
-          />
+          />)}
+
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview
               ModalVisible={() => setMemoryBoardPreview(false)}
@@ -882,30 +829,29 @@ const EquipmentCard = ({
               setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
             />
           )}
-          <DeleteTagModal
+          {DeleteTagModalVisible && (<DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}
             navigation={navigation}
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
-          />
-          {eqpDeletemodalVisible && (
-            <EquipmentDeleteModal
-              HandleEquipdelete={HandleEquipdelete}
-              HandleModalClose={() => setEqpDeleteModalVisible(false)}
-              DeleteItem={eqpDeleteItem}
-              eqpDeletemodalVisible={eqpDeletemodalVisible}
-              equipDeleteProgress={equipDeleteProgress}
-            />
-          )}
-          <TagNameModal
+          />)}
+         {eqpDeletemodalVisible && ( <EquipmentDeleteModal
+            HandleEquipdelete={HandleEquipdelete}
+            HandleModalClose={() => setEqpDeleteModalVisible(false)}
+            DeleteItem={eqpDeleteItem}
+            eqpDeletemodalVisible={eqpDeletemodalVisible}
+            equipDeleteProgress={equipDeleteProgress}
+          />)}
+          {TagNameModalVisible && (<TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
             handleTagNameCloseModal={TagNameModalVisible}
             navigation={navigation}
             tagfullname={TagFullName}
             workordernum={Wonum}
-          />
-          <AddMemoryBoardNote
+          />)}
+
+          {AddMemoryBoardModalVisible && (<AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}
             handleModal={AddMemoryBoardModalVisible}
             navigation={navigation}
@@ -916,9 +862,9 @@ const EquipmentCard = ({
             EQUIPMENTINFO={true}
             EQUIPMENTID={eqItem.equipment_id}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
-          />
-        {eqptImageModalVisible && (
-          <WoListImageModal
+          />)}
+
+          {eqptImageModalVisible && (<WoListImageModal
             ImageModal={() => seteqptImageModalVisible(false)}
             handleImage={eqptImageModalVisible}
             activeObject={selectedEqpImage}
@@ -932,22 +878,15 @@ const EquipmentCard = ({
             TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
             specificStepItem={attachmentItem?.reference_id}
             HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          />
-        )}
-
-        {deleteModal && (
-          <AttachmentDeleteModal
+          />)}
+         {deleteModal && ( <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}
             deleteModal={deleteModal}
             attachmentItem={attachmentItem}
             TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
             specificStepItem={attachmentItem?.reference_id}
-          />
-        )}
-
-        </View>
-      </TouchableOpacity>
-    </View>
+          />)}
+          </>
   );
 };
 
