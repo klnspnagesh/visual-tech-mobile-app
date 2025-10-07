@@ -393,7 +393,7 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                      <TouchableOpacity onPress={aiHandler}>
+                      <TouchableOpacity onPress={aiHandler} testID='aiButtontest'>
                         <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
                       </TouchableOpacity>
                       <TouchableOpacity

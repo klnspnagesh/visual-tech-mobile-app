@@ -605,7 +605,7 @@ const EquipDynamicHeader = ({
               ) : (
                 route?.params?.status !== 'Completed' &&
                 scrName && (
-                  <TouchableOpacity
+                  <TouchableOpacity testID='editEquipIcon'
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />

@@ -183,7 +183,7 @@ const NotesItem = ({
                 </View>
 
                 {showDeleteIcon && (
-                  <TouchableOpacity
+                  <TouchableOpacity testID='deleteNote'
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}

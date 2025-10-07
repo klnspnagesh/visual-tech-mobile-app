@@ -238,7 +238,7 @@ const AddMemoryBoardNote = ({
                     text={`Add Memory Board Note`}
                   />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                    <TouchableOpacity onPress={aiHandler}>
+                    <TouchableOpacity onPress={aiHandler} testID='aiButton'>
                       <MoleculeIcon width={iconSizeValue} height={iconSizeValue}  />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={handleCancelButton}>

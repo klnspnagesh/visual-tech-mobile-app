@@ -599,7 +599,7 @@ const AddEditNoteNewModal = ({
                   text={isEdited ? `Edit Note` : `Add Note`}
                 />
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                  <TouchableOpacity onPress={aiHandler}>
+                  <TouchableOpacity onPress={aiHandler} testID='aiButtonNotes'>
                     <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={handleCancelButton}>
