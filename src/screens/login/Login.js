@@ -42,7 +42,6 @@ import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import { LoginValidation } from './ValidateLogin';
 import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import { localdbSponsorMaintanance } from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import { localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
 import { useFontSize } from '../../components/FontSizeContext';
 
@@ -177,7 +176,6 @@ const Login = ({ navigation, EsLintIssues }) => {
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
-        localdbSponsorMaintanance(),
         downloadTagsBasedOnSponsor(),
         localdbMultiplePdfs(),
         initialBrowseData(),

@@ -29,7 +29,6 @@ import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {loginAsync} from '../../services/AuthService';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {dropqueries} from '../../sqlDatabase/Script.json';

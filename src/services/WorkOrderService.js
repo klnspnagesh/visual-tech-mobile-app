@@ -446,13 +446,10 @@ export const initialBrowseData = async () => {
 
 export const localdbBrowse = async (responseData) => {
   if (!responseData?.[0]?.objects?.length) {
-    console.log('⚠ No browse data to insert');
     return;
   }
 
   const browseItems = responseData[0].objects;
-
-  console.log(`🚀 Starting batch UPSERT for ${browseItems.length} browse items`);
 
   // Prepare formatted data
   const formattedItems = browseItems.map(item => ({
