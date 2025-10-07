@@ -97,7 +97,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   useEffect(() => {
     stopBackgroundTasks();
     fetchNetInfo();
-    UserData();
+    // UserData();
     getUserId();
     createQueryTables();
   }, []);
@@ -162,8 +162,9 @@ const Login = ({ navigation, EsLintIssues }) => {
   // -----------------------------
   const onLoginSuccessApiHandlers = async () => {
     try {
-      await insertWorkFlowlistFn();
-      await localdbStepSummary();
+      UserData();
+      insertWorkFlowlistFn();
+      localdbStepSummary();
 
       const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
@@ -210,7 +211,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       await new Promise(resolve => {
         InteractionManager.runAfterInteractions(async () => {
           try {
-            await insertOrReplaceBulkObjects(res.data);
+             insertOrReplaceBulkObjects(res.data);
           } catch (err) {
             console.log('insertOrReplaceBulkObjects error:', err);
           }
