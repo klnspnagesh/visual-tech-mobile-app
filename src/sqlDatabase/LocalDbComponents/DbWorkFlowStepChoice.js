@@ -4,8 +4,6 @@ import { getStepChoiceSummary } from '../../services/WorkFlowService';
 export const localdbStepChoice = async (stepChoice) => {
   let StepChoiceSummary = {};
 
-  console.log(stepChoice, 'stepChoice');
-
   if (!stepChoice) {
     StepChoiceSummary = await getStepChoiceSummary();
   } else {
@@ -18,11 +16,8 @@ export const localdbStepChoice = async (stepChoice) => {
 
   const items = StepChoiceSummary?.data?.stepsChoiceSummary || [];
   if (!items.length) {
-    console.log('⚠ No step choices to insert');
     return;
   }
-
-  console.log(`🚀 Starting batch UPSERT for ${items.length} workflow_step_choice items`);
 
   // Columns in the table
   const columns = [
@@ -79,8 +74,6 @@ export const localdbStepChoice = async (stepChoice) => {
       }
     );
   }
-
-  console.log('✅ All batches processed for workflow_step_choice');
 };
 
 export default localdbStepChoice;

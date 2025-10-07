@@ -40,12 +40,11 @@ import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSte
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
-import {LoginValidation} from './ValidateLogin';
-import {localdbAllTechnicians} from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
-import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
-import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
-import {useFontSize} from '../../components/FontSizeContext';
+import { LoginValidation } from './ValidateLogin';
+import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
+import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import { localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
+import { useFontSize } from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import {
@@ -170,14 +169,12 @@ const Login = ({ navigation, EsLintIssues }) => {
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
 
-      await Promise.all([
-              
+      await Promise.all([              
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
-        localdbSponsorMaintanance(),
         downloadTagsBasedOnSponsor(),
         localdbMultiplePdfs(),
         initialBrowseData(),
@@ -205,6 +202,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       await runOnLoginSuccessDirectly();
 
       const res = await workorderListAsync();
+      console.log(res,'resresresresres')
       if (!res?.data) throw new Error('workorderListAsync returned no data');
 
       await new Promise(resolve => {

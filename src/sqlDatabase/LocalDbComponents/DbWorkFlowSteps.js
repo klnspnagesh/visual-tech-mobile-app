@@ -153,8 +153,6 @@ export const localdbStepSummary = async (stepsSummary) => {
     );
 
   }
-
-  console.log('✅ All batches processed');
 };
 
 const verifyData = workflowStepId => {
