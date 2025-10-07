@@ -51,6 +51,7 @@ import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerSer
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const Workorder = ({ navigation, route }) => {
   const { resetState } = useTabData();
@@ -68,6 +69,8 @@ const Workorder = ({ navigation, route }) => {
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
   const isConnected = useIsConnected();
+  const state = UseAppContext();
+const { isInitialLogin ,handleSetInitialLogin} = state;
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
       // await uploadTransactions();
@@ -223,22 +226,24 @@ const Workorder = ({ navigation, route }) => {
 
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
-
     try {
-      const res = await workorderListAsync();
-      if (!res?.data)
-        throw new Error('workorderListAsync returned no data?>>>>');
+      if(!isInitialLogin){
+        const res = await workorderListAsync();
+        if (!res?.data)
+          throw new Error('workorderListAsync returned no data?>>>>');
+  
+        await insertOrReplaceBulkObjects(res?.data);
+      }
+      handleSetInitialLogin(false)
 
-      await insertOrReplaceBulkObjects(res?.data);
-
-      const assignmentData = res?.data?.find(
-        item => item?.tableName === 'assignment',
-      );
+      // const assignmentData = res?.data?.find(
+      //   item => item?.tableName === 'assignment',
+      // );
 
       const woIds = [
         ...new Set(
-          assignmentData?.objects
-            ?.map(obj => obj?.work_order_id)
+          resList?.data
+            ?.map(obj => obj?.id)
             .filter(Boolean),
         ),
       ];
@@ -260,7 +265,6 @@ const Workorder = ({ navigation, route }) => {
         try {
           const deviceRes = await addDeviceDetailsfun(deviceInput);
         } catch (e) {
-          console.warn('Failed to save device details:>>>>', e.message);
         }
       }
 
@@ -308,16 +312,10 @@ const Workorder = ({ navigation, route }) => {
               (await insertOrReplaceBulkObjects(memoryBoardData));
             await fetchMediaapi([customer]);
           } catch (e) {
-            console.warn(
-              'Customer data fetch failed for:',
-              customer?.Customer?.id,
-              e.message,
-            );
           }
         }
       }
     } catch (error) {
-      console.error('Background task error >>>>>>>>>>', error);
     } finally {
       EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
     }
@@ -328,7 +326,6 @@ const Workorder = ({ navigation, route }) => {
     try {
       return await DeviceInfo.getDeviceName();
     } catch (e) {
-      console.warn('Device name fetch failed:', e.message);
       return null;
     }
   };
@@ -337,7 +334,6 @@ const Workorder = ({ navigation, route }) => {
     try {
       return await DeviceInfo.getDeviceId();
     } catch (e) {
-      console.warn('Device ID fetch failed:', e.message);
       return 'unknown';
     }
   };
@@ -399,7 +395,6 @@ const Workorder = ({ navigation, route }) => {
     try {
       const Woattachments = await getRefAllMedia(Id);
       if (!Woattachments?.attachments) {
-        console.warn('No attachments found for work order:', Id);
         return;
       }
 
@@ -410,10 +405,6 @@ const Workorder = ({ navigation, route }) => {
           );
 
           if (!originalImagesOfWo?.data) {
-            console.warn(
-              'Missing data in originalImagesOfWo:',
-              originalImagesOfWo,
-            );
             return attachment;
           }
 
@@ -427,7 +418,6 @@ const Workorder = ({ navigation, route }) => {
 
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
-      console.error('Error in fetchMediaapi:', bgError);
     }
   };
 
@@ -457,7 +447,6 @@ const Workorder = ({ navigation, route }) => {
             // );
             // setWorkOrderList(previous => [...previous, newNotes]);
           } catch (error) {
-            console.error('Error fetching data:', error);
           } finally {
             resetFlagForSocketRender(); // Reset the flag after data fetch
           }
