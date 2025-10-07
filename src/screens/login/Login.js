@@ -183,7 +183,6 @@ const Login = ({ navigation, EsLintIssues }) => {
         initialBrowseData(),
       ]);
     } catch (err) {
-      console.log('onLoginSuccessApiHandlers error:', err);
       throw err;
     }
   };
@@ -213,7 +212,6 @@ const Login = ({ navigation, EsLintIssues }) => {
           try {
              insertOrReplaceBulkObjects(res.data);
           } catch (err) {
-            console.log('insertOrReplaceBulkObjects error:', err);
           }
           resolve();
         });
@@ -221,7 +219,6 @@ const Login = ({ navigation, EsLintIssues }) => {
 
       return true;
     } catch (error) {
-      console.log('createTable error:', error);
       throw error;
     }
   };
@@ -308,7 +305,6 @@ const Login = ({ navigation, EsLintIssues }) => {
         offlinePinLoginHandler(res);
       }
     } catch (error) {
-      console.log('handleButton error:', error);
     } finally {
       setIsLoading(false);
     }

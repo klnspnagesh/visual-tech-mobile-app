@@ -19,7 +19,6 @@ export const CustomisedBGActions = (event) => {
 
         case 'on_login_success':
           if (Flags.isLoginSuccessRunning) {
-            console.log('Login success already running, skipping...');
             BackgroundFetch.finish(taskId); // finish immediately
             return;
           }

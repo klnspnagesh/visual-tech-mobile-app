@@ -226,7 +226,6 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
 
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
-console.log(isInitialLogin,'isInitialLoginisInitialLogin')
     try {
       if(!isInitialLogin){
         const res = await workorderListAsync();
@@ -266,7 +265,6 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
         try {
           const deviceRes = await addDeviceDetailsfun(deviceInput);
         } catch (e) {
-          console.warn('Failed to save device details:>>>>', e.message);
         }
       }
 
@@ -314,16 +312,10 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
               (await insertOrReplaceBulkObjects(memoryBoardData));
             await fetchMediaapi([customer]);
           } catch (e) {
-            console.warn(
-              'Customer data fetch failed for:',
-              customer?.Customer?.id,
-              e.message,
-            );
           }
         }
       }
     } catch (error) {
-      console.error('Background task error >>>>>>>>>>', error);
     } finally {
       EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
     }
@@ -334,7 +326,6 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
     try {
       return await DeviceInfo.getDeviceName();
     } catch (e) {
-      console.warn('Device name fetch failed:', e.message);
       return null;
     }
   };
@@ -343,7 +334,6 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
     try {
       return await DeviceInfo.getDeviceId();
     } catch (e) {
-      console.warn('Device ID fetch failed:', e.message);
       return 'unknown';
     }
   };
@@ -405,7 +395,6 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
     try {
       const Woattachments = await getRefAllMedia(Id);
       if (!Woattachments?.attachments) {
-        console.warn('No attachments found for work order:', Id);
         return;
       }
 
@@ -416,10 +405,6 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
           );
 
           if (!originalImagesOfWo?.data) {
-            console.warn(
-              'Missing data in originalImagesOfWo:',
-              originalImagesOfWo,
-            );
             return attachment;
           }
 
@@ -433,7 +418,6 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
 
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
-      console.error('Error in fetchMediaapi:', bgError);
     }
   };
 
@@ -463,7 +447,6 @@ console.log(isInitialLogin,'isInitialLoginisInitialLogin')
             // );
             // setWorkOrderList(previous => [...previous, newNotes]);
           } catch (error) {
-            console.error('Error fetching data:', error);
           } finally {
             resetFlagForSocketRender(); // Reset the flag after data fetch
           }
