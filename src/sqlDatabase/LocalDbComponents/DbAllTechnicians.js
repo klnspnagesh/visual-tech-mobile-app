@@ -9,11 +9,11 @@ export const localdbAllTechnicians = async () => {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
     if (!allTechnicians?.data?.length) {
-      console.log("⚠ No technicians found to insert");
+     
       return;
     }
 
-    console.log(`🚀 Starting batch UPSERT for ${allTechnicians.data.length} technicians`);
+ 
 
     // Build the SQL placeholders array
     const placeholders = allTechnicians.data.map(() => `(?, ?, ?, ?, ?)`).join(',');
@@ -33,8 +33,8 @@ export const localdbAllTechnicians = async () => {
       tx => {
         tx.executeSql(insertQuery, params);
       },
-      error => console.error("❌ Batch UPSERT failed:", error.message),
-      () => console.log("✅ Batch UPSERT completed successfully (no explicit loop)")
+      error => {},
+      () =>{}
     );
 
   } catch (error) {

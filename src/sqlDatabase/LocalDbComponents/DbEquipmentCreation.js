@@ -768,13 +768,10 @@ export const deleteEquipmentByIdLocal = (
         'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
         [equipmentId, workOrderId],
         (tx, deleteResults) => {
-          const equipmentDeleted = deleteResults.rowsAffected > 0;
-          if (equipmentDeleted) {
             resolve({
               success: true,
               message: 'Equipment Removed',
             });
-          }
         },
         (tx, error) => {
           console.error('Remove failed:', error);

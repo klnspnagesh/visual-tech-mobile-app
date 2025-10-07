@@ -22,7 +22,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
-import {getEquipmentBasedOnWoWfId, getTagsByReferenceId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import {getEquipmentBasedOnWoWfId, getTagsByReferenceId, getWoWfIdsByEquipmentId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {
@@ -35,6 +35,7 @@ import Strings from '../../../utils/Strings';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { postTagsAsync } from '../../../services/TagService';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -47,11 +48,13 @@ const AddEquipment = ({route, navigation}) => {
   const [removedEquip, setRemovedEquip] = React.useState([]);
   const [bulkSave, setBulkSave] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
 
-  const {setWorkOrderList} = useTabData();
+  const {setWorkOrderList,setworkflows} = useTabData();
 
   const uiBackHandler = () => {
     if (
@@ -189,42 +192,70 @@ const AddEquipment = ({route, navigation}) => {
   };
   const updateWorkorderWorkflowEquipment = async (woId, eqipId) => {
     try {
-      db.transaction(tx => {
-        tx.executeSql(
-          `select * from work_order_workflow where work_order_id = ? AND equipment_id = ?`,
-          [MathTruncHandler(woId), MathTruncHandler(eqipId)],
-          (_tx, selectResults) => {
-            if (selectResults?.rows?.length > 0) {
-              for(let i = 0; i<selectResults?.rows?.length; i++){
-              const wowfId = selectResults?.rows.item(i)?.work_order_workflow_id;
+      return new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT * FROM work_order_workflow WHERE work_order_id = ? AND equipment_id = ?`,
+            [MathTruncHandler(woId), MathTruncHandler(eqipId)],
+            (_tx, selectResults) => {
 
-              tx.executeSql(
-                `UPDATE work_order_workflow
-               SET equipment_id = ?
-               WHERE work_order_workflow_id = ?`,
-                ['', MathTruncHandler(wowfId)],
-                () => {
-                  resolve({
-                    success: true,
-                    message: 'workflow updated',
-                  });
-                },
-                (tx, error) => {
-                  console.error('workflow Update failed:', error);
-                  reject({
-                    success: false,
-                    message: 'workflow update failed',
-                    error,
-                  });
-                },
-              );
-            }
-            }
-          },
-        );
+              // If no rows found, resolve early
+              if (!selectResults?.rows?.length) {
+                resolve({
+                  success: false,
+                  message: 'No matching records found',
+                });
+                return;
+              }
 
+              // Otherwise, loop and update
+              const total = selectResults.rows.length;
+              let completed = 0;
+
+              for (let i = 0; i < total; i++) {
+                const wowfId = selectResults.rows.item(i).work_order_workflow_id;
+                
+                tx.executeSql(
+                  `UPDATE work_order_workflow SET equipment_id = ? WHERE work_order_workflow_id = ?`,
+                  ['', MathTruncHandler(wowfId)],
+                  () => {
+                    completed++;
+                    if (completed === total) {
+                      resolve({
+                        success: true,
+                        message: 'Workflow updated successfully',
+                      });
+                    }
+                  },
+                  (tx, error) => {
+                    console.error('Workflow update failed:', error);
+                    reject({
+                      success: false,
+                      message: 'Workflow update failed',
+                      error,
+                    });
+                  },
+                );
+              }
+            },
+            (tx, error) => {
+              console.error('Select query failed:', error);
+              reject({
+                success: false,
+                message: 'Select query failed',
+                error,
+              });
+            },
+          );
+        });
       });
-    } catch (error) { }
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Unexpected error in updateWorkorderWorkflowEquipment',
+        error,
+      };
+    }
   };
   const getTagsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
@@ -276,6 +307,61 @@ const AddEquipment = ({route, navigation}) => {
     setWoEquipList(updated_currentEquipments);
   };
 
+  const warningBeforeDelete = async () => {
+    const updated_removedEquip = removedEquip?.filter(
+        item =>
+          !woEquipList?.some(it => MathTruncHandler(it?.equipment_id) === MathTruncHandler(item?.equipment_id)),
+      );
+      if(updated_removedEquip?.length > 0){
+        const wflwEquipments = [];
+        for (const equipItem of updated_removedEquip) {
+          const item = await getWoWfIdsByEquipmentId(
+            String(equipItem?.equipment_id),
+            route?.params?.sono,
+          );
+          if (item?.woWfNames.length > 0) {
+            const tiedEqipment ={
+              name: `${equipItem?.equipment_type}/${equipItem?.manufacturer_code}`,
+              workflows: item?.woWfNames
+            }
+            wflwEquipments?.push(tiedEqipment);
+          }
+        }
+        if(wflwEquipments?.length > 0){
+          const formattedList = wflwEquipments.map((item, index) => (
+            <View key={index} style={{ marginBottom: 10 }}>
+              <Text style={{ fontWeight: 'bold' }}>
+                {index + 1}. {item.name}
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginLeft: 15, marginTop: 2 }}>
+                <Text style={{ fontWeight: '600' }}>Workflows: </Text>
+                {item.workflows.map((wf, i) => (
+                  <Text key={i} style={{ marginRight: 6 }}>
+                    {wf}
+                    {i !== item.workflows.length - 1 ? ',' : ''}
+                  </Text>
+                ))}
+              </View>
+            </View>
+          ));
+          setMessageModalVisible(true);
+          setShowMessage(
+            <View>
+              <Text style={{ color: Colors.red, marginBottom: 10 }}>
+                The following equipment(s) are tied to the workflow(s) listed below.{"\n"}
+                Are you sure you want to remove them?
+              </Text>
+              {formattedList}
+            </View>
+          );
+        }else{
+          handleAddEquipmentSave();
+        }
+    }else{
+      handleAddEquipmentSave();
+    }
+    };
+
   const handleAddEquipmentSave = async () => {
     setBulkSave(true);
     try {
@@ -326,8 +412,24 @@ const AddEquipment = ({route, navigation}) => {
         }
 
         await updateWorkorderEquipment(route?.params?.sono, eqipIds);
-        for(const id of eqipIds){
-        await updateWorkorderWorkflowEquipment(route?.params?.sono,id);
+        for (const id of eqipIds) {
+          const woWfIds = await getWoWfIdsByEquipmentId(
+            String(id),
+            route?.params?.sono,
+          );
+          if (woWfIds?.ids?.length > 0) {
+            for (const wfid of woWfIds.ids) {
+              setworkflows(prevWorkflows =>
+                prevWorkflows.map(workflow => {
+                  const isTargetWorkflow = workflow.work_order_workflow_id.toString() === wfid.toString();
+                  return isTargetWorkflow
+                    ? { ...workflow, Equipments: [] }
+                    : workflow;
+                }),
+              );
+            }
+          }
+          await updateWorkorderWorkflowEquipment(route?.params?.sono, id);
         }
       }
       const filtered_list = woEquipList?.filter(item => !item?.work_order_id);
@@ -537,7 +639,7 @@ const AddEquipment = ({route, navigation}) => {
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
         route={route}
-        handleAddEquipmentSave={handleAddEquipmentSave}
+        handleAddEquipmentSave={warningBeforeDelete}
         bulkSave={bulkSave}
         pageName={pageName}
         creation_type={route?.params.creation_type}
@@ -660,6 +762,21 @@ const AddEquipment = ({route, navigation}) => {
             )}
           />
       </View>
+      {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+          handleAddEquipmentSave();
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+        type={'equipmentDelete'}
+        closeModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+          getWoEquipmentList();
+        }}
+      />)}
     </SafeAreaView>
   );
 };

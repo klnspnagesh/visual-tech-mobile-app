@@ -482,8 +482,8 @@ export const localdbBrowse = async (responseData) => {
         params
       );
     },
-    error => console.error('❌ Batch UPSERT browse failed:', error.message),
-    () => console.log('✅ Batch UPSERT browse completed successfully')
+    error => {},
+    () =>{}
   );
 };
 

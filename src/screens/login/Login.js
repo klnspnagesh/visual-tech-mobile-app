@@ -96,8 +96,7 @@ const Login = ({ navigation, EsLintIssues }) => {
 
   useEffect(() => {
     stopBackgroundTasks();
-    fetchNetInfo();
-    // UserData();
+    fetchNetInfo();  
     getUserId();
     createQueryTables();
   }, []);
@@ -161,10 +160,11 @@ const Login = ({ navigation, EsLintIssues }) => {
   // 1️⃣ onLoginSuccessApiHandlers
   // -----------------------------
   const onLoginSuccessApiHandlers = async () => {
+
     try {
-      UserData();
-      insertWorkFlowlistFn();
-      localdbStepSummary();
+       UserData();
+       insertWorkFlowlistFn();
+       localdbStepSummary();
 
       const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
@@ -173,7 +173,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       await Promise.all([
               
         localdbAllTechnicians(),
-  localdbStepChoice(undefined),
+        localdbStepChoice(undefined),
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
@@ -183,7 +183,6 @@ const Login = ({ navigation, EsLintIssues }) => {
         initialBrowseData(),
       ]);
     } catch (err) {
-      console.log('onLoginSuccessApiHandlers error:', err);
       throw err;
     }
   };
@@ -213,7 +212,6 @@ const Login = ({ navigation, EsLintIssues }) => {
           try {
              insertOrReplaceBulkObjects(res.data);
           } catch (err) {
-            console.log('insertOrReplaceBulkObjects error:', err);
           }
           resolve();
         });
@@ -221,7 +219,6 @@ const Login = ({ navigation, EsLintIssues }) => {
 
       return true;
     } catch (error) {
-      console.log('createTable error:', error);
       throw error;
     }
   };
@@ -308,7 +305,6 @@ const Login = ({ navigation, EsLintIssues }) => {
         offlinePinLoginHandler(res);
       }
     } catch (error) {
-      console.log('handleButton error:', error);
     } finally {
       setIsLoading(false);
     }

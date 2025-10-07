@@ -17,11 +17,11 @@ export const localdbStepSummary = async (stepsSummary) => {
 
   const items = workOrderStepsSummary?.data?.stepsSummary || [];
   if (!items.length) {
-    console.log('⚠ No workflow steps to insert');
+ 
     return;
   }
 
-  console.log(`🚀 Starting batch UPSERT for ${items.length} workflow steps`);
+
 
   // Columns in the table
   const columns = [
@@ -135,14 +135,11 @@ export const localdbStepSummary = async (stepsSummary) => {
          series_number = excluded.series_number`,
           params,
           (_tx, _results) => {
-            console.log('✅ Batch insert success');
+         
             // ❌ Remove this -> return false;
           },
           (_tx, error) => {
-            console.error('❌ Batch insert failed:');
-            console.log('Code:', error.code);
-            console.log('Message:', error.message);
-            console.log('Raw Error Object:', JSON.stringify(error, null, 2));
+           
             return true; // ✅ Important: Tell SQLite that the error was handled
           }
         );
@@ -151,7 +148,7 @@ export const localdbStepSummary = async (stepsSummary) => {
         console.error('❌ Transaction-level failure:', JSON.stringify(error, null, 2));
       },
       () => {
-        console.log('✅ Transaction completed');
+       
       }
     );
 

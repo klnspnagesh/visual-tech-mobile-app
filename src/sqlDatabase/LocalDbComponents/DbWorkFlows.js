@@ -23,11 +23,11 @@ export const insertWorkFlowlistFn = async (workflows) => {
 
   const items = workflowRes?.data?.workflow || [];
   if (!items.length) {
-    console.log('⚠ No workflows to insert');
+  
     return;
   }
 
-  console.log(`🚀 Starting batch UPSERT for ${items.length} workflows`);
+
 
   // Format all items
   const formattedItems = items.map(item => ({
@@ -273,7 +273,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
               if (result.rowsAffected > 0) {
                 if (equipId > 0) {
                   try {
-                    await deleteEquipmentById(_tx, equipId, sono);
+                    // await deleteEquipmentById(_tx, equipId, sono);
                     deleteWorkflowEquipFun(
                       equipId,
                       work_order_workflow_id,
