@@ -8,62 +8,60 @@ import {notesTagsTypes} from '../../utils/constants';
 import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 
-export const insertWorkFlowlistFn = async workflows => {
-  let workflowres = {};
+export const insertWorkFlowlistFn = async (workflows) => {
+  let workflowRes = {};
+
   if (workflows === undefined) {
-    workflowres = await getSpecificWorkFlowsAsync();
+    workflowRes = await getSpecificWorkFlowsAsync();
   } else {
-    workflowres = {
+    workflowRes = {
       data: {
         workflow: workflows,
       },
     };
   }
 
-  const workflowPromises = workflowres?.data?.workflow.map(
-    async (item, index) => {
-      return new Promise(async (resolve, reject) => {
-        try {
-          db.transaction(async tx => {
-            tx.executeSql(
-              'SELECT * FROM work_Flows where workflow_id=? ',
-              [item.workflow_id],
-              (innertx, results) => {
-                if (results?.rows.length === 0) {
-                  tx.executeSql(
-                    'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id,note) VALUES (?,?,?,?,?,?)',
-                    [
-                      item?.workflow_id,
-                      item?.sponsor_id,
-                      item?.workflow_name,
-                      0,
-                      0,
-                      item?.note,
-                    ],
-                    async (_tx, txresults) => {
-                      resolve(txresults);
-                    },
-                  );
-                } else {
-                  tx.executeSql(
-                    'UPDATE  work_Flows SET workflow_name=?, note=? WHERE workflow_id=?',
-                    [item?.workflow_name, item?.note, item?.workflow_id],
-                    async (_tx, txresults) => {
-                      resolve(txresults);
-                    },
-                  );
-                }
-              },
-            );
-          });
-        } catch (error) {
-          reject(error);
-        }
-      });
+  const items = workflowRes?.data?.workflow || [];
+  if (!items.length) {
+  
+    return;
+  }
+
+
+
+  // Format all items
+  const formattedItems = items.map(item => ({
+    workflow_id: item?.workflow_id ?? 0,
+    sponsor_id: item?.sponsor_id ?? 0,
+    workflow_name: item?.workflow_name ?? '',
+    local_id: 0,
+    server_id: 0,
+    note: item?.note ?? ''
+  }));
+
+  const columns = ['workflow_id', 'sponsor_id', 'workflow_name', 'local_id', 'server_id', 'note'];
+
+  // Build placeholders and params
+  const placeholders = formattedItems.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ');
+  const params = formattedItems.flatMap(item => columns.map(col => item[col]));
+
+  // Single transaction / single executeSql
+  db.transaction(
+    tx => {
+      tx.executeSql(
+        `INSERT INTO work_Flows (${columns.join(', ')})
+          VALUES ${placeholders}
+          ON CONFLICT(workflow_id) DO UPDATE SET
+            workflow_name = excluded.workflow_name,
+            note = excluded.note`,
+        params
+      );
     },
+    error => console.error('❌ Batch UPSERT work_Flows failed:', error.message),
+    () => console.log('✅ Batch UPSERT work_Flows completed successfully')
   );
-  return Promise.all(workflowPromises);
 };
+
 
 export const bulkUpdateUsers = async ln_nmbrs => {
   try {
