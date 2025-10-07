@@ -142,56 +142,6 @@ async function addWorkflow(data, token, uuid, sono) {
   return workflowData;
 }
 
-// Database Helper Functions
-function insertMobileTransLog(
-  device_local_db_id,
-  device_id,
-  action,
-  technician_code,
-  reference,
-  data,
-  created_date,
-  modified_date,
-  sponsor_id,
-) {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `INSERT INTO MobileTransLog (device_local_db_id, device_id, action, record_id, technician_code, reference, data, created_date, modified_date, created_by, modified_by, sponsor_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          device_local_db_id,
-          device_id,
-          action,
-          0,
-          technician_code,
-          reference,
-          JSON.stringify(data),
-          created_date,
-          modified_date,
-          technician_code,
-          technician_code,
-          sponsor_id,
-        ],
-        (_, result) => resolve(result.insertId),
-        (_, error) => reject(error),
-      );
-    });
-  });
-}
-
-function updateMobileTransLog(transaction_id, record_id) {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE MobileTransLog SET record_id = ? WHERE transaction_id = ?`,
-        [record_id, transaction_id],
-        (_, result) => resolve(result.rowsAffected),
-        (_, error) => reject(error),
-      );
-    });
-  });
-}
 
 function insertUUIDEntry(
   sponsor_id,

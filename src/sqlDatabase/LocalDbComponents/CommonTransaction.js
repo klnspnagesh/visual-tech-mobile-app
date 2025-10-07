@@ -152,17 +152,14 @@ export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
           'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
           [transData, transaction_id],
           (_, results) => {
-            console.log('Transactions Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('Transactions Update error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );

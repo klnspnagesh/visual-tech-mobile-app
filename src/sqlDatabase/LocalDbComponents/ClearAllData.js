@@ -2,8 +2,6 @@ import db from "../SqliteMainDb";
 
 const allTables = [
     'work_order',
-    'MobileTransLog',
-    'wo_details',
     'note',
     'tag',
     'attachment',
@@ -19,8 +17,6 @@ const allTables = [
     'technician',
     'equipment',
     'sponsor',
-    'sponsor_form',
-    'integration_third_party',
     'sponsor_maintenance',
     'Transactions',
     'equipment_type',

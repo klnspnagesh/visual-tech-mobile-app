@@ -58,8 +58,22 @@ const whiteTheme = {
   base0F: Colors.black,
 };
 
-const parsedItem = JSON.parse(transactionData);
-const sortedItem = sortObjectKeys(parsedItem);
+  let parsedItem = {};
+  try {
+    if (
+      transactionData &&
+      typeof transactionData === 'string' &&
+      transactionData.trim().startsWith('{')
+    ) {
+      parsedItem = JSON.parse(transactionData);
+    } else {
+      parsedItem = { raw: transactionData };
+    }
+  } catch (e) {
+    console.warn('Invalid JSON in transactionData:', e.message);
+    parsedItem = { error: 'Invalid JSON', raw: transactionData };
+  }
+  const sortedItem = sortObjectKeys(parsedItem);
 
   const containerStyle = useMemo(
     () => ({
