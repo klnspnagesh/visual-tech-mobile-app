@@ -23,11 +23,11 @@ export const insertWorkFlowlistFn = async (workflows) => {
 
   const items = workflowRes?.data?.workflow || [];
   if (!items.length) {
-    console.log('⚠ No workflows to insert');
+  
     return;
   }
 
-  console.log(`🚀 Starting batch UPSERT for ${items.length} workflows`);
+
 
   // Format all items
   const formattedItems = items.map(item => ({
