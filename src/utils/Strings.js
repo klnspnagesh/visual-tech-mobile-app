@@ -165,8 +165,8 @@ export default {
   SAVE_AND_UPLOAD: 'Save and Upload',
   WORKORDER3: 'Work Order #',
   WORKORDERCUSTOMER: 'Customer #',
-  SEARCHEQPT: 'Search Equipment  ',
-  SEARCHCUSTOMER: 'Type a name  or address.',
+  SEARCHEQPT: 'Search Equipment',
+  SEARCHCUSTOMER: 'Type a name',
   SEARCHCONTACT: 'Type a name, phone number, or email',
 
   // Add note......

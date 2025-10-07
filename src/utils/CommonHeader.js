@@ -59,6 +59,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
+    marginLeft: 15,
   },
   titleColor: fontSize => ({
     color: Colors.black3,

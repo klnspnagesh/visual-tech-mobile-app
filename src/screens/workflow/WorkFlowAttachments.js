@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from 'react';
-import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {View, TouchableOpacity, Image, StyleSheet, Button} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -16,6 +16,8 @@ import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/Attachme
 import DeviceInfo from 'react-native-device-info';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useWindowDimensions} from 'react-native';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { PDFCOMVIEW } from '../../utils/constants';
 
 const WorkFlowAttachments = ({
   media,
@@ -25,6 +27,8 @@ const WorkFlowAttachments = ({
   showwoListModal,
   showWoListFun,
   activeAttachment,
+  navigation,
+  sono,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const {width: screenWidth} = useWindowDimensions();
@@ -82,7 +86,17 @@ const WorkFlowAttachments = ({
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type.includes('application/pdf')) {
       try {
-        await FileViewer.open(dataObj?.original_file_path);
+        // await FileViewer.open(dataObj?.original_file_path);
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: dataObj?.attachment_name,
+            filePath: dataObj?.original_file_path,
+            workorder: sono,
+            action: 'view',
+          },
+        });
       } catch (error) {
         // Handle error
       }
