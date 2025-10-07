@@ -273,7 +273,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
               if (result.rowsAffected > 0) {
                 if (equipId > 0) {
                   try {
-                    await deleteEquipmentById(_tx, equipId, sono);
+                    // await deleteEquipmentById(_tx, equipId, sono);
                     deleteWorkflowEquipFun(
                       equipId,
                       work_order_workflow_id,
