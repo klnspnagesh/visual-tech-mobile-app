@@ -8,7 +8,6 @@ import {
   StyleSheet,
   TextInput,
   Alert,
-  KeyboardAvoidingView,
   Platform,
   Keyboard,
   ActivityIndicator,
@@ -24,12 +23,12 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
-
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../components/FontSizeContext';
 import { generateUuidGlobal } from '../../services/Uuid';
@@ -170,10 +169,8 @@ const AddMemoryBoardNote = ({
   };
 
   const clearDescription = () => {
-    Keyboard.dismiss();
-    setTimeout(() => {
-      setDescription('');
-    },150)
+    memoryNoteRef?.current?.blur();
+    setDescription('');
   };
 
 const isConnected = useIsConnected();
@@ -198,11 +195,10 @@ const isConnected = useIsConnected();
 
 
   const handleCancelButton = () => {
-    Keyboard.dismiss();
-    setTimeout(() => {
+    memoryNoteRef?.current.blur();
+   
       setDescription('');
       ModalVisible();
-    },150)
   };
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
@@ -223,7 +219,6 @@ const isConnected = useIsConnected();
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
-                  <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
 
         <TouchableOpacity
           onPress={handleCancelButton}
@@ -340,13 +335,9 @@ const isConnected = useIsConnected();
                   </View>
                 </View>
               </View>
-              </TouchableOpacity>
-              </TouchableWithoutFeedback>
-            </KeyboardAvoidingView>
-
-    {/* Optional: Additional modals */}
-    {messageModalVisible && (
-      <ShowMessageModal
+        </TouchableOpacity>
+        </KeyboardAvoidingView>
+      {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
