@@ -211,8 +211,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
               }}>
                 <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
               </TouchableOpacity>
-              <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-
+              {/* <ChatIcon width={iconSizeValue} height={iconSizeValue} /> */}
             </View>
           </View>
         </View>
