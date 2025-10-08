@@ -455,9 +455,12 @@ const expandAllCustomersHandle = () => {
                         <Text numberOfLines={1} style={styles.title1(fontSize)}>
                           {item?.name}
                         </Text>
-                        <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                          ({item?.interface_number})
-                        </Text>
+                        {item?.interface_number?.trim() && (
+                          <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                            ({item.interface_number})
+                          </Text>
+                        )}
+
                       </View>
                     ) : (
                       // Render with TouchableOpacity
@@ -473,9 +476,11 @@ const expandAllCustomersHandle = () => {
                           <Text numberOfLines={1} style={styles.title1(fontSize)}>
                             {item?.name}
                           </Text>
-                          <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                            ({item?.interface_number})
-                          </Text>
+                            {item?.interface_number?.trim() && (
+                              <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                                ({item.interface_number})
+                              </Text>
+                            )}
                         </View>
                       </TouchableOpacity>
                     )}

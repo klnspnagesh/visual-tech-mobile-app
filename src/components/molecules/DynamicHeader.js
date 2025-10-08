@@ -482,7 +482,7 @@ const config = getTitleConfig();
       case Strings.WODETAIL:
         return (
           <View style={buttonContainerStyle}>
-            <TouchableOpacity onPress={() => {
+            <TouchableOpacity testID='woEdit' onPress={() => {
               SubNavigation({
                 to: 'CreateWorkOrderUi',
                 params: { ...route, type: 'Edit', uuid_id: sono },

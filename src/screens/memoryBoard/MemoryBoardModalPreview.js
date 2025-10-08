@@ -97,6 +97,8 @@ const MemoryBoardModalPreview = ({
   const [isRemoveProgress, setisRemoveProgress] = React.useState(false);
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [aiLoading, setAiLoading] = React.useState(false);
+  
 
   const IsConnected = useIsConnected();
 
@@ -168,15 +170,25 @@ const MemoryBoardModalPreview = ({
   );
 
 
-    const aiHandler = async () => {
-    const trimmedDescription = description.slice(0, 200)
-    try {
-      const response = await aiFunction(trimmedDescription,setMessageModalVisible,setShowMessage);
-     setDescription(response.slice(0, 200));
-    } catch (error) {
-      console.error(error);
-    }
-  };
+const aiHandler = async () => {
+  const trimmedDescription = description.slice(0, 200);
+  try {
+    Keyboard.dismiss();         // hide keyboard
+    setAiLoading(true);         // start loader
+
+    const response = await aiFunction(
+      trimmedDescription,
+      setMessageModalVisible,
+      setShowMessage
+    );
+
+    setDescription(response.slice(0, 200));
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setAiLoading(false);        // stop loader
+  }
+};
 
 
   React.useEffect(() => {
@@ -362,15 +374,13 @@ const MemoryBoardModalPreview = ({
       <TouchableOpacity
         onPress={handleCancelButton}
         style={styles.modalfirst}
-        disabled={loading}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.centeredView}>
+        disabled={loading || aiLoading}>
+        <View style={styles.centeredView}>
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}
             onPress={() => Keyboard.dismiss()}>
             <View
-              pointerEvents={loading === true ? 'none' : 'auto'}
+              pointerEvents={loading || aiLoading ? 'none' : 'auto'}
               style={{
                 height: '100%',
                 justifyContent: 'center',
@@ -408,9 +418,14 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                      <TouchableOpacity onPress={aiHandler}>
-                        <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                      </TouchableOpacity>
+                        {IsConnected &&
+                          <View>
+                            {aiLoading ? (
+                              <ActivityIndicator size="small" color={Colors.blue7} />
+                            ) : (
+                              <TouchableOpacity onPress={aiHandler} testID='woMBoard'>
+                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
+                              </TouchableOpacity>)}</View>}
                       <TouchableOpacity
                         onPress={handleCancelButton}
                         disabled={isRemoveProgress}>
@@ -543,7 +558,7 @@ const MemoryBoardModalPreview = ({
 
                         <TouchableOpacity
                           style={styles.firstBtn}
-                          disabled={loading || isRemoveProgress}
+                          disabled={loading || isRemoveProgress || aiLoading}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             editmbnote(memoryBoardNote, uuidNo);
@@ -599,9 +614,16 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                      <TouchableOpacity onPress={aiHandler}>
-                        <MoleculeIcon width={iconSizeValue} height={iconSizeValue}/>
-                      </TouchableOpacity>
+                        {IsConnected &&
+                          <View>
+                            {aiLoading ? (
+                              <ActivityIndicator size="small" color={Colors.blue7} />
+                            ) : (
+                              <TouchableOpacity onPress={aiHandler} testID='wFlowMBoard'>
+                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
+                              </TouchableOpacity>)}
+                            </View>
+                        }
                     <TouchableOpacity onPress={handleCancelButton}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
@@ -782,9 +804,16 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                      <TouchableOpacity onPress={aiHandler}>
-                        <MoleculeIcon width={iconSizeValue} height={iconSizeValue}  />
-                      </TouchableOpacity>
+                    {IsConnected &&
+                          <View>
+                            {aiLoading ? (
+                              <ActivityIndicator size="small" color={Colors.blue7} />
+                            ) : (
+                              <TouchableOpacity onPress={aiHandler} testID='EqptMBoard'>
+                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
+                              </TouchableOpacity>)}
+                            </View>
+                        }
                       <TouchableOpacity onPress={handleCancelButton}>
                         <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                       </TouchableOpacity>
@@ -970,9 +999,16 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                      <TouchableOpacity onPress={aiHandler}>
-                        <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                      </TouchableOpacity>
+                     {IsConnected &&
+                          <View>
+                            {aiLoading ? (
+                              <ActivityIndicator size="small" color={Colors.blue7} />
+                            ) : (
+                              <TouchableOpacity onPress={aiHandler} testID='customerMBoard'>
+                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
+                              </TouchableOpacity>)}
+                            </View>
+                        }
                       <TouchableOpacity onPress={handleCancelButton}>
                         <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                       </TouchableOpacity>
@@ -1093,6 +1129,7 @@ const MemoryBoardModalPreview = ({
 
                       <TouchableOpacity
                         style={styles.firstBtn}
+                        disabled={aiLoading}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           editmbnote(memoryBoardNote, uuidNo);
@@ -1115,7 +1152,7 @@ const MemoryBoardModalPreview = ({
               )}
             </View>
           </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
+        </View>
       </TouchableOpacity>
       </KeyboardAvoidingView>
        {messageModalVisible && (<ShowMessageModal

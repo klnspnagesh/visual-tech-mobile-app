@@ -11,8 +11,7 @@ import {
   Platform,
   useWindowDimensions,
   KeyboardAvoidingView,
-  TouchableWithoutFeedback,
-  Keyboard,
+  Alert,
 } from 'react-native';
 import {
   FlexProps,
@@ -356,19 +355,30 @@ const CustomerEditScreen = ({route, navigation}) => {
 
     setValidationErrors(newValidationErrors);
 
-    if (isValid) {
-      setSpinnerSave(true);
-      const custRes = await customerEditFunAsync(
-        customerData,
-        custAdditionalFields,
-      );
+ if (isValid) {
+  try {
+    setSpinnerSave(true);
+    const custRes = await customerEditFunAsync(
+      customerData,
+      custAdditionalFields,
+    );
 
-      if (custRes.success) {
-        navigation.goBack();
-        enableBackButton()
-        setSpinnerSave(false);
-      }
+    if (custRes.success) {
+      navigation.goBack();
+      enableBackButton();
+    } else {
+      Alert.alert('Error', custRes.reason || 'Something went wrong');
+      return; // ✅ stop execution here if failed
     }
+  } catch (error) {
+    console.error(error);
+    Alert.alert('Error', 'An unexpected error occurred.');
+  } finally {
+    // ✅ always stop spinner, whether success or error
+    setSpinnerSave(false);
+  }
+}
+
   };
 
   useEffect(() => {
@@ -537,7 +547,6 @@ const CustomerEditScreen = ({route, navigation}) => {
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
@@ -969,7 +978,6 @@ const CustomerEditScreen = ({route, navigation}) => {
         clearTextIOS="Reset" // Optionally customize the button text
       />
     </KeyboardAvoidingView>
-    </TouchableWithoutFeedback>
     </SafeAreaView>
   );
 };

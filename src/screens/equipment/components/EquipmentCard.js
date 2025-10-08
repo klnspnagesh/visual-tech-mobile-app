@@ -571,7 +571,7 @@ const EquipmentCard = ({
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
-      <TouchableOpacity
+      <TouchableOpacity testID='EqprCard'
         style={{ width: '100%', alignItems: 'center' }}
         onPress={() => {
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
