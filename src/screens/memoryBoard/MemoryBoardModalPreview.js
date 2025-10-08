@@ -377,7 +377,7 @@ const aiHandler = async () => {
             style={styles.settingsmodalView(orientation)}
             onPress={() => Keyboard.dismiss()}>
             <View
-              pointerEvents={loading === true || aiLoading === true ? 'none' : 'auto'}
+              pointerEvents={loading || aiLoading ? 'none' : 'auto'}
               style={{
                 justifyContent: 'center',
                 alignItems: 'center',

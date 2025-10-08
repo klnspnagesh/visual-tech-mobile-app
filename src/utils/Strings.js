@@ -342,7 +342,7 @@ export default {
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
   MESSAGEDESC: 'We need your permission to use your camera',
-  BTNPOSITIVE: 'OK',
+  BTNPOSITIVE: 'Ok',
   BTNNEGITIVE: 'Cancel',
   AUDIOTITLE: 'Permission to use audio recording',
   AUDIODESC: 'We need your permission to use your audio',
