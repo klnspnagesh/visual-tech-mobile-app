@@ -456,11 +456,12 @@ const expandAllCustomersHandle = () => {
                         <Text numberOfLines={1} style={styles.title1(fontSize)}>
                           {item?.name}
                         </Text>
-                        {item?.interface_number?.trim() && (
-                          <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                            ({item.interface_number})
-                          </Text>
-                        )}
+                         {Boolean(item?.interface_number)
+                              && (
+                                <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                                  ({item.interface_number})
+                                </Text>
+                              )}
 
                       </View>
                     ) : (
@@ -477,11 +478,12 @@ const expandAllCustomersHandle = () => {
                           <Text numberOfLines={1} style={styles.title1(fontSize)}>
                             {item?.name}
                           </Text>
-                            {item?.interface_number?.trim() && (
-                              <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                                ({item.interface_number})
-                              </Text>
-                            )}
+                            {Boolean(item?.interface_number)
+                              && (
+                                <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                                  ({item.interface_number})
+                                </Text>
+                              )}
                         </View>
                       </TouchableOpacity>
                     )}
