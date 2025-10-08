@@ -12,7 +12,8 @@ import {
   Keyboard,
   Text,
   useColorScheme,
-  Platform
+  Platform,
+  useWindowDimensions
 } from 'react-native';
 import {
   EMP_NAME,
@@ -87,6 +88,7 @@ const AddEditNoteNewModal = ({
   const [noteId, setNoteId] = useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] = useState(false);
     const [aiLoading, setAiLoading] = useState(false);
+  const {width, height} = useWindowDimensions()
 
 
      const colorScheme = useColorScheme();
@@ -536,26 +538,28 @@ const AddEditNoteNewModal = ({
     };
   }
 
+  const keyboardDismissRefHandler = () => {
+    noteRef.current?.blur();
+  }
+
   const handleCancelButton = () => {
     if (isEdited) {
       setDiscription(item?.note ? item?.note : item?.content);
     } else {
       setDiscription('');
     }
-    Keyboard.dismiss()
-    setTimeout(() => {
-      handleNoteModal();
-    }, 175);
+    keyboardDismissRefHandler()
+    setOpenModal(false)
+    handleNoteModal();
   };
   useEffect(() => {
-    if (NoteModalVisible) {
-      setOpenModal(NoteModalVisible)
+    if (openModal) {
       const timeout = setTimeout(() => {
         noteRef.current?.focus();
-      }, 100); // slight delay to ensure modal is mounted
+      }, 300);
       return () => clearTimeout(timeout);
     }
-  }, [NoteModalVisible]);
+  }, [openModal]);
 
 
  const aiHandler = async () => {
@@ -588,7 +592,7 @@ const AddEditNoteNewModal = ({
                      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                      keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
                      >
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+ 
       <TouchableOpacity
         onPress={handleCancelButton}
         style={styles.modalfirst}
@@ -599,6 +603,8 @@ const AddEditNoteNewModal = ({
                 orientation,
                 inputHeight,
                 keyboardVisible,
+                width,
+                height
               )}
               pointerEvents={ noteLoading || aiLoading ? 'none' : 'auto'}>
               <View style={styles.settingstxtView}>
@@ -690,7 +696,6 @@ const AddEditNoteNewModal = ({
             </View>
         </View>
       </TouchableOpacity>
-      </TouchableWithoutFeedback>
 </KeyboardAvoidingView>
       {noteCannotBeSavedModal && (<NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
@@ -767,17 +772,17 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  settingsmodalView: (orientation, inputHeight, keyboardVisible) => {
-    const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
+  settingsmodalView: (orientation, inputHeight, keyboardVisible,screenWidth,screenHeight) => {
+    // const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
     const MAX_MODAL_HEIGHT = screenHeight * 0.8;
-    const BASE_MODAL_PADDING = 150;
+    const BASE_MODAL_PADDING = 165;
     const modalWidth =
       orientation === Varaitions.LANDSCAPE
         ? screenWidth * 0.6
         : screenWidth * 0.95;
 
     const dynamicHeight = keyboardVisible
-      ? screenHeight * 0.5 // Fixed height when keyboard is open
+      ? screenHeight * 0.32 // Fixed height when keyboard is open
       : Math.min(inputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
 
     return {
