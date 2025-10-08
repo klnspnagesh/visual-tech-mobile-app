@@ -213,10 +213,9 @@ const aiHandler = async () => {
   }, [preview, getMemoryInfoPreview]);
 
   const clearDescription = () => {
-    Keyboard.dismiss();
-      setTimeout(() => {
+    
+    memoryPreviewNoteRef.current?.blur();
       setDescription('');
-    }, 150);
   };
 
   let orientation = HandleModeChange();
@@ -284,11 +283,11 @@ const aiHandler = async () => {
   };
 
   const handleCancelButton = () => {
-    Keyboard.dismiss();
-       setTimeout(() => {
+    memoryPreviewNoteRef.current?.blur();
+     
           setDescription('');
     ModalVisible();
-    }, 150);
+ 
   };
 
   const maxChars = 200;
@@ -299,7 +298,7 @@ const aiHandler = async () => {
       const timeout = setTimeout(() => {
         memoryPreviewNoteRef.current?.focus();
       }, 100);
-      return () => {    Keyboard.dismiss(); clearTimeout(timeout)};
+      return () => {    clearTimeout(timeout)};
     }
   }, [handleModal]);
 
@@ -375,7 +374,7 @@ const aiHandler = async () => {
         <View style={styles.centeredView}>
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}
-            onPress={() => Keyboard.dismiss()}>
+            >
             <View
               pointerEvents={loading || aiLoading ? 'none' : 'auto'}
               style={{

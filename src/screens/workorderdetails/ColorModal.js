@@ -93,10 +93,8 @@ const ColorModal = ({
   };
   
   const colorModalPropHandler = () => {
-    Keyboard.dismiss();
-     setTimeout(() => {
+        tagNoteRef?.current?.blur();
        handlecolorModal();
-  }, 150);
   }
  
   const handleSaveColor = async () => {
@@ -200,8 +198,7 @@ const ColorModal = ({
   };
  
   const handleCancelColor = () => {
-    Keyboard.dismiss();
-       setTimeout(() => {  
+    tagNoteRef?.current?.blur();
     setTitle('');
     setIsValid(false);
     setOldColor(Colors.TXTINPT);
@@ -209,18 +206,18 @@ const ColorModal = ({
     setIsTagSaving(false);
     setShowDropdown(false);
     colorModalPropHandler();
-        }, 150);
   };
  
   useEffect(() => {
-    getAllTagsBasedOnSponsorId();
-    if (handleCloseModal) {
-      const timeout = setTimeout(() => {
-        tagNoteRef?.current?.focus();
-      }, 100); // slight delay to ensure modal is mounted
-      return () => clearTimeout(timeout);
-    }
+    getAllTagsBasedOnSponsorId().then(()=>{
+      if (handleCloseModal) {
+        const timeout = setTimeout(() => {
+          tagNoteRef?.current?.focus();
+        }, 100); // slight delay to ensure modal is mounted
+        return () => clearTimeout(timeout);
+      }
 
+    });
   }, [handleCloseModal]);
 
   const getAllTagsBasedOnSponsorId = useCallback(async () => {
@@ -265,7 +262,7 @@ const ColorModal = ({
       animationOut={ModalPositions.SLIDEOUTRIGHT}
       backdropOpacity={0.3}
       transparent={true}
-      onDismiss={() => Keyboard.dismiss()}
+      onDismiss={() =>     tagNoteRef?.current?.blur()}
       propagateSwipe={true}
       visible={handleCloseModal}>
                   <KeyboardAvoidingView
@@ -273,7 +270,7 @@ const ColorModal = ({
                              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                              keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
                              >
-                              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                              
       <TouchableOpacity
         onPress={colorModalPropHandler}
         style={styles.modalBackground}>
@@ -426,7 +423,6 @@ const ColorModal = ({
             </View>
         </View>
       </TouchableOpacity>
-          </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
       {/* <ColorPickerModal
         colorModalPropHandler={() => setColorPickerModalVisible(false)}
