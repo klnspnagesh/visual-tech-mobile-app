@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     width: '55%',
-    backgroundColor: Colors.blue7,
+    // backgroundColor: Colors.blue7,
     height: 38,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -95,6 +95,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
     borderWidth: 1,
     flexDirection: 'row',
+    borderBottomWidth:3,
+    
     // borderBottomWidth: 3,
     // elevation: 5,
   },
@@ -107,8 +109,9 @@ const styles = StyleSheet.create({
   }),
   buttonText2: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: 'white',
+    color: 'black',
     letterSpacing: LettersSpacing.EMWIDER,
+    fontFamily:FontsFamily.SOFIAPROSEMIBOLD
     // textTransform: alignProps.UPPERCASE,
   }),
   buttonText3: fontSize => ({

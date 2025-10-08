@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   modalBackground: {
     flex: 1,
     justifyContent: "flex-end", // 👈 push content to bottom
-    backgroundColor: "rgba(0,0,0,0.4)", // dark overlay
+    backgroundColor: Colors.modalbgColor, // dark overlay
   },
   bottomSheet: {
     backgroundColor: "#fff",

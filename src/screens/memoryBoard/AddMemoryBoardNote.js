@@ -41,6 +41,7 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -59,6 +60,7 @@ const AddMemoryBoardNote = ({
   const [loading, setLoading] = React.useState(false);
     const [showMessage, setShowMessage] = React.useState('');
     const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [aiLoading, setAiLoading] = React.useState(false);
 
     
 
@@ -176,24 +178,25 @@ const AddMemoryBoardNote = ({
     },150)
   };
 
-
-// const aiHandler = async () => {
-//   const trimmedDescription = description.slice(0, 200);
-//   const response = await aiFunction(trimmedDescription);
-//   setDescription(response.slice(0, 200));
-// };
-
-
+const isConnected = useIsConnected();
 
   const aiHandler = async () => {
-  const trimmedDescription = description.slice(0, 200)
-  try {
-    const response = await aiFunction(trimmedDescription,setMessageModalVisible,setShowMessage);
-   setDescription(response.slice(0, 200));
-  } catch (error) {
-    console.error(error);
-  }
-};
+    const trimmedDescription = description.slice(0, 200);
+    try {
+      Keyboard.dismiss(); // ✅ hide keyboard
+      setAiLoading(true); // ✅ start loader
+      const response = await aiFunction(
+        trimmedDescription,
+        setMessageModalVisible,
+        setShowMessage
+      );
+      setDescription(response.slice(0, 200));
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setAiLoading(false); // ✅ stop loader
+    }
+  };
 
 
   const handleCancelButton = () => {
@@ -227,20 +230,27 @@ const AddMemoryBoardNote = ({
         <TouchableOpacity
           onPress={handleCancelButton}
           style={styles.modalfirst}
-          disabled={loading}>
+          disabled={loading || aiLoading}>
           <View style={styles.centeredView}>
               <View
                 style={styles.settingsmodalView(orientation)}
-                pointerEvents={loading === true ? 'none' : 'auto'}>
+                pointerEvents={loading === true || aiLoading === true ? 'none' : 'auto'}>
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
                     text={`Add Memory Board Note`}
                   />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                    <TouchableOpacity onPress={aiHandler}>
-                      <MoleculeIcon width={iconSizeValue} height={iconSizeValue}  />
-                    </TouchableOpacity>
+                    {isConnected &&
+                        <View>
+                          {aiLoading ? (
+                            <ActivityIndicator size="small" color={Colors.blue7} />
+                          ) : (
+                            <TouchableOpacity onPress={aiHandler}testID='aiMemory'>
+                              <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
+                            </TouchableOpacity>)}
+                        </View>
+                    }
                     <TouchableOpacity onPress={handleCancelButton}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
@@ -302,7 +312,7 @@ const AddMemoryBoardNote = ({
                         const uuidNo = await generateUuidGlobal();
                         saveMemoryBoardNote(uuidNo);
                       }}
-                      disabled={loading}>
+                      disabled={loading || aiLoading}>
                       <View
                         style={{
                           flexDirection: 'row',

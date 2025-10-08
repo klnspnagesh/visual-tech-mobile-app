@@ -63,7 +63,7 @@ const CreateEQHeader = ({
               pointerEvents={spinnerSave ? 'none' : 'auto'}
               style={{ opacity: spinnerSave ? 0.5 : 1 }} 
             >
-              <TouchableOpacity onPress={handleBackFun}>
+              <TouchableOpacity onPress={handleBackFun} testID='createEqpt'>
                 <ArrowIcon width={28} height={28} />
               </TouchableOpacity>
             </View>
