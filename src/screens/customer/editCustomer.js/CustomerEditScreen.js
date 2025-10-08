@@ -367,8 +367,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       navigation.goBack();
       enableBackButton();
     } else {
-      Alert.alert('Error', custRes.reason || 'Something went wrong');
-      return; // ✅ stop execution here if failed
+      return;
     }
   } catch (error) {
     console.error(error);

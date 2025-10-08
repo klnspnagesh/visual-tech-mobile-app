@@ -1349,7 +1349,7 @@ try {
       });
     // 🛑 If API failed, stop here
   if (!resJson?.success) {
-      Alert.alert('Error', resJson?.reason || 'Failed to update customer.');
+      Alert.alert(resJson?.reason || 'Failed to update customer.');
       return { success: false, reason: resJson?.reason || 'API failed' };
     }
   }
