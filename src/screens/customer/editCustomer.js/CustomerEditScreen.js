@@ -11,6 +11,7 @@ import {
   Platform,
   useWindowDimensions,
   KeyboardAvoidingView,
+  Alert,
 } from 'react-native';
 import {
   FlexProps,
@@ -352,19 +353,30 @@ const CustomerEditScreen = ({route, navigation}) => {
 
     setValidationErrors(newValidationErrors);
 
-    if (isValid) {
-      setSpinnerSave(true);
-      const custRes = await customerEditFunAsync(
-        customerData,
-        custAdditionalFields,
-      );
+ if (isValid) {
+  try {
+    setSpinnerSave(true);
+    const custRes = await customerEditFunAsync(
+      customerData,
+      custAdditionalFields,
+    );
 
-      if (custRes.success) {
-        navigation.goBack();
-        enableBackButton()
-        setSpinnerSave(false);
-      }
+    if (custRes.success) {
+      navigation.goBack();
+      enableBackButton();
+    } else {
+      Alert.alert('Error', custRes.reason || 'Something went wrong');
+      return; // ✅ stop execution here if failed
     }
+  } catch (error) {
+    console.error(error);
+    Alert.alert('Error', 'An unexpected error occurred.');
+  } finally {
+    // ✅ always stop spinner, whether success or error
+    setSpinnerSave(false);
+  }
+}
+
   };
 
   useEffect(() => {

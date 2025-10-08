@@ -15,6 +15,7 @@ import Strings from '../utils/Strings';
 import {generateUuiduuidv4} from './Uuid';
 import {insertStepsCommon} from './WorkFlowServicesDemo';
 import Environment from '../config/Environment';
+import { Alert } from 'react-native';
 
 export const getCustomersAsync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -1307,152 +1308,75 @@ const workFlowStepsDataDuplicateDetails = async (WFId, WFUUID, sono) => {
 
 export const customerEditFunAsync = async (customerData, addtionalFields) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  try {
-    const uuidNo = await generateUuiduuidv4();
-    if (isConnected) {
-      const inpObj = {
-        device_local_db_id: 0,
-        device_id: '0',
-        action: APIMETHODS?.POST,
-        uuid: uuidNo,
-        reference_type: notesTagsTypes?.customer,
-        data: {
-          customer_id: customerData?.customer_id,
-          customer_name: customerData?.name,
-          email: customerData?.email,
-          customer_phone: customerData?.telephone,
-          contact_name: '',
-          contact_phone: '',
-          contact_email: '',
-          contact_department: '',
-          address: customerData?.address,
-          address2: customerData?.address2 || '',
-          city: customerData?.city,
-          state: customerData?.state,
-          country: customerData?.country,
-          zip_code: customerData?.zip_code,
-          note: customerData?.note,
-          extra_field_1: addtionalFields[0]?.value
-            ? addtionalFields[0]?.value
-            : '',
-          extra_field_2: addtionalFields[1]?.value
-            ? addtionalFields[1]?.value
-            : '',
-          extra_field_3: addtionalFields[2]?.value
-            ? addtionalFields[2]?.value
-            : '',
-          extra_field_4: addtionalFields[3]?.value
-            ? addtionalFields[3]?.value
-            : '',
-          extra_field_5: addtionalFields[4]?.value
-            ? addtionalFields[4]?.value
-            : '',
-          extra_field_6: addtionalFields[5]?.value
-            ? addtionalFields[5]?.value
-            : '',
-          extra_field_7: addtionalFields[6]?.value
-            ? addtionalFields[6]?.value
-            : '',
-          extra_field_8: addtionalFields[7]?.value
-            ? addtionalFields[7]?.value
-            : '',
-          extra_field_9: addtionalFields[8]?.value
-            ? addtionalFields[8]?.value
-            : '',
-          extra_field_10: addtionalFields[9]?.value
-            ? addtionalFields[9]?.value
-            : '',
-          extra_field_11: addtionalFields[10]?.value
-            ? addtionalFields[10]?.value
-            : '',
-          extra_field_12: addtionalFields[11]?.value
-            ? addtionalFields[11]?.value
-            : '',
-          extra_field_13: addtionalFields[12]?.value
-            ? addtionalFields[12]?.value
-            : '',
-          extra_field_14: addtionalFields[13]?.value
-            ? addtionalFields[13]?.value
-            : '',
-          extra_field_15: addtionalFields[14]?.value
-            ? addtionalFields[14]?.value
-            : '',
-          extra_field_16: addtionalFields[15]?.value
-            ? addtionalFields[15]?.value
-            : '',
-          extra_field_17: addtionalFields[16]?.value
-            ? addtionalFields[16]?.value
-            : '',
-          extra_field_18: addtionalFields[17]?.value
-            ? addtionalFields[17]?.value
-            : '',
-          extra_field_19: addtionalFields[18]?.value
-            ? addtionalFields[18]?.value
-            : '',
-          extra_field_20: addtionalFields[19]?.value
-            ? addtionalFields[19]?.value
-            : '',
-          extra_field_21: addtionalFields[20]?.value
-            ? addtionalFields[20]?.value
-            : '',
-          extra_field_22: addtionalFields[21]?.value
-            ? addtionalFields[21]?.value
-            : '',
-          extra_field_23: addtionalFields[22]?.value
-            ? addtionalFields[22]?.value
-            : '',
-          extra_field_24: addtionalFields[23]?.value
-            ? addtionalFields[23]?.value
-            : '',
-          extra_field_25: addtionalFields[24]?.value
-            ? addtionalFields[24]?.value
-            : '',
-          extra_field_26: addtionalFields[25]?.value
-            ? addtionalFields[25]?.value
-            : '',
-          extra_field_27: addtionalFields[26]?.value
-            ? addtionalFields[26]?.value
-            : '',
-          extra_field_28: addtionalFields[27]?.value
-            ? addtionalFields[27]?.value
-            : '',
-          extra_field_29: addtionalFields[28]?.value
-            ? addtionalFields[28]?.value
-            : '',
-          extra_field_30: addtionalFields[29]?.value
-            ? addtionalFields[29]?.value
-            : '',
+try {
+  const uuidNo = await generateUuiduuidv4();
+  if (isConnected) {
+    const inpObj = {
+      device_local_db_id: 0,
+      device_id: '0',
+      action: APIMETHODS?.POST,
+      uuid: uuidNo,
+      reference_type: notesTagsTypes?.customer,
+      data: {
+        customer_id: customerData?.customer_id,
+        customer_name: customerData?.name,
+        email: customerData?.email,
+        customer_phone: customerData?.telephone,
+        contact_name: '',
+        contact_phone: '',
+        contact_email: '',
+        contact_department: '',
+        address: customerData?.address,
+        address2: customerData?.address2 || '',
+        city: customerData?.city,
+        state: customerData?.state,
+        country: customerData?.country,
+        zip_code: customerData?.zip_code,
+        note: customerData?.note ?? '', // ensure not null/undefined
+        ...Object.fromEntries(
+          addtionalFields.map((f, i) => [`extra_field_${i + 1}`, f?.value || ''])
+        ),
+      },
+    };
+
+
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const resJson = await RNFetchBlob.config({ trusty: true })
+      .fetch(
+        APIMETHODS.POST,
+        Environment.ninePackUrl + '/customer/add/uuid',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
         },
-      };
-
-      const token = await getUserFromStorageAsync(TOKEN);
-      await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
-          APIMETHODS.POST,
-          Environment.ninePackUrl + '/customer/add/uuid',
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
-          },
-
-          JSON.stringify(inpObj),
-        )
-        .then(resp => resp.json())
-        .then(resJson => {
-          return resJson;
-        })
-        .catch(_err => {});
+        JSON.stringify(inpObj)
+      )
+      .then(resp => resp.json())
+      .catch(err => {
+        console.error('API error:', err);
+        return { success: false, reason: 'Network error' };
+      });
+    // 🛑 If API failed, stop here
+  if (!resJson?.success) {
+      Alert.alert('Error', resJson?.reason || 'Failed to update customer.');
+      return { success: false, reason: resJson?.reason || 'API failed' };
     }
-    const updateCustomerInLDB = await updateCustomerInLocal(
-      customerData,
-      addtionalFields,
-    );
+  }
 
-    return {success: true, data: updateCustomerInLDB};
-  } catch (error) {}
+  // ✅ Only reached if online + success OR offline
+  const updateCustomerInLDB = await updateCustomerInLocal(
+    customerData,
+    addtionalFields
+  );
+
+  return { success: true, data: updateCustomerInLDB };
+} catch (error) {
+  console.error('Error in customer update:', error);
+  return { success: false, reason: 'Unexpected error' };
+}
+
 };
 
 export const getContactId = async () => {
