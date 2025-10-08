@@ -605,7 +605,7 @@ const EquipDynamicHeader = ({
               ) : (
                 route?.params?.status !== 'Completed' &&
                 scrName && (
-                  <TouchableOpacity
+                  <TouchableOpacity testID='EqptEdit'
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
@@ -615,7 +615,7 @@ const EquipDynamicHeader = ({
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <TouchableOpacity onPress={handleAttachModal}>
+                <TouchableOpacity onPress={handleAttachModal} testID='EqptLibrary'>
                   <AddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               )}
