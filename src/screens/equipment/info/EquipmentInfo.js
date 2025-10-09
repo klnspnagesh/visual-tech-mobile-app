@@ -366,7 +366,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{marginRight: 10, marginTop: 10}} testID='memoryBoardPreview'>
                       <BlueMemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -377,7 +377,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{marginRight: 10, marginTop: 10}} testID='addToMemoryBoard'>
                       <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}

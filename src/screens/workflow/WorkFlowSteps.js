@@ -1959,6 +1959,8 @@ const closeSignatureModal = () => {
             showWoListFun={showWoListFun}
             deleteAttachment={deleteAttachment}
             activeAttachment={activeAttachment}
+            navigation={navigation}
+            sono={sono}
           />)}
         </View>
       </View>
