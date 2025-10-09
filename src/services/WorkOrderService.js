@@ -450,43 +450,40 @@ export const initialBrowseData = async () => {
   }
 };
 
-export const localdbBrowse = async responseData => {
-  const browseData = responseData; // Fetch your browse data (make sure this is implemented properly)
+export const localdbBrowse = async (responseData) => {
+  if (!responseData?.[0]?.objects?.length) {
+    return;
+  }
 
-  try {
-    // Iterate over the 'objects' array in the response
-    browseData[0].objects.forEach(browseItem => {
-      const browseId = browseItem.browse_id;
-      const browseDetails = JSON.stringify(browseItem.browse_details); // Convert browse_details array to a JSON string
+  const browseItems = responseData[0].objects;
 
-      // Start the transaction
-      db.transaction(tx => {
-        // Insert the data into the browse table, using JSON.stringify for the browse_details array
-        tx.executeSql(
-          `INSERT INTO browse (
-                  browse_id, 
-                  browse_details
-                ) VALUES (?, ?) ON CONFLICT (browse_id) DO UPDATE SET 
-                  browse_details = excluded.browse_details`,
-          [
-            browseId,
-            browseDetails, // Insert the JSON string of browse_details
-          ],
-          (tx, results) => {
-            tx.executeSql('SELECT * FROM browse', [], (_tx, RES) => {
-              const browseArray = [];
-              for (let i = 0; i < RES.rows.length; i++) {
-                browseArray.push(RES.rows.item(i));
-              }
-              // You can process browseArray here if needed
-            });
-          },
-          error => {},
-        );
-      });
-    });
-  } catch (error) {}
+  // Prepare formatted data
+  const formattedItems = browseItems.map(item => ({
+    browse_id: item.browse_id ?? 0,
+    browse_details: JSON.stringify(item.browse_details ?? [])
+  }));
+
+  const columns = ['browse_id', 'browse_details'];
+
+  // Build placeholders and params
+  const placeholders = formattedItems.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ');
+  const params = formattedItems.flatMap(item => columns.map(col => item[col]));
+
+  // Single transaction / single executeSql
+  db.transaction(
+    tx => {
+      tx.executeSql(
+        `INSERT INTO browse (${columns.join(', ')})
+          VALUES ${placeholders}
+          ON CONFLICT (browse_id) DO UPDATE SET browse_details = excluded.browse_details`,
+        params
+      );
+    },
+    error => {},
+    () =>{}
+  );
 };
+
 
 export const downloadPreferences = async () => {
   try {

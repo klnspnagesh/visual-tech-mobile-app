@@ -8,7 +8,6 @@ import {
   StyleSheet,
   TextInput,
   Alert,
-  KeyboardAvoidingView,
   Platform,
   Keyboard,
   ActivityIndicator,
@@ -24,12 +23,12 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
-
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../components/FontSizeContext';
 import { generateUuidGlobal } from '../../services/Uuid';
@@ -40,6 +39,7 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -58,6 +58,7 @@ const AddMemoryBoardNote = ({
   const [loading, setLoading] = React.useState(false);
     const [showMessage, setShowMessage] = React.useState('');
     const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [aiLoading, setAiLoading] = React.useState(false);
 
     
 
@@ -168,38 +169,36 @@ const AddMemoryBoardNote = ({
   };
 
   const clearDescription = () => {
-    Keyboard.dismiss();
-    setTimeout(() => {
-      setDescription('');
-    },150)
+    memoryNoteRef?.current?.blur();
+    setDescription('');
+  };
+
+const isConnected = useIsConnected();
+
+  const aiHandler = async () => {
+    const trimmedDescription = description.slice(0, 200);
+    try {
+      Keyboard.dismiss(); // ✅ hide keyboard
+      setAiLoading(true); // ✅ start loader
+      const response = await aiFunction(
+        trimmedDescription,
+        setMessageModalVisible,
+        setShowMessage
+      );
+      setDescription(response.slice(0, 200));
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setAiLoading(false); // ✅ stop loader
+    }
   };
 
 
-// const aiHandler = async () => {
-//   const trimmedDescription = description.slice(0, 200);
-//   const response = await aiFunction(trimmedDescription);
-//   setDescription(response.slice(0, 200));
-// };
-
-
-
-  const aiHandler = async () => {
-  const trimmedDescription = description.slice(0, 200)
-  try {
-    const response = await aiFunction(trimmedDescription,setMessageModalVisible,setShowMessage);
-   setDescription(response.slice(0, 200));
-  } catch (error) {
-    console.error(error);
-  }
-};
-
-
   const handleCancelButton = () => {
-    Keyboard.dismiss();
-    setTimeout(() => {
+    memoryNoteRef?.current.blur();
+   
       setDescription('');
       ModalVisible();
-    },150)
   };
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
@@ -213,32 +212,38 @@ const AddMemoryBoardNote = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}
-        onRequestClose={clearDescription}
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View style={styles.modalOverlay}>
-            <KeyboardAvoidingView
-              style={{ flex: 1 }}
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-            >
-            <View style={styles.centeredView}>
+        style={{flex: 1,}}
+        onRequestClose={clearDescription}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+             >
+
+        <TouchableOpacity
+          onPress={handleCancelButton}
+          style={styles.modalfirst}
+          disabled={loading || aiLoading}>
+          <View style={styles.centeredView}>
               <View
                 style={styles.settingsmodalView(orientation)}
-                pointerEvents={loading ? 'none' : 'auto'}
-              >
-                {/* Header */}
+                pointerEvents={loading === true || aiLoading === true ? 'none' : 'auto'}>
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
                     text="Add Memory Board Note"
                   />
-                  <View
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}
-                  >
-                    <TouchableOpacity onPress={aiHandler}>
-                      <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                    {isConnected &&
+                        <View>
+                          {aiLoading ? (
+                            <ActivityIndicator size="small" color={Colors.blue7} />
+                          ) : (
+                            <TouchableOpacity onPress={aiHandler}testID='aiMemory'>
+                              <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
+                            </TouchableOpacity>)}
+                        </View>
+                    }
                     <TouchableOpacity onPress={handleCancelButton}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
@@ -300,8 +305,7 @@ const AddMemoryBoardNote = ({
                         const uuidNo = await generateUuidGlobal();
                         saveMemoryBoardNote(uuidNo);
                       }}
-                      disabled={loading}
-                    >
+                      disabled={loading || aiLoading}>
                       <View
                         style={{
                           flexDirection: 'row',
@@ -331,13 +335,9 @@ const AddMemoryBoardNote = ({
                   </View>
                 </View>
               </View>
-            </KeyboardAvoidingView>
-          </View>
-        </TouchableWithoutFeedback>
-
-    {/* Optional: Additional modals */}
-    {messageModalVisible && (
-      <ShowMessageModal
+        </TouchableOpacity>
+        </KeyboardAvoidingView>
+      {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');

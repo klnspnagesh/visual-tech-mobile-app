@@ -58,6 +58,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const EquipmentCard = ({ 
   item,
@@ -115,8 +116,9 @@ const EquipmentCard = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [equipDeleteProgress, setEquipDeleteProgress] = React.useState(false);
-
-   const {eqptWoAttachments, seteqptWoAttachments } = useTabData();
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const {eqptWoAttachments, seteqptWoAttachments } = useTabData();
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -376,6 +378,34 @@ const EquipmentCard = ({
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
   };
+  const warningBeforeDelete = async () => {
+   if(deleteProp === equipmentDeleteProp?.workorder){
+    const item = await getWoWfIdsByEquipmentId(
+        String(eqpDeleteItem?.equipment_id),
+        eqpDeleteItem?.work_order_id || route?.params?.sono,
+      );
+    if(item?.woWfNames.length > 0){
+      const wfNamesList = item?.woWfNames
+        .map((field, index) => `${index + 1}. ${field}`)
+        .join('\n'); // newline between items
+
+      setMessageModalVisible(true);
+      setShowMessage(
+        <Text>
+          <Text style={{ color: Colors.red }}>
+            This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?
+          </Text>
+          {'\n'}
+          {wfNamesList}
+        </Text>
+      );
+    }else{
+      HandleEquipdelete();
+    }
+   }else{
+    HandleEquipdelete();
+   }
+  };
   const HandleEquipdelete = async () => {
     try {
       setEquipDeleteProgress(true);
@@ -416,7 +446,7 @@ const EquipmentCard = ({
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
         wowfId,
-        deleteProp !== equipmentDeleteProp?.workorder ? [workorderworkflowid] : woWfIds,
+        deleteProp !== equipmentDeleteProp?.workorder ? [workorderworkflowid] : woWfIds?.ids,
         woId || route?.params?.sono,
         route?.params?.custNo || route?.params?.custItem,
       );
@@ -549,7 +579,7 @@ const EquipmentCard = ({
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
-      <TouchableOpacity
+      <TouchableOpacity testID='EqprCard'
         style={{ width: '100%', alignItems: 'center' }}
         onPress={() => {
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
@@ -837,7 +867,7 @@ const EquipmentCard = ({
             tagupdate={value => tagUpdated(value)}
           />)}
          {eqpDeletemodalVisible && ( <EquipmentDeleteModal
-            HandleEquipdelete={HandleEquipdelete}
+            HandleEquipdelete={warningBeforeDelete}
             HandleModalClose={() => setEqpDeleteModalVisible(false)}
             DeleteItem={eqpDeleteItem}
             eqpDeletemodalVisible={eqpDeletemodalVisible}
@@ -886,6 +916,21 @@ const EquipmentCard = ({
             TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
             specificStepItem={attachmentItem?.reference_id}
           />)}
+      {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+          HandleEquipdelete();
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+        type={'equipmentDelete'}
+        closeModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+          setEqpDeleteModalVisible(false)
+        }}
+      />)}
           </>
   );
 };

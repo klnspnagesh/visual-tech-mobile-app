@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.LibText,
     letterSpacing: 0.14,

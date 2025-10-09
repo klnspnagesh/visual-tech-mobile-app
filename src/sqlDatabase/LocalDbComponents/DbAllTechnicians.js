@@ -8,23 +8,36 @@ export const localdbAllTechnicians = async () => {
     const allTechnicians = await getTechnicianAync();
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
-    allTechnicians.data.forEach(item => {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            `INSERT OR REPLACE INTO technician (id, name, email, phone, sponsor_id)
-             VALUES (?, ?, ?, ?, ?)`,
-            [item?.id, item?.name, item?.email, item?.phone, loggedInSponsor],
-            (_tx, results) => {
-              if (results.rowsAffected > 0) {
-              } else {
-              }
-            },
-            (_tx, error) => {},
-          );
-        },
-        error => {},
-      );
-    });
-  } catch (error) {}
+    if (!allTechnicians?.data?.length) {
+     
+      return;
+    }
+
+ 
+
+    // Build the SQL placeholders array
+    const placeholders = allTechnicians.data.map(() => `(?, ?, ?, ?, ?)`).join(',');
+
+    // Build the flat parameters array
+    const params = allTechnicians.data.flatMap(item => [
+      item?.id || null,
+      item?.name || null,
+      item?.email || "", // safe for NOT NULL
+      item?.phone || null,
+      loggedInSponsor || null
+    ]);
+
+    const insertQuery = `INSERT OR REPLACE INTO technician (id, name, email, phone, sponsor_id) VALUES ${placeholders}`;
+
+    db.transaction(
+      tx => {
+        tx.executeSql(insertQuery, params);
+      },
+      error => {},
+      () =>{}
+    );
+
+  } catch (error) {
+    console.error("🔥 Unexpected error in localdbAllTechnicians:", error.message);
+  }
 };

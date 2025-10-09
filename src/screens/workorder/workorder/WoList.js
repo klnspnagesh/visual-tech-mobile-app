@@ -316,6 +316,28 @@ const WoList = ({item, params, navigation, isFocused}) => {
     checkCoordinates();
   }, [item]);
 
+  const woInfo =  item?.Customer?.address
+  const fullAddress = [
+    woInfo?.street_1,
+    woInfo?.street_2,
+    woInfo?.city,
+    woInfo?.state,
+    woInfo?.zip,
+    woInfo?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+
+    const mapUrl = hasValidCoordinates
+  ? `https://www.google.com/maps?q=${item?.Customer?.latitude},${item?.Customer?.longitude}`
+  : fullAddress
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
+  : null;
+
+
+  const iconColor = mapUrl ? Colors.black : '#f0eeed';
+
   const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -514,30 +536,19 @@ const WoList = ({item, params, navigation, isFocused}) => {
                   </TouchableOpacity>
                 )}
 
-                {hasValidCoordinates ? (
-                  <TouchableOpacity
-                    onPress={() =>
-                      Linking.openURL(
-                        `https://www.google.com/maps?q=${item?.Customer.latitude},${item?.Customer.longitude}`,
-                      )
-                    }>
-                    <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                      <LocationIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={{color: Colors.black}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => Linking.openURL(mapUrl)}
+                  disabled={!mapUrl}
+                >
+                  <View style={Workorderstyles.locationIconFigma(iconSize)}>
                     <LocationIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                      style={{color: '#f0eeed', marginRight: 10}}
+                      style={{ color: iconColor }}
                     />
-                  </TouchableOpacity>
-                )}
+                  </View>
+                </TouchableOpacity>
+
 
                 <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
                   <ShareIcon width={iconSizeValue} height={iconSizeValue} />

@@ -3168,11 +3168,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                                 <TextInput
                                                 multiline={item.control_type === 'Numeric'
                                                   ? false : true}
+                                                  textAlignVertical="top"
                                                   returnKeyType='done'
                                                   maxLength={100}
                                                   style={[
                                                     CreateWoUiStyles.custEquipNbrInput(
-                                                      fontSize,
+                                                      fontSize,{ paddingVertical: 6 },
                                                     ),
                                                   ]}
                                                   placeholder={getPlaceholder(

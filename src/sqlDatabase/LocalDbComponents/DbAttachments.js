@@ -66,7 +66,9 @@ export const insertOrUpdateAttachment = async (
     step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
     if (step_type === 'Signature') {
       const item = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
+      console.log(attachment,'attachmentattachment',item)
       if (item) {
+
         const uuidNo = await generateUuidGlobal();
         await DeleteAttachmnetById(isConnected, uuidNo, item?.id ? item?.id : item?.attachment_id);
         await DeleteAttachmentFromDb(
@@ -114,7 +116,7 @@ export const insertOrUpdateAttachment = async (
                 attachment?.file_type,
                 attachment?.reference_type,
                 attachment?.uuid_uuid,
-                attachment?.reference_id,
+                MathTruncHandler(attachment?.reference_id),
                 attachment?.filename,
               ];
 
@@ -149,7 +151,7 @@ export const insertOrUpdateAttachment = async (
                 attachment?.filename,
                 attachment?.file_type,
                 attachment?.reference_type,
-                attachment?.reference_id,
+                MathTruncHandler(attachment?.reference_id),
                 attachment?.uuid_uuid,
                 attachment?.created_date
               ];
@@ -621,7 +623,7 @@ export const DeleteAttachmentFromDb = (
            WHERE reference_type = ? 
              AND reference_id = ? 
              AND file_name = ?`,
-          [reference_type, reference_id, attachment_name],
+          [reference_type, MathTruncHandler(reference_id), attachment_name],
           (_, results) => {
             const success = results?.rowsAffected > 0;
             resolve(success);

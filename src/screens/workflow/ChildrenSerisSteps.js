@@ -10,6 +10,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Keyboard,
+  Modal,
 } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { ChildrenworkflowStyles } from './ChildrenworkflowStyles';
@@ -188,7 +189,6 @@ const ChildrenSerisSteps = ({
   forwardworkflowfun,
   backwardworkflowfun,
   equipmentUpdate,
-  setFormLoad,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -1990,7 +1990,6 @@ const closeSignatureModal = () => {
 
   const onFormSubmit = async () => {
     setLoading(true);
-    setFormLoad(true);
     const matchedWorkflowStep =
       [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
         .find(step => step?.type === 'Complete Form');
@@ -2052,6 +2051,9 @@ const closeSignatureModal = () => {
         );
         if (response?.success) {
           try {
+            if (dataFlag && woItem.step_complete === 0) {
+              await updateStepComplete(woItem?.workorder_step_id, false);
+            }
             const uuid = await generateUuiduuidv4();
             const pdfData = response?.data[0];
             const fileName = `${pdfData?.name}`;
@@ -2089,8 +2091,8 @@ const closeSignatureModal = () => {
               console.error('Error posting media attachment:', err);
             }
             if (dataFlag && woItem.step_complete === 0) {
-              await backwardworkflowfun({...woItem, step_complete: 1}, false);}
-              await updateStepComplete(woItem?.workorder_step_id, false);
+              await backwardworkflowfun({ ...woItem, step_complete: 1 }, false);
+            }
           } catch (err) {
             console.error('Error in PDF step processing:', err);
           }
@@ -2099,7 +2101,6 @@ const closeSignatureModal = () => {
         console.log(error, 'sdjfsldjf');
       } finally {
         setLoading(false);
-        setFormLoad(false);
       }
     }, 500);
   };
@@ -5382,6 +5383,12 @@ const renderItemTypeComponent = (item) => {
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
       />)}
+      {loading && (<Modal
+        visible={loading}
+        transparent
+      >
+        <View></View>
+      </Modal>)}
       </>
   );
 };

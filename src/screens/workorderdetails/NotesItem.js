@@ -146,7 +146,7 @@ const NotesItem = ({
             const { date_created, ...newItem } = item;
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);
-          }}>
+          }} testID='NoteItem'>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
@@ -184,8 +184,8 @@ const NotesItem = ({
                 </View>
 
                 {showDeleteIcon && (
-                  <TouchableOpacity
-                    onPress={() => handleDeletenote(item?.note_id)}>
+                  <TouchableOpacity testID='NoteDel'
+                    onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}

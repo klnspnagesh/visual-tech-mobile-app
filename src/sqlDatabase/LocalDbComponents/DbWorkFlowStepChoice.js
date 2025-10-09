@@ -1,9 +1,10 @@
 import db from '../SqliteMainDb';
-import {getStepChoiceSummary} from '../../services/WorkFlowService';
+import { getStepChoiceSummary } from '../../services/WorkFlowService';
 
-const localdbStepChoice = async stepChoice => {
+export const localdbStepChoice = async (stepChoice) => {
   let StepChoiceSummary = {};
-  if (stepChoice === undefined) {
+
+  if (!stepChoice) {
     StepChoiceSummary = await getStepChoiceSummary();
   } else {
     StepChoiceSummary = {
@@ -13,80 +14,66 @@ const localdbStepChoice = async stepChoice => {
     };
   }
 
-  const insertStepChoice = (item) => {
-    const formattedItem = {
-      sponsor_id: item.sponsor_id ?? 0,
-      workflow_id: item.workflow_id ?? 0,
-      workflow_step_id: item.workflow_step_id ?? 0,
-      workflow_step_choice_id: item.workflow_step_choice_id,
-      response: item.response ?? '',
-      contact_list: item.contact_list ?? '',
-      response_workflow_id: JSON.stringify(item.response_workflow_id) ?? [],
-      created_by: item.created_by ?? 0,
-      modified_by: item.modified_by ?? 0,
-      created_date: item.created_date ?? new Date().toISOString(),
-      modified_date: item.modified_date ?? new Date().toISOString(),
-    };
+  const items = StepChoiceSummary?.data?.stepsChoiceSummary || [];
+  if (!items.length) {
+    return;
+  }
 
-    return new Promise((resolve, reject) => {
-      try {
-        db.transaction((tx) => {
-          tx.executeSql(
-            'SELECT * FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [formattedItem.workflow_step_choice_id],
-            (txSelect, results) => {
-              if (results.rows.length === 0) {
-                txSelect.executeSql(
-                  `INSERT INTO workflow_step_choice (
-                    sponsor_id, workflow_id, workflow_step_id, workflow_step_choice_id,
-                    response, contact_list, response_workflow_id,
-                    created_by, modified_by, created_date, modified_date
-                  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                  [
-                    formattedItem.sponsor_id,
-                    formattedItem.workflow_id,
-                    formattedItem.workflow_step_id,
-                    formattedItem.workflow_step_choice_id,
-                    formattedItem.response,
-                    formattedItem.contact_list,
-                    formattedItem.response_workflow_id,
-                    formattedItem.created_by,
-                    formattedItem.modified_by,
-                    formattedItem.created_date,
-                    formattedItem.modified_date,
-                  ],
-                  (_tx, insertResults) => {
-                    if (insertResults.rowsAffected > 0) {
-                    }
-                    resolve(true);
-                  },
-                  (error) => {
-                    reject(error);
-                  }
-                );
-              } else {
-                resolve(false);
-              }
-            },
-            (error) => {
-              reject(error);
-            }
-          );
-        });
-      } catch (error) {
-        reject(error);
+  // Columns in the table
+  const columns = [
+    'sponsor_id',
+    'workflow_id',
+    'workflow_step_id',
+    'workflow_step_choice_id',
+    'response',
+    'contact_list',
+    'response_workflow_id',
+    'created_by',
+    'modified_by',
+    'created_date',
+    'modified_date'
+  ];
+
+  // Format items safely
+  const formattedItems = items.map(item => ({
+    sponsor_id: item.sponsor_id ?? 0,
+    workflow_id: item.workflow_id ?? 0,
+    workflow_step_id: item.workflow_step_id ?? 0,
+    workflow_step_choice_id: item.workflow_step_choice_id ?? 0,
+    response: item.response ?? '',
+    contact_list: item.contact_list ?? '',
+    response_workflow_id: JSON.stringify(item.response_workflow_id ?? []),
+    created_by: item.created_by ?? 0,
+    modified_by: item.modified_by ?? 0,
+    created_date: item.created_date ?? new Date().toISOString(),
+    modified_date: item.modified_date ?? new Date().toISOString(),
+  }));
+
+  // Split into smaller batches to avoid SQLite limits
+  const BATCH_SIZE = 200;
+  for (let i = 0; i < formattedItems.length; i += BATCH_SIZE) {
+    const batch = formattedItems.slice(i, i + BATCH_SIZE);
+    const placeholders = batch.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ');
+    const params = batch.flatMap(item => columns.map(col => item[col]));
+
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `INSERT INTO workflow_step_choice (${columns.join(', ')})
+           VALUES ${placeholders}
+           ON CONFLICT(workflow_step_choice_id) DO UPDATE SET
+             response = excluded.response,
+             contact_list = excluded.contact_list,
+             response_workflow_id = excluded.response_workflow_id,
+             modified_by = excluded.modified_by,
+             modified_date = excluded.modified_date`,
+          params,
+          (_tx, _results) => console.log(`✅ Batch inserted ${batch.length} step choices`),
+          (_tx, error) => console.error('❌ Batch insert failed', error)
+        );
       }
-    });
-  };
-
-  try {
-    const items = StepChoiceSummary?.data?.stepsChoiceSummary || [];
-    for (const item of items) {
-      await insertStepChoice(item);
-    }
-  } catch (error) {
+    );
   }
 };
-
 
 export default localdbStepChoice;

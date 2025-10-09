@@ -221,7 +221,6 @@ const WorkFlow = ({
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [initialScroll, setInitialScroll] = useState(true);
-  const [formLoad, setFormLoad] = useState(false);
   const isConnected = useIsConnected();
 
   const scrollViewRef = useRef(null);
@@ -1068,7 +1067,7 @@ const WorkFlow = ({
     useCallback(() => {
       getEnabledvalues();
       checkAndUpdateData();
-    }, [loading, checkAndUpdateData]),
+    }, [loading, checkAndUpdateData, route]),
   );
 
   const checkMemoryBoard = async () => {
@@ -1852,7 +1851,7 @@ const caputeScrollOnUnmount = (event) => {
     scrollPosition.current = event.nativeEvent.contentOffset.y;
   };
 
-  const WorkFlowChildrenStepList = ({childItem, it, setFormLoad}) => {
+  const WorkFlowChildrenStepList = ({childItem, it}) => {
       return (
         <View
                           
@@ -1885,14 +1884,13 @@ const caputeScrollOnUnmount = (event) => {
                             wWfId={it?.work_order_workflow_id}
                             backwardworkflowfun={backwardworkflowfun}
                             equipmentUpdate={equipmentUpdate}
-                            setFormLoad={setFormLoad}
                           />
                           <View style={WorkFlowStyles.labelGap} />
                         </View>
       )
   }
 
-  const WorkFlowStepsList = ({item, it, formLoad, setFormLoad}) => {
+  const WorkFlowStepsList = ({item, it,}) => {
      const hasChildren = item?.children?.length > 0;
 
   
@@ -1935,7 +1933,6 @@ const caputeScrollOnUnmount = (event) => {
                     wWfId={it?.work_order_workflow_id}
                     completeStepLevel={completeStepLevel}
                     equipmentUpdate={equipmentUpdate}
-                    setFormLoad={setFormLoad}
                   />
                 </TouchableOpacity>
                 
@@ -1948,7 +1945,6 @@ const caputeScrollOnUnmount = (event) => {
                               <WorkFlowChildrenStepList
                               childItem={childItem}
                               it={it}
-                              setFormLoad={setFormLoad}
                               />
                             )
                     }}
@@ -2166,7 +2162,7 @@ const caputeScrollOnUnmount = (event) => {
     );
   });
 
-  const SectionRenderItems = useCallback(({item, section, formLoad, setFormLoad}) => {
+  const SectionRenderItems = useCallback(({item, section,}) => {
     if (!collapsedSections[section.id]) return null;
     return (
       <View style={styles.renderItemContainerStyles} collapsable={false}>
@@ -2177,8 +2173,6 @@ const caputeScrollOnUnmount = (event) => {
               renderItem={({item:stepsItem})=>(<WorkFlowStepsList
                                                   item={stepsItem}
                                                   it={item}
-                                                  formLoad={formLoad}
-                                                  setFormLoad={setFormLoad}
                                                 />)}
               keyExtractor={(step)=> step?.line_number.toString()}
               initialNumToRender={scrollVertical > 0 && item?.Workflows_steps.length > 50 ? item?.Workflows_steps.length : Math.ceil(item?.Workflows_steps.length/4) }
@@ -2256,7 +2250,7 @@ const caputeScrollOnUnmount = (event) => {
 
   const SectionsListComponent = () => {
     return (
-        <View style={styles.flexContainer} collapsable={false} pointerEvents={formLoad ? 'none' : 'auto'}>
+        <View style={styles.flexContainer} collapsable={false}>
           <SectionList
             getItemLayout={getItemLayout}
             stickySectionHeadersEnabled={true}
@@ -2265,7 +2259,7 @@ const caputeScrollOnUnmount = (event) => {
             renderSectionHeader={({section})=> <SectionHeaderItems section={section} />}
             SectionSeparatorComponent={SectionItemSeparator}
             renderItem={(props) => (
-              <SectionRenderItems {...props} formLoad={formLoad} setFormLoad={setFormLoad} />
+              <SectionRenderItems {...props} />
             )}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={SectionEmptyItems}

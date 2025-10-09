@@ -11,6 +11,7 @@ const initialState = {
   iconStatus: false,
   isPinVerified:false,
   isFromPinManager:false,
+  isInitialLogin: false,
 };
 
 const AppProvider = ({children}) => {
@@ -63,7 +64,9 @@ const AppProvider = ({children}) => {
       payload:value
     })
   }
-
+  const handleSetInitialLogin = (value) => {
+    dispatch({ type: 'SET_INITIAL_LOGIN', payload: value });
+  };
   const handleIsFromPinManager = (value) => {
     dispatch({
       type: "IS_FROM_PIN_MANAGER",
@@ -86,7 +89,8 @@ const AppProvider = ({children}) => {
         handleIconStatusShow,
         handleIconStatusHide,
         handlePinVerification,
-        handleIsFromPinManager
+        handleIsFromPinManager,
+        handleSetInitialLogin 
       }}>
       {children}
     </AppContext.Provider>

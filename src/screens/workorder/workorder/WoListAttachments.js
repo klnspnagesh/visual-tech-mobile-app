@@ -30,7 +30,6 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
-
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
 

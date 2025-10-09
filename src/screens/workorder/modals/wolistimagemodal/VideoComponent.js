@@ -234,7 +234,7 @@ const VideoFullScreenModal = ({ activeObject, onClose }) => {
   }, []);
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <View style={[styles.fullScreenVideo, { width: dimensions.width, height: dimensions.height }]}>
         <StatusBar hidden />
 

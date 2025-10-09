@@ -91,6 +91,7 @@ const DbTransaction = ({navigation}) => {
             for (let i = 0; i < res.rows.length; ++i) {
               temp.push(res.rows.item(i));
             }
+            temp.sort((a, b) => Number(b.transaction_id) - Number(a.transaction_id));
             setTransactionData(temp);
           },
         );
