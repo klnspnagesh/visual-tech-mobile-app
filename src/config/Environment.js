@@ -25,7 +25,7 @@ export const secretKeys = {
 };
 
 const getEnvVar = () => {
-  return ENV.staging;
+ return ENV.dev;
     if (process.env.MY_ENV === 'dev') {
     return ENV.dev;
   } else if (process.env.MY_ENV === 'staging') {

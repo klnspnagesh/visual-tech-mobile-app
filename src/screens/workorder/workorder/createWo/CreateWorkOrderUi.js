@@ -274,16 +274,44 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       ? 'Create Work Order'
       : `Work Order #${route?.params?.interfacenumber || ''}`;
 
+
+
+      
+const roundUpToNextHalfHour = timeString => {
+  // Parse the given time (e.g., "2:35 PM")
+  let m = moment(timeString, 'hh:mm A');
+
+  let minutes = m.minutes();
+  let hours = m.hours();
+
+  // ✅ Round up logic
+  if (minutes === 0) {
+    // keep same
+  } else if (minutes <= 30) {
+    minutes = 30;
+  } else {
+    minutes = 0;
+    hours += 1;
+  }
+
+  // Apply the new time
+  m.set({ hour: hours, minute: minutes, second: 0, millisecond: 0 });
+
+  // Return in desired format ("HH:mm")
+  return m.format('HH:mm');
+};
+
   const CreateWoFun = async () => {
     const CombinedScheduledDate = moment(workOrderData.scheduled, 'YYYY-MM-DD');
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
     const uuid = await generateUuidV32();
     const CombinedScheduledTime = moment(
-      `${workOrderData.scheduled_time}`,
-      'HH:mm A',
+      workOrderData.scheduled_time,
+      'hh:mm A'
     );
-
-    const formattedscheduledTime = CombinedScheduledTime.format('HH:mm');
+    const formattedscheduledTime = roundUpToNextHalfHour(
+      CombinedScheduledTime.format('hh:mm A')
+    );
 
     try {
       const additionalFieldsObj = getAddFields?.reduce((acc, field) => {
@@ -1265,37 +1293,42 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return `${hours12}:${minutes}`;
   };
 
-  const scheduledTimeFun = () => {
-    if (!workOrderData?.scheduled_time) {
-      const now = new Date();
-      const hour = now.getHours();
-      let minute = now.getMinutes();
+const scheduledTimeFun = () => {
+  if (!workOrderData?.scheduled_time) {
+    const now = new Date();
 
-      if (minute <= 15) {
-        minute = 0;
-      } else if (minute <= 45) {
-        minute = 30;
-      } else {
-        minute = 0;
-        now.setHours(hour + 1); // move to next hour if >= 46
-      }
+    let minutes = now.getMinutes();
+    let hours = now.getHours();
 
-      const roundedDate = new Date(now);
-      roundedDate.setMinutes(minute);
-      roundedDate.setSeconds(0);
-      roundedDate.setMilliseconds(0);
-
-      const formattedTime = roundedDate.toTimeString().split(' ')[0];
-      const times = convertTo12HourFormat(formattedTime);
-      const suffix = roundedDate.getHours() >= 12 ? 'PM' : 'AM';
-      const finalTime = `${times} ${suffix}`;
-      // const finalTime = moment().format('hh:mm A');
-      setWorkOrderData(prev => ({
-        ...prev,
-        scheduled_time: finalTime,
-      }));
+    // ✅ Always round UP to the next 30-min block
+    if (minutes === 0) {
+      // keep as is
+    } else if (minutes <= 30) {
+      minutes = 30;
+    } else {
+      minutes = 0;
+      hours += 1;
     }
-  };
+
+    // Apply the new rounded values
+    const roundedDate = new Date(now);
+    roundedDate.setHours(hours);
+    roundedDate.setMinutes(minutes);
+    roundedDate.setSeconds(0);
+    roundedDate.setMilliseconds(0);
+
+    const formattedTime = roundedDate.toTimeString().split(' ')[0];
+    const times = convertTo12HourFormat(formattedTime);
+    const suffix = roundedDate.getHours() >= 12 ? 'PM' : 'AM';
+    const finalTime = `${times} ${suffix}`;
+
+    setWorkOrderData(prev => ({
+      ...prev,
+      scheduled_time: finalTime,
+    }));
+  }
+};
+
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
@@ -2246,7 +2279,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                     setdataChanged(true);
                                   }}
                                   pointerEvents={Boolean(activeDropdownId)}
-                                  dropdownMargin={16}
+                                  dropdownMargin={8}
                                 />
                               </View>
                             )}
@@ -2317,7 +2350,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                     setdataChanged(true);
                                   }}
                                   pointerEvents={Boolean(activeDropdownId)}
-                                  dropdownMargin={16}
+                                  dropdownMargin={8}
                                 />
                               </View>
                             )}
@@ -2388,7 +2421,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                     setdataChanged(true);
                                   }}
                                   pointerEvents={Boolean(activeDropdownId)}
-                                  dropdownMargin={16}
+                                  dropdownMargin={8}
                                 />
                               </View>
                             )}
@@ -2459,7 +2492,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                   setdataChanged(true);
                                 }}
                                 pointerEvents={Boolean(activeDropdownId)}
-                                dropdownMargin={16}
+                                dropdownMargin={8}
                               />
                            
                             </View>

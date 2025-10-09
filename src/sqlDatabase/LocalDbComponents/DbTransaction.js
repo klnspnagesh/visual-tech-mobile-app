@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useCallback} from 'react';
-import {View, Text, StyleSheet, FlatList} from 'react-native';
+import {View, Text, StyleSheet, FlatList, ActivityIndicator} from 'react-native';
 import {TransactionTable_Values, dropdownOptions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
@@ -15,6 +15,7 @@ const DbTransaction = ({navigation}) => {
   const [transactionData, setTransactionData] = useState([]);
   const [selectedOption, setSelectedOption] = useState(dropdownOptions[1]);
   const [allTablesData, setAllTablesData] = useState({});
+    const [loading, setLoading] = useState(true);
 
   const fetchTableData = useCallback((query, key, processRow) => {
     return new Promise(resolve => {
@@ -33,6 +34,7 @@ const DbTransaction = ({navigation}) => {
   }, []);
 
   const getOfflineData = useCallback(async () => {
+      setLoading(true); 
     const queries = [
       ['SELECT_Transactions', 'Transactions'],
       ['SELECT_Work_order', 'Work_orders'],
@@ -93,6 +95,7 @@ const DbTransaction = ({navigation}) => {
             }
             temp.sort((a, b) => Number(b.transaction_id) - Number(a.transaction_id));
             setTransactionData(temp);
+              setLoading(false);
           },
         );
       });
@@ -105,14 +108,19 @@ const DbTransaction = ({navigation}) => {
   }, [getOfflineData]);
 
   return (
-    <SafeAreaView style={styles.container}>
+     <SafeAreaView style={styles.container}>
       <THeader
         navigation={navigation}
         handleDropdownChange={setSelectedOption}
         selectedOption={selectedOption}
       />
 
-      {selectedOption.key === dropdownOptions[1].key ? (
+      {loading ? (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color={Colors.blue7} />
+          <Text style={styles.loadingText}>Loading transactions...</Text>
+        </View>
+      ) : selectedOption.key === dropdownOptions[1].key ? (
         transactionData?.length > 0 ? (
           <FlatList
             contentContainerStyle={styles.listContent}
@@ -147,6 +155,15 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+   loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 10,
+    color: Colors.grayDark,
   },
 });
 

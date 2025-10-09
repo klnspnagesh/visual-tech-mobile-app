@@ -1631,7 +1631,7 @@ const needWoRender = isArrayPayload
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
                       {createEqpenable === true && (
-                        <TouchableOpacity 
+                        <TouchableOpacity  testID='DetailsEqpt'
                           onPress={() => {
                             if (workOrderList?.length > 0 || equipList > 0) {
                               setAddEquipmentModal(true);
@@ -1674,7 +1674,7 @@ const needWoRender = isArrayPayload
                                 },
                               });
                             }
-                          }} testID='DetailsEqpt'>
+                          }} >
                           <Icon
                             name={Strings.ADDPLUS}
                             size={increaseIconSize(IconSizes.LARGE, iconSize)}

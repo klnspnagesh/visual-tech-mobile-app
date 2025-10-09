@@ -488,7 +488,7 @@ const config = getTitleConfig();
                 params: { ...route, type: 'Edit', uuid_id: sono },
                 navigation: navigation,
               });
-            }} testID='EditWO'>
+            }}>
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 style={styles.ellipsStyle(iconSize)} />
             </TouchableOpacity>
@@ -617,7 +617,7 @@ const config = getTitleConfig();
           )}
         {renderTitleAction()}
    
-          <Pressable onPress={() => getActionOnHeader()}>
+          <Pressable onPress={() => getActionOnHeader()}  testID='woflowheader'>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

@@ -1965,7 +1965,7 @@ const caputeScrollOnUnmount = (event) => {
         style={styles.sectionHeaderContainerStyles(
           collapsedSections[section.id],
         )}>
-        <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
+        <TouchableOpacity onPress={() => headerExpandHandler(section.id)} testID='woFlow'>
           <View style={WorkFlowStyles.wfnameStyle}>
             <View style={styles.flexRow}>
               <View
@@ -2062,7 +2062,7 @@ const caputeScrollOnUnmount = (event) => {
                 </View>
               )}
               {it.isInMemoryBoard || isInMemoryBoard ? (
-                <TouchableOpacity
+                <TouchableOpacity  testID='mBoardBlue'
                   onPress={() => {
                     setMemoryBoardPreview(!MemoryBoardPreview);
                     setSelectedItem({ ...it, type: 'WORKFLOW' });
@@ -2078,7 +2078,7 @@ const caputeScrollOnUnmount = (event) => {
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                     setWfId(it.work_order_workflow_id);
-                  }}>
+                  }} testID='mBoard'>
                   <MemoryBoardIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
@@ -2106,7 +2106,7 @@ const caputeScrollOnUnmount = (event) => {
                   setColorModalVisible(true);
                   setServiceId(sono);
                   setWorkorderworkflowId(it?.work_order_workflow_id);
-                }}>
+                }} testID='tagWorkflow'>
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
 
