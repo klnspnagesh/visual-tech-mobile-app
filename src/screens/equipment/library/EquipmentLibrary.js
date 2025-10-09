@@ -21,7 +21,7 @@ import Loader from '../../../utils/Loader';
 import { LibraryCategories } from '../../../utils/Values';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import { notesTagsTypes, PDFVIEW, PICK_MEDIA } from '../../../utils/constants';
+import {notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -35,6 +35,7 @@ import {
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { SubNavigation } from '../../../navigation/SubNavigation';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -99,9 +100,20 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const showPdfFun = async data => {
     const path = data?.path_url || data?.file_path;
-    FileViewer.open(path)
-      .then(() => { })
-      .catch(error => { });
+    // FileViewer.open(path)
+    //   .then(() => {})
+    //   .catch(error => {});
+    try {
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation: navigation,
+        params: {
+          fileName: data?.attachment_name || '',
+          filePath: path,
+          action: 'view',
+        },
+      });
+    } catch (err) {}
   };
 
   React.useEffect(() => {

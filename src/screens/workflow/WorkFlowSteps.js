@@ -1961,6 +1961,9 @@ const closeSignatureModal = () => {
             showWoListFun={showWoListFun ?? (() => { })}
             deleteAttachment={deleteAttachment ?? (() => { })}
             activeAttachment={activeAttachment ?? null}
+            navigation={navigation}
+            key={workOrderAttachments}
+            sono={sono}
             />)}
         </View>
       </View>

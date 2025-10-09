@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, Platform} from 'react-native';
+import {StyleSheet, Text, Alert, Platform, View} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -1491,7 +1491,25 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   // Handle button press for saving document
 
-  const config = ComPDFKit.getDefaultConfig({});
+  const config = route?.params?.action === 'view'
+    ? ComPDFKit.getDefaultConfig({
+      modeConfig: {
+        readerOnly: true,  // lock all editing
+      },
+      toolbarConfig: {
+        mainToolbarVisible: false,       // hide main toolbar
+        annotationToolbarVisible: false, // hide annotation toolbar
+      },
+      formsConfig: {
+        availableTypes: [],   // disable editing of all form fields
+        availableTools: [],
+      },
+      annotationsConfig: {
+        availableTypes: [],   // disable annotation editing
+        availableTools: [],
+      },
+    })
+    : ComPDFKit.getDefaultConfig({})
 
   if (!isInitialized || !filedPath) {
     return (
@@ -1505,7 +1523,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     <SafeAreaView style={{flex: 1}}>
       {loading && <OverlayLoader visible={true} />}
       <CommonHeader
-        title="Pdf Screen"
+        title={route?.params?.action === 'view'
+          ? route?.params?.fileName
+          : 'Pdf Screen'
+        }
         onBackPress={() => {
           navigation.goBack();
           saveFlagForTabRender(true);
