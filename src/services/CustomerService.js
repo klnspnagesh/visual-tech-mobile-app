@@ -247,7 +247,6 @@ export const CustomerContactAsyn = async data => {
 
     return responseData;
   } catch (error) {
-    console.log(error,'errorasd')
     throw error;
   }
 };

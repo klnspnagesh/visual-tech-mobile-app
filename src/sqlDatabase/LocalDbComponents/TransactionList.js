@@ -15,7 +15,6 @@ export default function TransactionList({item}) {
   const {fontSize} = useFontSize();
   const [expanded, setExpanded] = useState(false);
   const {width, height} = useWindowDimensions();
-  
 
   const isLandscape = width > height;
 
