@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    marginTop: 5,
+    // marginTop: 5,
   },
   changestatussubview: {
     height: 40,

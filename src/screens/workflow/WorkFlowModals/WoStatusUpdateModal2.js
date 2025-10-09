@@ -346,7 +346,6 @@ const WoStatusUpdateModal2 = ({
                     <TouchableOpacity
                       onPress={handleCloseModal}
                       disabled={loading}>
-                      <View>
                         <View
                           style={[
                             styles.cancelView,
@@ -359,7 +358,6 @@ const WoStatusUpdateModal2 = ({
                             <CloseRoundIcon width={20} height={20} />
                           </View>
                         </View>
-                      </View>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => {
@@ -536,14 +534,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   changeStautsTopView: {
-    marginTop: 10,
+    marginTop: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    marginTop: 5,
   },
   changestatussubview: {
     // height: 40,

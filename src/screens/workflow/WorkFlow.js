@@ -958,9 +958,6 @@ const WorkFlow = ({
     }
   }, [scrollPosition.current]);
 
-
-
-
   const getWoResponse = React.useCallback(async () => {
     try {
       const ifExist = await countByServiceOrderId(sono);
