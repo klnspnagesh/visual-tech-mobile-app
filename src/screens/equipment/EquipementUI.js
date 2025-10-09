@@ -1448,7 +1448,7 @@ For additional fields needs to match the name with the name of the field extract
           keyboardShouldPersistTaps={'handled'}
           nestedScrollEnabled={!dropdownScrollDisable}
           ref={scrollRef}>
-          <View>
+          <View style={{width:'98%',alignSelf:'center'}}>
             <TouchableOpacity
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
@@ -1516,6 +1516,7 @@ For additional fields needs to match the name with the name of the field extract
                         setEquipType(item);
                       }}
                       pointerEvents={Boolean(activeDropdownId)}
+                      dropdownMargin={4}
                     />
                   </View>
                 )}
@@ -1570,6 +1571,7 @@ For additional fields needs to match the name with the name of the field extract
                                   paddingVertical: 0,
                                 },
                               ]}
+                              testID='location'
                               multiline={true}
                               editable={!Boolean(activeDropdownId)}
                               placeholder={
@@ -1652,6 +1654,7 @@ For additional fields needs to match the name with the name of the field extract
                         }
                         handleDropdownOpen(label, dropdownRefs.manufacturer);
                       }}
+                       dropdownMargin={4}
                       onItemSelect={item => {
                         setHasEdited(true);
                         const higlitField = highlightedFields.filter(

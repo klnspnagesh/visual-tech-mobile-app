@@ -227,19 +227,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
+    height:36,
     paddingHorizontal: 4,
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
-    height: 36,
-    flex:1,
+    height: 40,
+    // flex:1,
+    
     //  width: isLabelRequired ? '95%' : '92%',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     letterSpacing:0.5,
-    backgroundColor: handleDropdown ? '#fff' : undefined,
+    overflow:'hidden',
+    // backgroundColor:'red',
+    // backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center', // Important for Android
-    paddingVertical: Platform.OS === 'ios' ? 6 : 2,
+     paddingVertical: Platform.OS === 'ios' ? 6 : 0,
+
   }),
   dropdownContainer: (
     screenHeight,
