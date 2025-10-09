@@ -271,8 +271,7 @@ const ColorModal = ({
                              keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
                              >
                               
-      <TouchableOpacity
-        onPress={colorModalPropHandler}
+      <View
         style={styles.modalBackground}>
         <View style={styles.centeredView(orientation)}>
           
@@ -422,7 +421,7 @@ const ColorModal = ({
               </View>
             </View>
         </View>
-      </TouchableOpacity>
+      </View>
       </KeyboardAvoidingView>
       {/* <ColorPickerModal
         colorModalPropHandler={() => setColorPickerModalVisible(false)}

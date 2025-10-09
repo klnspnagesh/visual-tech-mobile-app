@@ -367,10 +367,8 @@ const aiHandler = async () => {
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
              keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
              >
-      <TouchableOpacity
-        onPress={handleCancelButton}
-        style={styles.modalfirst}
-        disabled={loading || aiLoading}>
+      <View
+        style={styles.modalfirst}>
         <View style={styles.centeredView}>
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}
@@ -1073,7 +1071,7 @@ const aiHandler = async () => {
             </View>
           </TouchableWithoutFeedback>
         </View>
-      </TouchableOpacity>
+      </View>
       </KeyboardAvoidingView>
        {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
