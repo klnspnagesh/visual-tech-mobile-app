@@ -107,16 +107,15 @@ const CreateEquipment = ({ route, navigation }) => {
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
-      const missingFieldNames = missingFields.map(
+      const missingFieldNames = missingFields?.map(
         field => fieldDisplayNames[field] || field,
       );
       const AdditionalFieldNames =
-        emptyFields?.length > 0 ? emptyFields.map(item => item?.name) : [];
-
+        emptyFields?.length > 0 ? emptyFields?.map(item => item?.name) : [];
       setModalErrors([...originalFieldNames, ...AdditionalFieldNames]);
       setErrorModal(true);
       setHighlightedFields(missingFieldNames);
-      setEmptyRequiredFields(emptyFields.map(field => field.field_id));
+      setEmptyRequiredFields(emptyFields?.map(field => field.field_id));
       return false;
     }
     return true;
