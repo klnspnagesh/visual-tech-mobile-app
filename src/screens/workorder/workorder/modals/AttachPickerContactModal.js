@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet, Alert} from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -37,7 +37,6 @@ const AttachPickerContactModal = ({
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
-
 const openDocumentPicker = async type => {
   const companyId = await getUserFromStorageAsync('companyId');
 
@@ -50,39 +49,59 @@ const openDocumentPicker = async type => {
 
     switch (type) {
       case PickerTypes.PICKERIMAGE:
-        // Permission already granted above
+        // Open camera or gallery next page
         handleNextPageNavigation();
         break;
 
       case PickerTypes.DOCUMENT:
+        // ✅ Only allow image files
         res = await pick({
-          type: [types.allFiles],
+          type: [types.images],
         });
+
+        if (!res?.length) return; // user cancelled
 
         const file = res[0];
+
+        // ✅ Create local copy for RNFS/compression
         const [localCopy] = await keepLocalCopy({
-          files: [
-            {
-              uri: file.uri,
-              fileName: file.name ?? 'fallbackName',
-            },
-          ],
-          destination: 'documentDirectory',
+          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
+          destination: 'cachesDirectory',
         });
 
-        const fileToSend = {
-          ...file,
-          uri: localCopy.uri,
-        };
+        // --- ✅ Validation: ensure it's a valid image ---
+        const mimeType = file.type || '';
+        const extension = file.name?.split('.').pop()?.toLowerCase();
 
-        PostAttachmentMedia(fileToSend, companyId);
+        const allowedExtensions = ['jpg', 'jpeg', 'png', 'heic', 'webp'];
+        const isValid =
+          mimeType.startsWith('image/') ||
+          (extension && allowedExtensions.includes(extension));
+
+        if (!isValid) {
+          Alert.alert(
+            'Unsupported file type',
+            `The selected file "${file.name}" is not an image.\n\nPlease choose a JPG, PNG, or HEIC file.`,
+          );
+          return;
+        }
+        // ✅ Upload/Store image
+        await PostAttachmentMedia(
+          {
+            ...file,
+            uri: localCopy.localUri, // for RNFS.readFile
+            fileCopyUri: localCopy.localUri, // for compression
+          },
+          companyId,
+        );
+
         break;
 
       default:
-        break;
+        console.warn('Unknown picker type:', type);
     }
   } catch (err) {
-    console.error(err);
+    Alert.alert('Error', 'Something went wrong while selecting the image.');
   }
 };
 
@@ -96,8 +115,6 @@ const openDocumentPicker = async type => {
   const PostAttachmentMedia = async (item, companyId) => {
     try {
       setLoading(true);
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const internet = await InternetConnectionCheck();
       let base64Content = '';
       let base64Content_original = '';
       let compressedUri = '';

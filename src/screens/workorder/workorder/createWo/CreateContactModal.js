@@ -14,7 +14,7 @@ import {
   Dimensions,
   Keyboard,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   FlexProps,
   FontsFamily,
@@ -82,6 +82,7 @@ import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
+import debounce from 'lodash.debounce';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -121,6 +122,7 @@ const CreateContactModal = ({
   const [thumbnail, setThumbnail] = React.useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
+  const phoneInputRef = useRef(null);
 
   const closeModalAndNavigateBack = () => {
     Keyboard.dismiss();
@@ -159,32 +161,28 @@ const CreateContactModal = ({
     }
   };
 
-  const handlePhoneFormatting = text => {
+// Inside component:
+  const formatPhone = React.useCallback(
+  debounce((text) => {
     const rawNumber = text.replace(/[^\d+]/g, '');
     try {
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
-        countryNameToCodeMap[country] || country,
+        countryNameToCodeMap[country] || country
       );
-
       if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
-        let formatted = parsedNumber.formatInternational();
-        const [, ...localParts] = formatted.split(' ');
-        let localNumber = localParts.join('-');
-        setPhNum(localNumber);
+        setPhNum(parsedNumber.formatNational());
+        setvalidationErrors(prev => ({ ...prev, PhoneErr: false }));
       } else {
         setPhNum(rawNumber);
       }
     } catch {
       setPhNum(rawNumber);
     }
-    if (rawNumber) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: false,
-      }));
-    }
-  };
+  }, 150),
+    [country]
+  );
+
 
   const handleEmail = text => {
     setEmail(text);
@@ -540,11 +538,12 @@ const CreateContactModal = ({
   };
 
   const handleAttachModal = () => {
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    Keyboard.dismiss();
+    setSelectedDocPickerModalVisible(true);
   };
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(false);
   };
 
   const fetchAndSetPreferences = async type => {
@@ -889,18 +888,19 @@ const CreateContactModal = ({
                             {`+${countryCode}`} -{' '}
                           </Text>
                           <TextInput
+                            ref={phoneInputRef}
                             style={[
                               CreateWoUiStyles.custEquipNbrInput(fontSize),
                               {paddingTop: 8},
                             ]}
-                            // multiline
                             placeholder={Strings.MEDIA_PHONE_NUMBER}
-                            onChangeText={text => {
-                              setPhNum(text);
-                            }}
-                            onBlur={() => handlePhoneFormatting(phNum)}
-                            value={phNum}
                             keyboardType="numeric"
+                            value={phNum}
+                            maxLength={14} 
+                            onChangeText={text => {
+                              setPhNum(text); // Update state immediately
+                              formatPhone(text); // Format & validate live
+                            }}
                           />
                         </View>
                       </View>
@@ -1042,6 +1042,28 @@ const CreateContactModal = ({
         </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
+        {selectedDocPickerModalVisible && (
+          <AttachPickerContactModal
+            handleAttachPickerModal={() =>
+              setSelectedDocPickerModalVisible(false)
+            }
+            handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+            handleimg={handleimgChange}
+            handleNextPageNavigation={handleTakeaPhoto}
+          />
+        )}
+        {cameraModalVisible && (
+          <CameraModal
+            handleCameraModal={() => setcameraModalVisible(false)}
+            handleCameraCloseModal={cameraModalVisible}
+            takePicture={takePicture}
+            switchCameraFun={switchCameraFun}
+            cameraFlip={cameraSwitch}
+            setcameraSwitch={setcameraSwitch}
+            loading={cameraLoading}
+            setloading={setcameraLoading}
+          />
+        )}
       </Modal>
 
       {mediaStatus && (
