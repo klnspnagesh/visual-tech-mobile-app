@@ -297,7 +297,6 @@ const AddEquipment = ({route, navigation}) => {
     const updated_currentEquipments = woEquipList?.filter(
       it => it?.equipment_id !== item?.equipment_id,
     );
-    console.log(woEquipList,'ajflksdjflksdjf',item, updated_currentEquipments)
     if (
       item?.work_order_id &&
       !removedEquip?.some(it => it?.equipment_id === item?.equipment_id)
@@ -638,7 +637,6 @@ const AddEquipment = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {console.log(equipList,'aklsdfjewoijwe',filteredEquipments)}
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
         route={route}

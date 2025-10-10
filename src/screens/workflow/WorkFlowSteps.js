@@ -3316,17 +3316,17 @@ const closeSignatureModal = () => {
   };
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
-    const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
-    setSelectedYesNoChoiceId(isAlreadySelected ? '' : obj.choice_id);
-    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+    const currentChoiceId = obj.choice_id;
+    const getResponseWorkflowData = await getResponseWorkflow(currentChoiceId);
 
-    // Set modal text style depending on conditions
+    // If response workflows exist
     if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       handleYesOrNoModalData({
-        isAddOrRemoveText: obj.choice_id === item.choice_result,
+        isAddOrRemoveText: currentChoiceId === item.choice_result,
       });
     }
-
+  
+    // If no response workflows but item has automation workflows
     if (
       getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
       item.automation_work_flow_ids?.length > 0
@@ -3334,23 +3334,65 @@ const closeSignatureModal = () => {
       handleYesOrNoModalData({ isAddOrRemoveText: true });
     }
 
-    // If automation workflows exist, open modal with callback stored in ref
+    // If automation workflows exist → open modal
     if (item.automation_work_flow_ids?.length > 0) {
       handleRemovedWorkflowData({
         isOpen: true,
         selectedResponse: item.step_choice.find(
-          step => step.choice_id === selectedYesNoChoiceId,
+          step => step.choice_id === currentChoiceId
         )?.response,
         removedWorkflows: item.automation_workflows_name.join(','),
-        proceedButtonCallbackHandler: () =>
-          handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
+        proceedButtonCallbackHandler: async () => {
+          setSelectedYesNoChoiceId(currentChoiceId);
+          await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
+        },
+        cancelButtonCallbackHandler: () => {
+          // ✅ Do NOT change selection on cancel
+          // Optionally show toast or restore previous choice visually
+        },
       });
     } else {
-      // If no automation workflows, trigger action directly
+      // No automation workflows → directly apply
+      setSelectedYesNoChoiceId(currentChoiceId);
       await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
     }
-
   };
+  // const handleChangeRadioEventsInAutomation = async (obj, item) => {
+  //   const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
+  //   setSelectedYesNoChoiceId(isAlreadySelected ? '' : obj.choice_id);
+  //   const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+
+  //   // Set modal text style depending on conditions
+  //   if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
+  //     handleYesOrNoModalData({
+  //       isAddOrRemoveText: obj.choice_id === item.choice_result,
+  //     });
+  //   }
+
+  //   if (
+  //     getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+  //     item.automation_work_flow_ids?.length > 0
+  //   ) {
+  //     handleYesOrNoModalData({isAddOrRemoveText: true});
+  //   }
+
+  //   // If automation workflows exist, open modal with callback stored in ref
+  //   if (item.automation_work_flow_ids?.length > 0) {
+  //     handleRemovedWorkflowData({
+  //       isOpen: true,
+  //       selectedResponse: item.step_choice.find(
+  //         step => step.choice_id === selectedYesNoChoiceId,
+  //       )?.response,
+  //       removedWorkflows: item.automation_workflows_name.join(','),
+  //       proceedButtonCallbackHandler: () =>
+  //         handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
+  //     });
+  //   } else {
+  //     // If no automation workflows, trigger action directly
+  //     await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
+  //     }
+    
+  // };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
     return new Promise((resolve, reject) => {
