@@ -23,8 +23,8 @@ const RemoveYesNoWorkFlows = memo(() => {
   const { removeWorkflowModalData, handleRemovedWorkflowData, runModalProceedCallback } = useTabData();
   const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
-  const onModalClose = () => {
-    handleRemovedWorkflowData({ isOpen: false, selectedResponse: "", removedWorkflows: "", })
+ const onModalClose = () => {
+    handleRemovedWorkflowData({ isOpen: false, selectedResponse: removeWorkflowModalData.selectedResponse, removedWorkflows: "", })
   }
 
   return (

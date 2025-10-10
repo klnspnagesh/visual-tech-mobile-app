@@ -158,19 +158,18 @@ const CreateContactModal = ({
     }
   };
 
-  const handlePhoneFormatting = text => {
+const handlePhoneFormatting = text => {
     const rawNumber = text.replace(/[^\d+]/g, '');
     try {
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
-        countryNameToCodeMap[country] || country,
+        countryNameToCodeMap[country] || country
       );
 
       if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
-        let formatted = parsedNumber.formatInternational();
-        const [, ...localParts] = formatted.split(' ');
-        let localNumber = localParts.join('-');
-        setPhNum(localNumber);
+        // Format based on local/national style
+        const formatted = parsedNumber.formatNational();
+        setPhNum(formatted);
       } else {
         setPhNum(rawNumber);
       }
@@ -538,11 +537,12 @@ const CreateContactModal = ({
   };
 
   const handleAttachModal = () => {
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    Keyboard.dismiss();
+    setSelectedDocPickerModalVisible(true);
   };
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(false);
   };
 
   const fetchAndSetPreferences = async type => {
@@ -877,7 +877,7 @@ const CreateContactModal = ({
                         )}>
                         <View style={CreateWoUiStyles.textinputIcon}>
                           <Text style={{ fontSize: 16, alignSelf: 'center' }}>
-                            {`+${countryCode}`} -{' '}
+                            {`+${countryCode}`}{' '}
                           </Text>
                           <TextInput
                             style={CreateWoUiStyles.custEquipNbrInput(fontSize)}

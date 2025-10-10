@@ -25,7 +25,7 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -870,6 +870,12 @@ const needWoRender = isArrayPayload
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
 
+  const isWoCommentVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
+
+  const isBillCommentVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
+
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
     const parts = dateStr.split('-');
@@ -1316,6 +1322,38 @@ const needWoRender = isArrayPayload
                   </TouchableOpacity>
                 </View>
               </View>
+              
+              {isWoCommentVisible && (
+                <View style={styles.wocomment}>
+                  <View>
+                    <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD }}>
+                      Work Comment :
+                    </Text>
+                  </View>
+                  <View>
+                    <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                      {' '}
+                      {WoData?.WorkOrderDetails?.work_comment}
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+                {isBillCommentVisible && (
+                  <View style={styles.wocomment}>
+                    <View>
+                      <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD }}>
+                        Bill Comment :
+                      </Text>
+                    </View>
+                    <View>
+                      <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                        {' '}
+                        {WoData?.WorkOrderDetails?.bill_comment}
+                      </Text>
+                    </View>
+                  </View>
+                )}
               {isTechnicianVisible && (
                 <>
                   <View style={WoDetailsStyles.descriptiontechview}>
@@ -2065,6 +2103,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     marginTop: 2,
   }),
+  wocomment:{ paddingHorizontal: 14, flexDirection: 'row',marginTop:5 }
 
 
 
