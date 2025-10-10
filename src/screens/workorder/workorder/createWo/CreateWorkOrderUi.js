@@ -102,6 +102,8 @@ import { handleBulkEquipmentSaveDeleteOfline } from '../../../../services/Equipm
 import { getTagsByReferenceId, insertWorkorderEquipment } from '../../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { postTagsAsync } from '../../../../services/TagService';
+import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
+
 
 let previousDate = new Date();
 
@@ -486,11 +488,30 @@ const roundUpToNextHalfHour = timeString => {
     typeObj === undefined ? setCallTypeObj({}) : setCallTypeObj(typeObj);
     return typeObj?.call_type_code;
   };
-    const getWoReasonType = (field_setup, resType) => {
-    const typeObj = resType?.find(item => item?.request_code === field_setup);
-    typeObj === undefined ? setReasonTypeObj({}) : setReasonTypeObj(typeObj);
-    return typeObj?.request_code;
-  };
+//     const getWoReasonType = (field_setup, resType) => {
+//     const typeObj = resType?.find(item => item?.request_code === field_setup);
+//  console.log(typeObj,'asdasd>>>>>>>')
+//     typeObj === undefined ? setReasonTypeObj({}) : setReasonTypeObj(typeObj);
+//     return typeObj?.request_code;
+//   };
+
+  const getWoReasonType = (field_setup, resType) => {
+  if (!field_setup) return [];
+  
+  // Split by comma and trim spaces
+  const codes = field_setup.split(',').map(code => code.trim());
+
+  // Find matching objects from resType
+  const selectedReasons = resType.filter(item =>
+    codes.includes(item.request_code)
+  );
+  // Update state for dropdown
+  setReasonTypeObj(selectedReasons);
+
+  // Return comma-separated string for workOrderData.reason
+  return selectedReasons.map(item => item.request_code).join(', ');
+};
+
 
   const getWOTypeName = (field_setup, resType) => {
     const typeObj = resType?.find(
@@ -669,7 +690,6 @@ const roundUpToNextHalfHour = timeString => {
                 setPrevTime(previousTime);
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.local().format('hh:mm a');
-
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
                   work_order_id: MathTruncHandler(workOrderDetails.work_order_id),
@@ -2432,7 +2452,8 @@ const scheduledTimeFun = () => {
                                   )
                                 ] = event.nativeEvent.layout;
                               }}>
-                              <CustomSearchDropdown
+                        
+                              <MultiSelectDropDown
                                 isLabelRequired={true}
                                 ref={dropdownRefs.reason}
                                 data={woReasonType}
@@ -2448,12 +2469,13 @@ const scheduledTimeFun = () => {
                                 isRequired={isFieldRequired(
                                   ORIGINALWOMASTERFIELDS.WOREASON,
                                 )}
-                                value={
-                                  ReasonTypeObj?.[
-                                  // ORIGINALWOMASTERFIELDS.WOREASON
-                                  'request_code'
-                                  ]
-                                }
+  value={ReasonTypeObj}
+                                // value={
+                                //   ReasonTypeObj?.[
+                                //   // ORIGINALWOMASTERFIELDS.WOREASON
+                                //   'request_code'
+                                //   ]
+                                // }
                                 placeholder={
                                   createworkorderUI_keys.Reason
                                 }
@@ -2474,18 +2496,21 @@ const scheduledTimeFun = () => {
                                     dropdownRefs.reason,
                                   );
                                 }}
-                                onItemSelect={item => {
-                                  setReasonTypeObj(item);
-                                  setWorkOrderData(prev => ({
-                                    ...prev,
-                                    reason: item?.request_code,
-                                  }));
-                                  setvalidationErrors({
-                                    ...validationErrors,
-                                    reason_Err: false,
-                                  });
-                                  setdataChanged(true);
-                                }}
+                                  onItemSelect={selectedItems => {
+                                    setReasonTypeObj(selectedItems);
+                                    // Convert selected items to comma-separated codes
+                                    const selectedCodes = selectedItems.map(i => i.request_code).join(', ');
+                                    setWorkOrderData(prev => ({
+                                      ...prev,
+                                      reason: selectedCodes, // store as comma-separated string
+                                    }));
+                                    setvalidationErrors({
+                                      ...validationErrors,
+                                      reason_Err: false,
+                                    });
+                                    setdataChanged(true);
+                                  }}
+
                                 pointerEvents={Boolean(activeDropdownId)}
                                 dropdownMargin={8}
                               />

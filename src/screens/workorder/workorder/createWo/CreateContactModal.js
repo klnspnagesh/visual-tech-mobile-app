@@ -885,7 +885,7 @@ const CreateContactModal = ({
                         )}>
                         <View style={CreateWoUiStyles.textinputIcon}>
                           <Text style={{ fontSize: 16, alignSelf: 'center' }}>
-                            {`+${countryCode}`} -{' '}
+                            {`+${countryCode}`}{' '}
                           </Text>
                           <TextInput
                             ref={phoneInputRef}

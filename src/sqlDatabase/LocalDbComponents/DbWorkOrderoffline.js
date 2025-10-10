@@ -719,7 +719,8 @@ export async function fetchDetails(
       additional_fields: resAdditional,
       contact: contactDetailItem[0] || [],
       work_order_type: woDetails[0]?.work_order_type || '',
-      // work_comment:
+       work_comment:woDetails[0]?.work_comment,
+       bill_comment:woDetails[0]?.bill_comment,
       call_type_code: woDetails[0]?.call_type_code || '',
     };
     return serviceOrder;

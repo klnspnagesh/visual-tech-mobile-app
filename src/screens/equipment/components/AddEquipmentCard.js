@@ -194,26 +194,31 @@ const AddEquipmentCard = ({
           </Text>
           {type === 'woEpmnt' && (
             <TouchableOpacity
-            onPress={async () => {
-              try {
-                const equipment = await getEquipmentBasedOnWoWfId(woWfId, sono);
-          
-                if (equipment?.length > 0) {
-                  
-                  await equipmentDelete(equipment[0]?.equipment_id, sono, woWfId);
-                  await deleteEquipmentByIdLocal(
-                    String(equipment[0]?.equipment_id),
-                    woWfId,
-                    [woWfId],
-                    sono,
-                    custNo,
-                  );
-                }                
+           onPress={async () => {
+              if (pageName === 'workorder') {
                 removeFromCurrentEquipments(item);  
-                saveFlagForTabRender(true);        
-                navigation.goBack();
-              } catch (error) {
-                console.error('Error during equipment deletion or workflow update:', error);
+              }
+              else{
+                try {
+                  const equipment = await getEquipmentBasedOnWoWfId(woWfId, sono);
+            
+                  if (equipment?.length > 0) {
+                    
+                    await equipmentDelete(equipment[0]?.equipment_id, sono, woWfId);
+                    await deleteEquipmentByIdLocal(
+                      String(equipment[0]?.equipment_id),
+                      woWfId,
+                      [woWfId],
+                      sono,
+                      custNo,
+                    );
+                  }                
+                  removeFromCurrentEquipments(item);  
+                  saveFlagForTabRender(true);        
+                  navigation.goBack();
+                } catch (error) {
+                  console.error('Error during equipment deletion or workflow update:', error);
+                }
               }
             }}
           >

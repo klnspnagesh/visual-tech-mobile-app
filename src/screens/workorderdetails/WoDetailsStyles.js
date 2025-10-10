@@ -376,7 +376,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginTop: 2,
+    // marginTop: 2,
     letterSpacing: 0.7,
     color: Colors.details,
   }),
