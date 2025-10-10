@@ -33,6 +33,7 @@ import {
   SMALLVIDEO,
   SMALLAUDIO,
   notesTagsTypes,
+  PDFCOMVIEW,
 } from '../../utils/constants';
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -52,6 +53,7 @@ import { useWebSocket } from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
+import { SubNavigation } from '../../navigation/SubNavigation';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -153,11 +155,23 @@ const showWorkOrderMediaHandle = () => {
 
 
   const showPdfFun = async data => {
-    if (data.file_type.includes(PDF)) {
-      FileViewer.open(data.original_file_path)
-        .then(() => { })
-        .catch(error => { });
-    }
+    try {
+      if (data.file_type.includes(PDF)) {
+        // FileViewer.open(data.original_file_path)
+        //   .then(() => {})
+        //   .catch(error => {});
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: data?.attachment_name,
+            filePath: data?.original_file_path,
+            workorder: route?.params?.sono,
+            action: 'view',
+          },
+        });
+      }
+    } catch (err) {}
   };
 
   const getPreviousWorkorders = React.useCallback(async () => {

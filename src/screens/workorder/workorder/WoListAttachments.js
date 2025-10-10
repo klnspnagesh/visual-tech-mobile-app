@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { FlexProps, IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { PICK_MEDIA } from '../../../utils/constants';
+import { PDFCOMVIEW, PICK_MEDIA } from '../../../utils/constants';
 import FileViewer from 'react-native-file-viewer';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -28,6 +28,7 @@ import InternetConnectionCheck from '../../../components/molecules/InternetConne
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
+import { SubNavigation } from '../../../navigation/SubNavigation';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -178,9 +179,21 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         setImageindex(index);
         SetWoImage(attachmentsFromDB[index]);
       } else {
-        FileViewer.open(AttachObj.original_file_path).catch(error =>
-          console.error('⚠️ Error opening file:', error)
-        );
+        // FileViewer.open(AttachObj.original_file_path).catch(error =>
+        //   console.error('⚠️ Error opening file:', error)
+        // );
+        try {
+          SubNavigation({
+            to: PDFCOMVIEW,
+            navigation: navigation,
+            params: {
+              fileName: AttachObj?.attachment_name,
+              filePath: AttachObj?.original_file_path,
+              workorder: data?.id,
+              action: 'view',
+            },
+          });
+        } catch (err) { }
       }
     }
   };

@@ -207,10 +207,10 @@ const EquipmentUiStyles = StyleSheet.create({
     // paddingHorizontal: 8,
   }),
   headingcustText: (fontSize, orientation) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '1%' : '2%',
   }),
   requiredStyles: fontSize => ({
@@ -227,8 +227,8 @@ const EquipmentUiStyles = StyleSheet.create({
   EquipView: orientation => ({
     marginTop: 4,
     alignSelf: 'center',
-    width:
-      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
+    // padding:5,
+    width:'99%'
   }),
   EquipcustView: orientation => ({
     marginTop: 4,

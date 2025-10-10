@@ -53,10 +53,13 @@ import {
   originalImageCompressFun,
 } from '../../../../components/organisms/CompressFunction';
 import {
+  APIMETHODS,
   countryNameToCodeMap,
   DocumentPickerTabs,
+  notesTagsTypes,
   ORIGINALCONTACTMASTERFIELDS,
   PREFERENCES,
+  referenceType,
   Varaitions,
   WINDOWHEIGHT,
 } from '../../../../utils/constants';
@@ -75,6 +78,10 @@ const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 import CloseSVGIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../../assets/Images/save.svg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { generateUuiduuidv4 } from '../../../../services/Uuid';
+import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
+import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import Environment from '../../../../config/Environment';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -270,8 +277,13 @@ const CreateContactModal = ({
   const handleSaveData = async () => {
     let validate = handleValidation();
     if (!validate) return;
-
+  const uuidNo = await generateUuiduuidv4();
     let custdata = {
+      device_local_db_id: 0,
+      device_id: referenceType.device_id,
+      action: APIMETHODS.POST,
+      uuid: uuidNo,
+      reference_type: notesTagsTypes.contact,
       customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
       contact_id: editData?.contact_id ? editData.contact_id : 0,
       first_name: `${firstName}`,
@@ -282,18 +294,50 @@ const CreateContactModal = ({
       telephone_2: '',
       picture: `${thumbnail}`,
     };
-
+    
     const network = await InternetConnectionCheck();
     let Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
     try {
       setLoading(true);
-
+      await addTransactionInUUID(custdata, uuidNo);
+      const requestUrl = Environment.ninePackUrl + '/customer/contact/add';
+      await insertTransactionFun(
+        'contact',
+        custdata.contact_id === 0 ? 'Add' : 'Edit',
+        0, // Zero
+        network,
+        uuidNo, // Client-UUID
+        requestUrl,
+        custdata,
+        network,
+      );
+      const transId = await getTransactionIdFun(uuidNo);
+      await UpdateTransactionIdInUUID(
+        transId[0].transaction_id, // Client-TransactionId
+        uuidNo,
+      );
       if (network) {
         const responseData = await CustomerContactAsyn(custdata);
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
           custdata.name = responseData?.data?.name;
+
+          const contactsave = await UpdateTransactionFun(
+            network ? true : false,
+            responseData?.data != null &&
+              responseData?.data?.contact_id != null
+              ? Number(responseData?.data?.contact_id)
+              : 0, // zero
+            uuidNo, // Client-TransactionId
+            responseData?.data ? JSON.stringify(responseData?.data) : null,
+          );
+
+          await UpdateTransactionInUUID(
+            responseData?.data,
+            transId[0].transaction_id, // Client-TransactionId
+            uuidNo,
+          );
         } else {
           throw new Error('Failed to save contact on the server.');
         }

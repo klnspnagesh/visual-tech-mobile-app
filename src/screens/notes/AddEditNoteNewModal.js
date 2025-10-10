@@ -595,13 +595,12 @@ const AddEditNoteNewModal = ({
           <KeyboardAvoidingView
                      style={{flex: 1}}
                      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                     keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+                     keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
                      >
  
-      <TouchableOpacity
-        onPress={handleCancelButton}
-        style={styles.modalfirst}
-        disabled={noteLoading || aiLoading}>
+      <View
+        
+        style={styles.modalfirst}>
         <View style={styles.centeredView}>
             <View
               style={styles.settingsmodalView(
@@ -706,7 +705,7 @@ const AddEditNoteNewModal = ({
               </View>
             </View>
         </View>
-      </TouchableOpacity>
+      </View>
 </KeyboardAvoidingView>
 </View>
       {noteCannotBeSavedModal && (<NoteCannotBeSavedModal

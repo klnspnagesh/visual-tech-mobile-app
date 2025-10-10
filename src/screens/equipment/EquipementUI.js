@@ -1446,7 +1446,7 @@ const EquipementUI = ({
           nestedScrollEnabled={!dropdownScrollDisable}
           contentContainerStyle={{ flexGrow: 1 }}
           ref={scrollRef}>
-          <View>
+          <View style={{width:'98%',alignSelf:'center'}}>
             <TouchableOpacity
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
@@ -1521,6 +1521,7 @@ const EquipementUI = ({
                         setEquipType(item);
                       }}
                       pointerEvents={Boolean(activeDropdownId)}
+                      dropdownMargin={4}
                     />
                   </View>
                 )}
@@ -1575,6 +1576,7 @@ const EquipementUI = ({
                                   // paddingVertical: 0,
                                 },
                               ]}
+                              testID='location'
                               multiline={true}
                               editable={!Boolean(activeDropdownId)}
                               placeholder={
@@ -1664,6 +1666,7 @@ const EquipementUI = ({
                         }
                         handleDropdownOpen(label, dropdownRefs.manufacturer);
                       }}
+                       dropdownMargin={4}
                       onItemSelect={item => {
                         setHasEdited(true);
                         const higlitField = highlightedFields.filter(

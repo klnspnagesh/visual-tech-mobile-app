@@ -18,7 +18,7 @@ import FileViewer from 'react-native-file-viewer';
 import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import { APPLICATIONSLASH, PDF } from '../../../utils/constants';
+import {APPLICATIONSLASH, PDF, PDFCOMVIEW} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { useFontSize } from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
@@ -30,6 +30,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import FileOutlineIcon from '../../../assets/Images/File.svg';
+import { SubNavigation } from '../../../navigation/SubNavigation';
 
 const CustLibrary = ({ route, navigation, data }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -90,9 +91,20 @@ const CustLibrary = ({ route, navigation, data }) => {
     }, [showCustomerLibraryHandle]);
 
   const showPdfFun = async dataObj => {
-    if (dataObj?.file_type.includes(PDF)) {
-      FileViewer.open(dataObj?.original_file_path).catch(() => { });
-    }
+    try {
+      if (dataObj?.file_type.includes(PDF)) {
+        // FileViewer.open(dataObj?.original_file_path).catch(() => {});
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: dataObj?.attachment_name,
+            filePath: dataObj?.original_file_path,
+            action: 'view',
+          },
+        });
+      }
+    } catch (err) { }
   };
 
   const getCustomerAttachments = React.useCallback(() => {

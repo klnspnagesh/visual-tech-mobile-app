@@ -220,10 +220,9 @@ const isConnected = useIsConnected();
              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
 
-        <TouchableOpacity
-          onPress={handleCancelButton}
+        <View
           style={styles.modalfirst}
-          disabled={loading || aiLoading}>
+          >
           <View style={styles.centeredView}>
               <View
                 style={styles.settingsmodalView(orientation)}
@@ -335,7 +334,7 @@ const isConnected = useIsConnected();
                   </View>
                 </View>
               </View>
-        </TouchableOpacity>
+          </View>
         </KeyboardAvoidingView>
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {

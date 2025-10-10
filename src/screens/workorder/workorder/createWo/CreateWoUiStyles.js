@@ -547,7 +547,7 @@ const CreateWoUiStyles = StyleSheet.create({
     flexDirection: 'row',
     width: '30%',
   },
-  custEquipNbrView: {marginTop: 4, marginHorizontal: FontsValues.SMALLSEMI},
+  custEquipNbrView: {marginTop: 4, marginHorizontal:8},
 
   custDropdown: _orientation => ({
     marginTop: 10,

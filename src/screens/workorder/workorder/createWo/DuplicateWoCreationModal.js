@@ -319,7 +319,7 @@ const DuplicateWoCreationModal = ({
              
 
                 <View style={{}}>
-                  <TouchableOpacity
+                  <TouchableOpacity disabled={loading}
                     onPress={() => {
                       handleDuplicateModal();
                     }}
