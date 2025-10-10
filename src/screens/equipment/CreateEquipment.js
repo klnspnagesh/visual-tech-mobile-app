@@ -163,8 +163,7 @@ const CreateEquipment = ({ route, navigation }) => {
   };
   const handleSaveFun = async () => {
     setSpinnerSave(true);
-    try {
-      disableBackButton(navigation)
+    try {      
       const user = await getUserFromStorageAsync(Strings.TECH_ID);
       const { sono, work_order_workflow_id } = route?.params;
       let inpObj = { ...equipObj };
@@ -223,6 +222,7 @@ const CreateEquipment = ({ route, navigation }) => {
         setSpinnerSave(false);
         return;
       }
+       disableBackButton(navigation)
       const sanitizeInput = obj => {
         const sanitized = {};
         Object.keys(obj).forEach(key => {

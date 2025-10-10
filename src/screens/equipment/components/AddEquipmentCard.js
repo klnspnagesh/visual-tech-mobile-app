@@ -194,7 +194,7 @@ const AddEquipmentCard = ({
           </Text>
           {type === 'woEpmnt' && (
             <TouchableOpacity
-           onPress={async () => {
+            onPress={async () => {
               if (pageName === 'workorder') {
                 removeFromCurrentEquipments(item);  
               }
@@ -220,6 +220,7 @@ const AddEquipmentCard = ({
                   console.error('Error during equipment deletion or workflow update:', error);
                 }
               }
+
             }}
           >
               <Icon
