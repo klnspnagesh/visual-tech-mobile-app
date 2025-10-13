@@ -1225,11 +1225,12 @@ const needWoRender = isArrayPayload
                               : orientation !== Varaitions.LANDSCAPE
                                 ? WINDOWWIDTH - 2
                                 : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                                  paddingRight: 5, 
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
                         Reason :
-                        <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                        <Text style={WoDetailsStyles.descriptionTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.reason}
                         </Text>
@@ -1640,7 +1641,7 @@ const needWoRender = isArrayPayload
                           },
                           navigation: navigation,
                         });
-                      }}>
+                      }} testID='EqptList'>
                       <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                         <EquipIcon
                           width={iconSizeValue}
@@ -1781,7 +1782,7 @@ const needWoRender = isArrayPayload
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>
-                      <TouchableOpacity
+                      <TouchableOpacity 
                         onPress={() => {
                           SubNavigation({
                             to: NOTES,
@@ -1797,7 +1798,7 @@ const needWoRender = isArrayPayload
                             },
                             navigation: navigation,
                           });
-                        }}>
+                        }} testID='woDetailsNotes'>
                         <View
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                           <BlackIcon

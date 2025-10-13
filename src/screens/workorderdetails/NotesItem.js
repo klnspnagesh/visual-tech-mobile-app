@@ -146,7 +146,7 @@ const NotesItem = ({
             const { date_created, ...newItem } = item;
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);
-          }} testID='NoteItem'>
+          }} testID='NotesItem'>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>

@@ -1,5 +1,5 @@
-import React, {useState, useEffect, useCallback} from 'react';
-import {View, Text, StyleSheet, FlatList, ActivityIndicator} from 'react-native';
+import React, {useState, useEffect, useCallback,useRef} from 'react';
+import {View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Modal} from 'react-native';
 import {TransactionTable_Values, dropdownOptions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
@@ -10,13 +10,22 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
-
+import SortModal from './SortModal';
+import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from '../../utils/Values';
+import SortIcon from '../../assets/Images/sortUp.svg';
+ 
 const DbTransaction = ({navigation}) => {
   const [transactionData, setTransactionData] = useState([]);
   const [selectedOption, setSelectedOption] = useState(dropdownOptions[1]);
   const [allTablesData, setAllTablesData] = useState({});
-    const [loading, setLoading] = useState(true);
-
+  const [loading, setLoading] = useState(true);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [sortOrder, setSortOrder] = useState('asc');
+  const [tableSortOrder, setTableSortOrder] = useState('asc');
+ 
+  const buttonRef = useRef(null);
+ 
+ 
   const fetchTableData = useCallback((query, key, processRow) => {
     return new Promise(resolve => {
       db.transaction(tx => {
@@ -106,6 +115,34 @@ const DbTransaction = ({navigation}) => {
     getOfflineData();
     getUserFromStorageAsync(Strings.SPONSOR).catch(console.error);
   }, [getOfflineData]);
+ 
+  const handleSortTransactionId = () => {
+  const sortedData = [...transactionData];
+  if (sortOrder === 'asc') {
+    sortedData.sort((a, b) => Number(a.transaction_id) - Number(b.transaction_id));
+    setSortOrder('desc');
+  } else {
+    sortedData.sort((a, b) => Number(b.transaction_id) - Number(a.transaction_id));
+    setSortOrder('asc');
+  }
+ 
+  setTransactionData(sortedData);
+  setModalVisible(false); // close modal
+};
+ 
+const handleSortTableName = () => {
+  const sortedData = [...transactionData];
+  if (tableSortOrder === 'asc') {
+    sortedData.sort((a, b) => a.table_name.localeCompare(b.table_name)); // A → Z
+    setTableSortOrder('desc');
+  } else {
+    sortedData.sort((a, b) => b.table_name.localeCompare(a.table_name)); // Z → A
+    setTableSortOrder('asc');
+  }
+  setTransactionData(sortedData);
+  setModalVisible(false); // close modal
+};
+
 
   return (
      <SafeAreaView style={styles.container}>
@@ -114,7 +151,42 @@ const DbTransaction = ({navigation}) => {
         handleDropdownChange={setSelectedOption}
         selectedOption={selectedOption}
       />
+      {selectedOption.key === dropdownOptions[1].key && transactionData?.length > 0 && (
+        <View style={{ alignItems: 'flex-end', padding: 10 }}>
+          <TouchableOpacity
+            ref={buttonRef}
+            activeOpacity={0.7}
+            onPress={() => setModalVisible(true)}
+            style={styles.sortBtn}>
+            <Text style={styles.sortText}>Sort</Text>
+            <SortIcon
+              width={20}
+              height={20}
+              style={{ marginLeft: 5 }}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
 
+ 
+      {/* --- Use the separated DropdownModal --- */}
+      <SortModal visible={modalVisible} onClose={() => setModalVisible(false)} buttonRef={buttonRef}>
+        <Text style={styles.sortBy}>Sort By</Text>
+       <View style={styles.bottomline} />
+        <TouchableOpacity onPress={handleSortTransactionId}>
+          <Text style={styles.textStyle}>
+            Transaction Id
+          </Text>
+        </TouchableOpacity>
+        <Text style={styles.textStyle}>Transaction Type</Text>
+       <TouchableOpacity onPress={handleSortTableName}>
+    <Text style={styles.textStyle}>
+      Table Name {tableSortOrder === 'asc' ? '(A-Z)' : '(Z-A)'}
+    </Text>
+  </TouchableOpacity>
+      </SortModal>
+ 
+     
       {loading ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={Colors.blue7} />
@@ -153,18 +225,64 @@ const styles = StyleSheet.create({
   },
   noData: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
    loaderContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:  alignProps.ITEMSCENTER,
   },
   loadingText: {
     marginTop: 10,
     color: Colors.grayDark,
   },
+    modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+     alignItems: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
+    width: '80%',
+    alignItems:alignProps.ITEMSCENTER,
+  },
+  sortBy: {
+    fontSize: 18,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.5,
+    paddingHorizontal: 5
+  },
+  sortBtn: {
+    height: 30,
+    width: 70,
+    backgroundColor: '#f2f2f2',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 6,
+    flexDirection:FlexProps.DIRECTIONROW
+  },
+  sortText: {
+    textAlign: 'center',
+    color: Colors.black,
+    letterSpacing: 0.5,
+    fontSize: 16,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM
+  },
+  bottomline: {
+    width: '90%',
+    borderBottomWidth: 1,
+    borderBottomColor: 'gray',
+  },
+  textStyle: {
+    marginTop: 2,
+    fontSize: 17,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.5,
+    padding: 5
+  }
 });
 
 export default DbTransaction;

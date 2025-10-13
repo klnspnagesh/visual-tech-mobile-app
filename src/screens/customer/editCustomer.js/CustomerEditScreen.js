@@ -78,6 +78,10 @@ const CustomerEditScreen = ({route, navigation}) => {
     telephone: false,
     email: false,
     address: false,
+    country:false,
+    state:false,
+    city:false,
+    zip_code:false
   });
 
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
@@ -345,6 +349,43 @@ const CustomerEditScreen = ({route, navigation}) => {
       newValidationErrors.address = true;
       isValid = false;
     }
+    if (
+      !customerData.city &&
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY,
+      )
+    ) {
+      newValidationErrors.city = true;
+      isValid = false;
+    }
+    if (
+      !customerData.state &&
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE,
+      )
+    ) {
+      newValidationErrors.state = true;
+      isValid = false;
+    }
+    if (
+      !customerData.country &&
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY,
+      )
+    ) {
+      newValidationErrors.country = true;
+      isValid = false;
+    }
+       if (
+      !customerData.zip_code &&
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE,
+      )
+    ) {
+      newValidationErrors.zip_code = true;
+      isValid = false;
+    }
+
 
     custAdditionalFields.forEach(field => {
       if (field?.edit && field?.required && !field.value) {
@@ -527,6 +568,19 @@ const CustomerEditScreen = ({route, navigation}) => {
   const isContactFieldVisible = isFieldVisible(
     ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT,
   );
+    const isCustCountryFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY,
+  );
+    const isCustStateFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE,
+  );
+  const isCustCityFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY,
+  );
+    const isCustZipCodeFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE,
+  );
+
 
   const isFieldRequired = fieldName => {
     return (
@@ -764,9 +818,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                           fontSize,
                           orientation,
                         )}>
-                        {handleMatchedMasterField(
-                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
-                        )?.name || 'Address'}
+                          {handleMatchedMasterField(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
+                          )?.
+                            address || 'Address'}
                         {isFieldRequired(
                           ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
                         ) && (
@@ -803,8 +858,200 @@ const CustomerEditScreen = ({route, navigation}) => {
                   </View>
                 )}
               </View>
+                <View>
+                  {isCustCityFieldVisible && (
+                    <View >
+                      <View>
+                        <Text
+                          style={EquipmentUiStyles.headingcustText(
+                            fontSize,
+                            orientation,
+                          )}>
+                          {handleMatchedMasterField(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY,
+                          )?.city || 'City'}
+                          {isFieldRequired(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY,
+                          ) && (
+                              <Text
+                                style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
+                        </Text>
+                      </View>
+
+                      <View
+                        style={styles.custnameInputView(
+                          validationErrors.city, orientation
+                        )}>
+                        <View style={EquipmentUiStyles.textinputIcon}>
+                          <TextInput
+                            style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                            placeholder={'Please enter city'}
+                            placeholderTextColor={Colors.black}
+                            editable={!Boolean(activeDropdownId)}
+                            value={customerData?.city || ''} // ensure non-null value
+                            onChangeText={text => {
+                              validationErrors.city = false;
+                              setCustomerData({ ...customerData, 
+                              city: text });
+                            }}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  )}
+                </View>
+
+
+                <View>
+                  {isCustStateFieldVisible && (
+                    <View >
+                      <View>
+                        <Text
+                          style={EquipmentUiStyles.headingcustText(
+                            fontSize,
+                            orientation,
+                          )}>
+                          {handleMatchedMasterField(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE,
+                          )?.state || 'State'}
+                          {isFieldRequired(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE,
+                          ) && (
+                              <Text
+                                style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
+                        </Text>
+                      </View>
+
+                      <View
+                        style={styles.custnameInputView(
+                          validationErrors.state, orientation
+                        )}>
+                        <View style={EquipmentUiStyles.textinputIcon}>
+                          <TextInput
+                            style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                            placeholder={'Please enter state'}
+                            placeholderTextColor={Colors.black}
+                            editable={!Boolean(activeDropdownId)}
+                            value={customerData?.state || ''} // ensure non-null value
+                            onChangeText={text => {
+                              validationErrors.state = false;
+                              setCustomerData({ ...customerData, state: text });
+                            }}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  )}
+                </View>
+
+                <View>
+                  {isCustCountryFieldVisible && (
+                    <View >
+                      <View>
+                        <Text
+                          style={EquipmentUiStyles.headingcustText(
+                            fontSize,
+                            orientation,
+                          )}>
+                          {handleMatchedMasterField(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY,
+                          )?.country || 'Country'}
+                          {isFieldRequired(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY,
+                          ) && (
+                              <Text
+                                style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
+                        </Text>
+                      </View>
+
+                      <View
+                        style={styles.custnameInputView(
+                          validationErrors.country, orientation
+                        )}>
+                        <View style={EquipmentUiStyles.textinputIcon}>
+                          <TextInput
+                            style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                            placeholder={'Please enter country'}
+                            placeholderTextColor={Colors.black}
+                            editable={!Boolean(activeDropdownId)}
+                            value={customerData?.country || ''} // ensure non-null value
+                            onChangeText={text => {
+                              validationErrors.country = false;
+                              setCustomerData({ ...customerData, country: text });
+                            }}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  )}
+                </View>
+
+
+
+                   <View>
+                  {isCustZipCodeFieldVisible && (
+                    <View >
+                      <View>
+                        <Text
+                          style={EquipmentUiStyles.headingcustText(
+                            fontSize,
+                            orientation,
+                          )}>
+                          {handleMatchedMasterField(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE,
+                          )?.zip_code || 'Zip'}
+                          {isFieldRequired(
+                            ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE,
+                          ) && (
+                              <Text
+                                style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
+                        </Text>
+                      </View>
+
+                      <View
+                        style={styles.custnameInputView(
+                          validationErrors.zip_code, orientation
+                        )}>
+                        <View style={EquipmentUiStyles.textinputIcon}>
+                          <TextInput
+                            style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                            placeholder={'Please enter zip'}
+                            placeholderTextColor={Colors.black}
+                            editable={!Boolean(activeDropdownId)}
+                            value={customerData?.zip_code || ''} // ensure non-null value
+                            onChangeText={text => {
+                              validationErrors.zip_code = false;
+                              setCustomerData({ ...customerData, 
+                              zip_code: text });
+                            }}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  )}
+                </View>
             </View>
           )}
+
+
+
+
 
           {isContactFieldVisible && (
             <>
