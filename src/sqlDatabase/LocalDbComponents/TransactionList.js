@@ -151,6 +151,10 @@ const whiteTheme = {
           <Text style={styles.labelText}>Client Id : </Text>
           <Text style={styles.valueText}>{item?.client_id}</Text>
         </View>
+          <View style={styles.row}>
+          <Text style={styles.labelText}>Table Name : </Text>
+          <Text style={styles.valueText}>{item?.table_name}</Text>
+        </View>
       </TouchableOpacity>
       {expanded && (
         <View style={{ marginTop: 10, backgroundColor: 'white', }}>

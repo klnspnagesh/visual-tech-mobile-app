@@ -42,7 +42,7 @@ const AddEquipHeader = ({
           <TouchableOpacity
             onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
             activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
-            style={bulkSave ? {opacity: 0.5} : null}>
+            style={bulkSave ? {opacity: 0.5} : null} testID='addEqptHeader'>
             <ArrowIcon width={28} height={28} />
             {/* <Icon
               name={Strings.ARROWBACK}
@@ -59,17 +59,17 @@ const AddEquipHeader = ({
               : 'Add Equipment'}
           </Text>
         </View>
-        {pageName === 'workorder' && creation_type !== 'Duplicate' ? (
-          <View style={styles.saveView}>
+        {(pageName === 'workorder' || pageName === 'workflows') && creation_type !== 'Duplicate' ? (
+          <View style={pageName === 'workflows' ? {width: 15} : styles.saveView}>
             {bulkSave === true ? (
               <View style={styles.preogressINdicator}>
                 <ActivityIndicator size="small" color={Colors.blue7} />
               </View>
-            ) : (
+            ) : (pageName === 'workorder' &&
               <TouchableOpacity
                 onPress={() => {
                   handleAddEquipmentSave();
-                }}>
+                }} testID='saveEqptIcon'>
                 {/* <Image source={SaveIcon} /> */}
                 <SaveIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>
@@ -111,7 +111,12 @@ const styles = StyleSheet.create({
   }),
 
   titleView: pageName => ({
-    width: pageName === 'workorder' ? '60%' : '95%',
+    width:
+    pageName === 'workorder'
+      ? '60%'
+      : pageName === 'workflows'
+      ? '90%'
+      : '95%',
     justifyContent: 'center',
     alignItems: 'center',
   }),
