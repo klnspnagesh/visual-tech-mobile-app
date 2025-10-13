@@ -49,6 +49,10 @@ const AddEquipmentCard = ({
   removeFromCurrentEquipments,
   creation_type,
   custNo,
+  getCustomerEquipmentList,
+  getWoWfEquipmentList,
+  route,
+  setBulkSave,
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const eqItem = CommonEquipObj(item);
@@ -56,9 +60,10 @@ const AddEquipmentCard = ({
   let orientation = HandleModeChange();
   const {setworkflows, setWorkOrderList} = useTabData();
 
-  const handlewfEqpt = async item => {
+  const handlewfEqpt = async (item,type) => {
     if (globalProcessing) return;
     setGlobalProcessing(true);
+    setBulkSave(true);
     const equipment = await getEquipmentBasedOnWoWfId(woWfId,sono);
     if (equipment?.length > 0) {
       await equipmentDelete(
@@ -73,6 +78,13 @@ const AddEquipmentCard = ({
         sono,
         custNo,
       );
+    }
+    if(type === 'delete'){
+      getWoWfEquipmentList();
+      getCustomerEquipmentList(route);
+      setGlobalProcessing(false);
+      setBulkSave(false);
+      return;
     }
     const uuidNo = await generateUuiduuidv4();
     const transId = await getTransactionIdFun(uuidNo);
@@ -151,6 +163,7 @@ const AddEquipmentCard = ({
             // saveFlagForTabRender(true);
             navigation.goBack();
             setGlobalProcessing(false);
+            setBulkSave(false);
           },
           (tx, error) => {
             reject({
@@ -177,7 +190,7 @@ const AddEquipmentCard = ({
                 addToCurrentEquipments(item);
               }
             } else if (pageName === Strings.WOWORKFLOWS) {
-              await handlewfEqpt(item);
+              await handlewfEqpt(item,'add');
             }
           } else {
             await handleEqipCard(item);
@@ -199,26 +212,7 @@ const AddEquipmentCard = ({
                 removeFromCurrentEquipments(item);  
               }
               else{
-                try {
-                  const equipment = await getEquipmentBasedOnWoWfId(woWfId, sono);
-            
-                  if (equipment?.length > 0) {
-                    
-                    await equipmentDelete(equipment[0]?.equipment_id, sono, woWfId);
-                    await deleteEquipmentByIdLocal(
-                      String(equipment[0]?.equipment_id),
-                      woWfId,
-                      [woWfId],
-                      sono,
-                      custNo,
-                    );
-                  }                
-                  removeFromCurrentEquipments(item);  
-                  saveFlagForTabRender(true);        
-                  navigation.goBack();
-                } catch (error) {
-                  console.error('Error during equipment deletion or workflow update:', error);
-                }
+                await handlewfEqpt(item,'delete');
               }
             }}
           >

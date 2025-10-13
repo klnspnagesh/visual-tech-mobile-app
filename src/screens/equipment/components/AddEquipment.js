@@ -54,7 +54,7 @@ const AddEquipment = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
 
-  const {setWorkOrderList,setworkflows} = useTabData();
+  const {setWorkOrderList,setworkflows,saveFlagForTabRender} = useTabData();
 
   const uiBackHandler = () => {
     if(route?.params?.creation_type === 'Duplicate' &&
@@ -68,6 +68,7 @@ const AddEquipment = ({route, navigation}) => {
         params: {...route?.params, creation_type : ''},
       });
     }else{
+      pageName === 'workflows' && saveFlagForTabRender(true);
       navigation.goBack();
     }
   };
@@ -586,6 +587,10 @@ const AddEquipment = ({route, navigation}) => {
       backwardworkflowfun={route?.params?.backwardworkflowfun}
       creation_type={route?.params.creation_type}
       custNo={route?.params?.custNo}
+      getCustomerEquipmentList={getCustomerEquipmentList}
+      getWoWfEquipmentList={getWoWfEquipmentList}
+      route={route}
+      setBulkSave={setBulkSave}
     />
   );
 
@@ -603,6 +608,10 @@ const AddEquipment = ({route, navigation}) => {
       type={'woEpmnt'}
       removeFromCurrentEquipments={removeFromCurrentEquipments}
       custNo={route?.params?.custNo}
+      getCustomerEquipmentList={getCustomerEquipmentList}
+      getWoWfEquipmentList={getWoWfEquipmentList}
+      route={route}
+      setBulkSave={setBulkSave}
     />
   );
 
