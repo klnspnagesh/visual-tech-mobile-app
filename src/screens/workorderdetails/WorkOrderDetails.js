@@ -1217,11 +1217,12 @@ const needWoRender = isArrayPayload
                               : orientation !== Varaitions.LANDSCAPE
                                 ? WINDOWWIDTH - 2
                                 : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                                  paddingRight: 5, 
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
                         Reason :
-                        <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                        <Text style={WoDetailsStyles.descriptionTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.reason}
                         </Text>

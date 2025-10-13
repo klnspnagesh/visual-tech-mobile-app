@@ -376,6 +376,19 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: 0.7,
     color: Colors.details,
   }),
+descriptionTxt: fontSize => ({
+  padding: 10,
+  fontFamily: FontsFamily.SOFIAPRO,
+  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  flexWrap: 'wrap',
+  letterSpacing: 0.7,
+  color: Colors.details,
+  alignSelf: 'flex-start',
+  maxWidth: '90%',
+  marginRight: 15,
+}),
+
+
   bottomView: { marginTop: 10 },
   searchView: {
     width: SearchDimensions.WIDTH95,

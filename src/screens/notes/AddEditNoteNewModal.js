@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
   modalfirst: {
     height: '100%',
     width: '100%',
-    backgroundColor: Colors.modalbgColor,
+    backgroundColor: Platform.OS === "android" && Colors.modalbgColor,
   },
   buttonText2: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
