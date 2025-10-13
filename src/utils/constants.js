@@ -953,6 +953,10 @@ export const ORIGINALCUSTOMERMASTERFIELDS = {
   CUSTOMEREMAIL: 'email',
   CUSTOMERADDRESS: 'address',
   CUSTOMERCONTACT: 'contact_id',
+  CUSTOMERCOUNTRY:'country',
+  CUSTOMERSTATE:'state',
+  CUSTOMERCITY:'city',
+  CUSTOMERZIPCODE:'zip_code'
 };
 
 export const countryNameToCodeMap = {

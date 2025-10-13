@@ -1032,7 +1032,7 @@ const CustInfo = ({ route, navigation, data }) => {
                             },
                             navigation: navigation,
                           });
-                        }}>
+                        }} testID='custNotesList'>
                         <View style={{ marginTop: 4 }}>
                           <BlackIcon
                             width={iconSizeValue}
@@ -1064,7 +1064,6 @@ const CustInfo = ({ route, navigation, data }) => {
                         <View style={WoDetailsStyles.servicedateView}>
                           <View style={{ marginRight: 5, marginTop: 2 }}>
                             <AddIcon width={iconSizeValue} height={iconSizeValue} />
-
                           </View>
                         </View>
                       </View>

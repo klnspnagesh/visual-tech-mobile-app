@@ -44,7 +44,7 @@ export const updateCustomerInLocal = async (item, additionalFields) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE customer SET name = ?, email = ?, telephone = ?, telephone_2 = ?, city = ?, address = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ?, customer_date = ?, address_2 = ?, country = ?, interface_number = ?, latitude = ?, longitude = ?, technician_id = ?, sponsor_id = ? WHERE customer_id = ?',
+          'UPDATE customer SET name = ?, email = ?, telephone = ?, telephone_2 = ?, city = ?, address = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ?, customer_date = ?, address_2 = ?, country = ?, interface_number = ?, latitude = ?, longitude = ?, technician_id = ?, sponsor_id = ?, state = ? WHERE customer_id = ?',
           [
             item?.name || '',
             item?.email || '',
@@ -90,7 +90,9 @@ export const updateCustomerInLocal = async (item, additionalFields) => {
             item?.longitude || '',
             item?.technician_id || '',
             item?.sponsor_id || '',
-            item?.customer_id || '', // Provide default value for customer_id
+            item?.state || '',
+            item?.customer_id || '',
+            // Provide default value for customer_id
           ],
           (_, result) => {
             if (result.rowsAffected > 0) {
