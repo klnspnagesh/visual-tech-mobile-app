@@ -1329,6 +1329,8 @@ const closeSignatureModal = () => {
     localinpObj,
     companyId,
   ) => {
+    console.log(img, 'handleimgChange',
+      inpObj,)
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -1380,7 +1382,7 @@ const closeSignatureModal = () => {
     setContentState(true);
     // setWorkOrderAttachments(item?.attachment_list);
     handleWorkFlowStepAttachPickerModal({isOpen: false, modalProps:{}})
-    await PostAttachMediaAsync(inpObj);
+    item?.type === 'Signature' ? await PostAttachMediaAsync({...inpObj,...img}) : await PostAttachMediaAsync(inpObj);
   };
 
   const handleTakeaPhoto = async() => {
