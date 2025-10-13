@@ -42,7 +42,7 @@ const AddEquipHeader = ({
           <TouchableOpacity
             onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
             activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
-            style={bulkSave ? {opacity: 0.5} : null}>
+            style={bulkSave ? {opacity: 0.5} : null} testID='addEqptHeader'>
             <ArrowIcon width={28} height={28} />
             {/* <Icon
               name={Strings.ARROWBACK}
@@ -69,7 +69,7 @@ const AddEquipHeader = ({
               <TouchableOpacity
                 onPress={() => {
                   handleAddEquipmentSave();
-                }}>
+                }} testID='saveEqptIcon'>
                 {/* <Image source={SaveIcon} /> */}
                 <SaveIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>
