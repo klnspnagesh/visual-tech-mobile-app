@@ -36,6 +36,9 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
+import { getSponsorCountry } from '../../../../services/LocalStorage';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { getCountryCodeFromName } from '../../../../utils/constants';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 
@@ -64,12 +67,41 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
       const emailMatch = item?.email?.toLowerCase?.().includes(lowerQuery);
       return nameMatch || phoneMatch || emailMatch;
     });
+
     sortedData = [...filtered].sort((a, b) =>
-      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
+      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase())
     );
   }
-  setFilteredData(sortedData);
+
+  fetchFormattedPhone(sortedData);
 }, [searchQuery, customerAllContactsList]);
+
+
+const fetchFormattedPhone = async (contactList) => {
+  const sponsorCountry = await getSponsorCountry();
+
+  const updatedContacts = await Promise.all(
+    contactList.map(async (item) => {
+      const parsedNumber = parsePhoneNumberFromString(
+        item?.telephone,
+        getCountryCodeFromName(sponsorCountry?.country) || 'US'
+      );
+
+      const formattedPhone =
+        parsedNumber && isValidPhoneNumber(parsedNumber.number)
+          ? parsedNumber.formatNational()
+          : item?.telephone;
+
+      return {
+        ...item,
+        formattedPhone,
+      };
+    })
+  );
+
+  setFilteredData(updatedContacts);
+};
+
 
 
   const getCustomerContactsList = React.useCallback(async () => {
@@ -188,7 +220,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
                   </Text>
                   {item?.telephone && (
                     <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                      {item.telephone}
+                      {item?.formattedPhone}
                     </Text>
                   )}
                   {item?.email && (

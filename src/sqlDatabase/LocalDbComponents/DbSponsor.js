@@ -1,6 +1,6 @@
 import db from '../SqliteMainDb';
 import {getSponsorAync} from '../../services/SponsorService';
-import {countryNameToCodeMap} from '../../utils/constants';
+import {getCountryCodeFromName} from '../../utils/constants';
 import {getCountryCallingCode} from 'libphonenumber-js';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -105,10 +105,10 @@ export const fetchSponsorCountryDetails = async (onSuccess, onError) => {
               techDetails.push(results.rows.item(i));
             }
 
-            let userCountry = techDetails[0].country;
+            let userCountry = techDetails[0].country || 'USA';
 
             // Normalize: if it's a full name, map to code; if it's already a code, use it
-            let countryCode = countryNameToCodeMap[userCountry] || userCountry;
+            let countryCode = getCountryCodeFromName(userCountry) || userCountry;
 
             // Optional: validate that it's a proper ISO country code (2-letter)
             if (countryCode.length !== 2) {

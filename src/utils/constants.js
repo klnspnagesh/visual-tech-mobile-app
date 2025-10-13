@@ -956,24 +956,35 @@ export const ORIGINALCUSTOMERMASTERFIELDS = {
   CUSTOMERCONTACT: 'contact_id',
 };
 
-export const countryNameToCodeMap = {
-  Canada: 'CA',
-  India: 'IN',
-  USA: 'US',
-  UK: 'GB',
-  Australia: 'AU',
-  Brazil: 'BR',
-  China: 'CN',
-  France: 'FR',
-  Germany: 'DE',
-  Italy: 'IT',
-  Japan: 'JP',
-  Mexico: 'MX',
-  Russia: 'RU',
-  'South Africa': 'ZA',
-  Spain: 'ES',
-  'United Arab Emirates': 'AE',
+export const getCountryCodeFromName = (rawCountryName = '') => {
+  const normalized = rawCountryName.trim().toLowerCase().replace(/\./g, '');
+
+  const map = {
+    'canada': 'CA',
+    'india': 'IN',
+    'usa': 'US',
+    'united states': 'US',
+    'united states of america': 'US',
+    'america': 'US',
+    'uk': 'GB',
+    'united kingdom': 'GB',
+    'australia': 'AU',
+    'brazil': 'BR',
+    'china': 'CN',
+    'france': 'FR',
+    'germany': 'DE',
+    'italy': 'IT',
+    'japan': 'JP',
+    'mexico': 'MX',
+    'russia': 'RU',
+    'south africa': 'ZA',
+    'spain': 'ES',
+    'united arab emirates': 'AE',
+  };
+
+  return map[normalized] || 'US'; // Default fallback to US
 };
+
 
 export const loadingMessages = [
   "Initializing Starter data....",

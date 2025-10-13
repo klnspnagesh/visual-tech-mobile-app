@@ -21,6 +21,7 @@ import {
   notesTagsTypes,
   WINDOWWIDTH,
   PREFERENCES,
+  getCountryCodeFromName,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -55,7 +56,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { useUuid } from '../../../services/Uuid';
 import { EventRegister } from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { getSponsorCountry, getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import {
   convertToBase64,
@@ -76,6 +77,7 @@ import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 
 const CustInfo = ({ route, navigation, data }) => {
   const sono = route?.params?.wonum;
@@ -242,8 +244,9 @@ const CustInfo = ({ route, navigation, data }) => {
 
     try {
       const res = await getContactList(Number(route?.params?.custItem));
+      const updatedContacts = await fetchFormattedPhone(res);
 
-      setcustomerAllContactsList(res);
+      setcustomerAllContactsList(updatedContacts);
     } catch (error) { }
 
     const customerNotesRes = await findByCustomerId(
@@ -264,6 +267,29 @@ const CustInfo = ({ route, navigation, data }) => {
     }));
     setEquipTags(renameTagArr);
   }, [route?.params?.custItem]);
+
+  const fetchFormattedPhone = async (contactList) => {
+    const sponsorCountry = await getSponsorCountry();
+  
+    const updatedContacts = await Promise.all(
+      contactList.map(async (item) => {
+        const parsedNumber = parsePhoneNumberFromString(
+          item?.telephone,
+          getCountryCodeFromName(sponsorCountry?.country) || 'US'
+        );
+  
+        const formattedPhone =
+          parsedNumber && isValidPhoneNumber(parsedNumber.number)
+            ? parsedNumber.formatNational()
+            : item?.telephone;
+        return {
+          ...item,
+          telephone: formattedPhone,
+        };
+      })
+    );
+    return updatedContacts;
+  };
 
   const getMemoryInfo = customerData => {
     db.transaction(tx => {
@@ -961,16 +987,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                                   style={CreateWoUiStyles.headingPhoneText(
                                                     fontSize,
                                                   )}>
-                                                  {it?.telephone.replace(
-                                                    /(\d{3})(\d{3})(\d{4})/,
-                                                    (
-                                                      _,
-                                                      areaCode,
-                                                      prefix,
-                                                      lineNumber,
-                                                    ) =>
-                                                      `${areaCode}-${prefix}-${lineNumber}`,
-                                                  )}
+                                                  {it?.telephone}
                                                 </Text>
                                               </View>
                                             )}

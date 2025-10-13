@@ -14,6 +14,7 @@ import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
+  setSponsorCountry,
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
 import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
@@ -23,6 +24,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 
 const PinLogin = ({ navigation, routeCallBack }) => {
   const { fontSize } = useFontSize();
@@ -49,7 +51,22 @@ const PinLogin = ({ navigation, routeCallBack }) => {
       setStoredUser(user);
     };
     getUserId();
+    getSponsercontryDetails();
   }, []);
+    
+const getSponsercontryDetails = async () => {
+  try {
+    fetchSponsorCountryDetails(
+      async ({ country, callingCode }) => {
+      await setSponsorCountry(country, callingCode);
+      },
+      error => {
+      }
+    );
+  } catch (err) {
+    console.error('AsyncStorage error:', err);
+  }
+}
 
   useEffect(() => {
     const handleOrientationChange = () => {

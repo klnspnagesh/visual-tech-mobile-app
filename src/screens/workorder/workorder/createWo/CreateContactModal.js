@@ -54,7 +54,7 @@ import {
 } from '../../../../components/organisms/CompressFunction';
 import {
   APIMETHODS,
-  countryNameToCodeMap,
+  getCountryCodeFromName,
   DocumentPickerTabs,
   notesTagsTypes,
   ORIGINALCONTACTMASTERFIELDS,
@@ -63,7 +63,7 @@ import {
   Varaitions,
   WINDOWHEIGHT,
 } from '../../../../utils/constants';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {getSponsorCountry, getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
@@ -162,13 +162,15 @@ const CreateContactModal = ({
   };
 
 // Inside component:
-  const formatPhone = React.useCallback(
-  debounce((text) => {
+  const formatPhone = React.useCallback( 
+  debounce(async (text) => {
     const rawNumber = text.replace(/[^\d+]/g, '');
     try {
+      const sponsorCountry = await getSponsorCountry()
+      setCountryCode(sponsorCountry?.callingCode || '1');
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
-        countryNameToCodeMap[country] || country
+        getCountryCodeFromName(sponsorCountry?.country) || country
       );
       if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
         setPhNum(parsedNumber.formatNational());
@@ -176,7 +178,8 @@ const CreateContactModal = ({
       } else {
         setPhNum(rawNumber);
       }
-    } catch {
+    } catch (error) {
+      console.error('Error formatting phone number:>>>>>>', error);
       setPhNum(rawNumber);
     }
   }, 150),
@@ -258,10 +261,15 @@ const CreateContactModal = ({
     if (editData !== undefined && Object?.keys(editData).length > 0) {
       setFirstName(editData.first_name ?? '');
       setLastName(editData.last_name ?? '');
-      setPhNum(editData.telephone ?? '');
       setEmail(editData.email ?? '');
       setdescription(editData.note ?? '');
       setThumbnail(editData?.picture ?? '');
+      const rawPhone = editData.telephone ?? '';
+      setPhNum(rawPhone); 
+      // ✅ Format the phone number after setting
+      if (rawPhone) {
+         formatPhone(rawPhone);
+      }
     } else {
       setFirstName('');
       setLastName('');
@@ -276,6 +284,7 @@ const CreateContactModal = ({
     let validate = handleValidation();
     if (!validate) return;
   const uuidNo = await generateUuiduuidv4();
+  const rawTelephone = phNum.replace(/[^\d]/g, '');
     let custdata = {
       device_local_db_id: 0,
       device_id: referenceType.device_id,
@@ -286,7 +295,7 @@ const CreateContactModal = ({
       contact_id: editData?.contact_id ? editData.contact_id : 0,
       first_name: `${firstName}`,
       last_name: `${lastName}`,
-      telephone: `${phNum}`,
+      telephone: `${rawTelephone}`,
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
@@ -350,7 +359,10 @@ const CreateContactModal = ({
         Type,
       );
 
-      setNewContact(custdata);
+      setNewContact({
+        ...custdata,
+        telephone: phNum, // override for local display
+      });
       resetFields();
 
       closeModalAndNavigateBack();
@@ -404,7 +416,12 @@ const CreateContactModal = ({
       setLastName(data?.last_name ?? '');
       // setFirstName(editData?.first_name);
       // setLastName(editData?.last_name);
-      setPhNum(editData?.telephone);
+      const rawPhone = editData.telephone ?? '';
+      setPhNum(rawPhone); 
+      // ✅ Format the phone number after setting
+      if (rawPhone) {
+         formatPhone(rawPhone);
+      }
       setEmail(editData?.email);
       setdescription(editData?.note);
       setThumbnail(editData?.picture);
@@ -418,23 +435,6 @@ const CreateContactModal = ({
     editData?.note,
   ]);
 
-  useEffect(() => {
-    getSpecificUserDetails();
-  }, []);
-
-  const getSpecificUserDetails = () => {
-    fetchSponsorCountryDetails(
-      ({ country, callingCode }) => {
-        setCountry(country);
-        if (callingCode) {
-          setCountryCode(callingCode);
-        }
-      },
-      error => {
-        console.error('Error fetching user details:', error);
-      },
-    );
-  };
 
     const getAvatarInitials = (item) => {
     return item?.name?.trim()

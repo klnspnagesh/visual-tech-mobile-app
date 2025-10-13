@@ -28,6 +28,7 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
   createworkorderUI_keys,
+  getCountryCodeFromName,
   notesTagsTypes,
   workorderErrorModal,
 } from '../../../../utils/constants';
@@ -38,7 +39,7 @@ import {
   getWoAdditionalFieldsAync,
   getContactList,
 } from '../../../../services/CreateWoService';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import EquipmentInfoStyles from '../../../equipment/info/EquipmentInfoStyles';
@@ -103,6 +104,7 @@ import { getTagsByReferenceId, insertWorkorderEquipment } from '../../../../sqlD
 import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 
 
 let previousDate = new Date();
@@ -259,7 +261,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   }, [AddFieldsExpanded, ContactsViewExpanded, InfoViewExpanded]);
 
   React.useEffect(() => {
-    console.log('titletitle');
     const showInst = EventRegister.addEventListener(
       'SHOW_OPEN_WORKORDER_SECTIONS',
       _newStatus => {
@@ -362,7 +363,6 @@ const roundUpToNextHalfHour = timeString => {
       };
      
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      console.log(createWorkOrderData,'createWorkOrderData',sanitizedInpObj)
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected === false) {
         const equipmentIds = route?.params.equipIds;
@@ -747,10 +747,17 @@ const roundUpToNextHalfHour = timeString => {
                     workOrderDetails.contact_id,
                   );
 
-                  setcustomerContact(
-                    Contactitem.length > 0 ? Contactitem[0] : '',
-                  );
-                  setiscontactEmpty(false);
+                   fetchFormattedPhone(Contactitem[0]).then(formattedPhone => {
+                     setcustomerContact(
+                       Contactitem.length > 0
+                         ? {
+                             ...Contactitem[0],
+                             telephone: formattedPhone, // ✅ replace telephone directly
+                           }
+                         : '',
+                     );
+                   }),
+                     setiscontactEmpty(false);
                 }
               }
             } catch (error) { }
@@ -770,6 +777,21 @@ const roundUpToNextHalfHour = timeString => {
 
     setLoading(false);
   }, [getTechniciansList, route]);
+
+    const fetchFormattedPhone = async (contactList) => {
+      const sponsorCountry = await getSponsorCountry();
+    
+          const parsedNumber = parsePhoneNumberFromString(
+            contactList?.telephone,
+            getCountryCodeFromName(sponsorCountry?.country) || 'US'
+          );
+    
+          const formattedPhone =
+            parsedNumber && isValidPhoneNumber(parsedNumber.number)
+              ? parsedNumber.formatNational()
+              : contactList?.telephone;
+          return formattedPhone
+    };
 
   const handleDateConfirm = date => {
     const formattedDate = date.toISOString().split('T')[0];

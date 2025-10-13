@@ -19,7 +19,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
 import NotesItem from './NotesItem';
 import moment from 'moment';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { getSponsorCountry, getUserFromStorageAsync } from '../../services/LocalStorage';
 import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
@@ -43,6 +43,7 @@ import {
   Varaitions,
   PREFERENCES,
   ORIGINALWOMASTERFIELDS,
+  getCountryCodeFromName,
 } from '../../utils/constants';
 
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
@@ -117,6 +118,7 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -525,7 +527,12 @@ const WorkOrderDetails = ({ route, navigation }) => {
           setWoDetails(res?.WorkOrderDetails),
           setPrevStatus(res?.WorkOrderDetails?.status),
           setWoListforFilter(res?.WorkOrderDetails?.equipments),
-          setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
+          fetchFormattedPhone(res?.WorkOrderDetails?.contact).then(formattedPhone => {
+          setcontactDisplayObj({
+            ...res?.WorkOrderDetails?.contact,
+            telephone: formattedPhone, // ✅ replace telephone directly
+          })}),
+          // setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
           setWoData(res),
           // getConverstaionList(),
           getMemoryInfo(),
@@ -539,6 +546,21 @@ const WorkOrderDetails = ({ route, navigation }) => {
       setInitialLoading(false);
     }
   }, [custNo, sono]);
+
+  const fetchFormattedPhone = async (contactList) => {
+    const sponsorCountry = await getSponsorCountry();
+  
+        const parsedNumber = parsePhoneNumberFromString(
+          contactList?.telephone,
+          getCountryCodeFromName(sponsorCountry?.country) || 'US'
+        );
+  
+        const formattedPhone =
+          parsedNumber && isValidPhoneNumber(parsedNumber.number)
+            ? parsedNumber.formatNational()
+            : contactList?.telephone;
+        return formattedPhone
+  };
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);

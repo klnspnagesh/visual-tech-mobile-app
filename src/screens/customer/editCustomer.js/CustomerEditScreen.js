@@ -28,6 +28,7 @@ import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
 import EquipmentUiStyles from '../../equipment/EquipmentUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  getCountryCodeFromName,
   ORIGINALCUSTOMERMASTERFIELDS,
   PREFERENCES,
   Varaitions,
@@ -46,7 +47,7 @@ import CreateContactModal from '../../workorder/workorder/createWo/CreateContact
 import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {getImageUri} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {getSponsorCountry, getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -61,6 +62,7 @@ import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -388,11 +390,34 @@ const CustomerEditScreen = ({route, navigation}) => {
     const getContactData = async () => {
       try {
         const res = await getContactList(custNo);
-        setcustomerAllContactsList(res);
+        const updatedContacts = await fetchFormattedPhone(res);
+        setcustomerAllContactsList(updatedContacts);
       } catch (error) {}
     };
     getContactData();
   }, [custNo]);
+
+  const fetchFormattedPhone = async (contactList) => {
+    const sponsorCountry = await getSponsorCountry();
+  
+    const updatedContacts = await Promise.all(
+      contactList.map(async (item) => {
+        const parsedNumber = parsePhoneNumberFromString(
+          item?.telephone,
+          getCountryCodeFromName(sponsorCountry?.country) || 'US'
+        );
+        const formattedPhone =
+          parsedNumber && isValidPhoneNumber(parsedNumber.number)
+            ? parsedNumber.formatNational()
+            : item?.telephone;
+        return {
+          ...item,
+          telephone: formattedPhone,
+        };
+      })
+    );
+    return updatedContacts;
+  };
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
