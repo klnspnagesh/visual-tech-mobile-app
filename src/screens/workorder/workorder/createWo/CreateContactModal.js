@@ -13,6 +13,7 @@ import {
   Platform,
   Dimensions,
   Keyboard,
+  Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -90,6 +91,8 @@ const CreateContactModal = ({
   contactObj,
   editContactModal,
   editData,
+  navigation,
+  handlenewPrimaryContact
 }) => {
 
   const { fontSize, iconSize } = useFontSize();
@@ -272,6 +275,9 @@ const handlePhoneFormatting = text => {
     }
   }, [editData]);
 
+
+
+
   const handleSaveData = async () => {
     let validate = handleValidation();
     if (!validate) return;
@@ -317,6 +323,7 @@ const handlePhoneFormatting = text => {
       );
       if (network) {
         const responseData = await CustomerContactAsyn(custdata);
+        console.log(responseData, "askjdhasjk", "res___________")
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
           custdata.name = responseData?.data?.name;
@@ -349,14 +356,20 @@ const handlePhoneFormatting = text => {
         custdata.contact_id,
         Type,
       );
-
       setNewContact(custdata);
       resetFields();
-
-      closeModalAndNavigateBack();
+      if (handlenewPrimaryContact.length > 0) {
+        handlenewPrimaryContact(custdata)
+        navigation.goBack();
+      } else {
+        closeModalAndNavigateBack();
+      }
+      
     } catch (error) {
     } finally {
       setLoading(false);
+     
+
     }
   };
 

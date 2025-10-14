@@ -668,7 +668,8 @@ export async function fetchDetails(
 
     const contactDetailItem =
       woDetails[0]?.contact_id > 0
-        ? await customerContactDetail(woDetails[0]?.contact_id)
+        ? 
+        await customerContactDetail(woDetails[0]?.contact_id)
             .then(Contactitem => [Contactitem[0]])
             .catch(() => [])
         : [];

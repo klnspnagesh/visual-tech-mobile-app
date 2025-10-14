@@ -36,11 +36,15 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { workorderListAsync } from '../../../../services/AuthService';
+import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 
-const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
+const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
 
+  console.log(route.params.newPrimaryContact,'newPrimaryContact>>>>>>>>')
   const { fontSize, iconSize } = useFontSize();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,7 +53,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
-  
+  const {setcontactDisplayObj} = useTabData()
   useEffect(() => {
   let sortedData = [];
   if (searchQuery.trim() === '') {
@@ -104,9 +108,11 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
 };
 
 
-  const handleContactPress = selectedItem => {
-    route?.params?.getContactFromStorage(selectedItem);
-    navigation.goBack();
+  const handleContactPress = async (selectedItem) => {
+    console.log(selectedItem,'selectedItem>>>>>>>>>')
+    setcontactDisplayObj(selectedItem)  
+     route?.params?.getContactFromStorage(selectedItem);
+     navigation.goBack();
   };
 
 
@@ -142,7 +148,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
             marginTop: 7,
             width: '98%',
           }}>
-          <View style={{ flexDirection: 'row', paddingHorizontal: 3 }}>
+          <View style={{ flexDirection: 'row', paddingHorizontal: 3}}>
             <View
               style={{
                 flex: 1,
@@ -150,7 +156,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
                 justifyContent: 'space-between',
               }}>
               <View style={{ flexDirection: 'row' }}>
-
                 <TouchableOpacity onPress={() => {
                   setEditContactModal(
                     !editContactModal,
@@ -180,30 +185,36 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
                     </View>)}
                 </View>
                 </TouchableOpacity>
-                <View style={{ marginLeft: 3 }}>
+                <View style={{ marginLeft: 3}}>
                   <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                     {item?.name
                       ? item?.name
                       : `${item.first_name} ${item.last_name}`}
                   </Text>
                   {item?.telephone && (
-                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    <Text style={{fontSize:13,fontFamily:FontsFamily.SOFIAPRO,marginTop:2}}>
                       {item.telephone}
                     </Text>
                   )}
                   {item?.email && (
-                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    <Text style={{fontSize:13,fontFamily:FontsFamily.SOFIAPRO,marginTop:2}}>
                       {item.email}
                     </Text>
                   )}
+               
+                   
                 </View>
               </View>
+               
             </View>
+            
+            
             <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'center',
-                alignItems: 'center',
+                marginTop:5,
+                 alignItems: 'center',
               }}>
 
               <TouchableOpacity onPress={() => {
@@ -213,6 +224,13 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
               </TouchableOpacity>
               {/* <ChatIcon width={iconSizeValue} height={iconSizeValue} /> */}
             </View>
+          </View>
+          <View style={{ width: '90%',marginLeft:47 }}>
+            {item?.note && (
+              <Text style={{ fontSize: 13, fontFamily: FontsFamily.SOFIAPRO, marginTop: 2 }}>
+                {item.note}
+              </Text>
+            )}
           </View>
         </View>
       </TouchableOpacity>
@@ -283,9 +301,11 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
         }}
         handleModal={createContactModal || editContactModal}
         cidNo={route?.params?.customerIdforContact}
-        setNewContact={setNewContact}
+         setNewContact={setNewContact}
          editContactModal={editContactModal}
         editData={editData} 
+         navigation={navigation}
+         handlenewPrimaryContact={route?.params?.newPrimaryContact}
       />
       <View style={{ marginTop: 10 }}></View>
     </SafeAreaView>

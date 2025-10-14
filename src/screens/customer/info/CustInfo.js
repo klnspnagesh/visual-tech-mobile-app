@@ -1125,6 +1125,7 @@ const CustInfo = ({ route, navigation, data }) => {
               setNewContact={setNewContact}
               editContactModal={editContactModal}
               editData={editData}
+              navigation={navigation}
             />
 
             <ColorModal

@@ -9,6 +9,7 @@ import {
   Linking,
   StyleSheet,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -79,7 +80,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import { useUuid } from '../../services/Uuid';
+import { generateUuiduuidv4, useUuid } from '../../services/Uuid';
 
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -114,6 +115,7 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
+import { updateWoPrimaryContact } from '../../services/CustomerService';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -214,6 +216,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
 
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+    const [newPrimaryContact, setNewPrimaryContact] = React.useState({});
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
@@ -477,6 +480,51 @@ const WorkOrderDetails = ({ route, navigation }) => {
     return wotechs.filter(tech => tech !== null);
   };
 
+console.log(WoData,'askjdhasjk', "WOData")
+   const handleNewPrimaryContact = React.useCallback(async (item) => {
+  console.log(item, 'Selected contact',WoData);
+
+  const uuidNo = await generateUuiduuidv4();
+    const data = {
+  device_id: 0,
+  device_local_db_id: 0,
+  action: 'update',
+  uuid: uuidNo,
+  reference_tye: notesTagsTypes.work_order,
+  work_order_id: sono,
+  contact_id: String(item?.contact_id ?? ''),
+};
+
+
+     
+     console.log(data,'askjdhsad>>>>>>>>>>>>>')
+const res = await updateWoPrimaryContact(data)
+console.log(res?.data.work_order?.[0]?.contact_id ,'sdfjsdgfdhgf:::::',res.data)
+console.log(contactDisplayObj,'contactDisplayObj>>>>>>>>')
+// const data = contactDisplayObj.
+// setcontactDisplayObj()
+  // setNewPrimaryContact(item);
+// console.log(contactDisplayObj, 'drgrddgrgdrgd:::::')
+  // // Update woData.workorderdetails.contact
+ 
+// setcontactDisplayObj(prev => {
+//   // console.log(prev, 'before update::::::');
+//   return {
+//     ...prev,
+//    last_name: res?.data.work_order?.[0]?.contact_id ,
+//     first_name: ,
+//     customer_id: ,
+//     email: ,
+//     telephone: 3666666666,
+//     name:,
+//    }
+// });
+
+
+
+  // console.log('Updated WoData:', contactDisplayObj);
+}, []);
+
   const deleteTechFormDetails = async () => {
     const removeDetailsTech = await deleteWoAssignment(techId, sono);
     if (removeDetailsTech > 0) {
@@ -491,10 +539,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   };
   const getWorkOrdersDetails = useCallback(async () => {
     try {
-      const [isConnected, user] = await Promise.all([
-        NetInfo.fetch().then(state => state.isConnected),
-        getUserFromStorageAsync(Strings.EMPID),
-      ]);
+      const user = await getUserFromStorageAsync(Strings.EMPID)
       const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
       setTechAvatar(avatar);
 
@@ -516,6 +561,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
           new Map(workordertechs.map(tech => [tech.id, tech])).values(),
         );
         setWoTechinicians(uniqueArray);
+        console.log(res?.WorkOrderDetails, "akjsdasdhsajh")
         await Promise.all([
           setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields),
           setId(user),
@@ -758,9 +804,6 @@ const needWoRender = isArrayPayload
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
-  const getContactFromStorage = item => {
-    setcontactDisplayObj(item);
-  };
 
   const handleinstantNotePush = (instantnote, isEdited) => {
     const noteData = instantnote?.data?.note;
@@ -948,6 +991,8 @@ const needWoRender = isArrayPayload
           }>
           {loading && <OverlayLoader visible={true} />}
 
+
+{console.log(WoData,'askjfgsjdfg')}
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
@@ -1442,8 +1487,9 @@ const needWoRender = isArrayPayload
                           navigation: navigation,
                           customerIdforContact: route?.params?.custNo,
                           params: {
-                            getContactFromStorage,
+                            // getContactFromStorage,
                             customerIdforContact: route?.params?.custNo,
+                            newPrimaryContact: handleNewPrimaryContact
                           },
                         });
                       }}>
@@ -1460,11 +1506,11 @@ const needWoRender = isArrayPayload
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
+            {/* {console.log(WoData?.WorkOrderDetails,contactDisplayObj,'askjdasjk>>>>>')} */}
             <CollapseBody>
+           
               {Object?.keys(contactDisplayObj)?.length > 0 ? (
-             
                 <View>
-                  
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>
@@ -1527,6 +1573,7 @@ const needWoRender = isArrayPayload
                                     : ''}
                                 </Text>
                               )}
+
                           </View>
                         </View>
                         <View style={WoDetailsStyles.callUser}>
@@ -1554,6 +1601,8 @@ const needWoRender = isArrayPayload
                             )}
 
                         </View>
+
+                        
                         {communicationEnable === true && (
                           <View style={WoDetailsStyles.callUser}>
                             <TouchableOpacity
@@ -1573,9 +1622,15 @@ const needWoRender = isArrayPayload
                             </TouchableOpacity>
                           </View>
                         )}
+
+
                       </View>
+                      
+             
                     </View>
+                      
                   </View>
+                  
                 </View>
               ) : (
                 <View

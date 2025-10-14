@@ -94,9 +94,20 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'SET_WORKODR_TAGS', payload: updatedTags});
   };
 
-  const setcontactDisplayObj = contactDisplayObj => {
-    dispatch({type: 'SET_CONTACT_DISPLAY_OBJ', payload: contactDisplayObj});
-  };
+const setcontactDisplayObj = contactDisplayObj => {
+  if (typeof contactDisplayObj === 'function') {
+    dispatch({
+      type: 'SET_CONTACT_DISPLAY_OBJ',
+      payload: contactDisplayObj(state.contactDisplayObj),
+    });
+  } else {
+    dispatch({
+      type: 'SET_CONTACT_DISPLAY_OBJ',
+      payload: contactDisplayObj,
+    });
+  }
+};
+
 
   const setmemoryBoardNote = memoryBoardNote => {
     dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
