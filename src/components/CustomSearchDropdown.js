@@ -79,7 +79,7 @@ const CustomSearchDropdown = forwardRef(
       }
       setTextInput(text);
       const filtered = data.filter(item =>
-        item[dropdownNameLabel].toLowerCase().includes(text.toLowerCase()),
+        item[dropdownNameLabel]?.toLowerCase().includes(text.toLowerCase()),
       );
       setFilteredData(filtered);
     };

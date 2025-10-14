@@ -275,7 +275,7 @@ const TopTabsNavigation = ({route, navigation}) => {
       <KeyboardAvoidingView
              style={styles.flexView}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+            //  keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <>
