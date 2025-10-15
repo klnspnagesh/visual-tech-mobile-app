@@ -845,66 +845,50 @@ const needWoRender = isArrayPayload
     setEquipList(count);
   };
 
-  const isFieldVisible = React.useCallback(
-  fieldName =>
-    showHideFields?.some(i => i?.master_field === fieldName && i?.view),
-  [showHideFields]
-);
-
-const isCustomerNameVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
-  !!WoData?.WorkOrderDetails?.Customer?.name
-), [isFieldVisible, WoData]);
-
-const isAddressVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
-  !!WoData?.WorkOrderDetails?.Customer?.address
-), [isFieldVisible, WoData]);
-
-const isReasonVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
-  !!WoData?.WorkOrderDetails?.reason?.length
-), [isFieldVisible, WoData]);
-
-const isDescriptionVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
-  !!WoData?.WorkOrderDetails?.description?.length
-), [isFieldVisible, WoData]);
-
-const shouldShowWorkOrderType = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
-  !!woDetails?.work_order_type
-), [isFieldVisible, woDetails]);
-
-const shouldShowCallType = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
-  !!woDetails?.call_type_code
-), [isFieldVisible, woDetails]);
-
-const isScheduledVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
-  !!woScheduledDate?.scheduled
-), [isFieldVisible, woScheduledDate]);
-
-const isScheduledTimeVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
-  !!woScheduledDate?.scheduled_time
-), [isFieldVisible, woScheduledDate]);
-
-const isTechnicianVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)
-), [isFieldVisible]);
-
-const isWoCommentVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WOCOMMENT) &&
-  !!woDetails?.work_comment
-), [isFieldVisible, woDetails]);
-
-const isBillCommentVisible = React.useMemo(() => (
-  isFieldVisible(ORIGINALWOMASTERFIELDS.WOCOMMENT) &&
-  !!woDetails?.bill_comment
-), [isFieldVisible, woDetails]);
-
+const isFieldVisible = fieldName =>
+    showHideFields?.some(i => i?.master_field === fieldName && i?.view);
+ 
+  const isCustomerNameVisible =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
+    !!WoData?.WorkOrderDetails?.Customer?.name;
+ 
+  const isAddressVisible =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
+    !!WoData?.WorkOrderDetails?.Customer?.address;
+ 
+  const isReasonVisible =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
+    !!WoData?.WorkOrderDetails?.reason?.length;
+ 
+  const isDescriptionVisible =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
+    !!WoData?.WorkOrderDetails?.description?.length;
+ 
+  const shouldShowWorkOrderType =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
+    !!woDetails?.work_order_type;
+ 
+  const shouldShowCallType =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
+    !!woDetails?.call_type_code;
+ 
+  const isScheduledVisible =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
+    !!woScheduledDate?.scheduled;
+ 
+  const isScheduledTimeVisible =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
+    !!woScheduledDate?.scheduled_time;
+ 
+  const isTechnicianVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+  );
+ 
+  const isWoCommentVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
+ 
+  const isBillCommentVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
 
 
   const formatViewDate = dateStr => {

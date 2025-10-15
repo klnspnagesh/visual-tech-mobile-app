@@ -5,13 +5,11 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   Linking,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
 import {
-  AttachmentDimensions,
   FontsFamily,
   FontsValues,
   ModalPositions,
@@ -19,9 +17,7 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
-import Strings from '../../utils/Strings';
 import {
-  BOTTOM_TAB_NAVIGATION,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
@@ -34,7 +30,6 @@ import UserAvatar from 'react-native-user-avatar';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
-import ChatIcon from '../../assets/Images/chat.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
 
 const TechnicianModal = ({...props}) => {
@@ -80,7 +75,6 @@ const TechnicianModal = ({...props}) => {
                           height={iconSizeValue}
                         />
                       </TouchableOpacity>
-                    {/* </View> */}
                   </View>
                 </View>
                 <View
@@ -132,51 +126,7 @@ const TechnicianModal = ({...props}) => {
                       />
                     </View>
                   </TouchableOpacity>
-                  {/* <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                        screen: Strings.COMMUNICATION,
-                      })
-                    }>
-                    <View
-                      style={{
-                        height: 30,
-                        paddingHorizontal:
-                          props?.techItem?.length === 1
-                            ? orientation === Varaitions.LANDSCAPE
-                              ? 20
-                              : (WINDOWWIDTH * 10) / 100 // Adjust these values as needed
-                            : orientation === Varaitions.LANDSCAPE
-                            ? 10
-                            : 10, // Adjust these values as needed
-                        borderWidth: 1,
-                        borderColor: Colors.gray4,
-                        marginBottom: 8,
-                        borderRadius: 6,
-                        borderBottomWidth: 3,
-                        flexDirection: 'row',
-                        marginRight: 10,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <Text
-                        style={{
-                          textAlign: 'center',
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALL,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}>
-                        Message
-                      </Text>
-                      <ChatIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={{marginLeft: 5}}
-                      />
-                    </View>
-                  </TouchableOpacity> */}
+                
                   {props.techItem.length === 1 ? (
                     ''
                   ) : (
@@ -206,10 +156,6 @@ const TechnicianModal = ({...props}) => {
                           }}>
                           Remove From Wo
                         </Text>
-                        {/* <Image
-                          source={require(logout)}
-                          style={{marginLeft: 8}}
-                        /> */}
                         <LogOutIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
