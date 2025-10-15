@@ -49,6 +49,7 @@ const CustomSearchDropdown = forwardRef(
       dropdownMargin,
       openAbove,
       heightHandlerValues,
+      isDisabled,
     },
     ref,
   ) => {
@@ -95,6 +96,7 @@ const CustomSearchDropdown = forwardRef(
     };
 
     const dropDownHandler = () => {
+      if(!isDisabled){
       if (handleDropdown) {
         onDropDownActive(null);
         setActiveDropdownId(null);
@@ -106,6 +108,7 @@ const CustomSearchDropdown = forwardRef(
       if (!allowKeyboard) {
         Keyboard.dismiss();
         setAllowKeyboard(true);
+      }
       }
     };
 
@@ -122,6 +125,7 @@ const CustomSearchDropdown = forwardRef(
           !isLabelRequired && { width: '100%', alignSelf: 'center' },
           handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
+        pointerEvents={isDisabled && 'none'}
         ref={ref}>
         {isLabelRequired && (
           <Text style={styles.dropdownLabelStyle(fontSize)}>
@@ -130,7 +134,7 @@ const CustomSearchDropdown = forwardRef(
           </Text>
         )}
         <Pressable
-          style={styles.textInputContainer(isHighlight, handleDropdown)}
+          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
           onPress={dropDownHandler}
           disabled={handleDropdown ? false : pointerEvents}>
           <TextInput
@@ -220,7 +224,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     // paddingHorizontal: 8
   }),
-  textInputContainer: (isHighlight, handleDropdown) => ({
+  textInputContainer: (isHighlight, handleDropdown, isDisabled) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -230,7 +234,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     height:36,
     paddingHorizontal: 4,
-    backgroundColor: handleDropdown ? '#fff' : undefined,
+    backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 40,

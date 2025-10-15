@@ -2002,6 +2002,14 @@ const closeSignatureModal = () => {
       workflow_id: workFlowId,
       workorder_step_id: wostepid,
     } = matchedWorkflowStep || {};
+    if (!matchedWorkflowStep) {
+      setShowMessage(
+        'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.'
+      );
+      setMessageModalVisible(true);
+      setLoading(false);
+      return;
+    }
     let woItem = matchedWorkflowStep;
     const dataFlag = checkStepRules({
       item: woItem,

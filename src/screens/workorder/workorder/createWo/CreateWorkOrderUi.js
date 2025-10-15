@@ -27,6 +27,7 @@ import {
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
+  WORK_ORDER_DETAILS,
   createworkorderUI_keys,
   getCountryCodeFromName,
   notesTagsTypes,
@@ -1455,15 +1456,47 @@ const scheduledTimeFun = () => {
     return keyboardTypes[controlType] || 'default';
   };
 
-  const handleBackButtonModal = () => {
-    if (spinnerSave) {
-      return; // 👈 stop navigation if saving
-    }
-    if (dataChanged) {
-      setVisible(true);
+const handleBackButtonModal = () => {
+  if (spinnerSave) {
+    return; // 👈 stop navigation if saving
+  }
+  if (dataChanged) {
+    setVisible(true);
+  } else if(route?.params?.from_screen === WORK_ORDER_DETAILS){
+    navigateToWoDetails();
+  }else{
+    navigation.goBack();
+  }
+};
+
+  const handleDiscardButton = () => {
+    if (route?.params?.from_screen === WORK_ORDER_DETAILS) {
+      navigateToWoDetails();
     } else {
       navigation.goBack();
     }
+  };
+
+  const navigateToWoDetails = () => {
+    SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      screen: Strings.DETAILS,
+      params: {
+        sono: route?.params?.sono,
+        interfacenumber:
+          route?.params?.interfacenumber,
+        custNo: route?.params?.custNo,
+        customerName: route?.params?.customerName,
+        customerDesc: route?.params?.customerDesc || '',
+        jobStatus: route?.params?.jobStatus,
+        cookies: route?.params?.cookies || '',
+        // woObject: workOrderData,
+        // route: route?.params?.route ? route?.params?.route : {},
+        // screen: route?.params?.screen ? route?.params?.screen : '',
+        // from_screen: route?.params?.from_screen,
+      },
+      navigation: navigation,
+    });
   };
 
 
@@ -3357,8 +3390,8 @@ const scheduledTimeFun = () => {
           onClose={() => setVisible(false)}
           route={route}
           navigation={navigation}
-        />
-      )}
+          handleDiscardButton={handleDiscardButton}
+        />)}
 
       {errorModal && (
         <WorkOrderErrorModal
