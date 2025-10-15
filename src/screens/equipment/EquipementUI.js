@@ -35,6 +35,7 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconNames,
   IconSizes,
   JustifyContentProps,
   LibraryCategories,
@@ -575,15 +576,16 @@ const EquipementUI = ({
         const warrantyDateValue = originalFields?.find(
           i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
         )?.default_value;
+        const presentDate = moment().format('YYYY-MM-DD');
         if (installDateValue?.trim() !== '') {
           handleDateConfirm(installDateValue);
         } else {
-          setInstallDate('');
+          setInstallDate(presentDate);
         }
         if (warrantyDateValue?.trim() !== '') {
           handleDateConfirmWarranty(warrantyDateValue);
         } else {
-          setWarrantyDate('');
+          setWarrantyDate(presentDate);
         }
 
         setAdditionalFields(
@@ -1392,7 +1394,15 @@ For additional fields needs to match the name with the name of the field extract
       item =>
         item?.master_field === fieldName &&
         (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
-          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)),
+          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (item?.edit || item?.view ))),
+    );
+  };
+
+  const handleDisabledField = (fieldName) => {
+    return showHideFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (!item?.edit && item?.view)),
     );
   };
 
@@ -1517,6 +1527,7 @@ For additional fields needs to match the name with the name of the field extract
                       }}
                       pointerEvents={Boolean(activeDropdownId)}
                       dropdownMargin={4}
+                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
                     />
                   </View>
                 )}
@@ -1532,7 +1543,10 @@ For additional fields needs to match the name with the name of the field extract
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
+                    <View
+                      style={EquipmentUiStyles.EquipView(orientation)}
+                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) && 'none'}
+                    >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
                           {getFieldName(
@@ -1552,11 +1566,14 @@ For additional fields needs to match the name with the name of the field extract
                       </View>
                       <TouchableOpacity>
                         <View
-                          style={EquipmentUiStyles.custnameInputView(
+                          style={[EquipmentUiStyles.custnameInputView(
                             highlightedFields,
                             equipementUI_keys.Equipment_Loacation,
                             orientation,
-                          )}>
+                          ),
+                          styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION))
+                          ]}
+                          >
                           <View style={EquipmentUiStyles.textinputIcon}>
                             <TextInput
                               style={[
@@ -1664,6 +1681,7 @@ For additional fields needs to match the name with the name of the field extract
                         setHighlightedFields(higlitField);
                         setManfactureID(item);
                       }}
+                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
                     />
                   </View>
                 )}
@@ -1679,7 +1697,10 @@ For additional fields needs to match the name with the name of the field extract
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
+                    <View 
+                    style={EquipmentUiStyles.EquipView(orientation)}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && 'none'}
+                    >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
                           {getFieldName(
@@ -1698,11 +1719,13 @@ For additional fields needs to match the name with the name of the field extract
                         </Text>
                       </View>
                       <View
-                        style={EquipmentUiStyles.custnamescanInputView(
+                        style={[EquipmentUiStyles.custnamescanInputView(
                           highlightedFields,
                           equipementUI_keys.Model_Number,
                           model,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL))
+                        ]}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
                             editable={!Boolean(activeDropdownId)}
@@ -1753,7 +1776,10 @@ For additional fields needs to match the name with the name of the field extract
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
+                    <View 
+                    style={EquipmentUiStyles.EquipView(orientation)}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && 'none'}
+                    >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
                           {getFieldName(
@@ -1772,11 +1798,13 @@ For additional fields needs to match the name with the name of the field extract
                         </Text>
                       </View>
                       <View
-                        style={EquipmentUiStyles.custserialnameInputView(
+                        style={[EquipmentUiStyles.custserialnameInputView(
                           highlightedFields,
                           equipementUI_keys.Serial_Number,
                           serial,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL))
+                        ]}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
                             editable={!Boolean(activeDropdownId)}
@@ -1827,7 +1855,10 @@ For additional fields needs to match the name with the name of the field extract
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
+                    <View 
+                    style={EquipmentUiStyles.EquipView(orientation)}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && 'none'}
+                    >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
                           {getFieldName(
@@ -1847,11 +1878,13 @@ For additional fields needs to match the name with the name of the field extract
                       </View>
                       <TouchableOpacity>
                         <View
-                          style={EquipmentUiStyles.custnameInputView(
+                          style={[EquipmentUiStyles.custnameInputView(
                             highlightedFields,
                             equipementUI_keys.Note,
                             // orientation,
-                          )}>
+                          ),
+                           styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE))
+                          ]}>
                           <View style={EquipmentUiStyles.textinputIcon}>
                             <TextInput
                               editable={!Boolean(activeDropdownId)}
@@ -1939,12 +1972,14 @@ For additional fields needs to match the name with the name of the field extract
                           handleDatePickerModal();
                           Keyboard.dismiss();
                         }}
-                        disabled={Boolean(activeDropdownId)}
-                        style={EquipmentUiStyles.custnameInputView(
+                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)}
+                        style={[EquipmentUiStyles.custnameInputView(
                           highlightedFields,
                           equipementUI_keys.Install_Date,
                           orientation,
-                        )}>
+                        ),
+                         styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE))
+                        ]}>
                         <View
                           pointerEvents="none"
                           style={{...EquipmentUiStyles.textinputIcon}}>
@@ -2017,12 +2052,14 @@ For additional fields needs to match the name with the name of the field extract
                           handleDatePickerModalWarranty();
                           Keyboard.dismiss();
                         }}
-                        disabled={Boolean(activeDropdownId)}
-                        style={EquipmentUiStyles.custnameInputView(
+                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
+                        style={[EquipmentUiStyles.custnameInputView(
                           highlightedFields,
                           equipementUI_keys.Warranty_Date,
                           orientation,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE))
+                        ]}>
                         <View
                           pointerEvents="none"
                           style={EquipmentUiStyles.textinputIcon}>
@@ -2348,7 +2385,7 @@ For additional fields needs to match the name with the name of the field extract
             mode={Strings.DATEE}
             // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
-            date={new Date(previousDate)}
+            date={new Date(installDate || previousDate)}
             onCancel={() => handleDatePickerModal()}
             // onReset={() => {
             //   setInstallDate('');
@@ -2361,7 +2398,7 @@ For additional fields needs to match the name with the name of the field extract
             isVisible={warrantyDatePickerModalVisible}
             mode={Strings.DATEE}
             onConfirm={handleDateConfirmWarranty}
-            date={new Date(previousWarrentyDate)}
+            date={new Date(warrantyDate || previousWarrentyDate)}
             // minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
             // onReset={() => {
@@ -2527,4 +2564,7 @@ const styles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
+  fieldDisable: (value) => ({
+   backgroundColor: value ? Colors.gray5 : '',
+  }),
 });

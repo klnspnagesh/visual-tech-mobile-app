@@ -33,6 +33,7 @@ import {
   notesTagsTypes,
   TOP_CUST_TABS_NAVIGATION,
   DocumentPickerTabs,
+  WORK_ORDER_DETAILS,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -476,7 +477,7 @@ const config = getTitleConfig();
             <TouchableOpacity testID='woEdit' onPress={() => {
               SubNavigation({
                 to: 'CreateWorkOrderUi',
-                params: { ...route, type: 'Edit', uuid_id: sono },
+                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: sono },
                 navigation: navigation,
               });
             }}>
