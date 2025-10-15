@@ -39,12 +39,14 @@ import ChatIcon from '../../../../assets/Images/chat.svg';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
+import { APIMETHODS, notesTagsTypes, referenceType } from '../../../../utils/constants';
+import { CustomerContactAsyn } from '../../../../services/CustomerService';
+import { generateUuiduuidv4 } from '../../../../services/Uuid';
+import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
-
-  console.log(route.params.newPrimaryContact,'newPrimaryContact>>>>>>>>')
   const { fontSize, iconSize } = useFontSize();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -53,7 +55,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
-  const {setcontactDisplayObj} = useTabData()
   useEffect(() => {
   let sortedData = [];
   if (searchQuery.trim() === '') {
@@ -109,9 +110,30 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
 
 
   const handleContactPress = async (selectedItem) => {
-    console.log(selectedItem,'selectedItem>>>>>>>>>')
-    setcontactDisplayObj(selectedItem)  
-     route?.params?.getContactFromStorage(selectedItem);
+   if(route?.params?.newPrimaryContact != null) {
+        const uuidNo = await generateUuiduuidv4();
+        let custdata = {
+          device_local_db_id: 0,
+          device_id: referenceType.device_id,
+          action: APIMETHODS.POST,
+          uuid: uuidNo,
+          reference_type: notesTagsTypes.contact,
+          customer_id: selectedItem?.customer_id ? selectedItem.customer_id : `${cidNo}`,
+          contact_id: selectedItem?.contact_id ? selectedItem.contact_id : 0,
+          work_order_id: route?.params?.woNo || 0
+        };
+
+        const responseData = await CustomerContactAsyn(custdata);
+
+     const resContactSave = await DbContactSave(
+       responseData?.data,
+       responseData?.data.contact_id,
+       responseData?.data.contact_id === 0 ? 'Add' : 'Edit',
+     );
+
+      route?.params?.newPrimaryContact(responseData)
+   }
+    route?.params?.getContactFromStorage != null &&  route?.params?.getContactFromStorage(selectedItem);
      navigation.goBack();
   };
 
@@ -281,7 +303,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
           iconColor={Colors.iconColor}
         />
       </View>
-
       <FlatList
         data={filteredData}
         renderItem={renderItem}
@@ -303,9 +324,10 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
         cidNo={route?.params?.customerIdforContact}
          setNewContact={setNewContact}
          editContactModal={editContactModal}
-        editData={editData} 
+         editData={editData} 
          navigation={navigation}
          handlenewPrimaryContact={route?.params?.newPrimaryContact}
+         woNo={route?.params?.woNo}
       />
       <View style={{ marginTop: 10 }}></View>
     </SafeAreaView>

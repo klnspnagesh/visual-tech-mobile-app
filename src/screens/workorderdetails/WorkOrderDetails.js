@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -43,6 +43,8 @@ import {
   Varaitions,
   PREFERENCES,
   ORIGINALWOMASTERFIELDS,
+  APIMETHODS,
+  referenceType,
 } from '../../utils/constants';
 
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
@@ -115,7 +117,7 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
-import { updateWoPrimaryContact } from '../../services/CustomerService';
+import { CustomerContactAsyn, updateWoPrimaryContact } from '../../services/CustomerService';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -191,13 +193,15 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setworkflows,
     expandedSteps,
     setExpandedSteps,
+    showHideFields,
+    setShowHideFields
   } = useTabData();
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
 
-  const [showHideFields, setShowHideFields] = useState([]);
+  // const [showHideFields, setShowHideFields] = useState([]);
 
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [equipList, setEquipList] = React.useState(0);
@@ -480,50 +484,21 @@ const WorkOrderDetails = ({ route, navigation }) => {
     return wotechs.filter(tech => tech !== null);
   };
 
-console.log(WoData,'askjdhasjk', "WOData")
-   const handleNewPrimaryContact = React.useCallback(async (item) => {
-  console.log(item, 'Selected contact',WoData);
-
-  const uuidNo = await generateUuiduuidv4();
-    const data = {
-  device_id: 0,
-  device_local_db_id: 0,
-  action: 'update',
-  uuid: uuidNo,
-  reference_tye: notesTagsTypes.work_order,
-  work_order_id: sono,
-  contact_id: String(item?.contact_id ?? ''),
-};
-
-
-     
-     console.log(data,'askjdhsad>>>>>>>>>>>>>')
-const res = await updateWoPrimaryContact(data)
-console.log(res?.data.work_order?.[0]?.contact_id ,'sdfjsdgfdhgf:::::',res.data)
-console.log(contactDisplayObj,'contactDisplayObj>>>>>>>>')
-// const data = contactDisplayObj.
-// setcontactDisplayObj()
-  // setNewPrimaryContact(item);
-// console.log(contactDisplayObj, 'drgrddgrgdrgd:::::')
-  // // Update woData.workorderdetails.contact
- 
-// setcontactDisplayObj(prev => {
-//   // console.log(prev, 'before update::::::');
-//   return {
-//     ...prev,
-//    last_name: res?.data.work_order?.[0]?.contact_id ,
-//     first_name: ,
-//     customer_id: ,
-//     email: ,
-//     telephone: 3666666666,
-//     name:,
-//    }
-// });
-
-
-
-  // console.log('Updated WoData:', contactDisplayObj);
-}, []);
+  const handleNewPrimaryContact = React.useCallback(async (contactItem) => {
+    if (contactItem?.success) {
+      const primary = contactItem?.data || {};
+      setcontactDisplayObj(prev => ({
+        ...prev,
+        contact_id: primary.contact_id ?? prev.contact_id,
+        first_name: primary.first_name ?? prev.first_name,
+        last_name: primary.last_name ?? prev.last_name,
+        telephone: primary.telephone ?? prev.telephone,
+        email: primary.email ?? prev.email,
+        note: primary.note ?? prev.note,
+        picture: primary.picture ?? prev.picture,
+      }));
+    }
+  }, [contactDisplayObj, showHideFields]);
 
   const deleteTechFormDetails = async () => {
     const removeDetailsTech = await deleteWoAssignment(techId, sono);
@@ -561,7 +536,6 @@ console.log(contactDisplayObj,'contactDisplayObj>>>>>>>>')
           new Map(workordertechs.map(tech => [tech.id, tech])).values(),
         );
         setWoTechinicians(uniqueArray);
-        console.log(res?.WorkOrderDetails, "akjsdasdhsajh")
         await Promise.all([
           setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields),
           setId(user),
@@ -584,7 +558,7 @@ console.log(contactDisplayObj,'contactDisplayObj>>>>>>>>')
       setLoading(false);
       setInitialLoading(false);
     }
-  }, [custNo, sono]);
+  }, [ sono]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -777,9 +751,6 @@ const needWoRender = isArrayPayload
     }, [checkAndUpdateData]),
   );
 
-  useEffect(() => {
-    getWorkOrdersDetails();
-  }, [getWorkOrdersDetails]);
 
   const checkMemoryBoard = async () => {
     const flag = await findByRecordeRcentViewExists(
@@ -874,50 +845,67 @@ const needWoRender = isArrayPayload
     setEquipList(count);
   };
 
-  const isFieldVisible = fieldName =>
-    showHideFields?.some(i => i?.master_field === fieldName && i?.view);
+  const isFieldVisible = React.useCallback(
+  fieldName =>
+    showHideFields?.some(i => i?.master_field === fieldName && i?.view),
+  [showHideFields]
+);
 
-  const isCustomerNameVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
-    !!WoData?.WorkOrderDetails?.Customer?.name;
+const isCustomerNameVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
+  !!WoData?.WorkOrderDetails?.Customer?.name
+), [isFieldVisible, WoData]);
 
-  const isAddressVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
-    !!WoData?.WorkOrderDetails?.Customer?.address;
+const isAddressVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
+  !!WoData?.WorkOrderDetails?.Customer?.address
+), [isFieldVisible, WoData]);
 
-  const isReasonVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
-    !!WoData?.WorkOrderDetails?.reason?.length;
+const isReasonVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
+  !!WoData?.WorkOrderDetails?.reason?.length
+), [isFieldVisible, WoData]);
 
-  const isDescriptionVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
-    !!WoData?.WorkOrderDetails?.description?.length;
+const isDescriptionVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
+  !!WoData?.WorkOrderDetails?.description?.length
+), [isFieldVisible, WoData]);
 
-  const shouldShowWorkOrderType =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
-    !!woDetails?.work_order_type;
+const shouldShowWorkOrderType = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
+  !!woDetails?.work_order_type
+), [isFieldVisible, woDetails]);
 
-  const shouldShowCallType =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
-    !!woDetails?.call_type_code;
+const shouldShowCallType = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
+  !!woDetails?.call_type_code
+), [isFieldVisible, woDetails]);
 
-  const isScheduledVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
-    !!woScheduledDate?.scheduled;
+const isScheduledVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
+  !!woScheduledDate?.scheduled
+), [isFieldVisible, woScheduledDate]);
 
-  const isScheduledTimeVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
-    !!woScheduledDate?.scheduled_time;
+const isScheduledTimeVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
+  !!woScheduledDate?.scheduled_time
+), [isFieldVisible, woScheduledDate]);
 
-  const isTechnicianVisible = isFieldVisible(
-    ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
-  );
+const isTechnicianVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)
+), [isFieldVisible]);
 
-  const isWoCommentVisible = isFieldVisible(
-    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
+const isWoCommentVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WOCOMMENT) &&
+  !!woDetails?.work_comment
+), [isFieldVisible, woDetails]);
 
-  const isBillCommentVisible = isFieldVisible(
-    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
+const isBillCommentVisible = React.useMemo(() => (
+  isFieldVisible(ORIGINALWOMASTERFIELDS.WOCOMMENT) &&
+  !!woDetails?.bill_comment
+), [isFieldVisible, woDetails]);
+
+
 
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
@@ -991,8 +979,6 @@ const needWoRender = isArrayPayload
           }>
           {loading && <OverlayLoader visible={true} />}
 
-
-{console.log(WoData,'askjfgsjdfg')}
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
@@ -1489,7 +1475,8 @@ const needWoRender = isArrayPayload
                           params: {
                             // getContactFromStorage,
                             customerIdforContact: route?.params?.custNo,
-                            newPrimaryContact: handleNewPrimaryContact
+                            newPrimaryContact: handleNewPrimaryContact,
+                            woNo: sono
                           },
                         });
                       }}>
@@ -1506,7 +1493,6 @@ const needWoRender = isArrayPayload
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
-            {/* {console.log(WoData?.WorkOrderDetails,contactDisplayObj,'askjdasjk>>>>>')} */}
             <CollapseBody>
            
               {Object?.keys(contactDisplayObj)?.length > 0 ? (
@@ -1573,6 +1559,19 @@ const needWoRender = isArrayPayload
                                     : ''}
                                 </Text>
                               )}
+
+
+                              {WoData?.WorkOrderDetails &&
+                                contactDisplayObj?.note && (
+                                  <Text
+                                    style={CreateWoUiStyles.EmailText(fontSize)}>
+                                    {' '}
+                                    {WoData?.WorkOrderDetails
+                                      ? contactDisplayObj?.note
+                                      : ''}
+                                  </Text>
+                                )}
+
 
                           </View>
                         </View>

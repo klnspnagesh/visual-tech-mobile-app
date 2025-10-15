@@ -92,7 +92,8 @@ const CreateContactModal = ({
   editContactModal,
   editData,
   navigation,
-  handlenewPrimaryContact
+  handlenewPrimaryContact,
+  woNo
 }) => {
 
   const { fontSize, iconSize } = useFontSize();
@@ -297,6 +298,7 @@ const handlePhoneFormatting = text => {
       note: `${description}`,
       telephone_2: '',
       picture: `${thumbnail}`,
+      work_order_id: woNo || 0
     };
     
     const network = await InternetConnectionCheck();
@@ -323,7 +325,6 @@ const handlePhoneFormatting = text => {
       );
       if (network) {
         const responseData = await CustomerContactAsyn(custdata);
-        console.log(responseData, "askjdhasjk", "res___________")
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
           custdata.name = responseData?.data?.name;
@@ -343,9 +344,16 @@ const handlePhoneFormatting = text => {
             transId[0].transaction_id, // Client-TransactionId
             uuidNo,
           );
+        if (handlenewPrimaryContact) {
+        handlenewPrimaryContact(responseData)
+        navigation.goBack();
+      } else {
+        closeModalAndNavigateBack();
+      }
         } else {
           throw new Error('Failed to save contact on the server.');
         }
+
       } else {
         const getmaxContactId = await getContactId();
         custdata.contact_id = custdata.contact_id || getmaxContactId?.data;
@@ -358,12 +366,7 @@ const handlePhoneFormatting = text => {
       );
       setNewContact(custdata);
       resetFields();
-      if (handlenewPrimaryContact.length > 0) {
-        handlenewPrimaryContact(custdata)
-        navigation.goBack();
-      } else {
-        closeModalAndNavigateBack();
-      }
+        closeModalAndNavigateBack()
       
     } catch (error) {
     } finally {

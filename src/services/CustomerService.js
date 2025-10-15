@@ -276,7 +276,6 @@ export const CreateDuplicateAsyn = async data => {
 
 
 export const updateWoPrimaryContact= async data => {
-  console.log(data,'inputdata')
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -285,18 +284,14 @@ export const updateWoPrimaryContact= async data => {
       Authorization: `Bearer ${token}`,
     };
     const url = Environment.ninePackUrl + '/workorder/PrimaryContactUpdate';
-    console.log(url,'url>>>>>>>>>>')
     const response = await fetch(url, {
       method: 'PUT',
       headers: headers,
       body: JSON.stringify(data),
     });
-    console.log('skdjfgsjdfjhdsg>>>>>',response)
     const responseData = await response.json();
-console.log(responseData,'akjshdkjas>>>>>')
     return responseData;
   } catch (error) {
-    console.log(error,'error>>>>>>')
     throw error;
   }
 };

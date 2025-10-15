@@ -2558,44 +2558,50 @@ const handleBackButtonModal = () => {
                                   orientation,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
-                                  <TextInput
-                                    style={[
-                                      CreateWoUiStyles.custEquipNbrInput(
-                                        fontSize,
-                                      ),
-                                      { height: inputHeights },
-                                    ]}
-                                    maxLength={2000}
-                                    editable={!Boolean(activeDropdownId)}
-                                    multiline={true}
-                                    placeholder={
-                                      createworkorderUI_keys.Description_Placeholder
-                                    }
-                                    placeholderTextColor={Colors.black}
-                                    value={String(workOrderData?.description)}
-                                    onChangeText={text => {
-                                      setWorkOrderData(prev => ({
-                                        ...prev,
-                                        description: text,
-                                      }));
-                                      setvalidationErrors(prevState => ({
-                                        ...prevState,
-                                        note_Err: false,
-                                      }));
-                                      setdataChanged(true);
-                                    }}
-                                    onContentSizeChange={e => {
-                                      if (
-                                        workOrderData.description?.length > 0
-                                      ) {
-                                        setInputHeights(
-                                          17 + e.nativeEvent.contentSize.height,
-                                        );
-                                      } else {
-                                        setInputHeights(36);
-                                      }
-                                    }}
-                                  />
+                                    <TextInput
+                                      style={[
+                                        CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                        { height: inputHeights },
+                                      ]}
+                                      maxLength={2000}
+                                      editable={!Boolean(activeDropdownId)}
+                                      multiline={true}
+                                      placeholder={createworkorderUI_keys.Description_Placeholder}
+                                      placeholderTextColor={Colors.black}
+                                      value={String(workOrderData?.description)}
+                                      onChangeText={text => {
+                                        // Prevent leading spaces
+                                        const trimmedStart = text.replace(/^\s+/, '');
+
+                                        // Update description without leading spaces
+                                        setWorkOrderData(prev => ({
+                                          ...prev,
+                                          description: trimmedStart,
+                                        }));
+
+                                        // If user tried to start with space, set validation error
+                                        if (/^\s/.test(text)) {
+                                          setvalidationErrors(prevState => ({
+                                            ...prevState,
+                                            note_Err: true,
+                                          }));
+                                        } else {
+                                          setvalidationErrors(prevState => ({
+                                            ...prevState,
+                                            note_Err: false,
+                                          }));
+                                        }
+
+                                        setdataChanged(true);
+                                      }}
+                                      onContentSizeChange={e => {
+                                        if (workOrderData.description?.length > 0) {
+                                          setInputHeights(17 + e.nativeEvent.contentSize.height);
+                                        } else {
+                                          setInputHeights(36);
+                                        }
+                                      }}
+                                    />
                                 </View>
                               </View>
                             </View>
@@ -2604,7 +2610,7 @@ const handleBackButtonModal = () => {
 
                         {/* //Wocomment */}
 
-                                     {isworkCommentFieldVisible && (
+                          {isworkCommentFieldVisible && (
                             <View
                               style={CreateWoUiStyles.custEquipNbrView}
                               onLayout={event => {

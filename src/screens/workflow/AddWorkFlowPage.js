@@ -758,7 +758,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             transaction_id: transData.transaction_id,
           };
           await addTransactionInUUID(request_body, data?.uuid_id);
-
           try {
             const result = await addWorkflowSummaryFromUuid(
               request_body,

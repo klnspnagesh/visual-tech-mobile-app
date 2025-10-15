@@ -108,9 +108,11 @@ const setcontactDisplayObj = contactDisplayObj => {
   }
 };
 
-
   const setmemoryBoardNote = memoryBoardNote => {
     dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
+  };
+    const setShowHideFields = showHideFields => {
+    dispatch({type: 'SET_SHOW_HIDE_FIELDS', payload: showHideFields});
   };
 
   const saveFlagForTabRender = value => {
@@ -211,6 +213,7 @@ const setcontactDisplayObj = contactDisplayObj => {
       setAdditionalFieldsRes,
       setcontactDisplayObj,
       setmemoryBoardNote,
+      setShowHideFields,
       setwoScheduledDate,
       setworkodrDetailsTags,
       addTagToWorkodrDetailsTags,

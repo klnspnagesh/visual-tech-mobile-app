@@ -27,13 +27,10 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {isTablet} from 'react-native-device-info';
 import Colors from '../../utils/Colors';
-const CustomerImg = require('../../assets/Images/customerImg.png');
-const Close = '../../assets/Images/CloseOverlay.png';
-const CallImg = '../../assets/Images/FocussedCall.png';
-const ChatImg = '../../assets/Images/FocussedChat.png';
-const logout = '../../assets/Images/logout.png';
+
+
+import UserAvatar from 'react-native-user-avatar';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
@@ -64,9 +61,10 @@ const TechnicianModal = ({...props}) => {
                 <View
                   style={CustomerModalStyles.viewAligncustomer3(orientation)}>
                   <View style={[CustomerModalStyles.fisrttechnicianView(orientation)]}>
-                    <Image
-                      source={CustomerImg}
-                      resizeMode={AttachmentDimensions.AttachmentDimensions}
+                    <UserAvatar size={28}
+                      name={props?.technicianName}
+                      bgColor={Colors.tochableColor}
+                      textColor={Colors.black}
                       style={CustomerModalStyles.custImage(iconSize)}
                     />
                     <View style={CustomerModalStyles.techWidth(orientation)}>
@@ -75,7 +73,6 @@ const TechnicianModal = ({...props}) => {
                         text={props.technicianName}
                       />
                     </View>
-                    {/* <View style={{marginLeft: (WINDOWWIDTH * 8) / 100}}> */}
                       <TouchableOpacity
                         onPress={props.props}>
                         <CloseIcon
@@ -85,18 +82,6 @@ const TechnicianModal = ({...props}) => {
                       </TouchableOpacity>
                     {/* </View> */}
                   </View>
-
-                  {/* <View style={{justifyContent: 'flex-end'}}>
-                    <TouchableOpacity
-                      onPress={props.props}
-                      style={{marginBottom: 4, marginRight: 10}}>
-                      <CloseIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={{marginRight: 10}}
-                      />
-                    </TouchableOpacity>
-                  </View> */}
                 </View>
                 <View
                   style={{
@@ -147,7 +132,7 @@ const TechnicianModal = ({...props}) => {
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     onPress={() =>
                       navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                         screen: Strings.COMMUNICATION,
@@ -191,7 +176,7 @@ const TechnicianModal = ({...props}) => {
                         style={{marginLeft: 5}}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
                   {props.techItem.length === 1 ? (
                     ''
                   ) : (

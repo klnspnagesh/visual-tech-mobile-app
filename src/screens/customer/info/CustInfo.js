@@ -886,7 +886,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                           flexDirection: 'row',
                                           justifyContent: 'space-between',
                                         }}>
-                                        <View style={{ flexDirection: 'row' }}>
+                                        <View style={{ flexDirection: 'row', }}>
                                           <TouchableOpacity
                                             onPress={() => {
                                               setEditContactModal(
@@ -934,7 +934,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                               </View>
                                             </View>
                                             {it?.telephone && (
-                                              <View>
+                                              <View style={{marginTop:3}}>
                                                 <Text
                                                   style={CreateWoUiStyles.headingPhoneText(
                                                     fontSize,
@@ -953,7 +953,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                               </View>
                                             )}
                                             {it?.email && (
-                                              <View>
+                                              <View style={{marginTop:3}}>
                                                 <Text
                                                   style={CreateWoUiStyles.headingEmailText(
                                                     fontSize,
@@ -964,6 +964,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                             )}
                                           </View>
                                         </View>
+                                     
                                         <View
                                           style={{
                                             justifyContent: 'center',
@@ -981,6 +982,11 @@ const CustInfo = ({ route, navigation, data }) => {
                                             </>
                                           )}
                                         </View>
+                                      </View>
+                                      <View style={{ marginLeft: 46 }}>
+                                        <Text>
+                                          {it?.note}
+                                        </Text>
                                       </View>
                                     </View>
                                   </View>
