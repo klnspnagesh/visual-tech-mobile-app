@@ -3046,6 +3046,16 @@ const handleBackButtonModal = () => {
                                               {customerContact?.email}
                                             </Text>
                                           )}
+
+                                           {customerContact?.note && (
+                                            <Text
+                                              numberOfLines={1}
+                                              style={CreateWoUiStyles.headingEmailText(
+                                                fontSize,
+                                              )}>
+                                              {customerContact?.note}
+                                            </Text>
+                                          )}
                                         </View>
                                       </View>
                                       <View

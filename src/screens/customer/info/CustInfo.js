@@ -983,11 +983,12 @@ const CustInfo = ({ route, navigation, data }) => {
                                           )}
                                         </View>
                                       </View>
+                                      {it?.note &&
                                       <View style={{ marginLeft: 46 }}>
-                                        <Text>
+                                        <Text style={{color:'gray'}}>
                                           {it?.note}
                                         </Text>
-                                      </View>
+                                      </View>}
                                     </View>
                                   </View>
                                 </View>
