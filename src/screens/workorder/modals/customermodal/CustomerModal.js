@@ -27,6 +27,7 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
+import UserAvatar from 'react-native-user-avatar';
 import {
   convertToBase64,
   getImageUri,
@@ -125,11 +126,18 @@ const CustomerModal = ({
                           style={CustomerModalStyles.contactUserPic(iconSize)}
                         />
                       ) : (
-                        <Image
-                          source={require(CustomerImg)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.custImage(iconSize)}
-                        />
+                    
+                          <View>
+                            <UserAvatar size={30}
+                              name={primaryContact_name?.name
+                                ? primaryContact_name?.name
+                                : ''}
+                              bgColor={Colors.tochableColor}
+                              textColor={Colors.black}
+                              style={CustomerModalStyles.custavatarImage(iconSize)}
+                            />
+                          </View>
+                     
                       )}
                     </View>
                     <CustomText

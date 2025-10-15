@@ -273,6 +273,30 @@ export const CreateDuplicateAsyn = async data => {
   }
 };
 
+
+
+export const updateWoPrimaryContact= async data => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    const url = Environment.ninePackUrl + '/workorder/PrimaryContactUpdate';
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: headers,
+      body: JSON.stringify(data),
+    });
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
 export const insertWorkoredrDataDuplicate = async data => {
   const utcTime = new Date().toISOString();
   return new Promise((resolve, reject) => {

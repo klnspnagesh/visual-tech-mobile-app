@@ -20,7 +20,7 @@ export default function App() {
         translucent={true}
         backgroundColor={Colors.blue7}
       />
-      <KeyboardProvider>
+      {/* <KeyboardProvider> */}
       <GestureHandlerRootView style={{ flex: 1 }}>
 
         <FontSizeProvider>
@@ -36,7 +36,7 @@ export default function App() {
         </FontSizeProvider>
 
       </GestureHandlerRootView>
-      </KeyboardProvider>
+      {/* </KeyboardProvider> */}
     </SafeAreaProvider>
   );
 }

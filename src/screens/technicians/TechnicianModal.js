@@ -5,13 +5,11 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   Linking,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
 import {
-  AttachmentDimensions,
   FontsFamily,
   FontsValues,
   ModalPositions,
@@ -19,25 +17,19 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
-import Strings from '../../utils/Strings';
 import {
-  BOTTOM_TAB_NAVIGATION,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {isTablet} from 'react-native-device-info';
 import Colors from '../../utils/Colors';
-const CustomerImg = require('../../assets/Images/customerImg.png');
-const Close = '../../assets/Images/CloseOverlay.png';
-const CallImg = '../../assets/Images/FocussedCall.png';
-const ChatImg = '../../assets/Images/FocussedChat.png';
-const logout = '../../assets/Images/logout.png';
+
+
+import UserAvatar from 'react-native-user-avatar';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
-import ChatIcon from '../../assets/Images/chat.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
 
 const TechnicianModal = ({...props}) => {
@@ -64,9 +56,10 @@ const TechnicianModal = ({...props}) => {
                 <View
                   style={CustomerModalStyles.viewAligncustomer3(orientation)}>
                   <View style={[CustomerModalStyles.fisrttechnicianView(orientation)]}>
-                    <Image
-                      source={CustomerImg}
-                      resizeMode={AttachmentDimensions.AttachmentDimensions}
+                    <UserAvatar size={28}
+                      name={props?.technicianName}
+                      bgColor={Colors.tochableColor}
+                      textColor={Colors.black}
                       style={CustomerModalStyles.custImage(iconSize)}
                     />
                     <View style={CustomerModalStyles.techWidth(orientation)}>
@@ -75,7 +68,6 @@ const TechnicianModal = ({...props}) => {
                         text={props.technicianName}
                       />
                     </View>
-                    {/* <View style={{marginLeft: (WINDOWWIDTH * 8) / 100}}> */}
                       <TouchableOpacity
                         onPress={props.props}>
                         <CloseIcon
@@ -83,20 +75,7 @@ const TechnicianModal = ({...props}) => {
                           height={iconSizeValue}
                         />
                       </TouchableOpacity>
-                    {/* </View> */}
                   </View>
-
-                  {/* <View style={{justifyContent: 'flex-end'}}>
-                    <TouchableOpacity
-                      onPress={props.props}
-                      style={{marginBottom: 4, marginRight: 10}}>
-                      <CloseIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={{marginRight: 10}}
-                      />
-                    </TouchableOpacity>
-                  </View> */}
                 </View>
                 <View
                   style={{
@@ -147,51 +126,7 @@ const TechnicianModal = ({...props}) => {
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                        screen: Strings.COMMUNICATION,
-                      })
-                    }>
-                    <View
-                      style={{
-                        height: 30,
-                        paddingHorizontal:
-                          props?.techItem?.length === 1
-                            ? orientation === Varaitions.LANDSCAPE
-                              ? 20
-                              : (WINDOWWIDTH * 10) / 100 // Adjust these values as needed
-                            : orientation === Varaitions.LANDSCAPE
-                            ? 10
-                            : 10, // Adjust these values as needed
-                        borderWidth: 1,
-                        borderColor: Colors.gray4,
-                        marginBottom: 8,
-                        borderRadius: 6,
-                        borderBottomWidth: 3,
-                        flexDirection: 'row',
-                        marginRight: 10,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <Text
-                        style={{
-                          textAlign: 'center',
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALL,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}>
-                        Message
-                      </Text>
-                      <ChatIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={{marginLeft: 5}}
-                      />
-                    </View>
-                  </TouchableOpacity>
+                
                   {props.techItem.length === 1 ? (
                     ''
                   ) : (
@@ -221,10 +156,6 @@ const TechnicianModal = ({...props}) => {
                           }}>
                           Remove From Wo
                         </Text>
-                        {/* <Image
-                          source={require(logout)}
-                          style={{marginLeft: 8}}
-                        /> */}
                         <LogOutIcon
                           width={iconSizeValue}
                           height={iconSizeValue}

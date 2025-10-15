@@ -36,11 +36,17 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { workorderListAsync } from '../../../../services/AuthService';
+import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
+import { APIMETHODS, notesTagsTypes, referenceType } from '../../../../utils/constants';
+import { CustomerContactAsyn } from '../../../../services/CustomerService';
+import { generateUuiduuidv4 } from '../../../../services/Uuid';
+import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 
-const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
-
+const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,7 +55,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
-  
   useEffect(() => {
   let sortedData = [];
   if (searchQuery.trim() === '') {
@@ -104,9 +109,32 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
 };
 
 
-  const handleContactPress = selectedItem => {
-    route?.params?.getContactFromStorage(selectedItem);
-    navigation.goBack();
+  const handleContactPress = async (selectedItem) => {
+   if(route?.params?.newPrimaryContact != null) {
+        const uuidNo = await generateUuiduuidv4();
+        let custdata = {
+          device_local_db_id: 0,
+          device_id: referenceType.device_id,
+          action: APIMETHODS.POST,
+          uuid: uuidNo,
+          reference_type: notesTagsTypes.contact,
+          customer_id: selectedItem?.customer_id ? selectedItem.customer_id : `${cidNo}`,
+          contact_id: selectedItem?.contact_id ? selectedItem.contact_id : 0,
+          work_order_id: route?.params?.woNo || 0
+        };
+
+        const responseData = await CustomerContactAsyn(custdata);
+
+     const resContactSave = await DbContactSave(
+       responseData?.data,
+       responseData?.data.contact_id,
+       responseData?.data.contact_id === 0 ? 'Add' : 'Edit',
+     );
+
+      route?.params?.newPrimaryContact(responseData)
+   }
+    route?.params?.getContactFromStorage != null &&  route?.params?.getContactFromStorage(selectedItem);
+     navigation.goBack();
   };
 
 
@@ -142,7 +170,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
             marginTop: 7,
             width: '98%',
           }}>
-          <View style={{ flexDirection: 'row', paddingHorizontal: 3 }}>
+          <View style={{ flexDirection: 'row', paddingHorizontal: 3}}>
             <View
               style={{
                 flex: 1,
@@ -150,7 +178,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
                 justifyContent: 'space-between',
               }}>
               <View style={{ flexDirection: 'row' }}>
-
                 <TouchableOpacity onPress={() => {
                   setEditContactModal(
                     !editContactModal,
@@ -180,30 +207,36 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
                     </View>)}
                 </View>
                 </TouchableOpacity>
-                <View style={{ marginLeft: 3 }}>
+                <View style={{ marginLeft: 3}}>
                   <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                     {item?.name
                       ? item?.name
                       : `${item.first_name} ${item.last_name}`}
                   </Text>
                   {item?.telephone && (
-                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    <Text style={{fontSize:13,fontFamily:FontsFamily.SOFIAPRO,marginTop:2}}>
                       {item.telephone}
                     </Text>
                   )}
                   {item?.email && (
-                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    <Text style={{fontSize:13,fontFamily:FontsFamily.SOFIAPRO,marginTop:2}}>
                       {item.email}
                     </Text>
                   )}
+               
+                   
                 </View>
               </View>
+               
             </View>
+            
+            
             <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'center',
-                alignItems: 'center',
+                marginTop:5,
+                 alignItems: 'center',
               }}>
 
               <TouchableOpacity onPress={() => {
@@ -213,6 +246,13 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
               </TouchableOpacity>
               {/* <ChatIcon width={iconSizeValue} height={iconSizeValue} /> */}
             </View>
+          </View>
+          <View style={{ width: '90%',marginLeft:47 }}>
+            {item?.note && (
+              <Text style={{ fontSize: 13, fontFamily: FontsFamily.SOFIAPRO, marginTop: 2 }}>
+                {item.note}
+              </Text>
+            )}
           </View>
         </View>
       </TouchableOpacity>
@@ -263,7 +303,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
           iconColor={Colors.iconColor}
         />
       </View>
-
       <FlatList
         data={filteredData}
         renderItem={renderItem}
@@ -283,9 +322,12 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
         }}
         handleModal={createContactModal || editContactModal}
         cidNo={route?.params?.customerIdforContact}
-        setNewContact={setNewContact}
+         setNewContact={setNewContact}
          editContactModal={editContactModal}
-        editData={editData} 
+         editData={editData} 
+         navigation={navigation}
+         handlenewPrimaryContact={route?.params?.newPrimaryContact}
+         woNo={route?.params?.woNo}
       />
       <View style={{ marginTop: 10 }}></View>
     </SafeAreaView>
