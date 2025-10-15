@@ -113,7 +113,8 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
 
       // Alert.alert(response.reason);
     } catch (error) {
-      setEmailError(error.message);
+      handleOpenModal();
+      // setEmailError(error.message || 'An error occurred');
     } finally {
       setLoading(false);
     }

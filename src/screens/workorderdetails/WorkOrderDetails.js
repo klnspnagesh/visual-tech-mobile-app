@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Linking,
   StyleSheet,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -82,7 +83,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import { useUuid } from '../../services/Uuid';
+import { generateUuiduuidv4, useUuid } from '../../services/Uuid';
 
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -195,13 +196,15 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setworkflows,
     expandedSteps,
     setExpandedSteps,
+    showHideFields,
+    setShowHideFields
   } = useTabData();
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
 
-  const [showHideFields, setShowHideFields] = useState([]);
+  // const [showHideFields, setShowHideFields] = useState([]);
 
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [equipList, setEquipList] = React.useState(0);
@@ -220,6 +223,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
 
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+    const [newPrimaryContact, setNewPrimaryContact] = React.useState({});
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
@@ -480,6 +484,23 @@ const WorkOrderDetails = ({ route, navigation }) => {
     return wotechs.filter(tech => tech !== null);
   };
 
+  const handleNewPrimaryContact = React.useCallback(async (contactItem) => {
+    if (contactItem?.success) {
+      const primary = contactItem?.data || {};
+      setcontactDisplayObj(prev => ({
+        ...prev,
+        contact_id: primary.contact_id ?? prev.contact_id,
+        first_name: primary.first_name ?? prev.first_name,
+        last_name: primary.last_name ?? prev.last_name,
+        telephone: primary.telephone ?? prev.telephone,
+        email: primary.email ?? prev.email,
+        note: primary.note ?? prev.note,
+        picture: primary.picture ?? prev.picture,
+        name: primary.name ?? prev.name,
+      }));
+    }
+  }, [contactDisplayObj, showHideFields]);
+
   const deleteTechFormDetails = async () => {
     const removeDetailsTech = await deleteWoAssignment(techId, sono);
     if (removeDetailsTech > 0) {
@@ -494,9 +515,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   };
   const getWorkOrdersDetails = useCallback(async () => {
     try {
-      const [user] = await Promise.all([
-        getUserFromStorageAsync(Strings.EMPID),
-      ]);
+      const user = await getUserFromStorageAsync(Strings.EMPID)
       const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
       setTechAvatar(avatar);
 
@@ -545,7 +564,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
       setLoading(false);
       setInitialLoading(false);
     }
-  }, [custNo, sono]);
+  }, [ sono]);
 
   const fetchFormattedPhone = async (contactList) => {
     const sponsorCountry = await getSponsorCountry();
@@ -759,9 +778,6 @@ const needWoRender = isArrayPayload
     }, [checkAndUpdateData]),
   );
 
-  useEffect(() => {
-    getWorkOrdersDetails();
-  }, [getWorkOrdersDetails]);
 
   const checkMemoryBoard = async () => {
     const flag = await findByRecordeRcentViewExists(
@@ -786,9 +802,6 @@ const needWoRender = isArrayPayload
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
-  const getContactFromStorage = item => {
-    setcontactDisplayObj(item);
-  };
 
   const handleinstantNotePush = (instantnote, isEdited) => {
     const noteData = instantnote?.data?.note;
@@ -862,50 +875,51 @@ const needWoRender = isArrayPayload
     setEquipList(count);
   };
 
-  const isFieldVisible = fieldName =>
+const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
-
+ 
   const isCustomerNameVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
     !!WoData?.WorkOrderDetails?.Customer?.name;
-
+ 
   const isAddressVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
     !!WoData?.WorkOrderDetails?.Customer?.address;
-
+ 
   const isReasonVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
     !!WoData?.WorkOrderDetails?.reason?.length;
-
+ 
   const isDescriptionVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
     !!WoData?.WorkOrderDetails?.description?.length;
-
+ 
   const shouldShowWorkOrderType =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
     !!woDetails?.work_order_type;
-
+ 
   const shouldShowCallType =
     isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
     !!woDetails?.call_type_code;
-
+ 
   const isScheduledVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
     !!woScheduledDate?.scheduled;
-
+ 
   const isScheduledTimeVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
     !!woScheduledDate?.scheduled_time;
-
+ 
   const isTechnicianVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
-
+ 
   const isWoCommentVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
-
+ 
   const isBillCommentVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
+
 
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
@@ -1470,8 +1484,10 @@ const needWoRender = isArrayPayload
                           navigation: navigation,
                           customerIdforContact: route?.params?.custNo,
                           params: {
-                            getContactFromStorage,
+                            // getContactFromStorage,
                             customerIdforContact: route?.params?.custNo,
+                            newPrimaryContact: handleNewPrimaryContact,
+                            woNo: sono
                           },
                         });
                       }}>
@@ -1489,10 +1505,9 @@ const needWoRender = isArrayPayload
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
+           
               {Object?.keys(contactDisplayObj)?.length > 0 ? (
-             
                 <View>
-                  
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>
@@ -1553,6 +1568,20 @@ const needWoRender = isArrayPayload
                                     : ''}
                                 </Text>
                               )}
+
+
+                              {WoData?.WorkOrderDetails &&
+                                contactDisplayObj?.note && (
+                                  <Text
+                                    style={CreateWoUiStyles.EmailText(fontSize)}>
+                                    {' '}
+                                    {WoData?.WorkOrderDetails
+                                      ? contactDisplayObj?.note
+                                      : ''}
+                                  </Text>
+                                )}
+
+
                           </View>
                         </View>
                         <View style={WoDetailsStyles.callUser}>
@@ -1580,6 +1609,8 @@ const needWoRender = isArrayPayload
                             )}
 
                         </View>
+
+                        
                         {communicationEnable === true && (
                           <View style={WoDetailsStyles.callUser}>
                             <TouchableOpacity
@@ -1599,9 +1630,15 @@ const needWoRender = isArrayPayload
                             </TouchableOpacity>
                           </View>
                         )}
+
+
                       </View>
+                      
+             
                     </View>
+                      
                   </View>
+                  
                 </View>
               ) : (
                 <View

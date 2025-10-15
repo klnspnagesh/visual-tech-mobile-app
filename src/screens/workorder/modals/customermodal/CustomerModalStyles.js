@@ -207,6 +207,12 @@ export const CustomerModalStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE30, iconSize),
     marginTop: 2,
   }),
+    custavatarImage: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE30, iconSize),
+    width: increaseIconSize(IconSizes.SIZE30, iconSize),
+    marginTop: 2,
+    borderRadius:15
+  }),
   footerView: {
     width: '100%',
     height: 50,

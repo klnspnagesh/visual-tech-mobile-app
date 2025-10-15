@@ -33,6 +33,7 @@ import Environment from '../config/Environment';
 import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import NetInfo from '@react-native-community/netinfo';
+import { ChildrenworkflowStyles } from '../screens/workflow/ChildrenworkflowStyles';
 
 export const getWorkFlowsAsync = async sono => {
   try {

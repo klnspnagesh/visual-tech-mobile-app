@@ -13,6 +13,7 @@ import {
   ScrollView,
   Dimensions,
   Keyboard,
+  Alert,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {
@@ -92,6 +93,9 @@ const CreateContactModal = ({
   contactObj,
   editContactModal,
   editData,
+  navigation,
+  handlenewPrimaryContact,
+  woNo
 }) => {
 
   const { fontSize, iconSize } = useFontSize();
@@ -280,6 +284,9 @@ const CreateContactModal = ({
     }
   }, [editData]);
 
+
+
+
   const handleSaveData = async () => {
     let validate = handleValidation();
     if (!validate) return;
@@ -300,6 +307,7 @@ const CreateContactModal = ({
       note: `${description}`,
       telephone_2: '',
       picture: `${thumbnail}`,
+      work_order_id: woNo || 0
     };
     
     const network = await InternetConnectionCheck();
@@ -345,9 +353,16 @@ const CreateContactModal = ({
             transId[0].transaction_id, // Client-TransactionId
             uuidNo,
           );
+        if (handlenewPrimaryContact) {
+        handlenewPrimaryContact(responseData)
+        navigation.goBack();
+      } else {
+        closeModalAndNavigateBack();
+      }
         } else {
           throw new Error('Failed to save contact on the server.');
         }
+
       } else {
         const getmaxContactId = await getContactId();
         custdata.contact_id = custdata.contact_id || getmaxContactId?.data;
@@ -364,11 +379,13 @@ const CreateContactModal = ({
         telephone: phNum, // override for local display
       });
       resetFields();
-
-      closeModalAndNavigateBack();
+        closeModalAndNavigateBack()
+      
     } catch (error) {
     } finally {
       setLoading(false);
+     
+
     }
   };
 

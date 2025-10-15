@@ -13,6 +13,7 @@ export const initialState = {
   woScheduledDate: [],
   workodrDetailsTags: [],
   memoryBoardNote: [],
+  showHideFields: [],
   fetchFlag: false,
   fetchOdrFlag: false,
   removeWorkflowModalData: {
@@ -70,6 +71,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, contactDisplayObj: action.payload};
     case 'SET_MEMORY_BOARD_NOTE':
       return {...state, memoryBoardNote: action.payload};
+    case 'SET_SHOW_HIDE_FIELDS':
+      return {...state, showHideFields: action.payload};
     case 'SET_FETCH_FLAG':
       return {...state, fetchFlag: action.payload};
     case 'SET_EXPANDED_STEPS':
