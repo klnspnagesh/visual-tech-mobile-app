@@ -536,6 +536,7 @@ const CreateWoUiStyles = StyleSheet.create({
   extrafieldText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 3,
+    color:Colors.black
   }),
   addFields: {
     paddingHorizontal: 13,
@@ -590,7 +591,8 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: (WINDOWHEIGHT * 4.3) / 100,
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
     justifyContent:'center',
     alignItems:'center',
@@ -614,7 +616,8 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: (WINDOWHEIGHT * 4.3) / 100,
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
     justifyContent:'center',
     alignItems:'center',
@@ -674,7 +677,8 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: (WINDOWHEIGHT * 4.3) / 100,
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
     justifyContent:'center',
     alignItems:'center',
@@ -688,7 +692,8 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: (WINDOWHEIGHT * 4.3) / 100,
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
     justifyContent:'center',
     alignItems:'center',
@@ -696,6 +701,7 @@ const CreateWoUiStyles = StyleSheet.create({
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // backgroundColor:'red'
   }),
 
   CcTextInputView: {
@@ -706,13 +712,15 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: (WINDOWHEIGHT * 4.3) / 100,
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
     justifyContent:'center',
     alignItems:'center',
     borderWidth: 1,
     borderColor: woNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
+    // backgroundColor:'red',
     borderRadius: 7,
   }),
 
@@ -1508,8 +1516,9 @@ const CreateWoUiStyles = StyleSheet.create({
   },
 
   contactMainText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color:Colors.black
   }),
 
   contactSubText: fontSize => ({

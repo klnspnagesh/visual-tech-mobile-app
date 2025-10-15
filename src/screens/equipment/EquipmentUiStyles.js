@@ -336,7 +336,8 @@ const EquipmentUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: (windowHeight * 4.3) / 100,
+    // height: (windowHeight * 4.3) / 100,
+    height:36,
     width: 'auto',
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
@@ -376,7 +377,9 @@ const EquipmentUiStyles = StyleSheet.create({
       borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
       borderWidth: 1,
       paddingLeft: 5,
-      height: (windowHeight * 4.3) / 100,
+      // height: (windowHeight * 3.0) / 100,
+      height:36,
+      // backgroundColor:'red',
       borderRadius: 7,
     };
   },
@@ -387,7 +390,8 @@ const EquipmentUiStyles = StyleSheet.create({
       borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
       borderWidth: 1,
       paddingLeft: 5,
-      height: (windowHeight * 4.3) / 100,
+      // height: (windowHeight * 4.3) / 100,
+      height: 36,
       borderRadius: 7,
     };
   },

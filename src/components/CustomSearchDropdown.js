@@ -181,7 +181,7 @@ const CustomSearchDropdown = forwardRef(
                 <TouchableOpacity
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
-                  <Text style={{}}>{item[dropdownNameLabel]}</Text>
+                  <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
                 </TouchableOpacity>
               )}
               keyExtractor={item => item[dropdownIdLabel].toString()}
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     height: 40,
     // flex:1,
     
-    //  width: isLabelRequired ? '95%' : '92%',
+     width: isLabelRequired ? '95%' : '92%',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     letterSpacing:0.5,

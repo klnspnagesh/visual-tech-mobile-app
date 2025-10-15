@@ -99,20 +99,20 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const showPdfFun = async data => {
     const path = data?.path_url || data?.file_path;
-    // FileViewer.open(path)
-    //   .then(() => {})
-    //   .catch(error => {});
-    try {
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation: navigation,
-        params: {
-          fileName: data?.attachment_name || '',
-          filePath: path,
-          action: 'view',
-        },
-      });
-    } catch (err) {}
+    FileViewer.open(path)
+      .then(() => {})
+      .catch(error => {});
+    // try {
+    //   SubNavigation({
+    //     to: PDFCOMVIEW,
+    //     navigation: navigation,
+    //     params: {
+    //       fileName: data?.attachment_name || '',
+    //       filePath: path,
+    //       action: 'view',
+    //     },
+    //   });
+    // } catch (err) {}
   };
 
   React.useEffect(() => {

@@ -179,21 +179,21 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         setImageindex(index);
         SetWoImage(attachmentsFromDB[index]);
       } else {
-        // FileViewer.open(AttachObj.original_file_path).catch(error =>
-        //   console.error('⚠️ Error opening file:', error)
-        // );
-        try {
-          SubNavigation({
-            to: PDFCOMVIEW,
-            navigation: navigation,
-            params: {
-              fileName: AttachObj?.attachment_name,
-              filePath: AttachObj?.original_file_path,
-              workorder: data?.id,
-              action: 'view',
-            },
-          });
-        } catch (err) { }
+        FileViewer.open(AttachObj.original_file_path).catch(error =>
+          console.error('⚠️ Error opening file:', error)
+        );
+        // try {
+        //   SubNavigation({
+        //     to: PDFCOMVIEW,
+        //     navigation: navigation,
+        //     params: {
+        //       fileName: AttachObj?.attachment_name,
+        //       filePath: AttachObj?.original_file_path,
+        //       workorder: data?.id,
+        //       action: 'view',
+        //     },
+        //   });
+        // } catch (err) { }
       }
     }
   };
@@ -407,6 +407,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         navigation={navigation}
       />}
       {deleteModal && <AttachmentDeleteModal
+      key={attachmentItem?.filename || 'modal'}
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}

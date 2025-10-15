@@ -1740,25 +1740,23 @@ const scheduledTimeFun = () => {
 
   return (
     <>
-    <SafeAreaView
+      <SafeAreaView
         style={{
           flex: 1,
           backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
         }}>
-          
-        <View style={CreateWoUiStyles.mainView}> 
+        <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
             <View
               style={[
                 CreateWoUiStyles.emailIcon,
-                { opacity: spinnerSave ? 0.1 : 1 }, // 👈 decrease opacity
+                {opacity: spinnerSave ? 0.1 : 1}, // 👈 decrease opacity
               ]}>
               <ArrowIcon width={28} height={28} />
             </View>
           </TouchableOpacity>
-
 
             <View style={CreateWoUiStyles.woNumView}>
               <TouchableOpacity
@@ -1772,7 +1770,7 @@ const scheduledTimeFun = () => {
               onPress={aiFunction}
               disabled={Boolean(activeDropdownId)}>
               <View style={CreateWoUiStyles.moleculeIcon}>
-                <MoleculeIcon width={26} height={26} style={{ marginTop: 2 }} />
+                <MoleculeIcon width={26} height={26} style={{marginTop: 2}} />
               </View>
             </TouchableOpacity>
 
@@ -1790,20 +1788,21 @@ const scheduledTimeFun = () => {
           </View>
 
         <View style={CreateWoUiStyles.verticalLine} />
-<KeyboardAvoidingView style={{ flex: 1, }} behavior={Platform.OS === 'ios' ? "padding" : 'height'}
-            keyboardVerticalOffset={0}
-          >
+      <KeyboardAvoidingView
+        style={{flex: 1}}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}>
         <ScrollView
           ref={scrollRef}
           scrollEnabled={!dropdownScrollDisable}
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={{flexGrow: 1}}
           keyboardShouldPersistTaps={'handled'}
           automaticallyAdjustKeyboardInsets={true}>
           <TouchableWithoutFeedback>
             <View>
               <View style={CreateWoUiStyles.scrollTopView}>
                 <ScrollView
-                scrollEnabled={!dropdownScrollDisable}
+                  scrollEnabled={!dropdownScrollDisable}
                   nestedScrollEnabled={!dropdownScrollDisable}
                   keyboardShouldPersistTaps={'handled'}>
                   <TouchableWithoutFeedback>
@@ -1841,7 +1840,7 @@ const scheduledTimeFun = () => {
                                   )
                                 ] = event.nativeEvent.layout;
                               }}>
-                              <View style={{ flexDirection: 'row' }}>
+                              <View style={{flexDirection: 'row'}}>
                                 <Text
                                   style={CreateWoUiStyles.headingText(
                                     fontSize,
@@ -1871,7 +1870,8 @@ const scheduledTimeFun = () => {
                                     customerInputHeights,
                                     orientation,
                                   )}>
-                                  <View style={CreateWoUiStyles.textinputIcon}>
+                                  <View
+                                    style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
@@ -1890,17 +1890,18 @@ const scheduledTimeFun = () => {
                                           ? String(customername)
                                             ? String(customername)
                                             : showHideWoFields?.find(
-                                              i =>
-                                                i?.master_field ===
-                                                ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
-                                            )?.default_value
+                                                i =>
+                                                  i?.master_field ===
+                                                  ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+                                              )?.default_value
                                           : String(customername)
                                       }
                                       onContentSizeChange={e => {
                                         if (customername?.length > 0) {
                                           setCustomerInputHeights(
                                             17 +
-                                            e.nativeEvent.contentSize.height,
+                                              e.nativeEvent.contentSize
+                                                .height,
                                           );
                                         } else {
                                           setCustomerInputHeights(36);
@@ -1937,7 +1938,7 @@ const scheduledTimeFun = () => {
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.headingText(
                                       fontSize,
@@ -1951,12 +1952,12 @@ const scheduledTimeFun = () => {
                                   {isFieldRequired(
                                     ORIGINALWOMASTERFIELDS.WORKORDERNAME,
                                   ) && (
-                                      <View style={CreateWoUiStyles.MarginProp}>
-                                        <Text style={CreateWoUiStyles.starfields}>
-                                          *
-                                        </Text>
-                                      </View>
-                                    )}
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
                                 </View>
                                 <View
                                   style={CreateWoUiStyles.wonameInputView(
@@ -1997,7 +1998,8 @@ const scheduledTimeFun = () => {
                                       onContentSizeChange={e => {
                                         if (workOrderData.name?.length > 0) {
                                           setInputnameHeights(
-                                            17 + e.nativeEvent.contentSize.height,
+                                            17 +
+                                              e.nativeEvent.contentSize.height,
                                           );
                                         } else {
                                           setInputnameHeights(36);
@@ -2021,7 +2023,7 @@ const scheduledTimeFun = () => {
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.headingText(
                                       fontSize,
@@ -2036,12 +2038,12 @@ const scheduledTimeFun = () => {
                                   {isFieldRequired(
                                     ORIGINALWOMASTERFIELDS.ADDRESS,
                                   ) && (
-                                      <View style={CreateWoUiStyles.MarginProp}>
-                                        <Text style={CreateWoUiStyles.starfields}>
-                                          *
-                                        </Text>
-                                      </View>
-                                    )}
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
                                 </View>
                                 <View
                                   style={CreateWoUiStyles.custdiscInputView(
@@ -2050,34 +2052,35 @@ const scheduledTimeFun = () => {
                                     orientation,
                                   )}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
-                                      <TextInput
-                                        style={[
-                                          CreateWoUiStyles.custEquipNbrInput(
-                                            fontSize,
-                                          ),
-                                          // { height: addressInputHeights },
-                                          CreateWoUiStyles.textInput,
-                                        ]}
-                                        placeholder={
-                                          createworkorderUI_keys.Address_Placeholder
-                                        }
-                                        placeholderTextColor={Colors.black}
-                                        editable={false}
-                                        multiline={true}
-                                        // value={String(workOrderData.address)}
-                                        value={String(workOrderData.address)}
-                                        onContentSizeChange={e => {
-                                          if (workOrderData.address?.length > 0) {
-                                            setAddressInputHeights(
-                                              17 +
+                                    <TextInput
+                                      style={[
+                                        CreateWoUiStyles.custEquipNbrInput(
+                                          fontSize,
+                                        ),
+                                        // { height: addressInputHeights },
+                                        CreateWoUiStyles.textInput,
+                                      ]}
+                                      placeholder={
+                                        createworkorderUI_keys.Address_Placeholder
+                                      }
+                                      placeholderTextColor={Colors.black}
+                                      editable={false}
+                                      multiline={true}
+                                      // value={String(workOrderData.address)}
+                                      value={String(workOrderData.address)}
+                                      onContentSizeChange={e => {
+                                        if (workOrderData.address?.length > 0) {
+                                          setAddressInputHeights(
+                                            17 +
                                               e.nativeEvent.contentSize.height,
-                                            );
-                                          } else {
-                                            setAddressInputHeights(36);
-                                          }
-                                        }}
-                                      />
-                                    <View style={CreateWoUiStyles.edgeiconStyle}>
+                                          );
+                                        } else {
+                                          setAddressInputHeights(36);
+                                        }
+                                      }}
+                                    />
+                                    <View
+                                      style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'location'}
                                         size={increaseIconSize(
@@ -2104,7 +2107,7 @@ const scheduledTimeFun = () => {
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.headingText(
                                       fontSize,
@@ -2119,12 +2122,12 @@ const scheduledTimeFun = () => {
                                   {isFieldRequired(
                                     ORIGINALWOMASTERFIELDS.WODATE,
                                   ) && (
-                                      <View style={CreateWoUiStyles.MarginProp}>
-                                        <Text style={CreateWoUiStyles.starfields}>
-                                          *
-                                        </Text>
-                                      </View>
-                                    )}
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
                                 </View>
 
                                 <TouchableOpacity
@@ -2135,7 +2138,8 @@ const scheduledTimeFun = () => {
                                       validationErrors.date_Err,
                                       orientation,
                                     )}>
-                                    <View style={CreateWoUiStyles.textinputIcon}>
+                                    <View
+                                      style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(
@@ -2184,7 +2188,7 @@ const scheduledTimeFun = () => {
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.headingText(
                                       fontSize,
@@ -2199,12 +2203,12 @@ const scheduledTimeFun = () => {
                                   {isFieldRequired(
                                     ORIGINALWOMASTERFIELDS.WOTIME,
                                   ) && (
-                                      <View style={CreateWoUiStyles.MarginProp}>
-                                        <Text style={CreateWoUiStyles.starfields}>
-                                          *
-                                        </Text>
-                                      </View>
-                                    )}
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
                                 </View>
                                 <TouchableOpacity
                                   onPress={() => {
@@ -2216,7 +2220,8 @@ const scheduledTimeFun = () => {
                                       validationErrors.time_Err,
                                       orientation,
                                     )}>
-                                    <View style={CreateWoUiStyles.textinputIcon}>
+                                    <View
+                                      style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(
@@ -2231,8 +2236,8 @@ const scheduledTimeFun = () => {
                                         value={
                                           workOrderData?.scheduled_time
                                             ? convertTo12HourFormat(
-                                              workOrderData?.scheduled_time,
-                                            )
+                                                workOrderData?.scheduled_time,
+                                              )
                                             : scheduledTimeFun()
                                         }
                                       />
@@ -2256,7 +2261,7 @@ const scheduledTimeFun = () => {
                             {/* type view */}
                             {isWoTypeFieldVisible && (
                               <View
-                                style={Platform.OS === 'ios' && { zIndex: 999 }}
+                                style={Platform.OS === 'ios' && {zIndex: 999}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2275,7 +2280,9 @@ const scheduledTimeFun = () => {
                                   )}
                                   dropdownIdLabel={'work_order_type_id'}
                                   dropdownNameLabel={'work_order_type_code'}
-                                  isHighlight={validationErrors.workOrder_TypeErr}
+                                  isHighlight={
+                                    validationErrors.workOrder_TypeErr
+                                  }
                                   isRequired={isFieldRequired(
                                     ORIGINALWOMASTERFIELDS.WOTYPE,
                                   )}
@@ -2289,13 +2296,13 @@ const scheduledTimeFun = () => {
                                   setActiveDropdownId={setActiveDropdownId}
                                   openAbove={
                                     openAboveMap[
-                                    createworkorderUI_keys.WorkOrder_Type
+                                      createworkorderUI_keys.WorkOrder_Type
                                     ]
                                   }
                                   onDropDownActive={label => {
                                     handleBgColorForDropDown(label);
                                     if (!label) {
-                                      setDropdownScrollDisable(Boolean(label))
+                                      setDropdownScrollDisable(Boolean(label));
                                     }
                                     handleDropdownOpen(
                                       label,
@@ -2324,7 +2331,7 @@ const scheduledTimeFun = () => {
                             {/* Status view */}
                             {isStatusFieldVisible && (
                               <View
-                                style={Platform.OS === 'ios' && { zIndex: 998 }}
+                                style={Platform.OS === 'ios' && {zIndex: 998}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2351,7 +2358,7 @@ const scheduledTimeFun = () => {
                                   )}
                                   value={
                                     StatusTypeObj?.[
-                                    ORIGINALWOMASTERFIELDS.WOSTATUS
+                                      ORIGINALWOMASTERFIELDS.WOSTATUS
                                     ]
                                   }
                                   placeholder={
@@ -2361,13 +2368,13 @@ const scheduledTimeFun = () => {
                                   setActiveDropdownId={setActiveDropdownId}
                                   openAbove={
                                     openAboveMap[
-                                    createworkorderUI_keys.WorkOrder_Status
+                                      createworkorderUI_keys.WorkOrder_Status
                                     ]
                                   } // Pass it in
                                   onDropDownActive={label => {
                                     handleBgColorForDropDown(label);
                                     if (!label) {
-                                      setDropdownScrollDisable(Boolean(label))
+                                      setDropdownScrollDisable(Boolean(label));
                                     }
                                     handleDropdownOpen(
                                       label,
@@ -2395,7 +2402,7 @@ const scheduledTimeFun = () => {
                             {/* calltypestatus */}
                             {isCallTypeFieldVisible && (
                               <View
-                                style={Platform.OS === 'ios' && { zIndex: 997 }}
+                                style={Platform.OS === 'ios' && {zIndex: 997}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2438,7 +2445,7 @@ const scheduledTimeFun = () => {
                                   onDropDownActive={label => {
                                     handleBgColorForDropDown(label);
                                     if (!label) {
-                                      setDropdownScrollDisable(Boolean(label))
+                                      setDropdownScrollDisable(Boolean(label));
                                     }
                                     handleDropdownOpen(
                                       label,
@@ -2462,10 +2469,10 @@ const scheduledTimeFun = () => {
                                 />
                               </View>
                             )}
-  {/* {reason view} */}
-  {isReasonFieldVisible && (
+                          {/* {reason view} */}
+                          {isReasonFieldVisible && (
                             <View
-                            style={Platform.OS === 'ios' && { zIndex: 996 }}
+                              style={Platform.OS === 'ios' && {zIndex: 996}}
                               onLayout={event => {
                                 fieldRefs.current[
                                   getFieldLabel(
@@ -2474,7 +2481,6 @@ const scheduledTimeFun = () => {
                                   )
                                 ] = event.nativeEvent.layout;
                               }}>
-                        
                               <MultiSelectDropDown
                                 isLabelRequired={true}
                                 ref={dropdownRefs.reason}
@@ -2484,34 +2490,31 @@ const scheduledTimeFun = () => {
                                   createworkorderUI_keys.Reason,
                                 )}
                                 dropdownIdLabel={'request_code'}
-                                dropdownNameLabel={'request_code'
+                                dropdownNameLabel={
+                                  'request_code'
                                   // ORIGINALWOMASTERFIELDS.WOREASON
                                 }
                                 isHighlight={validationErrors.reason_Err}
                                 isRequired={isFieldRequired(
                                   ORIGINALWOMASTERFIELDS.WOREASON,
                                 )}
-  value={ReasonTypeObj}
+                                value={ReasonTypeObj}
                                 // value={
                                 //   ReasonTypeObj?.[
                                 //   // ORIGINALWOMASTERFIELDS.WOREASON
                                 //   'request_code'
                                 //   ]
                                 // }
-                                placeholder={
-                                  createworkorderUI_keys.Reason
-                                }
+                                placeholder={createworkorderUI_keys.Reason}
                                 activeDropdownId={activeDropdownId}
                                 setActiveDropdownId={setActiveDropdownId}
                                 openAbove={
-                                  openAboveMap[
-                                  createworkorderUI_keys.Reason
-                                  ]
+                                  openAboveMap[createworkorderUI_keys.Reason]
                                 } // Pass it in
                                 onDropDownActive={label => {
                                   handleBgColorForDropDown(label);
                                   if (!label) {
-                                    setDropdownScrollDisable(Boolean(label))
+                                    setDropdownScrollDisable(Boolean(label));
                                   }
                                   handleDropdownOpen(
                                     label,
@@ -2521,7 +2524,9 @@ const scheduledTimeFun = () => {
                                   onItemSelect={selectedItems => {
                                     setReasonTypeObj(selectedItems);
                                     // Convert selected items to comma-separated codes
-                                    const selectedCodes = selectedItems.map(i => i.request_code).join(', ');
+                                    const selectedCodes = selectedItems
+                                      .map(i => i.request_code)
+                                      .join(', ');
                                     setWorkOrderData(prev => ({
                                       ...prev,
                                       reason: selectedCodes, // store as comma-separated string
@@ -2532,11 +2537,9 @@ const scheduledTimeFun = () => {
                                     });
                                     setdataChanged(true);
                                   }}
-
                                 pointerEvents={Boolean(activeDropdownId)}
                                 dropdownMargin={8}
                               />
-                           
                             </View>
                           )}
 
@@ -2587,7 +2590,7 @@ const scheduledTimeFun = () => {
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
                                         ),
-                                        { height: inputHeights },
+                                        {height: inputHeights},
                                       ]}
                                       maxLength={2000}
                                       editable={!Boolean(activeDropdownId)}
@@ -2613,7 +2616,8 @@ const scheduledTimeFun = () => {
                                           workOrderData.description?.length > 0
                                         ) {
                                           setInputHeights(
-                                            17 + e.nativeEvent.contentSize.height,
+                                            17 +
+                                              e.nativeEvent.contentSize.height,
                                           );
                                         } else {
                                           setInputHeights(36);
@@ -2637,7 +2641,7 @@ const scheduledTimeFun = () => {
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.headingText(
                                       fontSize,
@@ -2679,7 +2683,9 @@ const scheduledTimeFun = () => {
                                         createworkorderUI_keys.Work_Comment_Placeholder
                                       }
                                       placeholderTextColor={Colors.black}
-                                      value={String(workOrderData?.work_comment)}
+                                      value={String(
+                                        workOrderData?.work_comment,
+                                      )}
                                       onChangeText={text => {
                                         setWorkOrderData(prev => ({
                                           ...prev,
@@ -2695,10 +2701,7 @@ const scheduledTimeFun = () => {
                                   </View>
                                 </View>
                               </View>
-
-
                             )}
-
 
                             {/* //BillComment */}
                             {isbillCommentFieldVisible && (
@@ -2712,7 +2715,7 @@ const scheduledTimeFun = () => {
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.headingText(
                                       fontSize,
@@ -2727,12 +2730,12 @@ const scheduledTimeFun = () => {
                                   {isFieldRequired(
                                     ORIGINALWOMASTERFIELDS.BILLCOMMENT,
                                   ) && (
-                                      <View style={CreateWoUiStyles.MarginProp}>
-                                        <Text style={CreateWoUiStyles.starfields}>
-                                          *
-                                        </Text>
-                                      </View>
-                                    )}
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
                                 </View>
 
                                 <View
@@ -2754,7 +2757,9 @@ const scheduledTimeFun = () => {
                                         createworkorderUI_keys.Bill_Comment_Placeholder
                                       }
                                       placeholderTextColor={Colors.black}
-                                      value={String(workOrderData?.bill_comment)}
+                                      value={String(
+                                        workOrderData?.bill_comment,
+                                      )}
                                       onChangeText={text => {
                                         setWorkOrderData(prev => ({
                                           ...prev,
@@ -2783,7 +2788,7 @@ const scheduledTimeFun = () => {
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.headingText(
                                       fontSize,
@@ -2814,7 +2819,8 @@ const scheduledTimeFun = () => {
                                       validationErrors.technician_Err,
                                       orientation,
                                     )}>
-                                    <View style={CreateWoUiStyles.textinputIcon}>
+                                    <View
+                                      style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
                                         editable={false}
                                         multiline={true}
@@ -2834,17 +2840,18 @@ const scheduledTimeFun = () => {
                                             ? Technicianname
                                               ? Technicianname
                                               : showHideWoFields?.find(
-                                                i =>
-                                                  i?.master_field ===
-                                                  ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
-                                              )?.default_value
+                                                  i =>
+                                                    i?.master_field ===
+                                                    ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+                                                )?.default_value
                                             : Technicianname
                                         }
                                         onContentSizeChange={e => {
                                           if (Technicianname.length > 0) {
                                             setInputHeight(
                                               17 +
-                                              e.nativeEvent.contentSize.height,
+                                                e.nativeEvent.contentSize
+                                                  .height,
                                             );
                                           } else {
                                             setInputHeight(36);
@@ -2888,7 +2895,7 @@ const scheduledTimeFun = () => {
                                   height={iconSizeValue}
                                 />
 
-                                <View style={{ flexDirection: 'row' }}>
+                                <View style={{flexDirection: 'row'}}>
                                   <Text
                                     style={CreateWoUiStyles.InfoText(fontSize)}>
                                     Contacts:
@@ -2905,7 +2912,8 @@ const scheduledTimeFun = () => {
                               <View style={CreateWoUiStyles?.contactPlus}>
                                 {CustomerId ? (
                                   <View>
-                                    <TouchableOpacity testID='ACC'
+                                    <TouchableOpacity
+                                      testID="ACC"
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon
@@ -2940,13 +2948,14 @@ const scheduledTimeFun = () => {
                             <View style={CreateWoUiStyles.contactNameView}>
                               <View>
                                 {!customerContact && (
-                                  <View style={CreateWoUiStyles.custEquipNbrView}>
+                                  <View
+                                    style={CreateWoUiStyles.custEquipNbrView}>
                                     <Text
                                       style={CreateWoUiStyles.headingText(
                                         fontSize,
                                       )}>
-                                      Please input a customer in order to pull up
-                                      any data or input a new contact.
+                                      Please input a customer in order to pull
+                                      up any data or input a new contact.
                                     </Text>
                                   </View>
                                 )}
@@ -2965,7 +2974,9 @@ const scheduledTimeFun = () => {
                                         <View style={CreateWoUiStyles.rowView}>
                                           <TouchableOpacity
                                             onPress={handleAllContactModal}
-                                            disabled={Boolean(activeDropdownId)}>
+                                            disabled={Boolean(
+                                              activeDropdownId,
+                                            )}>
                                             <View
                                               style={CreateWoUiStyles.iconImg}>
                                               {customerContact?.picture ? (
@@ -2999,7 +3010,7 @@ const scheduledTimeFun = () => {
                                                       )}
                                                       bgColor="#dddddd"
                                                       textColor="black"
-                                                      style={{ marginRight: 8 }}
+                                                      style={{marginRight: 8}}
                                                     />
                                                   </View>
                                                 </View>
@@ -3010,15 +3021,15 @@ const scheduledTimeFun = () => {
                                             style={
                                               CreateWoUiStyles.customerNameView
                                             }>
-                                              <View style={{width:'60%'}}>
-                                            <Text
-                                              style={CreateWoUiStyles.headingTextNAME(
-                                                fontSize,
-                                              )}>
-                                              {customerContact?.name
-                                                ? customerContact?.name
-                                                : `${customerContact.first_name} ${customerContact.last_name}`}
-                                            </Text>
+                                            <View style={{width: '60%'}}>
+                                              <Text
+                                                style={CreateWoUiStyles.headingTextNAME(
+                                                  fontSize,
+                                                )}>
+                                                {customerContact?.name
+                                                  ? customerContact?.name
+                                                  : `${customerContact.first_name} ${customerContact.last_name}`}
+                                              </Text>
                                             </View>
                                             {customerContact?.telephone && (
                                               <Text
@@ -3048,7 +3059,7 @@ const scheduledTimeFun = () => {
                                             <PhoneIcon
                                               width={iconSizeValue}
                                               height={iconSizeValue}
-                                              style={{ marginRight: 10 }}
+                                              style={{marginRight: 10}}
                                             />
                                           ) : (
                                             // <Image
@@ -3088,8 +3099,11 @@ const scheduledTimeFun = () => {
                           </View>
                         )}
 
-                        {filteredAdditionalFields?.length > 0 && <TouchableOpacity
-                          onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)}
+                        {filteredAdditionalFields?.length > 0 && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            setAddFieldsExpanded(!AddFieldsExpanded)
+                          }
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.InfoView}>
                             <View>
@@ -3102,14 +3116,16 @@ const scheduledTimeFun = () => {
                               {createworkorderUI_keys.Additional_Fields}:
                             </Text>
                             <View style={CreateWoUiStyles.MarginProp}>
-                              <Text style={CreateWoUiStyles.StarMandate}>*</Text>
+                              <Text style={CreateWoUiStyles.StarMandate}>
+                                *
+                              </Text>
                             </View>
                           </View>
-                        </TouchableOpacity>}
+                        </TouchableOpacity>
+                      )}
                         {AddFieldsExpanded === true && (
                           <View>
-                            {filteredAdditionalFields
-                              ?.map((item, index) => (
+                            {filteredAdditionalFields?.map((item, index) => (
                                 <>
                                   <View
                                     ref={ref => {
@@ -3126,11 +3142,8 @@ const scheduledTimeFun = () => {
                                       },
                                     ]}>
                                     <View
-                                      style={
-                                        CreateWoUiStyles.addFieldsSubView
-                                      }>
-                                      <View
-                                        style={CreateWoUiStyles.extraFields}>
+                                      style={CreateWoUiStyles.addFieldsSubView}>
+                                      <View style={CreateWoUiStyles.extraFields}>
                                         {item?.name && (
                                           <Text
                                             style={CreateWoUiStyles.extrafieldText(
@@ -3140,9 +3153,9 @@ const scheduledTimeFun = () => {
                                           </Text>
                                         )}
                                         {/* <ChatIcon
-                                          width={iconSizeValue}
-                                          height={iconSizeValue}
-                                        /> */}
+                                            width={iconSizeValue}
+                                            height={iconSizeValue}
+                                          /> */}
                                       </View>
                                     </View>
                                     {item?.additional === true && (
@@ -3156,12 +3169,9 @@ const scheduledTimeFun = () => {
                                         marginLeft: 3,
                                       }}>
                                       {item?.required === true ? (
-                                        <View
-                                          style={CreateWoUiStyles.MarginProp}>
+                                        <View style={CreateWoUiStyles.MarginProp}>
                                           <Text
-                                            style={
-                                              CreateWoUiStyles.StarMandate
-                                            }>
+                                            style={CreateWoUiStyles.StarMandate}>
                                             *
                                           </Text>
                                         </View>
@@ -3173,15 +3183,14 @@ const scheduledTimeFun = () => {
                                     </View>
                                     <View>
                                       {item?.additional === true &&
-                                        item?.name &&
-                                        item?.control_type === 'Browse' ? (
+                                      item?.name &&
+                                      item?.control_type === 'Browse' ? (
                                         <View
                                           style={{
                                             marginLeft: 10,
                                             // marginTop: 4,
                                             width:
-                                              orientation ===
-                                                Varaitions.LANDSCAPE
+                                              orientation === Varaitions.LANDSCAPE
                                                 ? (WINDOWHEIGHT * 55) / 100
                                                 : (WINDOWWIDTH * 60) / 100,
                                           }}>
@@ -3195,26 +3204,20 @@ const scheduledTimeFun = () => {
                                             }}
                                             browseData={item}
                                             validationError={
-                                              dynamicFieldErrors[
-                                              item.field_id
-                                              ]
+                                              dynamicFieldErrors[item.field_id]
                                             }
-                                            onChangeTextUpdate={
-                                              handleChangeText
-                                            }
-                                            activeDropdownId={
-                                              activeDropdownId
-                                            }
+                                            onChangeTextUpdate={handleChangeText}
+                                            activeDropdownId={activeDropdownId}
                                             setActiveDropdownId={
                                               setActiveDropdownId
                                             }
-                                            openAbove={
-                                              openAboveMap[item?.name]
-                                            }
+                                            openAbove={openAboveMap[item?.name]}
                                             onDropDownActive={bool => {
                                               setDropdownZIndex(Boolean(bool));
                                               if (!bool) {
-                                                setDropdownScrollDisable(Boolean(bool))
+                                                setDropdownScrollDisable(
+                                                  Boolean(bool),
+                                                );
                                               }
                                               handleBgColorForDropDown(bool);
                                               handleAdditDropdownOpen(
@@ -3234,26 +3237,28 @@ const scheduledTimeFun = () => {
                                         item?.name && (
                                           <View
                                             style={CreateWoUiStyles.custAdditionalFields(
-                                              dynamicFieldErrors[
-                                              item.field_id
-                                              ],
+                                              dynamicFieldErrors[item.field_id],
                                               orientation,
                                             )}>
                                             <View
                                               style={
                                                 CreateWoUiStyles.textinputIcon
                                               }>
-                                              {item.control_type !==
-                                                'Date' ? (
+                                              {item.control_type !== 'Date' ? (
                                                 <TextInput
-                                                multiline={item.control_type === 'Numeric'
-                                                  ? false : true}
+                                                  multiline={
+                                                    item.control_type ===
+                                                    'Numeric'
+                                                      ? false
+                                                      : true
+                                                  }
                                                   textAlignVertical="top"
-                                                  returnKeyType='done'
+                                                  returnKeyType="done"
                                                   maxLength={100}
                                                   style={[
                                                     CreateWoUiStyles.custEquipNbrInput(
-                                                      fontSize,{ paddingVertical: 6 },
+                                                      fontSize,
+                                                      {paddingVertical: 6},
                                                     ),
                                                   ]}
                                                   placeholder={getPlaceholder(
@@ -3270,15 +3275,12 @@ const scheduledTimeFun = () => {
                                                   )}
                                                   value={item?.value}
                                                   onChangeText={text =>
-                                                    handleChangeText(
-                                                      text,
-                                                      item,
-                                                    )
+                                                    handleChangeText(text, item)
                                                   }
                                                 />
                                               ) : (
                                                 <TouchableOpacity
-                                                  testID='addFieldsWoDate'
+                                                  testID="addFieldsWoDate"
                                                   onPress={() =>
                                                     showDatePicker(
                                                       index,
@@ -3292,8 +3294,7 @@ const scheduledTimeFun = () => {
                                                   <View
                                                     style={{
                                                       flexDirection: 'row',
-                                                      justifyContent:
-                                                        'center',
+                                                      justifyContent: 'center',
                                                       alignItems: 'center',
                                                       height: 34,
                                                     }}>
@@ -3314,7 +3315,7 @@ const scheduledTimeFun = () => {
                                                           ),
                                                         color:
                                                           item?.value ||
-                                                            item?.default_value
+                                                          item?.default_value
                                                             ? '#000'
                                                             : Colors.black,
                                                       }}>
@@ -3347,25 +3348,30 @@ const scheduledTimeFun = () => {
 
           <View style={CreateWoUiStyles.buttonSubView} />
         </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
       </SafeAreaView>
-      
-        {isVisible &&(<CreateWoSaveDiscardModal
+
+      {isVisible && (
+        <CreateWoSaveDiscardModal
           isVisible={isVisible}
           onClose={() => setVisible(false)}
           route={route}
           navigation={navigation}
-        />)}
+        />
+      )}
 
-        {errorModal && (<WorkOrderErrorModal
+      {errorModal && (
+        <WorkOrderErrorModal
           errorModal={errorModal}
           HandleCloseErrorModal={HandleCloseErrorModal}
           dynamicFieldErrors={dynamicFieldErrors}
           modalErrors={modalErrors}
           onErrorPress={handleErrorPress}
-        />)}
+        />
+      )}
 
-        {visibleAI && (<AIModal
+      {visibleAI && (
+        <AIModal
           isVisible={visibleAI}
           workOrderData={workOrderData}
           onClose={() => setVisibleAI(false)}
@@ -3373,9 +3379,11 @@ const scheduledTimeFun = () => {
           onSave={handleModalSave}
           route={route}
           navigation={navigation}
-        />)}
+        />
+      )}
 
-        {datePickerStatus && (<DateTimePickerModal
+      {datePickerStatus && (
+        <DateTimePickerModal
           isVisible={datePickerStatus}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirm}
@@ -3383,18 +3391,22 @@ const scheduledTimeFun = () => {
           onCancel={() => handleDatePickerModal()}
           minimumDate={new Date()}
           // onReset={() => handleDateConfirm(new Date())}
-        />)}
-        {timePickerStatus && (<DateTimePickerModal
+        />
+      )}
+      {timePickerStatus && (
+        <DateTimePickerModal
           isVisible={timePickerStatus}
-          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
           mode={Strings.TIME}
           is24Hour={false}
           date={new Date(prevTime)}
           onConfirm={handleTimeConfirm}
           onCancel={() => handleTimePickerModal()}
-        />)}
+        />
+      )}
 
-        {addfieldsDatePickerStatus && (<DateTimePickerModal
+      {addfieldsDatePickerStatus && (
+        <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
           minimumDate={new Date()}
@@ -3412,9 +3424,11 @@ const scheduledTimeFun = () => {
           //   handleAddFieldDateModal();
           //   setgetAddFields(updatedFields);
           // }}
-        />)}
+        />
+      )}
 
-        {(createContactModal || editContactModal) && (<CreateContactModal
+      {(createContactModal || editContactModal) && (
+        <CreateContactModal
           handleModalContact={() => {
             setCreateContactModal(false);
             setEditContactModal(false);
@@ -3425,8 +3439,9 @@ const scheduledTimeFun = () => {
           setNewContact={setcustomerContact}
           editContactModal={editContactModal}
           editData={contactObj}
-        />)}
-</>
+        />
+      )}
+    </>
   );
 };
 

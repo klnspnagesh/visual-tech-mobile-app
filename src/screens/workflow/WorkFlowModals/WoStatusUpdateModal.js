@@ -326,16 +326,21 @@ const WoStatusUpdateModal = ({
                   style={{
                     maxHeight:
                       orientation === Varaitions.LANDSCAPE ? '70%' : '85%',
+                    height: 'auto',
                   }}>
                   <ScrollView
                     ref={scrollViewRef}
                     showsVerticalScrollIndicator={false}
                     onScroll={handleScroll}
                     onContentSizeChange={handleContentSizeChange}
-                    scrollEventThrottle={16}>
+                    scrollEventThrottle={16}
+                    contentContainerStyle={{
+                      paddingBottom: 20,
+                      flexGrow: 1, // Ensure content stretches to fill available space
+                    }}>
                     <View
                       style={{
-                        flexDirection: 'row', // Align items horizontally
+                        flexDirection: 'row',
                         flexWrap: 'wrap',
                         justifyContent: 'center',
                         alignItems: 'center',
@@ -396,49 +401,91 @@ const WoStatusUpdateModal = ({
                     </View>
                   )}
                 </View>
-                <View style={styles.changeStautsTopView}>
-                  <View style={styles.changeStatusmidView}>
+
+                <View
+                  style={{
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    flexDirection: 'row',                
+                  }}>
+                  <View>
                     <TouchableOpacity
                       onPress={handleCloseModal}
                       disabled={loading}
-                      style={[styles.cancelView, loading && {opacity: 0.5}]}>
-                      <View>
-                        <View>
-                          <View style={styles.rowStyle}>
-                            <Text style={styles.cancelTxt(fontSize)}>
-                              Cancel
-                            </Text>
-                            <CloseRoundIcon width={20} height={20} />
+                      style={styles.changestatusCancelview}>
+                      <View style={styles.changeStatusText(fontSize)}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}>
+                          <Text style={styles.changeStatusText(fontSize)}>
+                            Cancel
+                          </Text>
+
+                          <View
+                            style={{
+                              height: 28,
+                              width: 28,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              marginTop: 1,
+                            }}>
+                            <CloseRoundIcon width={18} height={18} />
                           </View>
                         </View>
                       </View>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => {
-                        handleChangeStatusFun(statusUpdagte, true);
-                      }}>
-                      <View style={styles.changestatussubview}>
-                        <View style={styles.rowStyle}>
-                          {loading ? (
-                            <ActivityIndicator
-                              size="small"
-                              color={Colors.blue7}
-                            />
-                          ) : (
-                            <View style={{flexDirection: 'row'}}>
-                              <Text style={styles.changeStatusText(fontSize)}>
-                                Change Status
-                              </Text>
-
-                              <StatusIcon width={22} height={22} />
-                            </View>
-                          )}
-                        </View>
-                      </View>
-                    </TouchableOpacity>
                   </View>
-                  <View style={{marginBottom: 10}}></View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleChangeStatusFun(statusUpdagte, true);
+                    }}
+                    style={styles.changestatusCancelview}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      {loading ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                          style={{
+                            height: 28,
+                            width: 28,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}
+                        />
+                      ) : (
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}>
+                          <Text style={styles.changeStatusText(fontSize)}>
+                            Change Status
+                          </Text>
+                          <View
+                            style={{
+                              height: 28,
+                              width: 28,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                            }}>
+                            <StatusIcon width={22} height={22} />
+                          </View>
+                        </View>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                 
                 </View>
+                
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -520,14 +567,13 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   statusupdatemodalView: orientation => ({
-    backgroundColor: Colors.white,
-    shadowColor: Colors.shadow,
-    height: 'auto',
-    maxHeight: '80%',
-    paddingVertical: 5,
-    width:
-     '90%',
-    borderRadius: 5,
+      backgroundColor: Colors.white,
+     shadowColor: Colors.shadow,
+      height: 'auto',
+       maxHeight: '90%',
+     paddingVertical: 5,
+     width:'90%',
+     borderRadius: 5,
   }),
   closebtn: {
     borderRadius: 5,
@@ -598,4 +644,19 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
   },
+     changestatusCancelview: {
+      // height: 40,
+      width: 143,
+      //  paddingHorizontal: 5,
+      marginHorizontal:10,
+      justifyContent: JustifyContentProps.CONTENTCENTER,
+      alignItems: alignProps.ITEMSCENTER,
+      borderRadius: 8,
+      borderWidth: 1,
+      // marginLeft: 18,
+      borderColor: Colors.gray4,
+      borderBottomWidth: 3,
+      // marginBottom: 10,
+      marginHorizontal: 10,
+    },
 });

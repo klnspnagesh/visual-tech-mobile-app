@@ -580,7 +580,7 @@ const EquipmentCard = ({
     <>
     <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity testID='EqprCard'
-        style={{ width: '100%', alignItems: 'center' }}
+        style={{ width: '100%', alignSelf: 'center' }}
         onPress={() => {
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
@@ -708,19 +708,19 @@ const EquipmentCard = ({
           </View>
           <View
             style={{
-              width: '100%',
               justifyContent:"space-evenly",
               flexDirection: 'row',
               flexWrap: 'wrap',
             }}>
-              <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
-                Model: {item?.model_number}
+              <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM,color:Colors.black}}>
+                Model : {item?.model_number}
               </Text>
               <Text
                 style={{
                   textAlign: 'right',
                   alignSelf: 'stretch',
                   fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                  color:Colors.black
                 }}>
                 Serial No: {item?.serial_number}
               </Text>

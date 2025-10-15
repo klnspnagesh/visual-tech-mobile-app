@@ -1617,7 +1617,7 @@ const EquipementUI = ({
                     style={
                       Platform.OS === 'ios' && {
                         zIndex: 998,
-                        width: '98%',
+                        width: '100%',
                         alignSelf: 'center',
                       }
                     }
@@ -2544,7 +2544,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: (WINDOWHEIGHT * 4.3) / 100,
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,

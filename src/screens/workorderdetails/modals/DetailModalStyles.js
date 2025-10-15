@@ -401,6 +401,7 @@ export const DetailModalStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     marginLeft: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
     // fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   }),

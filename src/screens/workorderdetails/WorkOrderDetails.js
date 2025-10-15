@@ -1345,9 +1345,9 @@ const needWoRender = isArrayPayload
                         Tag
                       </Text>
                       <EditPlusIcon
-                        width={15}
-                        height={15}
-                        style={{ color: Colors.black, marginLeft: 3 }}
+                        width={14}
+                        height={14}
+                        style={{ color: Colors.black, marginLeft: 3 ,marginTop:1}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -1357,7 +1357,7 @@ const needWoRender = isArrayPayload
               {isWoCommentVisible && (
                 <View style={styles.wocomment}>
                   <View>
-                    <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD }}>
+                    <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD, color: Colors.Icon_black }}>
                       Work Comment :
                     </Text>
                   </View>
@@ -1373,7 +1373,7 @@ const needWoRender = isArrayPayload
                 {isBillCommentVisible && (
                   <View style={styles.wocomment}>
                     <View>
-                      <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD }}>
+                      <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD,color: Colors.Icon_black  }}>
                         Bill Comment :
                       </Text>
                     </View>

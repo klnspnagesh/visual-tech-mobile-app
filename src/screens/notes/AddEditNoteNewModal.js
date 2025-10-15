@@ -591,12 +591,12 @@ const AddEditNoteNewModal = ({
       propagateSwipe={true}
       visible={openModal}
       style={{flex: 1}}>
-        <View style={styles.modalOverlay}>
           <KeyboardAvoidingView
                      style={{flex: 1}}
                      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                     keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+                    //  keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
                      >
+        <View style={styles.modalOverlay}>
  
       <View
         
@@ -706,8 +706,8 @@ const AddEditNoteNewModal = ({
             </View>
         </View>
       </View>
-</KeyboardAvoidingView>
 </View>
+</KeyboardAvoidingView>
       {noteCannotBeSavedModal && (<NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
         props3={noteCannotBeSavedModal}
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   modalfirst: {
     height: '100%',
     width: '100%',
-    // backgroundColor: Platform.OS === "android" && Colors.modalbgColor,
+    backgroundColor: Colors.modalbgColor,
   },
   modalOverlay: {
   flex: 1,

@@ -236,23 +236,25 @@ export const WoDetailsStyles = StyleSheet.create({
   WOtypeTxttech: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-    color: Colors.details,
+    color: Colors.Icon_black ,
     padding: 5
     // marginLeft: 10,
   }),
   DetailsRighttagView: {
-    height: 20,
-    width: 55,
+    // height: 23,
+    // width: 55,
     backgroundColor: Colors.gray_7,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 10,
+    borderRadius: 12,
+    paddingHorizontal:10,
+    paddingVertical:2
   },
   DetailsRightTagTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
   }),
   DetailsAddImage: iconSize => ({
     height: increaseIconSize(IconSizes.ICONSIZE13, iconSize),

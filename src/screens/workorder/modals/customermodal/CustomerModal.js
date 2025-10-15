@@ -288,6 +288,7 @@ const CustomerModal = ({
                               fontSize,
                             ),
                             fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            color: Colors.black,
                           }}>
                           See customer
                         </Text>

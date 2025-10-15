@@ -37,6 +37,7 @@ import OpenStepsIcon from '../../../assets/Images/OpenSteps.svg';
 import RequiredIcon from '../../../assets/Images/Required.svg';
 import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
+import Colors from '../../../utils/Colors';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -320,6 +321,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
+    color:Colors.black
   }),
     openText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),

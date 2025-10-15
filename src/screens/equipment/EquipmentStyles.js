@@ -229,13 +229,15 @@ export const EquipmentStyles = StyleSheet.create({
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
 
   tagImgView: {
-    height: 20,
-    width: 55,
+    // height: 20,
+    // width: 55,
     backgroundColor: Colors.gray_7,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: RadiusValues.RADIUS_10,
+    borderRadius: 12,
+    paddingHorizontal:8,
+    paddingVertical:2,
   },
 
   memoView: {

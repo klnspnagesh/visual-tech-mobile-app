@@ -167,7 +167,8 @@ const DynamicTableInfo = ({route}) => {
           <Text
             style={{
               fontSize: 18,
-              fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              color: Colors.black,
             }}
           >
             {totalObj?.title

@@ -659,10 +659,11 @@ const AddEquipment = ({route, navigation}) => {
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{flexDirection: 'row',alignItems:'center',justifyContent:'center'}}>
               <Icon
                 name={'add'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                style={{color:Colors.black}}
               />
               <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
             </View>
@@ -678,14 +679,14 @@ const AddEquipment = ({route, navigation}) => {
       )}
 
       {route?.params.creation_type === 'Duplicate' && (
-        <View>
+        <View> 
           <Text style={styles.descTextView(fontSize)}>
             Select a piece of equipment to duplicate.
           </Text>
         </View>
       )}
       {equipList?.length > 5 && route?.params.creation_type === 'Duplicate' && (
-        <View style={{width: '99%', paddingBottom: 8}}>
+        <View style={{width: '99%'}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -840,6 +841,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color:Colors.black
   }),
 
   descTextView: fontSize => ({
@@ -848,6 +850,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
     paddingHorizontal: 10,
     textAlign: 'center',
+color:Colors.black
   }),
   equipListHeading: fontSize => ({
     color: Colors.blue7,

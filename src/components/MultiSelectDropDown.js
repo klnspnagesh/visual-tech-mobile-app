@@ -265,7 +265,7 @@ const MultiSelectDropDown = forwardRef(
 
             {/* ✅ Code + Description */}
             <View style={{ flexDirection: 'column' }}>
-              <Text style={{ fontWeight: 'bold' }}>
+              <Text style={{ color:'black',fontFamily:FontsFamily.SOFIAPRO }}>
                 {item[dropdownNameLabel]}
               </Text>
               {item?.manufacturer_description && (
