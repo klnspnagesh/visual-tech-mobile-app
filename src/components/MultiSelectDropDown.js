@@ -52,6 +52,7 @@ const MultiSelectDropDown = forwardRef(
       dropdownMargin,
       openAbove,
       heightHandlerValues,
+      isDisabled,
     },
     ref,
   ) => {
@@ -170,6 +171,7 @@ const MultiSelectDropDown = forwardRef(
           !isLabelRequired && { width: '100%', alignSelf: 'center' },
           handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
+        pointerEvents={isDisabled ? 'none' : 'auto'}
         ref={ref}
       >
         {isLabelRequired && (
@@ -179,7 +181,7 @@ const MultiSelectDropDown = forwardRef(
           </Text>
         )}
         <Pressable
-          style={styles.textInputContainer(isHighlight, handleDropdown)}
+          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
           onPress={dropDownHandler}
           disabled={handleDropdown ? false : pointerEvents}
         >
@@ -344,7 +346,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
-  textInputContainer: (isHighlight, handleDropdown) => ({
+  textInputContainer: (isHighlight, handleDropdown, isDisabled) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -352,7 +354,7 @@ const styles = StyleSheet.create({
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
     paddingHorizontal: 4,
-    backgroundColor: handleDropdown ? '#fff' : undefined,
+    backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,

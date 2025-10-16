@@ -645,10 +645,17 @@ const CreateContactModal = ({
     showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
-        ((editContactModal === true && item?.edit) ||
+        ((editContactModal === true && (item?.edit || item?.view)) ||
           (editContactModal === false && item?.create)),
     );
 
+  const handleDisabledField = fieldName => {
+    return showHideFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+        editContactModal === true && (!item?.edit && item?.view)
+    );
+  }
   const isFirstNameFieldVisible = isFieldVisible(
     ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
   );
@@ -673,7 +680,7 @@ const CreateContactModal = ({
   };
   const firstInputRef = React.useRef(null);
   React.useEffect(() => {
-    if (handleModal) {
+    if (handleModal && !handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME)) {
       setTimeout(() => {
         firstInputRef.current?.focus();
       }, 300);
@@ -806,9 +813,13 @@ const CreateContactModal = ({
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.FirstNamErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME) ? 'none' : 'auto'}
+                        >
                         <TextInput
                           style={[
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
@@ -853,9 +864,13 @@ const CreateContactModal = ({
                       </Text>
 
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.LastNamErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME) ? 'none' : 'auto'}
+                        >
                         <TextInput
                           style={[
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
@@ -898,9 +913,13 @@ const CreateContactModal = ({
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.PhoneErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE) ? 'none' : 'auto'}
+                        >
                         <View style={CreateWoUiStyles.textinputIcon}>
                           <Text style={{ fontSize: 16, alignSelf: 'center' }}>
                             {`+${countryCode}`}{' '}
@@ -953,9 +972,13 @@ const CreateContactModal = ({
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.EmailErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL) ? 'none' : 'auto'}
+                        >
                         <TextInput
                           style={[
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
@@ -998,9 +1021,13 @@ const CreateContactModal = ({
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.descriptionErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE) ? 'none' : 'auto'}
+                        >
                         <TextInput
                           style={[
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
@@ -1329,4 +1356,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  fieldDisable: (value) => ({
+    backgroundColor: value ? Colors.gray5 : '',
+  }),
 });

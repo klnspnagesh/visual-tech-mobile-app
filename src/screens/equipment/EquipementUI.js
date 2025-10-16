@@ -788,7 +788,9 @@ const EquipementUI = ({
           Platform.OS === 'ios' && {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
           },
-        ]}>
+        ]}
+        pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
+        >
             <View
               ref={ref => {
                 fieldRefs.current[item?.name] = ref;
@@ -858,6 +860,7 @@ const EquipementUI = ({
                           ),
                         );
                       }}
+                      isDisabled={handleDisabledAdditionalField(item)}
                     />
                   </View>
                 ) : (
@@ -869,6 +872,7 @@ const EquipementUI = ({
                         fontSize,
                       ),
                       { paddingTop: 8 },
+                      styles.fieldDisable(handleDisabledAdditionalField(item))
                     ]}
                     multiline={item.control_type === 'Numeric'
                       ? false : true}
@@ -909,11 +913,13 @@ const EquipementUI = ({
                     Keyboard.dismiss();
                   }}
                   disabled={Boolean(activeDropdownId)}
-                  style={styles.addInputdateStyle(
+                  style={[styles.addInputdateStyle(
                     emptyRequiredFields,
                     item?.field_id,
                     fontSize,
-                  )}>
+                  ),
+                  styles.fieldDisable(handleDisabledAdditionalField(item))
+                  ]}>
                   <View
                     style={{
                       flexDirection: 'row',
@@ -1420,9 +1426,13 @@ const EquipementUI = ({
     item?.additional &&
     (
       ((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
-      (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)
+      (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (item?.edit || item?.view))
     )
   );
+
+  const handleDisabledAdditionalField = (item) => {
+    return (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (!item?.edit && item?.view));
+  };
 
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
@@ -1788,7 +1798,7 @@ const EquipementUI = ({
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)  ? 'none' : 'auto'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1867,7 +1877,7 @@ const EquipementUI = ({
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)  ? 'none' : 'auto'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
