@@ -196,7 +196,9 @@ const setcontactDisplayObj = contactDisplayObj => {
   
 /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
 
-  
+    const eqptScanLoader = (value) => {
+    dispatch({type: 'SET_FETCH_EQLOAD', payload: value});
+  };
 
   const contextValue = useMemo(
     () => ({
@@ -233,9 +235,9 @@ const setcontactDisplayObj = contactDisplayObj => {
       /////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
 
       /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-      handleWorkFlowChildrenNoteModal
+      handleWorkFlowChildrenNoteModal,
       /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
-
+      eqptScanLoader
 
     }),
     [state],

@@ -97,6 +97,7 @@ const styles = StyleSheet.create({
   header: {
     fontSize: 18,
     fontWeight: 'bold',
+    color:Colors.black
   },
   errorText: {
     color: 'red',

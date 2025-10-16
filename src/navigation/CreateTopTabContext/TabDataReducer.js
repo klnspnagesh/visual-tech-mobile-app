@@ -36,9 +36,9 @@ export const initialState = {
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
   workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
-  eqptWoAttachments: []
+  eqptWoAttachments: [],
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-
+eqptScanLoading:false
 };
 
 export const tabDataReducer = (state, action) => {
@@ -110,6 +110,8 @@ export const tabDataReducer = (state, action) => {
     case 'WORKFLOW_CHILDREN_NOTE_MODAL':
       return {...state,workflowChildrenNoteModal:{...state.workflowChildrenNoteModal, ...action.payload}}
     /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+     case 'SET_FETCH_EQLOAD':
+      return {...state, eqptScanLoading: action.payload};
     default:
       return state;
   }

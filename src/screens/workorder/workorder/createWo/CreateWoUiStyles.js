@@ -1523,7 +1523,7 @@ const CreateWoUiStyles = StyleSheet.create({
 
   contactSubText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
   }),
 });
 export default CreateWoUiStyles;
