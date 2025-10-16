@@ -17,10 +17,13 @@ import {
   FontsValues,
   increaseFontSize,
   IconSizes,
+  increaseIconSize,
 } from '../utils/Values';
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
+import CloseMainIcon from '../assets/Images/CloseMain.svg';
+import SaveIcon from '../assets/Images/save.svg';
  
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
@@ -74,6 +77,7 @@ const MultiSelectDropDown = forwardRef(
     //   setFilteredData(data);
     // }, [value, data]);
 
+      const iconSizeValue = increaseIconSize(20, iconSize);
     useEffect(() => {
   if (value && Array.isArray(value)) {
     setSelectedItems(value);
@@ -289,7 +293,7 @@ const MultiSelectDropDown = forwardRef(
     />
 
     {/* ✅ This will stay fixed at the end (bottom) of the dropdown */}
- <View style={styles.bottomFixedContainer}>
+            <View style={styles.bottomFixedContainer}>
               <TouchableOpacity
                 style={[styles.bottomButton]}
                 onPress={() => {
@@ -303,21 +307,25 @@ const MultiSelectDropDown = forwardRef(
                   onDropDownActive(null);
                 }}
               >
-        <Text style={styles.bottomButtonText}>Cancel</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={[styles.bottomButton]}
-        onPress={() => {
-          onItemSelect && onItemSelect(selectedItems);
-          setActiveDropdownId(null);
-          onDropDownActive(null);
-        }}
-      >
-        <Text style={styles.bottomButtonText}>Save</Text>
-      </TouchableOpacity>
-
-    
-    </View>
+                <View style={{ flexDirection: 'row' }}>
+                  <Text style={styles.bottomButtonText}>Cancel</Text>
+                  <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={{marginLeft:4,marginTop:2}} />
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.bottomButton]}
+                onPress={() => {
+                  onItemSelect && onItemSelect(selectedItems);
+                  setActiveDropdownId(null);
+                  onDropDownActive(null);
+                }}
+              >
+                <View style={{ flexDirection: 'row' }}>
+                  <Text style={styles.bottomButtonText}>Save</Text>
+                  <SaveIcon width={iconSizeValue} height={iconSizeValue} style={{marginLeft:4,marginTop:2}} />
+                </View>
+              </TouchableOpacity>
+            </View>
   </View>
 )}
       </View>
@@ -417,12 +425,14 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: 'center',
     borderWidth:1,
+    borderBottomWidth:3,
+    borderColor:Colors.gray4
   },
 
   bottomButtonText: {
     color: 'black',
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 15,
   },
   dropdownList: {
     flexGrow: 1,

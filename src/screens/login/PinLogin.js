@@ -25,6 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import Colors from '../../utils/Colors';
 
 const PinLogin = ({ navigation, routeCallBack }) => {
   const { fontSize } = useFontSize();
@@ -217,13 +218,13 @@ const getSponsercontryDetails = async () => {
               <View>
                 {showNewPinMessage && (
                   <TouchableOpacity onPress={handleSetNewPin}>
-                    <Text>Input new passcode</Text>
+                    <Text style={{color:Colors.black}}>Input new passcode</Text>
                   </TouchableOpacity>
                 )}
               </View>
               <View>
                 <TouchableOpacity onPress={handleDelete}>
-                  <Text>Delete</Text>
+                  <Text style={{color:Colors.black}}>Delete</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -254,12 +255,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
     fontWeight: '500',
+    color:Colors.black
   }),
   PinCodeTextSubTitle: fontSize => ({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: '300',
     marginTop: 5,
+    color:Colors.black
   }),
   numPadStyle: {
     width: 60,

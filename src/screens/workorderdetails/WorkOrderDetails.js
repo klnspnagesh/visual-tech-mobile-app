@@ -1527,7 +1527,7 @@ const isFieldVisible = fieldName =>
                                     size={30}
                                     name={getAvatarInitials(contactDisplayObj)}
                                     bgColor={Colors.tochableColor}
-                                    textColor={Colors.black}
+                                    textColor={Colors.black}                         
                                   />
                                 </View>
                               </View>
