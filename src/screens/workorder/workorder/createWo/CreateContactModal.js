@@ -40,7 +40,7 @@ import {
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactSave, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
@@ -373,6 +373,7 @@ const CreateContactModal = ({
         custdata.contact_id,
         Type,
       );
+      await updateWorkOrderContactId(woNo, custdata.contact_id);
 
       setNewContact({
         ...custdata,

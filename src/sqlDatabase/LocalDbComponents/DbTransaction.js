@@ -22,6 +22,7 @@ const DbTransaction = ({navigation}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [sortOrder, setSortOrder] = useState('asc');
   const [tableSortOrder, setTableSortOrder] = useState('asc');
+    const [reqTypeSortOrder, setreqTypeSortOrder] = useState('asc');
  
   const buttonRef = useRef(null);
  
@@ -116,28 +117,33 @@ const DbTransaction = ({navigation}) => {
     getUserFromStorageAsync(Strings.SPONSOR).catch(console.error);
   }, [getOfflineData]);
  
-  const handleSortTransactionId = () => {
+const handleSort = (key) => {
   const sortedData = [...transactionData];
-  if (sortOrder === 'asc') {
-    sortedData.sort((a, b) => Number(a.transaction_id) - Number(b.transaction_id));
-    setSortOrder('desc');
-  } else {
-    sortedData.sort((a, b) => Number(b.transaction_id) - Number(a.transaction_id));
-    setSortOrder('asc');
+  if (key === 'transaction_id') {
+    const newOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+    sortedData.sort((a, b) =>
+      newOrder === 'asc'
+        ? Number(a.transaction_id) - Number(b.transaction_id)
+        : Number(b.transaction_id) - Number(a.transaction_id)
+    );
+    setSortOrder(newOrder);
+  } else if (key === 'table_name') {
+    const newOrder = tableSortOrder === 'asc' ? 'desc' : 'asc';
+    sortedData.sort((a, b) =>
+      newOrder === 'asc'
+        ? a.table_name.localeCompare(b.table_name)
+        : b.table_name.localeCompare(a.table_name)
+    );
+    setTableSortOrder(newOrder);
   }
- 
-  setTransactionData(sortedData);
-  setModalVisible(false); // close modal
-};
- 
-const handleSortTableName = () => {
-  const sortedData = [...transactionData];
-  if (tableSortOrder === 'asc') {
-    sortedData.sort((a, b) => a.table_name.localeCompare(b.table_name)); // A → Z
-    setTableSortOrder('desc');
-  } else {
-    sortedData.sort((a, b) => b.table_name.localeCompare(a.table_name)); // Z → A
-    setTableSortOrder('asc');
+  else if (key === 'request_type') {
+    const newOrder = reqTypeSortOrder === 'asc' ? 'desc' : 'asc';
+    sortedData.sort((a, b) =>
+      newOrder === 'asc'
+        ? a.transaction_type.localeCompare(b.transaction_type)
+        : b.transaction_type.localeCompare(a.transaction_type)
+    );
+    setreqTypeSortOrder(newOrder);
   }
   setTransactionData(sortedData);
   setModalVisible(false); // close modal
@@ -169,24 +175,23 @@ const handleSortTableName = () => {
       )}
 
  
-      {/* --- Use the separated DropdownModal --- */}
       <SortModal visible={modalVisible} onClose={() => setModalVisible(false)} buttonRef={buttonRef}>
         <Text style={styles.sortBy}>Sort By</Text>
        <View style={styles.bottomline} />
-        <TouchableOpacity onPress={handleSortTransactionId}>
+        <TouchableOpacity onPress={()=>handleSort('transaction_id')}>
           <Text style={styles.textStyle}>
             Transaction Id
           </Text>
         </TouchableOpacity>
+        <TouchableOpacity onPress={() => handleSort('request_type')}>
         <Text style={styles.textStyle}>Transaction Type</Text>
-       <TouchableOpacity onPress={handleSortTableName}>
+        </TouchableOpacity>
+       <TouchableOpacity onPress={() => handleSort('table_name')}>
     <Text style={styles.textStyle}>
       Table Name {tableSortOrder === 'asc' ? '(A-Z)' : '(Z-A)'}
     </Text>
   </TouchableOpacity>
       </SortModal>
- 
-     
       {loading ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={Colors.blue7} />
@@ -253,7 +258,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
-    paddingHorizontal: 5
+    paddingHorizontal: 5,
+    color:Colors.black
   },
   sortBtn: {
     height: 30,
@@ -281,7 +287,8 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
-    padding: 5
+    padding: 5,
+    color:Colors.black
   }
 });
 

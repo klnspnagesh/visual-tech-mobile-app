@@ -41,7 +41,8 @@ import { getCountryCodeFromName } from '../../../../utils/constants';
 import { APIMETHODS, notesTagsTypes, referenceType } from '../../../../utils/constants';
 import { CustomerContactAsyn } from '../../../../services/CustomerService';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactSave, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import db from '../../../../sqlDatabase/SqliteMainDb';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 
@@ -159,6 +160,7 @@ const fetchFormattedPhone = async (contactList) => {
        responseData?.data.contact_id === 0 ? 'Add' : 'Edit',
      );
 
+await updateWorkOrderContactId(route?.params?.woNo, responseData?.data.contact_id);
       route?.params?.newPrimaryContact(responseData)
    }
     route?.params?.getContactFromStorage != null &&  route?.params?.getContactFromStorage(selectedItem);

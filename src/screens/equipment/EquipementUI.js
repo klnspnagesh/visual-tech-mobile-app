@@ -87,6 +87,7 @@ import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorMod
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import EquipScanErrorModal from './EquipScanErrorModal';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipementUI = ({
   data,
@@ -106,6 +107,7 @@ const EquipementUI = ({
   HandleCloseErrorModal,
   modalErrors,
 }) => {
+  const {eqptScanLoader, eqptScanLoading} = useTabData();
   const ContextData = WorkOrderUseContext();
   const { handleAddFieldDateModal, addfieldsDatePickerStatus } = ContextData;
   const { fontSize, iconSize } = useFontSize();
@@ -959,9 +961,9 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     const processScanner = async () => {
-      setLoading(true);
+      eqptScanLoader(true);
       try {
-        setLoading(true);
+        eqptScanLoader(true);
         const { scannedImages } = await DocumentScanner.scanDocument();
         if (
           scannedImages &&
@@ -979,7 +981,7 @@ const EquipementUI = ({
         Alert.alert('Scanner Error', error.message || 'ERROR.');
       } finally {
         openCamera = false;
-        setLoading(false);
+        eqptScanLoader(false);
       }
     };
 
@@ -1224,7 +1226,7 @@ const EquipementUI = ({
         }
       });
       await RNFS.unlink(_uri);
-      setLoading(false);
+      eqptScanLoader(false);
     } catch (error) {
       console.error('Error in recognizeText:', error);
     }
@@ -1444,11 +1446,6 @@ const EquipementUI = ({
       keyboardVerticalOffset={0}
     >
       <View style={EquipmentInfoStyles.container}>
-        {Loading && (
-          <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-            <ActivityIndicator size="large" color={Colors.blue7} />
-          </View>
-        )}
         <ScrollView
           scrollEnabled={!dropdownScrollDisable}
           automaticallyAdjustKeyboardInsets={true}
@@ -1456,7 +1453,7 @@ const EquipementUI = ({
           nestedScrollEnabled={!dropdownScrollDisable}
           contentContainerStyle={{ flexGrow: 1 }}
           ref={scrollRef}>
-          <View style={{width:'98%',alignSelf:'center'}}>
+          <View style={{width:'98%',alignSelf:'center'}}  pointerEvents= {eqptScanLoading ? 'none' : 'auto'}>
             <TouchableOpacity
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>

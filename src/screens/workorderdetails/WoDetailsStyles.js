@@ -80,7 +80,7 @@ export const WoDetailsStyles = StyleSheet.create({
   iconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
+    // alignItems: 'center',
   },
   calluserImg: iconSize => ({
     marginTop: 3,
