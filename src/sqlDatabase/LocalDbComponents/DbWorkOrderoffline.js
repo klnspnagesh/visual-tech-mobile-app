@@ -12,7 +12,6 @@ import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
-  console.log(workorder,'workorderworkorder1234')
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -607,6 +606,7 @@ export const getadditionalFields = (wono, additionalFields) => {
 };
 
 const customerContactDetail = async contactId => {
+  console.log(contactId,"contactIdcontactId::::::")
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {

@@ -480,7 +480,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     if (!viewRef || !scrollRef?.current) return;
 
     InteractionManager.runAfterInteractions(() => {
-      viewRef.measureLayout(
+      viewRef?.measureLayout(
         scrollRef.current,
         (x, y) => {
           scrollRef.current.scrollTo({y, animated: true});

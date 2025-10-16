@@ -125,7 +125,7 @@ const CustomSearchDropdown = forwardRef(
           !isLabelRequired && { width: '100%', alignSelf: 'center' },
           handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
-        pointerEvents={isDisabled && 'none'}
+        pointerEvents={isDisabled ? 'none' : 'auto'}
         ref={ref}>
         {isLabelRequired && (
           <Text style={styles.dropdownLabelStyle(fontSize)}>

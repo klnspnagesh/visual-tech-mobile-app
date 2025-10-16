@@ -1550,7 +1550,7 @@ const EquipementUI = ({
                     }}>
                     <View
                       style={EquipmentUiStyles.EquipView(orientation)}
-                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) && 'none'}
+                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1711,7 +1711,7 @@ const EquipementUI = ({
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && 'none'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1791,7 +1791,7 @@ const EquipementUI = ({
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && 'none'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)  ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1870,7 +1870,7 @@ const EquipementUI = ({
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && 'none'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)  ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
