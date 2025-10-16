@@ -13,6 +13,7 @@ import {
   Platform,
   KeyboardAvoidingView,
   Keyboard,
+  StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -1701,9 +1702,16 @@ const handleBackButtonModal = () => {
       item =>
         item?.master_field === fieldName &&
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)),
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit || item?.view))),
     );
 
+  const handleDisabledField = fieldName => {
+    return showHideWoFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+        (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (!item?.edit && item?.view))
+    );
+  }
   const isCustNameFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
   );
@@ -1753,10 +1761,13 @@ const handleBackButtonModal = () => {
         item?.additional &&
         (
           ((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit || item?.view))
         )
     );
 
+  const handleDisabledAdditionalField = item => {
+    return (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (!item?.edit && item?.view));
+  }
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
     const parts = dateStr.split('-');
@@ -1865,6 +1876,7 @@ const handleBackButtonModal = () => {
                             {isCustNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -1898,11 +1910,13 @@ const handleBackButtonModal = () => {
                                   onPress={handlePressAllCustomers}
                                   disabled={Boolean(activeDropdownId)}>
                                   <View
-                                    style={CreateWoUiStyles.custnameInputView(
+                                    style={[CreateWoUiStyles.custnameInputView(
                                       validationErrors.customer_NameErr,
                                       customerInputHeights,
                                       orientation,
-                                    )}>
+                                    ),
+                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME))
+                                    ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
@@ -1963,6 +1977,7 @@ const handleBackButtonModal = () => {
                             {isWoNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -1993,11 +2008,13 @@ const handleBackButtonModal = () => {
                                   )}
                                 </View>
                                 <View
-                                  style={CreateWoUiStyles.wonameInputView(
+                                  style={[CreateWoUiStyles.wonameInputView(
                                     validationErrors.name_Err,
                                     inputnameHeights,
                                     orientation,
-                                  )}>
+                                  ),
+                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WORKORDERNAME))
+                                  ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       style={[
@@ -2048,6 +2065,7 @@ const handleBackButtonModal = () => {
                             {isAddressFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2079,11 +2097,13 @@ const handleBackButtonModal = () => {
                                   )}
                                 </View>
                                 <View
-                                  style={CreateWoUiStyles.custdiscInputView(
+                                  style={[CreateWoUiStyles.custdiscInputView(
                                     validationErrors.address_Err,
                                     addressInputHeights,
                                     orientation,
-                                  )}>
+                                  ),
+                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS))
+                                  ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       style={[
@@ -2132,6 +2152,7 @@ const handleBackButtonModal = () => {
                             {isWoDateFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WODATE) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2167,10 +2188,12 @@ const handleBackButtonModal = () => {
                                   onPress={datePickerFun}
                                   disabled={Boolean(activeDropdownId)}>
                                   <View
-                                    style={CreateWoUiStyles.custdateInputView(
+                                    style={[CreateWoUiStyles.custdateInputView(
                                       validationErrors.date_Err,
                                       orientation,
-                                    )}>
+                                    ),
+                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WODATE))
+                                    ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
@@ -2213,6 +2236,7 @@ const handleBackButtonModal = () => {
                             {isTimeFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WOTIME) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2249,10 +2273,12 @@ const handleBackButtonModal = () => {
                                   }}
                                   disabled={Boolean(activeDropdownId)}>
                                   <View
-                                    style={CreateWoUiStyles.custtimeInputView(
+                                    style={[CreateWoUiStyles.custtimeInputView(
                                       validationErrors.time_Err,
                                       orientation,
-                                    )}>
+                                    ),
+                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WOTIME))
+                                    ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
@@ -2357,6 +2383,7 @@ const handleBackButtonModal = () => {
                                   }}
                                   pointerEvents={Boolean(activeDropdownId)}
                                   dropdownMargin={8}
+                                  isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOTYPE)}
                                 />
                               </View>
                             )}
@@ -2428,6 +2455,7 @@ const handleBackButtonModal = () => {
                                   }}
                                   pointerEvents={Boolean(activeDropdownId)}
                                   dropdownMargin={8}
+                                  isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOSTATUS)}
                                 />
                               </View>
                             )}
@@ -2499,6 +2527,7 @@ const handleBackButtonModal = () => {
                                   }}
                                   pointerEvents={Boolean(activeDropdownId)}
                                   dropdownMargin={8}
+                                  isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CALLTYPECODE)}
                                 />
                               </View>
                             )}
@@ -2572,6 +2601,7 @@ const handleBackButtonModal = () => {
                                   }}
                                   pointerEvents={Boolean(activeDropdownId)}
                                   dropdownMargin={8}
+                                  isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOREASON)}
                                 />
                               </View>
                             )}
@@ -2580,6 +2610,7 @@ const handleBackButtonModal = () => {
                             {isDescriptionFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2612,11 +2643,13 @@ const handleBackButtonModal = () => {
                                 </View>
 
                                 <View
-                                  style={CreateWoUiStyles.custdiscInputView(
+                                  style={[CreateWoUiStyles.custdiscInputView(
                                     validationErrors.note_Err,
                                     inputHeights,
                                     orientation,
-                                  )}>
+                                  ),
+                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION))
+                                  ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       style={[
@@ -2666,6 +2699,7 @@ const handleBackButtonModal = () => {
                             {isworkCommentFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WOCOMMENT) ? 'none' : 'auto' }
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2698,10 +2732,12 @@ const handleBackButtonModal = () => {
                                 </View>
 
                                 <View
-                                  style={CreateWoUiStyles.custWoCommentView(
+                                  style={[CreateWoUiStyles.custWoCommentView(
                                     validationErrors.woComment_Err,
                                     orientation,
-                                  )}>
+                                  ),
+                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WOCOMMENT))
+                                  ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       multiline={true}
@@ -2740,6 +2776,7 @@ const handleBackButtonModal = () => {
                             {isbillCommentFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT) ? 'none' : 'auto' }
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2772,10 +2809,12 @@ const handleBackButtonModal = () => {
                                 </View>
 
                                 <View
-                                  style={CreateWoUiStyles.custReasonView(
+                                  style={[CreateWoUiStyles.custReasonView(
                                     validationErrors.billComment_Err,
                                     orientation,
-                                  )}>
+                                  ),
+                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT))
+                                  ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       multiline={true}
@@ -2846,12 +2885,14 @@ const handleBackButtonModal = () => {
 
                                 <TouchableOpacity
                                   onPress={handleAllTechnicians}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}>
                                   <View
-                                    style={CreateWoUiStyles.custTechNameView(
+                                    style={[CreateWoUiStyles.custTechNameView(
                                       validationErrors.technician_Err,
                                       orientation,
-                                    )}>
+                                    ),
+                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN))
+                                    ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
@@ -3182,7 +3223,9 @@ const handleBackButtonModal = () => {
                                           ? 999
                                           : 0,
                                     },
-                                  ]}>
+                                  ]}
+                                  pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
+                                  >
                                   <View
                                     style={CreateWoUiStyles.addFieldsSubView}>
                                     <View style={CreateWoUiStyles.extraFields}>
@@ -3272,16 +3315,19 @@ const handleBackButtonModal = () => {
                                           heightHandlerValues={
                                             heightHandlerValues
                                           }
+                                          isDisabled={handleDisabledAdditionalField(item)}
                                         />
                                       </View>
                                     ) : (
                                       item?.additional === true &&
                                       item?.name && (
                                         <View
-                                          style={CreateWoUiStyles.custAdditionalFields(
+                                          style={[CreateWoUiStyles.custAdditionalFields(
                                             dynamicFieldErrors[item.field_id],
                                             orientation,
-                                          )}>
+                                          ),
+                                          styles.fieldDisable(handleDisabledAdditionalField(item))
+                                          ]}>
                                           <View
                                             style={
                                               CreateWoUiStyles.textinputIcon
@@ -3489,3 +3535,9 @@ const handleBackButtonModal = () => {
 };
 
 export default CreateWorkOrderUi;
+
+const styles = StyleSheet.create({
+  fieldDisable: (value) => ({
+     backgroundColor: value ? Colors.gray5 : '',
+    }),
+})

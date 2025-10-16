@@ -13,6 +13,7 @@ const BrowseDropdown = forwardRef(
       onDropDownActive,
       openAbove,
       heightHandlerValues,
+      isDisabled,
     },
     ref,
   ) => {
@@ -68,6 +69,7 @@ const BrowseDropdown = forwardRef(
           setSelectedValue(item);
           onChangeTextUpdate(item['name'], browseData);
         }}
+        isDisabled={isDisabled}
       />
     );
   },
