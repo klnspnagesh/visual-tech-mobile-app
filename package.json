@@ -83,7 +83,7 @@
     "react-native-reanimated": "^3.19.0",
     "react-native-safe-area-context": "^5.5.1",
     "react-native-screens": "^4.13.1",
-    "react-native-shake": "^3.2.1",
+    "react-native-shake": "^6.7.0",
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-signature-canvas": "^5.0.1",
     "react-native-simple-radio-button": "^2.7.4",
