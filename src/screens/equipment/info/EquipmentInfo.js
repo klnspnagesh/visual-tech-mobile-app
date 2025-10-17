@@ -437,7 +437,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View
                         style={{
                           flexDirection: 'row',
-                          width: '70%',
+                          // width: '70%',
                           padding: 3,
                         }}>
                         <Text style={styles.labelText(fontSize)}>
@@ -455,7 +455,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View
                         style={{
                           flexDirection: 'row',
-                          width: '70%',
+                          // width: '70%',
                           padding: 3,
                         }}>
                         <Text style={styles.labelText(fontSize)}>
