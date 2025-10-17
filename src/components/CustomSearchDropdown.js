@@ -149,7 +149,7 @@ const CustomSearchDropdown = forwardRef(
             placeholder={placeholder}
             placeholderTextColor={Colors.black}
             ref={textInputRef}
-            onPress={handleFocus}
+            // onPress={handleFocus}
             onFocus={() => {
               setActiveDropdownId(dropDownLabel);
               onDropDownActive(dropDownLabel);
@@ -266,9 +266,9 @@ const styles = StyleSheet.create({
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
-      // position: 'absolute',
-      // top: openAbove ? 'auto' : '100%',
-      // bottom: openAbove ? '100%' : 'auto',
+      position: 'absolute',
+      top: openAbove ? 'auto' : '100%',
+      bottom: openAbove ? '100%' : 'auto',
       overflow: 'scroll',
       left: 0,
       right: 0,
@@ -278,12 +278,45 @@ const styles = StyleSheet.create({
       marginTop: openAbove ? 0 : 4,
       marginBottom: openAbove ? 44 : 0,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: {width: 0, height: 2},
       shadowOpacity: 0.2,
       shadowRadius: 4,
       elevation: 5,
     };
   },
+  // dropdownContainer: (
+  //   screenHeight,
+  //   openAbove,
+  //   heightHandlerValues,
+  //   isLabelRequired,
+  // ) => {
+  //   const calulatedHeight = openAbove
+  //     ? isLabelRequired
+  //       ? screenHeight - 200
+  //       : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
+  //     : isLabelRequired
+  //       ? screenHeight - 155
+  //       : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
+  //   return {
+  //     maxHeight: calulatedHeight,
+  //     position: 'absolute',
+  //     top: openAbove ? 'auto' : '100%',
+  //     bottom: openAbove ? '100%' : 'auto',
+  //     overflow: 'scroll',
+  //     left: 0,
+  //     right: 0,
+  //     zIndex: 999,
+  //     backgroundColor: '#fff',
+  //     borderRadius: 8,
+  //     marginTop: openAbove ? 0 : 4,
+  //     marginBottom: openAbove ? 44 : 0,
+  //     shadowColor: '#000',
+  //     shadowOffset: { width: 0, height: 2 },
+  //     shadowOpacity: 0.2,
+  //     shadowRadius: 4,
+  //     elevation: 5,
+  //   };
+  // },
   dropdownItem: {
     paddingHorizontal: 10,
     paddingVertical: 4,

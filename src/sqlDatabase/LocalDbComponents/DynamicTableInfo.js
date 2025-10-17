@@ -29,6 +29,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Strings from '../../utils/Strings';
 
 import {useNavigation} from '@react-navigation/native';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const DynamicTableInfo = ({route}) => {
   const navigation = useNavigation();
@@ -87,6 +88,7 @@ const DynamicTableInfo = ({route}) => {
   const imageSource = titleImageMap[totalObj?.title];
 
   const renderItemText = item => {
+    console.log(item, 'itemmmm');
     const title = totalObj?.title;
 
     const mapping = {
@@ -96,19 +98,19 @@ const DynamicTableInfo = ({route}) => {
 
       Customers: item?.name,
 
-      Attachments: `Attachment id : ${item?.id}`,
+      Attachments: `Attachment id : ${MathTruncHandler(item?.id)}`,
 
       Technicians: item?.name,
 
-      Notes: `note_id : ${item?.note_id}`,
+      Notes: `note_id : ${MathTruncHandler(item?.note_id)}`,
 
       Sponsor: item?.name,
       Contact: item?.name,
-      'WorkOrder Equipment': `equipment_id : ${item?.equipment_id}`,
+      'WorkOrder Equipment': `equipment_id : ${MathTruncHandler(item?.equipment_id)}`,
 
       UUID: item?.uuid_id,
 
-      assignment: item?.assignment_id || item?.work_order_id,
+      assignment: MathTruncHandler(item?.assignment_id) || MathTruncHandler(item?.work_order_id),
 
       'Work Order Workflow': item?.label_workflow,
 
@@ -121,7 +123,7 @@ const DynamicTableInfo = ({route}) => {
       manufacturer: item?.manufacturer_name,
       'Equipment type': item?.equipment_code,
       'work order type': item?.work_order_type_code,
-      'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
+      'Work Order Step': `Workorder WorkflowStepId : ${MathTruncHandler(item?.work_order_workflow_step_id)}`,
       Division: ` ${item?.division_name}  ${item?.division_id}`,
       master_form: ` ${item?.name} (${item?.master_form_id})`,
     };
@@ -140,7 +142,10 @@ const DynamicTableInfo = ({route}) => {
 
 
     return textValue ? (
-      <Text style={styles.itemName(fontSize)}>{textValue}</Text>
+      <View style={{flexDirection: 'row', alignItems: 'center'}}>
+             <Text style={styles.itemName(fontSize)}>{textValue}</Text>
+      </View>
+ 
     ) : null;
   };
 
