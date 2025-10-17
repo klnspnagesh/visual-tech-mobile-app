@@ -1481,9 +1481,9 @@ const EquipementUI = ({
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   <View
                     style={
-                      Platform.OS === 'ios' && {
+                       {
                         zIndex: 999,
-                        width: '98%',
+                        width: '100%',
                         alignSelf: 'center',
                       }
                     }
@@ -1639,7 +1639,7 @@ const EquipementUI = ({
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
                   <View
                     style={
-                      Platform.OS === 'ios' && {
+                     {
                         zIndex: 998,
                         width: '100%',
                         alignSelf: 'center',

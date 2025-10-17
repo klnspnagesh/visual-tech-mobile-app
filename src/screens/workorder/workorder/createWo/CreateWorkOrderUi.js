@@ -2055,6 +2055,9 @@ const handleBackButtonModal = () => {
                                           setInputnameHeights(36);
                                         }
                                       }}
+                                      returnKeyType="done"
+                                      submitBehavior="blurAndSubmit"
+                                      onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
                                     />
                                   </View>
                                 </View>
@@ -2320,7 +2323,7 @@ const handleBackButtonModal = () => {
                             {/* type view */}
                             {isWoTypeFieldVisible && (
                               <View
-                                style={Platform.OS === 'ios' && {zIndex: 999}}
+                              style={{zIndex:999}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2391,7 +2394,7 @@ const handleBackButtonModal = () => {
                             {/* Status view */}
                             {isStatusFieldVisible && (
                               <View
-                                style={Platform.OS === 'ios' && {zIndex: 998}}
+                                style={{zIndex:998}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2463,7 +2466,7 @@ const handleBackButtonModal = () => {
                             {/* calltypestatus */}
                             {isCallTypeFieldVisible && (
                               <View
-                                style={Platform.OS === 'ios' && {zIndex: 997}}
+                                style={{zIndex:997}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2534,7 +2537,7 @@ const handleBackButtonModal = () => {
                             {/* {reason view} */}
                             {isReasonFieldVisible && (
                               <View
-                                style={Platform.OS === 'ios' && {zIndex: 996}}
+                                style={{zIndex:996}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2689,6 +2692,9 @@ const handleBackButtonModal = () => {
                                           setInputHeights(36);
                                         }
                                       }}
+                                      returnKeyType="done"
+                                      submitBehavior="submit"
+                                      onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
                                     />
                                   </View>
                                 </View>
@@ -2766,6 +2772,9 @@ const handleBackButtonModal = () => {
                                         }));
                                         setdataChanged(true);
                                       }}
+                                      returnKeyType="done"
+                                      submitBehavior="blurAndSubmit"
+                                      onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
                                     />
                                   </View>
                                 </View>
@@ -2818,7 +2827,7 @@ const handleBackButtonModal = () => {
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       multiline={true}
-                                      maxLength={20}
+                                      maxLength={100}
                                       editable={!Boolean(activeDropdownId)}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
@@ -2843,6 +2852,9 @@ const handleBackButtonModal = () => {
                                         }));
                                         setdataChanged(true);
                                       }}
+                                      returnKeyType="done"
+                                      submitBehavior="blurAndSubmit"
+                                      onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
                                     />
                                   </View>
                                 </View>
@@ -3341,7 +3353,6 @@ const handleBackButtonModal = () => {
                                                     : true
                                                 }
                                                 textAlignVertical="top"
-                                                returnKeyType="done"
                                                 maxLength={100}
                                                 style={[
                                                   CreateWoUiStyles.custEquipNbrInput(
@@ -3365,6 +3376,9 @@ const handleBackButtonModal = () => {
                                                 onChangeText={text =>
                                                   handleChangeText(text, item)
                                                 }
+                                              returnKeyType="done"
+                                              submitBehavior="blurAndSubmit"
+                                              onSubmitEditing={() => Keyboard.dismiss()}
                                               />
                                             ) : (
                                               <TouchableOpacity
