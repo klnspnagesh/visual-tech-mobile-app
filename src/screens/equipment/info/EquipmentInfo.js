@@ -57,6 +57,7 @@ import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -80,6 +81,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [equipTags, setEquipTags] = React.useState();
+  const [manufactName, setmMnufactName] = React.useState('');
   const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
@@ -133,6 +135,11 @@ const EquipmentInfo = ({route, navigation}) => {
     setAdditionalFields(filteredAndUpdatedFields);
   }, [data]);
 
+  const getManufacturerName = async () => {
+    const manfItem = await getManufacturerItem(data?.manufacturer_code);
+    setmMnufactName(manfItem?.manufacturer_name);
+  };
+
   const getMemoryInfo = React.useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
@@ -159,6 +166,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   React.useEffect(() => {
     getAdditionalFieldsFun();
+    getManufacturerName();
   }, []);
 
   React.useEffect(() => {
@@ -318,7 +326,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const fieldMap = {
     shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL, equiObject?.model_number],
-    shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.name?.equipment_type_name],
+    shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.equipment_type],
     shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, equiObject?.serial_number],
     shouldShowManufacturerCode: [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER, equiObject?.manufacturer_code],
     shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE, equiObject?.installed_date],
@@ -474,24 +482,24 @@ const EquipmentInfo = ({route, navigation}) => {
                       alignItems: 'flex-end',
                     }}>
                     {visibleFields?.shouldShowEquipmentType &&
-                      !!equiObject?.name?.equipment_type_name && (
+                      (equiObject?.equipment_type) && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.name?.equipment_type_name}
+                          {equiObject?.equipment_type}
                         </Text>
                       )}
 
                     {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.manufacturer?.manufacturer_code}
+                          {equiObject?.manufacturer_code}
                         </Text>
                       )}
 
 
                     {visibleFields?.shouldShowManufacturerCode &&
-                      !!equiObject?.manufacturer_code && (
+                      (!!equiObject?.manufacturer_code && manufactName) && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.manufacturer?.manufacturer_name}
+                          {manufactName}
                         </Text>
                       )}
 

@@ -786,3 +786,25 @@ export const deleteEquipmentByIdLocal = (
   });
 };
 
+export const getManufacturerItem = async (manfCode) => {
+    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+
+          tx.executeSql(
+            `SELECT * FROM manufacturer WHERE sponsor_id = ? AND manufacturer_code = ?`,
+            [sponsorId, manfCode],
+            (tx, selectResults) => {
+              if (selectResults?.rows?.length > 0) {
+                resolve(selectResults.rows.item(0));
+              }else{
+                resolve('');
+              }
+            },
+            (tx, error) => rej(error)
+          );
+      });
+    });
+  };
+

@@ -397,43 +397,29 @@ export const getwoAttachmentDetails = async work_order_id => {
       db.transaction(tx => {
         let attachmentArray = [];
         tx.executeSql(
-          `SELECT a.*
-           FROM attachment a
-           INNER JOIN (
-             SELECT file_name, MAX(created_date) AS max_date
-             FROM attachment
-             WHERE work_order_id = ? AND reference_type != ?
-             GROUP BY file_name
-           ) b
-           ON a.file_name = b.file_name AND a.created_date = b.max_date
-           WHERE a.work_order_id = ? AND a.reference_type != ?;`,
-          [
-            MathTruncHandler(work_order_id),
-            notesTagsTypes.customer,
-            MathTruncHandler(work_order_id),
-            notesTagsTypes.customer,
-          ],
+          `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != ${notesTagsTypes.customer}`,
+          [MathTruncHandler(work_order_id)],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-                const item = results.rows.item(i);
-                if (item.path_url !== null) {
+                if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
-                    attachment_name: item.file_name,
-                    attachment_type: item.file_type,
-                    company_id: item.sponsor_id,
-                    customer_id: item.customer_id,
-                    equipment_id: item.equipment_id,
-                    file_type: item.file_type,
-                    id: item.id,
-                    reference_type: item.reference_type,
-                    reference_id: item.reference_id,
-                    technician_id: item.technician_id,
-                    file_path: item.path_url,
-                    original_file_path: item.original_path_url,
-                    workorder_id: item.work_order_id,
-                    workorder_step_id: item.workorder_step_id,
-                    workorder_workflow_id: item.workorder_workflow_id,
+                    attachment_name: results.rows.item(i).file_name,
+                    attachment_type: results.rows.item(i).file_type,
+                    company_id: results.rows.item(i).sponsor_id,
+                    customer_id: results.rows.item(i).customer_id,
+                    equipment_id: results.rows.item(i).equipment_id,
+                    file_type: results.rows.item(i).file_type,
+                    id: results.rows.item(i).id,
+                    reference_type: results.rows.item(i).reference_type,
+                    reference_id: results.rows.item(i).reference_id,
+                    technician_id: results.rows.item(i).technician_id,
+                    file_path: results.rows.item(i).path_url,
+                    original_file_path: results.rows.item(i).original_path_url,
+                    workorder_id: results.rows.item(i).work_order_id,
+                    workorder_step_id: results.rows.item(i).workorder_step_id,
+                    workorder_workflow_id:
+                      results.rows.item(i).workorder_workflow_id,
                   });
                 }
               }
