@@ -53,7 +53,6 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
@@ -78,8 +77,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [custEquipCount, setCustEquipCount] = React.useState(0);
   const [libraryExpanded, setLibraryExpanded] = React.useState(true);
 
-
-  const {saveFlagForTabRender} = useTabData();
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
@@ -393,7 +390,7 @@ const expandAllCustomersHandle = () => {
                 ) {
                   navigation.navigate('BottomtabsNavigation', {
                     screen: 'work order',
-                    params: {},
+                    params: {woName: route?.woName},
                     navigation: navigation,
                   });
                 } else if (
@@ -422,10 +419,11 @@ const expandAllCustomersHandle = () => {
                       customerDesc: route?.customerDesc,
                       jobStatus: route?.status,
                       woObject: route?.custItem,
+                      woName: route?.woName || '',
                     },
                     navigation: navigation,
                   });
-                  saveFlagForTabRender(true);
+                  // saveFlagForTabRender(true);
                 }
               }}>
               <ArrowIcon width={26} height={26} />

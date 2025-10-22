@@ -63,6 +63,7 @@ import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -103,6 +104,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     additionalField: useRef(new Map()),
   };
   let orientation = HandleModeChange();
+    const {saveFlagForTabRender} = useTabData();
 
 
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -412,6 +414,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     if (custRes.success) {
       navigation.goBack();
       enableBackButton();
+      saveFlagForTabRender(true);
     } else {
       return;
     }

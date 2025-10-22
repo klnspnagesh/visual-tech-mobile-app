@@ -490,7 +490,6 @@ const roundUpToNextHalfHour = timeString => {
   };
 //     const getWoReasonType = (field_setup, resType) => {
 //     const typeObj = resType?.find(item => item?.request_code === field_setup);
-//  console.log(typeObj,'asdasd>>>>>>>')
 //     typeObj === undefined ? setReasonTypeObj({}) : setReasonTypeObj(typeObj);
 //     return typeObj?.request_code;
 //   };
@@ -1182,6 +1181,15 @@ const roundUpToNextHalfHour = timeString => {
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
+
+      const getWorkOrderName = () => {
+        return workOrderData?.name?.trim()
+          || route?.params?.woName?.trim()
+          || '';
+      };
+
+      const woName = getWorkOrderName();
+
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
             interfacenumber:
@@ -1192,6 +1200,7 @@ const roundUpToNextHalfHour = timeString => {
             jobStatus: res?.data?.workOrderResponse?.data?.status || 'No Staus',
             cookies: res?.data?.workOrderResponse?.data?.cookies || '',
             woObject: workOrderData || {},
+            woName: woName,
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
@@ -1474,6 +1483,7 @@ const handleBackButtonModal = () => {
         customerDesc: route?.params?.customerDesc || '',
         jobStatus: route?.params?.jobStatus,
         cookies: route?.params?.cookies || '',
+        woName: route?.params?.woName || '',
         // woObject: workOrderData,
         // route: route?.params?.route ? route?.params?.route : {},
         // screen: route?.params?.screen ? route?.params?.screen : '',

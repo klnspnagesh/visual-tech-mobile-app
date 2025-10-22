@@ -75,6 +75,8 @@ const Header = ({
   const {iconStatus, handleIconStatusHide} = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [wasOffline, setWasOffline] = useState(false);
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
@@ -133,21 +135,31 @@ const Header = ({
   };
 
   useEffect(() => {
-    let timer;
-     timer = setInterval(async () => {
+  if (!IsConnected) {
+    setWasOffline(true);
+    return;
+  }
+
+  if (wasOffline) {
+    const syncAndStop = async () => {
+      setIsSyncing(true);
+
       const data = await getTransactions(setIsLoader);
       setTransData(data);
+
       if (data.length > 0) {
         setSyncData(true);
       }
-      if(data?.length <= 0){
-        clearInterval(timer);
-      }
-    }, 10000);
- 
-    return () => {
-      clearInterval(timer);
+
+      // Delay to allow ActivityIndicator to render
+      setTimeout(() => {
+        setIsSyncing(false);
+        setWasOffline(false);
+      }, 4000); // 1 second delay
     };
+
+    syncAndStop();
+  }
   }, [IsConnected, isFocused, isLoader, syncData]);
  
 
@@ -231,7 +243,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {transData.length > 0 && (
+        {isSyncing && (
           <View style={styles.indicatorStyle}>
             <ActivityIndicator size={SMALL} />
           </View>
@@ -347,16 +359,16 @@ const Header = ({
       </View>
       <View style={styles.borderLine(orientation)} />
 
-      <SettingsModal
+      {SettingsModalVisible && <SettingsModal
         ModalVisible={() => setSettingsModalVisible(false)}
         handleModal={SettingsModalVisible}
         navigation={navigation}
-      />
-      <DataSyncModal
+      />}
+      {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={() => setDataSyncModalVisible(false)}
         handleModal={DataSyncModalVisible}
         navigation={navigation}
-      />
+      />}
     </View>
   );
 };

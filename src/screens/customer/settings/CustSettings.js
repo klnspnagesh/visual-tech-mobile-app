@@ -187,6 +187,7 @@ const CustSettings = ({route, navigation, data}) => {
                         screen: Strings.CUSTOMER,
                         from_screen: route?.params?.from_screen,
                         route: route?.params,
+                        woName: route?.params?.woName || '',
                       },
                       navigation: navigation,
                     });

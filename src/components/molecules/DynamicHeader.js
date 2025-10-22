@@ -447,32 +447,49 @@ useEffect(() => {
 
 
 const getTitleConfig = () => {
+  const interfaceNumber = `${route?.interfacenumber ?? ''}`;
+  const woName = route?.woName ?? '';
+  const maxPrefixLength = 15; // Tweak as needed
+
+  let onPressHandler = null;
+
   switch (title) {
     case Strings.WOWORKFLOW:
-      return {
-        onPress: expandAllWorkflowsHandle,
-        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
-      };
+      onPressHandler = expandAllWorkflowsHandle;
+      break;
     case Strings.WODETAIL:
-      return {
-        onPress: expandAllWorkOrderDetailsHandle,
-        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
-      };
+      onPressHandler = expandAllWorkOrderDetailsHandle;
+      break;
     case Strings.MEDIACENTER2:
-      return {
-        onPress: expandAllMediaHandle,
-        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
-      };
+      onPressHandler = expandAllMediaHandle;
+      break;
     default:
       return null;
   }
+
+  // Build prefix: use woName if available, else fallback
+  const rawPrefix =  woName  || `${Strings.WORKORDER3}`;
+
+  // Truncate prefix if needed
+  const truncatedPrefix =
+    rawPrefix.length > maxPrefixLength
+      ? `${rawPrefix.substring(0, maxPrefixLength)}...`
+      : rawPrefix;
+
+  return {
+    onPress: onPressHandler,
+    labelPrefix:` ${truncatedPrefix} #`,
+    labelSuffix: interfaceNumber,
+  };
 };
+
 
 const config = getTitleConfig();
 
 
+
   const renderTitleAction = () => {
-    const buttonContainerStyle = {
+    const buttonContainerStyle = {   
       flexDirection: 'row',
       marginRight: 10,
     };
@@ -486,7 +503,7 @@ const config = getTitleConfig();
             <TouchableOpacity testID='woEdit' onPress={() => {
               SubNavigation({
                 to: 'CreateWorkOrderUi',
-                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: sono },
+                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: sono, woName: route?.woName || '', },
                 navigation: navigation,
               });
             }}>
@@ -540,6 +557,7 @@ const config = getTitleConfig();
                       route?.route?.interface_number,
                     custName: route?.route?.custName,
                     from_screen: route?.from_screen,
+                    woName: route?.woName || ''
                   },
                   navigation: navigation,
                 });
@@ -576,17 +594,30 @@ const config = getTitleConfig();
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
-        <View style={styles.titileView}>
-        
-          {config && (
-            <TouchableOpacity onPress={config.onPress}>
+        <View style={styles.titileView}>    
+        {config && (
+          <TouchableOpacity onPress={config.onPress}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 numberOfLines={1}
-                style={[styles.titleColor(fontSize, orientation)]}>
-                {config.label}
+                style={[
+                  styles.titleColor(fontSize, orientation),
+                  { flexShrink: 1 },
+                ]}
+              >
+                {config.labelPrefix}
               </Text>
-            </TouchableOpacity>
-          )}
+              <Text
+                style={[
+                  styles.titleColor(fontSize, orientation),
+                  { marginLeft: 4 },
+                ]}
+              >
+                {config.labelSuffix}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
         </View>
         <View style={styles.filterMainTop}>
           
@@ -640,6 +671,7 @@ const config = getTitleConfig();
                 status: route?.jobStatus,
                 interfacenumber: route?.interfacenumber,
                 custName: route?.customerName,
+                woName: route?.woName ?? '' 
               });
             }}>
             <Text
