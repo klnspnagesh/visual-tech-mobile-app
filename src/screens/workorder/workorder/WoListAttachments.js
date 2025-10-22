@@ -75,7 +75,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       setwolistImages(Woattachments);
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
-        const updatedAttachments = galleryAttachments.data.map(attachment => {
+        let updatedAttachments;
+        if(galleryAttachments?.length > 0){
+          updatedAttachments = galleryAttachments.data.map(attachment => {
           const originalImage = originalImagesOfWo.data.find(
             img => img.attachment_id === attachment.attachment_id,
           );
@@ -87,6 +89,20 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
             }
             : attachment;
         });
+        }else{
+          updatedAttachments = Woattachments.data.map(attachment => {
+          const originalImage = originalImagesOfWo.data.find(
+            img => img.attachment_id === attachment.attachment_id,
+          );
+          return originalImage
+            ? {
+              ...attachment,
+              content: originalImage.content,
+              work_order_id: Number(woId),
+            }
+            : attachment;
+        });
+        }
         originalWoDownLoadAttachments(updatedAttachments, woId);
       } catch (bgError) { }
     } catch (error) { }

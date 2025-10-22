@@ -24,18 +24,8 @@ const selectAttachmentByWoWfId =
 const insertAttachments =
   'INSERT INTO attachment(file_name, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
 
-  const selectAttachmentByWoId = `
-SELECT a.*
-FROM attachment a
-INNER JOIN (
-    SELECT file_name, MAX(created_date) AS max_date
-    FROM attachment
-    WHERE work_order_id = ? AND reference_type = ? AND reference_id = ?
-    GROUP BY file_name
-) b
-ON a.file_name = b.file_name AND a.created_date = b.max_date
-WHERE a.work_order_id = ? AND a.reference_type = ? AND a.reference_id = ?;
-`;
+  const selectAttachmentByWoId =
+  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ?';
 
 const selectAttachmentByfileName =
   'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
@@ -259,14 +249,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-         [
-    MathTruncHandler(work_order_id),
-    notesTagsTypes.work_order_step,
-    MathTruncHandler(work_order_step_id),
-    MathTruncHandler(work_order_id),
-    notesTagsTypes.work_order_step,
-    MathTruncHandler(work_order_step_id),
-  ],
+          [MathTruncHandler(work_order_id), notesTagsTypes.work_order_step, MathTruncHandler(work_order_step_id)],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
