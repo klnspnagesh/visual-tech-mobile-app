@@ -259,11 +259,12 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
         ),
       ];
 
-      const deviceName = await safeGetDeviceName();
+      const deviceName = Platform.OS === 'ios' ? DeviceInfo.getModel() : await DeviceInfo.getDeviceName();
+      const formattedName = deviceName.replace(/\s+/g, '');
       const deviceId = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
 
       const deviceInput = {
-        name: deviceName || 'Unknown Device',
+        name: Platform.OS === 'ios' ? formattedName : deviceName || 'UnknownDevice',
         device_id: deviceId,
         device_detail_id: 0,
         longitude: 0,

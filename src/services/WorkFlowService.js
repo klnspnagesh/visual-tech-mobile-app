@@ -110,7 +110,6 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
-  console.log('checklineon112')
   const netState = await NetInfo.fetch();
   try {
     let UpdatedDBStatus;
@@ -130,7 +129,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       device_local_db_id: 2,
       action: APIMETHODS.POST,
     };
-    console.log('checklineon130?????',newObj)
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
@@ -145,7 +143,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       newObj,
       inpObj?.isConnected,
     );
-    console.log('checklineon145')
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
       transId[0]?.transaction_id,
@@ -156,7 +153,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       handleAttachmentTable,
       inpObj?.isConnected
     );
-    console.log('checklineon155')
     if (results.rowsAffected > 0) {
       await selectUUID();
     }
