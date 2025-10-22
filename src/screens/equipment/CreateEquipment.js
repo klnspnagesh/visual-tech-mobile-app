@@ -195,7 +195,6 @@ const CreateEquipment = ({ route, navigation }) => {
         MathTruncHandler(work_order_workflow_id),
       );
     } catch (err) {
-      console.log(err, 'ajfkjeuweuroiewur');
     }
   };
 
@@ -323,7 +322,7 @@ const CreateEquipment = ({ route, navigation }) => {
             };
             await PostAttachMediaAsync(EqImageInpObj);
           }
-
+          enableBackButton(navigation);
           SubNavigation({
             to: Strings.TOP_EQUIP_TABS_NAVIGATION,
             screen: Strings.EQUIPMENT_INFO,
@@ -357,7 +356,6 @@ const CreateEquipment = ({ route, navigation }) => {
           });
           await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
           setSpinnerSave(false);
-          enableBackButton(navigation);
       } else {
         Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);

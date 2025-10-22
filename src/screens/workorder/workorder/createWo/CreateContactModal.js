@@ -1070,13 +1070,10 @@ const handleLastNameChange = text => {
                       resetFields();
                     }}>
                     <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        letterSpacing: 0.5,
-                      }}>
+                      style={styles.buttonText(fontSize)}>
                       {Strings.CANCEL}
                     </Text>
-                    <CloseSVGIcon width={18} height={18} style={{ color: Colors.black }} />
+                    <CloseSVGIcon width={18} height={18} style={{ color: Colors.black, marginTop: 2 }} />
                   </TouchableOpacity>
 
                   <TouchableOpacity

@@ -592,6 +592,7 @@ const roundUpToNextHalfHour = timeString => {
 
   const handleAddDateConfirm = date => {
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
+    handleAddFieldDateModal();
     setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index
@@ -603,7 +604,6 @@ const roundUpToNextHalfHour = timeString => {
       ...prevState,
       [selectedAddFieldDate.field_id]: false,
     }));
-    handleAddFieldDateModal();
     setgetAddFields(updatedFields);
   };
 
@@ -614,7 +614,6 @@ const roundUpToNextHalfHour = timeString => {
     // 1️⃣ Load user & dropdown data
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     const data = await loadAllDropdownData();
- console.log(data,'alskjdbasjdg')
     const workOrderTyperes = data?.allWorkOrderTypes || [];
     const statusTypeRes = data?.allStatus || [];
     const callTyperes = data?.allCallTypes || [];
@@ -634,14 +633,14 @@ const roundUpToNextHalfHour = timeString => {
     };
  
     const resolveWOType = (field_setup) => {
-      return getWOTypeName(field_setup || defaultWOType, workOrderTyperes);
+      return getWOTypeName(field_setup, workOrderTyperes);
     };
       const resolvecallType = (field_setup) => {
-      return getCallTypeName(field_setup || defaultWOType, callTyperes);
+      return getCallTypeName(field_setup, callTyperes);
     };
     // getWoReasonType
        const resolveReasonType = (field_setup) => {
-      return getWoReasonType(field_setup || defaultWOType, reasonTyperes);
+      return getWoReasonType(field_setup, reasonTyperes);
     };
  
     
@@ -653,7 +652,7 @@ const roundUpToNextHalfHour = timeString => {
             wo.*,
             a.*,
             cus.customer_id as cust_id,
-            cus.name as cust_name,
+            cus.name as customer_name,
             cus.telephone as cust_telephone,
             cus.address as cust_address,
             cus.city as cust_city,
@@ -708,6 +707,7 @@ const roundUpToNextHalfHour = timeString => {
             setPrevTime(previousTime);
  
             // 6️⃣ Set work order data
+            setcustomerName(workOrderDetails.customer_name);
             setWorkOrderData({
               work_order_id: MathTruncHandler(workOrderDetails.work_order_id),
               sponsor_id: workOrderDetails.sponsor_id,
@@ -725,7 +725,7 @@ const roundUpToNextHalfHour = timeString => {
               technician_code: technicianId,
               call_type_code:
               resolvecallType(workOrderDetails?.call_type_code),
-              customer_id: workOrderDetails.customer_id,
+              customer_id: workOrderDetails.customer_id || workOrderDetails?.cust_id,
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
               address: [
@@ -787,12 +787,12 @@ const roundUpToNextHalfHour = timeString => {
       ...prevState,
       date_Err: false,
     }));
+    handleDatePickerModal();
     setWorkOrderData(prev => ({
       ...prev,
       scheduled: formattedDate,
     }));
     setdataChanged(true);
-    handleDatePickerModal();
   };
 
   const handleTimeConfirm = date => {
@@ -1784,6 +1784,7 @@ const handleBackButtonModal = () => {
         }}>
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity
+            testID='createWoBackArrow'
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
             <View

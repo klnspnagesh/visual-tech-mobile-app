@@ -248,9 +248,9 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setHasEdited(true);
+    handleDatePickerModal();
     setInstallDate(formattedDate);
     setPreviousDate(dateVal);
-    handleDatePickerModal();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Install_Date,
     );
@@ -265,9 +265,9 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setHasEdited(true);
+    handleDatePickerModalWarranty();
     setWarrantyDate(formattedDate);
     setPreviousWarrentyDate(dateVal);
-    handleDatePickerModalWarranty();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Warranty_Date,
     );
@@ -581,7 +581,7 @@ const EquipementUI = ({
         if (warrantyDateValue?.trim() !== '') {
           handleDateConfirmWarranty(warrantyDateValue);
         } else {
-          setWarrantyDate(presentDate);
+          setWarrantyDate('');
         }
 
         setAdditionalFields(
@@ -764,8 +764,8 @@ const EquipementUI = ({
         it => it !== selectedAddFieldDate?.item?.field_id,
       );
       setHasEdited(true);
-      setEmptyRequiredFields(higlitField);
       handleAddFieldDateModal();
+      setEmptyRequiredFields(higlitField);
       return updatedFields;
     });
   };
@@ -2432,11 +2432,11 @@ const EquipementUI = ({
             onConfirm={handleDateConfirm}
             date={new Date(installDate || previousDate)}
             onCancel={() => handleDatePickerModal()}
-            onReset={() => {
-              setInstallDate('');
-              setPreviousDate(new Date());
-              handleDatePickerModal();
-            }} // Your reset function
+            // onReset={() => {
+            //   setInstallDate('');
+            //   setPreviousDate(new Date());
+            //   handleDatePickerModal();
+            // }} // Your reset function
             clearTextIOS="Reset" // Optionally customize the button text
           />
 
@@ -2464,11 +2464,11 @@ const EquipementUI = ({
             date={new Date(warrantyDate || previousWarrentyDate)}
             // minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
-            onReset={() => {
-              setWarrantyDate('');
-              setPreviousWarrentyDate(new Date());
-              handleDatePickerModalWarranty();
-            }} // Your reset function
+            // onReset={() => {
+            //   setWarrantyDate('');
+            //   setPreviousWarrentyDate(new Date());
+            //   handleDatePickerModalWarranty();
+            // }} // Your reset function
             clearTextIOS="Reset" // Optionally customize the button text
           />
           <DateTimePickerModal
@@ -2496,21 +2496,21 @@ const EquipementUI = ({
             onConfirm={handleAddDateConfirm}
             onCancel={() => handleAddFieldDateModal()}
             date={getSelectedFieldDate()}
-            onReset={() => {
-              setAdditionalFields(prevValues => {
-                const updatedFields = prevValues.map(field => {
-                  if (field.field_id === selectedAddFieldDate?.item?.field_id) {
-                    return {
-                      ...field,
-                      value: '',
-                    };
-                  }
-                  return field;
-                });
-                handleAddFieldDateModal();
-                return updatedFields;
-              });
-            }} // Your reset function
+            // onReset={() => {
+            //   setAdditionalFields(prevValues => {
+            //     const updatedFields = prevValues.map(field => {
+            //       if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+            //         return {
+            //           ...field,
+            //           value: '',
+            //         };
+            //       }
+            //       return field;
+            //     });
+            //     handleAddFieldDateModal();
+            //     return updatedFields;
+            //   });
+            // }} // Your reset function
             clearTextIOS="Reset" // Optionally customize the button text
           />
 

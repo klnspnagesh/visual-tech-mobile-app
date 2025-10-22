@@ -15,7 +15,7 @@ export const localdbMultiplePdfs = async () => {
       const pdfName = item?.pdfData?.data?.name;
       const wflowId = item?.pdfData?.data?.workflow_id;
       const pdfMappingFields = JSON.stringify(
-        item?.pdfData?.data?.pdf_mapping_fields,
+        item?.pdfData?.pdf_mapping_fields,
       );
       const pdf = item?.pdfData?.data?.pdf;
       const Original_path_url = await processmultiplePdfs(pdfName, pdf);

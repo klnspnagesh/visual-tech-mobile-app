@@ -29,7 +29,6 @@ export const getSignFormMappings = async (
             );
         });
     });
-    console.log(workOrderWorkflowStep,'workOrderWorkflowStep')
     // 2. Parse workflow steps
     const workflowSteps = workOrderWorkflowStep?.map(item => {
       
@@ -43,34 +42,28 @@ export const getSignFormMappings = async (
         }
     }).filter(Boolean);
 
+    const matchedViewFormStep = workflowSteps?.find((step) =>
+        step?.choice_attribute?.step_type === 'Complete Form'
+    )
+    const master_form = matchedViewFormStep?.choice_attribute['master_form']
+
     // 3. Fetch master_form mappings
     const mappings = await new Promise((resolve, reject) => {
         db.transaction(tx => {
             tx.executeSql(
-                'SELECT * FROM master_form where workflow_id=?',
-                [workFlowId],
+                'SELECT * FROM master_form WHERE master_form_id = ?',
+                [master_form[0]?.master_form_id],
                 (_, result) => {
                     if (result.rows.length > 0) {
-                        const rows = [];
-                        for (let i = 0; i < result.rows.length; i++) {
-                            rows.push(result.rows.item(i));
-                        }
-                        resolve(rows);
+                        resolve(result.rows.item(0));
                     } else {
                         reject('No mapping found for the provided master_form_id');
                     }
                 },
-                (tx, error) => {
-                    reject(error);
-                    return false;
-                }
+                error => reject(error),
             );
         });
     });
-
-    const matchedViewFormStep = workflowSteps?.find((step) =>
-        step?.choice_attribute?.step_type === 'Complete Form'
-    )
     const signatureStep = workflowSteps.find(
         step => String(step?.woStepId) === String(workorder_step_id)
     );
@@ -80,11 +73,11 @@ export const getSignFormMappings = async (
 
     const folderPath = `${externalDir}/${folderName}`;
 
-    const originalFileName = 'original_' + mappings[0].name;
+    const originalFileName = 'original_' + mappings?.name;
 
     const originalFilePath = `${folderPath}/${originalFileName}`;
 
-    const newFileName = 'original_' + `${MathTruncHandler(matchedViewFormStep?.woStepId)}_${mappings[0].name}`;
+    const newFileName = 'original_' + `${MathTruncHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`;
 
     const newFilePath = `${folderPath}/${newFileName}`;
 
