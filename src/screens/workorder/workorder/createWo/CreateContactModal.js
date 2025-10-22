@@ -827,7 +827,11 @@ const CreateContactModal = ({
                           ]}
                           // multiline={true}
                           placeholder={Strings.MEDIA_FIRST_NAME}
-                          onChangeText={handleFirstName}
+                          keyboardType="default"
+                            onChangeText={text => {
+                              const filteredText = text.replace(/[0-9]/g, '');
+                              handleFirstName(filteredText);
+                            }}
                           value={firstName}
                           ref={firstInputRef}
                         />
@@ -878,7 +882,10 @@ const CreateContactModal = ({
                           ]}
                           // multiline={true}
                           placeholder={Strings.MEDIA_LAST_NAME}
-                          onChangeText={handleLastName}
+                            onChangeText={text => {
+                              const filteredText = text.replace(/[0-9]/g, '');
+                              handleLastName(filteredText);
+                            }}
                           value={lastName}
                         />
                       </View>

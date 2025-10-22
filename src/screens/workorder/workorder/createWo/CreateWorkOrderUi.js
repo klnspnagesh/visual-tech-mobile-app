@@ -72,6 +72,7 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 import {
+  loadAllDropdownData,
   selectAllCallTypes,
   selectAllStatus,
   selectAllWorkOrderTypes,
@@ -123,7 +124,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [getWoType, setgetWoType] = React.useState([]);
   const [statusType, setstatusType] = React.useState([]);
   const [woCallType, setwoCallType] = React.useState([]);
-    const [woReasonType, setwoReasonType] = React.useState([]);
+    const [woReasonType, setwoReasonType] =  
+    React.useState([]);
   const [customername, setcustomerName] = React.useState('');
   const [customerEmail, setcustomerEmail] = React.useState('');
   const [customerPhNum, setcustomerPhNum] = React.useState('');
@@ -137,7 +139,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
   const [StatusTypeObj, setStatusTypeObj] = React.useState({});
   const [CallTypeObj, setCallTypeObj] = React.useState({});
-    const [ReasonTypeObj, setReasonTypeObj] = React.useState({});
+  const [ReasonTypeObj, setReasonTypeObj] = React.useState({});
   const [CustomerId, setCustomerId] = React.useState(0);
   const [cidNo, setCIdNo] = React.useState(null);
   const [contactidNo, setcontactidNo] = React.useState(null);
@@ -279,9 +281,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       ? 'Create Work Order'
       : `Work Order #${route?.params?.interfacenumber || ''}`;
 
-
-
-      
 const roundUpToNextHalfHour = timeString => {
   // Parse the given time (e.g., "2:35 PM")
   let m = moment(timeString, 'hh:mm A');
@@ -363,7 +362,6 @@ const roundUpToNextHalfHour = timeString => {
         });
         return sanitized;
       };
-     
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected === false) {
@@ -499,7 +497,6 @@ const roundUpToNextHalfHour = timeString => {
 
   const getWoReasonType = (field_setup, resType) => {
   if (!field_setup) return [];
-  
   // Split by comma and trim spaces
   const codes = field_setup.split(',').map(code => code.trim());
 
@@ -612,172 +609,163 @@ const roundUpToNextHalfHour = timeString => {
   };
 
   const getAdditionalFields = React.useCallback(async () => {
+  try {
     setLoading(true);
-    const res = await getWoAdditionalFieldsAync();
-
+ const res = await getWoAdditionalFieldsAync();
+    // 1️⃣ Load user & dropdown data
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-    let resType;
-
-    const workOrderTyperes = await selectAllWorkOrderTypes();
+    const data = await loadAllDropdownData();
+ console.log(data,'alskjdbasjdg')
+    const workOrderTyperes = data?.allWorkOrderTypes || [];
+    const statusTypeRes = data?.allStatus || [];
+    const callTyperes = data?.allCallTypes || [];
+    const reasonTyperes = data?.woReasons || [];
+ 
     setgetWoType(workOrderTyperes);
-
-    const stautsTyperes = await selectAllStatus();
-    setstatusType(stautsTyperes);
-
-    const callTyperes = await selectAllCallTypes();
+    setstatusType(statusTypeRes);
     setwoCallType(callTyperes);
-    const reasonTyperes = await selectWoReasonTypes();
     setwoReasonType(reasonTyperes);
+ 
+    const defaultDuplicateStatus = 'To Do';
+    const resolveStatus = (statusValue) => {
+      return getStatusType(
+        statusValue || defaultDuplicateStatus,
+        statusTypeRes
+      );
+    };
+ 
+    const resolveWOType = (field_setup) => {
+      return getWOTypeName(field_setup || defaultWOType, workOrderTyperes);
+    };
+      const resolvecallType = (field_setup) => {
+      return getCallTypeName(field_setup || defaultWOType, callTyperes);
+    };
+    // getWoReasonType
+       const resolveReasonType = (field_setup) => {
+      return getWoReasonType(field_setup || defaultWOType, reasonTyperes);
+    };
+ 
+    
+ 
     if (route?.params?.sono) {
-      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT wo.*, a.*
-  FROM work_order wo
-  INNER JOIN assignment a
-    ON wo.work_order_id = a.work_order_id
-  WHERE wo.work_order_id = ?`,
+          `SELECT
+            wo.*,
+            a.*,
+            cus.customer_id as cust_id,
+            cus.name as cust_name,
+            cus.telephone as cust_telephone,
+            cus.address as cust_address,
+            cus.city as cust_city,
+            cus.state as cust_state,
+            cus.zip_code as cust_zip_code
+          FROM work_order wo
+          INNER JOIN assignment a
+            ON wo.work_order_id = a.work_order_id
+          INNER JOIN customer cus
+            ON wo.customer_id = cus.customer_id
+          WHERE wo.work_order_id = ?`,
           [MathTruncHandler(route?.params?.sono)],
           async (_txn, results) => {
-            const technicianIds = [];
-            try {
-              if (results.rows.length > 0) {
-                for (let i = 0; i < results.rows.length; i++) {
-                  const workOrderDetails = results.rows.item(i);
-                  technicianIds.push(workOrderDetails.technician_code);
-                }
-                const workOrderDetails = results.rows.item(0);
-                const custDetails = await getCustDeatils(
-                  workOrderDetails.customer_id,
-                );
-
-                setcustomerName(custDetails.name);
-                setCustomerId(custDetails.customer_id);
-                let updatedFields = [];
-                if (route?.params?.type === 'Edit') {
-                  const data = await getDynamicPreferences(
-                    PREFERENCES.WorkOrder,
-                  );
-                  const parsedPreferences = JSON.parse(
-                    data[0].work_order_preferences,
-                  );
-                  const original_fields = parsedPreferences?.filter(
-                    item => !item?.additional,
-                  );
-                  creationType !== creationTypes.DUPLICATE && setShowHideWoFields(original_fields);
-                  const additional_fields = parsedPreferences?.filter(
-                    item => item?.additional,
-                  );
-                  const updatedFields = additional_fields?.map(field => {
-                    const fieldName = field?.master_field;
-                    const updatedValue = workOrderDetails?.[fieldName] ?? '';
-                    return { ...field, value: updatedValue };
-                  });
-                  setgetAddFields(updatedFields);
-                }
-
-                const technicianId = await getTechniciansList(
-                  creationType === creationTypes.DUPLICATE
-                  ? route?.params?.techIds
-                  : technicianIds
-                );
-
-                const parsedTime = moment(
-                  workOrderDetails.scheduled_time,
-                  'HH:mm:ss',
-                );
-                const previousTime = moment(workOrderDetails.scheduled_time, [
-                  'hh:mm A',
-                ]).toDate();
-                setPrevTime(previousTime);
-                // Format the parsed time to 'hh:mm'
-                const formattedTime = parsedTime.local().format('hh:mm a');
-                setWorkOrderData(prevWorkOrderData => ({
-                  ...prevWorkOrderData,
-                  work_order_id: MathTruncHandler(workOrderDetails.work_order_id),
-                  sponsor_id: workOrderDetails.sponsor_id,
-                  name: workOrderDetails.name,
-                  status: getStatusType(
-                    creationType === creationTypes.DUPLICATE ? 'To Do' : workOrderDetails?.status,
-                    stautsTyperes,
-                  ),
-                  work_order_type: getWOTypeName(
-                    workOrderDetails.work_order_type,
-                    workOrderTyperes,
-                  ),
-                  description: workOrderDetails.description,
-                  work_comment:workOrderDetails.work_comment,
-                  bill_comment:workOrderDetails.bill_comment,
-                  created_by: techId,
-                  technician_code: technicianId,
-                  call_type_code: getCallTypeName(
-                    workOrderDetails.call_type_code,
-                    callTyperes,
-                  ),
-                  customer_id: custDetails.customer_id,
-                  telephone: workOrderDetails.telephone,
-                  address: [
-                    custDetails?.address,
-                    custDetails?.city,
-                    custDetails?.state,
-                    custDetails?.zip_code,
-                  ]
-                    .filter(Boolean)
-                    .join(', '),
-                  reason:
-                    getWoReasonType(
-                    workOrderDetails.reason,
-                    reasonTyperes,
-                  ),
-                  work_order_additional_fields:
-                    route?.params?.type === 'Edit'
-                      ? updatedFields
-                      : getAddFields,
-
-                  scheduled: moment(workOrderDetails?.scheduled)
-                    .local()
-                    .format('YYYY-MM-DD'),
-                  scheduled_time: formattedTime,
-                  contact_id:
-                    workOrderDetails.contact_id > 0
-                      ? workOrderDetails.contact_id
-                      : 0,
-                }));
-
-                if (workOrderDetails.contact_id > 0) {
-                  const Contactitem = await customerContactEdit(
-                    workOrderDetails.contact_id,
-                  );
-
-                   fetchFormattedPhone(Contactitem[0]).then(formattedPhone => {
-                     setcustomerContact(
-                       Contactitem.length > 0
-                         ? {
-                             ...Contactitem[0],
-                             telephone: formattedPhone, // ✅ replace telephone directly
-                           }
-                         : '',
-                     );
-                   }),
-                     setiscontactEmpty(false);
-                }
+            if (results.rows.length === 0) return;
+ 
+            const workOrderDetails = results.rows.item(0);
+ 
+            // 3️⃣ Prepare additional fields if editing
+            let updatedFields = [];
+            if (route?.params?.type === 'Edit') {
+              const prefData = await getDynamicPreferences(PREFERENCES.WorkOrder);
+              const parsedPreferences = JSON.parse(prefData[0].work_order_preferences || '[]');
+ 
+              const original_fields = parsedPreferences.filter(item => !item?.additional);
+              if (creationType !== creationTypes.DUPLICATE) {
+                setShowHideWoFields(original_fields);
               }
-            } catch (error) { }
+ 
+              const additional_fields = parsedPreferences.filter(item => item?.additional);
+              updatedFields = additional_fields.map(field => {
+                const fieldName = field.master_field;
+                return { ...field, value: workOrderDetails?.[fieldName] ?? '' };
+              });
+              setgetAddFields(updatedFields);
+            }
+ 
+            // 4️⃣ Technicians list
+            const technicianIds = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              technicianIds.push(results.rows.item(i).technician_code);
+            }
+            const technicianId = await getTechniciansList(
+              creationType === creationTypes.DUPLICATE
+                ? route?.params?.techIds
+                : technicianIds
+            );
+ 
+            // 5️⃣ Format scheduled time
+            const parsedTime = moment(workOrderDetails.scheduled_time, 'HH:mm:ss');
+            const formattedTime = parsedTime.local().format('hh:mm a');
+            const previousTime = moment(workOrderDetails.scheduled_time, ['hh:mm A']).toDate();
+            setPrevTime(previousTime);
+ 
+            // 6️⃣ Set work order data
+            setWorkOrderData({
+              work_order_id: MathTruncHandler(workOrderDetails.work_order_id),
+              sponsor_id: workOrderDetails.sponsor_id,
+              name: workOrderDetails.name,
+              status: resolveStatus(
+                creationType === creationTypes.DUPLICATE
+                  ? defaultDuplicateStatus
+                  : workOrderDetails?.status
+              ),
+              work_order_type:resolveWOType(workOrderDetails?.work_order_type),
+              description: workOrderDetails.description,
+              work_comment: workOrderDetails.work_comment,
+              bill_comment: workOrderDetails.bill_comment,
+              created_by: techId,
+              technician_code: technicianId,
+              call_type_code:
+              resolvecallType(workOrderDetails?.call_type_code),
+              customer_id: workOrderDetails.customer_id,
+              customer_name: workOrderDetails.customer_name,
+              telephone: workOrderDetails.customer_telephone,
+              address: [
+                workOrderDetails.cust_address,
+                workOrderDetails.cust_city,
+                workOrderDetails.cust_state,
+                workOrderDetails.cust_zip_code,
+              ].filter(Boolean).join(', '),
+              reason: resolveReasonType(workOrderDetails?.reason),
+              work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
+              scheduled: moment(workOrderDetails.scheduled).local().format('YYYY-MM-DD'),
+              scheduled_time: formattedTime,
+              contact_id: workOrderDetails.contact_id > 0 ? workOrderDetails.contact_id : 0,
+            });
+ 
+            // 7️⃣ Fetch contact details if available
+            if (workOrderDetails.contact_id > 0) {
+              const Contactitem = await customerContactEdit(workOrderDetails.contact_id);
+              const formattedPhone = await fetchFormattedPhone(Contactitem[0]);
+              setcustomerContact(
+                Contactitem.length > 0
+                  ? { ...Contactitem[0], telephone: formattedPhone }
+                  : ''
+              );
+              setiscontactEmpty(false);
+            }
           },
-          _error => { },
+          _error => console.log('SQLite query error')
         );
       });
     } else {
-      getTechniciansList(techId);
+      // If no specific work order, just fetch technicians
+      await getTechniciansList(techId);
     }
-
-    // const defaultValuesRes = await getDefaultDropDownValues(
-    //   callTyperes,
-    //   stautsTyperes,
-    //   workOrderTyperes,
-    // );
-
+  } catch (error) {
+    console.log('Error in getAdditionalFields:', error);
+  } finally {
     setLoading(false);
+  }
   }, [getTechniciansList, route]);
 
     const fetchFormattedPhone = async (contactList) => {
@@ -787,7 +775,6 @@ const roundUpToNextHalfHour = timeString => {
             contactList?.telephone,
             getCountryCodeFromName(sponsorCountry?.country) || 'US'
           );
-    
           const formattedPhone =
             parsedNumber && isValidPhoneNumber(parsedNumber.number)
               ? parsedNumber.formatNational()
@@ -1101,7 +1088,8 @@ const roundUpToNextHalfHour = timeString => {
     }
 
     if (
-     Object.keys(ReasonTypeObj).length === 0  &&
+     Object.keys(ReasonTypeObj).length ===
+      0  &&
       woShowHideValidation("request_code")
     ) {
       setvalidationErrors(prevState => ({
@@ -1131,7 +1119,7 @@ const roundUpToNextHalfHour = timeString => {
       ]);
       Errormsg = Errormsg + 1;
     }
-//BillComment
+      //BillComment
       if (
       !workOrderData.bill_comment &&
       woShowHideValidation(ORIGINALWOMASTERFIELDS.BILLCOMMENT)
@@ -1193,9 +1181,7 @@ const roundUpToNextHalfHour = timeString => {
       const res = await CreateWoFun();
       saveFlagForTabRender(true);
       if (res.success) {
-    
         enableBackButton(navigation)
-      
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
             interfacenumber:
@@ -1336,7 +1322,6 @@ const roundUpToNextHalfHour = timeString => {
     const hours12 = hoursInt % 12 || 12;
     return `${hours12}:${minutes}`;
   };
-
 const scheduledTimeFun = () => {
   if (!workOrderData?.scheduled_time) {
     const now = new Date();
@@ -1357,12 +1342,10 @@ const scheduledTimeFun = () => {
     // Apply the new rounded values
     const roundedDate = new Date(now);
     roundedDate.setHours(hours);
-    roundedDate.setMinutes(minutes);
-    roundedDate.setSeconds(0);
+    roundedDate.setMinutes(minutes);   roundedDate.setSeconds(0);
     roundedDate.setMilliseconds(0);
-
     const formattedTime = roundedDate.toTimeString().split(' ')[0];
-    const times = convertTo12HourFormat(formattedTime);
+  const times = convertTo12HourFormat(formattedTime);
     const suffix = roundedDate.getHours() >= 12 ? 'PM' : 'AM';
     const finalTime = `${times} ${suffix}`;
 
@@ -1814,7 +1797,9 @@ const handleBackButtonModal = () => {
             onPress={aiFunction}
             disabled={Boolean(activeDropdownId)}>
             <View style={CreateWoUiStyles.moleculeIcon}>
-              <MoleculeIcon width={26} height={26} style={{marginTop: 2}} />
+              <MoleculeIcon width={26}
+                height={26} style=
+                {{marginTop: 2}} />
             </View>
           </TouchableOpacity>
 
@@ -2537,7 +2522,7 @@ const handleBackButtonModal = () => {
                             {/* {reason view} */}
                             {isReasonFieldVisible && (
                               <View
-                                style={{zIndex:996}}
+                                style={{zIndex: 996}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2685,11 +2670,11 @@ const handleBackButtonModal = () => {
                                           workOrderData.description?.length > 0
                                         ) {
                                           setInputHeights(
-                                            17 +
+                                            1 +
                                               e.nativeEvent.contentSize.height,
                                           );
                                         } else {
-                                          setInputHeights(36);
+                                          setInputHeights(40);
                                         }
                                       }}
                                       returnKeyType="done"
@@ -2700,12 +2685,13 @@ const handleBackButtonModal = () => {
                                 </View>
                               </View>
                             )}
+
                             {/* //Wocomment */}
 
                             {isworkCommentFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
-                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WOCOMMENT) ? 'none' : 'auto' }
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WOCOMMENT) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -3154,7 +3140,8 @@ const handleBackButtonModal = () => {
                                             <PhoneIcon
                                               width={iconSizeValue}
                                               height={iconSizeValue}
-                                              style={{marginRight: 10}}
+                                              style={{marginRight:
+                                                10}}
                                             />
                                           ) : (
                                             // <Image
@@ -3416,8 +3403,7 @@ const handleBackButtonModal = () => {
                                                           fontSize,
                                                         ),
                                                       color:
-                                                        item?.value ||
-                                                        item?.default_value
+                                                        item?.value || item?.default_value
                                                           ? '#000'
                                                           : Colors.black,
                                                     }}>
@@ -3520,13 +3506,13 @@ const handleBackButtonModal = () => {
           // onReset={() => {
           //   const formattedDate = '';
           //   const updatedFields = getAddFields?.map((field, i) => {
-          //     return i === selectedAddFieldDate?.index
-          //       ? { ...field, value: formattedDate }
-          //       : field;
-          //   });
-          //   handleAddFieldDateModal();
-          //   setgetAddFields(updatedFields);
-          // }}
+        //     return i === selectedAddFieldDate?.index
+        //       ? { ...field, value: formattedDate }
+        //       : field;
+        //   });
+        //   handleAddFieldDateModal();
+        //   setgetAddFields(updatedFields);
+        // }}
         />
       )}
 

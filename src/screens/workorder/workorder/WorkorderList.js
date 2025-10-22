@@ -41,6 +41,7 @@ const WorkorderList = ({
           onEndReachedThreshold={0.1}
           refreshing={isRefreshing}
           onRefresh={onRefresh}
+         ListFooterComponent={<View style={{ height: 30 }} />}
           renderItem={({item}) => {
             if (!item) {
               return null;
