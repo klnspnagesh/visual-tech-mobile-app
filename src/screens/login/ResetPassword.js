@@ -236,9 +236,9 @@ const isWeakPassword = (password) => {
       newUserPassRef.current.newPassword,
       newUserPassRef.current.confirmPassword,
     );
-    console.log(passwordValidationError,'passwordValidationError')
     if (passwordValidationError) {
       setEmailError(passwordValidationError);
+      setLoading(false);
       return;
     }
 

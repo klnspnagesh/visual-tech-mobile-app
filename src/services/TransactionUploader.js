@@ -32,7 +32,6 @@ const processedTransactionIds = new Set();
 const inProgressTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
-  console.log('uploadTransactionscalled');
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -464,7 +463,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     const result = await response.json();
 
     // Mark transaction as processed
-    console.log('yefdyfwdhgvwjdbvdw');
     processedTransactionIds.add(transactions[0].transaction_id);
     updateMobileClientOnSuccessfulServerRequest(
       transactions[0].transaction_id,
