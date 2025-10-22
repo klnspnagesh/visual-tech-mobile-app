@@ -288,6 +288,7 @@ const CreateContactModal = ({
 
 
   const handleSaveData = async () => {
+    Keyboard.dismiss();
     let validate = handleValidation();
     if (!validate) return;
   const uuidNo = await generateUuiduuidv4();
@@ -689,6 +690,19 @@ const CreateContactModal = ({
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
+
+
+  const handleFirstNameChange = text => {
+  const filteredText = text.replace(/[0-9]/g, '');
+  handleFirstName(filteredText);
+};
+
+
+const handleLastNameChange = text => {
+  const filteredText = text.replace(/[0-9]/g, '');
+  handleLastName(filteredText);
+};
+
   return (
     <View>
       <Modal
@@ -827,7 +841,8 @@ const CreateContactModal = ({
                           ]}
                           // multiline={true}
                           placeholder={Strings.MEDIA_FIRST_NAME}
-                          onChangeText={handleFirstName}
+                          keyboardType="default"
+                          onChangeText={handleFirstNameChange}
                           value={firstName}
                           ref={firstInputRef}
                         />
@@ -878,7 +893,7 @@ const CreateContactModal = ({
                           ]}
                           // multiline={true}
                           placeholder={Strings.MEDIA_LAST_NAME}
-                          onChangeText={handleLastName}
+                            onChangeText={handleLastNameChange} 
                           value={lastName}
                         />
                       </View>

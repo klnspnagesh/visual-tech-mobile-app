@@ -276,14 +276,14 @@ const MultiSelectDropDown = forwardRef(
               </Text>
               {item?.manufacturer_description && (
                 <Text style={{ color: '#555' }}>
-                  {item.manufacturer_description}
+                  {item?.manufacturer_description}
                 </Text>
               )}
             </View>
           </TouchableOpacity>
         );
       }}
-      keyExtractor={(item) => item[dropdownIdLabel].toString()}
+      keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }} // 👈 extra bottom space
       nestedScrollEnabled={false}
       style={styles.dropdownList}

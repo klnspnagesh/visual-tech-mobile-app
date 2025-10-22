@@ -139,159 +139,74 @@ export const selectAllManufactureTypes = async () => {
   }
 };
 
-export const selectAllStatus = async () => {
+export const loadAllDropdownData = async () => {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const selectQuery = 'SELECT * FROM status where sponsor_id=?;';
 
-    const allStatus = await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          selectQuery,
-          [loggedInSponsor],
-          (_tx, results) => {
-            const len = results.rows.length;
-            let allStatusArr = [];
-            for (let i = 0; i < len; i++) {
-              allStatusArr.push(results.rows.item(i));
-            }
-            allStatusArr = allStatusArr?.sort((a, b) =>
-              a?.status?.trim().localeCompare(b?.status?.trim()),
-            );
-            resolve(allStatusArr);
-          },
-          error => {
-            reject(error);
-          },
-        );
+    const queries = {
+      status: `
+        SELECT * 
+        FROM status 
+        WHERE sponsor_id = ? 
+        ORDER BY TRIM(status) ASC;
+      `,
+      callTypes: `
+        SELECT * 
+        FROM call_type 
+        WHERE sponsor_id = ? 
+        ORDER BY TRIM(call_type_code) ASC;
+      `,
+      woReasons: `
+        SELECT DISTINCT reason, reason_id, sponsor_id, request_code
+        FROM reason
+        WHERE sponsor_id = ?
+        ORDER BY reason ASC;
+      `,
+      workOrderTypes: `
+        SELECT *
+        FROM work_order_type
+        WHERE sponsor_id = ?
+        ORDER BY TRIM(work_order_type_code) ASC;
+      `,
+    };
+
+    // Helper to execute a single query and return array
+    const executeQuery = (sql) =>
+      new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            sql,
+            [loggedInSponsor],
+            (_tx, results) => {
+              const len = results.rows.length;
+              const arr = new Array(len);
+              for (let i = 0; i < len; i++) arr[i] = results.rows.item(i);
+              resolve(arr);
+            },
+            (_, error) => reject(error)
+          );
+        });
       });
-    });
 
-    await allStatusAssignArr(allStatus);
+    const [allStatus, allCallTypes, woReasons, allWorkOrderTypes] = await Promise.all([
+      executeQuery(queries.status),
+      executeQuery(queries.callTypes),
+      executeQuery(queries.woReasons),
+      executeQuery(queries.workOrderTypes),
+    ]);
 
-    return allStatus;
+    // Assign globally (if needed)
+    await Promise.all([
+      allStatusAssignArr(allStatus),
+      allCallTypesAssignArr(allCallTypes),
+      allReasonsAsssignArr(woReasons),
+      allWorkOrderTypesAssignArr(allWorkOrderTypes),
+    ]);
+
+    return { allStatus, allCallTypes, woReasons, allWorkOrderTypes };
+    
   } catch (error) {
-    throw error;
-  }
-};
-
-export const selectAllCallTypes = async () => {
-  try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const selectQuery = 'SELECT * FROM call_type WHERE sponsor_id=?;';
-
-    const allCallTypes = await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          selectQuery,
-          [loggedInSponsor],
-          (_tx, results) => {
-            const len = results.rows.length;
-            let allCallTypesArr = [];
-            for (let i = 0; i < len; i++) {
-              allCallTypesArr.push(results.rows.item(i));
-            }
-            allCallTypesArr = allCallTypesArr?.sort((a, b) =>
-              a?.call_type_code
-                ?.trim()
-                .localeCompare(b?.call_type_code?.trim()),
-            );
-            resolve(allCallTypesArr);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-
-    await allCallTypesAssignArr(allCallTypes);
-
-    return allCallTypes;
-  } catch (error) {
-    throw error;
-  }
-};
-
-
-export const selectWoReasonTypes = async () => {
-  try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const selectQuery = 'SELECT * FROM reason WHERE sponsor_id=?';
-    const woReasons = await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          selectQuery,
-          [loggedInSponsor],
-          (_tx, results) => {
-            const len = results.rows.length;
-            let allReasonArr = [];
-            for (let i = 0; i < len; i++) {
-              allReasonArr.push(results.rows.item(i));
-            }
-
-            const uniqueReasonsMap = new Map();
-            allReasonArr.forEach(item => {
-              const key = item.reason?.trim().toLowerCase();
-              if (!uniqueReasonsMap.has(key)) {
-                uniqueReasonsMap.set(key, item);
-              }
-            });
-            const uniqueReasons = Array.from(uniqueReasonsMap.values());
-            const sortedReasons = uniqueReasons.sort((a, b) =>
-              a.reason?.trim().localeCompare(b.reason?.trim())
-            );
-
-            resolve(sortedReasons);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-
-    await allReasonsAsssignArr(woReasons);
-    return woReasons;
-  } catch (error) {
-    throw error;
-  }
-};
-
-
-export const selectAllWorkOrderTypes = async () => {
-  try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const selectQuery = 'SELECT * FROM work_order_type WHERE sponsor_id=?;';
-
-    const allWorkOrderTypes = await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          selectQuery,
-          [loggedInSponsor],
-          async (_tx, results) => {
-            const len = results.rows.length;
-            let allWorkOrderTypesArr = [];
-            for (let i = 0; i < len; i++) {
-              allWorkOrderTypesArr.push(results.rows.item(i));
-            }
-            await allWorkOrderTypesAssignArr(allWorkOrderTypesArr);
-            allWorkOrderTypesArr = allWorkOrderTypesArr?.sort((a, b) =>
-              a?.work_order_type_code
-                ?.trim()
-                .localeCompare(b?.work_order_type_code?.trim()),
-            );
-            resolve(allWorkOrderTypesArr);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-
-    return allWorkOrderTypes;
-  } catch (error) {
+    console.error('Error loading dropdown data:', error);
     throw error;
   }
 };

@@ -46,7 +46,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Platform, StatusBar,View } from 'react-native';
+import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
@@ -56,6 +56,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
+   const {width} = useWindowDimensions();
   const {fontSize, iconSize} = useFontSize();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
@@ -488,7 +489,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
   };
 
   return (
-    <SafeAreaView style={{flex: 1}} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={{flex: 1,paddingBottom:width*10/100,backgroundColor:'white'}} edges={['top','bottom',]}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
