@@ -41,7 +41,6 @@ const WorkorderList = ({
           onEndReachedThreshold={0.1}
           refreshing={isRefreshing}
           onRefresh={onRefresh}
-         ListFooterComponent={<View style={{ height: 30 }} />}
           renderItem={({item}) => {
             if (!item) {
               return null;
@@ -71,5 +70,5 @@ const WorkorderList = ({
 export default WorkorderList;
 
 const styles = StyleSheet.create({
-  container: {flex: 1},
+  container: {flex: 1,backgroundColor:'white'},
 });
