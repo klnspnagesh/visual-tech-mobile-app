@@ -37,6 +37,7 @@ const CustomSearchDropdown = forwardRef(
       isRequired,
       placeholder,
       dropdownNameLabel,
+      dropDownDescription,
       dropdownIdLabel,
       isHighlight,
       onItemSelect,
@@ -79,9 +80,14 @@ const CustomSearchDropdown = forwardRef(
         onDropDownActive(dropDownLabel);
       }
       setTextInput(text);
-      const filtered = data.filter(item =>
-        item[dropdownNameLabel]?.toLowerCase().includes(text.toLowerCase()),
-      );
+
+      const lowerText = text.toLowerCase();
+      const filtered = data.filter(item => {
+        const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
+        const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
+        return nameMatch || descriptionMatch;
+      });
+
       setFilteredData(filtered);
     };
 
@@ -186,6 +192,7 @@ const CustomSearchDropdown = forwardRef(
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
                   <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
+                  {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                 </TouchableOpacity>
               )}
               keyExtractor={item => item[dropdownIdLabel].toString()}

@@ -931,6 +931,7 @@ export const ORIGINALEQPTMASTERFIELDS = {
   EQUIPMENTTYPE: 'equipment_type',
   EQPTLOCATION: 'location',
   EQPTMANUFACTURER: 'manufacturer_code',
+  EQPTMANUFACTURDESC: 'manufacturer_description',
   EQPTMODAL: 'model_number',
   EQPTSERIAL: 'serial_number',
   EQPTNOTE: 'note',

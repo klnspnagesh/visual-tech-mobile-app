@@ -1661,6 +1661,7 @@ const EquipementUI = ({
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                         equipementUI_keys.Equipment_Manufacturer,
                       )}
+                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
                       dropdownIdLabel={'manufacturer_id'}
                       dropdownNameLabel={
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
