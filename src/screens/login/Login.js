@@ -202,7 +202,6 @@ const Login = ({ navigation, EsLintIssues }) => {
       await runOnLoginSuccessDirectly();
 
       const res = await workorderListAsync();
-      console.log(res,'resresresresres')
       if (!res?.data) throw new Error('workorderListAsync returned no data');
 
       await new Promise(resolve => {

@@ -74,17 +74,6 @@ const AddEquipmentCard = ({
       if (equipment?.length > 0) {
         const woWfIds = [woWfId]
         db.transaction(tx => {
-          const isNumeric = /^\d+$/.test(String(equipment[0]?.equipment_id));
-        if (type === 'add') {  if (!isNumeric) {
-            tx.executeSql(
-              'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
-              [MathTruncHandler(equipment[0]?.equipment_id), custNo],
-              (tx, deleteResults) => {
-                const equipmentDeleted = deleteResults.rowsAffected > 0;
-              },
-            );
-          }}
-    
           for (let i = 0; i < woWfIds?.length; i++) {
             tx.executeSql(
               `UPDATE work_order_workflow

@@ -1448,7 +1448,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
       );
 
         const NonReq = NonRequiredStepRules(selectedStep);
-        console.log(NonReq, selectedStep, 'NonReq');
         if (NonReq) {
           const uuidNo = await generateUuiduuidv4();
           updateStepComplete(inputitem?.workorder_step_id, false, uuidNo);

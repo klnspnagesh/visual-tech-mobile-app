@@ -1202,7 +1202,14 @@ export const getMultiplePdfs = async () => {
       );
 
       const data = await response.json(); // Await the json() promise
-      return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
+      return {
+        master_form_id: it.master_form_id,
+        pdfData:{
+          ...data,
+          pdf_mapping_fields: it?.pdf_mapping_fields,
+          pdf_original_fields: it?.pdf_original_fields,
+        }
+        }; // Return structured data
     } catch (err) {
       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
     }

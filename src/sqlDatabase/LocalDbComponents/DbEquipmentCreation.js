@@ -727,7 +727,7 @@ export const deleteEquipmentByIdLocal = (
     }
 
     db.transaction(tx => {
-      const isNumeric = /^\d+$/.test(equipmentId);
+      const isNumeric = /^\d+$/.test(MathTruncHandler(equipmentId));
       if (!isNumeric) {
         tx.executeSql(
           'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',

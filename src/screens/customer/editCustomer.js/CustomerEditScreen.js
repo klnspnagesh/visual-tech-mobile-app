@@ -135,9 +135,8 @@ const CustomerEditScreen = ({route, navigation}) => {
         ? {...field, value: formattedDate}
         : field;
     });
-
-    setcustAdditionalFields(updatedFields);
     handleAddFieldDateModal();
+    setcustAdditionalFields(updatedFields);
   };
 
   const getSelectedFieldDate = () => {
@@ -1284,17 +1283,17 @@ const CustomerEditScreen = ({route, navigation}) => {
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
         display="inline"
-        onReset={() => {
-          const formattedDate = '';
-          const updatedFields = custAdditionalFields?.map((field, i) => {
-            return i === selectedAddFieldDate?.index
-              ? {...field, value: formattedDate}
-              : field;
-          });
+        // onReset={() => {
+        //   const formattedDate = '';
+        //   const updatedFields = custAdditionalFields?.map((field, i) => {
+        //     return i === selectedAddFieldDate?.index
+        //       ? {...field, value: formattedDate}
+        //       : field;
+        //   });
 
-          setcustAdditionalFields(updatedFields);
-          handleAddFieldDateModal();
-        }} // Your reset function
+        //   setcustAdditionalFields(updatedFields);
+        //   handleAddFieldDateModal();
+        // }} // Your reset function
         clearTextIOS="Reset" // Optionally customize the button text
       />
     </KeyboardAvoidingView>

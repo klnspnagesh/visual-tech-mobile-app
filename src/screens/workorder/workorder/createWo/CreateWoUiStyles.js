@@ -430,7 +430,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: '#585A5B',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontWeight: '400',
-    lineHeight: 16,
+    // lineHeight: 16,
   }),
   headingTextred: fontSize => ({
     fontFamily: FontsFamily.ROBOTO,

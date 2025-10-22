@@ -1329,8 +1329,6 @@ const closeSignatureModal = () => {
     localinpObj,
     companyId,
   ) => {
-    console.log(img, 'handleimgChange',
-      inpObj,)
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -5766,20 +5764,20 @@ const closeSignatureModal = () => {
               ? moment(localDateAndTime?.selectedEndDate, 'M/D/YYYY').toDate()
               : undefined
           }
-          onReset={() => {
-            const fallbackDate = originalSelectedStartDate || '';
+          // onReset={() => {
+          //   const fallbackDate = originalSelectedStartDate || '';
 
-            setLocalDateAndTime(prev => {
-              const updated = { ...prev, selectedStartDate: fallbackDate };
-              const stringify = JSON.stringify(updated);
-              item.content_note = stringify;
-              addinputFunction(item, stringify, '');
-              return updated;
-            });
+          //   setLocalDateAndTime(prev => {
+          //     const updated = { ...prev, selectedStartDate: fallbackDate };
+          //     const stringify = JSON.stringify(updated);
+          //     item.content_note = stringify;
+          //     addinputFunction(item, stringify, '');
+          //     return updated;
+          //   });
 
-            // Don't close the modal
-            // setStartDateModalIsVisible(false);
-          }}
+          //   // Don't close the modal
+          //   // setStartDateModalIsVisible(false);
+          // }}
           clearTextIOS="Reset" // Optionally customize the button text
         />)}
         {endDateModalIsVisible && (<DateTimePickerModal
@@ -5818,22 +5816,22 @@ const closeSignatureModal = () => {
             // removeLocalDateAndTimeKey('selectedEndDate');
             setEndDateModalIsVisible(false);
           }}
-          onReset={() => {
-            const fallbackDate = originalSelectedEndDate || '';
+          // onReset={() => {
+          //   const fallbackDate = originalSelectedEndDate || '';
 
-            setLocalDateAndTime(prev => {
-              const updated = { ...prev, selectedEndDate: fallbackDate };
-              const stringify = JSON.stringify(updated);
+          //   setLocalDateAndTime(prev => {
+          //     const updated = { ...prev, selectedEndDate: fallbackDate };
+          //     const stringify = JSON.stringify(updated);
 
-              // Update the original item and call your external function
-              item.content_note = stringify;
-              addinputFunction(item, stringify, '');
+          //     // Update the original item and call your external function
+          //     item.content_note = stringify;
+          //     addinputFunction(item, stringify, '');
 
-              return updated;
-            });
+          //     return updated;
+          //   });
 
-            // Don’t close the modal — keep it open
-          }}
+          //   // Don’t close the modal — keep it open
+          // }}
           minimumDate={
             localDateAndTime?.selectedStartDate
               ? moment(localDateAndTime?.selectedStartDate, 'M/D/YYYY').toDate()
