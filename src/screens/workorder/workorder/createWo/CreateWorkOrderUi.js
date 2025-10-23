@@ -770,19 +770,35 @@ const roundUpToNextHalfHour = timeString => {
   }
   }, [getTechniciansList, route]);
 
-    const fetchFormattedPhone = async (contactList) => {
-      const sponsorCountry = await getSponsorCountry();
+const fetchFormattedPhone = async (contactList) => {
+  try {
+    const sponsorCountry = await getSponsorCountry();
     
-          const parsedNumber = parsePhoneNumberFromString(
-            contactList?.telephone,
-            getCountryCodeFromName(sponsorCountry?.country) || 'US'
-          );
-          const formattedPhone =
-            parsedNumber && isValidPhoneNumber(parsedNumber.number)
-              ? parsedNumber.formatNational()
-              : contactList?.telephone;
-          return formattedPhone
-    };
+    if (!sponsorCountry) {
+      throw new Error('Sponsor country could not be fetched');
+    }
+
+    const parsedNumber = parsePhoneNumberFromString(
+      contactList?.telephone,
+      getCountryCodeFromName(sponsorCountry?.country) || 'US'
+    );
+
+    if (!parsedNumber) {
+      throw new Error(`Could not parse phone number: ${contactList?.telephone}`);
+    }
+
+    const formattedPhone =
+      parsedNumber && isValidPhoneNumber(parsedNumber.number)
+        ? parsedNumber.formatNational()
+        : contactList?.telephone;
+    return formattedPhone;
+    
+  } catch (error) {
+    console.error('Error fetching or formatting phone number:', error);
+    return contactList?.telephone; // Fallback to original phone number if there's an error
+  }
+};
+
 
   const handleDateConfirm = date => {
     const formattedDate = date.toISOString().split('T')[0];
@@ -814,8 +830,9 @@ const roundUpToNextHalfHour = timeString => {
     handleTimePickerModal();
   };
 
-  const getContactFromStorage = React.useCallback(item => {
-    setcustomerContact(item);
+  const getContactFromStorage = React.useCallback(async item => {
+    const formattedPhone = await fetchFormattedPhone(item);
+    setcustomerContact({ ...item, telephone: formattedPhone });
     setWorkOrderData(prev => ({
       ...prev,
       contact_id: item.contact_id,
@@ -827,7 +844,9 @@ const roundUpToNextHalfHour = timeString => {
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
+    console.log('sghthdhhd>>>>>', contactstoredId)
     const res = await getDbContactdata(contactstoredId);
+    console.log(res, 'res>>>>')
     setWorkOrderData(prev => ({
       ...prev,
       address: [
@@ -841,6 +860,7 @@ const roundUpToNextHalfHour = timeString => {
         .join(', '),
       contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
     }));
+    console.log(item, 'assabhdbhas>>>>', res[0])
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
@@ -3035,7 +3055,6 @@ const handleBackButtonModal = () => {
                             )}
                           </View>
                         </View>
-                        <View></View>
 
                         {iscontactEmpty ? (
                           <View style={CreateWoUiStyles.custEquipNbrView}>
@@ -3085,7 +3104,7 @@ const handleBackButtonModal = () => {
                                             )}>
                                             <View
                                               style={CreateWoUiStyles.iconImg}>
-                                              {customerContact?.picture ? (
+                                              {(customerContact?.picture && customerContact?.picture !== "null") ? (
                                                 <Image
                                                   source={{
                                                     uri: getImageUri(

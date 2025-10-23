@@ -80,15 +80,20 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
 
 
 const fetchFormattedPhone = async (contactList) => {
+try {
   const sponsorCountry = await getSponsorCountry();
 
   const updatedContacts = await Promise.all(
     contactList.map(async (item) => {
+    try {
+      if (!item) {
+        console.warn('Skipping invalid contact item:', item);
+        return item; 
+      }
       const parsedNumber = parsePhoneNumberFromString(
         item?.telephone,
         getCountryCodeFromName(sponsorCountry?.country) || 'US'
       );
-
       const formattedPhone =
         parsedNumber && isValidPhoneNumber(parsedNumber.number)
           ? parsedNumber.formatNational()
@@ -98,10 +103,17 @@ const fetchFormattedPhone = async (contactList) => {
         ...item,
         formattedPhone,
       };
+    } catch (error) {
+      console.error('Error formatting phone number for item:', item, error);
+      return item; 
+    }
     })
   );
 
   setFilteredData(updatedContacts);
+} catch (error) {
+  console.error('Error fetching formatted phone numbers:', error);
+}
 };
 
 
@@ -139,7 +151,8 @@ const fetchFormattedPhone = async (contactList) => {
 
 
   const handleContactPress = async (selectedItem) => {
-   if(route?.params?.newPrimaryContact != null) {
+    try {
+      if (route?.params?.newPrimaryContact != null) {
         const uuidNo = await generateUuiduuidv4();
         let custdata = {
           device_local_db_id: 0,
@@ -154,18 +167,26 @@ const fetchFormattedPhone = async (contactList) => {
 
         const responseData = await CustomerContactAsyn(custdata);
 
-     const resContactSave = await DbContactSave(
-       responseData?.data,
-       responseData?.data.contact_id,
-       responseData?.data.contact_id === 0 ? 'Add' : 'Edit',
-     );
+      const resContactSave = await DbContactSave(
+        responseData?.data,
+        responseData?.data.contact_id,
+        responseData?.data.contact_id === 0 ? 'Add' : 'Edit',
+      );
 
-await updateWorkOrderContactId(route?.params?.woNo, responseData?.data.contact_id);
-      route?.params?.newPrimaryContact(responseData)
-   }
-    route?.params?.getContactFromStorage != null &&  route?.params?.getContactFromStorage(selectedItem);
-     navigation.goBack();
+        await updateWorkOrderContactId(route?.params?.woNo, responseData?.data.contact_id);
+        route?.params?.newPrimaryContact(responseData);
+      }
+
+      if (route?.params?.getContactFromStorage != null) {
+        route?.params?.getContactFromStorage(selectedItem);
+      }
+
+      navigation.goBack();
+    } catch (error) {
+      console.error('Error handling contact press:', error);
+    }
   };
+
 
 
     const handleEditDetails = data => {

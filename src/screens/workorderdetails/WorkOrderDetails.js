@@ -567,18 +567,22 @@ const WorkOrderDetails = ({ route, navigation }) => {
   }, [ sono]);
 
   const fetchFormattedPhone = async (contactList) => {
-    const sponsorCountry = await getSponsorCountry();
-  
-        const parsedNumber = parsePhoneNumberFromString(
-          contactList?.telephone,
-          getCountryCodeFromName(sponsorCountry?.country) || 'US'
-        );
-  
-        const formattedPhone =
-          parsedNumber && isValidPhoneNumber(parsedNumber.number)
-            ? parsedNumber.formatNational()
-            : contactList?.telephone;
-        return formattedPhone
+    try {
+      const sponsorCountry = await getSponsorCountry();
+
+      if (!contactList?.telephone) return contactList?.telephone;
+
+      const parsedNumber = parsePhoneNumberFromString(
+        contactList.telephone,
+        getCountryCodeFromName(sponsorCountry?.country) || 'US'
+      );
+
+      return parsedNumber && isValidPhoneNumber(parsedNumber.number)
+        ? parsedNumber.formatNational()
+        : contactList.telephone;
+    } catch {
+      return contactList?.telephone;
+    }
   };
 
   const handlerLongClick = tag => {
