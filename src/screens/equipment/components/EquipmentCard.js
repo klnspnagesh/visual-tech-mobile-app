@@ -576,6 +576,18 @@ const EquipmentCard = ({
       navigation: navigation,
     });
   };
+
+  const closeShowMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    setEqpDeleteModalVisible(false)
+  }
+
+  const DeleteEquipment = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    HandleEquipdelete();
+  }
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
@@ -872,19 +884,11 @@ const EquipmentCard = ({
         DeleteItem={eqpDeleteItem}
         eqpDeletemodalVisible={eqpDeletemodalVisible}
         equipDeleteProgress={equipDeleteProgress}
-        handleMessageModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-          HandleEquipdelete();
-        }}
+        handleMessageModal={DeleteEquipment}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
         type={'equipmentDelete'}
-        closeModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-          setEqpDeleteModalVisible(false)
-        }}
+        closeModal={closeShowMessageModal}
       />)}
           {TagNameModalVisible && (<TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
@@ -929,21 +933,6 @@ const EquipmentCard = ({
             TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
             specificStepItem={attachmentItem?.reference_id}
           />)}
-      {/* {messageModalVisible && (<ShowMessageModal
-        handleMessageModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-          HandleEquipdelete();
-        }}
-        messageModalVisible={messageModalVisible}
-        showMessage={showMessage}
-        type={'equipmentDelete'}
-        closeModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-          setEqpDeleteModalVisible(false)
-        }}
-      />)} */}
           </>
   );
 };
