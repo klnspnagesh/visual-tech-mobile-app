@@ -1,45 +1,175 @@
-# Resolve react_native_pods.rb with node to allow for hoisting
+# $VCEnableFrameProcessors = false
 
-require Pod::Executable.execute_command('node', ['-p',
-  'require.resolve(
-    "react-native/scripts/react_native_pods.rb",
-    {paths: [process.argv[1]]},
-  )', __dir__]).strip
+# def node_require(script)
+#   # Resolve script with node to allow for hoisting
+#   require Pod::Executable.execute_command('node', ['-p',
+#     "require.resolve(
+#       '#{script}',
+#       {paths: [process.argv[1]]},
+#     )", __dir__]).strip
+# end
 
-platform :ios, min_ios_version_supported
+# # Use it to require both react-native's and this package's scripts:
+# node_require('react-native/scripts/react_native_pods.rb')
+# node_require('react-native-permissions/scripts/setup.rb')
+
+# $RNReactNativePath = '../node_modules/react-native'
+
+# platform :ios, '15.1'
+# prepare_react_native_project!
+
+# # Setup iOS permissions for react-native-permissions
+# setup_permissions([
+#   'Camera',
+#   'LocationAccuracy',
+#   'LocationAlways',
+#   'LocationWhenInUse',
+#   'MediaLibrary',
+#   'Microphone',
+#   'Notifications',
+#   'PhotoLibrary',
+#   'PhotoLibraryAddOnly',
+# ])
+
+# # Optional: enable use_frameworks for VisionCamera compatibility if needed
+# linkage = ENV['USE_FRAMEWORKS']
+# if linkage
+#   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+#   use_frameworks! :linkage => linkage.to_sym
+
+#   # Disable static framework transitive dependency checks
+#   Pod::Installer::Xcode::TargetValidator.send(:define_method, :verify_no_static_framework_transitive_dependencies) {}
+# end
+
+# target 'VTMAPP' do
+#   config = use_native_modules!
+
+#   pod 'GoogleUtilities', :modular_headers => true
+#   pod 'react-native-sqlite-storage', :path => '../node_modules/react-native-sqlite-storage'
+#   pod 'ComPDFKit', podspec: 'https://www.compdf.com/download/ios/cocoapods/xcframeworks/compdfkit/2.3.0.podspec'
+#   pod 'ComPDFKit_Tools', podspec: 'https://www.compdf.com/download/ios/cocoapods/xcframeworks/compdfkit_tools/2.3.0.podspec'
+
+#   use_react_native!(
+#     :path => config[:reactNativePath],
+#     :app_path => "#{Pod::Config.instance.installation_root}/.."
+#   )
+
+#   target 'VTMAPPTests' do
+#     inherit! :complete
+#     # Pods for testing
+#   end
+
+#   post_install do |installer|
+#     react_native_post_install(
+#       installer,
+#       config[:reactNativePath],
+#       :mac_catalyst_enabled => false
+#     )
+
+#     # Patch specific GoogleDataTransport version
+#     installer.pod_targets.each do |pod|
+#       if pod.name == 'GoogleDataTransport'
+#         def pod.version
+#           Gem::Version.new('9.4.1')
+#         end
+#       end
+#     end
+
+#     # Fix arm64 simulator issues (especially on M1/M2)
+#     installer.pods_project.targets.each do |target|
+#       target.build_configurations.each do |config|
+#         config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
+#       end
+#     end
+#   end
+# end
+
+
+$VCEnableFrameProcessors = false 
+
+def node_require(script)
+  # Resolve script with node to allow for hoisting
+  require Pod::Executable.execute_command('node', ['-p',
+    "require.resolve(
+      '#{script}',
+      {paths: [process.argv[1]]},
+    )", __dir__]).strip
+end
+
+# Load react-native & permissions scripts
+node_require('react-native/scripts/react_native_pods.rb')
+node_require('react-native-permissions/scripts/setup.rb')
+
+$RNReactNativePath = '../node_modules/react-native'
+
+platform :ios, '15.1'
 prepare_react_native_project!
 
+# Setup permissions for iOS
+setup_permissions([
+  'Camera',
+  'LocationAccuracy',
+  'LocationAlways',
+  'LocationWhenInUse',
+  'MediaLibrary',
+  'Microphone',
+  'Notifications',
+  'PhotoLibrary',
+  'PhotoLibraryAddOnly',
+])
 
+# If you ever want to enable use_frameworks via env:
+#   USE_FRAMEWORKS=static pod install
+#   or
+#   USE_FRAMEWORKS=framework pod install
+# But you DO NOT need it currently.
+if ENV['USE_FRAMEWORKS']
+  Pod::UI.puts "⚙️ Configuring Pod with use_frameworks: #{ENV['USE_FRAMEWORKS']}".green
+  use_frameworks! linkage: ENV['USE_FRAMEWORKS'].to_sym
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
+  # Disable transitive dependency check
+  Pod::Installer::Xcode::TargetValidator.send(
+    :define_method, :verify_no_static_framework_transitive_dependencies
+  ) {}
 end
 
 target 'VTMAPP' do
   config = use_native_modules!
 
+  pod 'GoogleUtilities', :modular_headers => true  
+  pod 'react-native-sqlite-storage', :path => '../node_modules/react-native-sqlite-storage'
+
+pod "ComPDFKit", podspec:'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit.podspec'
+pod "ComPDFKit_Tools", podspec:'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit_Tools.podspec'
 
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
-    :app_path => "#{Pod::Config.instance.installation_root}/.."
+    :app_path => "#{Pod::Config.instance.installation_root}/..",
+    :hermes_enabled => true
   )
 
-  target 'VTMAPPTests' do
-    inherit! :complete
-    # Pods for testing
-  end
 
   post_install do |installer|
-     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
       config[:reactNativePath],
-      :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
+      mac_catalyst_enabled: false
     )
 
+    # Patch specific GoogleDataTransport version
+    installer.pod_targets.each do |pod|
+      if pod.name == 'GoogleDataTransport'
+        def pod.version
+          Gem::Version.new('9.4.1')
+        end
+      end
+    end
+
+    # Fix arm64 simulator issues on Apple Silicon
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
+      end
+    end
   end
 end

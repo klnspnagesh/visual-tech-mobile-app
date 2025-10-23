@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {equipement_type} from '../../utils/constants';
 import Strings from '../../utils/Strings';
@@ -32,7 +32,6 @@ const fetchSingeResultSet = request => {
             const referenceType = refType.find(
               it => it?.id === requestBody?.reference_type,
             )?.return;
-
             if (referenceType === 'WORKFLOW') {
               query =
                 'SELECT wow.work_order_id, wow.label_workflow, wow.note, wo.customer_id,wo.status,wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
@@ -55,7 +54,6 @@ const fetchSingeResultSet = request => {
             } else {
               innerReject(new Error('Invalid reference type'));
             }
-
             parameters.push(MathTruncHandler(requestBody?.reference_id));
 
             tx.executeSql(
@@ -65,6 +63,7 @@ const fetchSingeResultSet = request => {
                 if (res.rows.length > 0) {
                   const rowItem = res.rows.item(0);
                   let response = {...requestBody}; // Copying requestBody object
+
                   if (referenceType === 'WORKORDER') {
                     response.customer_id = rowItem.customer_id;
                     response.customer_name = rowItem.customer_name;
@@ -135,7 +134,13 @@ export const findByRecordeRcentViewExists = async (
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND work_order_id = ? AND sponsor_id = ?',
-          [viewType, MathTruncHandler(referenceId), referenceType, MathTruncHandler(workorderId), loggedInSponsor],
+          [
+            viewType,
+            MathTruncHandler(referenceId),
+            referenceType,
+            MathTruncHandler(workorderId),
+            loggedInSponsor,
+          ],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 
@@ -214,14 +219,14 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM recent_view WHERE work_order_id = ? AND recent_view_id=?',
-          [woId, recentViewId],
+          [Number(woId), recentViewId],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 
             if (count > 0) {
               tx.executeSql(
                 'DELETE FROM recent_view WHERE work_order_id = ? AND  recent_view_id = ?',
-                [woId, recentViewId],
+                [Number(woId), recentViewId],
                 () => {
                   resolve(true);
                 },

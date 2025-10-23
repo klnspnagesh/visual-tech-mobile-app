@@ -73,3 +73,28 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
     }
   });
 };
+
+export const updateWorkOrderContactId = (workOrderId, contactId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE work_order SET contact_id = ? WHERE work_order_id = ?',
+          [contactId, workOrderId],
+          (_, result) => {
+            console.log(result,'asdgsgh')
+            resolve(result);
+          },
+          (_, error) => {
+            console.log(error,'askjdhskjtest')
+            reject(error);
+            return false;
+          },
+        );
+      },
+      error => {
+        reject(error);
+      },
+    );
+  });
+};

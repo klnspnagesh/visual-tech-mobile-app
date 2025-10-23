@@ -1,5 +1,5 @@
+import {View, Text, StyleSheet} from 'react-native';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
 import Pdf from 'react-native-pdf';
 
 const MyPDFViewer = ({navigation, route}) => {
@@ -14,12 +14,8 @@ const MyPDFViewer = ({navigation, route}) => {
       <Pdf
         source={source}
         trustAllCerts={false}
-        onLoadComplete={(numberOfPages, filePath) => {
-          console.log(`Number of pages: ${numberOfPages}`);
-        }}
-        onPageChanged={(page, numberOfPages) => {
-          console.log(`Current page: ${page}`);
-        }}
+        onLoadComplete={(numberOfPages, filePath) => {}}
+        onPageChanged={(page, numberOfPages) => {}}
         onError={error => {
           console.error(error);
         }}

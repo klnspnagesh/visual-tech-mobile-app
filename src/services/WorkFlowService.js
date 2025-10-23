@@ -117,7 +117,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     const newObj = {
       file_type: inpObj.file_type,
       filename: inpObj.filename,
-      content: inpObj.content,
+      content: inpObj?.content,
       work_order_id: isNaN(Number(inpObj.work_order_id))
         ? String(inpObj.work_order_id)
         : Number(inpObj.work_order_id),
@@ -133,7 +133,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
     await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
-
     const results = await insertTransactionFun(
       'attachment',
       'Add',
@@ -144,23 +143,19 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       newObj,
       inpObj?.isConnected,
     );
-
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
       transId[0]?.transaction_id,
       inpObj?.uuid_uuid,
     );
-
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
       handleAttachmentTable,
       inpObj?.isConnected
     );
-
     if (results.rowsAffected > 0) {
       await selectUUID();
     }
-
     // 🔒 Separated try-catch for the fetch block
 
     let res = null;
@@ -179,6 +174,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
           JSON.stringify(newObj),
         );
         const resJson = await response.json();
+        console.log(resJson,'resJsonresJson255')
         // if (inpObj.reference_type === notesTagsTypes.work_order) {
         //   EventRegister.emit('EventListener for Library add', inpObj);
         //   return;
@@ -225,7 +221,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       return false;
     }
   } catch (error) {
-    console.error('PostAttachMediaAsync Error:>>>>>>>>>', error);
     return false;
   }
 };
@@ -272,7 +267,6 @@ export const UpdateWorkorderstep = async inpObj => {
       action: APIMETHODS.POST,
       uuid: inpObj?.uuid_id
     };
-
     await insertTransactionFun(
       'step complete',
       'Add',
@@ -406,7 +400,7 @@ export const deleteWorkFlowAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${MathTruncHandler(
+      `/workorder_workflow/workflow/${MathTruncHandler(workflow_id)}/workorder_workflow/${MathTruncHandler(
         work_order_workflow_id,
       )}/workorder_id/${MathTruncHandler(sono)}/${uuidNo}`;
     await addTransactionInUUID('', uuidNo);
@@ -793,14 +787,14 @@ export const workflowApiCall = async (
                   data?.WoWorkflow?.work_order_workflow_id != null
                   ? Number(data?.WoWorkflow?.work_order_workflow_id)
                   : 0, // zero
-                request_body?.uuid, // Client-TransactionId
+                  uuid_id,
                 data ? JSON.stringify(data) : null,
               );
 
               await UpdateTransactionInUUID(
                 data,
                 transId[0].transaction_id, // Client-TransactionId
-                request_body?.uuid,
+                uuid_id
               );
             },
           );
@@ -861,6 +855,7 @@ export const automationWorkflowsApiCall = async (
         //     },
         //   );
         // }
+        console.log(resJson,'resJsonresJson')
         return resJson;
       });
 
@@ -1015,7 +1010,6 @@ export const insertWorkflowData = (dataArray, steps) => {
               }
             });
           });
-
           Promise.all(promises)
             .then(() => {
               resolve({

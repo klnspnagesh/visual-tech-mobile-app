@@ -38,3 +38,16 @@ export const getLoginTimeStampStorageAsync = async key => {
     return timeStamp;
   } catch (e) {}
 };
+
+
+
+export const getSponsorCountry = async () => {
+  const country = await AsyncStorage.getItem('sponsorCountry');
+  const callingCode = await AsyncStorage.getItem('sponsorCallingCode');
+  return {country, callingCode};
+};
+
+export const setSponsorCountry = async (country, callingCode) => {
+  await AsyncStorage.setItem('sponsorCountry', country);
+  await AsyncStorage.setItem('sponsorCallingCode', callingCode);
+};

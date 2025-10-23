@@ -7,8 +7,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
-  Platform,
-  Image,
+  LayoutAnimation,
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -19,6 +18,7 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {forgetPasswordAPI} from '../../services/AuthService';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
@@ -27,10 +27,10 @@ import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ForgetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
+
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
     state;
   const {fontSize} = useFontSize();
-
   const [username, setUsername] = React.useState('');
   const [userEmail, setUserEmail] = React.useState('');
   const [resetEmail, setResetEmail] = React.useState('');
@@ -38,6 +38,7 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
   const orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
   const [isModalVisible, setIsModalVisible] = React.useState(false);
+
   const [loading, setLoading] = React.useState(false);
 
   const validateField = value => {
@@ -47,6 +48,7 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
       username: /^[A-Za-z][A-Za-z0-9._-]{2,15}$/,
       phone: /^\+?[1-9]\d{1,14}$/,
     };
+
     if (regexPatterns.email.test(value)) {
       return {isValid: true, type: 'email'};
     } else if (regexPatterns.username.test(value)) {
@@ -83,7 +85,6 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
     setisValid(true);
     const trimmedUsername = username.trim();
     const trimmedEmail = userEmail.trim();
-
     if (!trimmedUsername && !trimmedEmail) {
       setEmailError('');
       return;
@@ -96,14 +97,21 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
 
     setisValid(false);
     setEmailError('');
-    setLoading(true);
 
+    setLoading(true);
     try {
       const response = await forgetPasswordAPI(userEmail);
       setResetEmail(response?.data);
       handleClearPassword();
+      // SubNavigation({
+      //   to: LOGIN,
+      //   params: '',
+      //   navigation: navigation,
+      // });
       handleHideResetPin();
       handleOpenModal();
+
+      // Alert.alert(response.reason);
     } catch (error) {
       handleOpenModal();
       // setEmailError(error.message || 'An error occurred');

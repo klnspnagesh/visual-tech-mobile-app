@@ -40,10 +40,7 @@ const CustomDropdown = ({
           {selectedValue ? selectedValue : 'Please enter Manufacturer'}
         </Text>
         {/* Uncomment if you want to add an icon */}
-        <Icon
-          name={isOpen ? 'arrow-up' : 'arrow-down'}
-          style={iconStyle}
-        />
+        <Icon name={isOpen ? 'arrow-up' : 'arrow-down'} style={iconStyle} />
       </TouchableOpacity>
 
       {isOpen && (

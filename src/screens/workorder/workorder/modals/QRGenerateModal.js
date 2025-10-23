@@ -13,6 +13,7 @@ import RNQRGenerator from 'rn-qr-generator';
 import {makeImageFromView} from '@shopify/react-native-skia';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 import {
@@ -22,7 +23,7 @@ import {
 } from '../../../../utils/Values';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 import {useFontSize} from '../../../../components/FontSizeContext';
-import {CameraRoll} from '@react-native-camera-roll/camera-roll';
+import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
@@ -49,15 +50,15 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       }
 
       const base64 = snapshot.encodeToBase64();
-      let path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
+      const fileName = `QRCode_${Date.now()}.png`;
 
-      // Check if the file already exists and modify the name if necessary
-      let fileIndex = 1;
-      while (await RNFS.exists(path)) {
-        path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}_${fileIndex}.png`;
-        fileIndex++;
+      let path;
+
+      if (Platform.OS === 'ios') {
+        path = `${RNFS.CachesDirectoryPath}/${fileName}`; // Temporary storage
+      } else {
+        path = `${RNFS.PicturesDirectoryPath}/${fileName}`;
       }
-
       await RNFS.writeFile(path, base64, 'base64');
 
       await RNFS.writeFile(path, base64, 'base64');

@@ -163,22 +163,20 @@ const verifyData = workflowStepId => {
       (_tx, results) => {
         if (results.rows.length > 0) {
           const step = results.rows.item(0);
+          const field = step.master_form_field;
 
-          // Optional: try parsing if it's a string
-          if (typeof step.master_form_field === 'string') {
+          if (typeof field === 'string' && field.trim().length > 0) {
             try {
-              const parsed = JSON.parse(step.master_form_field);
+              const parsed = JSON.parse(field);
             } catch (err) {
-              console.error('Error parsing master_form_field:', err.message);
+              console.log('Raw value:', field); // Log the raw JSON for debugging
             }
+          } else {
           }
         } else {
-          console.warn('No workflow step found for ID:', workflowStepId);
         }
       },
-      (_tx, error) => {
-        console.error('SQL error:', error);
-      },
+      (_tx, error) => {},
     );
   });
 };

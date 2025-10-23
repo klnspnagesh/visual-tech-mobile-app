@@ -27,7 +27,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   const renderItemPartNum = (item, index, isSelected) => {
     return (
       <View key={index} style={styles.valueStyle}>
-        <Text style={{textAlign: 'center'}}>{item?.value}</Text>
+        <Text style={{textAlign: 'center',color:Colors.black}}>{item?.value}</Text>
       </View>
     );
   };

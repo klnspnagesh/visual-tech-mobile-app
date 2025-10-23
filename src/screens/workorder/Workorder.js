@@ -15,7 +15,7 @@ import {
   getModifiedWoByDate,
 } from '../../services/AuthService';
 
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {
   getUserFromStorageAsync,
   saveLoginTimeStampAsync,
@@ -35,17 +35,18 @@ import {
 } from '../../utils/Values';
 
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
-import { useFontSize } from '../../components/FontSizeContext';
+import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { fetchWoList } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 import db from '../../sqlDatabase/SqliteMainDb';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Platform, StatusBar,View } from 'react-native';
+import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
@@ -53,10 +54,11 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
-const Workorder = ({ navigation, route }) => {
-  const { resetState } = useTabData();
-  const { fontSize, iconSize } = useFontSize();
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+const Workorder = ({navigation, route}) => {
+  const {resetState} = useTabData();
+   const {width} = useWindowDimensions();
+  const {fontSize, iconSize} = useFontSize();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [selectedStatus, setSelectedStatus] = useState([]);
 
@@ -78,9 +80,18 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
     }
   };
 
-  // BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-  // configureBackgroundFetch();
-  // uploadTransactions();
+  // if (Platform.OS === 'ios') {
+  //   const backgroundFetchHeadlessTask = async event => {
+  //     if (event.taskId) {
+  //       await uploadTransactions();
+  //       BackgroundFetch.finish(event.taskId);
+  //     }
+  //   };
+
+  //   BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+  //   configureBackgroundFetch();
+  //   // uploadTransactions();
+  // }
 
   useEffect(() => {
     selectUUID();
@@ -106,7 +117,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
     ];
 
     const timestamp = parts.join('');
-    let combined = (id + timestamp).replace(/-/g, '');
+    let combined = (timestamp + id).replace(/-/g, '');
 
     // Ensure exactly 32 characters
     if (combined.length > 32) {
@@ -130,7 +141,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
 
   const selectUUID = async () => {
     return new Promise((resolve, reject) => {
-      const handleSuccess = (_, { rows }) => resolve(rows.raw());
+      const handleSuccess = (_, {rows}) => resolve(rows.raw());
       const handleError = (_, error) =>
         reject(new Error(error.message || 'Database query failed'));
 
@@ -158,7 +169,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
           // 'SELECT * FROM work_order_equipment',
           // 'SELECT * FROM equipment_type',
           [],
-          (_, { rows }) => {
+          (_, {rows}) => {
             const data = rows.raw();
 
             resolve(data);
@@ -175,24 +186,24 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [
-        ...(workOrderList?.WorkOrderList
-          ? workOrderList?.WorkOrderList
-          : workOrderList),
-      ].filter(
-        item =>
-          item?.interfacenumber
-            ?.toString()
-            .toLowerCase()
-            .includes(lowercaseText) ||
-          item?.description?.toLowerCase().includes(lowercaseText) ||
-          item?.name?.toString().toLowerCase().includes(lowercaseText) ||
-          item?.tags?.some(tag =>
-            tag.name?.toLowerCase().includes(lowercaseText),
-          ),
-      )
+          ...(workOrderList?.WorkOrderList
+            ? workOrderList?.WorkOrderList
+            : workOrderList),
+        ].filter(
+          item =>
+            item?.interfacenumber
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
+            item?.description?.toLowerCase().includes(lowercaseText) ||
+            item?.name?.toString().toLowerCase().includes(lowercaseText) ||
+            item?.tags?.some(tag =>
+              tag.name?.toLowerCase().includes(lowercaseText),
+            ),
+        )
       : woListforFilter?.WorkOrderList
-        ? woListforFilter.WorkOrderList
-        : woListforFilter;
+      ? woListforFilter.WorkOrderList
+      : woListforFilter;
     setWorkOrderList(searchResults);
     setSearch(text);
   };
@@ -219,7 +230,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
       setSearch('');
       getWorkOrdersList();
       resetState();
-      const { fetchFlag, workOrderData } = getFlagForSocketRender();
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
       setSocketUpdate(fetchFlag, workOrderData);
     }, [getFlagForSocketRender, isConnected]),
   );
@@ -248,11 +259,12 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
         ),
       ];
 
-      const deviceName = await safeGetDeviceName();
+      const deviceName = Platform.OS === 'ios' ? DeviceInfo.getModel() : await DeviceInfo.getDeviceName();
+      const formattedName = deviceName.replace(/\s+/g, '');
       const deviceId = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
 
       const deviceInput = {
-        name: deviceName || 'Unknown Device',
+        name: Platform.OS === 'ios' ? formattedName : deviceName || 'UnknownDevice',
         device_id: deviceId,
         device_detail_id: 0,
         longitude: 0,
@@ -364,9 +376,8 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
         const res = await initialworkorderListAsync();
         const workorder = [];
         res?.data.map(async workOrder => {
-          workorder.push(workOrder?.id);
+          workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
         });
-
         setWorkOrderList(res?.data);
         setWoListforFilter(res?.data);
         setLoading(false);
@@ -375,7 +386,6 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         const Wores = await fetchWoList(techId, loggedInSponsor);
-
         setWorkOrderList(Wores.WorkOrderList);
         setWoListforFilter(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
@@ -480,7 +490,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={{flex: 1,paddingBottom:width*10/100,backgroundColor:'white'}} edges={['top','bottom',]}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
@@ -501,7 +511,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
           woListLenth={workOrderList?.length}
         />
         {woListforFilter?.length > 0 && (
-          <View style={{ marginTop: 6 }}>
+          <View style={{marginTop: 6}}>
             <Search
               onChangeText={text => searchFilterFunction(text)}
               placeholder={Strings.SEARCH}

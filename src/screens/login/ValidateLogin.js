@@ -1,4 +1,4 @@
-import {loginAsync} from '../../services/AuthService';
+import { loginAsync } from '../../services/AuthService';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
@@ -16,31 +16,16 @@ export const LoginValidation = async (username, password, companyId) => {
   } else {
     try {
       const deviceToken = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
-
-      // // const location = await LocationService.getCurrentLocation();
-      // const deviceName = await DeviceInfo.getDeviceName();
-
-      // // const inpObj = {
-      // //   name: deviceName,
-      // //   device_id: deviceToken,
-      // //   longitude: location['longitude'],
-      // //   latitude: location['latitude'],
-      // // };
-
-      // const formattedName = deviceName.replace(/\s+/g, '-');
-
-
+console.log(deviceToken,'deviceToken>>>>>')
+      // const location = await LocationService.getCurrentLocation();
       const deviceName = Platform.OS === 'ios' ? DeviceInfo.getModel() : await DeviceInfo.getDeviceName();
       const formattedName = deviceName.replace(/\s+/g, '');
-
-
+  
       const inpObj = {
         name: Platform.OS === 'ios' ? formattedName : deviceName,
         device_id: deviceToken,
-        // longitude: location['longitude'],
-        // latitude: location['latitude'],
-        longitude:0,
-        latitude:0,
+        longitude: 0,
+        latitude: 0,
       };
       await saveUserInLocalStorageAsync(
         inpObj.device_id,

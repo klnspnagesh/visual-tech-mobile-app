@@ -57,15 +57,16 @@ const AddEquipment = ({route, navigation}) => {
   const {setWorkOrderList,setworkflows,saveFlagForTabRender} = useTabData();
 
   const uiBackHandler = () => {
-    if(route?.params?.creation_type === 'Duplicate' &&
-       route?.params?.onPressing !== Strings.CREATE_NEW &&
-       route?.params?.pageName !== 'Customer' &&
-       route?.params?.pageName !== 'equipment'
-      ){
+    if (
+      route?.params?.creation_type === 'Duplicate' &&
+      route?.params?.onPressing !== Strings.CREATE_NEW &&
+      route?.params?.pageName !== 'Customer' &&
+      route?.params?.pageName !== 'equipment'
+    ) {
       SubNavigation({
         to: ADDEQUIPMENT,
         navigation: navigation,
-        params: {...route?.params, creation_type : ''},
+        params: {...route?.params, creation_type: ''},
       });
     }else{
       pageName === 'workflows' && saveFlagForTabRender(true);
@@ -123,27 +124,29 @@ const AddEquipment = ({route, navigation}) => {
           ]
           : [route?.params?.custNo, woid];
 
-    db.transaction(tx => {
-      tx.executeSql(
-        query,
-        params,
-        (_, results) => {
-          if (results.rows.length > 0) {
-            const eqptAllData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              eqptAllData.push(results.rows.item(i));
+      db.transaction(tx => {
+        tx.executeSql(
+          query,
+          params,
+          (_, results) => {
+            if (results.rows.length > 0) {
+              const eqptAllData = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                eqptAllData.push(results.rows.item(i));
+              }
+              setEquipList(eqptAllData);
+              setFilteredEquipments(eqptAllData);
+            } else {
+              setEquipList([]);
+              setFilteredEquipments([]);
             }
-            setEquipList(eqptAllData);
-            setFilteredEquipments(eqptAllData);
-          } else {
-            setEquipList([]);
-            setFilteredEquipments([]);
-          }
-        },
-        (_, error) => {},
-      );
-    });
-  }, [route?.params?.pageName, route?.params?.custNo, route?.params?.sono]);
+          },
+          (_, error) => {},
+        );
+      });
+    },
+    [route?.params?.pageName, route?.params?.custNo, route?.params?.sono],
+  );
 
   const getWoEquipmentList = React.useCallback(async () => {
     const res = await fetchEquipmentDetails(route?.params?.sono);
@@ -366,10 +369,16 @@ const AddEquipment = ({route, navigation}) => {
     try {
       const updated_removedEquip = removedEquip?.filter(
         item =>
-          !woEquipList?.some(it => MathTruncHandler(it?.equipment_id) === MathTruncHandler(item?.equipment_id)),
+          !woEquipList?.some(
+            it =>
+              MathTruncHandler(it?.equipment_id) ===
+              MathTruncHandler(item?.equipment_id),
+          ),
       );
       if (updated_removedEquip?.length > 0) {
-        const eqipIds = updated_removedEquip?.map(it => MathTruncHandler(it?.equipment_id));
+        const eqipIds = updated_removedEquip?.map(it =>
+          MathTruncHandler(it?.equipment_id),
+        );
         const uuidNo = await generateUuiduuidv4();
 
         if(eqipIds?.length > 0){
@@ -428,7 +437,9 @@ const AddEquipment = ({route, navigation}) => {
       const filtered_list = woEquipList?.filter(item => !item?.work_order_id);
 
       if (filtered_list?.length > 0) {
-        const eqipIds = filtered_list?.map(it => MathTruncHandler(it?.equipment_id));
+        const eqipIds = filtered_list?.map(it =>
+          MathTruncHandler(it?.equipment_id),
+        );
         const uuidNo = await generateUuiduuidv4();
         const transId = await getTransactionIdFun(uuidNo);
         if (!isConnected) {
@@ -499,7 +510,7 @@ const AddEquipment = ({route, navigation}) => {
   };
 
   const handleCreateButton = () => {
-    if(route?.params?.creation_type !== 'Duplicate'){
+    if (route?.params?.creation_type !== 'Duplicate') {
       SubNavigation({
         to: ADDEQUIPMENT,
         navigation: navigation,
@@ -517,8 +528,8 @@ const AddEquipment = ({route, navigation}) => {
           // route: route,
           // from_screen: route?.from_screen,
         },
-      })
-    }else{
+      });
+    } else {
       SubNavigation({
         to: CREATEEQUIPMENT,
         navigation: navigation,
@@ -537,8 +548,8 @@ const AddEquipment = ({route, navigation}) => {
           pageName: pageName,
           route: route?.params?.route,
           from_screen: route?.params?.from_screen
-          ? route?.params?.from_screen
-          : '',
+            ? route?.params?.from_screen
+            : '',
         },
       });
     }
@@ -648,10 +659,11 @@ const AddEquipment = ({route, navigation}) => {
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{flexDirection: 'row',alignItems:'center',justifyContent:'center'}}>
               <Icon
                 name={'add'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                style={{color:Colors.black}}
               />
               <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
             </View>
@@ -667,14 +679,14 @@ const AddEquipment = ({route, navigation}) => {
       )}
 
       {route?.params.creation_type === 'Duplicate' && (
-        <View>
+        <View> 
           <Text style={styles.descTextView(fontSize)}>
             Select a piece of equipment to duplicate.
           </Text>
         </View>
       )}
       {equipList?.length > 5 && route?.params.creation_type === 'Duplicate' && (
-        <View style={{width: '99%', paddingBottom: 8}}>
+        <View style={{width: '99%'}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -829,6 +841,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color:Colors.black
   }),
 
   descTextView: fontSize => ({
@@ -837,6 +850,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
     paddingHorizontal: 10,
     textAlign: 'center',
+color:Colors.black
   }),
   equipListHeading: fontSize => ({
     color: Colors.blue7,

@@ -10,7 +10,7 @@ import {
   FontWeight,
   increaseFontSize,
 } from '../../../utils/Values';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 
 export const DetailModalStyles = StyleSheet.create({
   modalfirst: {
@@ -34,11 +34,11 @@ export const DetailModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  wfHeadercenteredView: {
+  wfHeadercenteredView: orientation => ({
     flex: 1,
-    marginTop: 34,
-    marginRight: 10,
-  },
+    marginTop: orientation === Varaitions.LANDSCAPE ? 50 : 50,
+    marginRight: orientation === Varaitions.LANDSCAPE ? 15 : 20,
+  }),
   AddworkflowcenteredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -401,6 +401,7 @@ export const DetailModalStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     marginLeft: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
     // fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   }),

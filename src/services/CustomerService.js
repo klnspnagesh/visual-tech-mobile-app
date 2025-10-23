@@ -188,7 +188,6 @@ export const getCustomerPrimaryContactbyId = async Id => {
             for (let i = 0; i < rows.length; i++) {
               customersContactArray.push(rows.item(i));
             }
-
             if (customersContactArray.length > 0) {
               resolve(customersContactArray);
             } else {
@@ -373,7 +372,6 @@ export const insertWorkoredrDataDuplicate = async data => {
           }
         },
         error => {
-          console.error('SQL execution error:', error);
           reject({success: false, message: 'SQL execution failed', error});
         },
       );
@@ -409,7 +407,6 @@ export const insertAssignmentDataDuplicate = asigData => {
               // Success callback (optional, handle as needed)
             },
             error => {
-              console.error('Error inserting record:', error);
               reject(error);
             },
           );
@@ -417,7 +414,6 @@ export const insertAssignmentDataDuplicate = asigData => {
         resolve(); // Resolve promise after all inserts
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -461,7 +457,6 @@ export const insertWorkFlowDataDuplicate = dataArray => {
                     resolve('Workflow inserted successfully');
                   })
                   .catch(error => {
-                    console.error('Error inserting steps:', error);
                     reject(error);
                   });
               } else {
@@ -469,7 +464,6 @@ export const insertWorkFlowDataDuplicate = dataArray => {
               }
             },
             (tx, error) => {
-              console.error('Error during workflow insert:', error);
               reject(error);
             },
           );
@@ -610,10 +604,6 @@ export const insertEquipmentDataDuplicate = equipmentsData => {
               }
             },
             (tx, error) => {
-              console.error(
-                'Error during insertEquipmentDataDuplicate insert:',
-                error,
-              );
               reject(error);
             },
           );
@@ -1130,7 +1120,6 @@ const technicianDataDuplicaeDetails = async data => {
     const results = await Promise.all(technicianPromises);
     return results.filter(Boolean); // Remove `null` values (i.e., technicians not found)
   } catch (error) {
-    console.error('Error fetching technician details:', error);
     throw error;
   }
 };

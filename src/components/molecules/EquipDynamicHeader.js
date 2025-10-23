@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Image,
   Alert,
+  Pressable,
   Platform,
 } from 'react-native';
 import {
@@ -22,6 +23,7 @@ import {
 import {
   ADDEQUIPMENT,
   CREATEEQUIPMENT,
+  ENTERPIN,
   DocumentPickerTabs,
   EQUIPMENT,
   Status,
@@ -40,7 +42,6 @@ import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {Uuid} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -60,11 +61,14 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import Back_Btn from '../../assets/Images/Backimg.png';
+import Edit_Icon from '../../assets/Images/EditIcon.png';
+import Add_Icon from '../../assets/Images/Addimg.png';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
-import { MathTruncHandler } from '../MathTruncHandler';
+import {MathTruncHandler} from '../MathTruncHandler';
 
 const EquipDynamicHeader = ({
   route,
@@ -86,14 +90,6 @@ const EquipDynamicHeader = ({
     route?.jobStatus ? route?.jobStatus : route?.params?.status,
   );
   const [action, setAction] = React.useState(false ? action : true);
-  const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
-    React.useState(false);
-  const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
-    React.useState(false);
-  const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
-    React.useState(false);
-  const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
-    React.useState(false);
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -163,7 +159,7 @@ const EquipDynamicHeader = ({
         equipObj: route?.params?.equipObj,
         pageName: params?.pageName,
         from_screen: params?.from_screen,
-        refreshnewEquipment: refreshnewEquipment,
+        // refreshnewEquipment: refreshnewEquipment,
 
         type: 'Edit',
       },
@@ -229,6 +225,8 @@ const EquipDynamicHeader = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
+        setvideoModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {}
     }
   };
@@ -401,6 +399,7 @@ const EquipDynamicHeader = ({
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
+      setcameraSwitch(false);
       setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);
       if (res.success) {
@@ -427,7 +426,8 @@ const EquipDynamicHeader = ({
         };
 
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-        setcameraModalVisible(false);
+        // setcameraModalVisible(false);
+        // setSelectedDocPickerModalVisible(false);
       } catch (error) {}
     }
   };
@@ -520,25 +520,20 @@ const EquipDynamicHeader = ({
               }}>
               <View>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                  {route?.params?.equipmentName
-                    ? route?.params?.equipmentName
-                    : 'Equipment'}{' '}
+                  {route?.params?.equipmentName && route.params.equipmentName}
                 </Text>
               </View>
-
               <View style={{marginTop: 1}}>
-                <View>
-                  {route?.params?.equipObj?.unit_reference && (
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        fontWeight: 'bold',
-                      }}>
-                      ({route?.params?.equipObj?.unit_reference})
-                    </Text>
-                  )}
-                </View>
+                {route?.params?.equipObj?.unit_reference !== null && (
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                      fontWeight: 'bold',
+                    }}>
+                    ({String(route?.params?.equipObj?.unit_reference)})
+                  </Text>
+                )}
               </View>
             </View>
           </View>
@@ -626,7 +621,8 @@ const EquipDynamicHeader = ({
         <View style={styles.eqinfoDetails}>
           <TouchableOpacity
             onPress={() => {
-              const params = route.params ? route?.params : route;
+              let params = route.params ? route?.params : route;
+              // params = params.custNo ? params : params?.params;
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
                 custItem: params?.custNo || params?.custId || params?.custItem,
@@ -648,33 +644,21 @@ const EquipDynamicHeader = ({
         </View>
 
         <View style={[styles.bottomLine]} />
-        <WorkFlowHeaderModal
-          handleWorkFlowHeaderModal={() =>
-            setWorkFlowsHeaderModalVisable(false)
-          }
-          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-        />
-        <DetailHeaderModal
-          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          isFocused={isFocused}
-          reference_type={notesTagsTypes.equipment}
-        />
-        <WorkFlowFilterModal
-          modalVisible={filterHeaderModalVisable}
-          handleModal={() => setFilterHeaderModalVisable(false)}
-          navigation={navigation}
-        />
-        <LibraryFilterModal
-          ModalVisible={() => setLibraryHeaderModalVisable(false)}
-          handleModal={libraryHeaderModalVisable}
-          navigation={navigation}
-        />
       </View>
+      {videoModalVisible && (
+        <VideoModal
+          handleVideoModal={() => {
+            setvideoModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }}
+          handleVideoCloseModal={videoModalVisible}
+          switchCameraFun={switchVideoFun}
+          takeVideo={handleStartRecording}
+          stopRecording={stopRecording}
+          RecVideo={RecVideo}
+          cameraFlip={videoSwitch}
+        />
+      )}
       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
@@ -697,27 +681,23 @@ const EquipDynamicHeader = ({
         reference_type={notesTagsTypes.equipment}
       />)}
 
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-        setcameraSwitch={setcameraSwitch}
-        loading={cameraLoading}
-        setloading={setcameraLoading}
-      />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        switchCameraFun={switchVideoFun}
-        takeVideo={handleStartRecording}
-        stopRecording={stopRecording}
-        RecVideo={RecVideo}
-        cameraFlip={videoSwitch}
-      />
+      {cameraModalVisible && (
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          navigation={navigation}
+          route={route}
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+          setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
+        />
+      )}
     </View>
   );
 };
@@ -737,6 +717,7 @@ const styles = StyleSheet.create({
   eqinfoDetails: {
     flexDirection: 'row',
     marginLeft: 5,
+    marginTop: 5,
     justifyContent: 'space-between',
   },
   titleView: {
@@ -749,9 +730,6 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'center',
     alignItems: 'center',
-    // backgroundColor: 'violet',
-    // alignSelf: 'flex-end',
-    // justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
@@ -773,15 +751,14 @@ const styles = StyleSheet.create({
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   headerDetails: {
     marginTop: 40,
   },
   threeViews: _orientation => ({
     width: '100%',
-
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     // paddingHorizontal: 5,
@@ -798,9 +775,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   editIconStyle: iconSize => ({
-    marginTop: 2,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    // marginTop: 2,
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     resizeMode: 'contain',
   }),
   backButtonView: {
@@ -808,5 +785,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'orange',
+  },
+  rightIcon: {
+    marginBottom: 5,
   },
 });

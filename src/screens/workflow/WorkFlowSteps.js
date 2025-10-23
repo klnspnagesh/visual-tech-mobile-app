@@ -9,14 +9,16 @@ import {
   Alert,
   StyleSheet,
   ActivityIndicator,
-  Keyboard,
-  KeyboardAvoidingView,
   Platform,
+  Button,
+  Keyboard,
   Modal,
+  KeyboardAvoidingView,
 } from 'react-native';
-import {useIsFocused} from '@react-navigation/native';
-import {WorkFlowStyles} from './WorkFlowStyles';
+import { useIsFocused } from '@react-navigation/native';
+import { WorkFlowStyles } from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
+import { Dropdown } from 'react-native-element-dropdown';
 
 import AnchorIcon from '../../assets/Images/RedPencil.svg';
 import BlackIcon from '../../assets/Images/BlackPencil.svg';
@@ -49,7 +51,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import {checkStepRules} from './CheckStepRules';
+import { checkStepRules } from './CheckStepRules';
 import {
   ContentTypes,
   DocumentPickerTabs,
@@ -62,16 +64,16 @@ import {
   inputErrors,
   ADDEQUIPMENT,
 } from '../../utils/constants';
-import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
+import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
 import AddNoteModal from './WorkFlowModals/AddNoteModal';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import { SubNavigation } from '../../navigation/SubNavigation';
 import SignatureScreen from '../../components/signature/signature';
 
-import {WorkflowLatestStyles} from './WorkflowLatestStyles';
+import { WorkflowLatestStyles } from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
@@ -82,7 +84,7 @@ import {
   UpdateWorkorderstep,
   PostAttachMediaAsync
 } from '../../services/WorkFlowService';
-import {Video} from 'react-native-compressor';
+import { Video } from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { Buffer } from 'buffer';
@@ -104,10 +106,10 @@ import {
   compressImagefun,
   originalImageCompressFun,
 } from '../../components/organisms/CompressFunction';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import WorkflowNoteItem from './WorkflowNoteItem';
-import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import {NonRequiredStepRules} from './NonRequiredStepRules';
+import { updateStepComplete } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { NonRequiredStepRules } from './NonRequiredStepRules';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {
@@ -118,13 +120,13 @@ import {
 import {PDFDocument, rgb} from 'pdf-lib';
 import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import {addWorkFlowNotesAsync} from '../../services/NotesService';
+import { addWorkFlowNotesAsync } from '../../services/NotesService';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
-import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {HandleModeChange} from '../../utils/OrientationChange';
-import {woFlowResponse} from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import { checkWorkOrderAttachmentExists } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { HandleModeChange } from '../../utils/OrientationChange';
+import { woFlowResponse } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
@@ -135,12 +137,13 @@ import {
   getAllMasterfields,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
-import {getWoCaliculations} from '../../services/WorkOrderService';
+import { getWoCaliculations } from '../../services/WorkOrderService';
 import {
   emailValidation,
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 import { ChildrenworkflowStyles } from './ChildrenworkflowStyles';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { formatIfDate, getSignFormMappings } from './WorkFlowUtils/viewFormUtils';
@@ -196,36 +199,34 @@ const WorkFlowSteps = ({
 
 
 
-
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
     const isValid =
-      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date' ||
-        item?.numeric_unit === 'Timeframe') &&
+      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date' || item?.numeric_unit === 'Timeframe') &&
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
       typeof item?.content_note === 'string';
 
-    try {
-      const content = item?.content_note?.split(',');
-      return isValid
-        ? item?.numeric_unit === 'Timeframe'
-          ? {
-            selectedStartTime: content[0] ? content[0]?.split('-') : '',
-            selectedEndTime: content[1] ? content[1]?.split('-') : '',
-          }
-          : {
-            selectedStartDate: content[0] ? content[0] : '',
-            selectedEndDate: content[1] ? content[1] : '',
-            selectedStartTime: content[2] ? content[2]?.split('-') : '',
-            selectedEndTime: content[3] ? content[3]?.split('-') : '',
-          }
-        : {};
-    } catch (e) {
+      try {
+        const content = item?.content_note?.split(',');
+        return isValid
+          ? item?.numeric_unit === 'Timeframe'
+            ? {
+              selectedStartTime: content[0] ? content[0]?.split('-') : '',
+              selectedEndTime: content[1] ? content[1]?.split('-') : '',
+            }
+            : {
+              selectedStartDate: content[0] ? content[0] : '',
+              selectedEndDate: content[1] ? content[1] : '',
+              selectedStartTime: content[2] ? content[2]?.split('-') : '',
+              selectedEndTime: content[3] ? content[3]?.split('-') : '',
+            }
+          : {};
+      } catch (e) {
       return {};
     }
   });
-const {handleAttachmentTable} = WorkOrderUseContext();
+  const { handleAttachmentTable } = WorkOrderUseContext();
 
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
@@ -301,7 +302,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
 
-
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
   const [isSignatureSaving, setIsSignatureSaving] = React.useState(false);
@@ -319,11 +320,11 @@ const {handleAttachmentTable} = WorkOrderUseContext();
   const uuid_id = Uuid();
 
   React.useEffect(() => {
-   if (Number(item?.choice_result)) {
-     setSelectedYesNoChoiceId(Number(item?.choice_result));
-   } else {
-     setSelectedYesNoChoiceId(null);
-   }
+    if (Number(item?.choice_result)) {
+      setSelectedYesNoChoiceId(Number(item?.choice_result));
+    } else {
+      setSelectedYesNoChoiceId(null);
+    }
   }, [item?.choice_result]);
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -389,7 +390,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
         uuid_uuid: uuidNo,
         id: uuidNo,
         isConnected: internetConnection,
-              created_date:`${new Date()}`
+        created_date: `${new Date()}`
       };
       const ifFileExists = await checkWorkOrderAttachmentExists(
         inpObj.reference_id,
@@ -426,7 +427,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
           conpanyId,
         );
       }
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const takePicture = async photo => {
@@ -444,7 +445,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
         setcameraModalVisible(false);
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -480,7 +481,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress: () => setRecVideo(false)}],
+            [{ text: 'OK', onPress: () => setRecVideo(false) }],
           );
           return;
         }
@@ -498,7 +499,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -538,14 +539,14 @@ const {handleAttachmentTable} = WorkOrderUseContext();
             value: fieldValue,
             type: fieldType,
           });
-        } catch (error) {}
+        } catch (error) { }
       });
 
       // Step 5: Return the extracted field values as an array
       return extractedFieldsArray;
     } catch (error) {
       // Handle errors and return an empty array with the error reason
-      return {success: false, data: [], reason: error.message};
+      return { success: false, data: [], reason: error.message };
     }
   };
 
@@ -565,7 +566,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
         selectedStep?.workflow_id,
         jsonPdf,
       );
-    } catch (error) {}
+    } catch (error) { }
   };
 
   async function updatePdfmapping_fields(
@@ -891,7 +892,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
                 if (!note) {
                   if (updatedText) {
-                    const inpObj = {title: '', content: updatedText};
+                    const inpObj = { title: '', content: updatedText };
 
                     await addWorkFlowNotesAsync(
                       0,
@@ -986,18 +987,19 @@ const {handleAttachmentTable} = WorkOrderUseContext();
             pdf: pdfContent
               ? pdfContent.toString()
               : mappings.pdf
-              ? mappings.pdf.toString()
-              : null,
+                ? mappings.pdf.toString()
+                : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) {}
+        } catch (error) { }
       }
-      return {success: true, data: mappingsFields};
+      return { success: true, data: mappingsFields };
     } catch (error) {
-      return {success: false, data: {}, reason: error};
+      return { success: false, data: {}, reason: error };
     }
   }
 
+  const setChooseYear = selectedYear => { };
   const frameWhereCondition = async conditions => {
     const keys = Object.keys(conditions);
 
@@ -1005,7 +1007,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
     const whereArgs = keys.map(key => conditions[key]);
 
-    return {whereCondition, whereArgs};
+    return { whereCondition, whereArgs };
   };
 
   const updateRecord = async (
@@ -1037,13 +1039,13 @@ const {handleAttachmentTable} = WorkOrderUseContext();
           [value, ...whereArgsArray], // Bind value and where condition arguments
           (tx, results) => {
             if (results.rowsAffected > 0) {
-              resolve({success: true, message: 'Record updated successfully.'});
+              resolve({ success: true, message: 'Record updated successfully.' });
             } else {
-              resolve({success: false, message: 'No rows were updated.'});
+              resolve({ success: false, message: 'No rows were updated.' });
             }
           },
           error => {
-            reject({success: false, message: error.message});
+            reject({ success: false, message: error.message });
           },
         );
       });
@@ -1055,13 +1057,13 @@ const {handleAttachmentTable} = WorkOrderUseContext();
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) {}
+      } catch (error) { }
     }
   };
   const showPdfFun = async data => {
-    FileViewer.open(data.original_file_path)
-      .then(() => {})
-      .catch(error => {});
+    FileViewer.open(data?.original_file_path)
+      .then(() => { })
+      .catch(error => { });
   };
 
   const Stop = camera => {
@@ -1075,16 +1077,18 @@ const {handleAttachmentTable} = WorkOrderUseContext();
     setVideoSwitch(!videoSwitch);
   };
   const handleAttachModal = () => {
-    handleWorkFlowStepAttachPickerModal({isOpen: !workflowStepsAttachPickerModal.isOpen, modalProps:{
-          navigation:navigation,
-          route:route,
-          selectedStep:item,
-          handleimg:handleimgChange,
-          handleNextPageNavigation:handleTakeaPhoto,
-          handleVideoPageNavigation:handleTakeaVideo,
-          reference_id:MathTruncHandler(item?.workorder_step_id),
-          reference_type:notesTagsTypes.work_order_step,
-    }})
+    handleWorkFlowStepAttachPickerModal({
+      isOpen: !workflowStepsAttachPickerModal.isOpen, modalProps: {
+        navigation: navigation,
+        route: route,
+        selectedStep: item,
+        handleimg: handleimgChange,
+        handleNextPageNavigation: handleTakeaPhoto,
+        handleVideoPageNavigation: handleTakeaVideo,
+        reference_id: MathTruncHandler(item?.workorder_step_id),
+        reference_type: notesTagsTypes.work_order_step,
+      }
+    })
     // item;
   };
 
@@ -1144,7 +1148,6 @@ const {handleAttachmentTable} = WorkOrderUseContext();
       const signatureIndex = currentAttachments.findIndex(
         attachment => (attachment?.filename || attachment?.attachment_name) === filename
       );
-
       let updatedAttachments;
       updatedAttachments = [signatureAttachment];
       // if (signatureIndex !== -1) {
@@ -1216,8 +1219,8 @@ const {handleAttachmentTable} = WorkOrderUseContext();
       if (stepUpdate?.workflow_id && stepUpdate?.work_order_workflow_id) {
         try {
           // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
-          const signatureBase64 = signatureData.includes('data:image/png;base64,')
-            ? signatureData.split('data:image/png;base64,')[1]
+          const signatureBase64 = signatureData?.includes('data:image/png;base64,')
+            ? signatureData?.split('data:image/png;base64,')[1]
             : signatureData;
 
           const pdfResult = await getSignFormMappings(
@@ -1317,7 +1320,7 @@ const closeSignatureModal = () => {
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
   };
- 
+
 
   const handleimgChange = async (
     img,
@@ -1377,7 +1380,7 @@ const closeSignatureModal = () => {
     setContentState(true);
     // setWorkOrderAttachments(item?.attachment_list);
     handleWorkFlowStepAttachPickerModal({isOpen: false, modalProps:{}})
-    await PostAttachMediaAsync(inpObj);
+    item?.type === 'Signature' ? await PostAttachMediaAsync({...inpObj,...img}) : await PostAttachMediaAsync(inpObj);
   };
 
   const handleTakeaPhoto = async() => {
@@ -1435,7 +1438,6 @@ const closeSignatureModal = () => {
   const NavigateToImage = it => {
     setOriginalAndCompressedModalVisible(true);
     SetWoImage(it);
-    setWorkOrderAttachments(item.attachment_list);
   };
 
   const handlenoteImageFun = async (
@@ -1462,7 +1464,7 @@ const closeSignatureModal = () => {
       isConnected: isConnected,
     });
     if (checkFlag) {
-      const {numeric_unit, content_note, workorder_step_id} = item;
+      const { numeric_unit, content_note, workorder_step_id } = item;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
 
@@ -1490,6 +1492,7 @@ const closeSignatureModal = () => {
     setContentState(true);
     setcameraModalVisible(false);
     setvideoModalVisible(false);
+    setcameraSwitch(false);
     setcameraLoading(false);
     executeInBackground(
       stepUpdate,
@@ -1498,8 +1501,6 @@ const closeSignatureModal = () => {
       localfileattachmentsoriginal,
       conpanyId,
     );
-
-    setcameraModalVisible(false);
   };
 
   function chunkArray(arr, size) {
@@ -1665,7 +1666,6 @@ const closeSignatureModal = () => {
   };
 
 
-
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
     try {
       const isDropdown = inputFrom === 'dropdown';
@@ -1716,7 +1716,7 @@ const closeSignatureModal = () => {
         item?.numeric_unit === 'Date Range' ||
         (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time') ||
         item?.numeric_unit === 'Timeframe'
-      ){
+      ) {
         const parts = (item?.content_note).split(',');
         const hasEmptyValue = parts?.some(p => p?.trim() === '');
         stepComplete = hasEmptyValue
@@ -1808,7 +1808,7 @@ const closeSignatureModal = () => {
     const afterDeleteNote = localdbnotes?.filter(note => {
       const condition = !(
         (note.id ? note.id.toString() : note.note_id.toString()) ===
-          noteId.toString() &&
+        noteId.toString() &&
         note.workorder_workflow_id === WorkOrderWorkflowId &&
         note.workorder_step_id === workOrderStepId
       );
@@ -1819,7 +1819,7 @@ const closeSignatureModal = () => {
       note =>
         !(
           (note.id ? note.id.toString() : note.note_id.toString()) ===
-            noteId.toString() &&
+          noteId.toString() &&
           note.workorder_workflow_id === WorkOrderWorkflowId &&
           note.workorder_step_id === workOrderStepId
         ),
@@ -1900,7 +1900,6 @@ const closeSignatureModal = () => {
        const viewFormdeleteAttach = (
         item?.type === ContentTypes.COMPLETEFORM && item?.step_complete === 1
       );
-
       const needsImageButMissing =
         (stepUpdate?.image_required || stepUpdate?.type === ContentTypes.SIGNATURE) && stepUpdate.attachment_list?.length === 0;
       const isOptionalContentTypeWithoutImage =
@@ -1925,6 +1924,7 @@ const closeSignatureModal = () => {
       } else {
         await completeStepLevel(it, stepUpdate);
       }
+
       if (item?.attachment_list?.length === 0) {
         setShowWoListModal(false);
         setActiveAttachment(null);
@@ -1933,7 +1933,7 @@ const closeSignatureModal = () => {
           currentIndex >= afterDeleteNote.length
             ? currentIndex - 1
             : currentIndex;
-
+        // setShowWoListModal(true);
         setActiveAttachment(nextIndex);
       }
       setWorkOrderAttachments([...afterDeleteNote]);
@@ -1946,26 +1946,29 @@ const closeSignatureModal = () => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
   };
 
-  const renderWorkFlowAttachments = useCallback(() => {
+  const renderWorkFlowAttachments = () => {
     return (
-      <View style={WorkFlowStyles.attachmentView}>
-        <View >
-          {workOrderAttachments.length > 0  && (<WorkFlowAttachments
-            showwoListModal={showwoListModal}
-            key={workOrderAttachments}
-            media={workOrderAttachments}
-            route={route}
-            showPdfFun={showPdfFun}
-            showWoListFun={showWoListFun}
-            deleteAttachment={deleteAttachment}
-            activeAttachment={activeAttachment}
+      <View
+        style={WorkFlowStyles.attachmentView}
+        key={workOrderAttachments?.attachment_name}>
+        <View>
+        {workOrderAttachments.length > 0  && (<WorkFlowAttachments
+            showwoListModal={showwoListModal ?? false} // ✅ Prevent undefined errors
+            setShowWoListModal={setShowWoListModal ?? (() => { })} // ✅ Ensure valid function
+            media={workOrderAttachments ?? []} // ✅ Ensure media is always an array
+            route={route ?? {}}
+            showPdfFun={showPdfFun ?? (() => { })} // ✅ Avoid undefined functions
+            showWoListFun={showWoListFun ?? (() => { })}
+            deleteAttachment={deleteAttachment ?? (() => { })}
+            activeAttachment={activeAttachment ?? null}
             navigation={navigation}
+            key={workOrderAttachments}
             sono={sono}
-          />)}
+            />)}
         </View>
       </View>
     );
-  },[workOrderAttachments,showwoListModal]);
+  }
 
   const editNoteForStepSoftReload = async (
     target,
@@ -2155,10 +2158,6 @@ const closeSignatureModal = () => {
             }
           },
           (txError, error) => {
-            console.error(
-              `Error executing query for workflow ID: ${workflow_id}`,
-              error,
-            );
             reject(error); // Reject with error
           },
         );
@@ -2189,13 +2188,13 @@ const closeSignatureModal = () => {
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
           );
-          return {result, updatedWorkflows: response?.updated_workflows};
+          return { result, updatedWorkflows: response?.updated_workflows };
         }
       } else {
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         const result = await addWorkflowSummaryFromUuid(
           request_body,
-          {id: techcode, sponsor: loggedInSponsor},
+          { id: techcode, sponsor: loggedInSponsor },
           sono,
           selOptions,
         );
@@ -2210,9 +2209,7 @@ const closeSignatureModal = () => {
               if (addedWorkflow?.length > 0) {
                 updatedWorkflows.push(addedWorkflow[0]);
               }
-            } catch (err) {
-              console.error('Offline workflow error:', err);
-            }
+            } catch (err) { }
           }),
         );
         return result;
@@ -2312,7 +2309,7 @@ const closeSignatureModal = () => {
       const maxMoment = moment('11:59 PM', 'hh:mm A');
       const endTimeStr = formattedTime.join(' ');
       const endMoment = moment(endTimeStr, 'hh:mm A')
-
+ 
       // ✅ Condition 1: End must not exceed 11:59 PM today
       if (endMoment.isAfter(maxMoment)) {
         setShowMessage('End time cannot go past 11:59 PM');
@@ -2320,12 +2317,12 @@ const closeSignatureModal = () => {
         setEndTimeModalIsVisible(false);
         return;
       }
-
+ 
       // ✅ Condition 2: End must be after start (if start exists)
       if (localDateAndTime.selectedStartTime) {
         const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
         const startMoment = moment(startTimeStr, 'hh:mm A');
-
+ 
         if (endMoment.isSameOrBefore(startMoment)) {
           setShowMessage('End time must be later than start time');
           setMessageModalVisible(true);
@@ -2371,17 +2368,16 @@ const closeSignatureModal = () => {
 
     item.content_note = formattedTime;
     setSelectedSepTime(date);
-
     addinputFunction(item, formattedTime, '');
     setSeperateTimeModalIsVisible(false);
   };
 
   const selectedStartDateFun = date => {
     let formattedDate;
-    const numeric_unit = ['Month/Day/Year','Day/Month/Year'];
+    const numeric_unit = ['Month/Day/Year', 'Day/Month/Year'];
     if (numeric_unit?.includes(item?.numeric_unit)) {
-       formattedDate = moment(date).format(formatDateUnit(item?.numeric_unit));
-    }else{
+      formattedDate = moment(date).format(formatDateUnit(item?.numeric_unit));
+    } else {
       formattedDate = moment(date).format('M/D/Y');
     }
     setLocalDateAndTime({
@@ -2394,23 +2390,23 @@ const closeSignatureModal = () => {
     };
     let contents;
     const numeric_type = ['Date'];
-    if(numeric_unit?.includes(item?.numeric_unit)){
-     contents = (formattedDate || '');
-    }else if((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range'){
-     contents =
-      (formattedDate || '') + ',' + (parsedContent?.selectedEndDate || '');
-    }else{
-     contents =
-      (formattedDate || '') + ',' +
-      (parsedContent?.selectedEndDate || '') + ',' +
-      (parsedContent?.selectedStartTime
-        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
-        : '')  + ',' +
-      (parsedContent?.selectedEndTime
-        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
-        : '');
+    if (numeric_unit?.includes(item?.numeric_unit)) {
+      contents = (formattedDate || '');
+    } else if ((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range') {
+      contents =
+        (formattedDate || '') + ',' + (parsedContent?.selectedEndDate || '');
+    } else {
+      contents =
+        (formattedDate || '') + ',' +
+        (parsedContent?.selectedEndDate || '') + ',' +
+        (parsedContent?.selectedStartTime
+          ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+          : '') + ',' +
+        (parsedContent?.selectedEndTime
+          ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+          : '');
     }
-    
+
     item.content_note = contents;
     addinputFunction(item, contents, '');
     setStartDateModalIsVisible(false);
@@ -2454,19 +2450,19 @@ const closeSignatureModal = () => {
     };
     let contents;
     const numeric_type = ['Date'];
-    if((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range'){
-     contents =
-      (parsedContent?.selectedStartDate || '') + ',' + (formattedDate || '');
-    }else{
-       contents =
-      (parsedContent?.selectedStartDate || '') + ',' +
-      (formattedDate || '') + ',' +
-      (parsedContent?.selectedStartTime
-        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
-        : '')  + ',' +
-      (parsedContent?.selectedEndTime
-        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
-        : '');
+    if ((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range') {
+      contents =
+        (parsedContent?.selectedStartDate || '') + ',' + (formattedDate || '');
+    } else {
+      contents =
+        (parsedContent?.selectedStartDate || '') + ',' +
+        (formattedDate || '') + ',' +
+        (parsedContent?.selectedStartTime
+          ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+          : '') + ',' +
+        (parsedContent?.selectedEndTime
+          ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+          : '');
     }
 
     item.content_note = contents;
@@ -2475,7 +2471,7 @@ const closeSignatureModal = () => {
   };
 
   const removeLocalDateAndTimeKey = keyToRemove => {
-    const {[keyToRemove]: _, ...updatedLocalDateAndTime} =
+    const { [keyToRemove]: _, ...updatedLocalDateAndTime } =
       localDateAndTime || {};
     setLocalDateAndTime(updatedLocalDateAndTime);
     const stringify = JSON.stringify(updatedLocalDateAndTime);
@@ -2489,7 +2485,6 @@ const closeSignatureModal = () => {
       return 'DD/MM/YYYY';
     }
   }
-
 
   const HandleUpdateFields = async (
     textObj,
@@ -2592,7 +2587,7 @@ const closeSignatureModal = () => {
       it: it,
       autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
     });
-   
+
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
@@ -2646,23 +2641,23 @@ const closeSignatureModal = () => {
             const fileName = `${pdfData?.name}`;
             const filedPath = `${pdfData?.path}`;
             const pdfContent = pdfData?.pdf || '';
-
+ 
             const attachmentPayload = {
               file_type: 'application/pdf',
               filename: fileName,
               content: pdfContent,
               work_order_id: sono,
-              reference_id: wostepid,
+              reference_id: MathTruncHandler(wostepid),
               reference_type: notesTagsTypes.work_order_step,
               content_original: pdfContent,
               uuid_uuid: uuid,
               id: uuid,
               isConnected,
               pdfExists: matchedWorkflowStep?.attachment_list?.some(item =>
-                item.file_path.includes(filedPath),
+                item?.file_path?.includes(filedPath),
               ),
             };
-
+ 
             const mediaPayload = {
               thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
               // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
@@ -2682,7 +2677,6 @@ const closeSignatureModal = () => {
           }
         }
       } catch (error) {
-        console.error('Error in onFormSubmit:', error);
       } finally {
         setLoading(false);
       }
@@ -2717,7 +2711,7 @@ const closeSignatureModal = () => {
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM work_order WHERE work_order_id = ?',
-              [workorderId],
+              [Number(workorderId)],
               (_, results) => resolve(results.rows.item(0)),
               (_, err) => reject(err),
             );
@@ -2728,8 +2722,10 @@ const closeSignatureModal = () => {
             tx.executeSql(
               'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
               [
-                workorderId ? workorderId : 0,
-                workorder_workflow_id ? workorder_workflow_id : 0,
+                Number(workorderId) ? Number(workorderId) : 0,
+                Number(workorder_workflow_id)
+                  ? Number(workorder_workflow_id)
+                  : 0,
               ],
               (_, results) => resolve(results.rows.raw()),
               (_, err) => reject(err),
@@ -2826,7 +2822,7 @@ const closeSignatureModal = () => {
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM note WHERE work_order_id = ?',
-              [workorderId ? workorderId : 0],
+              [Number(workorderId) ? Number(workorderId) : 0],
               (_, results) => {
                 const rows = [];
                 for (let i = 0; i < results.rows.length; i++) {
@@ -2857,7 +2853,7 @@ const closeSignatureModal = () => {
              INNER JOIN equipment e ON wow.equipment_id = e.equipment_id
              WHERE wow.work_order_workflow_id = ? 
              LIMIT 1`,
-            [workorder_workflow_id],
+            [Number(workorder_workflow_id)],
             (_, result) => {
               if (result.rows.length > 0) {
                 resolve(result.rows.item(0));
@@ -2975,9 +2971,11 @@ const closeSignatureModal = () => {
 
         const folderName = 'ninepack';
 
-        const externalDir = RNFS.ExternalDirectoryPath;
+        const externalDir =
+          Platform.OS === 'android'
+            ? RNFS.ExternalDirectoryPath
+            : RNFS.DocumentDirectoryPath;
         const folderPath = `${externalDir}/${folderName}`;
-
         const originalFileName = 'original_' + mappings.name;
         const originalFilePath = `${folderPath}/${originalFileName}`;
 
@@ -2987,7 +2985,7 @@ const closeSignatureModal = () => {
 
         const originalExists = await RNFS.exists(originalFilePath);
         if (!originalExists) {
-          console.warn(`Original file does not exist: ${originalFilePath}`);
+
           return;
         }
         const newFileExists = await RNFS.exists(newFilePath);
@@ -3169,9 +3167,9 @@ const closeSignatureModal = () => {
                   matched_choice = choicesRes?.filter(
                     item =>
                       Number(item.workflow_step_choice_id) ===
-                        Number(parsedChoiceResult?.choice_result) &&
+                      Number(parsedChoiceResult?.choice_result) &&
                       item?.response?.toLowerCase() ===
-                        field_stepType?.toLowerCase(),
+                      field_stepType?.toLowerCase(),
                   );
                 }
                 if (checkBoxObj) {
@@ -3184,8 +3182,8 @@ const closeSignatureModal = () => {
                   console.warn(`Missing checkbox for ${actual_name}`);
                 }
               } else if (fieldType === 'PDFDropdown') {
-                const dropdown = form.getDropdown(actual_name);
                 const parsedChoiceResult = JSON.parse(woStep?.choice_result);
+                const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
@@ -3327,7 +3325,7 @@ const closeSignatureModal = () => {
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
     const currentChoiceId = obj.choice_id;
     const getResponseWorkflowData = await getResponseWorkflow(currentChoiceId);
-
+  
     // If response workflows exist
     if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       handleYesOrNoModalData({
@@ -3342,7 +3340,7 @@ const closeSignatureModal = () => {
     ) {
       handleYesOrNoModalData({ isAddOrRemoveText: true });
     }
-
+  
     // If automation workflows exist → open modal
     if (item.automation_work_flow_ids?.length > 0) {
       handleRemovedWorkflowData({
@@ -3366,49 +3364,14 @@ const closeSignatureModal = () => {
       await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
     }
   };
-  // const handleChangeRadioEventsInAutomation = async (obj, item) => {
-  //   const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
-  //   setSelectedYesNoChoiceId(isAlreadySelected ? '' : obj.choice_id);
-  //   const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-
-  //   // Set modal text style depending on conditions
-  //   if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
-  //     handleYesOrNoModalData({
-  //       isAddOrRemoveText: obj.choice_id === item.choice_result,
-  //     });
-  //   }
-
-  //   if (
-  //     getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
-  //     item.automation_work_flow_ids?.length > 0
-  //   ) {
-  //     handleYesOrNoModalData({isAddOrRemoveText: true});
-  //   }
-
-  //   // If automation workflows exist, open modal with callback stored in ref
-  //   if (item.automation_work_flow_ids?.length > 0) {
-  //     handleRemovedWorkflowData({
-  //       isOpen: true,
-  //       selectedResponse: item.step_choice.find(
-  //         step => step.choice_id === selectedYesNoChoiceId,
-  //       )?.response,
-  //       removedWorkflows: item.automation_workflows_name.join(','),
-  //       proceedButtonCallbackHandler: () =>
-  //         handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
-  //     });
-  //   } else {
-  //     // If no automation workflows, trigger action directly
-  //     await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
-  //     }
-    
-  // };
+  
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
-          [work_order_workflow_id],
+          [MathTruncHandler(work_order_workflow_id)],
           (txSelect, results) => {
             if (results.rows.length > 0) {
               resolve(results.rows.item(0));
@@ -3515,7 +3478,7 @@ const closeSignatureModal = () => {
             workflowItem.line_number,
         }));
 
-        let initialExpandedSteps = {...expandedSteps};
+        let initialExpandedSteps = { ...expandedSteps };
         finalWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
@@ -3529,14 +3492,14 @@ const closeSignatureModal = () => {
         );
         setExpandedSteps(initialExpandedSteps);
         setworkflows(finalWorkflows);
-        handleYesOrNoModalData({isOpen: false});
+        handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
       } else {
-  
+
         await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
-      handleYesOrNoModalData({isOpen: false});
+      handleYesOrNoModalData({ isOpen: false });
       // Optionally notify user here
     }
   };
@@ -3646,8 +3609,8 @@ const closeSignatureModal = () => {
     const Icon = hasAttachments
       ? GalleryIcon
       : isRequired
-      ? ReqGalleryAddIcon
-      : GalleryAddIcon;
+        ? ReqGalleryAddIcon
+        : GalleryAddIcon;
 
     const iconSizeValue = increaseIconSize(24, iconSize);
 
@@ -3674,7 +3637,7 @@ const closeSignatureModal = () => {
       : WorkflowLatestStyles.mainBorderView;
   };
 
-  
+
   const renderStepNameView = (item, orientation, fontSize) => {
     return (
       <View style={WorkflowLatestStyles.nameTextView(orientation)}>
@@ -3784,7 +3747,7 @@ const closeSignatureModal = () => {
                   onPress={() => NavigateToImage(it)}
                   onLongPress={() => HandleAttachmentDeleteModal(it)}>
                   <Image
-                    source={{uri: it.thumbnail}}
+                    source={{ uri: it.thumbnail }}
                     style={Workorderstyles.imageStyle(iconSize)}
                   />
                 </TouchableOpacity>
@@ -3822,7 +3785,6 @@ const closeSignatureModal = () => {
                       {renderStepNameView(item, orientation, fontSize)}
                   
                   </View>
-
                   <View style={WorkFlowStyles.stepsIconsContainer}>
                     {renderAttachmentIconButton(item)}
                     {renderNoteIconButton(item)}
@@ -4041,7 +4003,7 @@ const closeSignatureModal = () => {
                             <View
                               style={styles.dateLongShort}>
                               {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length ===
+                                localDateAndTime?.selectedStartTime.length ===
                                 2 ? (
                                 <Text
                                   style={styles.selectStartTime}>
@@ -4058,7 +4020,7 @@ const closeSignatureModal = () => {
                           <View
                             style={styles.selectedStartTimeOne}>
                             {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                              localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[1]}
@@ -4115,7 +4077,7 @@ const closeSignatureModal = () => {
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length ===
+                                localDateAndTime?.selectedStartTime.length ===
                                 2 ? (
                                 <Text
                                   style={styles.selectStartTime}>
@@ -4132,7 +4094,7 @@ const closeSignatureModal = () => {
                           <View
                             style={styles.startTimeContainer}>
                             {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                              localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[1]}
@@ -4211,7 +4173,7 @@ const closeSignatureModal = () => {
                           <View
                             style={styles.dateLongShort}>
                             {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                              localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[0]}
@@ -4227,7 +4189,7 @@ const closeSignatureModal = () => {
                         <View
                           style={WorkFlowStyles.dateAndTime}>
                           {localDateAndTime?.selectedStartTime &&
-                          localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
                               style={styles.selectStartTime}>
                               {localDateAndTime?.selectedStartTime[1]}
@@ -4251,7 +4213,7 @@ const closeSignatureModal = () => {
                           <View
                             style={styles.dateLongShort}>
                             {localDateAndTime?.selectedEndTime &&
-                            localDateAndTime?.selectedEndTime.length === 2 ? (
+                              localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
                                 style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndTime[0]}
@@ -4267,11 +4229,11 @@ const closeSignatureModal = () => {
                       </View>
                       {/* Second Line */}
                       <View
-                      style={WorkFlowStyles.dateTimeMainView}>
+                        style={WorkFlowStyles.dateTimeMainView}>
                         <View
                           style={WorkFlowStyles.dateAndTime}>
                           {localDateAndTime?.selectedEndTime &&
-                          localDateAndTime?.selectedEndTime.length === 2 ? (
+                            localDateAndTime?.selectedEndTime.length === 2 ? (
                             <Text
                               style={styles.selectStartTime}>
                               {localDateAndTime?.selectedEndTime[1]}
@@ -4403,7 +4365,7 @@ const closeSignatureModal = () => {
                           <View
                             style={styles.dateLongShort}>
                             {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                              localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[0]}
@@ -4419,7 +4381,7 @@ const closeSignatureModal = () => {
                         <View
                           style={WorkFlowStyles.dateAndTime}>
                           {localDateAndTime?.selectedStartTime &&
-                          localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
                               style={selectStartTime}>
                               {localDateAndTime?.selectedStartTime[1]}
@@ -4443,7 +4405,7 @@ const closeSignatureModal = () => {
                           <View
                             style={styles.dateLongShort}>
                             {localDateAndTime?.selectedEndTime &&
-                            localDateAndTime?.selectedEndTime.length === 2 ? (
+                              localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
                                 style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndTime[0]}
@@ -4547,7 +4509,7 @@ const closeSignatureModal = () => {
                 ]}>
                 <View style={WorkFlowStyles.searchandtextView}>
                   <View>
-                    {item?.numeric_type === 'Time' ? (
+                      {item?.numeric_type === 'Time' ? (
                         item?.numeric_unit === 'Hours' ||
                           item?.numeric_unit === 'Minutes' ||
                           item?.numeric_unit === 'Seconds' ||
@@ -4569,6 +4531,7 @@ const closeSignatureModal = () => {
                                       const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
                                       debouncedAddInputFunction(item, sanitizedText, "");
                                     }}
+                                    returnKeyType="done"
                                   />
  
                                   {/* Arrow buttons */}
@@ -4730,6 +4693,7 @@ const closeSignatureModal = () => {
                             }
                             maxLength={50}
                             numberOfLines={1}
+                            returnKeyType="done"
                             textAlign="left"
                           />
                         </View>
@@ -4766,6 +4730,7 @@ const closeSignatureModal = () => {
                             }
                             maxLength={50}
                             numberOfLines={1}
+                            returnKeyType="done"
                             textAlign="left"
                           />
                         </View>
@@ -4799,14 +4764,14 @@ const closeSignatureModal = () => {
                           }}
                           value={
                             item?.content_note !==
-                            ('Add Input Field' || 'Enter Value')
+                              ('Add Input Field' || 'Enter Value')
                               ? item?.content_note
                               : ''
                           }
                           keyboardType={
                             item?.numeric_type === 'General Fields' &&
-                            (item?.numeric_unit === 'Text Input' ||
-                              item?.numeric_unit === 'Email input')
+                              (item?.numeric_unit === 'Text Input' ||
+                                item?.numeric_unit === 'Email input')
                               ? 'default'
                               : 'number-pad'
                           }
@@ -4815,8 +4780,8 @@ const closeSignatureModal = () => {
                               ? item?.numeric_unit === 'Email input'
                                 ? 'Enter E-mail'
                                 : item?.numeric_unit === 'Phone number input'
-                                ? 'Enter Phone Number'
-                                : 'Enter Value'
+                                  ? 'Enter Phone Number'
+                                  : 'Enter Value'
                               : 'Enter Value'
                           }
                           placeholderTextColor="#CCCCCC"
@@ -4836,6 +4801,7 @@ const closeSignatureModal = () => {
                             debouncedAddInputFunction(item, sanitizedText, '');
                           }}
                           numberOfLines={1} // Ensures that text doesn't wrap
+                          returnKeyType="done"
                           textAlign="left" // Align text to the left
                           maxLength={
                             item?.numeric_unit === 'Phone number input'
@@ -5099,36 +5065,36 @@ const closeSignatureModal = () => {
                       await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
                     }}>
-                      <View pointerEvents='none'>
-                    <RadioButton labelVertical={true} key={i}>
-                      <RadioButtonInput
-                        obj={obj}
-                        index={i}
-                        isSelected={
-                          obj.choice_id === Number(item.choice_result)
-                        }
-                        borderWidth={1}
-                        buttonInnerColor={Colors.black3}
-                        buttonOuterColor={
-                          obj.choice_id === Number(item.choice_result)
-                            ? Colors.black3
-                            : Colors.black3
-                        }
-                        buttonSize={20}
-                        buttonOuterSize={25}
-                        buttonStyle={WorkFlowStyles.btnstyle2}
-                        buttonWrapStyle={WorkFlowStyles.btnWrap}
-                      />
-                      <RadioButtonLabel
-                        obj={obj}
-                        index={i}
-                        labelStyle={WorkFlowStyles.labelview}
-                        labelWrapStyle={{}}
-                      />
-                      <Text style={WorkFlowStyles.res(fontSize)}>
-                        {obj.response}
-                      </Text>
-                    </RadioButton>
+                    <View pointerEvents='none'>
+                      <RadioButton labelVertical={true} key={i}>
+                        <RadioButtonInput
+                          obj={obj}
+                          index={i}
+                          isSelected={
+                            obj.choice_id === Number(item.choice_result)
+                          }
+                          borderWidth={1}
+                          buttonInnerColor={Colors.black3}
+                          buttonOuterColor={
+                            obj.choice_id === Number(item.choice_result)
+                              ? Colors.black3
+                              : Colors.black3
+                          }
+                          buttonSize={20}
+                          buttonOuterSize={25}
+                          buttonStyle={WorkFlowStyles.btnstyle2}
+                          buttonWrapStyle={WorkFlowStyles.btnWrap}
+                        />
+                        <RadioButtonLabel
+                          obj={obj}
+                          index={i}
+                          labelStyle={WorkFlowStyles.labelview}
+                          labelWrapStyle={{}}
+                        />
+                        <Text style={WorkFlowStyles.res(fontSize)}>
+                          {obj.response}
+                        </Text>
+                      </RadioButton>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -5631,6 +5597,7 @@ const closeSignatureModal = () => {
           // minimumDate={new Date()}
           onConfirm={handleConfirm}
           onCancel={hideDatePicker}
+          display="inline"
         />)}
 
         {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
@@ -5642,7 +5609,7 @@ const closeSignatureModal = () => {
           SetActiveObject={SetWoImage}
         />)}
 
-        
+
         {handleAddNoteModalVisible && (<AddNoteModal
           handleAddNoteModal={() => sethandleAddNoteModalVisible(false)}
           handleNoteCloseModal={handleAddNoteModalVisible}
@@ -5656,33 +5623,54 @@ const closeSignatureModal = () => {
           noteStateTriggerEditPush={noteStateTriggerEditPush}
         />)}
 
-        {cameraModalVisible && (<CameraModal
-          handleCameraModal={() => setcameraModalVisible(false)}
-          handleCameraCloseModal={cameraModalVisible}
-          navigation={navigation}
-          route={route}
-          takePicture={takePicture}
-          switchCameraFun={switchCameraFun}
-          cameraFlip={cameraSwitch}
-          setcameraSwitch={setcameraSwitch}
-          loading={cameraLoading}
-          setloading={setcameraLoading}
-        />)}
-
-        
-        {videoModalVisible && (<VideoModal
-          handleVideoModal={() => setvideoModalVisible(false)}
-          handleVideoCloseModal={videoModalVisible}
-          switchCameraFun={switchVideoFun}
-          takeVideo={handleStartRecording}
-          stopRecording={stopRecording}
-          RecVideo={RecVideo}
-          cameraFlip={videoSwitch}
-        />)}
-
-        
+        {cameraModalVisible && (
+          <CameraModal
+            handleCameraModal={() => {
+              setcameraModalVisible(false);
+              setSelectedDocPickerModalVisible(false);
+            }} // Handle camera modal close
+            handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+            navigation={navigation}
+            route={route}
+            takePicture={takePicture}
+            switchCameraFun={switchCameraFun}
+            cameraFlip={cameraSwitch}
+            setcameraSwitch={setcameraSwitch}
+            loading={cameraLoading}
+            setloading={setcameraLoading}
+          />
+        )}
+        {videoModalVisible && (
+          <VideoModal
+            handleVideoModal={() => {
+              setvideoModalVisible(false);
+              setVideoSwitch(false);
+              setSelectedDocPickerModalVisible(false);
+            }}
+            handleVideoCloseModal={videoModalVisible}
+            switchCameraFun={switchVideoFun}
+            takeVideo={handleStartRecording}
+            stopRecording={stopRecording}
+            RecVideo={RecVideo}
+            cameraFlip={videoSwitch}
+          />
+        )}
         {startTimeModalIsVisible && (<DateTimePickerModal
           isVisible={startTimeModalIsVisible}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            justifyContent: 'center',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          }}
           mode={'time'}
           date={(() => {
             const timeStr = localDateAndTime?.selectedStartTime?.[0];
@@ -5693,18 +5681,29 @@ const closeSignatureModal = () => {
             return new Date();
           })()}
           onConfirm={selectedStartTimeFun}
-          display="clock"
-          // themeVariant="light"
           onCancel={() => {
             // setSelectedStartTime(new Date());
             // removeLocalDateAndTimeKey('selectedStartTime');
             setStartTimeModalIsVisible(false);
           }}
-          // onReset={() => selectedStartTimeFun(new Date())}
+        // onReset={() => selectedStartTimeFun(new Date())}
         />)}
-
         {endTimeModalIsVisible && (<DateTimePickerModal
           isVisible={endTimeModalIsVisible}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            justifyContent: 'center',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          }}
           mode={'time'}
           date={(() => {
             const timeStr = localDateAndTime?.selectedEndTime?.[0];
@@ -5725,19 +5724,29 @@ const closeSignatureModal = () => {
 
         {startDateModalIsVisible && (<DateTimePickerModal
           isVisible={startDateModalIsVisible}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            justifyContent: 'center',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          }}
           mode={'date'}
           // minimumDate={new Date()}
           date={(() => {
             try {
-              if (item.content_note && item.content_note !== null) {
-                const parsedDate = moment(
-                  localDateAndTime.selectedStartDate,
-                  'M/D/Y',
-                );
-                return parsedDate.isValid() ? parsedDate.toDate() : new Date();
-              } else {
-                return new Date();
-              }
+              const parsedDate = moment(
+                localDateAndTime.selectedStartDate,
+                'M/D/Y',
+              );
+              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
             } catch (e) {
               return new Date();
             }
@@ -5756,31 +5765,46 @@ const closeSignatureModal = () => {
               : undefined
           }
           // onReset={() => {
-          //   setLocalDateAndTime({
-          //     ...localDateAndTime,
-          //     selectedStartDate: '',
-          //   });
-          //   item.content_note = '';
-          //   addinputFunction(item, '', '');
-          //   setStartDateModalIsVisible(false);
-          // }} // Your reset function
-        />)}
+          //   const fallbackDate = originalSelectedStartDate || '';
 
+          //   setLocalDateAndTime(prev => {
+          //     const updated = { ...prev, selectedStartDate: fallbackDate };
+          //     const stringify = JSON.stringify(updated);
+          //     item.content_note = stringify;
+          //     addinputFunction(item, stringify, '');
+          //     return updated;
+          //   });
+
+          //   // Don't close the modal
+          //   // setStartDateModalIsVisible(false);
+          // }}
+          clearTextIOS="Reset" // Optionally customize the button text
+        />)}
         {endDateModalIsVisible && (<DateTimePickerModal
           isVisible={endDateModalIsVisible}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            justifyContent: 'center',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          }}
           mode={'date'}
           // minimumDate={new Date()}
           date={(() => {
             try {
-              if (item.content_note && item.content_note !== null) {
-                const parsedDate = moment(
-                  localDateAndTime.selectedEndDate,
-                  'M/D/Y',
-                );
-                return parsedDate.isValid() ? parsedDate.toDate() : new Date();
-              } else {
-                return new Date();
-              }
+              const parsedDate = moment(
+                localDateAndTime.selectedEndDate,
+                'M/D/Y',
+              );
+              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
             } catch (e) {
               return new Date();
             }
@@ -5792,24 +5816,46 @@ const closeSignatureModal = () => {
             // removeLocalDateAndTimeKey('selectedEndDate');
             setEndDateModalIsVisible(false);
           }}
+          // onReset={() => {
+          //   const fallbackDate = originalSelectedEndDate || '';
+
+          //   setLocalDateAndTime(prev => {
+          //     const updated = { ...prev, selectedEndDate: fallbackDate };
+          //     const stringify = JSON.stringify(updated);
+
+          //     // Update the original item and call your external function
+          //     item.content_note = stringify;
+          //     addinputFunction(item, stringify, '');
+
+          //     return updated;
+          //   });
+
+          //   // Don’t close the modal — keep it open
+          // }}
           minimumDate={
             localDateAndTime?.selectedStartDate
               ? moment(localDateAndTime?.selectedStartDate, 'M/D/YYYY').toDate()
               : undefined
           }
-          // onReset={() => {
-          //   setLocalDateAndTime({
-          //     ...localDateAndTime,
-          //     selectedEndDate: '',
-          //   });
-          //   item.content_note = '';
-          //   addinputFunction(item, '', '');
-          //   setEndDateModalIsVisible(false);
-          // }} // Your reset function
+          clearTextIOS="Reset" // Optionally customize the button text
         />)}
 
         {seperateTimeModalIsVisible && (<DateTimePickerModal
           isVisible={seperateTimeModalIsVisible}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            justifyContent: 'center',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          }}
           mode={'time'}
           date={
             item.content_note !== '' && item.content_note !== null
@@ -5817,7 +5863,8 @@ const closeSignatureModal = () => {
               : selectedSepTime
           }
           onConfirm={selectedSeperateTimeFun}
-          display="clock"
+          display="spinner"
+          // themeVariant="light"
           onCancel={() => {
             // removeLocalDateAndTimeKey('selectedEndTime');
             // item.content_note = '';
@@ -5833,7 +5880,7 @@ const closeSignatureModal = () => {
           attachmentItem={attachmentItem}
         />)}
 
-       {calendarModalVisible && (<CustomCalendarModal
+        {calendarModalVisible && (<CustomCalendarModal
           visible={calendarModalVisible}
           onClose={() => setCalendarModalVisible(false)}
           onConfirm={(allDays, day, month, year) =>

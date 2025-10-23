@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {notesTagsTypes} from '../../utils/constants';
 import Strings from '../../utils/Strings';
@@ -146,7 +146,7 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
         // First, check if the tag already exists
         tx.executeSql(
           'SELECT * FROM tag WHERE tag_id = ?',
-          [tagItem?.tag_id ? tagItem?.tag_id : uuid],
+          [tagItem?.tag_id || uuid],
           async (tx, results) => {
             if (results.rows.length > 0) {
               // Update the existing tag

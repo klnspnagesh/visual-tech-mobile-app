@@ -37,8 +37,8 @@ const styles = StyleSheet.create({
   },
   backbutton: iconSize => ({
     marginTop: 3,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   backButtonView: {
     width: (WINDOWWIDTH * 5) / 100,

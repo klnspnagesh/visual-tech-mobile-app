@@ -13,19 +13,36 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
         keyExtractor={(_, index) => index.toString()}
         ListHeaderComponent={
           <View style={styles.tableRow}>
-            <Text style={[styles.headerCell, styles.cellBorder]}>Name</Text>
-            <Text style={[styles.headerCell, styles.cellBorder]}>Step Type</Text>
+            <Text style={[styles.headerCell, styles.cellBorder, {color: Colors.black}]}>Name</Text>
+            <Text style={[styles.headerCell, styles.cellBorder, {color: Colors.black}]}>
+              Step Type
+            </Text>
           </View>
         }
-        renderItem={({ item }) => (
+        renderItem={({item}) => (
           <View style={styles.tableRow}>
-            <View style={[styles.cell, styles.cellBorder, { flexDirection: 'row', alignItems: 'center' }]}>
-              <Text style={{ fontSize,fontFamily: FontsFamily.SOFIAPROREGULAR }}>{item.step_name}</Text>
+            <View
+              style={[
+                styles.cell,
+                styles.cellBorder,
+                {flexDirection: 'row', alignItems: 'center'},
+              ]}>
+              <Text
+                style={{
+                  fontSize,
+                  fontFamily: FontsFamily.SOFIAPROREGULAR,
+                  color: Colors.black,
+                }}>
+                {item.step_name}
+              </Text>
               {item?.step_required && (
                 <Text style={styles.required(5)}> *</Text>
               )}
             </View>
-            <Text style={[styles.cell, styles.cellBorder]}>{item.step_type}</Text>
+            <Text
+              style={[styles.cell, styles.cellBorder, {color: Colors.black}]}>
+              {item.step_type}
+            </Text>
           </View>
         )}
         showsVerticalScrollIndicator={true}

@@ -4,10 +4,17 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
+import NetInfo from '@react-native-community/netinfo';
 import {PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
+  const netState = await NetInfo.fetch();
+
+  if (!netState.isConnected) {
+    console.log('No internet connection');
+    return false; // or handle offline case as required
+  }
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     const socketData = await socketInsertBulkObjects(
       data,
@@ -26,7 +33,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         attachment.content,
       );
 
-      const attachmentsUpload = await insertAttachment(
+      await insertAttachment(
         attachment,
         localfileattachmentsthumbnail,
         localfileattachmentsoriginal,
@@ -44,23 +51,29 @@ export const SocketDataDeleteFunction = async (
   data,
   saveFlagForSocketRender,
 ) => {
+  const netState = await NetInfo.fetch();
+
+  if (!netState.isConnected) {
+    console.log('No internet connection');
+    return false; // Handle this as needed (e.g., throw error, show alert, etc.)
+  }
+
   const {tableName, objects} = data;
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
   }
-  // Iterate through each object in the objects array
+
   for (const obj of objects) {
     const conditionStrings = [];
     const values = [];
 
-    // Build dynamic conditions for each column in the object
     for (const [key, value] of Object.entries(obj)) {
       conditionStrings.push(`${key} = ?`);
       values.push(value);
     }
 
-    // Construct the DELETE query dynamically with conditions
     const conditions = conditionStrings.join(' AND ');
+
     db.transaction(tx => {
       tx.executeSql(
         `DELETE FROM ${tableName} WHERE ${conditions}`,

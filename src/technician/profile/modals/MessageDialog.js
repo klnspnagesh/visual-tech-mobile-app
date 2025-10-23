@@ -45,7 +45,7 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
   }, [getUserFromStorage]);
 
   return (
-    <Modal visible={isVisible} transparent animationType="slide">
+    <Modal visible={isVisible} transparent animationType="slide" supportedOrientations={['portrait', 'landscape']}     >
       <View style={styles.mainView}>
         <View style={styles.messageDialog}>
           <View style={styles.hdrSubView}>

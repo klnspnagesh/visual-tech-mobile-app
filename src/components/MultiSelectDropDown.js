@@ -17,10 +17,13 @@ import {
   FontsValues,
   increaseFontSize,
   IconSizes,
+  increaseIconSize,
 } from '../utils/Values';
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
+import CloseMainIcon from '../assets/Images/CloseMain.svg';
+import SaveIcon from '../assets/Images/save.svg';
  
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
@@ -49,6 +52,7 @@ const MultiSelectDropDown = forwardRef(
       dropdownMargin,
       openAbove,
       heightHandlerValues,
+      isDisabled,
     },
     ref,
   ) => {
@@ -73,6 +77,7 @@ const MultiSelectDropDown = forwardRef(
     //   setFilteredData(data);
     // }, [value, data]);
 
+      const iconSizeValue = increaseIconSize(20, iconSize);
     useEffect(() => {
   if (value && Array.isArray(value)) {
     setSelectedItems(value);
@@ -166,6 +171,7 @@ const MultiSelectDropDown = forwardRef(
           !isLabelRequired && { width: '100%', alignSelf: 'center' },
           handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
+        pointerEvents={isDisabled ? 'none' : 'auto'}
         ref={ref}
       >
         {isLabelRequired && (
@@ -175,7 +181,7 @@ const MultiSelectDropDown = forwardRef(
           </Text>
         )}
         <Pressable
-          style={styles.textInputContainer(isHighlight, handleDropdown)}
+          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
           onPress={dropDownHandler}
           disabled={handleDropdown ? false : pointerEvents}
         >
@@ -265,19 +271,19 @@ const MultiSelectDropDown = forwardRef(
 
             {/* ✅ Code + Description */}
             <View style={{ flexDirection: 'column' }}>
-              <Text style={{ fontWeight: 'bold' }}>
+              <Text style={{ color:'black',fontFamily:FontsFamily.SOFIAPRO }}>
                 {item[dropdownNameLabel]}
               </Text>
               {item?.manufacturer_description && (
                 <Text style={{ color: '#555' }}>
-                  {item.manufacturer_description}
+                  {item?.manufacturer_description}
                 </Text>
               )}
             </View>
           </TouchableOpacity>
         );
       }}
-      keyExtractor={(item) => item[dropdownIdLabel].toString()}
+      keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }} // 👈 extra bottom space
       nestedScrollEnabled={false}
       style={styles.dropdownList}
@@ -287,7 +293,7 @@ const MultiSelectDropDown = forwardRef(
     />
 
     {/* ✅ This will stay fixed at the end (bottom) of the dropdown */}
- <View style={styles.bottomFixedContainer}>
+            <View style={styles.bottomFixedContainer}>
               <TouchableOpacity
                 style={[styles.bottomButton]}
                 onPress={() => {
@@ -301,21 +307,25 @@ const MultiSelectDropDown = forwardRef(
                   onDropDownActive(null);
                 }}
               >
-        <Text style={styles.bottomButtonText}>Cancel</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={[styles.bottomButton]}
-        onPress={() => {
-          onItemSelect && onItemSelect(selectedItems);
-          setActiveDropdownId(null);
-          onDropDownActive(null);
-        }}
-      >
-        <Text style={styles.bottomButtonText}>Save</Text>
-      </TouchableOpacity>
-
-    
-    </View>
+                <View style={{ flexDirection: 'row' }}>
+                  <Text style={styles.bottomButtonText}>Cancel</Text>
+                  <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={{marginLeft:4,marginTop:2}} />
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.bottomButton]}
+                onPress={() => {
+                  onItemSelect && onItemSelect(selectedItems);
+                  setActiveDropdownId(null);
+                  onDropDownActive(null);
+                }}
+              >
+                <View style={{ flexDirection: 'row' }}>
+                  <Text style={styles.bottomButtonText}>Save</Text>
+                  <SaveIcon width={iconSizeValue} height={iconSizeValue} style={{marginLeft:4,marginTop:2}} />
+                </View>
+              </TouchableOpacity>
+            </View>
   </View>
 )}
       </View>
@@ -336,7 +346,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
-  textInputContainer: (isHighlight, handleDropdown) => ({
+  textInputContainer: (isHighlight, handleDropdown, isDisabled) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -344,7 +354,7 @@ const styles = StyleSheet.create({
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
     paddingHorizontal: 4,
-    backgroundColor: handleDropdown ? '#fff' : undefined,
+    backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,
@@ -415,12 +425,14 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: 'center',
     borderWidth:1,
+    borderBottomWidth:3,
+    borderColor:Colors.gray4
   },
 
   bottomButtonText: {
     color: 'black',
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 15,
   },
   dropdownList: {
     flexGrow: 1,

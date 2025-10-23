@@ -21,6 +21,7 @@ import {
   notesTagsTypes,
   WINDOWWIDTH,
   PREFERENCES,
+  getCountryCodeFromName,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -55,7 +56,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { useUuid } from '../../../services/Uuid';
 import { EventRegister } from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { getSponsorCountry, getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import {
   convertToBase64,
@@ -76,6 +77,7 @@ import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 
 const CustInfo = ({ route, navigation, data }) => {
   const sono = route?.params?.wonum;
@@ -142,7 +144,10 @@ const CustInfo = ({ route, navigation, data }) => {
     setSelectedNoteId2(noteID);
     if (isEdited) {
       const updatedNoteList = customerNotesData.map(note => {
-        if (MathTruncHandler(note.note_id).toString() === MathTruncHandler(noteID).toString()) {
+        if (
+          MathTruncHandler(note.note_id).toString() ===
+          MathTruncHandler(noteID).toString()
+        ) {
           return { ...note, note: noteObj?.note };
         } else {
           return note;
@@ -210,7 +215,7 @@ const CustInfo = ({ route, navigation, data }) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
-        [route?.params?.custItem],
+        [Number(route?.params?.custItem)],
         async (_, results) => {
           if (results.rows.length > 0) {
             const customerData = [];
@@ -225,7 +230,7 @@ const CustInfo = ({ route, navigation, data }) => {
             setCustomerData(customerData);
 
             const customerNotesRes = await findByCustomerId(
-              route?.params?.custItem,
+              Number(route?.params?.custItem),
               notesTagsTypes.customer,
             );
             setCustomerNotesData(customerNotesRes);
@@ -238,12 +243,19 @@ const CustInfo = ({ route, navigation, data }) => {
     });
 
     try {
-      const res = await getContactList(route?.params?.custItem);
+      const res = await getContactList(Number(route?.params?.custItem));
+      const updatedContacts = await fetchFormattedPhone(res);
 
-      setcustomerAllContactsList(res);
+      setcustomerAllContactsList(updatedContacts);
     } catch (error) { }
 
-    const TagsList = await getCusttagDetails(route?.params?.custItem);
+    const customerNotesRes = await findByCustomerId(
+      Number(route?.params?.custItem),
+      notesTagsTypes.customer,
+    );
+    setCustomerNotesData(customerNotesRes);
+
+    const TagsList = await getCusttagDetails(Number(route?.params?.custItem));
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -256,11 +268,34 @@ const CustInfo = ({ route, navigation, data }) => {
     setEquipTags(renameTagArr);
   }, [route?.params?.custItem]);
 
+  const fetchFormattedPhone = async (contactList) => {
+    const sponsorCountry = await getSponsorCountry();
+  
+    const updatedContacts = await Promise.all(
+      contactList.map(async (item) => {
+        const parsedNumber = parsePhoneNumberFromString(
+          item?.telephone,
+          getCountryCodeFromName(sponsorCountry?.country) || 'US'
+        );
+  
+        const formattedPhone =
+          parsedNumber && isValidPhoneNumber(parsedNumber.number)
+            ? parsedNumber.formatNational()
+            : item?.telephone;
+        return {
+          ...item,
+          telephone: formattedPhone,
+        };
+      })
+    );
+    return updatedContacts;
+  };
+
   const getMemoryInfo = customerData => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view where reference_type=? and reference_id=?',
-        [notesTagsTypes.customer, customerData[0].customer_id],
+        [notesTagsTypes.customer, Number(customerData[0].customer_id)],
         async (_, results) => {
           if (results.rows.length > 0) {
             const memoryNoteData = [];
@@ -409,7 +444,9 @@ const CustInfo = ({ route, navigation, data }) => {
   const handleDeletedCustomerNotePush = deletedNoteId => {
     setCustomerNotesData(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => MathTruncHandler(note.note_id).toString() !== MathTruncHandler(deletedNoteId).toString(),
+        note =>
+          MathTruncHandler(note.note_id).toString() !==
+          MathTruncHandler(deletedNoteId).toString(),
       );
 
       return updatedNotes;
@@ -479,8 +516,8 @@ const CustInfo = ({ route, navigation, data }) => {
         customerData[0]?.longitude &&
         customerData[0]?.latitude !== '0.0000' &&
         customerData[0]?.longitude !== '0.0000' &&
-        customerData[0]?.latitude !== '0' &&
-        customerData[0]?.longitude !== '0';
+        customerData[0]?.latitude !== '0.0' &&
+        customerData[0]?.longitude !== '0.0';
       setHasValidCoordinates(isValid);
     };
 
@@ -648,7 +685,9 @@ const CustInfo = ({ route, navigation, data }) => {
                           <View>
                             {isNameVisible && item?.name?.trim() !== '' ? (
                               <View>
-                                <Text style={styles.addressView(fontSize)}>{item.name}</Text>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item.name}
+                                </Text>
                               </View>
                             ) : null}
                             {isEmailVisible && item?.name?.trim() && item?.email?.trim() !== '' && (
@@ -713,12 +752,14 @@ const CustInfo = ({ route, navigation, data }) => {
 
                             <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
                               <View>
-                                {isZipCodeVisible && item?.name?.trim()!=='' && item?.zip_code ? (
+
+                                {isZipCodeVisible && item?.name?.trim() !== '' && item?.zip_code ? (
                                   <View>
-                                    <Text style={styles.addressView(fontSize)}>{item.zip_code}</Text>
+                                    <Text style={styles.addressView(fontSize)}>
+                                      {item.zip_code}
+                                    </Text>
                                   </View>
                                 ) : null}
-
                               </View>
                               <View>
                                 <TouchableOpacity
@@ -742,10 +783,6 @@ const CustInfo = ({ route, navigation, data }) => {
                                   </View>
                                 </TouchableOpacity>
                               </View>
-
-
-
-
                             </View>
                           </View>
 
@@ -833,7 +870,10 @@ const CustInfo = ({ route, navigation, data }) => {
                           <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                             <View style={WoDetailsStyles.servicedateView}>
                               <View style={styles.singleIcon}>
-                                <AddIcon width={iconSizeValue} height={iconSizeValue} />
+                                <AddIcon
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
+                                />
                               </View>
                             </View>
                           </View>
@@ -905,16 +945,24 @@ const CustInfo = ({ route, navigation, data }) => {
                                                 )}
                                               />
                                             ) : (
-                                              <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
-                                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                              <View
+                                                style={{
+                                                  height: 40,
+                                                  width: 40,
+                                                  justifyContent: 'center',
+                                                  alignItems: 'center',
+                                                }}>
+                                                <View
+                                                  style={{
+                                                    flexDirection: 'row',
+                                                    alignItems: 'center',
+                                                  }}>
                                                   <UserAvatar
                                                     size={30}
                                                     name={getAvatarInitials(it)}
                                                     bgColor="#dddddd"
                                                     textColor="black"
-
                                                   />
-
                                                 </View>
                                               </View>
                                             )}
@@ -939,16 +987,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                                   style={CreateWoUiStyles.headingPhoneText(
                                                     fontSize,
                                                   )}>
-                                                  {it?.telephone.replace(
-                                                    /(\d{3})(\d{3})(\d{4})/,
-                                                    (
-                                                      _,
-                                                      areaCode,
-                                                      prefix,
-                                                      lineNumber,
-                                                    ) =>
-                                                      `${areaCode}-${prefix}-${lineNumber}`,
-                                                  )}
+                                                  {it?.telephone}
                                                 </Text>
                                               </View>
                                             )}
@@ -973,12 +1012,23 @@ const CustInfo = ({ route, navigation, data }) => {
                                           }}>
                                           {communicationEnable === true && (
                                             <>
-                                              <TouchableOpacity onPress={() => Linking.openURL(`tel:${it?.telephone}`)}>
-                                                <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
+                                              <TouchableOpacity
+                                                onPress={() =>
+                                                  Linking.openURL(
+                                                    `tel:${it?.telephone}`,
+                                                  )
+                                                }>
+                                                <PhoneIcon
+                                                  width={iconSizeValue}
+                                                  height={iconSizeValue}
+                                                  style={{ marginRight: 12 }}
+                                                />
                                               </TouchableOpacity>
 
-                                              <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-
+                                              <ChatIcon
+                                                width={iconSizeValue}
+                                                height={iconSizeValue}
+                                              />
                                             </>
                                           )}
                                         </View>
@@ -1083,7 +1133,11 @@ const CustInfo = ({ route, navigation, data }) => {
                 <View>
                   <FlatList
                     data={customerNotesData
-                      ?.sort((a, b) => MathTruncHandler(b.note_id) - MathTruncHandler(a.note_id))
+                      ?.sort(
+                        (a, b) =>
+                          MathTruncHandler(b.note_id) -
+                          MathTruncHandler(a.note_id),
+                      )
                       .slice(0, 3)}
                     extraData={customerNotesData}
                     keyExtractor={item => MathTruncHandler(item.note_id)}
@@ -1211,9 +1265,11 @@ export default CustInfo;
 
 const styles = StyleSheet.create({
   notesPencilIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 5,
+    marginLeft: 9,
+    resizeMode: 'contain',
   }),
   editIconStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),

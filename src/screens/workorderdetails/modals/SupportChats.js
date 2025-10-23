@@ -33,7 +33,6 @@ import {
 import {readMailsFromCust} from '../../../services/AuthService';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-
 const SupportChats = ({route, navigation}) => {
   const {fontSize} = useFontSize();
   const [search] = useState('');
@@ -235,6 +234,7 @@ const SupportChats = ({route, navigation}) => {
         mode={Strings.DATE}
         onCancel={hideDatePicker}
         onConfirm={handleConfirm}
+        display="inline"
       />
       <CommunicationTypeModal
         Visible={cTypeModal}

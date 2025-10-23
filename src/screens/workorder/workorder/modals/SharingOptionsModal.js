@@ -60,6 +60,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   return (
     <View>
       <Modal
+        supportedOrientations={['portrait', 'landscape']}
         animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
@@ -136,16 +137,16 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           </TouchableWithoutFeedback>
         </TouchableOpacity>
         <Toast visible={toastVisible} message={toastMessage} />
+        {url.length > 0 && (
+          <QRGenerateModal
+            isVisible={qrModal}
+            requestClose={() => setQRModal(false)}
+            url={url}
+            close={close}
+            showToast={showToast}
+          />
+        )}
       </Modal>
-      {url.length > 0 && (
-        <QRGenerateModal
-          isVisible={qrModal}
-          requestClose={() => setQRModal(false)}
-          url={url}
-          close={close}
-          showToast={showToast}
-        />
-      )}
     </View>
   );
 };
@@ -187,15 +188,12 @@ const styles = StyleSheet.create({
   }),
   textclipStyle: {
     width: '92%',
-    // height: 40,
   },
   copyContainer: {
     flexDirection: 'row',
-    // alignItems: 'center',
     width: '100%',
-
-    // alignSelf: 'center',
     marginVertical: 5,
+    justifyContent: 'space-between',
   },
   clipboardIcon: {},
   buttonsView: {

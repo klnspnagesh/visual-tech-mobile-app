@@ -12,7 +12,76 @@ import {UpdateTransactionFun} from './DbInteractor';
 import {uploadTransactions} from './TransactionUploader';
 import Environment from '../config/Environment';
 import Strings from '../utils/Strings';
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import {MathTruncHandler} from '../components/MathTruncHandler';
+
+export const deleteNoteAsync = async (noteId, uuidNo) => {
+  try {
+    // Check for internet connection
+    const requestUrl = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
+    const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
+
+    await addTransactionInUUID('', uuidNo);
+    await insertTransactionFun(
+      'Notes Delete',
+      'Delete',
+      noteId,
+      false,
+      uuidNo,
+      requestUrl,
+      JSON.stringify({Notes: `Delete${noteId}`}),
+      isConnected,
+    );
+    const transId = await getTransactionIdFun(uuidNo);
+
+    if (isConnected) {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+
+      await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await UpdateTransactionFun(
+              isConnected,
+              noteId, // zero
+              uuidNo, // Client-TransactionId
+              JSON.stringify(resJson),
+            );
+          }
+          return resJson;
+        })
+        .catch(_err => {});
+    }
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM note WHERE note_id = ?',
+          [noteId],
+
+          async (innertx, results) => {
+            if (results && results.rowsAffected > 0) {
+              resolve(true);
+            } else {
+              resolve(false);
+            }
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
@@ -70,7 +139,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         .catch(_err => {
           throw new Error('Error fetching data');
         });
-
       response = res;
     }
 
@@ -299,7 +367,7 @@ export const InsertUpDateRecentViewAfterAsyn = async (data, recent_view_id) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE recent_view_id = ?',
-          [recent_view_id],
+          [Number(recent_view_id)],
           (_, result) => {
             if (result.rows.length > 0) {
               // If recent_view_id exists, update it

@@ -73,13 +73,14 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
                 <KeyboardAvoidingView
              style={{flex: 1}}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity onPress={()=>{Keyboard.dismiss();ModalVisible()}} style={styles.modalfirst}>
@@ -136,6 +137,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   mode={Strings.DATE}
                   onCancel={hideDatePicker}
                   onConfirm={handleConfirm}
+                  display="inline"
                 />
 
                 <View style={styles.filterMainView1}>
@@ -153,7 +155,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                           <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                              activeOpacity={0.8}>
+                              activeOpacity={0.8}
+                              hitSlop={{
+                                top: 30,
+                                bottom: 30,
+                                left: 30,
+                                right: 30,
+                              }}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
@@ -201,7 +209,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                            activeOpacity={0.8}>
+                            activeOpacity={0.8}
+                            hitSlop={{
+                              top: 30,
+                              bottom: 30,
+                              left: 30,
+                              right: 30,
+                            }}>
                             <View style={styles.checkmarkView}>
                               {checkedRequired ? (
                                 <Icon
@@ -246,7 +260,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                           <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                              activeOpacity={0.8}>
+                              activeOpacity={0.8}
+                              hitSlop={{
+                                top: 30,
+                                bottom: 30,
+                                left: 30,
+                                right: 30,
+                              }}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
@@ -290,7 +310,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                            activeOpacity={0.8}>
+                            activeOpacity={0.8}
+                            hitSlop={{
+                              top: 30,
+                              bottom: 30,
+                              left: 30,
+                              right: 30,
+                            }}>
                             <View style={styles.checkmarkView}>
                               {checkedRequired ? (
                                 <Icon
@@ -335,7 +361,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                           <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                              activeOpacity={0.8}>
+                              activeOpacity={0.8}
+                              hitSlop={{
+                                top: 30,
+                                bottom: 30,
+                                left: 30,
+                                right: 30,
+                              }}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
@@ -379,7 +411,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                            activeOpacity={0.8}>
+                            activeOpacity={0.8}
+                            hitSlop={{
+                              top: 30,
+                              bottom: 30,
+                              left: 30,
+                              right: 30,
+                            }}>
                             <View style={styles.checkmarkView}>
                               {checkedRequired ? (
                                 <Icon
@@ -424,7 +462,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                           <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                              activeOpacity={0.8}>
+                              activeOpacity={0.8}
+                              hitSlop={{
+                                top: 30,
+                                bottom: 30,
+                                left: 30,
+                                right: 30,
+                              }}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
@@ -468,7 +512,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                            activeOpacity={0.8}>
+                            activeOpacity={0.8}
+                            hitSlop={{
+                              top: 30,
+                              bottom: 30,
+                              left: 30,
+                              right: 30,
+                            }}>
                             <View style={styles.checkmarkView}>
                               {checkedRequired ? (
                                 <Icon
@@ -511,7 +561,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
-                            activeOpacity={0.8}>
+                            activeOpacity={0.8}
+                            hitSlop={{
+                              top: 30,
+                              bottom: 30,
+                              left: 30,
+                              right: 30,
+                            }}>
                             <View style={styles.checkmarkView}>
                               {checkedRequired ? (
                                 <Icon
@@ -544,7 +600,8 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.iconTop}>
                   <View style={styles.button1}>
                     <View>
-                      <TouchableOpacity>
+                      <TouchableOpacity
+                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         <View style={styles.text}>
                           <Icon
                             name={'save'}
@@ -555,7 +612,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         </View>
                       </TouchableOpacity>
                     </View>
-                    <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}}>
+                    <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}} hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View style={styles.img2}>
                         <Icon
                           name={'close'}

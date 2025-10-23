@@ -16,6 +16,7 @@ import {
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import {
+  getEquipmentById,
   insertEquipment,
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
@@ -38,7 +39,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const addEquipmentFun = async (
   technician,
@@ -47,11 +48,10 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-  
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 
-      await addTransactionInUUID(
+    await addTransactionInUUID(
       inpObj,
       isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
     );
@@ -78,7 +78,11 @@ export const addEquipmentFun = async (
       data: updatedRest,
     };
 
-    const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${MathTruncHandler(workorder)}/${workOrderWorkflowid}`;
+    const requestUrl = `${
+      Environment.ninePackUrl
+    }/equipment/trans/add/${technician}/${MathTruncHandler(
+      workorder,
+    )}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
       'equipment',
@@ -160,7 +164,6 @@ export const addEquipmentFun = async (
       };
     }
     const {equipmentResponse} = res?.data?.data || {};
-
     const {
       uuid_id,
       customer_id,
@@ -228,6 +231,7 @@ export const addEquipmentFun = async (
       );
       return resp;
     } else {
+      // Already exists, update instead
       const resp = await updateEquipment(
         offlineinpObj,
         technician,
@@ -238,6 +242,7 @@ export const addEquipmentFun = async (
     }
     // Resolve with the result
   } catch (error) {
+    console.log(error, 'skjflksdjfksd???');
     throw error;
   }
 };
@@ -310,7 +315,6 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-
     await RNFetchBlob.config({
       trusty: true,
     })
@@ -357,14 +361,15 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
 //   } catch (error) {}
 // };
 
-export const updateWoWfEquipment = async (inputObj) => {
+export const updateWoWfEquipment = async inputObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     await addTransactionInUUID(inputObj, uuidNo);
-    const requestUrl =  Environment.ninePackUrl +`/equipment/equipments/upDateworkflowEquipment`;
-      await insertTransactionFun(
+    const requestUrl =
+      Environment.ninePackUrl + `/equipment/equipments/upDateworkflowEquipment`;
+    await insertTransactionFun(
       'updateWoWfEquipment',
       'Put',
       0, // Zero
@@ -374,9 +379,9 @@ export const updateWoWfEquipment = async (inputObj) => {
       inputObj,
       isConnected,
     );
- 
+
     const transId = await getTransactionIdFun(uuidNo);
- 
+
     await UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
       uuidNo,
@@ -396,13 +401,13 @@ export const updateWoWfEquipment = async (inputObj) => {
       )
       .then(resp => resp.json())
       .then(async resJson => {
-        if(resJson?.success === true){
-            await UpdateTransactionFun(
-          isConnected ? true : false,
-          0, // zero
-          uuidNo, // Client-TransactionId
-          resJson ? JSON.stringify(resJson) : null,
-        );
+        if (resJson?.success === true) {
+          await UpdateTransactionFun(
+            isConnected ? true : false,
+            0, // zero
+            uuidNo, // Client-TransactionId
+            resJson ? JSON.stringify(resJson) : null,
+          );
         }
         return resJson;
       })
@@ -664,26 +669,24 @@ export const getManualCountAsync = async (manufacturecode, modalnumber) => {
   }
 };
 
-export const getCustomerEquipmentCount = (custId) => {
-    return new Promise((resolve, reject) => {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
-            [custId],
-            (_, results) => {
-              if (results.rows.length > 0) {
-                const equipmentCount = results.rows.item(0).count;
-                resolve(equipmentCount);
-              } else {
-                resolve(0);
-              }
-            },
-            (_, error) => {
-              console.error('Error executing query:', error);
-            },
-          );
+export const getCustomerEquipmentCount = custId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
+        [custId],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const equipmentCount = results.rows.item(0).count;
+            resolve(equipmentCount);
+          } else {
+            resolve(0);
+          }
+        },
+        (_, error) => {
+          console.error('Error executing query:', error);
         },
       );
     });
-  };
+  });
+};

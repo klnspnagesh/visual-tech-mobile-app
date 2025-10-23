@@ -40,7 +40,6 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 2,
-    marginLeft: 0,
   }),
   headerInfoTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -73,7 +72,6 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 2,
-    marginLeft: 5,
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -450,7 +448,7 @@ export const WoDetailsStyles = StyleSheet.create({
   pencilIconView: {marginTop: 7},
   callIconView: {marginLeft: 8},
   contactView: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -477,17 +475,18 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   custImgView: iconSize => ({
-    height: increaseIconSize(23, iconSize),
-    width: increaseIconSize(23, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginTop: 3,
-    paddingHorizontal: 5,
+    marginLeft: 8,
+    resizeMode: 'contain',
   }),
   contactImgView: iconSize => ({
-    height: increaseIconSize(25, iconSize),
-    width: increaseIconSize(25, iconSize),
-    resizeMode: 'contain',
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginTop: 3,
-    paddingHorizontal: 5,
+    marginLeft: 8,
+    // paddingHorizontal: 5,
   }),
   callimg: {
     flexDirection: FlexProps.DIRECTIONROW,

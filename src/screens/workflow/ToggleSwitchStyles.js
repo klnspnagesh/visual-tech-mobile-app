@@ -11,7 +11,7 @@ import {
   AttachmentDimensions,
   increaseFontSize,
 } from '../../utils/Values';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 
 export const ToggleSwitchStyles = StyleSheet.create({
   modalfirst: {
@@ -35,12 +35,11 @@ export const ToggleSwitchStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  wfHeadercenteredView: {
+  wfHeadercenteredView: orientation => ({
     flex: 1,
-    marginTop: 34,
-    alignItems: 'center',
-    marginRight: 10,
-  },
+    marginTop: orientation === Varaitions.LANDSCAPE ? 50 : 50,
+    marginRight: orientation === Varaitions.LANDSCAPE ? 10 : 20,
+  }),
   AddworkflowcenteredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

@@ -22,8 +22,8 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
     justifyContent: 'center',
   },
   backImageStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
     resizeMode: 'contain',
   }),
   middleView: {

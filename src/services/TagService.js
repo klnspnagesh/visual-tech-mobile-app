@@ -21,7 +21,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 import Environment from '../config/Environment';
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const getTagsAsync = async inputObj => {
   try {

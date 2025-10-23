@@ -48,7 +48,11 @@ import DynamicHeader from '../components/molecules/DynamicHeader';
 import AddTechnician from '../screens/communication/Chats/AddTechnician';
 import AddEmail from '../screens/communication/Emails/AddEmail';
 import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
-import {getUserFromStorageAsync, removeUserFromStorageAsync, saveUserInLocalStorageAsync} from '../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  removeUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../services/LocalStorage';
 import Colors from '../utils/Colors';
 import TagSearch from '../screens/workorder/search/TagSearch';
 import CustInfo from '../screens/customer/info/CustInfo';
@@ -62,7 +66,6 @@ import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
 import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
 import TopEquipTabsNavigation from './TopEquipTabsNavigation';
-import WorkorderHistory from '../screens/customer/info/wohistory/WorkorderHistory';
 import Videoroom from '../screens/communication/Calls/Videoroom';
 import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
@@ -102,12 +105,14 @@ const AuthStack = ({route, routeCallBack}) => {
     const storeddPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
     setstoredPassCode(storeddPassCode);
   };
-
   return (
     <Stack.Navigator>
       {storedPassCode?.length > 0 ? (
-        <Stack.Screen name={ENTERPASSCODE} initialParams={{route: route?.params}}   options={{headerShown: false,}}>
-                {props => <EnterPassCode {...props} routeCallBack={routeCallBack} />}
+        <Stack.Screen
+          name={ENTERPASSCODE}
+          initialParams={{route: route?.params}}
+          options={{headerShown: false}}>
+          {props => <EnterPassCode {...props} routeCallBack={routeCallBack} />}
         </Stack.Screen>
       ) : (
         <Stack.Screen
@@ -212,6 +217,7 @@ const HomepageStack = () => (
       component={BottomtabsNavigation}
       options={{
         headerShown: false,
+        gestureEnabled: false,
       }}
     />
     <Stack.Screen
@@ -322,14 +328,6 @@ const HomepageStack = () => (
         headerStyle: {backgroundColor: Colors.blue_6},
         headerTitleStyle: {color: Colors.white},
         headerTintColor: Colors.white,
-      }}
-    />
-
-    <Stack.Screen
-      name={Strings.CUST_WO_HISTORY}
-      component={WorkorderHistory}
-      options={{
-        headerShown: false,
       }}
     />
     <Stack.Screen
@@ -465,18 +463,37 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+    <Stack.Screen
+      name={ENTERPASSCODE}
+      component={EnterPassCode}
+      options={{
+        headerShown: false,
+      }}
+    />
+    {/* 
+    <Stack.Screen
+      name={LOGIN}
+      component={Login}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name="PinLogin"
+      component={PinLogin}
+      options={{
+        headerShown: false,
+      }}
+    /> */}
   </Stack.Navigator>
 );
 
-
-
-const Navigation = () => {
+const Navigation = ({navData}) => {
   const [user, setUser] = React.useState('');
   const [initialState, setInitialState] = React.useState(undefined);
   const [isReady, setIsReady] = React.useState(false);
-  
 
-  const {isPinVerified, handlePinVerification} = UseAppContext()
+  const {isPinVerified, handlePinVerification} = UseAppContext();
 
   const checkUser = async () => {
     let checked = await getUserFromStorageAsync('isChecked');
@@ -484,7 +501,7 @@ const Navigation = () => {
     setUser(checked === true ? id : undefined);
   };
 
-  const extractDate = (timestamp) => timestamp.split(' ')[0];
+  const extractDate = timestamp => timestamp.split(' ')[0];
 
   const getTodayDate = () => new Date().toISOString().split('T')[0];
 
@@ -513,36 +530,35 @@ const Navigation = () => {
 
       setIsReady(true);
     };
-deleteNavigationDataHandler()
+    deleteNavigationDataHandler();
     prepare();
   }, []);
 
   if (!isReady) return null; // or splash
 
   const routeCallBack = async (isVerified, state) => {
-    handlePinVerification(isVerified);  
-           try {
-        // const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-     
-        if (state) {
-          setInitialState(state);
-        } else {
-          setInitialState(undefined)
-        }
-      } catch (e) {
-        setInitialState(undefined)
-      }
+    handlePinVerification(isVerified);
+    // try {
+    //   const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
 
-  }
+    //   if (state) {
+    //     setInitialState(state);
+    //   } else {
+    //     setInitialState(undefined);
+    //   }
+    // } catch (e) {
+    //   setInitialState(undefined);
+    // }
+  };
 
   return (
     <>
       {isPinVerified ? (
         <NavigationContainer
           key={'app'}
-          initialState={initialState}
-          onStateChange={async(state) => {
-              await saveUserInLocalStorageAsync(state,Strings.PERSISTENCE_KEY);
+          initialState={navData ?? undefined}
+          onStateChange={async state => {
+            await saveUserInLocalStorageAsync(state, Strings.PERSISTENCE_KEY);
           }}>
           <Stack.Navigator>
             <Stack.Screen

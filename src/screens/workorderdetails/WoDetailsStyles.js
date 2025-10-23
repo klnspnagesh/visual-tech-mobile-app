@@ -37,8 +37,10 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
   }),
   infoImg: iconSize => ({
-    height: increaseIconSize(IconSizes.EXTRAL, iconSize),
-    width: increaseIconSize(IconSizes.EXTRAL, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    resizeMode: 'contain',
+    marginLeft: 3,
   }),
   locImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -64,12 +66,13 @@ export const WoDetailsStyles = StyleSheet.create({
   mainSub: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 8,
-    // backgroundColor: 'red',
+    alignItems: 'center',
   },
   collapseHeaderView: { marginTop: 5 },
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
   },
   eventStyle: { justifyContent: JustifyContentProps.CONTENTCENTER },
   chevronUpIcon: { marginLeft: 5, marginTop: 8 },
@@ -77,6 +80,7 @@ export const WoDetailsStyles = StyleSheet.create({
   iconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
+    // alignItems: 'center',
   },
   calluserImg: iconSize => ({
     marginTop: 3,
@@ -120,7 +124,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    marginTop: 3.5,
+    // marginTop: 3,
   }),
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -135,8 +139,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 5,
+    marginTop: 5,
     alignSelf: 'center',
-    // marginTop: 5,
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -232,23 +236,25 @@ export const WoDetailsStyles = StyleSheet.create({
   WOtypeTxttech: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-    color: Colors.details,
+    color: Colors.Icon_black ,
     padding: 5
     // marginLeft: 10,
   }),
   DetailsRighttagView: {
-    height: 20,
-    width: 55,
+    // height: 23,
+    // width: 55,
     backgroundColor: Colors.gray_7,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 10,
+    borderRadius: 12,
+    paddingHorizontal:10,
+    paddingVertical:2
   },
   DetailsRightTagTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
   }),
   DetailsAddImage: iconSize => ({
     height: increaseIconSize(IconSizes.ICONSIZE13, iconSize),
@@ -355,7 +361,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     flexWrap: JustifyContentProps.WRAP,
     width: WINDOWWIDTH,
-    // backgroundColor: 'red',
+    //
   }),
   descriptiontechview: {
     flex: 1,
@@ -606,7 +612,6 @@ descriptionTxt: fontSize => ({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     marginLeft: 5,
-    backgroundColor: 'red',
   }),
   IconNoteView: {
     flex: 1,
@@ -850,10 +855,9 @@ descriptionTxt: fontSize => ({
     alignItems: alignProps.ITEMSCENTER,
   },
   newVectorIcon: iconSize => ({
-    marginTop: 5,
     marginLeft: 5,
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
@@ -867,13 +871,14 @@ descriptionTxt: fontSize => ({
   newPencilIcon: IconSize => ({
     height: increaseIconSize(IconSizes.SMALL, IconSize),
     width: increaseIconSize(IconSizes.SMALL, IconSize),
-    marginTop: 5,
-    marginLeft: 8,
+    marginLeft: 9,
+    resizeMode: 'contain',
   }),
   DetailsStyles: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
   },
   iconsView: { marginTop: 4, marginRight: 4 },
 
@@ -926,6 +931,7 @@ descriptionTxt: fontSize => ({
   Notes: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
   },
   communicationadd: {
     alignSelf: alignProps.ITEMSCENTER,
@@ -937,14 +943,14 @@ descriptionTxt: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 5,
-    marginTop: 5,
+    marginTop: 1,
   }),
   collapseNotesDetails: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 5,
-    marginTop: 5,
+    paddingLeft: 6,
+    alignItems: 'center',
   }),
   forwardArrowView: { marginTop: 5, height: 20, marginLeft: 5 },
 });

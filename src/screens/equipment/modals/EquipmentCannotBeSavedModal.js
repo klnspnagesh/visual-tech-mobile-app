@@ -92,6 +92,7 @@ const EquipmentCannotBeSavedModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
@@ -157,7 +158,6 @@ const EquipmentCannotBeSavedModal = ({
                       height: 18,
                       width: 18,
                       marginLeft: 1,
-                      marginLeft: 3,
                     }}
                   /> */}
 

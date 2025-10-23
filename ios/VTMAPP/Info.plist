@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>VTMAPP</string>
+	<string>VTMTECH</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -22,42 +22,98 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string></string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>LaunchScreen</key>
+	<string></string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-        <!-- Do not change NSAllowsArbitraryLoads to true, or you will risk app rejection! -->
 		<key>NSAllowsArbitraryLoads</key>
-		<false/>
+		<true/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Visual Tech may integrate with music access to allow technicians to control background music while working (optional feature).</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Visual Tech uses Bluetooth to communicate with nearby smart tools or connected equipment required for completing jobs.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Visual Tech uses Bluetooth to interact with external peripherals such as meters or diagnostic tools during field service workflows.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Visual Tech uses the camera to capture images for visual proof of  equipment tracking, and task reporting.</string>
+	<key>NSDocumentsDirectoryUsageDescription</key>
+	<string>Visual Tech saves documents related to job orders or reports for offline access and upload to centralized systems.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Visual Tech uses your location in the background to support location-based automation or job site tracking when workflows require it.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Visual Tech uses your location continuously to log technician movements between job sites when required by workflow automation.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string/>
+	<string>Visual Tech uses your location to tag work orders and ensure technicians are on-site during task execution.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Microphone access is needed to let technicians record voice notes and attach them to tasks or job records.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Visual Tech saves images to your photo library when you capture photos during workflow steps for documentation.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Visual Tech uses your photo library to allow technicians to select images for equipment records, and document uploads.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app uses speech recognition to convert your spoken words into text.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>SofiaProBold.ttf</string>
+		<string>SofiaProMedium.ttf</string>
+		<string>SofiaProRegular.ttf</string>
+		<string>SofiaProSemiBold.ttf</string>
+		<string>RobotoBold.ttf</string>
+		<string>RobotoMedium.ttf</string>
+		<string>Roboto.ttf</string>
+		<string>RobotoBlack.ttf</string>
+		<string>AntDesign.ttf</string>
+		<string>Entypo.ttf</string>
+		<string>EvilIcons.ttf</string>
+		<string>Feather.ttf</string>
+		<string>FontAwesome.ttf</string>
+		<string>FontAwesome5_Brands.ttf</string>
+		<string>FontAwesome5_Regular.ttf</string>
+		<string>FontAwesome5_Solid.ttf</string>
+		<string>FontAwesome6_Brands.ttf</string>
+		<string>FontAwesome6_Regular.ttf</string>
+		<string>FontAwesome6_Solid.ttf</string>
+		<string>Foundation.ttf</string>
+		<string>Ionicons.ttf</string>
+		<string>MaterialIcons.ttf</string>
+		<string>MaterialCommunityIcons.ttf</string>
+		<string>SimpleLineIcons.ttf</string>
+		<string>Octicons.ttf</string>
+		<string>Zocial.ttf</string>
+		<string>Fontisto.ttf</string>
+	</array>
+	<key>UIFileSharingEnabled</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
 	</array>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>UIStatusBarStyle</key>
+	<string></string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>UIAppFonts</key>
-	<array>
-		<string>Sofia Pro Bold.ttf</string>
-		<string>Sofia Pro Medium.ttf</string>
-		<string>Sofia Pro Regular.ttf</string>
-		<string>Sofia Pro Semi Bold.ttf</string>
-		<string>Roboto Bold.ttf</string>
-		<string>Roboto Medium.ttf</string>
-		<string>Roboto Regular.ttf</string>
-		<string>Roboto Semi Bold.ttf</string>
-	</array>
 </dict>
 </plist>

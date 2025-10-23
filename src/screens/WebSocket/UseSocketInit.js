@@ -37,7 +37,6 @@ export const useSocketInit = onUpdateEvent => {
       socketRef.current.on('connect', () => {
         socketRef.current.emit('join', `device-${token}`);
       });
-
       let batchData = []; // Temporary batch data
       let batchTimer = null; // Timer to delay saving batched records
 
@@ -97,7 +96,6 @@ export const useSocketInit = onUpdateEvent => {
               const token = await getUserFromStorageAsync(
                 BottomTabValues.DeviceId,
               );
-
               if (token) {
                 initializeSocket(token);
               } else {

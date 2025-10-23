@@ -136,7 +136,9 @@ const handleWorkflowSocket = async (
     );
 
     // ✅ Push only unique fetched workflows
-    const workflowIdSet = new Set(updatedWorkflows.map(wf => wf.work_order_workflow_id));
+    const workflowIdSet = new Set(
+      updatedWorkflows.map(wf => wf.work_order_workflow_id),
+    );
 
     fetchedWorkflows.forEach(wf => {
       if (wf && !workflowIdSet.has(wf.work_order_workflow_id)) {
@@ -219,7 +221,7 @@ async function handleWorkOrderOperation(
         ...workflow,
         Workflows_steps: workflow.Workflows_steps.map(step => {
           const updateStep = s => {
-            if (String(s.workorder_step_id) === String(stepId)) {
+            if (parseInt(s.workorder_step_id) === parseInt(stepId)) {
               const updatedNotes =
                 record1.operation === 'INSERT'
                   ? [...(s.notes?.workorder_workflow_step_notes || []), newNote]
@@ -286,7 +288,7 @@ setworkflows(prev =>
     function updateStep(step) {
       const updatedStep = {...step};
  
-      if (String(step.workorder_step_id) === String(stepId)) {
+      if (MathTruncHandler(step.workorder_step_id) === MathTruncHandler(stepId)) {
         let choiceResdata = {};
         try {
           choiceResdata =
@@ -318,10 +320,11 @@ setworkflows(prev =>
   ) {
     const workflowId = record1?.objects?.[0]?.work_order_workflow_id;
     const woequip = [{...record2?.objects?.[0], ...record3?.objects?.[0]}];
-
     setworkflows(prev =>
       prev.map(workflow => {
-        if (String(workflow.work_order_workflow_id) !== String(workflowId)) {
+        if (
+          parseInt(workflow.work_order_workflow_id) !== parseInt(workflowId)
+        ) {
           return workflow;
         }
 
@@ -333,14 +336,14 @@ setworkflows(prev =>
           : [];
 
         const existingIds = new Set(
-          validEquipments.map(e => String(e.equipment_id)),
+          validEquipments.map(e => parseInt(e.equipment_id)),
         );
 
         const newEquipments = woequip.filter(
           e =>
             e &&
             e.equipment_id != null &&
-            !existingIds.has(String(e.equipment_id)),
+            !existingIds.has(parseInt(e.equipment_id)),
         );
 
         return {
@@ -401,7 +404,7 @@ setworkflows(prev =>
         ...workflow,
         Workflows_steps: workflow.Workflows_steps.map(step => {
           const updateStep = s => {
-            if (String(s.workorder_step_id) === String(refId)) {
+            if (parseInt(s.workorder_step_id) === parseInt(refId)) {
               return {
                 ...s,
                 attachment_list: [
@@ -451,8 +454,8 @@ async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrder
     setworkflows(prev =>
       prev.filter(
         w =>
-          String(w.work_order_workflow_id) !==
-          String(obj?.work_order_workflow_id),
+          parseInt(w.work_order_workflow_id) !==
+          parseInt(obj?.work_order_workflow_id),
       ),
     );
   } else if (operation === 'DELETE' && tableName === 'note') {
@@ -467,7 +470,7 @@ async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrder
             const filterNotes = notes =>
               notes?.filter(note => Number(note.note_id) !== Number(noteId)) || [];
 
-            const stepMatches = String(step.workorder_step_id) === String(refId);
+            const stepMatches = Number(step.workorder_step_id) === Number(refId);
 
             const updatedStep = stepMatches
           ? {
@@ -482,7 +485,7 @@ async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrder
               : step;
 
             const updatedChildren = step.children?.map(child => {
-              const childMatches = String(child.workorder_step_id) === String(refId);
+              const childMatches = Number(child.workorder_step_id) === Number(refId);
               return childMatches
               ? {
                   ...child,

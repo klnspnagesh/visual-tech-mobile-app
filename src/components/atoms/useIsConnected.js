@@ -5,14 +5,21 @@ const useIsConnected = () => {
   const [isConnected, setIsConnected] = useState(false);
 
   // NetInfo to monitor network changes...
-  useEffect(() => {
-    // Subscribe to network state changes
-    const unsubscribeNetInfo = NetInfo.addEventListener(async state => {
-      setIsConnected(state.isConnected);
-    });
+useEffect(() => {
+  const fetchInitialState = async () => {
+    const state = await NetInfo.fetch();
+    setIsConnected(state.isConnected);
+  };
 
-    return () => unsubscribeNetInfo(); // Clean up on unmount
-  }, []); // Removed isConnected from the dependency array
+  fetchInitialState();
+
+  const unsubscribeNetInfo = NetInfo.addEventListener(state => {
+    setIsConnected(state.isConnected);
+  });
+
+  return () => unsubscribeNetInfo();
+}, []);
+
 
   return isConnected;
 };

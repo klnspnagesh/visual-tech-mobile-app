@@ -139,19 +139,18 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
 
       {/* Double-tap overlay */}
       <View style={styles.doubleTapContainer} pointerEvents="box-none">
-        <View style={styles.leftHalf} pointerEvents="box-only">
-          <TouchableWithoutFeedback onPress={() => handleDoubleTap('left')}>
-            <View style={{ flex: 1 }} />
-          </TouchableWithoutFeedback>
-        </View>
-
-        <View style={styles.rightHalf} pointerEvents="box-only">
-          <TouchableWithoutFeedback onPress={() => handleDoubleTap('right')}>
-            <View style={{ flex: 1 }} />
-          </TouchableWithoutFeedback>
-        </View>
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.leftHalf}
+          onPress={() => handleDoubleTap('left')}
+        />
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.rightHalf}
+          onPress={() => handleDoubleTap('right')}
+        />
       </View>
- 
+
       {/* Controls */}
       <View style={styles.controlOverlay} pointerEvents="box-none">
         <TouchableOpacity
@@ -235,7 +234,7 @@ const VideoFullScreenModal = ({ activeObject, onClose }) => {
   }, []);
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <View style={[styles.fullScreenVideo, { width: dimensions.width, height: dimensions.height }]}>
         <StatusBar hidden />
 
@@ -335,10 +334,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   seekBarContainer: {
-  flex: 1,
-  height: 20,
-  justifyContent: 'center',
-  position: 'relative',
+    flex: 1,
+    height: 20,
+    justifyContent: 'center',
+    position: 'relative',
   },
   seekBarTrack: {
     height: 3,

@@ -6,14 +6,14 @@ import {
   notesTagsTypes,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
-import { workflowUpDateStep } from '../../services/WorkFlowService';
+import {workflowUpDateStep} from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { generateUuiduuidv4 } from '../../services/Uuid';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -32,7 +32,7 @@ export const countByServiceOrderId = async id => {
         );
       });
     });
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const getContentNoteBasedOnWOrderWorkflowId = async id => {
@@ -60,7 +60,7 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
@@ -86,7 +86,7 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
@@ -96,11 +96,11 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE step_complete = ? AND work_order_workflow_id = ?',
-          [step_complete_value,id],
+          [step_complete_value, id],
           (tx2, results) => {
             let stepCompleteResult = false;
-            if(results.rows.length > 0) {
-                stepCompleteResult = true;
+            if (results.rows.length > 0) {
+              stepCompleteResult = true;
             }
             resolve(stepCompleteResult);
           },
@@ -110,7 +110,7 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const getMemoryBoardBasedOnWorkOrderWorkflowId =
@@ -196,7 +196,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
                FROM work_order_workflow 
                WHERE work_order_id = ? AND sponsor_id=? 
                ORDER BY line_number ASC`,
-            [id, loggedInSponsor],
+            [Number(id), loggedInSponsor],
             async (_, res) => {
               try {
                 const woWorkflowResponse = [];
@@ -222,7 +222,6 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
       );
     });
   } catch (error) {
-    console.error(`Transaction failed: ${error.message}`);
     throw new Error(`Transaction failed: ${error.message}`);
   }
 }
@@ -260,7 +259,6 @@ export async function fetchBasicWorkflowIds(id) {
       );
     });
   } catch (error) {
-    console.error(`Transaction failed: ${error.message}`);
     throw new Error(`Transaction failed: ${error.message}`);
   }
 }
@@ -486,7 +484,7 @@ export const updateAllStepCompleteAsOne = async work_order_workflow_id => {
         );
       },
       error => reject(error),
-      () => { },
+      () => {},
     );
   });
 };
@@ -511,14 +509,16 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   const uuidNo = await generateUuiduuidv4();
-  if (InternetConnectionCheck) {
-     workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
+  const isConnected = await InternetConnectionCheck();
+  if (isConnected) {
+    workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
   }
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE work_order_workflow_step SET step_complete = ${flag ? 0 : 1
+          `UPDATE work_order_workflow_step SET step_complete = ${
+            flag ? 0 : 1
           } WHERE work_order_workflow_step_id = ?`,
           [MathTruncHandler(work_order_step_id)],
           (_, resultSet) => {
@@ -528,7 +528,7 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
         );
       },
       error => reject(error),
-      () => { },
+      () => {},
     );
   });
 };
@@ -567,28 +567,33 @@ export const updateWorkflowComplete = async (work_order_workflowid, internetConn
   const uuidNo = await generateUuiduuidv4();
 
   if (internetConnection) {
-     workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
+    workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
   }
 
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
-        [MathTruncHandler(work_order_workflowid)],
-        async (_, stepResult) => {
-          if (stepResult.rowsAffected > 0) {
-            const workflowUpdated = await workflowCmpltStatus(work_order_workflowid, 1);
-            resolve(workflowUpdated);
-          } else {
-            resolve(false);
-          }
-        },
-        (_, error) => reject(error)
-      );
-    }, error => reject(error));
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
+          [MathTruncHandler(work_order_workflowid)],
+          async (_, stepResult) => {
+            if (stepResult.rowsAffected > 0) {
+              const workflowUpdated = await workflowCmpltStatus(
+                work_order_workflowid,
+                1,
+              );
+              resolve(workflowUpdated);
+            } else {
+              resolve(false);
+            }
+          },
+          (_, error) => reject(error),
+        );
+      },
+      error => reject(error),
+    );
   });
 };
-
 
 export const workflowCmpltStatus = async (work_order_workflowid, id) => {
   try {
@@ -604,12 +609,12 @@ export const workflowCmpltStatus = async (work_order_workflowid, id) => {
             (_, error) => {
               reject(error);
               return false; // must return false to indicate failure
-            }
+            },
           );
         },
         error => {
           reject(error);
-        }
+        },
       );
     });
   } catch (err) {
@@ -617,10 +622,6 @@ export const workflowCmpltStatus = async (work_order_workflowid, id) => {
     return false; // or handle fallback behavior
   }
 };
-
-
-
-
 
 export const updateStepCompleteOffline = async data => {
   return new Promise((resolve, reject) => {
@@ -637,8 +638,8 @@ export const updateStepCompleteOffline = async data => {
               JSON.stringify(data?.choice_result),
               data.work_order_workflow_step_id,
             ],
-            (_, resultSet) => { },
-            (_, error) => { },
+            (_, resultSet) => {},
+            (_, error) => {},
           );
         } else {
         }
@@ -711,7 +712,7 @@ export const insertAndStepForWorkflow = async (
         );
       },
       error => reject(error),
-      () => { },
+      () => {},
     );
   });
 };
@@ -741,9 +742,8 @@ export const insertAndStepForWorkflow = async (
 export const getRequiredCompletedWorkflowStepsCount = (
   sono,
   stepComplete,
-  stepRequired
+  stepRequired,
 ) => {
-
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       const baseQuery = `
@@ -774,7 +774,9 @@ export const getRequiredCompletedWorkflowStepsCount = (
             } else if (typeof stepCompleteVal === 'number') {
               stepCompleteBoolFromDB = stepCompleteVal === 1;
             } else if (typeof stepCompleteVal === 'string') {
-              stepCompleteBoolFromDB = (stepCompleteVal.toLowerCase() === 'true' || stepCompleteVal === '1');
+              stepCompleteBoolFromDB =
+                stepCompleteVal.toLowerCase() === 'true' ||
+                stepCompleteVal === '1';
             } else {
               stepCompleteBoolFromDB = Boolean(stepCompleteVal);
             }
@@ -785,10 +787,11 @@ export const getRequiredCompletedWorkflowStepsCount = (
 
                 if (
                   Array.isArray(attrArray) &&
-                  attrArray.some(obj =>
-                    obj.step_required === stepRequiredBool ||
-                    obj.note_required === stepRequiredBool ||
-                    obj.image_required === stepRequiredBool
+                  attrArray.some(
+                    obj =>
+                      obj.step_required === stepRequiredBool ||
+                      obj.note_required === stepRequiredBool ||
+                      obj.image_required === stepRequiredBool,
                   )
                 ) {
                   count++;
@@ -800,7 +803,7 @@ export const getRequiredCompletedWorkflowStepsCount = (
           }
           resolve(count);
         },
-        (_tx, err) => reject(err)
+        (_tx, err) => reject(err),
       );
     });
   });
@@ -840,7 +843,7 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
   sono,
   work_order_workflow_id,
   stepComplete,
-  stepRequired // boolean or 0/1
+  stepRequired, // boolean or 0/1
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -851,7 +854,10 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
           AND work_order_workflow_id = ?
       `;
 
-      const params = [MathTruncHandler(sono), MathTruncHandler(work_order_workflow_id)];
+      const params = [
+        MathTruncHandler(sono),
+        MathTruncHandler(work_order_workflow_id),
+      ];
 
       tx.executeSql(
         baseQuery,
@@ -873,7 +879,9 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
             } else if (typeof stepCompleteVal === 'number') {
               stepCompleteBoolFromDB = stepCompleteVal === 1;
             } else if (typeof stepCompleteVal === 'string') {
-              stepCompleteBoolFromDB = (stepCompleteVal.toLowerCase() === 'true' || stepCompleteVal === '1');
+              stepCompleteBoolFromDB =
+                stepCompleteVal.toLowerCase() === 'true' ||
+                stepCompleteVal === '1';
             } else {
               stepCompleteBoolFromDB = Boolean(stepCompleteVal);
             }
@@ -884,11 +892,13 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
                 const attrArray = JSON.parse(row.attribute);
                 if (
                   Array.isArray(attrArray) &&
-                  attrArray.some(obj =>
-                    obj.step_required === stepRequiredBool ||
-                    obj.note_required === stepRequiredBool ||
-                    obj.image_required === stepRequiredBool
-                  )){
+                  attrArray.some(
+                    obj =>
+                      obj.step_required === stepRequiredBool ||
+                      obj.note_required === stepRequiredBool ||
+                      obj.image_required === stepRequiredBool,
+                  )
+                ) {
                   count++;
                 }
               } catch {
@@ -899,13 +909,11 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
 
           resolve(count);
         },
-        (_tx, err) => reject(err)
+        (_tx, err) => reject(err),
       );
     });
   });
-
 };
-
 
 // export const getRequiredNonCompletedWorkflowSteps = (
 //   sono,
@@ -937,7 +945,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
   sono,
   work_order_workflow_id,
   stepChoice,
-  stepRequired
+  stepRequired,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
@@ -954,7 +962,12 @@ export const getRequiredNonCompletedWorkflowSteps = (
             WHERE json_each.value ->> 'step_required' = ?
           )
         `,
-        [MathTruncHandler(sono), MathTruncHandler(work_order_workflow_id), stepChoice, stepRequired.toString()],
+        [
+          MathTruncHandler(sono),
+          MathTruncHandler(work_order_workflow_id),
+          stepChoice,
+          stepRequired.toString(),
+        ],
         (_tx, res) => {
           const records = [];
           for (let i = 0; i < res.rows.length; i++) {
@@ -965,7 +978,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
         },
         (_tx, error) => {
           reject(error);
-        }
+        },
       );
     });
   });
@@ -981,7 +994,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       woWorkflowId: MathTruncHandler(woWorkflowId),
       note: note,
     };
-    const res = await RNFetchBlob.config({ trusty: true })
+    const res = await RNFetchBlob.config({trusty: true})
       .fetch(
         APIMETHODS.POST,
         requestUrl,
@@ -1075,7 +1088,7 @@ export const insertAttachmentIfNeeded = async attachment => {
         );
       },
       error => reject(error),
-      () => { },
+      () => {},
     );
   });
 };

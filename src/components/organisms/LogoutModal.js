@@ -6,6 +6,7 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
+  Platform,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -26,6 +27,7 @@ import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {
+  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -42,10 +44,17 @@ import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import CheckRingIcon from '../../assets/Images/CheckRing.svg';
-import { CommonActions, useNavigation } from '@react-navigation/native';
+import {CommonActions, useNavigation} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
+const LogoutModal = ({
+  handlePswdModal,
+  handleModal,
+  navigation,
+  when,
+  visible,
+  ModalVisible,
+}) => {
   const naviga = useNavigation();
   const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
@@ -55,6 +64,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     handleHideResetPin,
     usePasswordLogin,
     handleShowResetPin,
+    handleClearPassword,
     handlePinVerification,
   } = state;
   const orientation = HandleModeChange();
@@ -64,26 +74,26 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
-      await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY)
+      await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
 
-      handlePinVerification(false)
+      handlePinVerification(false);
       naviga.dispatch(
         CommonActions.reset({
           index: 0,
-          routes: [{ name: ENTERPASSCODE }],
-        })
+          routes: [{name: ENTERPASSCODE}],
+        }),
       );
-      
-              handleCloseLogoutModal();
-              handleHideResetPin();
+
+      handleCloseLogoutModal();
+      handleHideResetPin();
       // if (hasPin && usePasswordLogin) {
-        
+
       //   // SubNavigation({
       //   //   to: ENTERPASSCODE,
       //   //   params: '',
       //   //   navigation: navigation,
       //   // });
-        
+
       // } else {
       //   // db.transaction(tx => {
       //   //   dropqueries.forEach(query => {
@@ -102,6 +112,17 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
       // }
     } catch (error) {}
   };
+  const deleteSocketConnection = async () => {
+    return new Promise(resolve => {
+      let socket = io('https://vtapi-dev.azurewebsites.net'); // Declare the socket globally
+      if (socket) {
+        socket.off('updateEvent'); // Remove specific event listener
+        socket.disconnect(); // Disconnect from the server
+        socket = null; // Reset socket variable
+      }
+      resolve();
+    });
+  };
 
   const closeModalAndNavigateBack = () => {
     handlePswdModal();
@@ -115,9 +136,10 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     <View>
       <Modal
         animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
-        visible={handleModal}>
+        visible={visible}>
         <TouchableOpacity
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
@@ -138,10 +160,12 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   />
                 </View>
                 <View style={styles.buttonsView}>
-                  <View>
+                  <View
+                    style={{alignItems: 'center', justifyContent: 'center'}}>
                     <TouchableOpacity
                       style={styles.cancelView}
                       onPress={() => {
+                        handlePswdModal();
                         handleCloseLogoutModal();
                       }}>
                       <View style={styles.rowStyle}>

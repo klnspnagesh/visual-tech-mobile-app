@@ -1,8 +1,7 @@
 import {Platform, Alert} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {v4 as uuidv4} from 'uuid';
-
-const {default: db} = require('../sqlDatabase/SqliteMainDb');
+import db from '../sqlDatabase/SqliteMainDb';
 
 export const addWorkflowSummaryFromUuid = async (
   body,
@@ -271,7 +270,9 @@ function insertSteps(stepEntries) {
           work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, 
           work_order_workflow_step_id, exchangeId , uuid_id,attribute,choice_attribute) VALUES ${placeholders}`,
           values,
-          (_, result) => resolve(result),
+          (_, result) => {
+            resolve(result);
+          },
           (_, error) => {
             reject(error);
             return false;

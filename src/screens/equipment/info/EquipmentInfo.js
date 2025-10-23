@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Image,
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
@@ -39,9 +40,15 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {useIsFocused} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
+import MemoryBrdBlue from '../../../assets/Images/MBoardBlue.png';
+import MemoryBrd from '../../../assets/Images/MBoard.png';
+import Addround from '../../../assets/Images/addround.png';
+import LeftIcon from '../../../assets/Images/Left_Icon.png';
+import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -49,10 +56,12 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
+  const isConnected = useIsConnected();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
   const [eqptAdditionalFields, seteqptAdditionalFields] = React.useState(true);
@@ -72,6 +81,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [equipTags, setEquipTags] = React.useState();
+  const [manufactName, setmMnufactName] = React.useState('');
   const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
@@ -81,7 +91,6 @@ const EquipmentInfo = ({route, navigation}) => {
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
-
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = increaseIconSize(22, iconSize);
   useEffect(() => {
@@ -126,6 +135,11 @@ const EquipmentInfo = ({route, navigation}) => {
     setAdditionalFields(filteredAndUpdatedFields);
   }, [data]);
 
+  const getManufacturerName = async () => {
+    const manfItem = await getManufacturerItem(data?.manufacturer_code);
+    setmMnufactName(manfItem?.manufacturer_name);
+  };
+
   const getMemoryInfo = React.useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
@@ -137,7 +151,6 @@ const EquipmentInfo = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
-
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
@@ -153,6 +166,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   React.useEffect(() => {
     getAdditionalFieldsFun();
+    getManufacturerName();
   }, []);
 
   React.useEffect(() => {
@@ -163,7 +177,7 @@ const EquipmentInfo = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+          Number(note.recent_view_id) !== recentViewId || Number(note.work_order_id) !== woId,
       );
     });
     setIsInMemoryBoard(false);
@@ -173,7 +187,10 @@ const EquipmentInfo = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
-        [MathTruncHandler(route?.params?.equipmentId), MathTruncHandler(route?.params?.sono)],
+        [
+          MathTruncHandler(route?.params?.equipmentId),
+          MathTruncHandler(route?.params?.sono),
+        ],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteEqipmentData = [];
@@ -212,8 +229,7 @@ const EquipmentInfo = ({route, navigation}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true &&
-            (
+          {eqptAdditionalFields === true &&(
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
                   <Text
@@ -310,7 +326,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const fieldMap = {
     shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL, equiObject?.model_number],
-    shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.name?.equipment_type_name],
+    shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.equipment_type],
     shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, equiObject?.serial_number],
     shouldShowManufacturerCode: [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER, equiObject?.manufacturer_code],
     shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE, equiObject?.installed_date],
@@ -429,7 +445,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View
                         style={{
                           flexDirection: 'row',
-                          width: '70%',
+                          // width: '70%',
                           padding: 3,
                         }}>
                         <Text style={styles.labelText(fontSize)}>
@@ -447,7 +463,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View
                         style={{
                           flexDirection: 'row',
-                          width: '70%',
+                          // width: '70%',
                           padding: 3,
                         }}>
                         <Text style={styles.labelText(fontSize)}>
@@ -466,24 +482,24 @@ const EquipmentInfo = ({route, navigation}) => {
                       alignItems: 'flex-end',
                     }}>
                     {visibleFields?.shouldShowEquipmentType &&
-                      !!equiObject?.name?.equipment_type_name && (
+                      !!equiObject?.equipment_type && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.name?.equipment_type_name}
+                          {equiObject?.equipment_type}
                         </Text>
                       )}
 
                     {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.manufacturer?.manufacturer_code}
+                          {equiObject?.manufacturer_code}
                         </Text>
                       )}
 
 
                     {visibleFields?.shouldShowManufacturerCode &&
-                      !!equiObject?.manufacturer_code && (
+                      (!!equiObject?.manufacturer_code && manufactName) && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.manufacturer?.manufacturer_name}
+                          {manufactName}
                         </Text>
                       )}
 
@@ -683,7 +699,12 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
   }),
-
+  custnameeqptInputView: fontSize => ({
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: 0.14,
+  }),
   noteTextStyle: fontSize => ({
     color: Colors.black2,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -730,12 +751,6 @@ const styles = StyleSheet.create({
     width: '45%',
     alignItems: 'flex-end',
   },
-  custnameeqptInputView: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: 0.14,
-  }),
   requiredStyles: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black3,

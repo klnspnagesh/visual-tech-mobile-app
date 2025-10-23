@@ -40,11 +40,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
 ) => {
-  // console.log('updateMobileClientOnSuccessfulServerRequest',clientId)
-  // console.log('updateMobileClientOnSuccessfulServerRequest',data)
-  // console.log('updateMobileClientOnSuccessfulServerRequest',serverID)
-  // console.log('updateMobileClientOnSuccessfulServerRequest',type)
-  // console.log('updateMobileClientOnSuccessfulServerRequest',tableName)
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
       await UpdateTransactionFun(
@@ -2200,7 +2195,7 @@ const UpdateNotesForStepsInOffline = async () => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           try {
             const data = rows.raw();
 
@@ -2257,7 +2252,6 @@ const UpdateNotesForStepsInOffline = async () => {
     });
   });
 };
-
 
 const UpdateNotesForStepsInOfflineTransaction = async (
   updatedRequestUrl,

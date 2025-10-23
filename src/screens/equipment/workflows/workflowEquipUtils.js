@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {UpdateWorkorderstep} from '../../../services/WorkFlowService';
 import {
   updateStepComplete,
@@ -94,17 +94,18 @@ export const deleteWorkflowEquipFun = async (
   setworkflows,
   setWorkOrderList,
 ) => {
-  const equipIdStr = equipId.toString();
+  const equipIdStr = parseInt(equipId);
   let forwardStatus = false;
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map(workflow => {
-           const isTargetWorkflow =
-         woWfId == 0 || workflow.work_order_workflow_id.toString() === woWfId.toString();
+        const isTargetWorkflow =
+          parseInt(woWfId) === 0 ||
+          parseInt(workflow.work_order_workflow_id) === parseInt(woWfId);
         if (isTargetWorkflow) {
           const equipments = workflow?.Equipments || [];
           const filteredEquipments = equipments.filter(
-            equip => equip?.equipment_id?.toString() !== equipIdStr,
+            equip => parseInt(equip?.equipment_id) !== equipIdStr,
           );
 
           const equipmentDeleted =
@@ -159,9 +160,9 @@ export const deleteWorkflowEquipFun = async (
       }),
     );
 
-  if (setWorkOrderList) {
+  if (typeof setWorkOrderList === 'function') {
     setWorkOrderList(prevList =>
-      prevList.filter(equip => equip.equipment_id.toString() !== equipIdStr),
+      prevList.filter(equip => parseInt(equip.equipment_id) !== equipIdStr),
     );
   }
 

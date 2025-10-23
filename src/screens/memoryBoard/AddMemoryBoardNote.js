@@ -8,12 +8,11 @@ import {
   StyleSheet,
   TextInput,
   Alert,
-  ActivityIndicator,
   Platform,
-  Keyboard
+  Keyboard,
+  ActivityIndicator,
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
-
 import {
   FontsFamily,
   LettersSpacing,
@@ -30,7 +29,6 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
-
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../components/FontSizeContext';
 import { generateUuidGlobal } from '../../services/Uuid';
@@ -143,7 +141,6 @@ const AddMemoryBoardNote = ({
           InpObj?.reference_type,
           InpObj?.work_order_id,
         );
-
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
 
@@ -220,7 +217,7 @@ const isConnected = useIsConnected();
                 <KeyboardAvoidingView
              style={{flex: 1}}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
 
         <View
@@ -233,7 +230,7 @@ const isConnected = useIsConnected();
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    text={`Add Memory Board Note`}
+                    text="Add Memory Board Note"
                   />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
                     {isConnected &&
@@ -250,10 +247,9 @@ const isConnected = useIsConnected();
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
-              
-                </View>
+                  </View>
 
-                <View>
+                  {/* Note Label */}
                   <Text
                     style={{
                       marginRight: 10,
@@ -261,10 +257,12 @@ const isConnected = useIsConnected();
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                       letterSpacing: LettersSpacing.NORMAL,
                       color: Colors.Icon_black,
-                    }}>
+                    }}
+                  >
                     Note :
                   </Text>
-                </View>
+
+                {/* Text Input */}
                 <View style={styles.memorycontainer}>
                   <TextInput
                     multiline
@@ -272,35 +270,34 @@ const isConnected = useIsConnected();
                     value={description}
                     onChangeText={handleChange}
                     ref={memoryNoteRef}
-                      style={{color:Colors.black }}
-                  // style={styles.textInput}
+                    style={{ color: Colors.black }}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}
                   </Text>
                 </View>
 
-                <View>
+                  {/* Buttons */}
                   <View style={styles.buttons}>
                     <TouchableOpacity
                       style={styles.cancelButton}
-                      onPress={handleCancelButton}>
+                      onPress={handleCancelButton}
+                    >
                       <View
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'center',
-                        }}>
-                        <Text style={styles.buttonText2(fontSize)}>
-                          {Strings.CANCEL}
-                        </Text>
-
+                        }}
+                      >
+                        <Text style={styles.buttonText2(fontSize)}>{Strings.CANCEL}</Text>
                         <CloseMainIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
                       </View>
                     </TouchableOpacity>
+
                     <TouchableOpacity
                       style={styles.saveButton}
                       onPress={async () => {
@@ -313,7 +310,8 @@ const isConnected = useIsConnected();
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'center',
-                        }}>
+                        }}
+                      >
                         {loading ? (
                           <ActivityIndicator
                             size="small"
@@ -337,9 +335,7 @@ const isConnected = useIsConnected();
                 </View>
               </View>
           </View>
-        </View>
         </KeyboardAvoidingView>
-      </Modal>
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
@@ -347,8 +343,11 @@ const isConnected = useIsConnected();
         }}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
-      />)}
-    </>
+      />
+    )}
+  </Modal>
+</>
+
   );
 };
 
@@ -358,6 +357,12 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
     backgroundColor: Colors.modalbgColor,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // The background shade
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   headertext: fontSize => ({
@@ -373,7 +378,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+    height: orientation === Varaitions.LANDSCAPE ? '90%' : '40%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,
@@ -438,13 +443,13 @@ const styles = StyleSheet.create({
   }),
 
   textInput: {
-    margin: 8,
+    // margin: 8,
     paddingLeft: 10,
     paddingRight: 10,
     paddingBottom: 14,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 14,
-    textAlignVertical: 'top',
+    // textAlignVertical: 'top',
   },
 
   remainingCount: {

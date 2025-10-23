@@ -24,6 +24,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import CryptoJS from 'crypto-js';
 import Environment, { secretKeys } from '../../../config/Environment';
@@ -36,6 +37,7 @@ import OpenStepsIcon from '../../../assets/Images/OpenSteps.svg';
 import RequiredIcon from '../../../assets/Images/Required.svg';
 import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
+import Colors from '../../../utils/Colors';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -48,6 +50,7 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
 }) => {
+  let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
 
   const JobStatusValue = status;
@@ -67,7 +70,7 @@ const WorkFlowHeaderModal = ({
   };
   const iconSizeValue = increaseIconSize(22, iconSize);
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
@@ -137,13 +140,14 @@ const WorkFlowHeaderModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleWorkflowHeaderCloseModal}>
         <TouchableOpacity
           onPress={handleWorkFlowHeaderModal}
           style={ToggleSwitchStyles.wfHeadermodalfirst}>
-          <View style={ToggleSwitchStyles.wfHeadercenteredView}>
+          <View style={ToggleSwitchStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
@@ -255,12 +259,12 @@ const WorkFlowHeaderModal = ({
 
                 <TouchableOpacity
                   onPress={() => {
-                    handleWorkFlowHeaderModal();
                     SubNavigation({
                       to: TAGSEARCH,
                       params: {action: true, isSearch: true},
                       navigation: navigation,
                     });
+                    handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <GlobalSearchIcons
@@ -275,6 +279,14 @@ const WorkFlowHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+
+        {/* <AddWorkFlowModal
+        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
+        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+        navigation={navigation}
+        route={route}
+      /> */}
       </Modal>
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
@@ -309,6 +321,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
+    color:Colors.black
   }),
     openText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),

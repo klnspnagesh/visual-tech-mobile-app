@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,25 +7,29 @@ import {
   Dimensions,
   ScrollView,
   BackHandler,
+  Platform,
 } from 'react-native';
-import {CodeField} from 'react-native-confirmation-code-field';
+import { CodeField } from 'react-native-confirmation-code-field';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
+  setSponsorCountry,
 } from '../../services/LocalStorage';
-import {useFontSize} from '../../components/FontSizeContext';
-import {alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
+import { useFontSize } from '../../components/FontSizeContext';
+import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import {scheduleUploadTransactions} from '../../services/CustomisedBGActions';
+import { scheduleUploadTransactions } from '../../services/CustomisedBGActions.android';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import Colors from '../../utils/Colors';
 
-const PinLogin = ({navigation, routeCallBack}) => {
-  const {fontSize} = useFontSize();
-  const {handleIsFromPinManager} = UseAppContext()
+const PinLogin = ({ navigation, routeCallBack }) => {
+  const { fontSize } = useFontSize();
+  const { handleIsFromPinManager } = UseAppContext();
   const [value, setValue] = useState('');
   const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
   const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN
@@ -48,7 +52,22 @@ const PinLogin = ({navigation, routeCallBack}) => {
       setStoredUser(user);
     };
     getUserId();
+    getSponsercontryDetails();
   }, []);
+    
+const getSponsercontryDetails = async () => {
+  try {
+    fetchSponsorCountryDetails(
+      async ({ country, callingCode }) => {
+      await setSponsorCountry(country, callingCode);
+      },
+      error => {
+      }
+    );
+  } catch (err) {
+    console.error('AsyncStorage error:', err);
+  }
+}
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -122,7 +141,7 @@ const PinLogin = ({navigation, routeCallBack}) => {
   const handleSetNewPin = () => {
     seterrTxt('Enter new passcode');
     setIsPinSet(false);
-    setValue(''); 
+    setValue('');
     setShowNewPinMessage(false);
   };
 
@@ -148,7 +167,7 @@ const PinLogin = ({navigation, routeCallBack}) => {
                 key={num}
                 style={styles.numPadStyle}
                 onPress={() => setValue(prev => prev + num.toString())}>
-                <Text style={{fontSize: 24, color: '#000', fontWeight: 'bold'}}>
+                <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
                   {num}
                 </Text>
               </TouchableOpacity>
@@ -199,13 +218,13 @@ const PinLogin = ({navigation, routeCallBack}) => {
               <View>
                 {showNewPinMessage && (
                   <TouchableOpacity onPress={handleSetNewPin}>
-                    <Text>Input new passcode</Text>
+                    <Text style={{color:Colors.black}}>Input new passcode</Text>
                   </TouchableOpacity>
                 )}
               </View>
               <View>
                 <TouchableOpacity onPress={handleDelete}>
-                  <Text>Delete</Text>
+                  <Text style={{color:Colors.black}}>Delete</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -236,17 +255,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
     fontWeight: '500',
+    color:Colors.black
   }),
   PinCodeTextSubTitle: fontSize => ({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: '300',
     marginTop: 5,
+    color:Colors.black
   }),
   numPadStyle: {
     width: 60,
     height: 60,
-    justifyContent:JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     margin: 10,
     backgroundColor: 'transparent', // No background color
@@ -269,7 +290,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     paddingVertical: 5,
   },
-  mainSubView:{ justifyContent: JustifyContentProps.CONTENTCENTER, alignItems:alignProps.ITEMSCENTER },
+  mainSubView: { justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
   footerContainer: orientation => ({
     paddingHorizontal: 15,
     flexDirection: FlexProps.DIRECTIONROW,

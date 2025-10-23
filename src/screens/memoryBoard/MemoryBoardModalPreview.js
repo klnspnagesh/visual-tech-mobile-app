@@ -16,6 +16,7 @@ import {
   TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWHEIGHT,
+  WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -221,6 +222,7 @@ const aiHandler = async () => {
   let orientation = HandleModeChange();
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
+    recentViewId = MathTruncHandler(recentViewId);
     try {
       setisRemoveProgress(true);
       let res = await findAndRemoveIfExists(woId, recentViewId);
@@ -357,6 +359,7 @@ const aiHandler = async () => {
   return (
     <Modal
       animationType={Strings.FADE}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
       visible={handleModal}
@@ -365,7 +368,7 @@ const aiHandler = async () => {
             //  style={{flex: 1}}
              contentContainerStyle={{flexGrow: 1}}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
       <View
         style={styles.modalfirst}>
@@ -376,6 +379,7 @@ const aiHandler = async () => {
             <View
               pointerEvents={loading || aiLoading ? 'none' : 'auto'}
               style={{
+                height: '100%',
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
@@ -383,13 +387,22 @@ const aiHandler = async () => {
                 <View
                   style={{
                     backgroundColor: 'white',
-                    padding: 10,
-                    borderRadius: 8,
-                    width: '96%',
-                    minHeight: WINDOWHEIGHT * 0.35,
-                    marginVertical: isKeyboardVisible ? '12%' : '65%',
-                    alignSelf: 'center',
-                    justifyContent: 'center',
+                    padding: 10, // Padding on all sides
+                    borderRadius: 5,
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.3
+                        : WINDOWHEIGHT * 0.35, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
@@ -428,12 +441,22 @@ const aiHandler = async () => {
                         color: Colors.Icon_black,
                       }}
                       numberOfLines={1}>
-                      Description :{' '}
+                      Note :{' '}
                       {preview?.desc ? preview?.desc : preview?.description}
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height: isKeyboardVisible
+                          ? orientation === Varaitions.LANDSCAPE
+                            ? '25%'
+                            : '50%'
+                          : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -441,7 +464,7 @@ const aiHandler = async () => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -561,9 +584,18 @@ const aiHandler = async () => {
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 8,
-                    width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '12%' : '60%',
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.3
+                        : WINDOWHEIGHT * 0.3, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -610,7 +642,18 @@ const aiHandler = async () => {
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '25%'
+                              : '50%'
+                            : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -618,7 +661,7 @@ const aiHandler = async () => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -728,22 +771,29 @@ const aiHandler = async () => {
               {preview?.type === 'EQUIPMENT' && (
                 <View
                   style={{
-                    height: isKeyboardVisible ? '85%' : '65%',
                     backgroundColor: 'white',
-                    padding: 10,
+                    padding: 10, // Padding on all sides
                     borderRadius: 8,
-                    width: '96%',
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 40) / 100
-                        : '40%',
+                        ? WINDOWWIDTH * 0.5
+                        : WINDOWHEIGHT * 0.38, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '-5%'
+                      : '65%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
                     <View>
                       <Text
                         style={styles.headertextid(fontSize)}
                         numberOfLines={1}>
-                        {' '}
                         {preview?.equipment_type}/
                         {preview?.manufacturer?.manufacturer_name
                           ? preview?.manufacturer?.manufacturer_name
@@ -788,7 +838,18 @@ const aiHandler = async () => {
                       Serial # : {preview?.serial_number}
                     </Text>
                   </View>
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '25%'
+                              : '35%'
+                            : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -796,7 +857,7 @@ const aiHandler = async () => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -906,16 +967,23 @@ const aiHandler = async () => {
               {preview?.type === 'CUSTOMER' && (
                 <View
                   style={{
-                    height: isKeyboardVisible ? '85%' : '65%',
                     backgroundColor: 'white',
-                    // borderWidth: 1,
-                    padding: 10,
+                    padding: 10, // Padding on all sides
                     borderRadius: 8,
-                    width: '96%',
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 40) / 100
-                        : '40%',
+                        ? WINDOWWIDTH * 0.5
+                        : WINDOWHEIGHT * 0.38, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
@@ -967,7 +1035,18 @@ const aiHandler = async () => {
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '20%'
+                              : '35%'
+                            : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -975,7 +1054,7 @@ const aiHandler = async () => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1118,7 +1197,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-    paddingHorizontal: 3,
+    // paddingHorizontal: 3,
     maxWidth: 250,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
@@ -1129,7 +1208,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
+    height: orientation === Varaitions.LANDSCAPE ? '40%' : 'auto',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '100%',
     paddingHorizontal: 10,
     paddingVertical: 10,
@@ -1149,7 +1228,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
-    height: '50%',
+    // height: '50%',
     minWidth: '96%',
   },
 

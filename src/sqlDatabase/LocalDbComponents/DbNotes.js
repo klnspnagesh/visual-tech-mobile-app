@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../SqliteMainDb';
@@ -301,9 +301,6 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
     }
   });
 };
-
-
-
 
 export const getnotesDetails = async (
   work_order_id,

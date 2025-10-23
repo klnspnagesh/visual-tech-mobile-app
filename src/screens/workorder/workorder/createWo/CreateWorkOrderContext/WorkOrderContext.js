@@ -1,7 +1,7 @@
 import React, {createContext, useContext, useEffect, useReducer} from 'react';
 import reducer from './Reducer';
 import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
-import { uploadTransactions } from '../../../../../services/TransactionUploader';
+import {uploadTransactions} from '../../../../../services/TransactionUploader';
 import useIsConnected from '../../../../../components/atoms/useIsConnected';
 
 const WorkOrderContext = createContext();
@@ -18,18 +18,17 @@ const initialState = {
   workFlowStatus: false,
   WfConformClick: false,
   transactionProcess: false,
-  attachmentTableUpdate:false,
-  workflowStepNoteDeleteUpdate:false,
+  attachmentTableUpdate: false,
+  workflowStepNoteDeleteUpdate: false,
 };
 
 const WorkOrderProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
-    const isConnected = useIsConnected();
+  const isConnected = useIsConnected();
 
-     useEffect(()=>{
+  useEffect(() => {
     uploadTransactions();
-  },[isConnected]);
-
+  }, [isConnected]);
 
   useEffect(() => {
     const getContactList = async () => {
@@ -133,7 +132,6 @@ const WorkOrderProvider = ({children}) => {
       payload: !state.attachmentTableUpdate,
     });
   };
-
 
   const handleworkflowStepNoteDeleteUpdate = () => {
     dispatch({

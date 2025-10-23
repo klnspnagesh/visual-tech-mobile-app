@@ -103,6 +103,7 @@ const CustomerModal = ({
   return (
     <Modal
       animationType={ModalPositions.FADE}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       onRequestClose={closeCustomerModal}
       propagateSwipe={true}
@@ -295,6 +296,7 @@ const CustomerModal = ({
                               fontSize,
                             ),
                             fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            color: Colors.black,
                           }}>
                           See customer
                         </Text>

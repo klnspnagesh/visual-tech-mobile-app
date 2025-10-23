@@ -12,7 +12,7 @@ react {
 }
 
 def enableProguardInReleaseBuilds = true
-def jscFlavor = 'org.webkit:android-jsc:+'
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 def enableHermes = true
 
 android {
@@ -25,16 +25,22 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053178
-        versionName "0.0.78"
+        versionCode 2025053182
+        versionName "0.0.82" //Update CFBundleShortVersionString in ios/VisualTechMobile/Info.plist when updating
     }
 
     packagingOptions {
+    pickFirst '**/libc++_shared.so'
     exclude 'META-INF/*.kotlin_module'
     exclude 'META-INF/licenses/**'
     exclude 'META-INF/AL2.0'
     exclude 'META-INF/LGPL2.1'
-}
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging false   // required for 16 KB support
+        }
+    }
 
     signingConfigs {
          release {
@@ -44,7 +50,7 @@ android {
                 keyAlias MYAPP_UPLOAD_KEY_ALIAS
                 keyPassword MYAPP_UPLOAD_KEY_PASSWORD
             }
-        }
+        } 
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'
@@ -58,6 +64,12 @@ android {
             signingConfig signingConfigs.debug
         }     
         release {
+            resValue "string", "app_name", 
+            project.hasProperty("MY_ENV") &&
+            project.MY_ENV == "staging" ? "VTM-QA" : 
+            project.hasProperty("MY_ENV") && 
+            project.MY_ENV == "dev" ? "VTM-Dev" :
+            "Visual Tech"
             signingConfig signingConfigs.release
             shrinkResources true
             minifyEnabled enableProguardInReleaseBuilds
@@ -71,7 +83,7 @@ android {
     }
     splits {
         abi {
-            enable true
+            enable false
             reset()
             include 'x86', 'armeabi-v7a', 'arm64-v8a'
             universalApk true
@@ -81,7 +93,9 @@ android {
 
 dependencies {
     implementation("com.facebook.react:react-android")
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
+    implementation 'com.google.android.play:app-update:2.1.0'
+    implementation 'com.google.android.play:app-update-ktx:2.1.0' // if using Kotlin coroutines
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"
     implementation project(':react-native-vector-icons')
     implementation project(':rn-qr-generator')
     if (enableHermes) {

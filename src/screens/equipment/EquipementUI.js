@@ -23,6 +23,8 @@ import {
   GoogleGenerativeAI_KEY,
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
+  Varaitions,
+  WINDOWHEIGHT,
   equipementUI_keys,
   equipement_type,
   manufacture_type,
@@ -45,17 +47,16 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 
 import useIsConnected from '../../components/atoms/useIsConnected';
-import {generateUuidGlobal, Uuid} from '../../services/Uuid';
-
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { generateUuidGlobal, Uuid } from '../../services/Uuid';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
-import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdownTemp';
 import RNFS from 'react-native-fs';
 import {
@@ -76,16 +77,17 @@ import {
 } from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import EquipScanErrorModal from './EquipScanErrorModal';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipementUI = ({
   data,
@@ -105,9 +107,10 @@ const EquipementUI = ({
   HandleCloseErrorModal,
   modalErrors,
 }) => {
+  const {eqptScanLoader, eqptScanLoading} = useTabData();
   const ContextData = WorkOrderUseContext();
-  const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
-  const {fontSize, iconSize} = useFontSize();
+  const { handleAddFieldDateModal, addfieldsDatePickerStatus } = ContextData;
+  const { fontSize, iconSize } = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   const scrollRef = useRef(null);
@@ -118,7 +121,7 @@ const EquipementUI = ({
     status: useRef(null),
     additionalField: useRef(new Map()),
   };
-
+  const hasShownAlertRef = useRef(false);
   const paramsObj = params;
   const [showHideFields, setShowHideFields] = useState([]);
   const [equipID, setEquipID] = useState(0);
@@ -132,8 +135,6 @@ const EquipementUI = ({
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [tempScanAttachments, setTempScanAttachments] = useState([]);
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -148,6 +149,8 @@ const EquipementUI = ({
   const [datePickerModalVisible, setDatePicketModalVisible] = useState(false);
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
+  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const DimensionsHeight = useWindowDimensions().height;
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
@@ -159,19 +162,19 @@ const EquipementUI = ({
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
-  const [equiScanModal,setEquiScanModal] = useState(false);
+  const [equiScanModal, setEquiScanModal] = useState(false);
   const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
 
   const uuid = Uuid();
 
   const statusArray = [
-    {status: 'Active', statusId: 1},
-    {status: 'Inactive', statusId: 0},
+    { status: 'Active', statusId: 1 },
+    { status: 'Inactive', statusId: 0 },
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
     React.useState(equipLoc?.length ?? 36);
-  const [inputHeight, setInputHeight] = useState(equipNote?.length ?? 36);
+  const [inputHeight, setInputHeight] = useState(0);
   const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
     equipModel?.length ?? 36,
   );
@@ -230,17 +233,13 @@ const EquipementUI = ({
               },
             );
           },
-          transactionError => {
-            console.error('Transaction error:', transactionError);
-          },
+          transactionError => { },
         );
-      } catch (err) {
-        console.error('Unexpected error in getWoEquipmentAttachments:', err);
-      }
+      } catch (err) { }
     } else {
       setGalleryAttachments([]);
     }
-  }, [equipObject?.equipment_id]);
+  }, []);
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
@@ -249,9 +248,9 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setHasEdited(true);
+    handleDatePickerModal();
     setInstallDate(formattedDate);
     setPreviousDate(dateVal);
-    handleDatePickerModal();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Install_Date,
     );
@@ -266,9 +265,9 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setHasEdited(true);
+    handleDatePickerModalWarranty();
     setWarrantyDate(formattedDate);
     setPreviousWarrentyDate(dateVal);
-    handleDatePickerModalWarranty();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Warranty_Date,
     );
@@ -285,7 +284,7 @@ const EquipementUI = ({
   };
 
   const scrollToOriginal = () => {
-    scrollRef.current?.scrollTo({y: 0, animated: true});
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
   const scrollToTarget = ref => {
@@ -299,12 +298,12 @@ const EquipementUI = ({
       ref?.current?.measureLayout(
         scrollRef.current,
         (x, y) => {
-          scrollRef.current.scrollTo({y, animated: true});
+          scrollRef.current.scrollTo({ y, animated: true });
         },
         err => console.warn('measureLayout error', err),
       );
     });
-      setDropdownScrollDisable(true)
+    setDropdownScrollDisable(true)
   };
 
   const scrollToTargetForAddlitonalDropdown = viewRef => {
@@ -314,7 +313,7 @@ const EquipementUI = ({
       viewRef.measureLayout(
         scrollRef.current,
         (x, y) => {
-          scrollRef.current.scrollTo({y, animated: true});
+          scrollRef.current.scrollTo({ y, animated: true });
         },
         err => console.warn('measureLayout error', err),
       );
@@ -325,7 +324,7 @@ const EquipementUI = ({
   const handleDropdownOpen = (label, ref) => {
     if (!label || !ref?.current) {
       scrollToOriginal();
-      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
 
@@ -333,7 +332,7 @@ const EquipementUI = ({
       const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceBelow < 150;
 
-      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
     });
@@ -342,7 +341,7 @@ const EquipementUI = ({
   const handleAdditDropdownOpen = (label, ref) => {
     if (!label || !ref) {
       // scrollToOriginal();
-      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
 
@@ -350,8 +349,8 @@ const EquipementUI = ({
       const spaceAbove = y;
       const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({spaceAbove, spaceBelow});
-      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+      setHeightHandlerValues({ spaceAbove, spaceBelow });
+      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
     });
@@ -393,10 +392,12 @@ const EquipementUI = ({
       setEquipID(data?.equipObj?.equipment_id);
     } else if (
       (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === false
     ) {
       setEquipID(uuid);
     } else if (
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === true
     ) {
@@ -429,7 +430,7 @@ const EquipementUI = ({
 
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
-      const {custNo} = paramsObj;
+      const { custNo } = paramsObj;
       let equipment_id;
 
       if (params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') {
@@ -480,11 +481,6 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     setInputObject();
-    return () => {
-      // This function is called when the component unmounts or re-renders
-      // previousDate = new Date();
-      // previousWarrentyDate = new Date();
-    };
   }, [setInputObject]);
 
   const fetchAndSetPreferences = async (
@@ -521,7 +517,7 @@ const EquipementUI = ({
           const mappedFields = additionalFields.map(item => {
             const key = item?.master_field;
             const value = data?.equipObj?.[key] ?? '';
-            return {...item, value};
+            return { ...item, value };
           });
           setAdditionalFields(mappedFields);
         } else {
@@ -585,7 +581,7 @@ const EquipementUI = ({
         if (warrantyDateValue?.trim() !== '') {
           handleDateConfirmWarranty(warrantyDateValue);
         } else {
-          setWarrantyDate(presentDate);
+          setWarrantyDate('');
         }
 
         setAdditionalFields(
@@ -748,7 +744,7 @@ const EquipementUI = ({
   };
 
   const showDatePicker = (index, field_id, item) => {
-    setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
+    setSelectedAddFieldDate({ index: index, field_id: field_id, item: item });
     setTimeout(() => handleAddFieldDateModal(), 100);
   };
 
@@ -768,8 +764,8 @@ const EquipementUI = ({
         it => it !== selectedAddFieldDate?.item?.field_id,
       );
       setHasEdited(true);
-      setEmptyRequiredFields(higlitField);
       handleAddFieldDateModal();
+      setEmptyRequiredFields(higlitField);
       return updatedFields;
     });
   };
@@ -792,7 +788,9 @@ const EquipementUI = ({
           Platform.OS === 'ios' && {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
           },
-        ]}>
+        ]}
+        pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
+        >
             <View
               ref={ref => {
                 fieldRefs.current[item?.name] = ref;
@@ -851,7 +849,7 @@ const EquipementUI = ({
                       heightHandlerValues={heightHandlerValues}
                       onDropDownActive={bool => {
                         setDropdownZIndex(bool);
-                        if(!bool) {
+                        if (!bool) {
                           setDropdownScrollDisable(Boolean(bool))
                         }
                         handleBgColorForDropDown(bool);
@@ -862,38 +860,45 @@ const EquipementUI = ({
                           ),
                         );
                       }}
+                      isDisabled={handleDisabledAdditionalField(item)}
                     />
                   </View>
                 ) : (
                   <TextInput
-                    style={styles.addInputStyle(
-                      emptyRequiredFields,
-                      item?.field_id,
-                      fontSize,
-                    )}
-                    multiline={true}
+                    style={[
+                      styles.addInputStyle(
+                        emptyRequiredFields,
+                        item?.field_id,
+                        fontSize,
+                      ),
+                      { paddingTop: 8 },
+                      styles.fieldDisable(handleDisabledAdditionalField(item))
+                    ]}
+                    multiline={item.control_type === 'Numeric'
+                      ? false : true}
                     paddingVertical={6}
                     editable={!Boolean(activeDropdownId)}
+                    returnKeyType='done'
                     textAlign="left"
                     textAlignVertical="top"
                     placeholder={
                       item.control_type === 'Numeric'
                         ? 'Enter Numeric Value'
                         : item.control_type === 'integer'
-                        ? 'Enter Numbers'
-                        : item.control_type === 'Character'
-                        ? 'Enter Text'
-                        : item.control_type === 'Date'
-                        ? 'Select Date'
-                        : 'Enter Value'
+                          ? 'Enter Numbers'
+                          : item.control_type === 'Character'
+                            ? 'Enter Text'
+                            : item.control_type === 'Date'
+                              ? 'Select Date'
+                              : 'Enter Value'
                     }
                     placeholderTextColor={Colors.black}
                     keyboardType={
                       item.control_type === 'Numeric'
                         ? 'numeric'
                         : item.control_type === 'integer'
-                        ? 'phone-pad'
-                        : 'default'
+                          ? 'phone-pad'
+                          : 'default'
                     }
                     value={item?.value}
                     onChangeText={text => onChangeTextHandler(text, item)}
@@ -908,11 +913,13 @@ const EquipementUI = ({
                     Keyboard.dismiss();
                   }}
                   disabled={Boolean(activeDropdownId)}
-                  style={styles.addInputdateStyle(
+                  style={[styles.addInputdateStyle(
                     emptyRequiredFields,
                     item?.field_id,
                     fontSize,
-                  )}>
+                  ),
+                  styles.fieldDisable(handleDisabledAdditionalField(item))
+                  ]}>
                   <View
                     style={{
                       flexDirection: 'row',
@@ -960,17 +967,16 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     const processScanner = async () => {
-      setLoading(true);
+      eqptScanLoader(true);
       try {
-        setLoading(true);
-        const {scannedImages} = await DocumentScanner.scanDocument();
+        eqptScanLoader(true);
+        const { scannedImages } = await DocumentScanner.scanDocument();
         if (
           scannedImages &&
           scannedImages.length > 0 &&
           typeof scannedImages[0] === 'string'
         ) {
           const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
-
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
         } else {
@@ -981,7 +987,7 @@ const EquipementUI = ({
         Alert.alert('Scanner Error', error.message || 'ERROR.');
       } finally {
         openCamera = false;
-        setLoading(false);
+        eqptScanLoader(false);
       }
     };
 
@@ -1051,13 +1057,12 @@ const EquipementUI = ({
   **Additional Fields to Extract:**
   Each item in the list below is a field that may appear with variations or abbreviations. Match even if the name is different (e.g., Field 1 may appear as "Fld 1" or similar). Use the exact name in "name" and return empty string if not found.
   
-
-For additional fields needs to match the name with the name of the field extracted from the image, if not found return empty value.
+  For additional fields needs to match the name with the name of the field extracted from the image, if not found return empty value.
  If the name of the additional field name is "extra_field_1" value needs to be blank.
 
 
  If an additional field is for example "Volts" and the image contaisn "Voltage", or "Volt", it should still be recognized and extracted.
-
+ 
   "AdditionalFields": [
   ${additionalFieldNames}
   ]
@@ -1122,7 +1127,7 @@ For additional fields needs to match the name with the name of the field extract
           field.control_type === 'Character' ||
           field.control_type === 'Numeric'
         ) {
-          return {...field, value: matchedValue};
+          return { ...field, value: matchedValue };
         }
 
         return field;
@@ -1165,18 +1170,18 @@ For additional fields needs to match the name with the name of the field extract
       const uuidNo = await generateUuidGlobal();
       const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
         'original_' +
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        data?.equipObj?.equipment_id +
+        data?.equipObj?.equipment_type +
+        uuidNo +
+        '.jpg',
         base64Image,
       );
 
       const localfileattachmentscompressed = await storeLocalDeviceAttachments(
         data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        data?.equipObj?.equipment_type +
+        uuidNo +
+        '.jpg',
         base64Image,
       );
 
@@ -1226,9 +1231,8 @@ For additional fields needs to match the name with the name of the field extract
           return [...prevAttachs, EqImageInpObj];
         }
       });
-
       await RNFS.unlink(_uri);
-      setLoading(false);
+      eqptScanLoader(false);
     } catch (error) {
       console.error('Error in recognizeText:', error);
     }
@@ -1258,19 +1262,19 @@ For additional fields needs to match the name with the name of the field extract
 
 
 
-    const showPdfFun = async dataObj => {
-      if (dataObj?.file_type.includes('application/pdf')) {
-        FileViewer.open(dataObj?.original_file_path).catch(() => {});
-      }
-    };
-    const NavigateToImage = (attachment, fullIndex) => {
+  const showPdfFun = async dataObj => {
+    if (dataObj?.file_type.includes('application/pdf')) {
+      FileViewer.open(dataObj?.original_file_path).catch(() => { });
+    }
+  };
+  const NavigateToImage = (attachment, fullIndex) => {
     if (attachment?.file_type?.startsWith('application/')) {
       showPdfFun(attachment);
     } else {
       setImageModalVisible(true);
       setImageindex(fullIndex);
       SetWoImage(attachment);
-      
+
     }
   };
 
@@ -1282,7 +1286,7 @@ For additional fields needs to match the name with the name of the field extract
     const isImageOrVideo =
       currentAttachment?.file_type?.startsWith('image/') ||
       currentAttachment?.file_type?.startsWith('video/');
-      
+
     const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
     SetWoImage(galleryAttachments[indexToUse]);
   };
@@ -1317,17 +1321,18 @@ For additional fields needs to match the name with the name of the field extract
             item?.filename?.toString() === normalizedId
           ),
       );
+
       if (!attachments.length) {
+        setTempScanAttachments([]);
         setImageModalVisible(false);
         setTempScanAttachments([]);
       }
       setGalleryAttachments(attachments);
       setImageModalVisible(false);
-    } catch (error) {}
+    } catch (error) { }
   };
 
   // Inside your component
-  const hasShownAlertRef = React.useRef(false);
   const isSerialAlertShown = React.useRef(false);
 
   const handleModelNumberChange = text => {
@@ -1421,9 +1426,13 @@ For additional fields needs to match the name with the name of the field extract
     item?.additional &&
     (
       ((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
-      (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)
+      (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (item?.edit || item?.view))
     )
   );
+
+  const handleDisabledAdditionalField = (item) => {
+    return (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (!item?.edit && item?.view));
+  };
 
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
@@ -1432,33 +1441,29 @@ For additional fields needs to match the name with the name of the field extract
       if (fieldRef && scrollRef.current) {
         if (typeof fieldRef.measure === 'function') {
           fieldRef.measure((fx, fy, width, height, px, py) => {
-            scrollRef.current.scrollTo({y: py, animated: true});
+            scrollRef.current.scrollTo({ y: py, animated: true });
           });
         } else if (fieldRef.y !== undefined) {
-          scrollRef.current.scrollTo({y: fieldRef.y, animated: true});
+          scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
         }
       }
     }, 300);
   };
 
   return (
-    <KeyboardAvoidingView style={{flex: 1}}
-     behavior={Platform.OS === 'ios' ? "padding" : 'height'}
-     keyboardVerticalOffset={0}
+    <KeyboardAvoidingView style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? "padding" : 'height'}
+      keyboardVerticalOffset={0}
     >
       <View style={EquipmentInfoStyles.container}>
-        {Loading && (
-          <View style={{justifyContent: 'center', alignItems: 'center'}}>
-            <ActivityIndicator size="large" color={Colors.blue7} />
-          </View>
-        )}
         <ScrollView
-        scrollEnabled={!dropdownScrollDisable}
+          scrollEnabled={!dropdownScrollDisable}
           automaticallyAdjustKeyboardInsets={true}
           keyboardShouldPersistTaps={'handled'}
           nestedScrollEnabled={!dropdownScrollDisable}
+          contentContainerStyle={{ flexGrow: 1 }}
           ref={scrollRef}>
-          <View style={{width:'98%',alignSelf:'center'}}>
+          <View style={{width:'98%',alignSelf:'center'}}  pointerEvents= {eqptScanLoading ? 'none' : 'auto'}>
             <TouchableOpacity
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
@@ -1470,11 +1475,18 @@ For additional fields needs to match the name with the name of the field extract
             {InfoViewExpanded === true && (
               <View
                 style={[
-                  Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
+                  Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999 },
                 ]}>
                 {/* EQUIPMENT TYPE DROPDOWN */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   <View
+                    style={
+                       {
+                        zIndex: 999,
+                        width: '100%',
+                        alignSelf: 'center',
+                      }
+                    }
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
@@ -1510,7 +1522,7 @@ For additional fields needs to match the name with the name of the field extract
                       openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
-                        if(!label) {
+                        if (!label) {
                           setDropdownScrollDisable(Boolean(label))
                         }
                         handleDropdownOpen(label, dropdownRefs.equipmentType);
@@ -1545,7 +1557,7 @@ For additional fields needs to match the name with the name of the field extract
                     }}>
                     <View
                       style={EquipmentUiStyles.EquipView(orientation)}
-                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) && 'none'}
+                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1557,11 +1569,11 @@ For additional fields needs to match the name with the name of the field extract
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <TouchableOpacity>
@@ -1585,7 +1597,7 @@ For additional fields needs to match the name with the name of the field extract
                                     fontSize,
                                   ),
                                   color: Colors.black,
-                                  paddingVertical: 0,
+                                  // paddingVertical: 0,
                                 },
                               ]}
                               testID='location'
@@ -1626,6 +1638,13 @@ For additional fields needs to match the name with the name of the field extract
                 {/*............. MANUFACTURER.......... */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
                   <View
+                    style={
+                     {
+                        zIndex: 998,
+                        width: '100%',
+                        alignSelf: 'center',
+                      }
+                    }
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
@@ -1642,6 +1661,7 @@ For additional fields needs to match the name with the name of the field extract
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                         equipementUI_keys.Equipment_Manufacturer,
                       )}
+                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
                       dropdownIdLabel={'manufacturer_id'}
                       dropdownNameLabel={
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
@@ -1654,7 +1674,7 @@ For additional fields needs to match the name with the name of the field extract
                       )}
                       value={
                         manufactureID?.[
-                          ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
                         ]
                       }
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
@@ -1666,7 +1686,7 @@ For additional fields needs to match the name with the name of the field extract
                       } // Pass it in
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
-                        if(!label) {
+                        if (!label) {
                           setDropdownScrollDisable(Boolean(label))
                         }
                         handleDropdownOpen(label, dropdownRefs.manufacturer);
@@ -1699,7 +1719,7 @@ For additional fields needs to match the name with the name of the field extract
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && 'none'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1711,11 +1731,11 @@ For additional fields needs to match the name with the name of the field extract
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <View
@@ -1731,14 +1751,15 @@ For additional fields needs to match the name with the name of the field extract
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {height: equipmentModelHeights},
+                              { height: equipmentModelHeights },
                               {
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
                                   fontSize,
                                 ),
                                 color: Colors.black,
-                                paddingVertical: 0,
+                                // paddingVertical: 0,
+                                // paddingTop: 10,
                               },
                             ]}
                             multiline={true}
@@ -1778,7 +1799,7 @@ For additional fields needs to match the name with the name of the field extract
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && 'none'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1790,11 +1811,11 @@ For additional fields needs to match the name with the name of the field extract
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <View
@@ -1810,14 +1831,14 @@ For additional fields needs to match the name with the name of the field extract
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {height: equipmentSerialHeights},
+                              { height: equipmentSerialHeights },
                               {
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
                                   fontSize,
                                 ),
                                 color: Colors.black,
-                                paddingVertical: 0,
+                                // paddingVertical: 0,
                               },
                             ]}
                             multiline={true}
@@ -1857,7 +1878,7 @@ For additional fields needs to match the name with the name of the field extract
                     }}>
                     <View 
                     style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && 'none'}
+                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1869,11 +1890,11 @@ For additional fields needs to match the name with the name of the field extract
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <TouchableOpacity>
@@ -1890,14 +1911,14 @@ For additional fields needs to match the name with the name of the field extract
                               editable={!Boolean(activeDropdownId)}
                               style={[
                                 EquipmentUiStyles.eqptIdView(fontSize),
-                                {height: inputHeight},
+                                { height: inputHeight },
                                 {
                                   fontSize: increaseFontSize(
                                     FontsValues.SMALL,
                                     fontSize,
                                   ),
                                   color: Colors.black,
-                                  paddingVertical: 0,
+                                  // paddingVertical: 0,
                                 },
                               ]}
                               placeholder={equipementUI_keys.Note_Placeholder}
@@ -1959,11 +1980,11 @@ For additional fields needs to match the name with the name of the field extract
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
 
@@ -1982,11 +2003,11 @@ For additional fields needs to match the name with the name of the field extract
                         ]}>
                         <View
                           pointerEvents="none"
-                          style={{...EquipmentUiStyles.textinputIcon}}>
+                          style={{ ...EquipmentUiStyles.textinputIcon }}>
                           <TextInput
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {paddingVertical: 0},
+                              { paddingVertical: 0 },
                             ]}
                              testID='InstallDate'
                             editable={false}
@@ -2039,11 +2060,11 @@ For additional fields needs to match the name with the name of the field extract
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
 
@@ -2066,7 +2087,7 @@ For additional fields needs to match the name with the name of the field extract
                           <TextInput
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {paddingVertical: 0},
+                              { paddingVertical: 0 },
                             ]}
                             testID='WarrentyDate'
                             editable={false}
@@ -2100,6 +2121,13 @@ For additional fields needs to match the name with the name of the field extract
                 {/* STATUS */}
                 {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                   <View
+                    style={
+                      Platform.OS === 'ios' && {
+                        zIndex: 997,
+                        width: '98%',
+                        alignSelf: 'center',
+                      }
+                    }
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
@@ -2129,10 +2157,10 @@ For additional fields needs to match the name with the name of the field extract
                           ? selectedStatus?.['status']
                             ? selectedStatus?.['status']
                             : showHideFields?.find(
-                                i =>
-                                  i?.master_field ===
-                                  ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                              )?.default_value
+                              i =>
+                                i?.master_field ===
+                                ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                            )?.default_value
                           : selectedStatus?.['status']
                       }
                       placeholder={'status'}
@@ -2144,7 +2172,7 @@ For additional fields needs to match the name with the name of the field extract
                       }
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
-                        if(!label) {
+                        if (!label) {
                           setDropdownScrollDisable(Boolean(label))
                         }
                         handleDropdownOpen(label, dropdownRefs.status);
@@ -2219,17 +2247,17 @@ For additional fields needs to match the name with the name of the field extract
                     <View style={Workorderstyles.mediaimageLeft} key={index}>
                       <TouchableOpacity
                         onPress={() => NavigateToImage(data, index)}
-                        // onLongPress={() => HandleAttachmentDeleteModal(data)}
+                      // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
                         {data?.file_type?.includes('image/') ? (
                           <Image
                             key={data.id}
                             source={
                               data?.thumbnail?.includes(Strings.BASE64)
-                                ? {uri: data?.thumbnail}
+                                ? { uri: data?.thumbnail }
                                 : {
-                                    uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
-                                  }
+                                  uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
+                                }
                             }
                             style={[
                               Workorderstyles.mediaImageStyle(iconSize),
@@ -2240,9 +2268,9 @@ For additional fields needs to match the name with the name of the field extract
                                       data?.attachment_name?.includes(
                                         'undefined',
                                       ) ||
-                                      data?.attachment_name?.includes(
-                                        'Screenshot',
-                                      )
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
                                         ? '0deg'
                                         : '0deg',
                                   },
@@ -2272,9 +2300,9 @@ For additional fields needs to match the name with the name of the field extract
                                       data?.attachment_name?.includes(
                                         'undefined',
                                       ) ||
-                                      data?.attachment_name?.includes(
-                                        'Screenshot',
-                                      )
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
                                         ? '0deg'
                                         : '0deg',
                                   },
@@ -2295,9 +2323,9 @@ For additional fields needs to match the name with the name of the field extract
                                       data?.attachment_name?.includes(
                                         'undefined',
                                       ) ||
-                                      data?.attachment_name?.includes(
-                                        'Screenshot',
-                                      )
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
                                         ? '0deg'
                                         : '0deg',
                                   },
@@ -2337,10 +2365,10 @@ For additional fields needs to match the name with the name of the field extract
                                     key={it.id}
                                     source={
                                       it?.thumbnail?.includes(Strings.BASE64)
-                                        ? {uri: it?.thumbnail}
+                                        ? { uri: it?.thumbnail }
                                         : {
-                                            uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                          }
+                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                        }
                                     }
                                     style={Workorderstyles.mediaImageStyle(
                                       iconSize,
@@ -2366,7 +2394,7 @@ For additional fields needs to match the name with the name of the field extract
                     <TouchableOpacity
                       onPress={() => setimageViewExpanded(false)}
                       style={Workorderstyles.newView}
-                      hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                      hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -2382,6 +2410,23 @@ For additional fields needs to match the name with the name of the field extract
           </View>
           <DateTimePickerModal
             isVisible={datePickerModalVisible}
+            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+            pickerStyleIOS={{
+              alignSelf: 'center',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            pickerContainerStyleIOS={{
+              flexDirection:
+                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+            }}
+            pickerComponentStyleIOS={{
+              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
             mode={Strings.DATEE}
             // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
@@ -2392,10 +2437,28 @@ For additional fields needs to match the name with the name of the field extract
             //   setPreviousDate(new Date());
             //   handleDatePickerModal();
             // }} // Your reset function
+            clearTextIOS="Reset" // Optionally customize the button text
           />
 
           <DateTimePickerModal
             isVisible={warrantyDatePickerModalVisible}
+            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+            pickerStyleIOS={{
+              alignSelf: 'center',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            pickerContainerStyleIOS={{
+              flexDirection:
+                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+            }}
+            pickerComponentStyleIOS={{
+              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
             mode={Strings.DATEE}
             onConfirm={handleDateConfirmWarranty}
             date={new Date(warrantyDate || previousWarrentyDate)}
@@ -2405,12 +2468,31 @@ For additional fields needs to match the name with the name of the field extract
             //   setWarrantyDate('');
             //   setPreviousWarrentyDate(new Date());
             //   handleDatePickerModalWarranty();
-            // }}
+            // }} // Your reset function
+            clearTextIOS="Reset" // Optionally customize the button text
           />
           <DateTimePickerModal
             isVisible={addfieldsDatePickerStatus}
+            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+            pickerStyleIOS={{
+              alignSelf: 'center',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            pickerContainerStyleIOS={{
+              flexDirection:
+                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+            }}
+            pickerComponentStyleIOS={{
+              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
             mode={Strings.DATEE}
-            // minimumDate={new Date()}
+            minimumDate={new Date()}
+            display="inline"
             onConfirm={handleAddDateConfirm}
             onCancel={() => handleAddFieldDateModal()}
             date={getSelectedFieldDate()}
@@ -2429,26 +2511,24 @@ For additional fields needs to match the name with the name of the field extract
             //     return updatedFields;
             //   });
             // }} // Your reset function
+            clearTextIOS="Reset" // Optionally customize the button text
           />
 
-          <WoListImageModal
+          {ImageModalVisible && <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}
             activeObject={WoImage}
-            workOrderAttachments={galleryAttachments}
             SetActiveObject={SetWoImage}
             Index={imageindex}
             handleImageIndex={handleImageIndex}
+            workOrderAttachments={galleryAttachments}
             HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          />
-
-          <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}
             deleteModal={deleteModal}
             attachmentItem={attachmentItem}
             TotalAttachmentsFilter={TotalAttachmentsFilter}
             specificStepItem={attachmentItem?.reference_id}
-          />
+          />}
           <WorkOrderErrorModal
             errorModal={errorModal}
             HandleCloseErrorModal={HandleCloseErrorModal}
@@ -2456,7 +2536,7 @@ For additional fields needs to match the name with the name of the field extract
             modalErrors={modalErrors}
             onErrorPress={handleErrorPress}
           />
-           <EquipScanErrorModal visible={equiScanModal} closeModal={()=>setEquiScanModal(false)}/>
+          <EquipScanErrorModal visible={equiScanModal} closeModal={() => setEquiScanModal(false)} />
         </ScrollView>
       </View>
     </KeyboardAvoidingView>
@@ -2507,7 +2587,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: 'auto',
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,
@@ -2527,7 +2608,7 @@ const styles = StyleSheet.create({
     color: Colors.details,
     width: '65%',
     height: 'auto',
-    marginLeft: 10,
+    // marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,
     paddingVertical: 0,
@@ -2537,6 +2618,8 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
     minHeight: 34,
     flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
   }),
 
   dropdown: (highlightedFields, field) => ({
@@ -2550,6 +2633,87 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
     // backgroundColor: 'red',
   }),
+  dropdowns: {
+    position: 'relative',
+    // marginTop: 40,
+    // top: 60 + 12 + 5, // adjust if needed based on your layout
+    // left: 16,
+    // right: 16,
+    maxHeight: 200,
+    width: '100%',
+    borderRadius: 8,
+    backgroundColor: '#fff',
+    overflow: 'hidden',
+    // borderColor: '#ccc',
+    // borderWidth: 1,
+    zIndex: 999, // 💡 make sure it’s above other elements
+    // elevation: 10, // 💡 Android support
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: '#fff',
+  },
+
+  dropdownmanufacturer: (highlightedFields, field) => ({
+    width: '99%',
+    height: 40,
+    borderRadius: 7,
+    marginTop: 5,
+    borderWidth: 1,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+  }),
+
+  inputSearchStyle: (highlightedFields, field) => ({
+    height: 38,
+    borderRadius: 5,
+    borderWidth: 1,
+    paddingHorizontal: 5,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+    paddingVertical: 0,
+    // fontSize: 16, // 👈 Increase font size for both text and placeholder
+    // textAlignVertical: 'center', // 👈 Make sure text is vertically centered
+  }),
+
+  fullScreenCamera: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 1,
+  },
+  openCameraButton: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    zIndex: 2,
+  },
+  cameraIcon: {
+    width: 50,
+    height: 50,
+  },
+  cameraButtonContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    marginBottom: 20,
+  },
+  cameraButton: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   MarginProp: {
     marginRight: 5,
   },

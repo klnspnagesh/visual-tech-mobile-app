@@ -430,7 +430,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: '#585A5B',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontWeight: '400',
-    lineHeight: 16,
+    // lineHeight: 16,
   }),
   headingTextred: fontSize => ({
     fontFamily: FontsFamily.ROBOTO,
@@ -536,6 +536,7 @@ const CreateWoUiStyles = StyleSheet.create({
   extrafieldText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 3,
+    color:Colors.black
   }),
   addFields: {
     paddingHorizontal: 13,
@@ -590,8 +591,11 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 'auto',
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
+    justifyContent:'center',
+    alignItems:'center',
     borderWidth: 1,
     borderColor: TechError ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -612,8 +616,11 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 'auto',
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
+    justifyContent:'center',
+    alignItems:'center',
     borderWidth: 1,
     borderColor: reasonErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -670,9 +677,11 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 'auto',
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+     minHeight:36,
     width: '100%',
-
+    justifyContent:'center',
+    alignItems:'center',
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -683,12 +692,16 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    minHeight: 36,
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
+    justifyContent:'center',
+    alignItems:'center',
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // backgroundColor:'red'
   }),
 
   CcTextInputView: {
@@ -699,11 +712,15 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 'auto',
+    // height: (WINDOWHEIGHT * 4.3) / 100,
+    height:36,
     width: '100%',
+    justifyContent:'center',
+    alignItems:'center',
     borderWidth: 1,
     borderColor: woNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
+    // backgroundColor:'red',
     borderRadius: 7,
   }),
 
@@ -748,9 +765,9 @@ const CreateWoUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    height: 36,
+    // height: 36,
     color: Colors.black,
-    paddingVertical: 0,
+    paddingVertical: 9,
     width: '98%',
   }),
   custEquipAddressNbrInput: (fontSize, _orientation) => ({
@@ -1474,6 +1491,7 @@ const CreateWoUiStyles = StyleSheet.create({
   contactSymb: {
     display: 'flex',
     flexDirection: 'row',
+    alignItems: 'center',
   },
 
   contactPlus: {
@@ -1498,13 +1516,14 @@ const CreateWoUiStyles = StyleSheet.create({
   },
 
   contactMainText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color:Colors.black
   }),
 
   contactSubText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
   }),
 });
 export default CreateWoUiStyles;

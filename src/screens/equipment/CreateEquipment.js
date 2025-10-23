@@ -1,9 +1,9 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {Alert, BackHandler, KeyboardAvoidingView, Platform, View} from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, BackHandler, Keyboard, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, View } from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
-import {addEquipmentFun} from '../../services/EquipmentServices';
+import { addEquipmentFun } from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
   CREATE_EQUIPMENT_HEADER,
@@ -16,28 +16,29 @@ import {
 } from '../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {generateUuidGlobal, Uuid} from '../../services/Uuid';
+import { generateUuidGlobal, Uuid } from '../../services/Uuid';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import {
   PostAttachMediaAsync,
   UpdateWorkorderstep,
 } from '../../services/WorkFlowService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
-import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { createWorkflowEquipFun } from './workflows/workflowEquipUtils';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 import { getTagsByReferenceId} from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { postTagsAsync } from '../../services/TagService';
 
-const CreateEquipment = ({route, navigation}) => {
+const CreateEquipment = ({ route, navigation }) => {
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -53,7 +54,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [errorModal, setErrorModal] = useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
-  const {setworkflows, setWorkOrderList} = useTabData();
+  const { setworkflows, setWorkOrderList } = useTabData();
   const hasEditedRef = useRef(false);
 
   useEffect(() => {
@@ -106,16 +107,15 @@ const CreateEquipment = ({route, navigation}) => {
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
-      const missingFieldNames = missingFields.map(
+      const missingFieldNames = missingFields?.map(
         field => fieldDisplayNames[field] || field,
       );
       const AdditionalFieldNames =
-        emptyFields?.length > 0 ? emptyFields.map(item => item?.name) : [];
-
+        emptyFields?.length > 0 ? emptyFields?.map(item => item?.name) : [];
       setModalErrors([...originalFieldNames, ...AdditionalFieldNames]);
       setErrorModal(true);
       setHighlightedFields(missingFieldNames);
-      setEmptyRequiredFields(emptyFields.map(field => field.field_id));
+      setEmptyRequiredFields(emptyFields?.map(field => field.field_id));
       return false;
     }
     return true;
@@ -130,7 +130,7 @@ const CreateEquipment = ({route, navigation}) => {
         } else {
           return;
         }
-      } catch (error) {}
+      } catch (error) { }
     };
 
     getId();
@@ -150,50 +150,52 @@ const CreateEquipment = ({route, navigation}) => {
   };
   const handleQuerySuccess =
     (resolve, reject) =>
-    async (_, {rows}) => {
-      try {
-        const transactionClientId = await rows.item(0);
-        resolve(transactionClientId?.client_id);
-      } catch (err) {
-        reject(err);
-      }
-    };
+      async (_, { rows }) => {
+        try {
+          const transactionClientId = await rows.item(0);
+          resolve(transactionClientId?.client_id);
+        } catch (err) {
+          reject(err);
+        }
+      };
   const handleQueryError = reject => (_, error) => {
     reject(error);
   };
   const handleSaveFun = async () => {
     setSpinnerSave(true);
-    disableBackButton()
-    const user = await getUserFromStorageAsync(Strings.TECH_ID);
-    const {sono, work_order_workflow_id} = route?.params;
-    let inpObj = {...equipObj};
+    try {      
+      const user = await getUserFromStorageAsync(Strings.TECH_ID);
+      const { sono, work_order_workflow_id } = route?.params;
+      let inpObj = { ...equipObj };
 
-    inpObj = {
-      ...equipObj,
-      type:
-        route?.params?.screen === 'Duplicate_Equipment'
-          ? 'Add'
-          : route?.params?.type,
-      uuid_id:
-        isConnected === false &&
-        clientID !== '' &&
-        clientID !== undefined &&
-        clientID !== null
-          ? clientID
-          : uuid,
-    };
-    if (
-      route?.params?.type !== 'Add' &&
-      (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
-    ) {
-      return;
+      inpObj = {
+        ...equipObj,
+        type:
+          route?.params?.screen === 'Duplicate_Equipment'
+            ? 'Add'
+            : route?.params?.type,
+        uuid_id:
+          isConnected === false &&
+            clientID !== '' &&
+            clientID !== undefined &&
+            clientID !== null
+            ? clientID
+            : uuid,
+      };
+      if (
+        route?.params?.type !== 'Add' &&
+        (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
+      ) {
+        return;
+      }
+      await createEquipFun(
+        inpObj,
+        user,
+        sono,
+        MathTruncHandler(work_order_workflow_id),
+      );
+    } catch (err) {
     }
-    await createEquipFun(
-      inpObj,
-      user,
-      sono,
-      MathTruncHandler(work_order_workflow_id),
-    );
   };
 
   const createEquipFun = React.useCallback(
@@ -207,8 +209,8 @@ const CreateEquipment = ({route, navigation}) => {
         route?.params?.type === 'Add'
           ? item?.create && item?.required
           : route?.params?.type === 'Edit'
-          ? item?.edit && item?.required
-          : false,
+            ? item?.edit && item?.required
+            : false,
       );
       // ?.map(item =>
       //   item?.master_field === 'status' ? 'active' : item?.master_field,
@@ -219,6 +221,7 @@ const CreateEquipment = ({route, navigation}) => {
         setSpinnerSave(false);
         return;
       }
+       disableBackButton(navigation)
       const sanitizeInput = obj => {
         const sanitized = {};
         Object.keys(obj).forEach(key => {
@@ -276,85 +279,87 @@ const CreateEquipment = ({route, navigation}) => {
                 item.equipment_type +
                 new Date() +
                 '.jpg',
-              EquipmentImage,
-            );
+                EquipmentImage,
+              );
 
-          const localfileattachmentscompressed =
-            await storeLocalDeviceAttachments(
-              MathTruncHandler(item.equipment_id) +
+            const localfileattachmentscompressed =
+              await storeLocalDeviceAttachments(
+                MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
                 new Date() +
                 '.jpg',
-              EquipmentImage,
-            );
+                EquipmentImage,
+              );
 
-          const EqImageInpObj = {
-            file_type: 'image/jpg',
-            filename:
-              MathTruncHandler(item.equipment_id) +
-              item.equipment_type +
-              new Date() +
-              '.jpg',
-            content: EquipmentImage,
-            work_order_id: sono,
-            reference_id: MathTruncHandler(item.equipment_id),
-            reference_type: notesTagsTypes.equipment,
-            uuid_uuid: uuidNo,
-            id: uuidNo,
-            thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
-            'thumbnail-name':
-              MathTruncHandler(item.equipment_id) +
-              item.equipment_type +
-              new Date() +
-              '.jpg',
-            // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
-            attachment_name:
-              MathTruncHandler(item.equipment_id) +
-              item.equipment_type +
-              new Date() +
-              '.jpg',
-            file_path: localfileattachmentscompressed,
-            original_file_path: localfileattachmentsoriginal,
-            isConnected: internetConnection,
-          };
-          await PostAttachMediaAsync(EqImageInpObj);
-        }
-        navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
-          screen: Strings.EQUIPMENT_INFO,
-          params: {
-            equipmentName: item?.equipment_type,
-            equipmentId: item?.equipment_id,
-            custNo: route?.params?.custNo ? route?.params?.custNo : cusNo,
-            id: item?.id,
-            route: route?.params?.route || route?.params || route || {},
-            equipObj: item,
-            editable: false,
-            sono: route?.params?.sono,
-            pageName: route?.params?.pageName
-              ? route?.params?.pageName
-              : 'workflows',
-            from_screen: route?.params?.from_screen,
-            interfacenumber: route?.params?.interfacenumber
-              ? route?.params?.interfacenumber
-              : interFaceNo,
-            customerDesc: route?.params?.customerDesc
-              ? route?.params?.customerDesc
-              : '',
-            status: route?.params?.jobStatus
-              ? route?.params?.jobStatus
-              : 'TO DO',
-            custName: route?.params?.custName
-              ? route?.params?.custName
-              : route.params.customerName,
-          },
-        });
-        await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
-        setSpinnerSave(false);
-        enableBackButton();
+            const EqImageInpObj = {
+              file_type: 'image/jpg',
+              filename:
+                MathTruncHandler(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
+              content: EquipmentImage,
+              work_order_id: sono,
+              reference_id: MathTruncHandler(item?.equipment_id),
+              reference_type: notesTagsTypes.equipment,
+              uuid_uuid: uuidNo,
+              id: uuidNo,
+              thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
+              'thumbnail-name':
+                MathTruncHandler(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
+              // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
+              attachment_name:
+                MathTruncHandler(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
+              file_path: localfileattachmentscompressed,
+              original_file_path: localfileattachmentsoriginal,
+              isConnected: internetConnection,
+            };
+            await PostAttachMediaAsync(EqImageInpObj);
+          }
+          enableBackButton(navigation);
+          SubNavigation({
+            to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+            screen: Strings.EQUIPMENT_INFO,
+            navigation: navigation,
+            params: {
+              equipmentName: item?.equipment_type,
+              equipmentId: item?.equipment_id,
+              custNo: route?.params?.custNo ? route?.params?.custNo : cusNo,
+              id: item?.id,
+              route: route?.params?.route || route?.params || route || {},
+              equipObj: item,
+              editable: false,
+              sono: route?.params?.sono,
+              pageName: route?.params?.pageName
+                ? route?.params?.pageName
+                : 'workflows',
+              from_screen: route?.params?.from_screen,
+              interfacenumber: route?.params?.interfacenumber
+                ? route?.params?.interfacenumber
+                : interFaceNo,
+              customerDesc: route?.params?.customerDesc
+                ? route?.params?.customerDesc
+                : '',
+              status: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : 'TO DO',
+              custName: route?.params?.custName
+                ? route?.params?.custName
+                : route.params.customerName,
+            },
+          });
+          await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+          setSpinnerSave(false);
       } else {
         Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);
-        enableBackButton();
+        enableBackButton(navigation);
       }
     },
     [cusNo, interFaceNo, navigation, route, validateNotNull],
@@ -364,7 +369,7 @@ const CreateEquipment = ({route, navigation}) => {
     setEquipObj(inpObj);
   }, []);
 
-  const backBtnFun = _selected => {};
+  const backBtnFun = _selected => { };
 
   const hardwareBackPressHandler = React.useCallback(() => {
     if (hasEditedRef.current) {
@@ -408,60 +413,62 @@ const CreateEquipment = ({route, navigation}) => {
     setModalErrors([]);
   };
   return (
-    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'}
-    keyboardVerticalOffset={Platform.OS === "ios" ? 0:-65}
-    >
+
     <SafeAreaView
       style={[
         EquipmentInfoStyles.topMainView,
-        {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
+        { backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff' },
       ]}>
-      <CreateEQHeader
-        title={equipmentTypeName}
-        route={route?.params}
-        reload={''}
-        handleBackFun={hardwareBackPressHandler}
-        handleSaveFun={handleSaveFun}
-        type={route?.params?.type}
-        handleScanDataFun={handleScanDataFun}
-        spinnerSave={spinnerSave}
-        isDropodownOpen={bgColorHandle}
-      />
-      <EquipementUI
-        data={
-          route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
-        }
-        params={route?.params}
-        parametersFun={parametersFun}
-        highlightedFields={highlightedFields}
-        setHighlightedFields={setHighlightedFields}
-        emptyRequiredFields={emptyRequiredFields}
-        setEmptyRequiredFields={setEmptyRequiredFields}
-        clientID={clientID}
-        navigation={navigation}
-        handleScanDataFun={handleScanDataFun}
-        openCamera={cameraVisible}
-        handleclose={handleclose}
-        sono={route?.params?.sono}
-        createEquipFun={createEquipFun}
-        handleBgColorForDropDown={bgColorDropdownHandler}
-        setHasEdited={setHasEdited}
-        errorModal={errorModal}
-        HandleCloseErrorModal={HandleCloseErrorModal}
-        modalErrors={modalErrors}
-      />
-      <EquipmentCannotBeSavedModal
-        isVisible={isVisible}
-        backButtonFun={backBtnFun}
-        onClose={() => setVisible(false)}
-        equipObj={equipObj}
-        setEquipObj={setEquipObj}
-        createEquipFun={createEquipFun}
-        route={route}
-        navigation={navigation}
-      />
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <>
+          <CreateEQHeader
+            title={equipmentTypeName}
+            route={route?.params}
+            reload={''}
+            handleBackFun={hardwareBackPressHandler}
+            handleSaveFun={handleSaveFun}
+            type={route?.params?.type}
+            handleScanDataFun={handleScanDataFun}
+            spinnerSave={spinnerSave}
+            isDropodownOpen={bgColorHandle}
+          />
+          <EquipementUI
+            data={
+              route?.params?.equipObj ? { equipObj: route?.params?.equipObj } : {}
+            }
+            params={route?.params}
+            parametersFun={parametersFun}
+            highlightedFields={highlightedFields}
+            setHighlightedFields={setHighlightedFields}
+            emptyRequiredFields={emptyRequiredFields}
+            setEmptyRequiredFields={setEmptyRequiredFields}
+            clientID={clientID}
+            navigation={navigation}
+            handleScanDataFun={handleScanDataFun}
+            openCamera={cameraVisible}
+            handleclose={handleclose}
+            sono={route?.params?.sono}
+            createEquipFun={createEquipFun}
+            handleBgColorForDropDown={bgColorDropdownHandler}
+            setHasEdited={setHasEdited}
+            errorModal={errorModal}
+            HandleCloseErrorModal={HandleCloseErrorModal}
+            modalErrors={modalErrors}
+          />
+          <EquipmentCannotBeSavedModal
+            isVisible={isVisible}
+            backButtonFun={backBtnFun}
+            onClose={() => setVisible(false)}
+            equipObj={equipObj}
+            setEquipObj={setEquipObj}
+            createEquipFun={createEquipFun}
+            route={route}
+            navigation={navigation}
+          />
+        </>
+      </TouchableWithoutFeedback>
     </SafeAreaView>
-    </KeyboardAvoidingView>
+
   );
 };
 

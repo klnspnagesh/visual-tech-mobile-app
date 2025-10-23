@@ -55,7 +55,7 @@ export const updateWorkorderEquipment = async (item, transID) => {
           if (results.rowsAffected > 0) {
           }
         },
-        (_err, error) =>{},
+        (_err, error) => {},
       );
     });
   } catch (error) {
@@ -110,6 +110,27 @@ export const updateWorkFlowEquipment = async (
 
     throw error; // Rethrow the error to propagate it upwards
   }
+};
+
+export const getEquipmentById = async (equipment_id, isConnected) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM equipment WHERE equipment_id = ?',
+        [isConnected ? MathTruncHandler(equipment_id) : equipment_id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            resolve(results.rows.item(0)); // equipment exists
+          } else {
+            resolve(null); // not found
+          }
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  });
 };
 
 export const insertEquipment = async (
@@ -340,7 +361,6 @@ export const updateEquipment = async (
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
@@ -540,8 +560,11 @@ export const updateEquipmentAfterSyncEdit = async item => {
   }
 };
 
-
-export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, transID) => {
+export const updateWorkorderEquipmentOffline = async (
+  dataObjArray,
+  workorder,
+  transID,
+) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -578,7 +601,7 @@ export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, t
             },
             (_tx, error) => {
               reject(error);
-            }
+            },
           );
         });
       });
@@ -704,7 +727,7 @@ export const deleteEquipmentByIdLocal = (
     }
 
     db.transaction(tx => {
-      const isNumeric = /^\d+$/.test(equipmentId);
+      const isNumeric = /^\d+$/.test(MathTruncHandler(equipmentId));
       if (!isNumeric) {
         tx.executeSql(
           'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
@@ -762,4 +785,26 @@ export const deleteEquipmentByIdLocal = (
     });
   });
 };
+
+export const getManufacturerItem = async (manfCode) => {
+    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+
+          tx.executeSql(
+            `SELECT * FROM manufacturer WHERE sponsor_id = ? AND manufacturer_code = ?`,
+            [sponsorId, manfCode],
+            (tx, selectResults) => {
+              if (selectResults?.rows?.length > 0) {
+                resolve(selectResults.rows.item(0));
+              }else{
+                resolve('');
+              }
+            },
+            (tx, error) => rej(error)
+          );
+      });
+    });
+  };
 

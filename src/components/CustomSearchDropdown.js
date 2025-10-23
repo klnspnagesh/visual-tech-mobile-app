@@ -1,4 +1,4 @@
-import React, {useState, useRef, forwardRef, useEffect} from 'react';
+import React, { useState, useRef, forwardRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -18,13 +18,14 @@ import {
   increaseFontSize,
   IconSizes,
 } from '../utils/Values';
-import {useFontSize} from './FontSizeContext';
+import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
+import { WINDOWHEIGHT } from '../utils/constants';
 
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
-    return <Text style={{textAlign: 'center'}}>No Match Found</Text>;
+    return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
   }
 };
 
@@ -36,6 +37,7 @@ const CustomSearchDropdown = forwardRef(
       isRequired,
       placeholder,
       dropdownNameLabel,
+      dropDownDescription,
       dropdownIdLabel,
       isHighlight,
       onItemSelect,
@@ -52,9 +54,9 @@ const CustomSearchDropdown = forwardRef(
     },
     ref,
   ) => {
-    const {fontSize, iconSize} = useFontSize();
+    const { fontSize, iconSize } = useFontSize();
     const textInputRef = useRef(null);
-    const {height} = useWindowDimensions();
+    const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
     const [textInput, setTextInput] = useState('');
     const [filteredData, setFilteredData] = useState(data);
@@ -67,7 +69,7 @@ const CustomSearchDropdown = forwardRef(
     }, [value, data]);
 
     const onLayout = event => {
-      const {height} = event.nativeEvent.layout;
+      const { height } = event.nativeEvent.layout;
       setComponentHeight(height);
     };
     const remainingHeight = height - componentHeight;
@@ -78,9 +80,14 @@ const CustomSearchDropdown = forwardRef(
         onDropDownActive(dropDownLabel);
       }
       setTextInput(text);
-      const filtered = data.filter(item =>
-        item[dropdownNameLabel].toLowerCase().includes(text.toLowerCase()),
-      );
+
+      const lowerText = text.toLowerCase();
+      const filtered = data.filter(item => {
+        const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
+        const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
+        return nameMatch || descriptionMatch;
+      });
+
       setFilteredData(filtered);
     };
 
@@ -121,15 +128,15 @@ const CustomSearchDropdown = forwardRef(
       <View
         style={[
           styles.container(dropdownMargin),
-          !isLabelRequired && {width: '100%', alignSelf: 'center'},
-          handleDropdown && Platform.OS === 'ios' && {zIndex: 999},
+          !isLabelRequired && { width: '100%', alignSelf: 'center' },
+          handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
-        pointerEvents={isDisabled && 'none'}
+        pointerEvents={isDisabled ? 'none' : 'auto'}
         ref={ref}>
         {isLabelRequired && (
           <Text style={styles.dropdownLabelStyle(fontSize)}>
             {dropDownLabel}:
-            {isRequired && <Text style={{color: Colors.red}}>{' *'}</Text>}
+            {isRequired && <Text style={{ color: Colors.red }}>{' *'}</Text>}
           </Text>
         )}
         <Pressable
@@ -148,7 +155,7 @@ const CustomSearchDropdown = forwardRef(
             placeholder={placeholder}
             placeholderTextColor={Colors.black}
             ref={textInputRef}
-            onPress={handleFocus}
+            // onPress={handleFocus}
             onFocus={() => {
               setActiveDropdownId(dropDownLabel);
               onDropDownActive(dropDownLabel);
@@ -167,7 +174,7 @@ const CustomSearchDropdown = forwardRef(
           <Pressable
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
-            style={{marginRight: 10}}>
+            style={{ marginRight: 10 }}>
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
@@ -177,18 +184,19 @@ const CustomSearchDropdown = forwardRef(
         </Pressable>
 
         {handleDropdown && (
-          <View style={{position: 'relative'}}>
+          <View style={{ position: 'relative' }}>
             <FlatList
               data={textInput ? filteredData : data}
-              renderItem={({item}) => (
+              renderItem={({ item }) => (
                 <TouchableOpacity
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
-                  <Text style={{}}>{item[dropdownNameLabel]}</Text>
+                  <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
+                  {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                 </TouchableOpacity>
               )}
               keyExtractor={item => item[dropdownIdLabel].toString()}
-              contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled={false}
               style={styles.dropdownContainer(
                 remainingHeight,
@@ -227,7 +235,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    // marginTop: 2,
+    marginTop: 4,
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
@@ -239,7 +247,7 @@ const styles = StyleSheet.create({
     height: 40,
     // flex:1,
     
-    //  width: isLabelRequired ? '95%' : '92%',
+     width: isLabelRequired ? '95%' : '92%',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     letterSpacing:0.5,
@@ -259,10 +267,10 @@ const styles = StyleSheet.create({
     const calulatedHeight = openAbove
       ? isLabelRequired
         ? screenHeight - 200
-        : heightHandlerValues?.spaceAbove - 120 ?? screenHeight - 200
+        : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
       : isLabelRequired
-      ? screenHeight - 150
-      : heightHandlerValues?.spaceBelow - 130 ?? screenHeight - 120;
+        ? screenHeight - 155
+        : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
       position: 'absolute',
@@ -283,6 +291,39 @@ const styles = StyleSheet.create({
       elevation: 5,
     };
   },
+  // dropdownContainer: (
+  //   screenHeight,
+  //   openAbove,
+  //   heightHandlerValues,
+  //   isLabelRequired,
+  // ) => {
+  //   const calulatedHeight = openAbove
+  //     ? isLabelRequired
+  //       ? screenHeight - 200
+  //       : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
+  //     : isLabelRequired
+  //       ? screenHeight - 155
+  //       : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
+  //   return {
+  //     maxHeight: calulatedHeight,
+  //     position: 'absolute',
+  //     top: openAbove ? 'auto' : '100%',
+  //     bottom: openAbove ? '100%' : 'auto',
+  //     overflow: 'scroll',
+  //     left: 0,
+  //     right: 0,
+  //     zIndex: 999,
+  //     backgroundColor: '#fff',
+  //     borderRadius: 8,
+  //     marginTop: openAbove ? 0 : 4,
+  //     marginBottom: openAbove ? 44 : 0,
+  //     shadowColor: '#000',
+  //     shadowOffset: { width: 0, height: 2 },
+  //     shadowOpacity: 0.2,
+  //     shadowRadius: 4,
+  //     elevation: 5,
+  //   };
+  // },
   dropdownItem: {
     paddingHorizontal: 10,
     paddingVertical: 4,

@@ -6,7 +6,7 @@ const defaultConfig = getDefaultConfig(__dirname);
  * Metro configuration
  * https://facebook.github.io/metro/docs/configuration
  *
- * @type {import('metro-config').MetroConfig}
+ * @type {import('@react-native/metro-config').MetroConfig}
  */
 process.env.MY_ENV = process.env.MY_ENV || 'dev';
 const config = {
@@ -24,12 +24,27 @@ const config = {
         keep_classnames: true,
         keep_fnames: true,
       },
+      compress: false, // Disable compression
+      // properties: {
+      //   keep_quoted: true, // Preserve quoted object properties
+      // },
     },
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
   resolver: {
-    assetExts: defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg'),
-    sourceExts: [...defaultConfig.resolver.sourceExts, 'svg'],
+    assetExts: [
+      ...defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg'),
+      'ttf',
+      'otf',
+      'json',
+    ],
+    sourceExts: [
+      ...defaultConfig.resolver.sourceExts,
+      'ts',
+      'tsx',
+      'json',
+      'svg',
+    ],
   },
   resetCache: true,
 };

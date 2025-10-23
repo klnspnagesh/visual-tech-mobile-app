@@ -161,7 +161,7 @@ const renderSettings = (route, navigation, info) => (
 const renderCustEquipments = (route, navigation, info) => (
   <CustEquipments route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
 );
- 
+
 const TopCustTabsNavigation = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [_title, setTitle] = React.useState(route?.params?.custItem?.Customer?.name);
@@ -199,7 +199,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
     <SafeAreaView style={styles.MainView}>
       <CustDynamicHeader title={_title} route={route.params} navigation={navigation} reload={''} />
       <Tab.Navigator
-        initialRouteName={route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS}
+        initialRouteName={route?.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS}
         tabBar={props => <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />}>
         <Tab.Screen
           name={Strings.TITLECUSTINFO}

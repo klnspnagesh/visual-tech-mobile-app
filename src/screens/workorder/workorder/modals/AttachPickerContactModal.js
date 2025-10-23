@@ -1,12 +1,6 @@
 import React, {useEffect} from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-} from 'react-native';
-import DocumentPicker from 'react-native-document-picker';
+import {View, Modal, TouchableOpacity, Text, StyleSheet, Alert} from 'react-native';
+import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
@@ -30,7 +24,8 @@ import {
   IconNames,
   increaseIconSize,
 } from '../../../../utils/Values';
-import CheckPermissions from '../../../../components/organisms/CheckPermissions';
+import CheckPermissions, { requestPhotoLibraryPermission } from '../../../../components/organisms/CheckPermissions';
+import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -42,44 +37,84 @@ const AttachPickerContactModal = ({
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
-  const openDocumentPicker = async type => {
-    const companyId = await getUserFromStorageAsync('companyId');
-    try {
-      let res;
-      switch (type) {
-        case PickerTypes.PICKERIMAGE:
-          handleNextPageNavigation();
-          break;
-        case PickerTypes.DOCUMENT:
-          res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.allFiles],
-            copyTo: 'documentDirectory',
-          });
-          PostAttachmentMedia(res[0], companyId);
-          break;
-        default:
-          break;
-      }
-    } catch (err) {
+const openDocumentPicker = async type => {
+  const companyId = await getUserFromStorageAsync('companyId');
+
+  try {
+    // ✅ Ask for permission first
+    const granted = await requestPickerPermission(type);
+    if (!granted) return;
+
+    let res;
+
+    switch (type) {
+      case PickerTypes.PICKERIMAGE:
+        // Open camera or gallery next page
+        handleNextPageNavigation();
+        break;
+
+      case PickerTypes.DOCUMENT:
+        // ✅ Only allow image files
+        res = await pick({
+          type: [types.images],
+        });
+
+        if (!res?.length) return; // user cancelled
+
+        const file = res[0];
+
+        // ✅ Create local copy for RNFS/compression
+        const [localCopy] = await keepLocalCopy({
+          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
+          destination: 'cachesDirectory',
+        });
+
+        // --- ✅ Validation: ensure it's a valid image ---
+        const mimeType = file.type || '';
+        const extension = file.name?.split('.').pop()?.toLowerCase();
+
+        const allowedExtensions = ['jpg', 'jpeg', 'png', 'heic', 'webp'];
+        const isValid =
+          mimeType.startsWith('image/') ||
+          (extension && allowedExtensions.includes(extension));
+
+        if (!isValid) {
+          Alert.alert(
+            'Unsupported file type',
+            `The selected file "${file.name}" is not an image.\n\nPlease choose a JPG, PNG, or HEIC file.`,
+          );
+          return;
+        }
+        // ✅ Upload/Store image
+        await PostAttachmentMedia(
+          {
+            ...file,
+            uri: localCopy.localUri, // for RNFS.readFile
+            fileCopyUri: localCopy.localUri, // for compression
+          },
+          companyId,
+        );
+
+        break;
+
+      default:
+        console.warn('Unknown picker type:', type);
     }
-  };
+  } catch (err) {
+    Alert.alert('Error', 'Something went wrong while selecting the image.');
+  }
+};
+
   const closeModal = () => {
     if (selectedDocument) {
       handleAttachPickerModal();
     }
   };
 
-  useEffect(() => {
-    if (handleAttachPickerCloseModal) {
-      CheckPermissions(() => {});
-    }
-  }, [handleAttachPickerCloseModal]);
 
   const PostAttachmentMedia = async (item, companyId) => {
     try {
       setLoading(true);
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const internet = await InternetConnectionCheck();
       let base64Content = '';
       let base64Content_original = '';
       let compressedUri = '';
@@ -149,6 +184,7 @@ const AttachPickerContactModal = ({
     <View>
       <Modal
         visible={handleAttachPickerCloseModal}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         animationType={ModalPositions.FADE}>
         <TouchableOpacity

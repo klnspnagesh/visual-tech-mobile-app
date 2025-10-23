@@ -14,7 +14,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import LibraryStyles from './LibraryStyles';
-import {useIsFocused} from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
@@ -36,28 +36,28 @@ import {
   PDFCOMVIEW,
 } from '../../utils/constants';
 
-import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {LibraryCategories} from '../../utils/Values';
+import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { LibraryCategories } from '../../utils/Values';
 
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
 import PdfIcon from '../../assets/Images/pdfimg.jpg';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 
-import {EventRegister} from 'react-native-event-listeners';
-import {useWebSocket} from '../WebSocket/WebSocketContext';
+import { EventRegister } from 'react-native-event-listeners';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import { SubNavigation } from '../../navigation/SubNavigation';
 
-const Library = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+const Library = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -157,19 +157,19 @@ const showWorkOrderMediaHandle = () => {
   const showPdfFun = async data => {
     try {
       if (data.file_type.includes(PDF)) {
-        // FileViewer.open(data.original_file_path)
-        //   .then(() => {})
-        //   .catch(error => {});
-        SubNavigation({
-          to: PDFCOMVIEW,
-          navigation: navigation,
-          params: {
-            fileName: data?.attachment_name,
-            filePath: data?.original_file_path,
-            workorder: route?.params?.sono,
-            action: 'view',
-          },
-        });
+        FileViewer.open(data.original_file_path)
+          .then(() => {})
+          .catch(error => {});
+        // SubNavigation({
+        //   to: PDFCOMVIEW,
+        //   navigation: navigation,
+        //   params: {
+        //     fileName: data?.attachment_name,
+        //     filePath: data?.original_file_path,
+        //     workorder: route?.params?.sono,
+        //     action: 'view',
+        //   },
+        // });
       }
     } catch (err) {}
   };
@@ -202,7 +202,7 @@ const showWorkOrderMediaHandle = () => {
   }, [getPreviousWorkorders, isFocused]);
 
   React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
 
@@ -315,6 +315,7 @@ const setSocketUpdate = React.useCallback(
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
+      setImageModalVisible(false);
     } else {
       setImageModalVisible(true);
       setImageindex(index);
@@ -382,46 +383,49 @@ const setSocketUpdate = React.useCallback(
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachName => {
-    if (!attachName) return;
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+  if (!attachName) return;
 
-    const normalizedId = attachName?.toString();
-    try {
-      const filterAttachments = attachments =>
-        (attachments || []).filter(
-          item =>
-            !(
-              item?.attachment_name?.toString() === normalizedId ||
-              item?.filename?.toString() === normalizedId
-            ),
-        );
-      const currentIndex = galleryAttachments.findIndex(
-        item =>
+  const normalizedId = attachName.toString();
+
+  const filterAttachments = (attachments) =>
+    (attachments || []).filter(
+      item =>
+        !(
           item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
-      );
+          item?.filename?.toString() === normalizedId
+        )
+    );
 
-      const updatedGalleryAttachments = filterAttachments(galleryAttachments);
-      const updatedDocAttachments = filterAttachments(docAttachments);
+  const currentIndex = galleryAttachments.findIndex(
+    item =>
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId
+  );
 
-      if (updatedGalleryAttachments.length !== galleryAttachments?.length) {
-        setGalleryAttachments(updatedGalleryAttachments);
-      }
-      if (updatedDocAttachments.length !== docAttachments?.length) {
-        setDocAttachments(updatedDocAttachments);
-      }
-      if (currentIndex !== -1) {
-        const nextIndex =
-          currentIndex === galleryAttachments.length - 1 ? 0 : currentIndex + 1;
-        handleImageIndex(nextIndex);
-      }
+  const updatedGalleryAttachments = filterAttachments(galleryAttachments);
+  const updatedDocAttachments = filterAttachments(docAttachments);
 
-      if (!updatedGalleryAttachments.length) {
-        setTimeout(() => setImageModalVisible(false), 100);
-      }
-      setImageModalVisible(false);
-    } catch (error) {}
-  };
+  if (updatedGalleryAttachments.length !== galleryAttachments.length) {
+    setGalleryAttachments(updatedGalleryAttachments);
+  }
+  if (updatedDocAttachments.length !== docAttachments.length) {
+    setDocAttachments(updatedDocAttachments);
+  }
+
+  if (updateIndex && currentIndex !== -1) {
+    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
+    handleImageIndex(nextIndex);
+  }
+
+  // 🔹 New condition: close modal if updateIndex is true OR no attachments left
+  if (updateIndex || updatedGalleryAttachments.length === 0) {
+    setTimeout(() => setImageModalVisible(false), 100);
+  }
+};
+
+
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
@@ -454,19 +458,26 @@ const setSocketUpdate = React.useCallback(
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.map((data, index) => (
-                      <View style={Workorderstyles.mediaimageLeft} key={index}>
+                      <View
+                        style={Workorderstyles.mediaimageLeft}
+                        key={
+                          data?.attachment_name || parseInt(data?.attachment_id)
+                        }>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
                           {data?.file_type?.startsWith('image/') ? (
                             <Image
-                              key={data.id}
+                              key={
+                                parseInt(data?.attachment_id) ||
+                                parseInt(data?.id)
+                              }
                               source={
                                 data?.thumbnail.includes(Strings.BASE64)
-                                  ? {uri: data?.thumbnail}
+                                  ? { uri: data?.thumbnail }
                                   : {
-                                      uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
-                                    }
+                                    uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
+                                  }
                               }
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
@@ -477,9 +488,9 @@ const setSocketUpdate = React.useCallback(
                                         data?.attachment_name?.includes(
                                           'undefined',
                                         ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
                                           ? '0deg'
                                           : '0deg',
                                     },
@@ -487,9 +498,12 @@ const setSocketUpdate = React.useCallback(
                                 },
                               ]}
                             />
-                          ) : data.file_type.startsWith('audio/') ? (
+                          ) : data?.file_type?.startsWith('audio/') ? (
                             <Image
-                              key={data.id}
+                              key={
+                                parseInt(data?.attachment_id) ||
+                                parseInt(data?.id)
+                              }
                               source={require('../../assets/Images/audio.png')}
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
@@ -500,9 +514,9 @@ const setSocketUpdate = React.useCallback(
                                         data?.attachment_name?.includes(
                                           'undefined',
                                         ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
                                           ? '0deg'
                                           : '0deg',
                                     },
@@ -522,9 +536,9 @@ const setSocketUpdate = React.useCallback(
                                         data?.attachment_name?.includes(
                                           'undefined',
                                         ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
                                           ? '0deg'
                                           : '0deg',
                                     },
@@ -561,13 +575,16 @@ const setSocketUpdate = React.useCallback(
                                   }>
                                   {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
                                     <Image
-                                      key={it.id}
+                                      key={
+                                        parseInt(it?.attachment_id) ||
+                                        parseInt(it?.id)
+                                      }
                                       source={
                                         it?.thumbnail.includes(Strings.BASE64)
-                                          ? {uri: it?.thumbnail}
+                                          ? { uri: it?.thumbnail }
                                           : {
-                                              uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                            }
+                                            uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                          }
                                       }
                                       style={Workorderstyles.mediaImageStyle(
                                         iconSize,
@@ -592,7 +609,8 @@ const setSocketUpdate = React.useCallback(
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView}>
+                        style={Workorderstyles.newView}
+                        hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CHEVRONUPOUTLINE}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -615,7 +633,7 @@ const setSocketUpdate = React.useCallback(
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={LibraryStyles.mainIconTxt}>
                   <View style={LibraryStyles.iconTxt}>
-                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                    <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                       <Image
                         source={DocFilled}
                         resizeMode="contain"
@@ -674,7 +692,7 @@ const setSocketUpdate = React.useCallback(
                                   HandleAttachmentDeleteModal(it)
                                 }>
                                 <Image
-                                  source={{uri: it.thumbnail}}
+                                  source={{ uri: it.thumbnail }}
                                   style={Workorderstyles.mediaImageStyle(
                                     iconSize,
                                   )}
@@ -688,7 +706,8 @@ const setSocketUpdate = React.useCallback(
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView}>
+                        style={Workorderstyles.newView}
+                        hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={Strings.UPARROW}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -707,7 +726,7 @@ const setSocketUpdate = React.useCallback(
       ) : (
         <Loader />
       )}
-      <WoListImageModal
+      {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
@@ -716,14 +735,20 @@ const setSocketUpdate = React.useCallback(
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-      />
-      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
         specificStepItem={attachmentItem?.reference_id}
-      />
+      />}
+
+      {deleteModal && <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
+        specificStepItem={attachmentItem?.reference_id}
+      />}
       <View style={LibraryStyles.bottomLine} />
     </View>
   );
@@ -732,5 +757,5 @@ const setSocketUpdate = React.useCallback(
 export default Library;
 
 const styles = StyleSheet.create({
-  funLnline: {flexDirection: FlexProps.DIRECTIONROW},
+  funLnline: { flexDirection: FlexProps.DIRECTIONROW },
 });

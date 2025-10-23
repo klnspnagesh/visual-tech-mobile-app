@@ -35,14 +35,14 @@ import UserAvatar from 'react-native-user-avatar';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
-import ChatIcon from '../../../../assets/Images/chat.svg';
-import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
-import { workorderListAsync } from '../../../../services/AuthService';
-import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
+import { getSponsorCountry } from '../../../../services/LocalStorage';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { getCountryCodeFromName } from '../../../../utils/constants';
 import { APIMETHODS, notesTagsTypes, referenceType } from '../../../../utils/constants';
 import { CustomerContactAsyn } from '../../../../services/CustomerService';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactSave, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import db from '../../../../sqlDatabase/SqliteMainDb';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 
@@ -69,12 +69,41 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
       const emailMatch = item?.email?.toLowerCase?.().includes(lowerQuery);
       return nameMatch || phoneMatch || emailMatch;
     });
+
     sortedData = [...filtered].sort((a, b) =>
-      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
+      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase())
     );
   }
-  setFilteredData(sortedData);
+
+  fetchFormattedPhone(sortedData);
 }, [searchQuery, customerAllContactsList]);
+
+
+const fetchFormattedPhone = async (contactList) => {
+  const sponsorCountry = await getSponsorCountry();
+
+  const updatedContacts = await Promise.all(
+    contactList.map(async (item) => {
+      const parsedNumber = parsePhoneNumberFromString(
+        item?.telephone,
+        getCountryCodeFromName(sponsorCountry?.country) || 'US'
+      );
+
+      const formattedPhone =
+        parsedNumber && isValidPhoneNumber(parsedNumber.number)
+          ? parsedNumber.formatNational()
+          : item?.telephone;
+
+      return {
+        ...item,
+        formattedPhone,
+      };
+    })
+  );
+
+  setFilteredData(updatedContacts);
+};
+
 
 
   const getCustomerContactsList = React.useCallback(async () => {
@@ -131,6 +160,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
        responseData?.data.contact_id === 0 ? 'Add' : 'Edit',
      );
 
+await updateWorkOrderContactId(route?.params?.woNo, responseData?.data.contact_id);
       route?.params?.newPrimaryContact(responseData)
    }
     route?.params?.getContactFromStorage != null &&  route?.params?.getContactFromStorage(selectedItem);
@@ -214,8 +244,8 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
                       : `${item.first_name} ${item.last_name}`}
                   </Text>
                   {item?.telephone && (
-                    <Text style={{fontSize:13,fontFamily:FontsFamily.SOFIAPRO,marginTop:2}}>
-                      {item.telephone}
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item?.formattedPhone}
                     </Text>
                   )}
                   {item?.email && (

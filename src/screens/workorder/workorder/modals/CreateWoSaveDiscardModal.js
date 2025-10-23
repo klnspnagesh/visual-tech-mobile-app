@@ -36,6 +36,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}s
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>

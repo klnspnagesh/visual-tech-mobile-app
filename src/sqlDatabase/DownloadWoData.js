@@ -42,7 +42,7 @@ const insertOrReplaceBulkObjects = async tableData => {
   }
 };
 
-// Execute multiple SQL statements in a single transaction
+// Function to execute multiple SQL statements in a single transaction
 const executeTransaction = callback => {
   return new Promise((resolve, reject) => {
     db.transaction(

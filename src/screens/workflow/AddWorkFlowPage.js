@@ -52,7 +52,7 @@ import {
   notesTagsTypes,
   referenceType,
 } from '../../utils/constants';
-import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
+import { WorkFlowModalStyles } from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import {
@@ -80,21 +80,22 @@ import {
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
 import WorkflowSaveLoader from './WorkFlowModals/WorkflowSaveLoader';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderModal';
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
 import NotesStyles from '../notes/notesStyles';
 import {generateUuidGlobal } from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {woFlowResponse} from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { woFlowResponse } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
   addTransactionInUUID,
   UpdateTransactionIdInUUID,
 } from '../../services/uuidOperations';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import Environment from '../../config/Environment';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import Search from '../workorder/search/Search';
 import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
@@ -103,7 +104,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 
-const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
+const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     workflows,
     setworkflows,
@@ -208,7 +209,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
       previousSeleceted.map(async item => {
-        const {label, work_order_workflow_id, note, workflow_id} = item;
+        const { label, work_order_workflow_id, note, workflow_id } = item;
         const [
           notesCount,
           attachmentsCount,
@@ -254,7 +255,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const fetchData = async () => {
       setisAddedExist(
         previousSelecetedWorkflows.length === 0 &&
-          selectedWorkflows.length === 0,
+        selectedWorkflows.length === 0,
       );
 
       if (
@@ -293,13 +294,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             setFilteredWorkflows(data);
           },
           (tx, error) => {
-            console.error('Error while fetching workflows:', error);
             return false;
           },
         );
       });
     } catch (error) {
-      console.error('Transaction failed:', error);
     } finally {
       setIndicatorLoad(false);
     }
@@ -336,7 +335,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       const matchingItem = updated.find(
         updatedItem =>
           updatedItem.work_order_workflow_id ===
-            combinedItem.work_order_workflow_id ||
+          combinedItem.work_order_workflow_id ||
           (combinedItem.uuid_id &&
             updatedItem.work_order_workflow_id === combinedItem.uuid_id),
       );
@@ -348,16 +347,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Ensure newdragarray exists and is an array
     if (Array.isArray(newdragarray) && newdragarray.length > 0) {
       const mappedlineArr = newdragarray.map((it, index) => ({
-        wo_workflow_id: it.work_order_workflow_id,
+        wo_workflow_id: parseInt(it.work_order_workflow_id),
         line_number: index + 1,
       }));
 
       const inplineObj = {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
-
+// 
       const uuid = await generateUuidGlobal();
-      await WorkFlowlineAdd(inplineObj,uuid);
+      await WorkFlowlineAdd(inplineObj, uuid);
     }
   };
 
@@ -367,14 +366,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     );
     let handleHeaderData;
 
-      if (savedState) {
-        if (Object.hasOwn(savedState, sono)) {
+    if (savedState) {
+      if (Object.hasOwn(savedState, sono)) {
         handleHeaderData = {
           ...savedState,
           [sono]: {
-              ...savedState?.[sono],
+            ...savedState?.[sono],
             scrollPostion: position,
-            },
+          },
         };
       } else {
         handleHeaderData = {
@@ -395,7 +394,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const PostWorkFlows = async () => {
-    await handleScrollStorage(0)
+    await handleScrollStorage(0);
     let updatedWorkflows = [...workflows];
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let workFlowArr = [];
@@ -441,16 +440,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     if (isConnected) {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
-        () => {
-          let initialExpandedSteps = {...expandedSteps};
+        async () => {
+          let initialExpandedSteps = { ...expandedSteps };
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
               if (step?.children?.length > 0) {
-                initialExpandedSteps[step?.workorder_step_id] = true;
+                initialExpandedSteps[step.workorder_step_id] = true;
               }
             });
           });
-          saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+          await saveUserInLocalStorageAsync(
+            initialExpandedSteps,
+            'expandedSteps',
+          );
           setExpandedSteps(initialExpandedSteps);
           
         },
@@ -463,16 +465,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         user,
         Today,
         updatedWorkflows,
-      ).then(() => {
-        let initialExpandedSteps = {...expandedSteps};
+      ).then(async () => {
+        let initialExpandedSteps = { ...expandedSteps };
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
-              initialExpandedSteps[step?.workorder_step_id] = true;
+              initialExpandedSteps[step.workorder_step_id] = true;
             }
           });
         });
-        saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+        await saveUserInLocalStorageAsync(
+          initialExpandedSteps,
+          'expandedSteps',
+        );
         setExpandedSteps(initialExpandedSteps);
         
       });
@@ -509,7 +514,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           device_local_db_id: 2,
           device_id: 12,
           action: 'post',
-          uuid: await generateUuid(),
+          uuid: await generateUuidGlobal(),
           reference_type: notesTagsTypes.work_order_work_flow,
           data: {
             workorder_id: wono,
@@ -517,7 +522,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             line_numbers: [],
           },
         };
-
         for (const lines of filteredLines) {
           const lines_object = {
             work_order_workflow_id: lines.work_order_workflow_id,
@@ -532,7 +536,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           const workflow_object = {
             workflow: data?.workflow_id,
             label: data?.workflow_name,
-            note: data?.note,
+            note: data?.note === undefined ? '' : data?.note,
             line_number: data?.line_number,
           };
           request_body.data.workflows.push(workflow_object);
@@ -570,14 +574,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               transId,
             );
 
-
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
-
                 await Promise.all(
                   response?.workflow?.workflowData?.map(async workflowData => {
                     try {
@@ -587,25 +589,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
-                        let initialExpandedSteps = {...expandedSteps};
-
-                        updatedWorkflows?.forEach(workflow => {
-                          workflow?.Workflows_steps?.forEach(step => {
-                            if (step?.children?.length > 0) {
-                              initialExpandedSteps[
-                                step?.workorder_step_id
-                              ] = true;
-                            }
-                          });
-                        });
                         updatedWorkflows.push(addedWorkflow[0]);
-
-                        setExpandedSteps(initialExpandedSteps);
                       }
-                    } catch (err) {}
+                    } catch (err) {
+                      console.log(err, 'oriorut');
+                    }
                   }),
                 );
-
                 resolve(result);
               } catch (err) {
                 reject(err);
@@ -618,7 +608,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               );
               const result = await addWorkflowSummaryFromUuid(
                 request_body,
-                {id: techcode, sponsor: loggedInSponsor},
+                { id: techcode, sponsor: loggedInSponsor },
                 sono,
                 selOptions,
                 isConnected,
@@ -634,7 +624,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     if (addedWorkflow?.length > 0) {
                       updatedWorkflows.push(addedWorkflow[0]);
                     }
-                  } catch (err) {}
+                  } catch (err) { }
                 }),
               );
             } catch (err) {
@@ -714,7 +704,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             device_local_db_id: 2,
             device_id: referenceType?.device_id,
             action: action?.POST,
-            uuid: await generateUuid(), // or use data?.uuid_id if needed
+            uuid: await generateUuidGlobal(), // or use data?.uuid_id if needed
             reference_type: referenceType?.WORK_FLOW,
             data: {
               workorder_id: wono,
@@ -722,7 +712,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               line_numbers: [],
             },
           };
-
           // Add line numbers for the current workflow
           for (const lines of filteredLines) {
             const lines_object = {
@@ -762,7 +751,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           try {
             const result = await addWorkflowSummaryFromUuid(
               request_body,
-              {id: techcode, sponsor: 1},
+              { id: techcode, sponsor: 1 },
               sono,
               selOptions,
               data?.uuid_id,
@@ -778,30 +767,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   );
 
                   if (addedWorkflow?.length > 0) {
-                    let initialExpandedSteps = {...expandedSteps};
-
-                    updatedWorkflows?.forEach(workflow => {
-                      workflow?.Workflows_steps?.forEach(step => {
-                        if (step?.children?.length > 0) {
-                          initialExpandedSteps[step?.workorder_step_id] = true;
-                        }
-                      });
-                    });
                     updatedWorkflows.push(addedWorkflow[0]);
-                    saveUserInLocalStorageAsync(
-                      initialExpandedSteps,
-                      'expandedSteps',
-                    );
-                    setExpandedSteps(initialExpandedSteps);
                   }
-                } catch (err) {}
+                } catch (err) { }
               }),
             );
           } catch (err) {
             reject(err);
           }
         }
-
         setSpinnerSave(false);
         navigation.goBack();
         resolve('All operations completed successfully.');
@@ -816,18 +790,27 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const forEachRemoveWorkflows = useCallback(
     async (rec, uuidNo) => {
       try {
-        const {workflow_id, work_order_workflow_id, equipmentResultValue} =
-          rec || {};
-        if (!workflow_id || !work_order_workflow_id) {
+        const {
+          workflow_id: rawWorkflowId,
+          work_order_workflow_id: rawWorkOrderWorkflowId,
+          equipmentResultValue,
+        } = rec || {};
+
+        if (!rawWorkflowId || !rawWorkOrderWorkflowId) {
           return;
         }
-        deleteWorkFlowAsync(
+
+        const workflow_id = MathTruncHandler(rawWorkflowId);
+        const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
+
+        await deleteWorkFlowAsync(
           workflow_id,
           work_order_workflow_id,
           sono,
           uuidNo,
           isConnected,
         );
+
         await DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
@@ -856,8 +839,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           ),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
-        ]).catch(_error => {});
-      } catch (error) {}
+        ]).catch(_error => { });
+      } catch (error) {
+        // Optionally handle/log the error here
+      }
     },
     [internetConnection, sono],
   );
@@ -874,9 +859,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     );
     setModalVisible2(
       !dragOccurred &&
-        selectedWorkflows.length === 0 &&
-        willBeRemovedWorkflows.length === 0 &&
-        foundRecords?.length === 0,
+      selectedWorkflows.length === 0 &&
+      willBeRemovedWorkflows.length === 0 &&
+      foundRecords?.length === 0,
     );
 
     if (
@@ -917,7 +902,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               workflow.work_order_workflow_id,
               noteValue,
             );
-          } catch (error) {}
+          } catch (error) { }
         } else {
           /* empty */
         }
@@ -938,7 +923,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const handleOptionSelect = async opt => {
     const option = {
       ...opt,
-      uuid_id: await generateUuid(),
+      uuid_id: await generateUuidGlobal(),
       type: 'selected',
       line_number: combinedWorkflowsRef.current.length + 1,
     };
@@ -965,8 +950,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const trimmedQuery = query.trim().toLowerCase();
     const filteredOptions = trimmedQuery
       ? specificWorkFlow.filter(option =>
-          option?.workflow_name?.toLowerCase().includes(trimmedQuery),
-        )
+        option?.workflow_name?.toLowerCase().includes(trimmedQuery),
+      )
       : specificWorkFlow;
     setFilteredWorkflows(filteredOptions);
   };
@@ -981,7 +966,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const target = combinedList.filter(
       workflow => workflow.uuid_id !== uuid_id,
     );
-
     // Update the selectedWorkFlow state with the filtered workflowList
     setselectedWorkFlow(filterLock);
 
@@ -1009,16 +993,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Filter out the workflow to be removed
     const deletedWFArr = combined
       .filter(
-        item => MathTruncHandler(item?.work_order_workflow_id) !== MathTruncHandler(rec?.work_order_workflow_id),
+        item =>
+          MathTruncHandler(item?.work_order_workflow_id) !==
+          MathTruncHandler(rec?.work_order_workflow_id),
       )
       .map((item, index) => ({
         ...item,
         line_number: index + 1,
       }));
-
     // Find the removed workflows
     const removedWorkflowsArr = combinedWorkflowsRef.current.filter(
-      item => MathTruncHandler(item?.work_order_workflow_id) === MathTruncHandler(rec?.work_order_workflow_id),
+      item =>
+        MathTruncHandler(item?.work_order_workflow_id) ===
+        MathTruncHandler(rec?.work_order_workflow_id),
     );
 
     // Update the combinedWorkflowsRef
@@ -1034,7 +1021,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(workflow.uuid_id === uuidid && {[flag ? 'notes' : 'note']: note}),
+        ...(workflow.uuid_id === uuidid && {
+          [flag ? 'notes' : 'note']: note,
+        }),
       }),
     );
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
@@ -1071,7 +1060,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(MathTruncHandler(workflow.work_order_workflow_id) === MathTruncHandler(workOrderWorkflowId) && {
+        ...(MathTruncHandler(workflow.work_order_workflow_id) ===
+          MathTruncHandler(workOrderWorkflowId) && {
           note: newNotes,
         }),
       }),
@@ -1079,14 +1069,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
-        MathTruncHandler(workflow.work_order_workflow_id) === MathTruncHandler(workOrderWorkflowId)
-          ? {...workflow, note: newNotes}
+        MathTruncHandler(workflow.work_order_workflow_id) ===
+          MathTruncHandler(workOrderWorkflowId)
+          ? { ...workflow, note: newNotes }
           : workflow,
       ),
     );
   }
 
-  const renderWoAddItem = ({item}) => (
+  const renderWoAddItem = ({ item }) => (
     <TouchableOpacity
       onPress={async () => {
         if (existById(item?.workflow_id)) {
@@ -1204,7 +1195,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 };
 
 
-  const onDragEnd = ({data}) => {
+  const onDragEnd = ({ data }) => {
     const updatedData = data.map((item, index) => ({
       ...item,
       line_number: index + 1,
@@ -1245,19 +1236,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       {!indicatorLoad ? (
-        <View style={{flex: 1}}>
+        <View style={{ flex: 1 }}>
           <View style={styles.subView}>
             <TouchableOpacity
               disabled={spinnerSave}
               onPress={() => {
                 if (spinnerSave) {
-              disableBackButton()
+                  disableBackButton(navigation)
                 } else {
-               enableBackButton()
+                  enableBackButton(navigation)
                   navigation.goBack();
                 }
               }}>
-              <View style={{width: 30, opacity: spinnerSave ? 0.2 : 1}}>
+              <View style={{ width: 30, opacity: spinnerSave ? 0.2 : 1 }}>
                 <ArrowIcon width={26} height={26} />
               </View>
             </TouchableOpacity>
@@ -1265,7 +1256,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{width: 25, marginRight: 3}}>
+              <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
                   <TouchableOpacity onPress={handleButtonClick} testID='WorkFlowAdd'>
                     <SaveIcon width={26} height={26} />
@@ -1273,13 +1264,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 )}
               </View>
             ) : (
-              <View style={{width: 28}}>
+              <View style={{ width: 28 }}>
                 <WorkflowSaveLoader />
               </View>
             )}
           </View>
           <View
-            style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
+            style={[NotesStyles.bottomLine, { borderBottomColor: Colors.blue7 }]}
           />
           {specificWorkFlow?.length > 0 && (
             <View>
@@ -1304,7 +1295,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
                     fontSize: 15,
                     height: 42,
-                    marginTop: 2,
+                    marginLeft: 5,
                   }}
                   borderBottomWidth={4}
                   borderBottomColor={Colors.shadowColor}
@@ -1375,6 +1366,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       )}
       </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
+      {spinnerSave && (<Modal
+      visible={spinnerSave}     
+      transparent
+            >
+              <View></View>
+               </Modal>)}
       <DeleteWorkFlowModal
         handleDeleteWorkFlowModal={() => SetDeleteWorkFlowModalVisible(false)}
         handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}

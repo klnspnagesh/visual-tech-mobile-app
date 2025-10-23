@@ -16,18 +16,18 @@ import {
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {IconSizes, increaseIconSize, FlexProps} from '../../../utils/Values';
+import { IconSizes, increaseIconSize, FlexProps } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
-import {LibraryCategories} from '../../../utils/Values';
-import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { LibraryCategories } from '../../../utils/Values';
+import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
-import {useFontSize} from '../../../components/FontSizeContext';
-import {EventRegister} from 'react-native-event-listeners';
+import { useFontSize } from '../../../components/FontSizeContext';
+import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
+import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getViewEqptManualsAsync,
@@ -37,8 +37,8 @@ import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
-const EquipmentLibrary = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const EquipmentLibrary = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
 
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
@@ -52,9 +52,6 @@ const EquipmentLibrary = ({route, navigation}) => {
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
-  const [docAttachments, setDocAttachments] = React.useState([]);
-
-  const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
   const [base64Images, setBase64Images] = React.useState([]);
   const [manualsArray, setmanualsArray] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
@@ -102,26 +99,26 @@ const EquipmentLibrary = ({route, navigation}) => {
 
   const showPdfFun = async data => {
     const path = data?.path_url || data?.file_path;
-    // FileViewer.open(path)
-    //   .then(() => {})
-    //   .catch(error => {});
-    try {
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation: navigation,
-        params: {
-          fileName: data?.attachment_name || '',
-          filePath: path,
-          action: 'view',
-        },
-      });
-    } catch (err) {}
+    FileViewer.open(path)
+      .then(() => {})
+      .catch(error => {});
+    // try {
+    //   SubNavigation({
+    //     to: PDFCOMVIEW,
+    //     navigation: navigation,
+    //     params: {
+    //       fileName: data?.attachment_name || '',
+    //       filePath: path,
+    //       action: 'view',
+    //     },
+    //   });
+    // } catch (err) {}
   };
 
   React.useEffect(() => {
     const getImageBase64 = async () => {
       const images = [];
-      for (const attachment of eqptWoAttachments) {
+      for (const attachment of galleryAttachments) {
         const imagePath = attachment.original_path_url;
         try {
           const response = await RNFetchBlob.fs.readFile(imagePath, 'base64');
@@ -136,19 +133,19 @@ const EquipmentLibrary = ({route, navigation}) => {
     };
 
     getImageBase64();
-  }, [eqptWoAttachments]);
+  }, [galleryAttachments]);
 
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Equipment Library add',
       inpObj => {
-        seteqptWoAttachments(prevState => [...prevState, inpObj])
+        setGalleryAttachments(prevState => [...prevState, inpObj])
       },
     );
     return () => {
       EventRegister.removeEventListener(zoneWoStatusListener);
     };
-  }, [eqptWoAttachments]);
+  }, [galleryAttachments]);
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
     setLoading(true);
@@ -186,7 +183,7 @@ const EquipmentLibrary = ({route, navigation}) => {
               // woEqptAttachments.push(results.rows.item(i));
             }
 
-            seteqptWoAttachments(woEqptAttachments);
+            setGalleryAttachments(woEqptAttachments);
             setLoading(false);
           } else {
             setLoading(false);
@@ -212,6 +209,7 @@ const EquipmentLibrary = ({route, navigation}) => {
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith('application/')) {
       showPdfFun(it);
+      AttachmentCloseModal()
     } else {
       setImageModalVisible(true);
       setImageindex(index);
@@ -224,19 +222,17 @@ const EquipmentLibrary = ({route, navigation}) => {
 
 const handleImageIndex = activeIndex => {
   setImageindex(activeIndex);
-  const currentAttachment = eqptWoAttachments[activeIndex];
+  const currentAttachment = galleryAttachments[activeIndex];
   const isPDF = currentAttachment?.file_type === 'application/pdf';
   let indexToUse = isPDF ? activeIndex + 1 : activeIndex;
-  if (indexToUse >= eqptWoAttachments.length) {
-    console.log('No image or video found to display');
+  if (indexToUse >= galleryAttachments.length) {
     return;
   }
-  const nextAttachment = eqptWoAttachments[indexToUse];
+  const nextAttachment = galleryAttachments[indexToUse];
   if (
     !nextAttachment.file_type.startsWith('image/') &&
     !nextAttachment.file_type.startsWith('video/')
   ) {
-    console.log('Next attachment is not image/video');
     return;
   }
   SetWoImage(nextAttachment);
@@ -251,36 +247,43 @@ const handleImageIndex = activeIndex => {
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachName => {
+  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     if (!attachName) return;
-    const normalizedId = attachName?.toString();
-    try {
-      const currentIndex = eqptWoAttachments.findIndex(
-        item =>
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
-      );
-      const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex;
 
-      if (isLastAttachment) {
-        handleImageIndex(nextIndex);
-      }
-      const attachments = eqptWoAttachments.filter(
-        item =>
-          !(
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId
-          ),
-      );
-      if (!attachments.length) {
-        setImageModalVisible(false);
-      }
-      setGalleryAttachments(attachments);
-      seteqptWoAttachments(attachments);
-      setImageModalVisible(false);
-    } catch (error) {}
+    const normalizedId = attachName.toString();
+
+    // Find index before removal
+    const currentIndex = galleryAttachments.findIndex(
+      item =>
+        item?.attachment_name?.toString() === normalizedId ||
+        item?.filename?.toString() === normalizedId
+    );
+
+    // Remove the attachment
+    const updatedAttachments = galleryAttachments.filter(
+      item =>
+        !(
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId
+        )
+    );
+
+    // Always update index if the deleted item was found
+    if (currentIndex !== -1) {
+      const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
+      handleImageIndex(nextIndex);
+    }
+
+    // Update state
+    setGalleryAttachments(updatedAttachments);
+
+    // Close modal if updateIndex is true OR no attachments left
+    if (updateIndex || updatedAttachments.length === 0) {
+      setTimeout(() => setImageModalVisible(false), 100);
+    }
   };
+
   return (
     <View style={EquipmentLibraryStyles.mainView}>
       <View style={EquipmentLibraryStyles.subView} />
@@ -308,7 +311,7 @@ const handleImageIndex = activeIndex => {
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
                     <View style={Workorderstyles.apiImage}>
-                      {eqptWoAttachments?.map((data, index) => (
+                      {galleryAttachments?.map((data, index) => (
                         <View
                           style={Workorderstyles.mediaimageLeft}
                           key={index}>
@@ -447,30 +450,39 @@ const handleImageIndex = activeIndex => {
       ) : (
         <Loader />
       )}
-      <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        workOrderAttachments={eqptWoAttachments}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-      />
-      <AttachmentDeleteModal
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
-        specificStepItem={attachmentItem?.reference_id}
-      />
+      {ImageModalVisible && (
+        <WoListImageModal
+          ImageModal={() => setImageModalVisible(false)}
+          handleImage={ImageModalVisible}
+          activeObject={WoImage}
+          workOrderAttachments={galleryAttachments}
+          SetActiveObject={SetWoImage}
+          Index={imageindex}
+          handleImageIndex={handleImageIndex}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+              TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
+          specificStepItem={attachmentItem?.reference_id}
+        />
+      )}
+      {deleteModal && (
+        <AttachmentDeleteModal
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+              TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
+          specificStepItem={attachmentItem?.reference_id}
+        />
+      )}
       <View style={EquipmentLibraryStyles.bottomLine} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  mainView: {flexDirection: FlexProps.DIRECTIONROW},
+  mainView: { flexDirection: FlexProps.DIRECTIONROW },
   pdfwordIcon: iconSize => ({
     marginLeft: 3,
     height: increaseIconSize(IconSizes.SIZE48, iconSize),

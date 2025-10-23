@@ -1,5 +1,5 @@
 import { MathTruncHandler } from '../components/MathTruncHandler';
-import {GconsoleLog} from '../Helpers/Helpers';
+import { GconsoleLog } from '../Helpers/Helpers';
 import {
   ACCEPT,
   action,
@@ -23,12 +23,13 @@ import {
   getTransactions,
   updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
-import {getUserFromStorageAsync} from './LocalStorage';
+import { getUserFromStorageAsync } from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import { EventRegister } from 'react-native-event-listeners';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
+const inProgressTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
   const token = await getUserFromStorageAsync(TOKEN);
@@ -39,12 +40,17 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       GconsoleLog('No Internet Connection', isConnected);
       return;
     }
-
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
     // Filter out transactions that have already been processed
+    console.log(
+      processedTransactionIds,
+      transactions,
+      'processedTransactionIds',
+    );
     const newTransactions = transactions?.filter(
-      data => !processedTransactionIds.has(data?.transaction_id),
+      data =>
+        !processedTransactionIds.has(MathTruncHandler(data?.transaction_id)),
     );
 
     if (newTransactions === null) {
@@ -68,7 +74,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
-// console.log(transactions,'yefdyfwdhgvwjdbvdw');
+    console.log(transactions, 'yefdyfwdhgvwjdbvdw');
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -115,20 +121,18 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_ADD
           ? transactionType?.TYPE_ADD_EQUIPMENT
           : transactionType?.TYPE_EDIT_EQUIPMENT;
-    }else if (transactions[0].table_name === tableName?.work_order_equipment) {
+    } else if (transactions[0].table_name === tableName?.work_order_equipment) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
-       ...jsonData,
+        ...jsonData,
       };
 
-
-      clientUuid = await transactions[0].client_id,
-      transType =
+      (clientUuid = await transactions[0].client_id),
+        (transType =
           transactions[0].transaction_type === transactionType?.TYPE_ADD
             ? transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT
-            : transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT;
-    }
-     else if (transactions[0].table_name === tableName?.tags) {
+            : transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT);
+    } else if (transactions[0].table_name === tableName?.tags) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       // bodyData = {
       //   device_local_db_id: transactions[0].transaction_id,
@@ -233,25 +237,23 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE
           : transactionType?.TRANSACTION_UNKNOWN;
-    }else if (
-      transactions[0].table_name ===
-      transactionType?.TYPE_DELETE_ATTACHMENT
+    } else if (
+      transactions[0].table_name === transactionType?.TYPE_DELETE_ATTACHMENT
     ) {
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_ATTACHMENT
           : transactionType?.TRANSACTION_UNKNOWN;
-    }else if (
-      transactions[0].table_name ===
-      transactionType?.TYPE_DELETE_EQUIPMENT
+    } else if (
+      transactions[0].table_name === transactionType?.TYPE_DELETE_EQUIPMENT
     ) {
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_EQUIPMENT
           : transactionType?.TRANSACTION_UNKNOWN;
-    }else if (
+    } else if (
       transactions[0].table_name ===
       transactionType?.TYPE_UPDATE_WORKORDER_WORKFLOW
     ) {
@@ -262,7 +264,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_PUT
           ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
           : transactionType?.TRANSACTION_UNKNOWN;
-    }else if (
+    } else if (
       transactions[0].table_name ===
       transactionType?.TYPE_WORKFLOW_ORDER
     ) {
@@ -274,7 +276,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           ? transactionType?.TYPE_WORKFLOW_ORDER
           : transactionType?.TRANSACTION_UNKNOWN;
     }
-     else {
+    else {
     }
     // const apiMethod =
     //   transType === transactionType?.TYPE_DELETE_NOTES ||
@@ -313,16 +315,18 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       },
     };
 
-
-
-    if(apiMethod === APIMETHODS.DELETE && transactions[0].table_name === tableName?.work_order_equipment) {
-     fetchOptions.body = JSON.stringify(bodyData);
-     fetchOptions.method = APIMETHODS.POST;
-    }
-    else if(apiMethod !== APIMETHODS.DELETE) {
+    if (
+      apiMethod === APIMETHODS.DELETE &&
+      transactions[0].table_name === tableName?.work_order_equipment
+    ) {
       fetchOptions.body = JSON.stringify(bodyData);
-    }else{ /* empty */ }
-
+      fetchOptions.method = APIMETHODS.POST;
+    } else if (apiMethod !== APIMETHODS.DELETE) {
+      fetchOptions.body = JSON.stringify(bodyData);
+    } else {
+      /* empty */
+    }
+    console.log(transactions[0], fetchOptions, 'fetchOptions');
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
@@ -331,12 +335,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       GconsoleLog('Fetch request failed:', error);
     }
 
-
-       if (transactions[0].table_name === tableName?.TYPE_DELETE_ATTACHMENT) {
+    if (transactions[0].table_name === tableName?.TYPE_DELETE_ATTACHMENT) {
       // Check if the attachment ID exists in the local DB
       const isAttachmentPresent = await checkAttachmentInLocalDb(
         transactions[0].client_id,
-         transactions[0].index_id,
+        transactions[0].index_id,
       );
 
       if (!isAttachmentPresent) {
@@ -419,8 +422,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       }
     }
 
-
-  if (transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT || transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT) {
+    if (
+      transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
+      transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT
+    ) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       const isWorkFlowPresent = await checkWorkOrderEquipment(
         transactions[0].client_id,
@@ -428,13 +433,13 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         jsonData?.equipments[0],
       );
 
-       if (!isWorkFlowPresent) {
+      if (!isWorkFlowPresent) {
         GconsoleLog(
           `WorkOrder Equipment Delete ${transactions[0].client_id} is not present in the local database.`,
         );
         return;
       }
-     }
+    }
 
     if (transactions.length > 0) {
       try {
@@ -446,7 +451,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           await DeleteTransactionTransactionUploader(transactions[0].client_id);
           return;
         }
-      } catch (error) {}
+      } catch (error) { }
     }
 
     if (!response.ok) {

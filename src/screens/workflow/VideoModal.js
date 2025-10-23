@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {View, Modal, StyleSheet, Alert, TouchableOpacity} from 'react-native';
+import {View, Modal, Text, StyleSheet, Pressable, Alert, TouchableOpacity} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -28,14 +28,22 @@ const VideoModal = ({
 
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
-  const device = cameraFlip ? devices[1] : devices[0];
+  const allDevices = Object.values(devices);
 
-  if (device == null && !hasPermission) return <View />; 
+  const backCamera = allDevices.find(
+    d =>
+      d.position === 'back' && d.physicalDevices?.includes('wide-angle-camera'),
+  );
+  const frontCamera = allDevices.find(d => d.position === 'front');
+  const device = cameraFlip ? frontCamera : backCamera;
+
+  if (device == null || !hasPermission) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleVideoCloseModal}>
@@ -60,7 +68,7 @@ const VideoModal = ({
               }}
             />
           </View>
-          {/* Close Button */}
+         {/* Close Button */}
          <TouchableOpacity
             style={styles.closeButton}
             onPress={() => {
@@ -68,7 +76,6 @@ const VideoModal = ({
             }}>
             <Icon name="close" size={28} color={Colors.white} />
           </TouchableOpacity>
- 
           {/* Record Button */}
           <TouchableOpacity
             style={styles.recordButton}
@@ -82,7 +89,6 @@ const VideoModal = ({
               ]}
             />
           </TouchableOpacity>
- 
           {/* Switch Camera Button */}
           <TouchableOpacity style={styles.switchButton} onPress={switchCameraFun}>
             <Icon

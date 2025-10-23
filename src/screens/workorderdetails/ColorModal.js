@@ -12,6 +12,7 @@ import {
   Text,
   ScrollView,
   FlatList,
+  Keyboard
 } from 'react-native';
 import Colors, { getContrastTextColor } from '../../utils/Colors';
 import {
@@ -34,11 +35,11 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
-import {useFontSize} from '../../components/FontSizeContext';
-import {postTagsAsync} from '../../services/TagService';
+import { useFontSize } from '../../components/FontSizeContext';
+import { postTagsAsync } from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
-import {HandleModeChange} from '../../utils/OrientationChange';
- 
+import { HandleModeChange } from '../../utils/OrientationChange';
+
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
@@ -46,7 +47,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { Keyboard } from 'react-native';
 
 const ColorModal = ({
   handlecolorModal,
@@ -74,9 +74,9 @@ const ColorModal = ({
   const [showDropdown, setShowDropdown] = useState(false);
 
   const orientation = HandleModeChange();
- 
+
   const tagNoteRef = useRef(null);
- 
+
   const generateUuid = async () => {
     const now = new Date();
     const year = now.getFullYear();
@@ -107,14 +107,14 @@ const ColorModal = ({
     const uuid = await generateUuid();
     let res;
     const error = !title ? Strings.TAGERROR : '';
- 
+
     if (!error) {
       const handleSuccessCase = async resp => {
         colorModalPropHandler();
  
         setTitle('');
         seterrTxt('');
- 
+
         const fakeRes = {
           referenceType: referenceType,
           referenceId: equipmentId || serviceId,
@@ -124,17 +124,17 @@ const ColorModal = ({
           work_order_id: serviceId,
           id: resp?.tag_id,
         };
- 
+
         if (serviceId) {
           onNewTagPush(fakeRes);
         }
- 
+
         if (workorderworkflowId) {
           onNewTagPushWorkFlow(fakeRes);
         }
         handleClearAction();
       };
- 
+
       const getReferenceId = (
         equipmentId,
         workorderworkflowId,
@@ -151,13 +151,13 @@ const ColorModal = ({
           return serviceId;
         }
       };
- 
+
       try {
         const inpObj = {
           work_order_id:
             customertag === true ||
-            (pageName === CUSTOMER &&
-              referenceType === notesTagsTypes.equipment)
+              (pageName === CUSTOMER &&
+                referenceType === notesTagsTypes.equipment)
               ? 0
               : serviceId,
           referenceType: referenceType,
@@ -170,7 +170,7 @@ const ColorModal = ({
           name: title,
           color: oldColor,
         };
- 
+
         res = await postTagsAsync(inpObj, uuid);
         if (
           res?.tag_data !== '' &&
@@ -196,7 +196,7 @@ const ColorModal = ({
     }
     title && setOldColor(Colors.TXTINPT);
   };
- 
+
   const handleCancelColor = () => {
     tagNoteRef?.current?.blur();
     setTitle('');
@@ -249,11 +249,12 @@ const ColorModal = ({
       });
     });
   }, [handleCloseModal]);
- 
+
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       useNativeDriver={true}
+      supportedOrientations={['portrait', 'landscape']}
       animationInTiming={250}
       animationOutTiming={250}
       backdropTransitionOutTiming={0}
@@ -268,7 +269,7 @@ const ColorModal = ({
                   <KeyboardAvoidingView
                              style={{flex: 1}}
                              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+                             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
                              >
                               
       <View
@@ -277,7 +278,7 @@ const ColorModal = ({
           
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
-                <View style={{flexDirection: 'row'}}>
+                <View style={{ flexDirection: 'row' }}>
                   <CustomText
                     txtStyle={styles.headerText(fontSize)}
                     text={'Add Tag'}
@@ -289,7 +290,7 @@ const ColorModal = ({
                   </View>
                 </TouchableOpacity>
               </View>
- 
+
               <View>
                 {isValid && !title && (
                   <CustomText
@@ -299,38 +300,41 @@ const ColorModal = ({
                 )}
                 <View style={{marginTop: 10}}>
                 
-                  <TextInput
-                    style={[
-                      styles.textInput(fontSize, orientation),
-                      styles.inputStyle(fontSize, orientation),
-                    ]}
-                    placeholder={Strings.TAGNAMEPLACEHOLDER}
-                    value={title}
-                    multiline={true}
-                    ref={tagNoteRef}
-                    onFocus={() => {
-                      setFilteredTags(allTags);
-                      setShowDropdown(true);
-                    }}
-                    onChangeText={text => {
-                      if (text.length <= 50) {
-                        setTitle(text);
-                        setIsValid(false);
+                <TextInput
+  style={[
+    styles.textInput(fontSize, orientation),
+    styles.inputStyle(fontSize, orientation),
+  ]}
+  placeholder={Strings.TAGNAMEPLACEHOLDER}
+  value={title}
+  multiline={true}
+  ref={tagNoteRef}
+  onFocus={() => {
+    setFilteredTags(allTags);
+    setShowDropdown(true);
+  }}
+  onChangeText={text => {
+    if (text.length <= 50) {
+      setTitle(text);
+      setIsValid(false);
 
-                        const filtered = allTags.filter(tag =>
-                          tag?.tag_data?.toLowerCase().includes(text?.toLowerCase()),
-                        );
-                        setFilteredTags(filtered);
-                        setShowDropdown(true);
-                      } else {
-                        Alert.alert(
-                          'Warning',
-                          'Tag length exceeded 50 characters!',
-                        );
-                      }
-                    }}
-                    placeholderTextColor={Colors.gray_7} 
-                  />
+      // ✅ Use text directly, not title state
+      const filtered = allTags.filter(tag =>
+        tag?.tag_data?.toLowerCase().includes(text.toLowerCase())
+      );
+ console.log(text,'texttexttexttexttext',filtered);
+      setFilteredTags(filtered);
+      setShowDropdown(true);
+    } else {
+      Alert.alert(
+        'Warning',
+        'Tag length exceeded 50 characters!',
+      );
+    }
+  }}
+  placeholderTextColor={Colors.gray_7}
+/>
+
                   {showDropdown &&
                    (filteredTags?.length > 0 ? (
                     <View style={styles.dropdownContainer(orientation)}>
@@ -383,15 +387,15 @@ const ColorModal = ({
                       <View>
                         <Text style={styles.noTagText}>{'No options'}</Text>
                       </View>
-                  ))}
+                    ))}
                 </View>
- 
+
                 <View style={styles.buttons}>
                   <TouchableOpacity
-                    style={[styles.cancelButton, isTagSaving && {opacity: 0.5}]}
+                    style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
                     onPress={!isTagSaving ? handleCancelColor : undefined}
                     activeOpacity={0.7}>
-                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Text style={styles.buttonText2(fontSize)}>
                         {Strings.CANCEL}
                       </Text>
@@ -401,7 +405,7 @@ const ColorModal = ({
                       />
                     </View>
                   </TouchableOpacity>
- 
+
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
                       <ActivityIndicator size={'small'} color={Colors.blue7} />
@@ -413,7 +417,7 @@ const ColorModal = ({
                       <Text style={styles.buttonText(fontSize)}>
                         {Strings.SAVE}
                       </Text>
- 
+
                       <SaveIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   )}
@@ -432,9 +436,9 @@ const ColorModal = ({
     </Modal>
   );
 };
- 
+
 export default ColorModal;
- 
+
 const styles = StyleSheet.create({
   modalBackground: {
     flex: 1,
@@ -447,7 +451,7 @@ const styles = StyleSheet.create({
   }),
   modalContent: orientation => ({
     backgroundColor: Colors.white,
- 
+
     width: orientation === Varaitions.LANDSCAPE ? '70%' : '90%',
     borderRadius: 10,
     padding: 10,
@@ -550,15 +554,15 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
-dropdownContainer: orientation => ({
+  dropdownContainer: orientation => ({
     backgroundColor: Colors.white,
     borderColor: Colors.gray4,
     borderWidth: 1,
     borderRadius: 5,
     marginTop: 5,
-    maxHeight: orientation === Varaitions.LANDSCAPE 
-    ? (WINDOWHEIGHT * 10) / 100
-    : (WINDOWHEIGHT * 25) / 100,
+    maxHeight: orientation === Varaitions.LANDSCAPE
+      ? (WINDOWHEIGHT * 10) / 100
+      : (WINDOWHEIGHT * 25) / 100,
   }),
   dropdownScroll: {
     // paddingVertical: 5,
@@ -577,10 +581,10 @@ dropdownContainer: orientation => ({
     borderRadius:5
   }),
   noTagText: {
-  paddingVertical: 6,
-  textAlign: 'center',
-  color: '#999',
-  fontSize: 14,
-  fontFamily: FontsFamily.SOFIAPROREGULAR,
-},
+    paddingVertical: 6,
+    textAlign: 'center',
+    color: '#999',
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -28,16 +28,16 @@ import {
   SMALL,
   transactionType,
 } from '../../utils/constants';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { EventRegister } from 'react-native-event-listeners';
+import {EventRegister} from 'react-native-event-listeners';
 import InternetConnectionCheck from './InternetConnectionCheck';
-import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
-import { useFontSize } from '../FontSizeContext';
+import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
+import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import UserAvatar from 'react-native-user-avatar';
 
@@ -67,14 +67,16 @@ const Header = ({
   isFocused,
   woListLenth,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
-  const { iconStatus, handleIconStatusHide } = UseAppContext();
+  const {iconStatus, handleIconStatusHide} = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [wasOffline, setWasOffline] = useState(false);
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
@@ -105,8 +107,6 @@ const Header = ({
     return data;
   };
 
-
-
   const getTransactions = setIsLoader => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -135,22 +135,33 @@ const Header = ({
   };
 
   useEffect(() => {
-    let timer;
-     timer = setInterval(async () => {
+  if (!IsConnected) {
+    setWasOffline(true);
+    return;
+  }
+
+  if (wasOffline) {
+    const syncAndStop = async () => {
+      setIsSyncing(true);
+
       const data = await getTransactions(setIsLoader);
       setTransData(data);
+
       if (data.length > 0) {
         setSyncData(true);
       }
-      if(data?.length <= 0){
-        clearInterval(timer);
-      }
-    }, 10000);
 
-    return () => {
-      clearInterval(timer);
+      // Delay to allow ActivityIndicator to render
+      setTimeout(() => {
+        setIsSyncing(false);
+        setWasOffline(false);
+      }, 4000); // 1 second delay
     };
+
+    syncAndStop();
+  }
   }, [IsConnected, isFocused, isLoader, syncData]);
+ 
 
   React.useEffect(() => {
     const checkInternetConnection = async () => {
@@ -198,12 +209,11 @@ const Header = ({
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
-              params: { action: true, isSearch: isSearch },
+              params: {action: true, isSearch: isSearch},
               navigation: navigation,
             });
           }}>
-          <View
-            style={styles.globalSearch}>
+          <View style={styles.globalSearch}>
             <CustomIcon
               imageUrl={GlobalSearchIcon}
               imageStyle={{
@@ -216,8 +226,6 @@ const Header = ({
       );
     }
 
-
-
     const handlePress = () => {
       if (woListLenth > 0) {
         SubNavigation({
@@ -227,7 +235,7 @@ const Header = ({
       } else {
         SubNavigation({
           to: Strings.CREATE_WORKORDER_UI,
-          params: { type: transactionType.TYPE_ADD },
+          params: {type: transactionType.TYPE_ADD},
           navigation: navigation,
         });
       }
@@ -235,7 +243,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {transData.length > 0 && (
+        {isSyncing && (
           <View style={styles.indicatorStyle}>
             <ActivityIndicator size={SMALL} />
           </View>
@@ -244,7 +252,10 @@ const Header = ({
         {createWOEnable === true && (
           <TouchableOpacity testID = 'woCreation' onPress={handlePress}>
             <View style={styles.addWoImg}>
-              <AddIcon width={avatariconSizeValue} height={avatariconSizeValue} />
+              <AddIcon
+                width={avatariconSizeValue}
+                height={avatariconSizeValue}
+              />
             </View>
           </TouchableOpacity>
         )}
@@ -253,7 +264,7 @@ const Header = ({
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
-              params: { action: true, isSearch: isSearch },
+              params: {action: true, isSearch: isSearch},
               navigation: navigation,
             });
           }}>
@@ -295,13 +306,17 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)} testID='List'>
                 {techAvatar ? (
-                  <UserAvatar size={avatariconSizeValue}
+                  <UserAvatar
+                    size={avatariconSizeValue}
                     name={techAvatar}
                     bgColor={Colors.tochableColor}
                     textColor={Colors.black}
                   />
                 ) : (
-                  <PersonIcon width={avatariconSizeValue} height={avatariconSizeValue} />
+                  <PersonIcon
+                    width={avatariconSizeValue}
+                    height={avatariconSizeValue}
+                  />
                 )}
               </TouchableOpacity>
               {isConnected ? (
@@ -331,7 +346,7 @@ const Header = ({
         <View
           style={[
             styles.headerVTStyle,
-            workOder ? { marginLeft: '0%' } : { marginLeft: 0 },
+            workOder ? {marginLeft: '0%'} : {marginLeft: 0},
           ]}>
           <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
             <CustomText
@@ -344,16 +359,16 @@ const Header = ({
       </View>
       <View style={styles.borderLine(orientation)} />
 
-      <SettingsModal
+      {SettingsModalVisible && <SettingsModal
         ModalVisible={() => setSettingsModalVisible(false)}
         handleModal={SettingsModalVisible}
         navigation={navigation}
-      />
-      <DataSyncModal
+      />}
+      {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={() => setDataSyncModalVisible(false)}
         handleModal={DataSyncModalVisible}
         navigation={navigation}
-      />
+      />}
     </View>
   );
 };
@@ -366,7 +381,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     height: 40,
   },
-  indicatorStyle:{ marginTop: 1, marginRight: 2 },
+  indicatorStyle: {marginTop: 1, marginRight: 2},
   globalSearch: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -407,8 +422,8 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
     marginTop: 15,
   }),
-  addWoImg: { marginRight: 10 },
-  syncImg: { height: 28, width: 28, marginLeft: 5 },
+  addWoImg: {marginRight: 10},
+  syncImg: {height: 28, width: 28, marginLeft: 5},
 });
 
 export default Header;

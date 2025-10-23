@@ -16,7 +16,7 @@ const Settingstyles = StyleSheet.create({
   settingsmodalViewLandscape: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '150%',
+     height: '160%',
     width: '88%',
     padding: '2%',
     borderRadius: 10,

@@ -34,7 +34,7 @@ import { HandleModeChange } from '../../utils/OrientationChange';
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
 import UserAvatar from 'react-native-user-avatar';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const NotesItem = ({
   item,
@@ -129,7 +129,8 @@ const NotesItem = ({
         key={index}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-          MathTruncHandler(selectedNoteId) === MathTruncHandler(item?.note_id) && styles.SelectedNote,
+          MathTruncHandler(selectedNoteId) ===
+            MathTruncHandler(item?.note_id) && styles.SelectedNote,
         ]}>
         <TouchableOpacity
           style={{
@@ -138,7 +139,7 @@ const NotesItem = ({
             borderWidth: 1,
             borderColor: Colors.gray4,
           }}
-          onLongPress={() => handleLongPress(item.id)}
+          onLongPress={() => handleLongPress(item?.id)}
           delayLongPress={1000}
           onPressOut={handlePressOut}
           onPress={() => {
@@ -244,53 +245,59 @@ const NotesItem = ({
       {lock ? (
         <View />
       ) : (
-        <NoteEditDeleteModal
-          visible={notesHistoryModalVisible && selectedItemId === item?.id}
-          onClose={handleCloseModal}
-          itemId={item?.id}
-          item={item}
+        notesHistoryModalVisible && (
+          <NoteEditDeleteModal
+            visible={notesHistoryModalVisible && selectedItemId === item?.id}
+            onClose={handleCloseModal}
+            itemId={item?.id}
+            item={item}
+            params={params}
+            action={action}
+            when={when}
+            iconPosition={iconPosition}
+            isDetailsNotes={isDetailsNotes}
+            handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+          />
+        )
+      )}
+
+      {noteDeleteModal && (
+        <NoteDeleteModal
+          props={() => setNoteDeleteModal(false)}
+          props3={noteDeleteModal}
+          when={when}
+          owner={item?.owner}
+          noteId={item?.note_id}
+          content={item?.note}
+          navigation={navigation}
           params={params}
-          action={action}
-          when={item => when(item)}
-          iconPosition={iconPosition}
-          isDetailsNotes={isDetailsNotes}
-          handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+          onClose={handleCloseModal}
         />
       )}
 
-      <NoteDeleteModal
-        props={() => setNoteDeleteModal(false)}
-        props3={noteDeleteModal}
-        when={item => when(item)}
-        owner={item?.owner}
-        noteId={item?.note_id}
-        content={item?.note}
-        navigation={navigation}
-        params={params}
-        onClose={handleCloseModal}
-      />
-
-      {isNoteModalVisible && (<AddEditNoteNewModal
-        NoteModalVisible={isNoteModalVisible}
-        handleNoteModal={toggleModal}
-        sono={params?.sono}
-        route={params}
-        params={params}
-        item={selectedNoteItem}
-        flag={false} // Add flag: true to params
-        isDetailsNotes={isDetailsNotes}
-        navigateTwoStop={true}
-        handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-        newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-        when={when}
-        postEditGoBack={postEditGoBack}
-        isCustomerNotes={isCustomerNotes}
-        custNo={custNo}
-        customerName={customerName}
-        isEdited={isEdited}
-        handleinstantNotePush={handleinstantNotePush}
-        handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
-      />)}
+      {isNoteModalVisible && (
+        <AddEditNoteNewModal
+          NoteModalVisible={isNoteModalVisible}
+          handleNoteModal={toggleModal}
+          sono={params?.sono}
+          route={params}
+          params={params}
+          item={selectedNoteItem}
+          flag={false} // Add flag: true to params
+          isDetailsNotes={isDetailsNotes}
+          navigateTwoStop={true}
+          handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+          newFigmaScreens={newFigmaScreens.NotesScreenVersion}
+          when={when}
+          postEditGoBack={postEditGoBack}
+          isCustomerNotes={isCustomerNotes}
+          custNo={custNo}
+          customerName={customerName}
+          isEdited={isEdited}
+          handleinstantNotePush={handleinstantNotePush}
+          handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
+        />
+      )}
     </View>
   );
 };

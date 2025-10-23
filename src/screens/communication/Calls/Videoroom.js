@@ -1,10 +1,10 @@
 import {View, TouchableOpacity} from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
-import {
-  TwilioVideoLocalView,
-  TwilioVideoParticipantView,
-  TwilioVideo,
-} from 'react-native-twilio-video-webrtc';
+// import {
+//   TwilioVideoLocalView,
+//   TwilioVideoParticipantView,
+//   TwilioVideo,
+// } from 'react-native-twilio-video-webrtc';
 import {VideoroomStyle} from './VideoroomStyle';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
@@ -115,7 +115,7 @@ const Videoroom = ({route, navigation}) => {
             <TouchableOpacity
               style={VideoroomStyle.remoteGrid}
               onPress={showButtonsFun}>
-              {Array.from(videoTracks, ([trackSid, trackIdentifier]) => {
+              {/* {Array.from(videoTracks, ([trackSid, trackIdentifier]) => {
                 return (
                   <TwilioVideoParticipantView
                     scaleType="fill"
@@ -124,13 +124,14 @@ const Videoroom = ({route, navigation}) => {
                     trackIdentifier={trackIdentifier}
                   />
                 );
-              })}
+              })} */}
             </TouchableOpacity>
           )}
           {showBtn && (
             <View style={VideoroomStyle.optionsContainer}>
               <TouchableOpacity
                 style={VideoroomStyle.optionButton}
+                hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 onPress={_onMuteButtonPress}>
                 <Icon
                   name={isAudioEnabled ? VC_MIC : VC_MIC_OFF}
@@ -139,6 +140,7 @@ const Videoroom = ({route, navigation}) => {
                 />
               </TouchableOpacity>
               <TouchableOpacity
+                hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 style={VideoroomStyle.optionEndButton}
                 onPress={_onEndButtonPress}>
                 <Icon
@@ -150,6 +152,7 @@ const Videoroom = ({route, navigation}) => {
               </TouchableOpacity>
               <TouchableOpacity
                 style={VideoroomStyle.optionButton}
+                hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 onPress={_onFlipButtonPress}>
                 <Icon
                   name={VC_CAMERA_REV}
@@ -159,15 +162,15 @@ const Videoroom = ({route, navigation}) => {
               </TouchableOpacity>
             </View>
           )}
-          <TwilioVideoLocalView
+          {/* <TwilioVideoLocalView
             enabled={true}
             style={VideoroomStyle.localVideo}
             applyZOrder={true}
-          />
+          /> */}
         </View>
       )}
 
-      <TwilioVideo
+      {/* <TwilioVideo
         ref={twilioVideo}
         onRoomDidConnect={_onRoomDidConnect}
         onRoomDidDisconnect={_onRoomDidDisconnect}
@@ -176,7 +179,7 @@ const Videoroom = ({route, navigation}) => {
         onParticipantRemovedVideoTrack={_onParticipantRemovedVideoTrack}
         onNetworkQualityLevelsChanged={_onNetworkLevelChanged}
         onDominantSpeakerDidChange={_onDominantSpeakerDidChange}
-      />
+      /> */}
     </View>
   );
 };

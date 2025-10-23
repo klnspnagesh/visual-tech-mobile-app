@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -10,27 +10,46 @@ import {
   InteractionManager,
   Platform,
 } from 'react-native';
-import { daysOfMonth, daysOfWeek, monthsOfYear, Varaitions } from '../../../utils/constants';
+import {
+  daysOfMonth,
+  daysOfWeek,
+  monthsOfYear,
+  Varaitions,
+} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
-import { HandleModeChange } from '../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const WINDOWWIDTH = Dimensions.get('window').width;
 
-const ScrollPicker = ({ data, selectedValue, onValueChange, type, numericUnit }) => {
+const ITEM_HEIGHT = 40;
+
+const ScrollPicker = ({
+  data,
+  selectedValue,
+  onValueChange,
+  type,
+  numericUnit,
+}) => {
   const listRef = React.useRef(null);
   const isCalendarGrid = type === 'daysOfMonth';
 
-
   useEffect(() => {
-    if (!isCalendarGrid) {
-      const index = data.findIndex(item => item === selectedValue);
-      if (index !== -1 && listRef.current) {
+    if (!isCalendarGrid && listRef.current && data.length > 0) {
+      const index = data.findIndex(
+        item => item.toString() === selectedValue.toString(),
+      );
+
+      if (index !== -1) {
         InteractionManager.runAfterInteractions(() => {
-          listRef.current.scrollToIndex({
-            index: type === 'Years' ? (index === 0 ? index : index - 1) : index,
-            animated: true,
-            viewPosition: 0,
-          });
+          setTimeout(() => {
+            try {
+              listRef.current.scrollToIndex({
+                index,
+                animated: true,
+                viewPosition: 0.4,
+              });
+            } catch (err) {}
+          }, 150);
         });
       }
     }
@@ -40,8 +59,10 @@ const ScrollPicker = ({ data, selectedValue, onValueChange, type, numericUnit })
     <FlatList
       ref={listRef}
       data={data}
-      keyExtractor={(item) => item.toString()}
-      style={numericUnit !== 'Day' ? styles.scrollPicker : styles.dayscrollPicker}
+      keyExtractor={item => item.toString()}
+      style={
+        numericUnit !== 'Day' ? styles.scrollPicker : styles.dayscrollPicker
+      }
       contentContainerStyle={[
         styles.scrollPickerContent,
         isCalendarGrid && styles.gridContent,
@@ -49,28 +70,28 @@ const ScrollPicker = ({ data, selectedValue, onValueChange, type, numericUnit })
       showsVerticalScrollIndicator={false}
       scrollEnabled={!isCalendarGrid}
       numColumns={isCalendarGrid ? 7 : 1}
-      {...(!isCalendarGrid && {
-        initialNumToRender: data.length,
-        getItemLayout: (data, index) => ({
-          length: 40,
-          offset: 40 * index,
-          index,
-        }),
-      })}
-      renderItem={({ item }) => (
+      initialNumToRender={20}
+      getItemLayout={
+        !isCalendarGrid
+          ? (_data, index) => ({
+              length: ITEM_HEIGHT,
+              offset: type === 'Years' ? 38 * index : 40 * index,
+              index,
+            })
+          : undefined
+      }
+      renderItem={({item}) => (
         <TouchableOpacity
           onPress={() => onValueChange(item)}
           style={[
             isCalendarGrid && styles.calendarCell,
             selectedValue === item && isCalendarGrid && styles.selectedCell,
-          ]}
-        >
+          ]}>
           <Text
             style={[
               styles.scrollItem,
               selectedValue === item && styles.scrollItemSelected,
-            ]}
-          >
+            ]}>
             {item}
           </Text>
         </TouchableOpacity>
@@ -88,12 +109,11 @@ const CustomCalendarModal = ({
   content,
   localDateAndTime,
 }) => {
-
   const currentDate = new Date();
   const currentYear = new Date().getFullYear();
   const currentMonth = monthsOfYear[currentDate.getMonth()];
   const currentDayOfWeek = daysOfWeek[currentDate.getDay()];
-  const currentDayOfMonth = (currentDate.getDate()).toString();
+  const currentDayOfMonth = currentDate.getDate().toString();
 
   const [day, setDay] = useState(currentDayOfWeek);
   const [month, setMonth] = useState(currentMonth);
@@ -101,8 +121,8 @@ const CustomCalendarModal = ({
   const [allDays, setAllDays] = useState(currentDayOfMonth);
   const orientation = HandleModeChange();
 
-  const years = Array.from({ length: 200 }, (_, i) =>
-    (currentYear - 100 + i).toString()
+  const years = Array.from({length: 200}, (_, i) =>
+    (currentYear - 100 + i).toString(),
   );
 
   const initializeValuesFromContent = (content, numericUnit) => {
@@ -139,26 +159,36 @@ const CustomCalendarModal = ({
         default:
           break;
       }
-    }else{
+    } else {
       setYear(currentYear.toString());
       setDay(currentDayOfWeek);
       setMonth(currentMonth);
       setAllDays(currentDayOfMonth);
     }
   };
-  
+
   useEffect(() => {
     initializeValuesFromContent(content, numericUnit);
   }, [visible, content, numericUnit]);
 
   return (
-    <Modal animationType="slide" transparent visible={visible}>
+    <Modal
+      animationType="slide"
+      transparent
+      visible={visible}
+      supportedOrientations={['portrait', 'landscape']}>
       <View style={styles.modalBackdrop}>
-        <View style={numericUnit !== 'Day' ? styles.modalContainer : styles.daymodalContainer(orientation)}>
+        <View
+          style={
+            numericUnit !== 'Day'
+              ? styles.modalContainer
+              : styles.daymodalContainer(orientation)
+          }>
           <Text style={styles.modalTitle}>{`Select ${numericUnit}`}</Text>
 
           <View style={styles.pickerRow}>
-            {(numericUnit === 'Day of the week' || numericUnit === 'Day of the week selection') ? (
+            {numericUnit === 'Day of the week' ||
+            numericUnit === 'Day of the week selection' ? (
               <>
                 <ScrollPicker
                   data={daysOfWeek}
@@ -212,7 +242,9 @@ const CustomCalendarModal = ({
                   numericUnit={numericUnit}
                 />
               </>
-            ) : ('')}
+            ) : (
+              ''
+            )}
           </View>
 
           <View style={styles.buttonRow}>

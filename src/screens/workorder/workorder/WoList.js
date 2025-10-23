@@ -10,7 +10,7 @@ import {
 import React from 'react';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
-import { SubNavigation } from '../../../navigation/SubNavigation';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 import {
   TOP_TABS_NAVIGATION,
@@ -22,8 +22,8 @@ import {
   ViewType,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
-import Colors, { getContrastTextColor } from '../../../utils/Colors';
-import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import Colors, {getContrastTextColor} from '../../../utils/Colors';
+import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
 import {
@@ -41,11 +41,11 @@ import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
-import { useFontSize } from '../../../components/FontSizeContext';
+import {useFontSize} from '../../../components/FontSizeContext';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import Vektor from '../../../assets/Images/Eqptimg.png';
-import { EventRegister } from 'react-native-event-listeners';
+import {EventRegister} from 'react-native-event-listeners';
 import {
   fetchSingeResultSet,
   findByRecordeRcentViewExists,
@@ -69,8 +69,8 @@ import ShareIcon from '../../../assets/Images/share.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 
-const WoList = ({ item, params, navigation, isFocused }) => {
-  const { fontSize, iconSize } = useFontSize();
+const WoList = ({item, params, navigation, isFocused}) => {
+  const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -114,8 +114,8 @@ const WoList = ({ item, params, navigation, isFocused }) => {
   }, [networkConnection]);
   const showPdfFun = async data => {
     FileViewer.open(data?.file_path)
-      .then(() => { })
-      .catch(_error => { });
+      .then(() => {})
+      .catch(_error => {});
   };
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -139,7 +139,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
             /* empty */
           }
         },
-        (_, _error) => { },
+        (_, _error) => {},
       );
     });
   }, []);
@@ -161,7 +161,6 @@ const WoList = ({ item, params, navigation, isFocused }) => {
           }
         },
         (_, error) => {
-
           return true;
         },
       );
@@ -230,15 +229,12 @@ const WoList = ({ item, params, navigation, isFocused }) => {
         notesTagsTypes.work_order,
         item.id,
       );
-
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
 
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
-
-
 
   const shareOptionModalFun = async item => {
     try {
@@ -265,7 +261,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const HandleAttachCount = count => {
@@ -274,7 +270,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
   React.useEffect(() => {
     setAttachCount(
       item?.attachments_count ??
-      (item?.attachments ? item?.attachments?.length : 0),
+        (item?.attachments ? item?.attachments?.length : 0),
     );
   }, [item?.attachments]);
 
@@ -312,8 +308,8 @@ const WoList = ({ item, params, navigation, isFocused }) => {
         item?.Customer?.longitude &&
         item.Customer.latitude !== '0.0000' &&
         item.Customer.longitude !== '0.0000' &&
-        item.Customer.latitude !== '0' &&
-        item.Customer.longitude !== '0';
+        item.Customer.latitude !== '0.0' &&
+        item.Customer.longitude !== '0.0';
       setHasValidCoordinates(isValid);
     };
 
@@ -363,6 +359,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
               cookies: params?.cookies,
               attachment: item?.attachments,
               woObject: item,
+              woName: item?.name || '',
               screen: Strings.DETAILS,
             },
             navigation: navigation,
@@ -393,7 +390,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem({ ...item, type: 'WORKORDER' });
+                      setSelectedItem({...item, type: 'WORKORDER'});
                     }}
                     style={Workorderstyles.unCollapseIconFigma(iconSize)}>
                     <BlueMemoryBoardIcon
@@ -461,63 +458,68 @@ const WoList = ({ item, params, navigation, isFocused }) => {
               item?.Customer?.address?.city?.trim().length > 0 ||
               item?.Customer?.address?.state?.trim().length > 0 ||
               item?.Customer?.address?.zip?.trim().length > 0) && (
-                <View style={Workorderstyles.addressView}>
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={`${item?.Customer?.address?.street_1
-                        ? `${item?.Customer?.address.street_1}, `
-                        : ''
-                      }${item?.Customer?.address?.city
-                        ? `${item?.Customer?.address.city}, `
-                        : ''
-                      }${item?.Customer?.address?.state
-                        ? `${item?.Customer?.address?.state}, `
-                        : ''
-                      }${item?.Customer?.address?.zip
-                        ? `${item?.Customer?.address?.zip}`
-                        : ''
-                      }`}
-                  />
-                </View>
-              )}
+              <View style={Workorderstyles.addressView}>
+                <CustomText
+                  txtStyle={Workorderstyles.reqDate(fontSize)}
+                  text={`${
+                    item?.Customer?.address?.street_1
+                      ? `${item?.Customer?.address.street_1}, `
+                      : ''
+                  }${
+                    item?.Customer?.address?.city
+                      ? `${item?.Customer?.address.city}, `
+                      : ''
+                  }${
+                    item?.Customer?.address?.state
+                      ? `${item?.Customer?.address?.state}, `
+                      : ''
+                  }${
+                    item?.Customer?.address?.zip
+                      ? `${item?.Customer?.address?.zip}`
+                      : ''
+                  }`}
+                />
+              </View>
+            )}
 
             <View style={Workorderstyles.statusMainView}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate.trim().length > 0) && (
-                  <View style={Workorderstyles.reqDate}>
-                    <View style={{ flexDirection: 'row' }}>
-                      <CustomText
-                        txtStyle={Workorderstyles.reqDate(fontSize)}
-                        text={moment(scheduledTime, 'HH:mm:ss')
-                          .local()
-                          .format('h:mm A')
-                          .replace(':00', '')}
-                      />
-                      <View>
-                        <Text style={Workorderstyles.reqONDate(fontSize)}>
-                          on
-                        </Text>
-                      </View>
-
-                      <CustomText
-                        txtStyle={Workorderstyles.reqDate(fontSize)}
-                        text={formatViewDate(scheduledDate)}
-                      />
+                <View style={Workorderstyles.reqDate}>
+                  <View style={{flexDirection: 'row'}}>
+                    <CustomText
+                      txtStyle={Workorderstyles.reqDate(fontSize)}
+                      text={moment(scheduledTime, 'HH:mm:ss')
+                        .local()
+                        .format('h:mm A')
+                        .replace(':00', '')}
+                    />
+                    <View>
+                      <Text style={Workorderstyles.reqONDate(fontSize)}>
+                        on
+                      </Text>
                     </View>
+
+                    <CustomText
+                      txtStyle={Workorderstyles.reqDate(fontSize)}
+                      text={formatViewDate(scheduledDate)}
+                    />
                   </View>
-                )}
+                </View>
+              )}
 
               <View style={Workorderstyles.threeIconsRow}>
                 {item?.contact_id === undefined ||
-                  item?.contact_id === 0 ||
-                  item?.contact_id === '' ||
-                  (Array.isArray(item?.contact_id) &&
-                    item?.contact_id.length === 0) ? (
+                item?.contact_id === 0 ||
+                item?.contact_id === '' ||
+                item?.contact_id === null ||
+                (Array.isArray(item?.contact_id) &&
+                  item?.contact_id.length === 0) ? (
                   <View style={Workorderstyles.personIconFigmablur(iconSize)}>
                     <UserIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                      style={{ color: '#F0F0F0' }}
+                      style={{color: '#F0F0F0'}}
                     />
                   </View>
                 ) : (
@@ -529,7 +531,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                       <UserIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
-                        style={{ color: Colors.black }}
+                        style={{color: Colors.black}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -558,7 +560,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
             {woViewExpanded === true && (
               <View>
                 <ScrollView
-                  contentContainerStyle={{ flexGrow: 1 }}
+                  contentContainerStyle={{flexGrow: 1}}
                   horizontal={false}
                   showsVerticalScrollIndicator={false}>
                   <View
@@ -596,6 +598,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                           cookies: params?.cookies,
                           attachment: item?.attachments,
                           woObject: item,
+                          woName: item?.name || '',
                           screen: WORK_FLOW,
                         },
                         navigation: navigation,
@@ -614,6 +617,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                           cookies: params?.cookies,
                           attachment: item?.attachments,
                           woObject: item,
+                          woName: item?.name || '',
                           screen: WORK_FLOW,
                         },
                         navigation: navigation,
@@ -633,10 +637,11 @@ const WoList = ({ item, params, navigation, isFocused }) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                        text={`${Strings.WORKFLOW}${item?.workflow_count > 1 || item?.workflow_count < 1
+                        text={`${Strings.WORKFLOW}${
+                          item?.workflow_count > 1 || item?.workflow_count < 1
                             ? ''
                             : ''
-                          }  (${item?.workflow_count})`}
+                        }  (${item?.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -672,7 +677,6 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                         style={Workorderstyles.eqptIconStyle(iconSize)}
                       />
 
-             
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
@@ -700,13 +704,13 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                           cookies: params?.cookies,
                           attachment: item?.attachments,
                           woObject: item,
+                          woName: item?.name || '',
                           screen: MEDIA,
                         },
                         navigation: navigation,
                       });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
-                    
                       <View style={Workorderstyles.libraryIcon(iconSize)}>
                         <MediaIcon
                           width={iconSizeValue}
@@ -731,7 +735,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
                 ) : (
                   ''
                 )}
-                <View style={{ marginTop: 4 }}>
+                <View style={{marginTop: 4}}>
                   <WoListAttachments
                     attachmentList={item?.attachments}
                     data={item}
@@ -747,7 +751,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
         </View>
       </TouchableHighlight>
 
-      <WoListImageModal
+      {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
@@ -765,20 +769,24 @@ const WoList = ({ item, params, navigation, isFocused }) => {
           screen: LIBRARY,
         }}
         navigation={navigation}
-      />
+      />}
 
-      <CustomerModal
-        closeCustomerModal={() => setCustomerModalVisible(false)}
-        custModalVisible={CustomerModalVisible}
-        customerItem={item}
-      />
-      <DeleteTagModal
-        handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
-        handleDeleteTagCloseModal={DeleteTagModalVisible}
-        navigation={navigation}
-        tagname={DeleteTag}
-        tagupdate={value => tagUpdated(value)}
-      />
+      {CustomerModalVisible && (
+        <CustomerModal
+          closeCustomerModal={() => setCustomerModalVisible(false)}
+          custModalVisible={CustomerModalVisible}
+          customerItem={item}
+        />
+      )}
+      {DeleteTagModalVisible && (
+        <DeleteTagModal
+          handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+          handleDeleteTagCloseModal={DeleteTagModalVisible}
+          navigation={navigation}
+          tagname={DeleteTag}
+          tagupdate={value => tagUpdated(value)}
+        />
+      )}
       <TagNameModal
         handleTagNameModal={() => setTagNameModalVisible(false)}
         handleTagNameCloseModal={TagNameModalVisible}
@@ -786,12 +794,14 @@ const WoList = ({ item, params, navigation, isFocused }) => {
         tagfullname={TagFullName}
         workordernum={Wonum}
       />
-      <SharingOptionsModal
-        visible={sharingModal}
-        close={() => setSharingModal(false)}
-        url={shareURL}
-        item={item}
-      />
+      {sharingModal && (
+        <SharingOptionsModal
+          visible={sharingModal}
+          close={() => setSharingModal(false)}
+          url={shareURL}
+          item={item}
+        />
+      )}
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
@@ -807,18 +817,20 @@ const WoList = ({ item, params, navigation, isFocused }) => {
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
         />
       )}
-      <AddMemoryBoardNote
-        ModalVisible={() => setAddMemoryBoardModalVisible(false)}
-        handleModal={AddMemoryBoardModalVisible}
-        navigation={navigation}
-        WORKORDER={true}
-        mBoardProps={{
-          sono: item.id,
-          custNo: item?.Customer?.id,
-          customerName: item?.Customer?.name,
-        }}
-        setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
-      />
+      {AddMemoryBoardModalVisible && (
+        <AddMemoryBoardNote
+          ModalVisible={() => setAddMemoryBoardModalVisible(false)}
+          handleModal={AddMemoryBoardModalVisible}
+          navigation={navigation}
+          WORKORDER={true}
+          mBoardProps={{
+            sono: item.id,
+            custNo: item?.Customer?.id,
+            customerName: item?.Customer?.name,
+          }}
+          setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+        />
+      )}
     </View>
   );
 };

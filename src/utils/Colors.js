@@ -98,6 +98,7 @@ export default {
   LINK: '#0045E8',
   AEAEAE: '#AEAEAE',
   E9EBEC: '#E9EBEC',
+  Placeholder: '#6e6e6e',
   PLACEHOLDERGRAY: '#6e6e6e',
 };
 

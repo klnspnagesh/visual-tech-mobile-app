@@ -191,10 +191,12 @@ const hasSequential = (password) => {
 };
 
 const isWeakPassword = (password) => {
+  // check regex patterns
   if (weakPatterns.some((regex) => regex.test(password))) {
     return true;
   }
 
+  // check sequential characters
   if (hasSequential(password)) {
     return true;
   }
@@ -236,6 +238,7 @@ const isWeakPassword = (password) => {
     );
     if (passwordValidationError) {
       setEmailError(passwordValidationError);
+      setLoading(false);
       return;
     }
 
@@ -433,9 +436,9 @@ const isWeakPassword = (password) => {
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <KeyboardAwareScrollView
+      <KeyboardAwareScrollView style={{flex:1}}
         contentContainerStyle={{flexGrow: 1}}
-        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE || emailError.length > 0}
         keyboardShouldPersistTaps="always">
         <LoginHeader />
 

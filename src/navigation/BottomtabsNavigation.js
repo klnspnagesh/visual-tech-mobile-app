@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+  StatusBar,
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
@@ -29,7 +30,6 @@ import {
   FlexProps,
 } from '../utils/Values';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
-
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
@@ -37,11 +37,11 @@ import RNShake from "react-native-shake";
 
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
-import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
+import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import ShakeReportModal from '../utils/ShakeReportModal';
 
 const Tab = createBottomTabNavigator();
@@ -152,7 +152,6 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       setCommunicationenable(communication_enable);
     };
     updateCommunication();
-
     const setupSocket = async () => {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
       if (token) {
@@ -164,44 +163,45 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
   return (
     // <SafeAreaView style={styles.bottomTabContainer}>
-  <>
-      <Tab.Navigator
-        screenOptions={{
-          tabBarLabel: '',
-          tabBarItemStyle: {
-            flexDirection: FlexProps.DIRECTIONROW,
-          },
-          tabBarStyle: {
-            elevation: 1,
-            shadowOpacity: 0,
-            borderTopWidth: 1.2,
-          },
-          tabBarIconStyle: {
-            height: 40,
-          },
-        }}>
-        <Tab.Screen
-          name={Strings.WORKORDERS}
-          component={Workorder}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: Strings.WORKORDERS,
-                    params: {},
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
-        />
+<>
+    <Tab.Navigator
+      sceneContainerStyle={{marginBottom: '-8.5%'}}
+      screenOptions={{
+        tabBarLabel: '',
+        tabBarItemStyle: {
+          flexDirection: FlexProps.DIRECTIONROW,
+        },
+        tabBarStyle: {
+          elevation: 1,
+          shadowOpacity: 0,
+          borderTopWidth: 1.2,
+        },
+        tabBarIconStyle: {
+          height: 40,
+        },
+      }}>
+      <Tab.Screen
+        name={Strings.WORKORDERS}
+        component={Workorder}
+        options={{
+          unmountOnBlur: true,
+          headerShown: false,
+          tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
+          tabBarButton: props => (
+            <TouchableOpacity
+              {...props}
+              onPress={() => {
+                SubNavigation({
+                  to: Strings.WORKORDERS,
+                  params: {},
+                  navigation: navigation,
+                });
+                handleIconStatusHide();
+              }}
+            />
+          ),
+        }}
+      />
         {communicationEnable === true && (
           <Tab.Screen
             name={Strings.COMMUNICATION}
@@ -269,5 +269,6 @@ const styles = StyleSheet.create({
   bottomTabContainer: {
     flex: 1,
     backgroundColor: Colors.white,
+    paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
   },
 });

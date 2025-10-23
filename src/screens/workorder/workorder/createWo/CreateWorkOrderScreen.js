@@ -144,6 +144,8 @@ useEffect(() => {
               borderColor: 'gray',
               borderWidth: 1,
               borderRadius: 8,
+              justifyContent: 'center',
+              alignItems: 'center',
             }}>
             <View
               style={{
@@ -154,6 +156,7 @@ useEffect(() => {
               <Icon
                 name={'add'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                color={Colors.black}
               />
 
               <View>
@@ -274,12 +277,14 @@ const styles = StyleSheet.create({
     marginLeft: 4,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
   }),
   descView: {paddingHorizontal: 10, marginTop: 4},
   descTextView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.2,
+    color: Colors.black,
   }),
   woViewcreate: orientation => ({
     width: orientation === Strings.LANDSCAPE ? '98%' : '98%',

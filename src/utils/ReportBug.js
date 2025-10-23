@@ -17,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from './Values';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isCancel } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Workorderstyles from '../screens/workorder/workorder/WorkorderStyles';
 
@@ -78,15 +78,15 @@ async function preparePayload(summary, description, uploadedFiles) {
 
 const handleImageUpload = async () => {
   try {
-    const results = await DocumentPicker.pick({
+    const results = await pick({
       type: [
-        DocumentPicker.types.images,
-        DocumentPicker.types.pdf,
-        DocumentPicker.types.doc,
-        DocumentPicker.types.docx,
-        DocumentPicker.types.plainText,
-        DocumentPicker.types.video,
-        DocumentPicker.types.audio,
+        types.images,
+        types.pdf,
+        types.doc,
+        types.docx,
+        types.plainText,
+        types.video,
+        types.audio,
       ],
       allowMultiSelection: true,
     });
@@ -94,13 +94,13 @@ const handleImageUpload = async () => {
     const files = results.map(res => ({
       uri: res.uri || res.fileCopyUri,
       name: res.name || 'unknown',
-      type: res.type || 'unknown', // mime type
+      type: res.type || 'unknown',
     }));
 
     setUploadedImages(prev => [...prev, ...files]);
     setUploadError('');
   } catch (err) {
-    if (DocumentPicker.isCancel(err)) {
+    if (isCancel(err)) {
       console.log('User cancelled picker');
     } else {
       console.error('DocumentPicker Error:', err);
@@ -108,6 +108,7 @@ const handleImageUpload = async () => {
     }
   }
 };
+
 
 
   const handleRemoveImage = index => {

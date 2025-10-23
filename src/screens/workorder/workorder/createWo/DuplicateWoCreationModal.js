@@ -88,14 +88,18 @@ const DuplicateWoCreationModal = ({
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
-    const stringArray = workflowIDs.map(number => String(MathTruncHandler(number)));
+    const stringArray = workflowIDs.map(number =>
+      String(MathTruncHandler(number)),
+    );
     setWoWf(stringArray);
     const techIDs = selectedTech.map(item => item?.id);
     const tech = techIDs.map(number => String(number));
 
     setTectUserId(tech);
 
-    const updatedEqId = selectedEquip.map(selected => MathTruncHandler(selected.equipment_id));
+    const updatedEqId = selectedEquip.map(selected =>
+      MathTruncHandler(selected.equipment_id),
+    );
     setEqId(updatedEqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
 
@@ -296,6 +300,7 @@ const DuplicateWoCreationModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={duplicateModalStatus}>
@@ -314,7 +319,7 @@ const DuplicateWoCreationModal = ({
              
 
                 <View style={{}}>
-                  <TouchableOpacity
+                  <TouchableOpacity disabled={loading}
                     onPress={() => {
                       handleDuplicateModal();
                     }}
@@ -589,6 +594,7 @@ const styles = StyleSheet.create({
 
   checkBoxView1: {
     display: 'flex',
+    height: 25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
@@ -598,6 +604,7 @@ const styles = StyleSheet.create({
 
   checkBoxView2: {
     display: 'flex',
+    height: 25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',

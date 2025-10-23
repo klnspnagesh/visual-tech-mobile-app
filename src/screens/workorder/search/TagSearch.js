@@ -12,10 +12,7 @@ import Search from './Search';
 import Loader from '../../../utils/Loader';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {
-  FontsFamily,
-  SearchDimensions,
-} from '../../../utils/Values';
+import {FontsFamily, SearchDimensions} from '../../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import {TagSearchStyles} from './TagSearchStyles';
 import {getStatusColor} from '../../../utils/StatusColors';
@@ -121,6 +118,7 @@ const TagSearch = ({navigation, route}) => {
               mode="date"
               onConfirm={handleConfirm}
               onCancel={hideDatePicker}
+              display="inline"
             />
           </View>
         </View>
@@ -128,28 +126,27 @@ const TagSearch = ({navigation, route}) => {
       </View>
 
       <Search
-          onChangeText={text => getTags(text)}
-          placeholder="Enter Search"
-          value={search}
-          width={SearchDimensions.WIDTH}
-          height={42}
-          backgroundColor={Colors.white}
-          borderWidth={1}
-          borderColor={Colors.gray4}
-          // elevation={5}
-          inputStyle={styles.tagsearchInput}
-          borderBottomWidth={4}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible
-          isSearch="GLOBAL_SEARCH"
-        />
+        onChangeText={text => getTags(text)}
+        placeholder="Enter Search"
+        value={search}
+        width={SearchDimensions.WIDTH}
+        height={42}
+        backgroundColor={Colors.white}
+        borderWidth={1}
+        borderColor={Colors.gray4}
+        // elevation={5}
+        inputStyle={styles.tagsearchInput}
+        borderBottomWidth={4}
+        borderBottomColor={Colors.shadowColor}
+        isIconVisible
+        isSearch="GLOBAL_SEARCH"
+      />
 
       {loading ? (
         <Loader />
       ) : searchResults?.length > 0 ? (
         <ScrollView style={{backgroundColor: 'white'}}>
-          <View
-            style={styles.searchresultsView}>
+          <View style={styles.searchresultsView}>
             {/* Display work orders */}
             {searchResults.workOrders?.map((it, index) => (
               <View key={`workOrder-${index}`} style={{paddingHorizontal: 10}}>
@@ -219,4 +216,3 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
 });
-

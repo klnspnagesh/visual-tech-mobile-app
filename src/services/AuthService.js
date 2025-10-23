@@ -27,9 +27,7 @@ import {
   saveUserInLocalStorageAsync,
 } from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
-
 import Strings from '../utils/Strings';
-
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
@@ -71,13 +69,13 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
               'USERNAME',
             );
           }
- 
+
           return resJson;
         })
         .catch(err => {
           return err;
         });
- 
+
       return res;
     } else {
       const success = await findByUserName(username, password);
@@ -432,15 +430,30 @@ export const getRefAllMedia = async refId => {
   }
 };
 
-const getFormattedDate = () => {
-  const now = new Date();
-  const pad = n => n.toString().padStart(2, '0');
-  const year = now.getFullYear();
-  const month = pad(now.getMonth() + 1); // Months are 0-based
-  const day = pad(now.getDate());
+// const getFormattedDate = () => {
+//   const now = new Date();
+//   const pad = n => n.toString().padStart(2, '0');
+//   const year = now.getFullYear();
+//   const month = pad(now.getMonth() + 1); // Months are 0-based
+//   const day = pad(now.getDate());
 
+function getFormattedDate() {
+  const date = new Date();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const year = date.getUTCFullYear();
   return `${year}-${month}-${day}`;
-};
+}
+
+// const getFormattedDate = () => {
+//   const now = new Date();
+//   const pad = n => n.toString().padStart(2, '0');
+//   const year = now.getFullYear();
+//   const month = pad(now.getMonth() + 1); // Months are 0-based
+//   const day = pad(now.getDate());
+
+//   return `${year}-${month}-${day}`;
+// };
 export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -684,10 +697,10 @@ export const changePasswordApi = async (email, newName) => {
         }),
       },
     );
- 
+
     if (!response.ok) {
       const errorDetails = await response.json();
- 
+
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     return await response.json();
@@ -913,21 +926,23 @@ export const getMediaCenterGalleryAsync = async user => {
 };
 
 export const getDeviceDetailsList = async () => {
-  const token = await getUserFromStorageAsync(TOKEN);
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(APIMETHODS.GET, Environment.ninePackUrl + DEVICE_DETAILS_LIST, {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
     })
-    .then(resp => resp.json())
-    .then(resJson => {
-      return resJson.data;
-    })
-    .catch(_err => {});
-  return res;
+      .fetch(APIMETHODS.GET, Environment.ninePackUrl + DEVICE_DETAILS_LIST, {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      })
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson.data;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
 };
 
 export const addDeviceDetailsfun = async inpObj => {
@@ -1187,7 +1202,14 @@ export const getMultiplePdfs = async () => {
       );
 
       const data = await response.json(); // Await the json() promise
-      return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
+      return {
+        master_form_id: it.master_form_id,
+        pdfData:{
+          ...data,
+          pdf_mapping_fields: it?.pdf_mapping_fields,
+          pdf_original_fields: it?.pdf_original_fields,
+        }
+        }; // Return structured data
     } catch (err) {
       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
     }
@@ -1271,19 +1293,19 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
         localFileOriginal,
       );
     }
-  } catch (error) {}
+  } catch (error) {
+    console.log(error)
+  }
 };
 
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {
-      console.warn('Invalid or empty customer data.');
       return null;
     }
 
     const customerId = customerData[0]?.Customer?.id;
     if (!customerId) {
-      console.warn('Customer ID not found.');
       return null;
     }
 
@@ -1303,7 +1325,6 @@ export const getCustOriginalEquip = async customerData => {
     const responceData = await response.json();
     return responceData;
   } catch (error) {
-    console.error('Error fetching customer equipment:', error);
     return null;
   }
 };

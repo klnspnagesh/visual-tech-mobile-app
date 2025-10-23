@@ -32,9 +32,9 @@ const AdditionalFields = ({
 
   const iconSizeValue = increaseIconSize(22, iconSize);
   const filteredAdditionaFields = additionalFieldsRes?.filter((field)=>(
-      field?.additional === true && field?.view === true &&
-         field?.value?.trim() !== ''
-  ));
+    field?.additional === true && field?.view === true &&
+       field?.value?.trim() !== ''
+));
   return (
     <Collapse
       isExpanded={!additionalFields}
@@ -51,8 +51,8 @@ const AdditionalFields = ({
                 }}>
                 <View
                   style={{
-                    marginRight: custDetails ? 9 : 11,
-                    left: custDetails ? 10 : 6,
+                    marginRight: custDetails ? 7 : 11,
+                    left: custDetails ? 5 : 6,
                   }}>
                   <AddFieldsIcon
                     width={iconSizeValue}
@@ -71,7 +71,7 @@ const AdditionalFields = ({
                       fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                       fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                       color: Colors.shadow,
-                      paddingLeft: custDetails ? 8 : 0,
+                      paddingLeft: custDetails ? 4 : 0,
                     }}>
                     Additional Fields
                   </Text>
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
 });
 

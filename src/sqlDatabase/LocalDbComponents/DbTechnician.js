@@ -1,5 +1,5 @@
 import db from '../SqliteMainDb';
-
+ 
 const insertTechnician = (technicianData, onSuccess, onError) => {
   const {
     id,
@@ -16,7 +16,7 @@ const insertTechnician = (technicianData, onSuccess, onError) => {
     modified_date,
     description,
   } = technicianData;
-
+ 
   db.transaction(tx => {
     tx.executeSql(
       'INSERT INTO technician (id, name, email, phone, password, company_id, avatar, status, created_by, modified_by, created_date, modified_date, description,division_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
@@ -49,5 +49,5 @@ const insertTechnician = (technicianData, onSuccess, onError) => {
     );
   });
 };
-
+ 
 export default insertTechnician;

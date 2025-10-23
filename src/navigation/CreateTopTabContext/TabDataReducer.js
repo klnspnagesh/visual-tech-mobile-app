@@ -16,8 +16,16 @@ export const initialState = {
   showHideFields: [],
   fetchFlag: false,
   fetchOdrFlag: false,
-  removeWorkflowModalData:{isOpen:false, selectedResponse:'', removedWorkflows:'', 
-    proceedButtonCallbackHandler:()=>{}
+  removeWorkflowModalData: {
+    isOpen: false,
+    selectedResponse: '',
+    removedWorkflows: '',
+    proceedButtonCallbackHandler: () => {},
+  },
+  yesOrNoModalData: {
+    isOpen: false,
+    isLoadingOrCheck: false,
+    isAddOrRemoveText: false,
   },
   yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false},
 
@@ -28,9 +36,9 @@ export const initialState = {
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
   workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
-  eqptWoAttachments: []
+  eqptWoAttachments: [],
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-
+eqptScanLoading:false
 };
 
 export const tabDataReducer = (state, action) => {
@@ -69,11 +77,17 @@ export const tabDataReducer = (state, action) => {
       return {...state, fetchFlag: action.payload};
     case 'SET_EXPANDED_STEPS':
       return {
-        ...state,expandedSteps: action.payload};
+        ...state,
+        expandedSteps: action.payload,
+      };
     case 'SET_REMOVED_MODAL_DATA':
       return {
-        ...state, removeWorkflowModalData: {...state.removeWorkflowModalData, ...action.payload}
-      }
+        ...state,
+        removeWorkflowModalData: {
+          ...state.removeWorkflowModalData,
+          ...action.payload,
+        },
+      };
     case 'YES_OR_NO_MODAL_DATA':
       return {
         ...state,
@@ -96,6 +110,8 @@ export const tabDataReducer = (state, action) => {
     case 'WORKFLOW_CHILDREN_NOTE_MODAL':
       return {...state,workflowChildrenNoteModal:{...state.workflowChildrenNoteModal, ...action.payload}}
     /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+     case 'SET_FETCH_EQLOAD':
+      return {...state, eqptScanLoading: action.payload};
     default:
       return state;
   }

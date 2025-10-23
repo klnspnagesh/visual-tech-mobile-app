@@ -1,4 +1,11 @@
-import {FlatList, View, ToastAndroid, Alert} from 'react-native';
+import {
+  FlatList,
+  View,
+  ToastAndroid,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -27,7 +34,7 @@ import CustomButton from '../../../../components/atoms/CustomButton';
 import MessageBox from './MessageBox/MessageBox';
 import ChatScreenHeader from './ChatScreenHeader';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, keepLocalCopy } from '@react-native-documents/picker';
 import Search from '../../../workorder/search/Search';
 import Strings from '../../../../utils/Strings';
 import {FontsFamily, SearchDimensions} from '../../../../utils/Values';
@@ -189,19 +196,21 @@ const ChatScreen = ({route, navigation}) => {
     const formData = new FormData();
     let error = '';
     try {
-      const pickerResult = await DocumentPicker.pickSingle({
+      const [pickerResult] = await pick({
         presentationStyle: PRESENTATIONSTYLE,
-        copyTo: COPYTO,
       });
 
-      if (pickerResult.didCancel) {
+      if (!pickerResult) {
         ToastAndroid.showWithGravity(
           USERCANCELCAMERA,
           ToastAndroid.SHORT,
           ToastAndroid.CENTER,
         );
         return;
-      } else if (pickerResult.errorCode === CAMERAUNAVAIL) {
+      }
+
+      // Simulate errorCode handling if your app uses custom logic
+      if (pickerResult.errorCode === CAMERAUNAVAIL) {
         ToastAndroid.showWithGravity(
           CAMERANOTAVAILABLE,
           ToastAndroid.SHORT,
@@ -222,34 +231,44 @@ const ChatScreen = ({route, navigation}) => {
           ToastAndroid.CENTER,
         );
         return;
-      } else {
-        if (
-          pickerResult.type === PICK_MEDIA.JPEG ||
-          pickerResult.type === PICK_MEDIA.PNG ||
-          pickerResult.type === PICK_MEDIA.JPG
-        ) {
-          formData.append(FORMDATAFILE, pickerResult);
-          await conversationId.sendMessage(formData);
-          setAttachLoading(false);
-        }
-        if (
-          pickerResult.type === PICK_MEDIA.PDF ||
-          pickerResult.type === PICK_MEDIA.MP4
-        ) {
-          formData.append(FORMDATAFILE, pickerResult);
-          await conversationId.sendMessage(formData);
-          setAttachLoading(false);
-        }
+      }
+
+      const [localCopy] = await keepLocalCopy({
+        files: [
+          {
+            uri: pickerResult.uri,
+            fileName: pickerResult.name ?? 'fallbackName',
+          },
+        ],
+        destination: COPYTO,
+      });
+
+      const fileToSend = {
+        ...pickerResult,
+        uri: localCopy.uri,
+      };
+
+      if (
+        pickerResult.type === PICK_MEDIA.JPEG ||
+        pickerResult.type === PICK_MEDIA.PNG ||
+        pickerResult.type === PICK_MEDIA.JPG ||
+        pickerResult.type === PICK_MEDIA.PDF ||
+        pickerResult.type === PICK_MEDIA.MP4
+      ) {
+        formData.append(FORMDATAFILE, fileToSend);
+        await conversationId.sendMessage(formData);
+        setAttachLoading(false);
       }
     } catch (err) {
       error = err.message;
     } finally {
-      error.length > 0 &&
+      if (error.length > 0) {
         ToastAndroid.showWithGravity(
           error,
           ToastAndroid.SHORT,
           ToastAndroid.CENTER,
         );
+      }
       setAttachLoading(false);
     }
   };
@@ -296,55 +315,61 @@ const ChatScreen = ({route, navigation}) => {
         borderBottomColor={Colors.shadowColor}
       />
       <View style={ChatScreenStyle.BorderLine} />
-      {!loading ? (
-        <View style={ChatScreenStyle.flatListView}>
-          <FlatList
-            ref={FlatListRef}
-            data={messagesArr}
-            onContentSizeChange={() =>
-              messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
-            }
-            onLayout={() =>
-              messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
-            }
-            keyExtractor={item => item.sid}
-            renderItem={({item}) => <MessageBox item={item} userId={userId} />}
+      <KeyboardAvoidingView
+        style={{flex: 1, justifyContent: 'center'}}
+        behavior={Platform.OS === 'ios' ? 'padding' : null}>
+        {!loading ? (
+          <View style={ChatScreenStyle.flatListView}>
+            <FlatList
+              ref={FlatListRef}
+              data={messagesArr}
+              onContentSizeChange={() =>
+                messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
+              }
+              onLayout={() =>
+                messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
+              }
+              keyExtractor={item => item.sid}
+              renderItem={({item}) => (
+                <MessageBox item={item} userId={userId} />
+              )}
+            />
+          </View>
+        ) : (
+          <Loader />
+        )}
+        <View style={ChatScreenStyle.footerView}>
+          {!attachLoading ? (
+            <CustomButton
+              btnStyle={ChatScreenStyle.attachButtonView}
+              imageUrl={require('../../../../assets/Images/Attach.png')}
+              imageStyle={ChatScreenStyle.attachImage}
+              onClick={attachmentFun}
+            />
+          ) : (
+            <AttachLoader />
+          )}
+          <CustomTextInput
+            placeholder={ChatScreen_Values.Type_Message}
+            style={ChatScreenStyle.textInputView}
+            placeholderTextColor={Colors.black}
+            inputStyle={ChatScreenStyle.textInput}
+            value={message}
+            onChangeText={text => setMessage(text)}
           />
+          {!msgLoading ? (
+            <CustomButton
+              btnStyle={ChatScreenStyle.sendButtonView}
+              imageUrl={require('../../../../assets/Images/Send_main.png')}
+              imageStyle={ChatScreenStyle.sendImage}
+              onClick={onSend}
+              msgLoading={msgLoading}
+            />
+          ) : (
+            <MessageLoader />
+          )}
         </View>
-      ) : (
-        <Loader />
-      )}
-      <View style={ChatScreenStyle.footerView}>
-        {!attachLoading ? (
-          <CustomButton
-            btnStyle={ChatScreenStyle.attachButtonView}
-            imageUrl={require('../../../../assets/Images/Attach.png')}
-            imageStyle={ChatScreenStyle.attachImage}
-            onClick={attachmentFun}
-          />
-        ) : (
-          <AttachLoader />
-        )}
-        <CustomTextInput
-          placeholder={ChatScreen_Values.Type_Message}
-          style={ChatScreenStyle.textInputView}
-          placeholderTextColor={Colors.black}
-          inputStyle={ChatScreenStyle.textInput}
-          value={message}
-          onChangeText={text => setMessage(text)}
-        />
-        {!msgLoading ? (
-          <CustomButton
-            btnStyle={ChatScreenStyle.sendButtonView}
-            imageUrl={require('../../../../assets/Images/Send_main.png')}
-            imageStyle={ChatScreenStyle.sendImage}
-            onClick={onSend}
-            msgLoading={msgLoading}
-          />
-        ) : (
-          <MessageLoader />
-        )}
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

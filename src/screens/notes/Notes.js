@@ -1,6 +1,13 @@
-import React, {useState, useCallback, useEffect} from 'react';
-import {View, FlatList, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import {useFocusEffect} from '@react-navigation/native';
+import React, {useState, useCallback} from 'react';
+import {
+  View,
+  FlatList,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  TouchableWithoutFeedback,
+} from 'react-native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -20,7 +27,6 @@ import {
   increaseIconSize,
   increaseFontSize,
 } from '../../utils/Values';
-import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
@@ -50,6 +56,7 @@ const Notes = ({route, navigation}) => {
     custnotes,
     isCustomerNotes,
     isDetailsNotes,
+    handleCustomerSelectedNoteId,
   } = route.params;
 
   const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
@@ -57,7 +64,7 @@ const Notes = ({route, navigation}) => {
 
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
-
+  const [loading, setLoading] = useState(false);
   const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
@@ -105,7 +112,7 @@ const Notes = ({route, navigation}) => {
 
     if (isEdited) {
       setSelectedNoteId2(noteData?.id);
-      const updatedNoteList = serviceOrderNotes.map(note => {
+      const updatedNoteList = noteList.map(note => {
         if (note.note_id.toString() === noteData?.id.toString()) {
           return {...note, note: noteData?.note}; // Replace the old note with the edited instantNote
         } else {
@@ -122,6 +129,7 @@ const Notes = ({route, navigation}) => {
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
+      setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
@@ -259,11 +267,11 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
             setNoteListforFilter(detailnotes);
             setNoteList(detailnotes);
             setServiceOrderNotes(detailnotes);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {},
@@ -321,6 +329,7 @@ const Notes = ({route, navigation}) => {
             setServiceOrderNotes(detailnotes);
             setNoteListforFilter(detailnotes);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {},
@@ -351,7 +360,7 @@ const Notes = ({route, navigation}) => {
       getFlagForSocketRender,
     ]),
   );
-  useEffect(() => {
+  React.useEffect(() => {
     setNoteList(serviceOrderNotes);
   }, [serviceOrderNotes]);
 
@@ -375,6 +384,7 @@ const Notes = ({route, navigation}) => {
           </View>
 
           <TouchableOpacity
+            hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal
             }} testID='noteAdd'>

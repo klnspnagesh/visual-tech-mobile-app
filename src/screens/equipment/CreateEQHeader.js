@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -23,6 +23,7 @@ import SaveIcon from '../../assets/Images/save.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const CreateEQHeader = ({
   route,
@@ -33,6 +34,7 @@ const CreateEQHeader = ({
   handleScanDataFun,
   isDropodownOpen,
 }) => {
+   const { eqptScanLoading} = useTabData();
   const { fontSize, iconSize } = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   let orientation = HandleModeChange();
@@ -63,7 +65,7 @@ const CreateEQHeader = ({
               pointerEvents={spinnerSave ? 'none' : 'auto'}
               style={{ opacity: spinnerSave ? 0.5 : 1 }} 
             >
-              <TouchableOpacity onPress={handleBackFun} testID='createEqpt'>
+              <TouchableOpacity onPress={handleBackFun} testID='createEqpt' disabled={eqptScanLoading}>
                 <ArrowIcon width={28} height={28} />
               </TouchableOpacity>
             </View>
@@ -91,24 +93,24 @@ const CreateEQHeader = ({
           </View>
           <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideIconButton}>
-              {/* <TouchableOpacity
-                style={styles.rightSideViewStyle}>
-                <MoleculeIcon width={20} height={20}/>
-              </TouchableOpacity> */}
-               <TouchableOpacity  onPress={() => {
+        {eqptScanLoading ?
+                <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                  <ActivityIndicator size="small" color={Colors.blue7} />
+                </View> :
+                <TouchableOpacity onPress={() => {
                   if (!isConnected) {
                     Alert.alert('Network unavailable');
                   } else {
                     handleScanDataFun();
                   }
                 }}
-                style={styles.rightSideViewStyle}>
-                <CameraIcon width={28} height={28} />
-              </TouchableOpacity>
+                  style={styles.rightSideViewStyle}>
+                  <CameraIcon width={28} height={28} />
+                </TouchableOpacity>}
             </View>
             <View style={styles.rightSideButton}>
-              {!spinnerSave ? (
-                <TouchableOpacity onPress={handleSaveFun}   testID='EquipSave'>
+              { !spinnerSave ? (
+                <TouchableOpacity onPress={handleSaveFun}   testID='EquipSave' disabled={eqptScanLoading}>
                   <SaveIcon
                     width={26}
                     height={26}

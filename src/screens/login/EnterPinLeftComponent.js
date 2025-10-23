@@ -9,6 +9,7 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {useFontSize} from '../../components/FontSizeContext';
+import { StackActions } from '@react-navigation/native';
 
 const EnterPinLeftComponent = ({
   handleClearPassword,
@@ -26,11 +27,14 @@ const EnterPinLeftComponent = ({
         handleUsePasswordLogin();
         handleClearPassword();
         setTimeout(() => {
-          SubNavigation({
-            to: 'Homepage',
-            params: storedUser,
-            navigation: navigation,
-          });
+          navigation.dispatch(
+            StackActions.replace('Homepage', storedUser)
+        )
+          // SubNavigation({
+          //   to: 'Homepage',
+          //   params: storedUser,
+          //   navigation: navigation,
+          // });
         }, 1000);
       }}>
       <Text

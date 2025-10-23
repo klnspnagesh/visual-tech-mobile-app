@@ -1,7 +1,7 @@
 import SQLite from 'react-native-sqlite-storage';
 import { EventRegister } from 'react-native-event-listeners';
 
-SQLite.DEBUG(true);
+// SQLite.DEBUG(true);
 
 const openDatabase = () => {
   return SQLite.openDatabase({

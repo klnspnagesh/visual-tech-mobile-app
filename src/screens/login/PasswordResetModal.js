@@ -47,6 +47,7 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCa
       animationType="fade"
       transparent={true}
       visible={visible}
+      supportedOrientations={['portrait', 'landscape']}
       onRequestClose={() => closeModal()}>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>

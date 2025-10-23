@@ -9,13 +9,13 @@ import {
   TextInput,
   FlatList,
   ActivityIndicator,
-  ScrollView,
   Platform,
+  ScrollView,
   Dimensions,
   Keyboard,
   Alert,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   FlexProps,
   FontsFamily,
@@ -40,7 +40,7 @@ import {
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactSave, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
@@ -55,7 +55,7 @@ import {
 } from '../../../../components/organisms/CompressFunction';
 import {
   APIMETHODS,
-  countryNameToCodeMap,
+  getCountryCodeFromName,
   DocumentPickerTabs,
   notesTagsTypes,
   ORIGINALCONTACTMASTERFIELDS,
@@ -64,11 +64,12 @@ import {
   Varaitions,
   WINDOWHEIGHT,
 } from '../../../../utils/constants';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
-import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
-import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import { fetchSponsorCountryDetails } from '../../../../sqlDatabase/LocalDbComponents/DbSponsor';
+import {getSponsorCountry, getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
+import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {fetchSponsorCountryDetails} from '../../../../sqlDatabase/LocalDbComponents/DbSponsor';
 import UserAvatar from 'react-native-user-avatar';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
@@ -82,6 +83,7 @@ import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
+import debounce from 'lodash.debounce';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -124,6 +126,7 @@ const CreateContactModal = ({
   const [thumbnail, setThumbnail] = React.useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
+  const phoneInputRef = useRef(null);
 
   const closeModalAndNavigateBack = () => {
     Keyboard.dismiss();
@@ -162,31 +165,31 @@ const CreateContactModal = ({
     }
   };
 
-const handlePhoneFormatting = text => {
+// Inside component:
+  const formatPhone = React.useCallback( 
+  debounce(async (text) => {
     const rawNumber = text.replace(/[^\d+]/g, '');
     try {
+      const sponsorCountry = await getSponsorCountry()
+      setCountryCode(sponsorCountry?.callingCode || '1');
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
-        countryNameToCodeMap[country] || country
+        getCountryCodeFromName(sponsorCountry?.country) || country
       );
-
       if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
-        // Format based on local/national style
-        const formatted = parsedNumber.formatNational();
-        setPhNum(formatted);
+        setPhNum(parsedNumber.formatNational());
+        setvalidationErrors(prev => ({ ...prev, PhoneErr: false }));
       } else {
         setPhNum(rawNumber);
       }
-    } catch {
+    } catch (error) {
+      console.error('Error formatting phone number:>>>>>>', error);
       setPhNum(rawNumber);
     }
-    if (rawNumber) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: false,
-      }));
-    }
-  };
+  }, 150),
+    [country]
+  );
+
 
   const handleEmail = text => {
     setEmail(text);
@@ -262,10 +265,15 @@ const handlePhoneFormatting = text => {
     if (editData !== undefined && Object?.keys(editData).length > 0) {
       setFirstName(editData.first_name ?? '');
       setLastName(editData.last_name ?? '');
-      setPhNum(editData.telephone ?? '');
       setEmail(editData.email ?? '');
       setdescription(editData.note ?? '');
       setThumbnail(editData?.picture ?? '');
+      const rawPhone = editData.telephone ?? '';
+      setPhNum(rawPhone); 
+      // ✅ Format the phone number after setting
+      if (rawPhone) {
+         formatPhone(rawPhone);
+      }
     } else {
       setFirstName('');
       setLastName('');
@@ -280,9 +288,11 @@ const handlePhoneFormatting = text => {
 
 
   const handleSaveData = async () => {
+    Keyboard.dismiss();
     let validate = handleValidation();
     if (!validate) return;
   const uuidNo = await generateUuiduuidv4();
+  const rawTelephone = phNum.replace(/[^\d]/g, '');
     let custdata = {
       device_local_db_id: 0,
       device_id: referenceType.device_id,
@@ -293,7 +303,7 @@ const handlePhoneFormatting = text => {
       contact_id: editData?.contact_id ? editData.contact_id : 0,
       first_name: `${firstName}`,
       last_name: `${lastName}`,
-      telephone: `${phNum}`,
+      telephone: `${rawTelephone}`,
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
@@ -364,7 +374,12 @@ const handlePhoneFormatting = text => {
         custdata.contact_id,
         Type,
       );
-      setNewContact(custdata);
+      await updateWorkOrderContactId(woNo, custdata.contact_id);
+
+      setNewContact({
+        ...custdata,
+        telephone: phNum, // override for local display
+      });
       resetFields();
         closeModalAndNavigateBack()
       
@@ -420,7 +435,12 @@ const handlePhoneFormatting = text => {
       setLastName(data?.last_name ?? '');
       // setFirstName(editData?.first_name);
       // setLastName(editData?.last_name);
-      setPhNum(editData?.telephone);
+      const rawPhone = editData.telephone ?? '';
+      setPhNum(rawPhone); 
+      // ✅ Format the phone number after setting
+      if (rawPhone) {
+         formatPhone(rawPhone);
+      }
       setEmail(editData?.email);
       setdescription(editData?.note);
       setThumbnail(editData?.picture);
@@ -434,23 +454,6 @@ const handlePhoneFormatting = text => {
     editData?.note,
   ]);
 
-  useEffect(() => {
-    getSpecificUserDetails();
-  }, []);
-
-  const getSpecificUserDetails = () => {
-    fetchSponsorCountryDetails(
-      ({ country, callingCode }) => {
-        setCountry(country);
-        if (callingCode) {
-          setCountryCode(callingCode);
-        }
-      },
-      error => {
-        console.error('Error fetching user details:', error);
-      },
-    );
-  };
 
     const getAvatarInitials = (item) => {
     return item?.name?.trim()
@@ -544,7 +547,8 @@ const handlePhoneFormatting = text => {
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
-      } catch (error) { }
+        setSelectedDocPickerModalVisible(false);
+      } catch (error) {}
     }
   };
 
@@ -642,10 +646,17 @@ const handlePhoneFormatting = text => {
     showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
-        ((editContactModal === true && item?.edit) ||
+        ((editContactModal === true && (item?.edit || item?.view)) ||
           (editContactModal === false && item?.create)),
     );
 
+  const handleDisabledField = fieldName => {
+    return showHideFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+        editContactModal === true && (!item?.edit && item?.view)
+    );
+  }
   const isFirstNameFieldVisible = isFieldVisible(
     ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
   );
@@ -670,7 +681,7 @@ const handlePhoneFormatting = text => {
   };
   const firstInputRef = React.useRef(null);
   React.useEffect(() => {
-    if (handleModal) {
+    if (handleModal && !handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME)) {
       setTimeout(() => {
         firstInputRef.current?.focus();
       }, 300);
@@ -679,17 +690,31 @@ const handlePhoneFormatting = text => {
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
+
+
+  const handleFirstNameChange = text => {
+  const filteredText = text.replace(/[0-9]/g, '');
+  handleFirstName(filteredText);
+};
+
+
+const handleLastNameChange = text => {
+  const filteredText = text.replace(/[0-9]/g, '');
+  handleLastName(filteredText);
+};
+
   return (
     <View>
       <Modal
         animationType="fade"
         transparent
+        supportedOrientations={['portrait', 'landscape']}
         visible={handleModal}
         propagateSwipe>
            <KeyboardAvoidingView
              style={{flex: 1}}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.modalfirst}>
@@ -802,14 +827,22 @@ const handlePhoneFormatting = text => {
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.FirstNamErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME) ? 'none' : 'auto'}
+                        >
                         <TextInput
-                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
-                          multiline
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_FIRST_NAME}
-                          onChangeText={handleFirstName}
+                          keyboardType="default"
+                          onChangeText={handleFirstNameChange}
                           value={firstName}
                           ref={firstInputRef}
                         />
@@ -846,14 +879,21 @@ const handlePhoneFormatting = text => {
                       </Text>
 
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.LastNamErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME) ? 'none' : 'auto'}
+                        >
                         <TextInput
-                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
-                          multiline
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_LAST_NAME}
-                          onChangeText={handleLastName}
+                            onChangeText={handleLastNameChange} 
                           value={lastName}
                         />
                       </View>
@@ -888,23 +928,31 @@ const handlePhoneFormatting = text => {
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.PhoneErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE) ? 'none' : 'auto'}
+                        >
                         <View style={CreateWoUiStyles.textinputIcon}>
                           <Text style={{ fontSize: 16, alignSelf: 'center' }}>
                             {`+${countryCode}`}{' '}
                           </Text>
                           <TextInput
-                            style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
-                            multiline
+                            ref={phoneInputRef}
+                            style={[
+                              CreateWoUiStyles.custEquipNbrInput(fontSize),
+                              {paddingTop: 8},
+                            ]}
                             placeholder={Strings.MEDIA_PHONE_NUMBER}
-                            onChangeText={text => {
-                              setPhNum(text);
-                            }}
-                            onBlur={() => handlePhoneFormatting(phNum)}
-                            value={phNum}
                             keyboardType="numeric"
+                            value={phNum}
+                            maxLength={14} 
+                            onChangeText={text => {
+                              setPhNum(text); // Update state immediately
+                              formatPhone(text); // Format & validate live
+                            }}
                           />
                         </View>
                       </View>
@@ -939,12 +987,19 @@ const handlePhoneFormatting = text => {
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.EmailErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL) ? 'none' : 'auto'}
+                        >
                         <TextInput
-                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
-                          multiline
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_EMAIL}
                           onChangeText={handleEmail}
                           value={email}
@@ -981,12 +1036,19 @@ const handlePhoneFormatting = text => {
                         )}
                       </Text>
                       <View
-                        style={CreateWoUiStyles.CcnameInputView(
+                        style={[CreateWoUiStyles.CcnameInputView(
                           validationErrors.descriptionErr,
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE) ? 'none' : 'auto'}
+                        >
                         <TextInput
-                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
-                          multiline
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_DESCRIPTION}
                           onChangeText={handledescription}
                           value={description}
@@ -1008,13 +1070,10 @@ const handlePhoneFormatting = text => {
                       resetFields();
                     }}>
                     <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        letterSpacing: 0.5,
-                      }}>
+                      style={styles.buttonText(fontSize)}>
                       {Strings.CANCEL}
                     </Text>
-                    <CloseSVGIcon width={18} height={18} style={{ color: Colors.black }} />
+                    <CloseSVGIcon width={18} height={18} style={{ color: Colors.black, marginTop: 2 }} />
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -1040,12 +1099,35 @@ const handlePhoneFormatting = text => {
         </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
+        {selectedDocPickerModalVisible && (
+          <AttachPickerContactModal
+            handleAttachPickerModal={() =>
+              setSelectedDocPickerModalVisible(false)
+            }
+            handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+            handleimg={handleimgChange}
+            handleNextPageNavigation={handleTakeaPhoto}
+          />
+        )}
+        {cameraModalVisible && (
+          <CameraModal
+            handleCameraModal={() => setcameraModalVisible(false)}
+            handleCameraCloseModal={cameraModalVisible}
+            takePicture={takePicture}
+            switchCameraFun={switchCameraFun}
+            cameraFlip={cameraSwitch}
+            setcameraSwitch={setcameraSwitch}
+            loading={cameraLoading}
+            setloading={setcameraLoading}
+          />
+        )}
       </Modal>
 
       {mediaStatus && (
         <Modal
           animationType="fade"
           transparent={true}
+          supportedOrientations={['portrait', 'landscape']}
           propagateSwipe={true}
           visible={handleModal}>
           <TouchableOpacity
@@ -1093,7 +1175,7 @@ const handlePhoneFormatting = text => {
                       <FlatList
                         data={dataPhoto}
                         renderItem={renderItem}
-                        keyExtractor={item => item.id.toString()}
+                        keyExtractor={item => item?.id?.toString()}
                         numColumns={3}
                         contentContainerStyle={styles.container}
                       />
@@ -1134,22 +1216,6 @@ const handlePhoneFormatting = text => {
           </TouchableOpacity>
         </Modal>
       )}
-      <AttachPickerContactModal
-        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-      />
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-        setcameraSwitch={setcameraSwitch}
-        loading={cameraLoading}
-        setloading={setcameraLoading}
-      />
     </View>
   );
 };
@@ -1168,7 +1234,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     // width: 345,
     height:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '78%',
+      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '74%',
     width: orientation === Varaitions.LANDSCAPE ? '47.4%' : '90%',
     borderRadius: 8,
     paddingVertical: '2%',
@@ -1302,4 +1368,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  fieldDisable: (value) => ({
+    backgroundColor: value ? Colors.gray5 : '',
+  }),
 });

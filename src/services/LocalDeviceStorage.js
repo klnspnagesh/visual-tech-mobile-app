@@ -1,48 +1,55 @@
 import RNFetchBlob from 'rn-fetch-blob';
 import RNFS from 'react-native-fs';
+import {Platform} from 'react-native';
 
 export const storeLocalDeviceAttachments = async (
   fileName,
   base64ImageData,
 ) => {
+console.log("storeLocalDeviceAttachments called with fileName:", fileName,base64ImageData);
   const folderName = 'ninepack';
- 
+
   // Use correct base directory per platform
   const baseDir =
     Platform.OS === 'android'
       ? RNFS.ExternalDirectoryPath
       : RNFS.DocumentDirectoryPath;
- 
+
   const folderPath = `${baseDir}/${folderName}`;
   const filePath = `${folderPath}/${fileName}`;
  
   try {
     // Make sure the folder exists
     await RNFS.mkdir(folderPath);
- 
+
     // If a file exists and is a signature/pdf, delete it first
     const fileExists = await RNFS.exists(filePath);
     if (fileExists && (filePath.includes('signature') || filePath.includes('.pdf'))) {
       await RNFS.unlink(filePath);
     }
-// Write the base64 data to file
+
+    // Write the base64 data to file
     if (base64ImageData) {
       await RNFS.writeFile(filePath, base64ImageData, 'base64');
     }
-
+console.log(filePath,base64ImageData,'filePath,base64ImageData');
     return filePath;
   } catch (error) {
+    console.error('Error saving signature:', error);
     throw error;
   }
 };
+ 
 
 export const ReadFilesFromLocalStorage = async filepath => {
   try {
     // Remove file:// prefix if present
-    // let localPath = filepath.startsWith('file://') ? filepath.replace('file://', '') : filepath;
+
     // Decode any %20 etc.
     let localPath = decodeURIComponent(filepath);
-
+    localPath = filepath.startsWith('file://')
+      ? filepath.replace('file://', '')
+      : filepath;
     const fileContents = await RNFetchBlob.fs.readFile(localPath, 'base64');
     return fileContents;
   } catch (error) {

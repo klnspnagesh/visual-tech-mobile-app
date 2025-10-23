@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, Platform, View} from 'react-native';
-import DocumentPicker from 'react-native-document-picker';
+import {StyleSheet, Text, Alert, Platform} from 'react-native';
+import { pick, types } from '@react-native-documents/picker';
 import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -31,6 +31,7 @@ import {getStepComplete, updateStepComplete} from '../sqlDatabase/LocalDbCompone
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
 
 const PdfComView = ({route, navigation}) => {
@@ -57,7 +58,7 @@ const PdfComView = ({route, navigation}) => {
 
   useEffect(() => {
     getVersionCode();
-    initialize();
+    initialize('Release'); // 'QA' or 'Release'
   }, []);
 
   useEffect(() => {
@@ -77,14 +78,37 @@ const PdfComView = ({route, navigation}) => {
     } catch (error) {}
   };
 
-  const initialize = async () => {
+  const initialize = async (env) => {
     try {
-      const result = await ComPDFKit.init_(
-        'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
-      );
+      let key;
+  
+      switch (env) {
+        case 'QA':
+          key = 'NbnpRJpTXB4EyIxmiVB66u+WaPL2ES+gwhOaV7fW0CzOp/PgkMlHvEM30LQEBNXhpqb62RFSAZ3bPXDGPH382tBuq0DqzLDshk/NtNdJa6wEifIbHxoA7Ob0hm/jtpY8iQtvm+jZP4MVsvYvhU1Gl0AziWDosnBFlvwTaPp8JQwOHL1LIKoJaR5fY+1ydFGd9KWxRw4OLnGbgjryb1MFW3usfV6IgJTJXNNh2LPb3z5FRCb4TrCCowEOyLEVhwf+eAmE5xy0Tuff4vhrumTctF5/UNzQsA3DZ0Jx3lxDsmILd0mhjbX8pKs6267rjjr0Ay+dmOrtKFhVDh+gUIw8KBHQnteYXSZ5+g87c+u0BFkqs07s8+8HJ7yA3tieXEOIWhfX4YtF2BAT3M50AQheweHoDLwGizw5/bg008azTFsRIwV50Ino149lqzndrDM3YkBK0MJJNks+uWBXVnzfNJowUW5l6gWSJComLUZW8nmNWCqdphKtVzDTHtF8QCZnDxts/JYo8vvGJDCewflN3SDtVYh0oDUPrbDtzlD1fpBuezvhFqLwL1ef50nxxTqL8iYDS3vGkjlVgCtv0YH1wWgHVPSX0vkdw8wPVXf3cwtP0aWg2+an90253sY6i03b0zAxP3mOu9MLJ7wY4v03ZvPRBw3T8XzFFs97k+O1Tg8csMPasP1h3F84N8LlnbVPVz0HJq+EeYDrmlNzb20m/U+RW9UDLVT5vhil67+wQMKsrDcglbNrzrNNcKAXj2JxTbt24AjlaffOOhqECi/8c5uz80vDz0vy9I9FtaDloN4filLQvPE4oGA8CNqkKtdIAieBeGIhZsnCPw/GrW0icMCVx7HyMlePvguwVWxYHjRhAZHJ2G9ZwD0EDzCUEeWOLshCmZylyNXUIipGHrO5/pVjxgsoYa7A8iRdgZDpjHS/8PkYQbVubT8R1AuFeb4EU/kKp2P37cw2cET1n6kJeWPgjKmIHLxEMXy5k2/kEbg9mShFicsMn4HEJd51D90RYif7ntZ9u+Gc6u3kJXGKd9D54GfTiYTD9CSSVzSEqOW3dgrqtMfcqmunuCpm9DwgGXYBsFbobBD/mJ/WRX9IMosejDCwOjrmomYjdsgLMQ2xI6EwPfiOd1rsDM+EtuWtyFt1MLWy+s68+ll27Lt9VgIjynxFugro+J1SU+95eXhiZMgtZWs/3+EyP91yNcv4qBgDCkGbQqK+0CYC73pLjdnEloEmGXfrejt4pUhjrBuP9v37n1WtxYBaLMM3b+x0jNYfz3+XmjX6bv2ZEAFvi0OQJCyCadUrtQiaUjbZ7aI/g8uZiOEhheDqNNAkzAX4mcFwA/pqitgdJ3im6Gs3Og==';
+          break;
+        case 'Release':
+          key = 'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=';
+          break;
+        default:
+          key = 'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=';
+          break;
+      }
+  
+      const result = await ComPDFKit.init_(key);
       setIsInitialized(true);
-    } catch (error) {}
+    } catch (error) {
+      console.error('PDFKit initialization failed:', error);
+    }
   };
+
+  // const initialize = async () => {
+  //   try {
+  //     const result = await ComPDFKit.init_(
+  //       'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
+  //     );
+  //     setIsInitialized(true);
+  //   } catch (error) {}
+  // };
 
   const onPageChanged = pageIndex => {};
 
@@ -110,7 +134,6 @@ const PdfComView = ({route, navigation}) => {
     try {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
       const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-
       try {
         // Execute main database fetches in parallel
         const [
@@ -124,7 +147,7 @@ const PdfComView = ({route, navigation}) => {
             db.transaction(tx => {
               tx.executeSql(
                 'SELECT * FROM work_order WHERE work_order_id = ?',
-                [workorderId],
+                [Number(workorderId)],
                 (_, results) => resolve(results.rows.item(0)),
                 (_, err) => reject(err),
               );
@@ -134,7 +157,7 @@ const PdfComView = ({route, navigation}) => {
             db.transaction(tx => {
               tx.executeSql(
                 'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-                [workorderId, workorder_workflow_id],
+                [Number(workorderId), MathTruncHandler(workorder_workflow_id)],
                 (_, results) => resolve(results.rows.raw()),
                 (_, err) => reject(err),
               );
@@ -849,7 +872,7 @@ const PdfComView = ({route, navigation}) => {
         return;
       } else {
         const pdfData = pdfMapping?.data?.[0];
-        const fileName = `${selectedStep?.workorder_step_id}_${pdfData?.name}`;
+        const fileName = `${MathTruncHandler(selectedStep?.workorder_step_id)}_${pdfData?.name}`;
         const pdfContent = pdfData?.pdf || '';
 
         setPdfMap(pdfMapping?.success);
@@ -857,8 +880,8 @@ const PdfComView = ({route, navigation}) => {
           file_type: 'application/pdf',
           filename: fileName,
           content: pdfContent,
-          work_order_id: workorder,
-          reference_id: selectedStep?.workorder_step_id,
+          work_order_id: MathTruncHandler(workorder),
+          reference_id: MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           content_original: pdfContent,
           uuid_uuid: uuid,
@@ -885,10 +908,6 @@ const PdfComView = ({route, navigation}) => {
         navigation.goBack();
       }
     } catch (error) {
-      console.error('Error in updateDatabaseFields:', {
-        message: error.message,
-        stack: error.stack,
-      });
     } finally {
       setLoading(false);
     }
@@ -1085,6 +1104,7 @@ const PdfComView = ({route, navigation}) => {
           let field_stepType;
 
           const fieldName = field?.uuid;
+
           const updatedText =
             jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
             '';
@@ -1261,7 +1281,6 @@ const PdfComView = ({route, navigation}) => {
                         ...woStep,
                         workorder_step_id: woStep.work_order_workflow_step_id,
                       };
-
                       const uuidNo = await generateUuidGlobal();
                       await addinputFunction(
                         updatedObject,
@@ -1422,7 +1441,7 @@ const PdfComView = ({route, navigation}) => {
           uuid_id: uuidNO,
         });
         await updateLocalDbWorkOrderStep(
-        inputitem?.workorder_step_id,
+MathTruncHandler(inputitem?.workorder_step_id),
         '',
         res?.data?.choice_result ? res?.data?.choice_result : addInput,
         isConnected,
@@ -1514,7 +1533,7 @@ const PdfComView = ({route, navigation}) => {
       />
       <CPDFReaderView
         ref={readerRef}
-        document={`file://${filedPath}`}
+        document={`file:///${filedPath}`}
         onPageChanged={onPageChanged}
         saveDocument={saveDocument}
         configuration={config}

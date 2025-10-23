@@ -66,13 +66,14 @@ const ColorPickerModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleCloseModal}>
                 <KeyboardAvoidingView
              style={{flex: 1}}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
                <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity onPress={()=>{Keyboard.dismiss(); handlecolorModal()}} style={styles.modalfirst}>

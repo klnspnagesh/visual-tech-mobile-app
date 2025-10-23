@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   Image,
   Alert,
 } from 'react-native';
-import {DetailModalStyles} from './DetailModalStyles';
+import { DetailModalStyles } from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   AttachmentDimensions,
@@ -22,13 +22,13 @@ import {
   alignProps,
   increaseIconSize,
 } from '../../../utils/Values';
-import {SubNavigation} from '../../../navigation/SubNavigation';
-import {TAGSEARCH, Status, DocumentPickerTabs} from '../../../utils/constants';
+import { SubNavigation } from '../../../navigation/SubNavigation';
+import { TAGSEARCH, Status, DocumentPickerTabs } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../workflow/CameraModal';
 import VideoModal from '../../workflow/VideoModal';
@@ -36,15 +36,16 @@ import {
   compressImagefun,
   originalImageCompressFun,
 } from '../../../components/organisms/CompressFunction';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
-import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
-import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
+import { PostAttachMediaAsync } from '../../../services/WorkFlowService';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import RNFS from 'react-native-fs';
-import {Video} from 'react-native-compressor';
-import {EventRegister} from 'react-native-event-listeners';
-import {Uuid} from '../../../services/Uuid';
+import { Video } from 'react-native-compressor';
+import { EventRegister } from 'react-native-event-listeners';
+import { Uuid } from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -71,8 +72,9 @@ const DetailHeaderModal = ({
   wonum,
   attachmentPicker,
 }) => {
-  const {handleAttachmentTable} = WorkOrderUseContext();
-  const {fontSize, iconSize} = useFontSize();
+  let orientation = HandleModeChange();
+  const { handleAttachmentTable } = WorkOrderUseContext();
+  const { fontSize, iconSize } = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
@@ -88,7 +90,7 @@ const DetailHeaderModal = ({
     React.useState(false);
   const [custAttachmentsModal, setCustAttachmentsModal] = React.useState('');
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
-    params: {sono: route.sono, custNo: route.custNo},
+    params: { sono: route.sono, custNo: route.custNo },
   });
   const [shareURL, setShareURL] = React.useState('');
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
@@ -110,11 +112,11 @@ const DetailHeaderModal = ({
   // Convert route into item
   const item = {
     id: route?.sono,
-    Customer: {id: route?.custNo},
+    Customer: { id: route?.custNo },
   };
 
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 
@@ -171,7 +173,7 @@ const DetailHeaderModal = ({
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress: () => setRecVideo(false)}],
+            [{ text: 'OK', onPress: () => setRecVideo(false) }],
           );
           return;
         }
@@ -189,7 +191,7 @@ const DetailHeaderModal = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -198,7 +200,9 @@ const DetailHeaderModal = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) {}
+        setvideoModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
+      } catch (error) { }
     }
   };
 
@@ -218,7 +222,7 @@ const DetailHeaderModal = ({
   };
 
   const executeInBackground = async (
-    {},
+    { },
     inpObj,
     localfileattachmentscompressed,
     localfileattachmentsoriginal,
@@ -232,7 +236,7 @@ const DetailHeaderModal = ({
       setcameraLoading(false);
       handleWorkFlowHeaderModal();
       // Emit early, before upload
-      const tempInpObj = {...inpObj, local_id: Date.now().toString()};
+      const tempInpObj = { ...inpObj, local_id: Date.now().toString() };
 
       // Emit immediately so UI updates fast
       setTimeout(() => {
@@ -273,7 +277,6 @@ const DetailHeaderModal = ({
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-
     const inpObj = {
       file_type: imageObj.fileType,
       filename:
@@ -285,7 +288,7 @@ const DetailHeaderModal = ({
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
-        created_date:`${new Date()}`
+      created_date: `${new Date()}`
     };
     const ifFileExists = await checkWorkOrderAttachmentExists(
       inpObj.reference_id,
@@ -303,6 +306,7 @@ const DetailHeaderModal = ({
         inpObj.filename,
         data.base64Compressed,
       );
+
       let attachmentData = {
         ...inpObj,
         thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
@@ -339,8 +343,9 @@ const DetailHeaderModal = ({
           reqBody,
           DocumentPickerTabs.IMAGE,
         );
-        setcameraModalVisible(false);
-      } catch (error) {}
+        // setcameraModalVisible(false);
+        // setSelectedDocPickerModalVisible(false);
+      } catch (error) { }
     }
   };
 
@@ -370,8 +375,9 @@ const DetailHeaderModal = ({
     setCustAttachmentsModal(false);
     handleWorkFlowHeaderModal();
   };
+  //
   React.useEffect(() => {
-    let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
+    let routeObj = { params: { sono: route.sono, custNo: route.custNo } };
     setattachpickerRoute(routeObj);
   }, [route]);
 
@@ -405,11 +411,12 @@ const DetailHeaderModal = ({
         animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
+        supportedOrientations={['portrait', 'landscape']}
         visible={handleWorkflowHeaderCloseModal}>
         <TouchableOpacity
           onPress={handleWorkFlowHeaderModal}
           style={DetailModalStyles.wfHeadermodalfirst}>
-          <View style={DetailModalStyles.wfHeadercenteredView}>
+          <View style={DetailModalStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
@@ -500,7 +507,7 @@ const DetailHeaderModal = ({
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
-                      params: {route, ...{isSearch: isSearch}},
+                      params: { route, ...{ isSearch: isSearch } },
                       navigation: navigation,
                     });
                     handleWorkFlowHeaderModal();
@@ -519,6 +526,54 @@ const DetailHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+          setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
+        />
+        <VideoModal
+          handleVideoModal={() => {
+            setvideoModalVisible(false);
+            setVideoSwitch(false);
+            setSelectedDocPickerModalVisible(false);
+          }}
+          handleVideoCloseModal={videoModalVisible}
+          switchCameraFun={switchVideoFun}
+          takeVideo={handleStartRecording}
+          stopRecording={stopRecording}
+          RecVideo={RecVideo}
+          cameraFlip={videoSwitch}
+        />
+        {selectedDocPickerModalVisible && (<AttachPickerModal
+          handleAttachPickerModal={() => {
+            setSelectedDocPickerModalVisible(false);
+            setCustAttachmentsModal(false);
+          }}
+          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+          navigation={navigation}
+          route={attachpickerRoute}
+          selectedStep={''}
+          handleimg={handleimgChange}
+          handleNextPageNavigation={handleTakeaPhoto}
+          handleVideoPageNavigation={handleTakeaVideo}
+          reference_id={reference_id}
+          reference_type={reference_type}
+          wonum={wonum}
+          attachmentPicker={custAttachmentsModal}
+        />)}
+        <MediaAddModal
+          mediamodalVisible={addMediaModalVisible}
+          handleCloseModal={() => setaddMediaModalVisible(false)}
+          navigation={navigation}
+        />
       </Modal>
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
@@ -529,59 +584,11 @@ const DetailHeaderModal = ({
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
-      <MediaAddModal
-        mediamodalVisible={addMediaModalVisible}
-        handleCloseModal={() => setaddMediaModalVisible(false)}
-        navigation={navigation}
-      />
-
-      {selectedDocPickerModalVisible && (<AttachPickerModal
-        handleAttachPickerModal={() => {
-          setSelectedDocPickerModalVisible(false),
-            setCustAttachmentsModal(false);
-        }}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        navigation={navigation}
-        route={attachpickerRoute}
-        selectedStep={''}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={reference_id}
-        reference_type={reference_type}
-        wonum={wonum}
-        attachmentPicker={custAttachmentsModal}
-      />)}
-
       <SharingOptionsModal
         visible={sharingModal}
         close={() => setSharingModal(false)}
         url={shareURL}
         item={item}
-      />
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-        setcameraSwitch={setcameraSwitch}
-        loading={cameraLoading}
-        setloading={setcameraLoading}
-      />
-      <VideoModal
-        handleVideoModal={() =>{
-          setvideoModalVisible(false);
-          setVideoSwitch(false);
-        }}
-        handleVideoCloseModal={videoModalVisible}
-        switchCameraFun={switchVideoFun}
-        takeVideo={handleStartRecording}
-        stopRecording={stopRecording}
-        RecVideo={RecVideo}
-        cameraFlip={videoSwitch}
       />
     </View>
   );

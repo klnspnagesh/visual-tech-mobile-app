@@ -6,7 +6,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../workorder/search/Search';
 import {SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
-import {ToastAndroid, View} from 'react-native';
+import {Alert, ToastAndroid, View} from 'react-native';
 import BottomButtons from './BottomButtons/BottomButtons';
 import {
   addParticipant,
@@ -207,10 +207,12 @@ const AddTechnician = ({navigation, route}) => {
               const data = await generateVideoToken(userId, roomName);
               if (data.token) {
                 const token = data.token;
-                navigation.navigate(VIDEOROOM, {
-                  roomName,
-                  token,
-                });
+                Alert.alert('Yet to be Implemented');
+
+                // navigation.navigate(VIDEOROOM, {
+                //   roomName,
+                //   token,
+                // });
               }
             });
           }
@@ -225,17 +227,11 @@ const AddTechnician = ({navigation, route}) => {
         setChatId('');
       } else {
         ToastAndroid.showWithGravity(
-          AddTechnician_Values.Email_Fun,
+          BEGINCHATERROR,
           ToastAndroid.SHORT,
           ToastAndroid.CENTER,
         );
       }
-    } else {
-      ToastAndroid.showWithGravity(
-        BEGINCHATERROR,
-        ToastAndroid.SHORT,
-        ToastAndroid.CENTER,
-      );
     }
   };
 

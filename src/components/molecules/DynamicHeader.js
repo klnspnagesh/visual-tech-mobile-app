@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Pressable,
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -169,6 +170,14 @@ useEffect(() => {
       setDetailsHeaderModalVisable(false);
     }
   }, [prevStatus, isFocused, title, route?.jobStatus]);
+
+  const handleCloseDetailHeaderModal = () => {
+    setDetailsHeaderModalVisable(false);
+  };
+
+  const handleCloseWorkflowModal = () => {
+    setWorkFlowsHeaderModalVisable(false);
+  };
 
   const expandAllWorkflowsHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
@@ -438,32 +447,49 @@ useEffect(() => {
 
 
 const getTitleConfig = () => {
+  const interfaceNumber = `${route?.interfacenumber ?? ''}`;
+  const woName = route?.woName ?? '';
+  const maxPrefixLength = 15; // Tweak as needed
+
+  let onPressHandler = null;
+
   switch (title) {
     case Strings.WOWORKFLOW:
-      return {
-        onPress: expandAllWorkflowsHandle,
-        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
-      };
+      onPressHandler = expandAllWorkflowsHandle;
+      break;
     case Strings.WODETAIL:
-      return {
-        onPress: expandAllWorkOrderDetailsHandle,
-        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
-      };
+      onPressHandler = expandAllWorkOrderDetailsHandle;
+      break;
     case Strings.MEDIACENTER2:
-      return {
-        onPress: expandAllMediaHandle,
-        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
-      };
+      onPressHandler = expandAllMediaHandle;
+      break;
     default:
       return null;
   }
+
+  // Build prefix: use woName if available, else fallback
+  const rawPrefix =  woName  || `${Strings.WORKORDER3}`;
+
+  // Truncate prefix if needed
+  const truncatedPrefix =
+    rawPrefix.length > maxPrefixLength
+      ? `${rawPrefix.substring(0, maxPrefixLength)}...`
+      : rawPrefix;
+
+  return {
+    onPress: onPressHandler,
+    labelPrefix:` ${truncatedPrefix} #`,
+    labelSuffix: interfaceNumber,
+  };
 };
+
 
 const config = getTitleConfig();
 
 
+
   const renderTitleAction = () => {
-    const buttonContainerStyle = {
+    const buttonContainerStyle = {   
       flexDirection: 'row',
       marginRight: 10,
     };
@@ -477,7 +503,7 @@ const config = getTitleConfig();
             <TouchableOpacity testID='woEdit' onPress={() => {
               SubNavigation({
                 to: 'CreateWorkOrderUi',
-                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: sono },
+                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: sono, woName: route?.woName || '', },
                 navigation: navigation,
               });
             }}>
@@ -508,7 +534,8 @@ const config = getTitleConfig();
     <View style={{width: '100%'}}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
-          <TouchableOpacity testID='WoDetails'
+          <TouchableOpacity
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}} testID='WoDetails'
             onPress={() => {
               if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
@@ -530,6 +557,7 @@ const config = getTitleConfig();
                       route?.route?.interface_number,
                     custName: route?.route?.custName,
                     from_screen: route?.from_screen,
+                    woName: route?.woName || ''
                   },
                   navigation: navigation,
                 });
@@ -566,17 +594,30 @@ const config = getTitleConfig();
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
-        <View style={styles.titileView}>
-        
-          {config && (
-            <TouchableOpacity onPress={config.onPress}>
+        <View style={styles.titileView}>    
+        {config && (
+          <TouchableOpacity onPress={config.onPress}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 numberOfLines={1}
-                style={[styles.titleColor(fontSize, orientation)]}>
-                {config.label}
+                style={[
+                  styles.titleColor(fontSize, orientation),
+                  { flexShrink: 1 },
+                ]}
+              >
+                {config.labelPrefix}
               </Text>
-            </TouchableOpacity>
-          )}
+              <Text
+                style={[
+                  styles.titleColor(fontSize, orientation),
+                  { marginLeft: 4 },
+                ]}
+              >
+                {config.labelSuffix}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
         </View>
         <View style={styles.filterMainTop}>
           
@@ -608,13 +649,13 @@ const config = getTitleConfig();
           )}
         {renderTitleAction()}
    
-          <TouchableOpacity onPress={() => getActionOnHeader()}  testID='woflowheader'>
+          <Pressable onPress={() => getActionOnHeader()}  testID='woflowheader'>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               style={{color: Colors.black}}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 
@@ -630,6 +671,7 @@ const config = getTitleConfig();
                 status: route?.jobStatus,
                 interfacenumber: route?.interfacenumber,
                 custName: route?.customerName,
+                woName: route?.woName ?? '' 
               });
             }}>
             <Text
@@ -670,7 +712,7 @@ const config = getTitleConfig();
         params={DYNAMICHEADER}
       />
       <WorkFlowHeaderModal
-        handleWorkFlowHeaderModal={() => setWorkFlowsHeaderModalVisable(false)}
+        handleWorkFlowHeaderModal={handleCloseWorkflowModal}
         handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
         navigation={navigation}
         route={route}
@@ -680,7 +722,7 @@ const config = getTitleConfig();
         handleNewStatusPush={handleNewStatusPush}
       />
       <DetailHeaderModal
-        handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+        handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
         navigation={navigation}
         route={route}
@@ -774,8 +816,8 @@ const styles = StyleSheet.create({
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: iconSize => ({
     marginTop: 3,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
 
   threeViews: orientation => ({
@@ -795,14 +837,15 @@ const styles = StyleSheet.create({
   }),
   filterMainTop: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 12) / 100,
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'flex-end',
+    alignItems: 'center',
   },
   backButtonView: {
     width: (WINDOWWIDTH * 5) / 100,
   },
   titileView: {
-    width: (WINDOWWIDTH * 80) / 100,
+    width: (WINDOWWIDTH * 75) / 100,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

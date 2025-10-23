@@ -1,19 +1,20 @@
-import React, {useRef} from 'react';
+import React, {useRef,useState} from 'react';
 import {View, Modal, TouchableOpacity,StyleSheet} from 'react-native';
 import {
   Camera,
   useCameraDevices,
   useCameraPermission,
+  useCameraFormat,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
+import { useFontSize } from '../../components/FontSizeContext';
 import Exif from 'react-native-exif';
 import ImageResizer from 'react-native-image-resizer';
 import {
   ModalPositions,
 } from '../../utils/Values';
-
 
 const CameraModal = ({
   handleCameraModal,
@@ -30,8 +31,43 @@ const CameraModal = ({
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
 
-  const device = cameraFlip ? devices[1] : devices[0];
+  const allDevices = Object.values(devices);
 
+  const backCamera = allDevices.find(
+    d =>
+      d.position === 'back' && d.physicalDevices?.includes('wide-angle-camera'),
+  );
+  const frontCamera = allDevices.find(d => d.position === 'front');
+  const device = cameraFlip ? frontCamera : backCamera;
+  const format = useCameraFormat(device, [
+    { fps: 60 },
+    { autoFocusSystem: 'phase-detection' },
+    { photoResolution: 'max' }, // Max resolution for sharp photos
+    { videoResolution: 'max' },
+  ]);
+  const [cameraDevice, setCameraDevice] = useState(null);
+  const [zoom, setZoom] = useState(1);
+
+  // // Dynamic selection of correct camera to avoid zoom issues on iPhone Pro/Pro Max
+  // React.useEffect(() => {
+  //   if (devices.back?.devices?.length) {
+  //     const wideCamera = devices.back.devices.find(
+  //       d => d.deviceType === 'wide-angle-camera',
+  //     );
+
+  //     const selectedDevice =
+  //       wideCamera ||
+  //       devices.back.devices.reduce((prev, curr) => {
+  //         return prev.minZoom < curr.minZoom ? prev : curr;
+  //       });
+
+  //     setCameraDevice(selectedDevice);
+  //     setZoom(selectedDevice.minZoom ?? 1);
+  //   }
+  //   return () => setcameraSwitch(false);
+  // }, [devices, cameraFlip]);
+
+  // Capture photo with high resolution and auto focus
   const capturePhoto = async () => {
     if (cameraRef.current) {
       try {
@@ -39,7 +75,7 @@ const CameraModal = ({
         const photo = await cameraRef.current.takePhoto({
           qualityPrioritization: 'quality',
           flash: 'off',
-          enableShutterSound: false,
+          enableShutterSound: true,
         });
         Exif.getExif(photo.path)
           .then(exifData => {
@@ -49,7 +85,7 @@ const CameraModal = ({
               exifData?.ImageHeight,
               'JPEG',
               80,
-              cameraFlip ? -90 : 0,
+              0,
             ) // 0 = no forced rotation
               .then(async resizedImage => {
                 const imageData = {
@@ -59,7 +95,7 @@ const CameraModal = ({
                 };
                 await takePicture(imageData);
               })
-              .catch(err => {});
+              .catch(err => { });
           })
           .catch(error => {});
       } catch (error) {
@@ -69,13 +105,13 @@ const CameraModal = ({
       }
     }
   };
-
-  if (device == null && !hasPermission) return <View />;
+  if (device == null || !hasPermission) return <View />;
 
   return (
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleCameraCloseModal}>
@@ -83,6 +119,7 @@ const CameraModal = ({
           <Camera
             ref={cameraRef}
             style={styles.preview}
+            format={format}
             device={device}
             isActive={true}
             photo={true}
@@ -91,6 +128,7 @@ const CameraModal = ({
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
             outputOrientation="preview"
+            zoom={zoom}
           />
          <TouchableOpacity
     style={styles.closeButton}

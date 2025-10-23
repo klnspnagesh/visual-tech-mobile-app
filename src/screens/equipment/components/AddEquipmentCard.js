@@ -60,38 +60,59 @@ const AddEquipmentCard = ({
   let orientation = HandleModeChange();
   const {setworkflows, setWorkOrderList} = useTabData();
 
-  const handlewfEqpt = async (item,type) => {
+   
+  const handlewfEqpt = async (item, type) => {
     if (globalProcessing) return;
+  
     setGlobalProcessing(true);
     setBulkSave(true);
-    const equipment = await getEquipmentBasedOnWoWfId(woWfId,sono);
-    if (equipment?.length > 0) {
-      await equipmentDelete(
-        equipment[0]?.equipment_id,
-        sono,
-        woWfId,
-      );
-      await deleteEquipmentByIdLocal(
-        String(equipment[0]?.equipment_id),
-        woWfId,
-        [woWfId],
-        sono,
-        custNo,
-      );
-    }
-    if(type === 'delete'){
-      getWoWfEquipmentList();
-      getCustomerEquipmentList(route);
-      setGlobalProcessing(false);
-      setBulkSave(false);
-      return;
-    }
-    const uuidNo = await generateUuiduuidv4();
-    const transId = await getTransactionIdFun(uuidNo);
-    const userId = await getUserFromStorageAsync(Strings.TECH_ID);
-    const isConnected = await InternetConnectionCheck();
-
-    // if (isConnected) {
+  
+    try {
+      const equipment = await getEquipmentBasedOnWoWfId(woWfId, sono);
+  
+      // Delete existing equipment if any
+      if (equipment?.length > 0) {
+        const woWfIds = [woWfId]
+        db.transaction(tx => {
+          for (let i = 0; i < woWfIds?.length; i++) {
+            tx.executeSql(
+              `UPDATE work_order_workflow
+                   SET equipment_id = ?
+                   WHERE work_order_workflow_id = ?`,
+              ['', MathTruncHandler(woWfIds[i])],
+              () => {
+                resolve({
+                  success: true,
+                  message: 'workflow updated',
+                });
+              },
+              (tx, error) => {
+                console.error('workflow Update failed:', error);
+                reject({
+                  success: false,
+                  message: 'workflow update failed',
+                  error,
+                });
+              },
+            );
+          }
+        });        
+      }
+  
+      // If deleting only
+      if (type === 'delete') {
+        await getWoWfEquipmentList();
+        await getCustomerEquipmentList(route);
+         removeFromCurrentEquipments(item); 
+        return;
+      }
+  
+      // Create new equipment link
+      const uuidNo = await generateUuiduuidv4();
+      const transId = await getTransactionIdFun(uuidNo);
+      const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const isConnected = await InternetConnectionCheck();
+  
       const request_body = {
         device_local_db_id: 0,
         device_id: '',
@@ -102,81 +123,78 @@ const AddEquipmentCard = ({
         equipmentid: MathTruncHandler(item?.equipment_id),
         reference_type: notesTagsTypes.work_order_work_flow,
       };
-
-      const resOfUpdateWoWfEquip = await updateWoWfEquipment(request_body);
-    // }
-    if (backWardItem && 'step_complete' in backWardItem) {
-      const updatedBackWardItem = {...backWardItem, step_complete: 1};
-      await backwardworkflowfun(updatedBackWardItem, false);
-    }
-
-    await createWorkflowEquipFun(
-      setworkflows,
-      setWorkOrderList,
-      woWfId,
-      item,
-      sono,
-      isConnected,
-    );
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `UPDATE work_order_workflow 
-           SET equipment_id = ? 
-           WHERE work_order_workflow_id = ?`,
-          [item?.equipment_id, woWfId],
-          (tx, updateResults) => {
-            if (updateResults.rowsAffected > 0) {
-              db.transaction(tx => {
+  
+      await updateWoWfEquipment(request_body);
+  
+      if (backWardItem && 'step_complete' in backWardItem) {
+        const updatedBackWardItem = { ...backWardItem, step_complete: 1 };
+        await backwardworkflowfun(updatedBackWardItem, false);
+      }
+  
+      await createWorkflowEquipFun(
+        setworkflows,
+        setWorkOrderList,
+        woWfId,
+        item,
+        sono,
+        isConnected,
+      );
+  
+      // Update workflow and insert into work_order_equipment if needed
+      await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `UPDATE work_order_workflow
+             SET equipment_id = ?
+             WHERE work_order_workflow_id = ?`,
+            [item?.equipment_id, woWfId],
+            (tx, updateResults) => {
+              if (updateResults.rowsAffected > 0) {
                 tx.executeSql(
-                  `SELECT * FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?`,
+                  `SELECT * FROM work_order_equipment
+                   WHERE equipment_id = ? AND work_order_id = ?`,
                   [item?.equipment_id, sono],
                   (tx, selectResults) => {
                     if (selectResults.rows.length <= 0) {
-                      db.transaction(tx => {
-                        tx.executeSql(
-                          `INSERT INTO work_order_equipment (equipment_id, work_order_id, sponsor_id, created_date, modified_date, created_by, modified_by ,transaction_id)
-                           VALUES (?, ?, ?, ?, ?, ?, ? , ?)`,
-                          [
-                            item?.equipment_id,
-                            sono,
-                            item?.sponsor_id,
-                            item?.created_date || 'not available',
-                            '',
-                            userId,
-                            0,
-                            transId,
-                          ],
-                          (tx, insertResults) => {},
-                        );
-                      });
+                      tx.executeSql(
+                        `INSERT INTO work_order_equipment
+                         (equipment_id, work_order_id, sponsor_id, created_date, modified_date, created_by, modified_by, transaction_id)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                        [
+                          item?.equipment_id,
+                          sono,
+                          item?.sponsor_id,
+                          item?.created_date || 'not available',
+                          '',
+                          userId,
+                          0,
+                          transId,
+                        ],
+                      );
                     }
                   },
                 );
-              });
-            }
-            resolve({
-              success: true,
-              message: `workflow updated`,
-            });
-
-            // saveFlagForTabRender(true);
-            navigation.goBack();
-            setGlobalProcessing(false);
-            setBulkSave(false);
-          },
-          (tx, error) => {
-            reject({
-              success: false,
-              message: 'Failed to update workflow',
-              error,
-            });
-            setGlobalProcessing(false);
-          },
-        );
+              }
+              resolve();
+            },
+            (tx, error) => reject(error),
+          );
+        });
       });
-    });
+  
+      navigation.goBack();
+      return { success: true, message: 'Workflow updated' };
+  
+    } catch (error) {
+      console.error('Error in handlewfEqpt:', error);
+      return { success: false, message: 'Error updating workflow', error };
+    } finally {
+      // Always reset loading states
+      setGlobalProcessing(false);
+      setBulkSave(false);
+    }
   };
+ 
 
   return (
     <View style={{flex: 1, width: '100%'}}>
@@ -191,6 +209,7 @@ const AddEquipmentCard = ({
               }
             } else if (pageName === Strings.WOWORKFLOWS) {
               await handlewfEqpt(item,'add');
+              removeFromCurrentEquipments(item); 
             }
           } else {
             await handleEqipCard(item);
@@ -207,13 +226,15 @@ const AddEquipmentCard = ({
           </Text>
           {type === 'woEpmnt' && (
             <TouchableOpacity
-           onPress={async () => {
+            onPress={async () => {
               if (pageName === 'workorder') {
                 removeFromCurrentEquipments(item);  
               }
               else{
                 await handlewfEqpt(item,'delete');
+               
               }
+
             }}
           >
               <Icon

@@ -9,7 +9,7 @@ import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
   try {
@@ -151,7 +151,7 @@ async function fetchTechnicians(_techId, workorder) {
         tx => {
           tx.executeSql(
             'SELECT * FROM assignment WHERE work_order_id=? AND sponsor_id=?',
-            [workorder, loggedInSponsor],
+            [MathTruncHandler(workorder), loggedInSponsor],
             async (_, res) => {
               const techs = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -403,28 +403,28 @@ export const getwoAttachmentDetails = async work_order_id => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
+                  const item = results.rows.item(i);
                   attachmentArray.push({
-                    attachment_name: results.rows.item(i).file_name,
-                    attachment_type: results.rows.item(i).file_type,
-                    company_id: results.rows.item(i).sponsor_id,
-                    customer_id: results.rows.item(i).customer_id,
-                    equipment_id: results.rows.item(i).equipment_id,
-                    file_type: results.rows.item(i).file_type,
-                    id: results.rows.item(i).id,
-                    reference_type: results.rows.item(i).reference_type,
-                    reference_id: results.rows.item(i).reference_id,
-                    technician_id: results.rows.item(i).technician_id,
-                    file_path: results.rows.item(i).path_url,
-                    original_file_path: results.rows.item(i).original_path_url,
-                    workorder_id: results.rows.item(i).work_order_id,
-                    workorder_step_id: results.rows.item(i).workorder_step_id,
+                    attachment_name: item?.file_name,
+                    attachment_type: item?.file_type,
+                    company_id: item?.sponsor_id,
+                    customer_id: item?.customer_id,
+                    equipment_id: item?.equipment_id,
+                    file_type: item?.file_type,
+                    id: item?.id,
+                    reference_type: item?.reference_type,
+                    reference_id: item?.reference_id,
+                    technician_id: item?.technician_id,
+                    file_path: item?.path_url,
+                    original_file_path: item?.original_path_url,
+                    workorder_id: item?.work_order_id,
+                    workorder_step_id: item?.workorder_step_id,
                     workorder_workflow_id:
-                      results.rows.item(i).workorder_workflow_id,
+                      item?.workorder_workflow_id,
                   });
                 }
               }
             }
-
             resolve(attachmentArray);
           },
           error => {
@@ -581,11 +581,10 @@ export const getadditionalFields = (wono, additionalFields) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order WHERE work_order_id = ?',
-        [wono],
+        [MathTruncHandler(wono)],
         (_tx, results) => {
           if (results.rows.length > 0) {
             const workOrderDetails = results.rows.item(0);
-
             const updatedFields = additionalFields?.map((field, i) => {
               const fieldName = field?.master_field;
               const updatedValue = workOrderDetails[fieldName] ?? '';
@@ -607,6 +606,7 @@ export const getadditionalFields = (wono, additionalFields) => {
 };
 
 const customerContactDetail = async contactId => {
+  console.log(contactId,"contactIdcontactId::::::")
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -724,7 +724,6 @@ export async function fetchDetails(
        bill_comment:woDetails[0]?.bill_comment,
       call_type_code: woDetails[0]?.call_type_code || '',
     };
-
     return serviceOrder;
   } catch (error) {
     throw error;

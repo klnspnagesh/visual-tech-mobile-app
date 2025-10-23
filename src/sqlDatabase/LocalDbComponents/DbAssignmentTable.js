@@ -95,7 +95,6 @@ export const insertWOinAssignmentTable = async (
               }
             },
             error => {
-              console.error(' Error checking record existence:', error);
               reject(error);
             },
           );
@@ -135,12 +134,10 @@ export const insertWOinAssignmentTable = async (
                 },
               );
             } else {
-              console.warn(` No rows affected for ${techCode}`);
             }
           }
         },
         error => {
-          console.error(` Transaction error:`, error);
           reject(error);
         },
       );

@@ -32,6 +32,7 @@ const WorkflowIsOnWorkOrderModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>

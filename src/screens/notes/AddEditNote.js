@@ -9,9 +9,7 @@ import {
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {
-  addWorkFlowNotesAsync,
-} from '../../services/NotesService';
+import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -215,12 +213,10 @@ const AddEditNote = ({navigation, route}) => {
           const response = await addWorkFlowNotesAsync(
             noteId,
             isCustomerNotes === true ? custNo : sono,
-
             sono ? sono : 0,
             isCustomerNotes === true
               ? notesTagsTypes.customer
               : notesTagsTypes.work_order,
-
             requestBody,
             isCustomerNotes,
             custNo,
@@ -231,7 +227,6 @@ const AddEditNote = ({navigation, route}) => {
             item,
             noteIdForUrl,
           );
-
           const {data} = response;
 
           res = {
@@ -278,7 +273,6 @@ const AddEditNote = ({navigation, route}) => {
               item,
               noteIdForUrl,
             );
-
             res = {
               data: {
                 note: {
@@ -298,7 +292,9 @@ const AddEditNote = ({navigation, route}) => {
             };
 
             if (route.params?.postEditGoBack) {
-              navigation.goBack();
+              SubNavigation({
+                navigation: navigation.goBack(),
+              });
             }
           } else {
             Alert.alert('Please edit the note before saving.');
@@ -306,7 +302,6 @@ const AddEditNote = ({navigation, route}) => {
             return;
           }
         }
-
         if (isEquipmentNotes) {
           if (res?.success) {
             [res.data.note.owner] = [res.data.note.owner_id];
@@ -350,7 +345,6 @@ const AddEditNote = ({navigation, route}) => {
         } else if (isCustomerNotes) {
           if (res?.success) {
             handleCustomerSelectedNoteId(res?.data?.note);
-
 
             setDiscription('');
             setTitle('');
@@ -419,7 +413,6 @@ const AddEditNote = ({navigation, route}) => {
       };
       setNoteLoading(true);
       if (isConnected) {
-
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -446,13 +439,12 @@ const AddEditNote = ({navigation, route}) => {
 
         route.params.editNoteForStepSoftReload(
           item?.note_id,
-          route?.params?.i?.workorder_step_id,
+          item.reference_id,
           item.reference_type,
           res?.data?.notesResponse,
         );
         navigation.goBack();
       } else {
-
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -478,7 +470,6 @@ const AddEditNote = ({navigation, route}) => {
         );
 
         if (res.success) {
-
           const target = res?.data?.notesResponse;
           route.params.editNoteForStepSoftReload(
             target,
@@ -519,7 +510,6 @@ const AddEditNote = ({navigation, route}) => {
       const moment = require('moment');
       setNoteLoading(true);
       if (isConnected) {
-
         const responseBody = {
           content: discription || '',
           date_created: moment().toDate(),
@@ -562,7 +552,6 @@ const AddEditNote = ({navigation, route}) => {
         route.params.addNoteForStepSoftReload(res?.data?.notesResponse);
         navigation.goBack();
       } else {
-
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -615,7 +604,9 @@ const AddEditNote = ({navigation, route}) => {
     <SafeAreaView style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
         <View style={NotesStyles.arrowMargin3}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -693,7 +684,9 @@ const AddEditNote = ({navigation, route}) => {
                 <View style={styles.inlineissue} />
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -705,7 +698,9 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -720,34 +715,36 @@ const AddEditNote = ({navigation, route}) => {
               {route.params.isWorkflowsAdd ? (
                 route.params.isWorkflows ? (
                   !noteLoading ? (
-                    <TouchableOpacity onPress={forWorkflowAddNote}>
-                      <View>
-                        <Icon
-                          name={Strings.ADD}
-                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                          color={flag ? Colors.shadow : Colors.gray1}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  ) : (
-                    <NoteSaveLoader />
-                  )
-                ) : !noteLoading ? (
-                  <TouchableOpacity onPress={addEditNoteFun}>
-                    <View>
+                    <TouchableOpacity
+                      onPress={forWorkflowAddNote}
+                      hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
-                    </View>
+                    </TouchableOpacity>
+                  ) : (
+                    <NoteSaveLoader />
+                  )
+                ) : !noteLoading ? (
+                  <TouchableOpacity
+                    onPress={addEditNoteFun}
+                    hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
+                    <Icon
+                      name={Strings.ADD}
+                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
                   </TouchableOpacity>
                 ) : (
                   <NoteSaveLoader />
                 )
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity onPress={forWorkflowEditNote}>
+                  <TouchableOpacity
+                    onPress={forWorkflowEditNote}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
                       <Icon
                         name={Strings.ADD}
@@ -760,7 +757,9 @@ const AddEditNote = ({navigation, route}) => {
                   <NoteSaveLoader />
                 )
               ) : !noteLoading ? (
-                <TouchableOpacity onPress={addEditNoteFun}>
+                <TouchableOpacity
+                  onPress={addEditNoteFun}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
                     <Icon
                       name={Strings.ADD}
@@ -779,7 +778,9 @@ const AddEditNote = ({navigation, route}) => {
                 <View style={styles.inlineissue} />
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -791,7 +792,9 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -806,7 +809,9 @@ const AddEditNote = ({navigation, route}) => {
               {route.params.isWorkflowsAdd ? (
                 route.params.isWorkflows ? (
                   !noteLoading ? (
-                    <TouchableOpacity onPress={forWorkflowAddNote}>
+                    <TouchableOpacity
+                      onPress={forWorkflowAddNote}
+                      hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View>
                         <Icon
                           name={Strings.ADD}
@@ -819,7 +824,9 @@ const AddEditNote = ({navigation, route}) => {
                     <NoteSaveLoader />
                   )
                 ) : !noteLoading ? (
-                  <TouchableOpacity onPress={addEditNoteFun}>
+                  <TouchableOpacity
+                    onPress={addEditNoteFun}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
                       <Icon
                         name={Strings.ADD}
@@ -833,7 +840,9 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity onPress={forWorkflowEditNote}>
+                  <TouchableOpacity
+                    onPress={forWorkflowEditNote}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
                       <Icon
                         name={Strings.ADD}
@@ -846,7 +855,9 @@ const AddEditNote = ({navigation, route}) => {
                   <NoteSaveLoader />
                 )
               ) : !noteLoading ? (
-                <TouchableOpacity onPress={addEditNoteFun}>
+                <TouchableOpacity
+                  onPress={addEditNoteFun}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
                     <Icon
                       name={Strings.ADD}
@@ -915,11 +926,7 @@ const AddEditNote = ({navigation, route}) => {
           <Text style={[styles.jobStatusStyle(fontSize)]}>{prevStatus}</Text>
         </View>
       </View>
-      <View
-        style={[
-          styles.bottomLine(orientation),
-        ]}
-      />
+      <View style={[styles.bottomLine(orientation)]} />
 
       <View style={NotesStyles.descriptionView2}>
         <TextInput

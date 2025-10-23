@@ -28,6 +28,7 @@ import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
 import EquipmentUiStyles from '../../equipment/EquipmentUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  getCountryCodeFromName,
   ORIGINALCUSTOMERMASTERFIELDS,
   PREFERENCES,
   Varaitions,
@@ -46,7 +47,7 @@ import CreateContactModal from '../../workorder/workorder/createWo/CreateContact
 import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {getImageUri} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {getSponsorCountry, getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -61,6 +62,8 @@ import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -101,6 +104,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     additionalField: useRef(new Map()),
   };
   let orientation = HandleModeChange();
+    const {saveFlagForTabRender} = useTabData();
 
 
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -131,9 +135,8 @@ const CustomerEditScreen = ({route, navigation}) => {
         ? {...field, value: formattedDate}
         : field;
     });
-
-    setcustAdditionalFields(updatedFields);
     handleAddFieldDateModal();
+    setcustAdditionalFields(updatedFields);
   };
 
   const getSelectedFieldDate = () => {
@@ -173,7 +176,9 @@ const CustomerEditScreen = ({route, navigation}) => {
           Platform.OS === 'ios' && {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
           },
-        ]}>
+        ]}
+        pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
+        >
           <Text style={styles.addItemTextStyle(fontSize)}>
             {item?.name}
             {':'}
@@ -181,14 +186,12 @@ const CustomerEditScreen = ({route, navigation}) => {
               <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
             )}
           </Text>
-
         {item?.additional === true &&
-        item?.edit === true &&
         item?.control_type === 'Date' ? (
           <TouchableOpacity
             onPress={() => showDatePicker(index, item.field_id, item)}>
             <View
-              style={{
+              style={[{
                 flexDirection: 'row',
                 paddingHorizontal: 8,
                 borderColor: Colors.TXTINPT,
@@ -200,7 +203,9 @@ const CustomerEditScreen = ({route, navigation}) => {
                   orientation === Varaitions.LANDSCAPE
                     ? (WINDOWHEIGHT * 56) / 100
                     : (WINDOWWIDTH * 62) / 100,
-              }}>
+              },
+              styles.fieldDisable(handleDisabledAdditionalField(item))
+              ]}>
               <Icon name="calendar" size={18} color="gray" />
               <Text
                 style={{
@@ -213,7 +218,6 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
         ) : item?.additional === true &&
-          item?.edit === true &&
           item?.control_type === 'Browse' ? (
           <View
             style={{
@@ -239,20 +243,24 @@ const CustomerEditScreen = ({route, navigation}) => {
                 );
               }}
               heightHandlerValues={heightHandlerValues}
+              isDisabled={handleDisabledAdditionalField(item)}
             />
           </View>
         ) : (
           <>
             {item?.additional &&
-              item?.edit === true &&
               item?.control_type !== 'Date' &&
               Number(item?.browse) <= 0 && (
                 <TextInput
-                  style={styles.custAddInputStyle(
-                    validationErrors[item.name],
-                    item,
-                    fontSize,
-                  )}
+                  style={[
+                    styles.custAddInputStyle(
+                      validationErrors[item.name],
+                      item,
+                      fontSize,
+                    ),
+                    {paddingTop: 8},
+                    styles.fieldDisable(handleDisabledAdditionalField(item))
+                  ]}
                   multiline={true}
                   placeholder={
                     item?.control_type === 'Character'
@@ -405,6 +413,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     if (custRes.success) {
       navigation.goBack();
       enableBackButton();
+      saveFlagForTabRender(true);
     } else {
       return;
     }
@@ -427,11 +436,34 @@ const CustomerEditScreen = ({route, navigation}) => {
     const getContactData = async () => {
       try {
         const res = await getContactList(custNo);
-        setcustomerAllContactsList(res);
+        const updatedContacts = await fetchFormattedPhone(res);
+        setcustomerAllContactsList(updatedContacts);
       } catch (error) {}
     };
     getContactData();
   }, [custNo]);
+
+  const fetchFormattedPhone = async (contactList) => {
+    const sponsorCountry = await getSponsorCountry();
+  
+    const updatedContacts = await Promise.all(
+      contactList.map(async (item) => {
+        const parsedNumber = parsePhoneNumberFromString(
+          item?.telephone,
+          getCountryCodeFromName(sponsorCountry?.country) || 'US'
+        );
+        const formattedPhone =
+          parsedNumber && isValidPhoneNumber(parsedNumber.number)
+            ? parsedNumber.formatNational()
+            : item?.telephone;
+        return {
+          ...item,
+          telephone: formattedPhone,
+        };
+      })
+    );
+    return updatedContacts;
+  };
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
@@ -453,7 +485,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     if (!viewRef || !scrollRef?.current) return;
 
     InteractionManager.runAfterInteractions(() => {
-      viewRef.measureLayout(
+      viewRef?.measureLayout(
         scrollRef.current,
         (x, y) => {
           scrollRef.current.scrollTo({y, animated: true});
@@ -548,9 +580,14 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   const isFieldVisible = fieldName =>
     showHideFields?.some(
-      item => item?.master_field === fieldName && item?.edit,
+      item => item?.master_field === fieldName && (item?.edit || item?.view),
     );
 
+  const handleDisabledField = fieldName => {
+   return showHideFields?.some(
+      item => item?.master_field === fieldName && (!item?.edit && item?.view)
+    );
+  }
   const isCustomerNameFieldVisible = isFieldVisible(
     ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME,
   );
@@ -588,8 +625,12 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   const filteredAdditionalFields = custAdditionalFields?.filter((field)=>(
-    field?.additional === true && field?.edit === true
+    field?.additional === true && (field?.edit === true || field?.view === true)
   ));
+
+  const handleDisabledAdditionalField = item => {
+    return (!item?.edit && item?.view);
+  }
 
   return (
     
@@ -598,7 +639,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
-        <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
+        <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
           disabled={Boolean(activeDropdownId) || spinnerSave}
@@ -632,6 +673,7 @@ const CustomerEditScreen = ({route, navigation}) => {
           {!spinnerSave ? (
             <TouchableOpacity
               onPress={onSaveEditFun}
+              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
               disabled={Boolean(activeDropdownId)}>
               <SaveIcon width={25} height={25} style={{color: 'black'}} />
             </TouchableOpacity>
@@ -646,6 +688,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}
+        automaticallyAdjustKeyboardInsets={true}
         scrollEnabled={!dropdownZIndex}
         ref={scrollRef}>
         <View style={{flex: 1}}>
@@ -689,7 +732,12 @@ const CustomerEditScreen = ({route, navigation}) => {
                     </View>
 
                     <View
-                      style={styles.custnameInputView(validationErrors.name, orientation)}>
+                      style={[ 
+                        styles.custnameInputView(validationErrors.name, orientation),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME))
+                      ]}
+                      pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME) ? 'none' : 'auto'}
+                      >
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
                           style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
@@ -701,6 +749,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                             validationErrors.name = false;
                             setCustomerData({...customerData, name: text});
                           }}
+                          returnKeyType="done"
                         />
                       </View>
                     </View>
@@ -732,11 +781,15 @@ const CustomerEditScreen = ({route, navigation}) => {
                         )}
                       </Text>
                     </View>
-                    <TouchableOpacity disabled={Boolean(activeDropdownId)}>
+                    <TouchableOpacity disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}>
                       <View
-                        style={styles.custnameInputView(
+                        style={[styles.custnameInputView(
                           validationErrors.telephone,orientation
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE) ? 'none' : 'auto'}
+                        >
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
                             style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -785,7 +838,12 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </Text>
                     </View>
                     <View
-                      style={styles.custnameInputView(validationErrors.email,orientation)}>
+                      style={[
+                        styles.custnameInputView(validationErrors.email,orientation),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL))
+                      ]}
+                      pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL) ? 'none' : 'auto'}
+                      >
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
                           style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -830,9 +888,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                     </View>
 
                     <View
-                      style={styles.custnameInputView(
+                      style={[styles.custnameInputView(
                         validationErrors.address,orientation
-                      )}>
+                      ),
+                      styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS))
+                      ]}
+                      pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS) ? 'none' : 'auto'}
+                      >
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
                           style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -878,9 +940,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </View>
 
                       <View
-                        style={styles.custnameInputView(
+                        style={[styles.custnameInputView(
                           validationErrors.city, orientation
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY) ? 'none' : 'auto'}
+                        >
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
                             style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -926,9 +992,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </View>
 
                       <View
-                        style={styles.custnameInputView(
+                        style={[styles.custnameInputView(
                           validationErrors.state, orientation
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE) ? 'none' : 'auto'}
+                        >
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
                             style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -972,9 +1042,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </View>
 
                       <View
-                        style={styles.custnameInputView(
+                        style={[styles.custnameInputView(
                           validationErrors.country, orientation
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY) ? 'none' : 'auto'}
+                        >
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
                             style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -1020,9 +1094,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </View>
 
                       <View
-                        style={styles.custnameInputView(
+                        style={[styles.custnameInputView(
                           validationErrors.zip_code, orientation
-                        )}>
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE))
+                        ]}
+                        pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE) ? 'none' : 'auto'}
+                        >
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
                             style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -1088,7 +1166,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                               <View style={styles.cardFlexRow}>
                                 <TouchableOpacity
                                   style={styles.UserIconView}
-                                  disabled={Boolean(activeDropdownId)}
+                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT)}
                                   onPress={() => {
                                     setEditContactModal(!editContactModal);
                                     handleEditDetails(data);
@@ -1204,6 +1282,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
+        display="inline"
         // onReset={() => {
         //   const formattedDate = '';
         //   const updatedFields = custAdditionalFields?.map((field, i) => {
@@ -1215,6 +1294,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         //   setcustAdditionalFields(updatedFields);
         //   handleAddFieldDateModal();
         // }} // Your reset function
+        clearTextIOS="Reset" // Optionally customize the button text
       />
     </KeyboardAvoidingView>
     </SafeAreaView>
@@ -1348,5 +1428,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
     marginRight: 10,
     // marginBottom: 2,
+  }),
+  fieldDisable: (value) => ({
+    backgroundColor: value ? Colors.gray5 : '',
   }),
 });

@@ -25,7 +25,7 @@ import {
 import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -76,8 +76,11 @@ export const addWorkFlowNotesAsync = async (
     const referenceId = refId ? refId : wo;
     const requestUrl =
       Environment.ninePackUrl +
-      `/notes/addNoteswithuuid?woId=${MathTruncHandler(sono)}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(referenceId)}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
-
+      `/notes/addNoteswithuuid?woId=${MathTruncHandler(
+        sono,
+      )}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(
+        referenceId,
+      )}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
 
      insertTransactionFun(
       'Notes',
@@ -94,7 +97,7 @@ export const addWorkFlowNotesAsync = async (
     const network = await InternetConnectionCheck();
     const transId = await getTransactionIdFun(uuidNo1);
     const obj = {
-      device_local_db_id:transId[0]?.transaction_id, //client side transaction id
+      device_local_db_id: transId[0]?.transaction_id, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
       uuid: uuidNo1,
@@ -162,7 +165,6 @@ export const addWorkFlowNotesAsync = async (
       return resJson;
     } else {
       // Offline mode
-
       const res = await offlinenote(
         MathTruncHandler(sono),
         inpObj,
@@ -330,7 +332,6 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
       await RNFetchBlob.config({
         trusty: true,
       })

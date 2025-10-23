@@ -47,7 +47,7 @@ const NoteEditDeleteModal = ({
   const actionStyles = action ? styles.modalContent5 : styles.modalContent6;
   return (
     <View>
-      <Modal visible={visible} animationType="fade" transparent>
+      <Modal visible={visible} animationType="fade" transparent supportedOrientations={['portrait', 'landscape']}s>
         <TouchableOpacity
           activeOpacity={1}
           style={styles.modalContainer5}
@@ -64,7 +64,7 @@ const NoteEditDeleteModal = ({
               },
             ]}>
             {userID === item?.owner && (
-              <TouchableOpacity
+              <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 onPress={() => {
                   const {date_created, ...newItem} = item;
                   SubNavigation({
@@ -92,7 +92,7 @@ const NoteEditDeleteModal = ({
               </TouchableOpacity>
             )}
             {userID === item?.owner && (
-              <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
+              <TouchableOpacity onPress={() => setNoteDeleteModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <View style={WoDetailsStyles.iconandText}>
                   <Icon
                     name="trash"
@@ -105,7 +105,7 @@ const NoteEditDeleteModal = ({
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+            <TouchableOpacity onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <View style={WoDetailsStyles.iconandText3}>
                 <Icon
                   name="book"
@@ -119,8 +119,7 @@ const NoteEditDeleteModal = ({
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
-      </Modal>
-      <NotesHistoryModal
+        <NotesHistoryModal
         handleNotesHistoryModal={() => {
           handleCloseFun();
           onClose;
@@ -143,6 +142,8 @@ const NoteEditDeleteModal = ({
         params={params}
         onClose={onClose}
       />
+      </Modal>
+    
     </View>
   );
 };

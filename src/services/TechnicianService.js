@@ -49,18 +49,15 @@ export const getTechnicianAync = async () => {
                   const data = rows.raw();
                   resolve(data);
                 } catch (dataError) {
-                  console.error('Error while processing data:', dataError);
                   reject(dataError);
                 }
               },
               (_, error) => {
-                console.error('SQL error:', error);
                 reject(error);
               },
             );
           });
         } catch (transactionError) {
-          console.error('Transaction error:', transactionError);
           reject(transactionError);
         }
       });

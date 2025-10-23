@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,48 +9,52 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import {CodeField} from 'react-native-confirmation-code-field';
-import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
+import { CodeField } from 'react-native-confirmation-code-field';
+import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import {
   FontsValues,
   getPersistentDeviceId,
   increaseFontSize,
   JustifyContentProps,
 } from '../../utils/Values';
-import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {TOKEN, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { TOKEN, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {loginAsync} from '../../services/AuthService';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {dropqueries} from '../../sqlDatabase/Script.json';
+import { dropqueries } from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import LocationService from '../../services/LocationService';
 import {
   CustomisedBGActions,
   scheduleUploadTransactions,
-} from '../../services/CustomisedBGActions';
+} from '../../services/CustomisedBGActions.android';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 
 
-const EnterPassCode = ({navigation, route, routeCallBack}) => {
-  
-  const {handleUsePasswordLoginHide, isFromPinManager, handleIsFromPinManager,isPinVerified} = UseAppContext();
+const EnterPassCode = ({ navigation, route, routeCallBack }) => {
+  const {
+    handleUsePasswordLoginHide,
+    isFromPinManager,
+    handleIsFromPinManager,
+    isPinVerified,
+  } = UseAppContext();
   const orientation = HandleModeChange();
-  const {fontSize} = useFontSize();
+  const { fontSize } = useFontSize();
   const [value, setValue] = useState('');
   const [attempts, setAttempts] = useState(0); // Track number of incorrect attempts
   const [verifyFailed, setVerifyFailed] = useState(false);
@@ -81,7 +85,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
       params: '',
       navigation: navigation,
     });
-    await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => {});
+    await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
     Platform.OS === 'ios'
       ? await RNFetchBlob.fs
         .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
@@ -90,7 +94,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
         .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
         .then(data => { });
     handleUsePasswordLoginHide();
-    await routeCallBack(false, undefined)
+    await routeCallBack(false, undefined);
     await handleIsFromPinManager(false);
   };
   useEffect(() => {
@@ -111,11 +115,13 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
                 await saveUserInLocalStorageAsync(0, 'DownloadCount');
-                const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
+                const state = await getUserFromStorageAsync(
+                  Strings.PERSISTENCE_KEY,
+                );
                 refreshTokenFunction();
                 // just replace to Homepage
-                routeCallBack(true,state)
-                handleIsFromPinManager(false)
+                routeCallBack(true, state);
+                handleIsFromPinManager(false);
                 //  navigation.reset({
                 //   index: 0,
                 //   routes: [{name: 'Homepage'}],
@@ -126,9 +132,11 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                 //   navigation: navigation,
                 // });
                 setValue('');
-                CustomisedBGActions();
-                scheduleUploadTransactions();
-              } catch (error) {}
+                if (Platform.OS === 'android') {
+                  CustomisedBGActions();
+                  scheduleUploadTransactions();
+                }
+              } catch (error) { }
             } else {
               if (attempts === 2) {
                 if (storedPassCode.length > 0) {
@@ -140,7 +148,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                 } else {
                   db.transaction(tx => {
                     dropqueries.forEach(query => {
-                      tx.executeSql(query, [], (_, resultSet) => {});
+                      tx.executeSql(query, [], (_, resultSet) => { });
                     });
                   });
                   LogoutNavigation({
@@ -152,8 +160,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
               } else {
                 setAttempts(prevAttemts => prevAttemts + 1);
                 setSubterrTxt(
-                  `Invalid Pin, please try again. ${
-                    3 - (attempts + 1)
+                  `Invalid Pin, please try again. ${3 - (attempts + 1)
                   } Remaining.`,
                 );
               }
@@ -173,7 +180,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                   params: storedUser,
                   navigation: navigation,
                 });
-              } catch (error) {}
+              } catch (error) { }
             } else {
               if (attempts === 2) {
                 await AsyncStorage.removeItem(Strings.PASSCODE);
@@ -184,8 +191,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
               } else {
                 setAttempts(prevAttemts => prevAttemts + 1);
                 setSubterrTxt(
-                  `Invalid Pin, please try again. ${
-                    3 - (attempts + 1)
+                  `Invalid Pin, please try again. ${3 - (attempts + 1)
                   } Remaining.`,
                 );
                 setValue('');
@@ -198,7 +204,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             setValue(value);
           }
         }
-      } catch (error) {}
+      } catch (error) { }
     };
 
     handlePinCodeText();
@@ -224,7 +230,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
     ];
 
     return (
-      <View style={{marginTop: 5}}>
+      <View style={{ marginTop: 5 }}>
         {rows.map((row, rowIndex) => (
           <View
             key={rowIndex}
@@ -246,12 +252,12 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                   borderWidth: 2, // Add a border
                   borderColor: 'gray', // Set border color
                   shadowColor: '#000',
-                  shadowOffset: {width: 0, height: 4},
+                  shadowOffset: { width: 0, height: 4 },
                   shadowOpacity: 0.2,
                   shadowRadius: 5,
                 }}
                 onPress={() => setValue(prev => prev + num.toString())}>
-                <Text style={{fontSize: 24, color: '#000', fontWeight: 'bold'}}>
+                <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
                   {num}
                 </Text>
               </TouchableOpacity>
@@ -277,8 +283,6 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
         const inpObj = {
           name: deviceName,
           device_id: deviceToken,
-          // longitude: location['longitude'],
-          // latitude: location['latitude'],
           longitude: 0,
           latitude: 0,
         };
@@ -303,7 +307,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
         //     .catch(error => {});
         // }
       }
-    } catch (error) {}
+    } catch (error) { }
   };
 
   return (
@@ -318,93 +322,93 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
     
         <LoginHeader />
 
-        {verifyFailed ? (
-          <View style={{flex: 1, marginTop: 10}}>
-            <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
-            <Text style={styles.PinCodeTextSubTitle(fontSize)}>
-              {suberrText}
-            </Text>
-            <TouchableOpacity
-              onPress={() =>
-                LogoutNavigation({
-                  to: Strings.AUTHPAGE,
-                  params: '',
-                  navigation: navigation,
-                })
-              }>
-              <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
-                Login via password
-              </Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
-            <View style={{flex: 1, marginTop: 10}}>
+          {verifyFailed ? (
+            <View style={{ flex: 1, marginTop: 10 }}>
               <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
               <Text style={styles.PinCodeTextSubTitle(fontSize)}>
                 {suberrText}
               </Text>
-              <CodeField
-                value={value}
-                onChangeText={setValue}
-                cellCount={codeLength}
-                rootStyle={{
+              <TouchableOpacity
+                onPress={() =>
+                  LogoutNavigation({
+                    to: Strings.AUTHPAGE,
+                    params: '',
+                    navigation: navigation,
+                  })
+                }>
+                <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
+                  Login via password
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{ flex: 1, marginTop: 10 }}>
+                <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
+                <Text style={styles.PinCodeTextSubTitle(fontSize)}>
+                  {suberrText}
+                </Text>
+                <CodeField
+                  value={value}
+                  onChangeText={setValue}
+                  cellCount={codeLength}
+                  rootStyle={{
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                  editable={false}
+                  keyboardType="number-pad"
+                  renderCell={({ index, symbol, isFocused }) => (
+                    <Text
+                      key={index}
+                      style={{
+                        fontSize: 35,
+                        textAlign: 'center',
+                        color: symbol ? '#000' : 'gray',
+                        marginHorizontal: 10,
+                        paddingVertical: 5,
+                      }}>
+                      {symbol ? '●' : '●'}
+
+                    </Text>
+                  )}
+                />
+
+                {renderCustomNumberPad()}
+
+
+              </View>
+
+              <View
+                style={{
+                  paddingHorizontal: 30,
                   flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-                editable={false}
-                keyboardType="number-pad"
-                renderCell={({index, symbol, isFocused}) => (
-                  <Text
-                    key={index}
-                    style={{
-                      fontSize: 35,
-                      textAlign: 'center',
-                      color: symbol ? '#000' : 'gray',
-                      marginHorizontal: 10,
-                      paddingVertical: 5,
-                    }}>
-                    {symbol ? '●' : '●'}
-                
-                  </Text>
-                )}
-              />
-
-              {renderCustomNumberPad()}
-
-       
-            </View>
-
-            <View
-              style={{
-                paddingHorizontal: 30,
-                flexDirection: 'row',
-                justifyContent: JustifyContentProps.SPACEBETWEEN,
-                 marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '45%',
+                  justifyContent: JustifyContentProps.SPACEBETWEEN,
+                  marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '45%',
                   width:
-                       orientation === Varaitions.LANDSCAPE
-                         ? '80%'
-                         : WINDOWWIDTH,
-              }}>
-              <View>
-                {!isFromPinManager ? (
-                  <TouchableOpacity onPress={handleLogout} zIndex={1}>
-                    <Text>Use Password Login</Text>
+                    orientation === Varaitions.LANDSCAPE
+                      ? '80%'
+                      : WINDOWWIDTH,
+                }}>
+                <View>
+                  {!isFromPinManager ? (
+                    <TouchableOpacity onPress={handleLogout} zIndex={1}>
+                      <Text>Use Password Login</Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity onPress={handleCancelButton} zIndex={1}>
+                      <Text>Cancel</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+                <View>
+                  <TouchableOpacity onPress={handleDelete}>
+                    <Text>Delete</Text>
                   </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity onPress={handleCancelButton} zIndex={1}>
-                    <Text>Cancel</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-              <View>
-                <TouchableOpacity onPress={handleDelete}>
-                  <Text>Delete</Text>
-                </TouchableOpacity>
+                </View>
               </View>
             </View>
-          </View>
         )}
  
     </ScrollView>

@@ -76,7 +76,7 @@ const AddEquipHeader = ({
             )}
           </View>
         ) : (
-          <View style={styles.saveView}> </View>
+          <View style={styles.saveView} />
         )}
       </View>
       <View style={styles.subTitleView}>

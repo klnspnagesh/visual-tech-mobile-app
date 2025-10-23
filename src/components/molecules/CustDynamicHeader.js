@@ -22,7 +22,6 @@ import {
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
-
 import {
   CREATEEQUIPMENT,
   TOP_TABS_NAVIGATION,
@@ -34,7 +33,6 @@ import {
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
@@ -55,7 +53,6 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
@@ -80,8 +77,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [custEquipCount, setCustEquipCount] = React.useState(0);
   const [libraryExpanded, setLibraryExpanded] = React.useState(true);
 
-
-  const {saveFlagForTabRender} = useTabData();
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
@@ -162,7 +157,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
-        [route?.custItem],
+        [Number(route?.custItem)],
         async (_, results) => {
           if (results.rows.length > 0) {
             const customerAllData = [];
@@ -216,6 +211,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
+      setcameraSwitch(false);
       setcameraLoading(false);
       setVideoSwitch(false);
       EventRegister.emit('EventListener for Customer Library add', inpObj);
@@ -367,7 +363,7 @@ const expandAllCustomersHandle = () => {
   const getActionOnHeader = async () => {
     if (title === 'Library') {
       setDetailsHeaderModalVisable(true);
-      setAttachmentPicker(!attachmentPicker);
+      // setAttachmentPicker(!attachmentPicker);
     }
   };
 
@@ -394,7 +390,7 @@ const expandAllCustomersHandle = () => {
                 ) {
                   navigation.navigate('BottomtabsNavigation', {
                     screen: 'work order',
-                    params: {},
+                    params: {woName: route?.woName},
                     navigation: navigation,
                   });
                 } else if (
@@ -423,10 +419,11 @@ const expandAllCustomersHandle = () => {
                       customerDesc: route?.customerDesc,
                       jobStatus: route?.status,
                       woObject: route?.custItem,
+                      woName: route?.woName || '',
                     },
                     navigation: navigation,
                   });
-                  saveFlagForTabRender(true);
+                  // saveFlagForTabRender(true);
                 }
               }}>
               <ArrowIcon width={26} height={26} />

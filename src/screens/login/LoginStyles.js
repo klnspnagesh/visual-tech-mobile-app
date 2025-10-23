@@ -14,13 +14,13 @@ import {
   FontStyle,
   increaseFontSize,
 } from '../../utils/Values';
-import { Varaitions, WINDOWHEIGHT } from '../../utils/constants';
+import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 
 const Loginstyles = StyleSheet.create({
   mainView: orientation => ({
     flex: 1,
     backgroundColor: Colors.white,
-    height: WINDOWHEIGHT,
+    height: orientation === Varaitions.LANDSCAPE ? WINDOWWIDTH : WINDOWHEIGHT,
   }),
   checkboxStyle: {
     height: 100,
@@ -56,6 +56,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     paddingHorizontal: 5,
     marginTop: 5,
@@ -272,8 +273,10 @@ const Loginstyles = StyleSheet.create({
   }),
   errorTextView: {
     // marginTop: 6,
+    width:'90%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    alignSelf:alignProps.ITEMSCENTER,
   },
   rememberView: {
     marginTop: 8,

@@ -82,6 +82,9 @@ const AttachmentDeleteModal = ({
                       item?.filename?.toString() === specificName
                     ),
                 ) || [];
+              // if (step?.image_required && updatedAttachmentList.length === 0) {
+              //   await updateStepComplete(step?.workorder_step_id, true, '');
+              // }
 
               return {
                 ...step,
@@ -110,6 +113,7 @@ const AttachmentDeleteModal = ({
       TotalAttachmentsFilter(attachName);
       setAttachDeleteProgress(false);
     } catch (error) {
+      console.log(error, 'asdkfjlskdjfksdjf');
     } finally {
       AttachmentCloseModal();
     }
@@ -119,6 +123,7 @@ const AttachmentDeleteModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={deleteModal}>

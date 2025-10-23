@@ -4,12 +4,13 @@ import {
   TouchableOpacity,
   Text,
   Image,
+  Platform,
 } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
 import {
@@ -33,11 +34,11 @@ import {
   transactionqueries,
   maintenancequeries,
 } from '../../sqlDatabase/Script.json';
-import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import { HandleModeChange } from '../../utils/OrientationChange';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import { LoginValidation } from './ValidateLogin';
 import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
@@ -45,7 +46,7 @@ import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import { localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
 import { useFontSize } from '../../components/FontSizeContext';
 
-import { localdbMultiplePdfs } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
+import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import {
   downloadMasterFields,
   downloadPreferences,
@@ -56,7 +57,7 @@ import {
   CustomisedBGActions,
   scheduleLoginSuccess,
   stopBackgroundTasks,
-} from '../../services/CustomisedBGActions';
+} from '../../services/CustomisedBGActions.android';
 
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily } from '../../utils/Values';
@@ -94,8 +95,7 @@ const Login = ({ navigation, EsLintIssues }) => {
 
   useEffect(() => {
     stopBackgroundTasks();
-    fetchNetInfo();
-  
+    fetchNetInfo();  
     getUserId();
     createQueryTables();
   }, []);
@@ -142,7 +142,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     try {
       const response = await loginUserDataAsync();
       insertUser(response.data);
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const getUserId = async () => {
@@ -169,8 +169,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
 
-      await Promise.all([
-              
+      await Promise.all([              
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
@@ -357,7 +356,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           />
         </View>
         {isvalid === true &&
-          (username.length === 0 || password.length === 0) ? (
+        (username.length === 0 || password.length === 0) ? (
           <View style={LoginStyles.errorTextView}>
             <CustomText
               txtStyle={LoginStyles.errorText(fontSize)}
@@ -409,7 +408,6 @@ const Login = ({ navigation, EsLintIssues }) => {
             </View>
           </View>
 
-
           <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
             {usePasswordLogin && (
               <View>
@@ -441,7 +439,6 @@ const Login = ({ navigation, EsLintIssues }) => {
                 });
               }}>
               <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
-
             </TouchableOpacity>
           </View>
           {!isLoading ? (

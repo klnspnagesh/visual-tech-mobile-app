@@ -24,7 +24,7 @@ const selectAttachmentByWoWfId =
 const insertAttachments =
   'INSERT INTO attachment(file_name, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
 
-const selectAttachmentByWoId =
+  const selectAttachmentByWoId =
   'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ?';
 
 const selectAttachmentByfileName =
@@ -66,7 +66,9 @@ export const insertOrUpdateAttachment = async (
     step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
     if (step_type === 'Signature') {
       const item = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
+      console.log(attachment,'attachmentattachment',item)
       if (item) {
+
         const uuidNo = await generateUuidGlobal();
         await DeleteAttachmnetById(isConnected, uuidNo, item?.id ? item?.id : item?.attachment_id);
         await DeleteAttachmentFromDb(
@@ -105,18 +107,18 @@ export const insertOrUpdateAttachment = async (
             WHERE reference_id = ? AND file_name = ?
           `;
 
-            const updateParams = [
-              attachment?.work_order_id,
-              attachment?.file_path,
-              attachment?.original_file_path,
-              attachment?.file_type,
-              attachment?.filename,
-              attachment?.file_type,
-              attachment?.reference_type,
-              attachment?.uuid_uuid,
-              Number(attachment?.reference_id),
-              attachment?.filename,
-            ];
+              const updateParams = [
+                attachment?.work_order_id,
+                attachment?.file_path,
+                attachment?.original_file_path,
+                attachment?.file_type,
+                attachment?.filename,
+                attachment?.file_type,
+                attachment?.reference_type,
+                attachment?.uuid_uuid,
+                MathTruncHandler(attachment?.reference_id),
+                attachment?.filename,
+              ];
 
             tx.executeSql(
               updateQuery,
@@ -149,7 +151,7 @@ export const insertOrUpdateAttachment = async (
                 attachment?.filename,
                 attachment?.file_type,
                 attachment?.reference_type,
-                attachment?.reference_id,
+                MathTruncHandler(attachment?.reference_id),
                 attachment?.uuid_uuid,
                 attachment?.created_date
               ];
@@ -186,6 +188,7 @@ export const insertOrUpdateAttachment = async (
     );
   });
 };
+
 
 export const updateAttachment = async (
   attachment,
@@ -302,9 +305,9 @@ export const getAttachmentDetailsByFilename = async (
         tx.executeSql(
           selectAttachmentByfileName,
           [
-            work_order_id,
+            Number(work_order_id),
             notesTagsTypes.work_order_step,
-            work_order_step_id,
+            Number(work_order_step_id),
             file_name,
           ],
           async (txsel, results) => {
@@ -415,18 +418,18 @@ export const getWorkOrderAttachments = async work_order_id => {
 
         tx.executeSql(
           getAttachmentByWoId,
-          [work_order_id],
+          [Number(work_order_id)],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
-                
+
                 // const content_type_original = await ReadFilesFromLocalStorage(
                 //   results.rows.item(i).original_path_url,
                 // );
-                
+
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,
@@ -616,7 +619,7 @@ export const DeleteAttachmentFromDb = (
            WHERE reference_type = ? 
              AND reference_id = ? 
              AND file_name = ?`,
-          [reference_type, reference_id, attachment_name],
+          [reference_type, MathTruncHandler(reference_id), attachment_name],
           (_, results) => {
             const success = results?.rowsAffected > 0;
             resolve(success);
