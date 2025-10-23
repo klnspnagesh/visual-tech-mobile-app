@@ -289,10 +289,11 @@ const CreateContactModal = ({
 
   const handleSaveData = async () => {
     Keyboard.dismiss();
-    let validate = handleValidation();
+  try {
+    const validate = handleValidation();
     if (!validate) return;
-  const uuidNo = await generateUuiduuidv4();
-  const rawTelephone = phNum.replace(/[^\d]/g, '');
+      const uuidNo = await generateUuiduuidv4();
+    const rawTelephone = phNum.replace(/[^\d]/g, '');
     let custdata = {
       device_local_db_id: 0,
       device_id: referenceType.device_id,
@@ -312,84 +313,98 @@ const CreateContactModal = ({
     };
     
     const network = await InternetConnectionCheck();
-    let Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
+    const Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
+
+    setLoading(true);
 
     try {
-      setLoading(true);
+      // Step 1: Insert into UUID tracking
       await addTransactionInUUID(custdata, uuidNo);
-      const requestUrl = Environment.ninePackUrl + '/customer/contact/add';
+
+      const requestUrl = `${Environment.ninePackUrl}/customer/contact/add`;
       await insertTransactionFun(
         'contact',
-        custdata.contact_id === 0 ? 'Add' : 'Edit',
-        0, // Zero
+        Type,
+        0,
         network,
-        uuidNo, // Client-UUID
+        uuidNo,
         requestUrl,
         custdata,
-        network,
+        network
       );
       const transId = await getTransactionIdFun(uuidNo);
       await UpdateTransactionIdInUUID(
-        transId[0].transaction_id, // Client-TransactionId
-        uuidNo,
-      );
+        transId[0].transaction_id, uuidNo);
+
       if (network) {
-        const responseData = await CustomerContactAsyn(custdata);
+              try {
+     const responseData = await CustomerContactAsyn(custdata);
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
-          custdata.name = responseData?.data?.name;
+         custdata.name = responseData?.data?.name;
 
-          const contactsave = await UpdateTransactionFun(
-            network ? true : false,
-            responseData?.data != null &&
-              responseData?.data?.contact_id != null
+          await UpdateTransactionFun(
+             true,
+              responseData?.data?.contact_id
               ? Number(responseData?.data?.contact_id)
-              : 0, // zero
-            uuidNo, // Client-TransactionId
-            responseData?.data ? JSON.stringify(responseData?.data) : null,
-          );
-
-          await UpdateTransactionInUUID(
-            responseData?.data,
-            transId[0].transaction_id, // Client-TransactionId
+              : 0,
             uuidNo,
-          );
+            responseData?.data ? JSON.stringify(responseData?.data) : null
+         );
+
+       await UpdateTransactionInUUID(       responseData?.data,
+            transId[0].transaction_id,
+            uuidNo
+        );
         if (handlenewPrimaryContact) {
-        handlenewPrimaryContact(responseData)
-        navigation.goBack();
+        handlenewPrimaryContact(responseData);
+   navigation.goBack();
       } else {
         closeModalAndNavigateBack();
       }
         } else {
           throw new Error('Failed to save contact on the server.');
         }
-
+        } catch (apiError) {
+          console.error('❌ API Error:', apiError);
+        }
       } else {
-        const getmaxContactId = await getContactId();
-        custdata.contact_id = custdata.contact_id || getmaxContactId?.data;
+        // Offline handling
+        try {
+          const getmaxContactId = await getContactId();
+        custdata.contact_id =
+ custdata.contact_id || getmaxContactId?.data || 0;
+        } catch (offlineError) {
+          console.error('⚠️ Offline ID Fetch Error:', offlineError);
+        }
       }
 
-      const resContactSave = await DbContactSave(
-        custdata,
-        custdata.contact_id,
-        Type,
-      );
-      await updateWorkOrderContactId(woNo, custdata.contact_id);
+      // Step 5: Save to local DB
+      try {
+        await DbContactSave(custdata, custdata.contact_id, Type);
+        await updateWorkOrderContactId(woNo, custdata.contact_id);
+      } catch (dbError) {
+        console.error('💾 Local DB Save Error:', dbError);
+      }
 
+      // Step 6: Update UI
       setNewContact({
         ...custdata,
-        telephone: phNum, // override for local display
+        telephone: phNum, // keep formatted number for UI
       });
       resetFields();
-        closeModalAndNavigateBack()
-      
-    } catch (error) {
+      closeModalAndNavigateBack();
+    } catch (innerError) {
+      console.error('🚨 Transaction or DB Error:', innerError);
     } finally {
       setLoading(false);
-     
-
     }
-  };
+  } catch (outerError) {
+    console.error('❗ Unexpected Error in handleSaveData:', outerError);
+    setLoading(false);
+  }
+};
+
 
   const renderItem = ({ item }) => {
     return (

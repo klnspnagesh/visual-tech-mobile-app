@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   blueLine: {
-    width: WINDOWHEIGHT,
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
   },

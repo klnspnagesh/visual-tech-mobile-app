@@ -6,6 +6,7 @@ import {
   TouchableHighlight,
   Text,
   ScrollView,
+  Pressable,
 } from 'react-native';
 import React from 'react';
 import moment from 'moment';
@@ -523,7 +524,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     />
                   </View>
                 ) : (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       setCustomerModalVisible(true, item);
                     }}>
@@ -534,7 +535,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         style={{color: Colors.black}}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
 
                 <TouchableOpacity

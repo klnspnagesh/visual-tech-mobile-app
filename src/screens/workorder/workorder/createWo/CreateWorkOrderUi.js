@@ -159,11 +159,13 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [showHideWoFields, setShowHideWoFields] = useState([]);
   const ContextData = WorkOrderUseContext();
 
-  const DimensionsHeight = useWindowDimensions().height;
+ 
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
 
   const orientation = HandleModeChange();
+
+  const {width:dynamicDeviceWidth,height:DimensionsHeight} = useWindowDimensions();
 
   const [inputHeights, setInputHeights] = React.useState(
     workOrderData?.description?.length ?? 36,
@@ -699,7 +701,6 @@ const roundUpToNextHalfHour = timeString => {
                 ? route?.params?.techIds
                 : technicianIds
             );
- 
             // 5️⃣ Format scheduled time
             const parsedTime = moment(workOrderDetails.scheduled_time, 'HH:mm:ss');
             const formattedTime = parsedTime.local().format('hh:mm a');
@@ -707,6 +708,7 @@ const roundUpToNextHalfHour = timeString => {
             setPrevTime(previousTime);
  
             // 6️⃣ Set work order data
+            setCustomerId(workOrderDetails.customer_id || workOrderDetails?.cust_id);
             setcustomerName(workOrderDetails.customer_name);
             setWorkOrderData({
               work_order_id: MathTruncHandler(workOrderDetails.work_order_id),
@@ -824,7 +826,6 @@ const roundUpToNextHalfHour = timeString => {
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
-
     const res = await getDbContactdata(contactstoredId);
     setWorkOrderData(prev => ({
       ...prev,
@@ -1205,7 +1206,6 @@ const roundUpToNextHalfHour = timeString => {
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
           }
-   
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
             screen: Strings.DETAILS,
@@ -3050,7 +3050,7 @@ const handleBackButtonModal = () => {
                                 <View style={CreateWoUiStyles.custContact}>
                                   <View
                                     style={CreateWoUiStyles.custContactBorderView(
-                                      orientation,
+                                      orientation
                                     )}>
                                     <View>
                                       <View style={CreateWoUiStyles.contactRow}>
