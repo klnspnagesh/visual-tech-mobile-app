@@ -41,7 +41,7 @@ import {
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
+import {loadAllDropdownData, selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
@@ -217,11 +217,10 @@ const WoStatusUpdateModal2 = ({
   React.useEffect(() => {
     const fetchAllStatus = async () => {
       try {
-        const data = await selectAllStatus();
-        const sortedData = data?.sort((a, b) =>
+        const data = await  loadAllDropdownData();
+        const sortedData = data?.allStatus?.sort((a, b) =>
           a?.status?.localeCompare(b?.status),
         );
-
         setallStatus(sortedData);
       } catch (err) {}
     };

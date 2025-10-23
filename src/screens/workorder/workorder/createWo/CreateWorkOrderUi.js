@@ -14,6 +14,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
   StyleSheet,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -159,11 +160,13 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [showHideWoFields, setShowHideWoFields] = useState([]);
   const ContextData = WorkOrderUseContext();
 
-  const DimensionsHeight = useWindowDimensions().height;
+ 
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
 
   const orientation = HandleModeChange();
+
+  const {width:dynamicDeviceWidth,height:DimensionsHeight} = useWindowDimensions();
 
   const [inputHeights, setInputHeights] = React.useState(
     workOrderData?.description?.length ?? 36,
@@ -699,7 +702,6 @@ const roundUpToNextHalfHour = timeString => {
                 ? route?.params?.techIds
                 : technicianIds
             );
- 
             // 5️⃣ Format scheduled time
             const parsedTime = moment(workOrderDetails.scheduled_time, 'HH:mm:ss');
             const formattedTime = parsedTime.local().format('hh:mm a');
@@ -707,6 +709,7 @@ const roundUpToNextHalfHour = timeString => {
             setPrevTime(previousTime);
  
             // 6️⃣ Set work order data
+            setCustomerId(workOrderDetails.customer_id || workOrderDetails?.cust_id);
             setcustomerName(workOrderDetails.customer_name);
             setWorkOrderData({
               work_order_id: MathTruncHandler(workOrderDetails.work_order_id),
@@ -824,7 +827,6 @@ const roundUpToNextHalfHour = timeString => {
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
-
     const res = await getDbContactdata(contactstoredId);
     setWorkOrderData(prev => ({
       ...prev,
@@ -886,6 +888,28 @@ const roundUpToNextHalfHour = timeString => {
     }));
     setdataChanged(true);
   };
+
+
+   const handleCall = () => {
+    const phoneNumber = customerContact?.telephone;
+    if (!phoneNumber) {
+      Alert.alert('Error', 'Phone number not available');
+      return;
+    }
+
+    let phoneUrl = `tel:${phoneNumber}`;
+
+    Linking.canOpenURL(phoneUrl)
+      .then(supported => {
+        if (!supported) {
+          Alert.alert('Error', 'Calling not supported on this device');
+        } else {
+          Linking.openURL(phoneUrl);
+        }
+      })
+      .catch(err => console.error('An error occurred', err));
+  };
+
 
   const handleChangeText = (value, item) => {
     setgetAddFields(prevValues => {
@@ -1205,7 +1229,6 @@ const roundUpToNextHalfHour = timeString => {
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
           }
-   
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
             screen: Strings.DETAILS,
@@ -3050,7 +3073,7 @@ const handleBackButtonModal = () => {
                                 <View style={CreateWoUiStyles.custContact}>
                                   <View
                                     style={CreateWoUiStyles.custContactBorderView(
-                                      orientation,
+                                      orientation
                                     )}>
                                     <View>
                                       <View style={CreateWoUiStyles.contactRow}>
@@ -3147,13 +3170,16 @@ const handleBackButtonModal = () => {
                                           style={
                                             CreateWoUiStyles.mainContactView
                                           }>
+                                            {console.log(customerContact?.telephone,'customerContact?.telephone>>>>>>>')}
                                           {customerContact?.telephone ? (
+                                            <TouchableOpacity onPress={handleCall}>
                                             <PhoneIcon
                                               width={iconSizeValue}
                                               height={iconSizeValue}
                                               style={{marginRight:
                                                 10}}
                                             />
+                                            </TouchableOpacity>
                                           ) : (
                                             // <Image
                                             //   resizeMode="contain"

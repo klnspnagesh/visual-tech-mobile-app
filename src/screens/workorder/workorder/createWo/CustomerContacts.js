@@ -324,7 +324,7 @@ await updateWorkOrderContactId(route?.params?.woNo, responseData?.data.contact_i
           placeholderTextColor={Colors.black}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
-          inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+          inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM,paddingVertical:0 }}
           borderBottomWidth={4}
           borderWidth={1}
           borderBottomColor={Colors.gray4}

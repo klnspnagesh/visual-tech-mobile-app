@@ -2202,7 +2202,7 @@ const caputeScrollOnUnmount = (event) => {
                   onPress={() =>
                     setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
                   }
-                  style={styles.flexRow}>
+                  style={styles.flexIconRow}>
                   <Image
                     source={require('../../assets/Images/UnFilledDoc.png')}
                     style={styles.UnFilledDoc(iconSize)}
@@ -2551,12 +2551,13 @@ flexRowWrap:{
                 padding: 3,
 },
 paddingH8:{paddingHorizontal: 8},
-paddingWidth:{
-            width: '100%',
-            paddingHorizontal: 4,
-          },
+  paddingWidth: {
+    width: '100%',
+    paddingHorizontal: 4,
+  },
 itemSeparator:{height: 1, width: '100%', backgroundColor: '#fff'},
 flexRow:{flexDirection: FlexProps.DIRECTIONROW},
+flexIconRow:{flexDirection: FlexProps.DIRECTIONROW,padding:5,justifyContent:'center',alignItems:'center'},
 sectionEmptyItem:{flex: 1, justifyContent: 'center', alignItems: 'center'}
 
 
