@@ -576,6 +576,18 @@ const EquipmentCard = ({
       navigation: navigation,
     });
   };
+
+  const closeShowMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    setEqpDeleteModalVisible(false)
+  }
+
+  const DeleteEquipment = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    HandleEquipdelete();
+  }
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
@@ -866,13 +878,18 @@ const EquipmentCard = ({
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
           />)}
-         {eqpDeletemodalVisible && ( <EquipmentDeleteModal
-            HandleEquipdelete={warningBeforeDelete}
-            HandleModalClose={() => setEqpDeleteModalVisible(false)}
-            DeleteItem={eqpDeleteItem}
-            eqpDeletemodalVisible={eqpDeletemodalVisible}
-            equipDeleteProgress={equipDeleteProgress}
-          />)}
+      {eqpDeletemodalVisible && (<EquipmentDeleteModal
+        HandleEquipdelete={warningBeforeDelete}
+        HandleModalClose={() => setEqpDeleteModalVisible(false)}
+        DeleteItem={eqpDeleteItem}
+        eqpDeletemodalVisible={eqpDeletemodalVisible}
+        equipDeleteProgress={equipDeleteProgress}
+        handleMessageModal={DeleteEquipment}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+        type={'equipmentDelete'}
+        closeModal={closeShowMessageModal}
+      />)}
           {TagNameModalVisible && (<TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
             handleTagNameCloseModal={TagNameModalVisible}
@@ -916,21 +933,6 @@ const EquipmentCard = ({
             TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
             specificStepItem={attachmentItem?.reference_id}
           />)}
-      {messageModalVisible && (<ShowMessageModal
-        handleMessageModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-          HandleEquipdelete();
-        }}
-        messageModalVisible={messageModalVisible}
-        showMessage={showMessage}
-        type={'equipmentDelete'}
-        closeModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-          setEqpDeleteModalVisible(false)
-        }}
-      />)}
           </>
   );
 };
