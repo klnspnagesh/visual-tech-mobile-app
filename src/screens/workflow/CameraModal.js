@@ -31,14 +31,38 @@ const CameraModal = ({
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
 
-  const allDevices = Object.values(devices);
+const getCameraByPosition = (position) => {
+  if (!devices) return null;
 
-  const backCamera = allDevices.find(
-    d =>
-      d.position === 'back' && d.physicalDevices?.includes('wide-angle-camera'),
-  );
-  const frontCamera = allDevices.find(d => d.position === 'front');
-  const device = cameraFlip ? frontCamera : backCamera;
+  // Convert devices object to array
+  const allDevices = Object.values(devices).flatMap(d => d?.devices ? d.devices : [d]);
+
+  // Try to find wide-angle camera
+let camera = allDevices.find(
+  d =>
+    d.position === position &&
+    d.physicalDevices?.length === 1 &&  // only 1 lens
+    d.physicalDevices[0] === 'wide-angle-camera' &&
+    d.minZoom <= 1
+);
+
+  // Fallback: pick first camera with minZoom <= 1
+  if (!camera) {
+    camera = allDevices.find(d => d.position === position && d.minZoom <= 1);
+  }
+
+  // Last fallback: pick first camera with matching position
+  if (!camera) {
+    camera = allDevices.find(d => d.position === position);
+  }
+
+  return camera || null;
+};
+
+// Usage
+const backCamera = getCameraByPosition('back');
+const frontCamera = getCameraByPosition('front');
+const device = cameraFlip ? frontCamera : backCamera;
   const format = useCameraFormat(device, [
     { fps: 60 },
     { autoFocusSystem: 'phase-detection' },
