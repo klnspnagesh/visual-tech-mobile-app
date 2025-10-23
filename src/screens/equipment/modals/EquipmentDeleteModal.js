@@ -15,6 +15,7 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import PropTypes from 'prop-types';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -22,6 +23,11 @@ const EquipmentDeleteModal = ({
   HandleEquipdelete,
   DeleteItem,
   equipDeleteProgress,
+  handleMessageModal,
+  messageModalVisible,
+  showMessage,
+  type,
+  closeModal,
 }) => {
   const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
@@ -87,6 +93,13 @@ const EquipmentDeleteModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        <ShowMessageModal
+          handleMessageModal={handleMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          type={type}
+          closeModal={closeModal}
+        />
       </Modal>
     </View>
   );

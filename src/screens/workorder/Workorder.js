@@ -490,7 +490,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
   };
 
   return (
-    <SafeAreaView style={{flex: 1,paddingBottom:width*10/100,backgroundColor:'white'}} edges={['top','bottom',]}>
+    <SafeAreaView style={{flex: 1,paddingBottom:Platform.OS === 'ios' ? width*2/100 : width*10/100 ,backgroundColor:'white'}} edges={['top','bottom',]}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
