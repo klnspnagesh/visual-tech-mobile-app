@@ -14,6 +14,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
   StyleSheet,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -887,6 +888,28 @@ const roundUpToNextHalfHour = timeString => {
     }));
     setdataChanged(true);
   };
+
+
+   const handleCall = () => {
+    const phoneNumber = customerContact?.telephone;
+    if (!phoneNumber) {
+      Alert.alert('Error', 'Phone number not available');
+      return;
+    }
+
+    let phoneUrl = `tel:${phoneNumber}`;
+
+    Linking.canOpenURL(phoneUrl)
+      .then(supported => {
+        if (!supported) {
+          Alert.alert('Error', 'Calling not supported on this device');
+        } else {
+          Linking.openURL(phoneUrl);
+        }
+      })
+      .catch(err => console.error('An error occurred', err));
+  };
+
 
   const handleChangeText = (value, item) => {
     setgetAddFields(prevValues => {
@@ -3147,13 +3170,16 @@ const handleBackButtonModal = () => {
                                           style={
                                             CreateWoUiStyles.mainContactView
                                           }>
+                                            {console.log(customerContact?.telephone,'customerContact?.telephone>>>>>>>')}
                                           {customerContact?.telephone ? (
+                                            <TouchableOpacity onPress={handleCall}>
                                             <PhoneIcon
                                               width={iconSizeValue}
                                               height={iconSizeValue}
                                               style={{marginRight:
                                                 10}}
                                             />
+                                            </TouchableOpacity>
                                           ) : (
                                             // <Image
                                             //   resizeMode="contain"
