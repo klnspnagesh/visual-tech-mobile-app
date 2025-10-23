@@ -866,13 +866,26 @@ const EquipmentCard = ({
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
           />)}
-         {eqpDeletemodalVisible && ( <EquipmentDeleteModal
-            HandleEquipdelete={warningBeforeDelete}
-            HandleModalClose={() => setEqpDeleteModalVisible(false)}
-            DeleteItem={eqpDeleteItem}
-            eqpDeletemodalVisible={eqpDeletemodalVisible}
-            equipDeleteProgress={equipDeleteProgress}
-          />)}
+      {eqpDeletemodalVisible && (<EquipmentDeleteModal
+        HandleEquipdelete={warningBeforeDelete}
+        HandleModalClose={() => setEqpDeleteModalVisible(false)}
+        DeleteItem={eqpDeleteItem}
+        eqpDeletemodalVisible={eqpDeletemodalVisible}
+        equipDeleteProgress={equipDeleteProgress}
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+          HandleEquipdelete();
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+        type={'equipmentDelete'}
+        closeModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+          setEqpDeleteModalVisible(false)
+        }}
+      />)}
           {TagNameModalVisible && (<TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
             handleTagNameCloseModal={TagNameModalVisible}
@@ -916,7 +929,7 @@ const EquipmentCard = ({
             TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
             specificStepItem={attachmentItem?.reference_id}
           />)}
-      {messageModalVisible && (<ShowMessageModal
+      {/* {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
@@ -930,7 +943,7 @@ const EquipmentCard = ({
           setShowMessage('');
           setEqpDeleteModalVisible(false)
         }}
-      />)}
+      />)} */}
           </>
   );
 };

@@ -1197,6 +1197,7 @@ const roundUpToNextHalfHour = timeString => {
     });
 
     if (Errormsg > 0) {
+      enableBackButton(navigation)
       setSpinnerSave(false);
       setErrorModal(true);
       return Errormsg;
