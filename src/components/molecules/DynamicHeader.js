@@ -67,10 +67,10 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
-import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
 
 import AddIcon from '../../assets/Images/plus.svg';
+import { generateUuidGlobal } from '../../services/Uuid';
 
 const DynamicHeader = ({
   route,
@@ -232,7 +232,6 @@ useEffect(() => {
     }
   };
 
-  const uuid_id = Uuid();
   const isConnected = useIsConnected();
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
@@ -368,7 +367,7 @@ useEffect(() => {
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-
+    const uuid_id = await generateUuidGlobal();
     const imageObj = {
       base64: data.base64,
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',

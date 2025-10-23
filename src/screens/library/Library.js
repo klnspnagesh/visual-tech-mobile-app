@@ -383,12 +383,15 @@ const setSocketUpdate = React.useCallback(
     setDeleteModal(false);
   };
 
-const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+const removeAttachment = (attachName, options) => {
+  const { updateIndex } = options || {};
+  console.log('updateIndex:', updateIndex);
+
   if (!attachName) return;
 
   const normalizedId = attachName.toString();
 
-  const filterAttachments = (attachments) =>
+  const filterAttachments = attachments =>
     (attachments || []).filter(
       item =>
         !(
@@ -413,13 +416,14 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     setDocAttachments(updatedDocAttachments);
   }
 
-  if (updateIndex && currentIndex !== -1) {
+  if (!updateIndex && currentIndex !== -1) {
     const isLastAttachment = currentIndex === galleryAttachments.length - 1;
-    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
-    handleImageIndex(nextIndex);
+    const nextIndex = isLastAttachment ? 0 : currentIndex+1;
+     setImageindex(nextIndex-1);
+     SetWoImage(galleryAttachments[nextIndex]);
+    // handleImageIndex(nextIndex);
   }
 
-  // 🔹 New condition: close modal if updateIndex is true OR no attachments left
   if (updateIndex || updatedGalleryAttachments.length === 0) {
     setTimeout(() => setImageModalVisible(false), 100);
   }
