@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   Linking,
+  StyleSheet,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
@@ -166,7 +167,7 @@ const CustomerModal = ({
                       paddingHorizontal: 15,
                     }}>
                     <Text
-                      style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
+                      style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO,color:Colors.black}}>
                       {primaryContact_note?.note}
                     </Text>
                   </View>
@@ -200,15 +201,7 @@ const CustomerModal = ({
                             alignItems: 'center',
                           }}>
                           <Text
-                            style={{
-                              textAlign: 'center',
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              // marginLeft: 7,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
+                            style={styles.textStyle(fontSize)}>
                             Call
                           </Text>
                           <PhoneIcon
@@ -242,14 +235,7 @@ const CustomerModal = ({
                             alignItems: 'center',
                           }}>
                           <Text
-                            style={{
-                              textAlign: 'center',
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
+                            style={styles.textStyle(fontSize)}>
                             Message
                           </Text>
                           <ChatIcon
@@ -289,15 +275,7 @@ const CustomerModal = ({
                           alignItems: 'center',
                         }}>
                         <Text
-                          style={{
-                            textAlign: 'center',
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            color: Colors.black,
-                          }}>
+                          style={styles.textStyle(fontSize)}>
                           See customer
                         </Text>
                         <LogOutIcon
@@ -323,3 +301,15 @@ const CustomerModal = ({
 };
 
 export default CustomerModal;
+const styles = StyleSheet.create({
+  textStyle: fontSize => ({
+    textAlign: 'center',
+    fontSize: increaseFontSize(
+      FontsValues.SMALL,
+      fontSize,
+    ),
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  }),
+ 
+});

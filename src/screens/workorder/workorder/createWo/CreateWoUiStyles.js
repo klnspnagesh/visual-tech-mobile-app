@@ -1368,7 +1368,7 @@ const CreateWoUiStyles = StyleSheet.create({
   custContact: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: '100%',
+    // width: '100%',
   },
   rowView: {flexDirection: 'row'},
   contactRow: {
@@ -1380,11 +1380,11 @@ const CreateWoUiStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   iconImg: {},
-  marginView: {marginTop: 4},
-  custContactBorderView: orientation => ({
+  marginView: {marginTop: 4,marginHorizontal:8,flex:1},
+  custContactBorderView: (orientation) => ({
     paddingHorizontal: 5,
     height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '96%' : '92%',
+    width: '100%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,

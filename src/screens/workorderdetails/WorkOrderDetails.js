@@ -1956,18 +1956,19 @@ const isFieldVisible = fieldName =>
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
-                      {/* <TouchableOpacity
-                        onPress={() => {
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                            params: {
-                              ConArr: dataArr,
-                              sono: sono,
-                              data: WoData,
-                            },
-                          });
-                          handleIconStatusShow();
-                        }}>
+                      <TouchableOpacity
+                        // onPress={() => {
+                        //   navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                        //     screen: Strings.COMMUNICATION,
+                        //     params: {
+                        //       ConArr: dataArr,
+                        //       sono: sono,
+                        //       data: WoData,
+                        //     },
+                        //   });
+                        //   handleIconStatusShow();
+                        // }}
+                        >
                         <View
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                           <ChatIcon
@@ -1976,7 +1977,7 @@ const isFieldVisible = fieldName =>
                             color={'black'}
                           />
                         </View>
-                      </TouchableOpacity> */}
+                      </TouchableOpacity>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.COMMUNICATION}
