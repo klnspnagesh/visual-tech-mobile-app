@@ -51,11 +51,11 @@ import {Video} from 'react-native-compressor';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
-import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
+import { generateUuidGlobal } from '../../services/Uuid';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -85,7 +85,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     });
   };
 
-  const uuid_id = Uuid();
   const isConnected = useIsConnected();
   const handleStartRecording = async cameraRef => {
     if (cameraRef.current) {
@@ -236,6 +235,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const uuid_id = await generateUuidGlobal();
     const imageObj = {
       base64: data.base64,
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
