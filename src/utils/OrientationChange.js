@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Orientation from 'react-native-orientation-locker';
 import Strings from './Strings';
+import { useWindowDimensions } from 'react-native';
 
 export function HandleModeChange() {
   const [orientation, setOrientation] = useState(Strings.PORTRAIT);
@@ -33,5 +34,13 @@ export function HandleModeChange() {
   }, []);
 
   console.log('Current orientation:', orientation);
+  return orientation;
+}
+
+export function useOrientation() {
+  const { width, height } = useWindowDimensions();
+ 
+  const orientation = width > height ? Strings.LANDSCAPE : Strings.PORTRAIT;
+console.log('dfdf', JSON.stringify(width))
   return orientation;
 }
