@@ -489,7 +489,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
     }
   };
   return (
-    <SafeAreaView style={{flex: 1}}>
+    <SafeAreaView style={{flex: 1,}}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}

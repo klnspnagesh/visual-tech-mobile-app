@@ -863,13 +863,18 @@ const needWoRender = isArrayPayload
     setEquipList(count);
   };
 
+
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
  
   const isCustomerNameVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
     !!WoData?.WorkOrderDetails?.Customer?.name;
- 
+    
+   const isWoNameVisible =
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
+    !!WoData?.WorkOrderDetails?.name;
+    
   const isAddressVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
     !!WoData?.WorkOrderDetails?.Customer?.address;
@@ -1094,6 +1099,17 @@ const isFieldVisible = fieldName =>
                     flexBasis: 0,
                     paddingRight: 8,
                   }}>
+                    
+                  {isWoNameVisible && (
+                    <View style={WoDetailsStyles.servicedateView}>
+                      <View style={{ width: (WINDOWWIDTH * 70) / 100 }}>
+                        <Text
+                          style={WoDetailsStyles.servicetypeText(fontSize)}>
+                          {WoData?.WorkOrderDetails?.name}
+                        </Text>
+                      </View>
+                    </View>
+                  )}
                   {isCustomerNameVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <View style={{ width: (WINDOWWIDTH * 70) / 100 }}>
@@ -1105,15 +1121,7 @@ const isFieldVisible = fieldName =>
                       </View>
                     </View>
                   )}
-                  {WoData?.WorkOrderDetails?.Customer?.email && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {WoData && WoData.WorkOrderDetails
-                          ? WoData?.WorkOrderDetails?.Customer?.email
-                          : ''}
-                      </Text>
-                    </View>
-                  )}
+                  
                   {WoData?.WorkOrderDetails?.Customer?.phone && (
                     <View>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
@@ -1123,6 +1131,16 @@ const isFieldVisible = fieldName =>
                             (_, areaCode, prefix, lineNumber) =>
                               `${areaCode}-${prefix}-${lineNumber}`,
                           )}`
+                          : ''}
+                      </Text>
+                    </View>
+                  )}
+
+                  {WoData?.WorkOrderDetails?.Customer?.email && (
+                    <View style={WoDetailsStyles.servicedateView}>
+                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                        {WoData && WoData.WorkOrderDetails
+                          ? WoData?.WorkOrderDetails?.Customer?.email
                           : ''}
                       </Text>
                     </View>
@@ -1146,93 +1164,47 @@ const isFieldVisible = fieldName =>
                           </View>
                         )}
 
-                      {WoData?.WorkOrderDetails?.Customer?.address?.city && (
-                        <View>
-                          <Text
-                            style={WoDetailsStyles.servicetypecityText(
-                              fontSize,
-                            )}>
-                            {WoData?.WorkOrderDetails?.Customer?.address.city}
-                          </Text>
-                        </View>
-                      )}
-
-                      {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                        <View>
-                          <Text
-                            style={WoDetailsStyles.servicetypecityText(
-                              fontSize,
-                            )}>
-                            {WoData?.WorkOrderDetails?.Customer?.address.state}
-                          </Text>
-                        </View>
-                      )}
-
-                      {WoData?.WorkOrderDetails?.Customer?.address?.country && (
-                        <View>
-                          <Text
-                            style={WoDetailsStyles.servicetypecityText(
-                              fontSize,
-                            )}>
-                            {
-                              WoData?.WorkOrderDetails?.Customer?.address
-                                .country
-                            }
-                          </Text>
-                        </View>
-                      )}
-
-                      {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                        <View style={{ marginLeft: 4 }}>
-                          <Text
-                            style={WoDetailsStyles.servicetypestateText(
-                              fontSize,
-                            )}>
-                            {WoData?.WorkOrderDetails?.Customer?.address.zip}
-                          </Text>
-                        </View>
-                      )}
-                    </>
-                  )}
-
-                  {workodrDetailsTags?.length > 0 && (
-                    <View
-                      ref={tagsViewRef}
-                      style={{
-                        width:
-                          tagsStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
-                              : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.6
-                            : orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH
-                              : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
-                      }}>
-                      <ScrollView
-                        horizontal={false}
-                        showsVerticalScrollIndicator={false}>
+                       
                         <View
                           style={{
                             flexDirection: 'row',
                             flexWrap: 'wrap',
-                            marginRight: 15,
-                            // padding: 3,
-                            // width: (70/100 * WINDOWWIDTH),
+                            alignItems: 'center',
                           }}>
-                          {Array.isArray(workodrDetailsTags) &&
-                            workodrDetailsTags.map(it => (
-                              <TagItems
-                                key={it.id}
-                                it={it}
-                                item={it}
-                                handlerClick={handlerClick}
-                                handlerLongClick={handlerLongClick}
-                              />
-                            ))}
+                         
+                   
+                          {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                            <Text
+                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                              {WoData.WorkOrderDetails.Customer.address.state},
+                            </Text>
+                          )}
+                                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                            <Text
+                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                              {WoData.WorkOrderDetails.Customer.address.city},
+                            </Text>
+                          )}
+                          {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                            <Text
+                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                              {WoData.WorkOrderDetails.Customer.address.zip},
+                            </Text>
+                          )}
+                           {WoData?.WorkOrderDetails?.Customer?.address?.country && (
+                            <View>
+                              <Text
+                                style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                                {WoData?.WorkOrderDetails?.Customer?.address.country},
+                              </Text>
+                            </View>
+                          )}
                         </View>
-                      </ScrollView>
-                    </View>
+
+                    </>
                   )}
+
+                
 
                   {/* {...........* Reason................. */}
                   {isReasonVisible && (
@@ -1254,7 +1226,9 @@ const isFieldVisible = fieldName =>
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
                         Reason :
-                        <Text style={WoDetailsStyles.descriptionTxt(fontSize)}>
+                        <Text style={WoDetailsStyles.servicetypeReasonText(
+                              fontSize,
+                            )}>
                           {' '}
                           {WoData?.WorkOrderDetails?.reason}
                         </Text>
@@ -1277,6 +1251,7 @@ const isFieldVisible = fieldName =>
                               : orientation !== Varaitions.LANDSCAPE
                                 ? WINDOWWIDTH - 2
                                 : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                                paddingHorizontal:1
                         },
                       ]}>
                       <View>
@@ -1284,8 +1259,10 @@ const isFieldVisible = fieldName =>
                           Description :
                         </Text>
                       </View>
-                      <View>
-                        <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                      <View style={{ marginTop: 1,}}>
+                        <Text style={WoDetailsStyles.servicetypeReasonText(
+                              fontSize,
+                            )}>
                           {' '}
                           {WoData?.WorkOrderDetails?.description}
                         </Text>
@@ -1359,34 +1336,76 @@ const isFieldVisible = fieldName =>
               {isWoCommentVisible && (
                 <View style={styles.wocomment}>
                   <View>
-                    <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD, color: Colors.Icon_black }}>
+                    <Text style={WoDetailsStyles.descView(fontSize)}>
                       Work Comment :
                     </Text>
                   </View>
-                  <View>
-                    <Text style={WoDetailsStyles.descTxt(fontSize)}>
-                      {' '}
-                      {WoData?.WorkOrderDetails?.work_comment}
-                    </Text>
+                  <View style={{marginTop:1}}>
+                      <Text style={WoDetailsStyles.servicetypeReasonText(
+                        fontSize,
+                      )}>
+                        {' '}
+                        {WoData?.WorkOrderDetails?.work_comment}
+                      </Text>
                   </View>
                 </View>
               )}
-
                 {isBillCommentVisible && (
                   <View style={styles.wocomment}>
                     <View>
-                      <Text style={{ fontFamily: FontsFamily.SOFIAPROBOLD,color: Colors.Icon_black  }}>
+                      <Text style={WoDetailsStyles.descView(fontSize)}>
                         Bill Comment :
                       </Text>
                     </View>
-                    <View>
-                      <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                    <View style={{marginTop:1}}>
+                      <Text style={WoDetailsStyles.servicetypeReasonText(
+                        fontSize,
+                      )}>
                         {' '}
                         {WoData?.WorkOrderDetails?.bill_comment}
                       </Text>
                     </View>
                   </View>
                 )}
+
+                  {workodrDetailsTags?.length > 0 && (
+                    <View
+                      ref={tagsViewRef}
+                      style={{
+                        width:
+                          tagsStartY <= rightEndY - 1
+                            ? orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
+                              : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.6
+                            : orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH
+                              : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                      }}>
+                      <ScrollView
+                        horizontal={false}
+                        showsVerticalScrollIndicator={false}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            marginRight: 15,
+                             paddingHorizontal: 10,
+                            // width: (70/100 * WINDOWWIDTH),
+                          }}>
+                          {Array.isArray(workodrDetailsTags) &&
+                            workodrDetailsTags.map(it => (
+                              <TagItems
+                                key={it.id}
+                                it={it}
+                                item={it}
+                                handlerClick={handlerClick}
+                                handlerLongClick={handlerLongClick}
+                              />
+                            ))}
+                        </View>
+                      </ScrollView>
+                    </View>
+                  )}
               {isTechnicianVisible && (
                 <>
                   <View style={WoDetailsStyles.descriptiontechview}>
@@ -2154,7 +2173,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     resizeMode: 'contain',
   }),
-  wocomment:{ paddingHorizontal: 14, flexDirection: 'row',marginTop:5 }
+  wocomment:{ paddingHorizontal: 12, flexDirection: 'row',marginTop:1 }
 
 
 
