@@ -3018,6 +3018,7 @@ SPEC CHECKSUMS:
   react-native-image-resizer: d9fb629a867335bdc13230ac2a58702bb8c8828f
   react-native-keyboard-controller: 140bd6036203cf520c811ec7ea67950a6332ff68
   react-native-netinfo: f0a9899081c185db1de5bb2fdc1c88c202a059ac
+  react-native-orientation-locker: 5819fd23ca89cbac0d736fb4314745f62716d517
   react-native-pager-view: cff95a8d4b2a254b4ee016c0120c92059f2ec1fb
   react-native-pdf: aed9f1095e017e3a5eebbea994fc7c933935cec8
   react-native-progress-bar-android: 092e6a794f158642692f25c8839d9aa8eb779afb
