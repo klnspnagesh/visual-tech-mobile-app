@@ -87,6 +87,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [internetConnection, setinternetConnection] =useState(false);
   const [isChecked, setIsChecked] =useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [currentMode, setCurrentMode] = useState('');
   const state = UseAppContext();
   const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin } =
     state;
@@ -103,14 +104,10 @@ const Login = ({ navigation, EsLintIssues }) => {
     fetchNetInfo();  
     getUserId();
     createQueryTables();
-functionFull()
+    AsyncStorage.getItem('APP_MODE').then(mode => {
+      setCurrentMode(mode || 'dev');
+    });
   }, []);
-
-  const functionFull = async () =>{
-                const token = await getUserFromStorageAsync(TOKEN);
-            console.log(token, 'token>>>>')
-    return token
-  }
 
   useEffect(() => {
     if (!isLoading) return; // exit early if not loading
@@ -123,9 +120,7 @@ functionFull()
   }, [isLoading]);
 
   const handleSelectMode = async (mode) => {
-    await AsyncStorage.setItem('APP_MODE', mode);
-    setShowModal(false);
-    alert(`Switched to ${mode} mode`);
+    setCurrentMode(mode);
   };
 
 
@@ -506,7 +501,7 @@ functionFull()
             alignItems: alignProps.ITEMSCENTER,
             fontFamily: FontsFamily.SOFIAPROREGULAR,
             color: Colors.grey12,
-          }}>App Version: {appVersion}</Text>
+          }}>App Version {currentMode} : {appVersion}</Text>
         </View>
 
 

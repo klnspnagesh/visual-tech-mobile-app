@@ -22,7 +22,7 @@ const MODES = [
   },
   {
     key: 'staging',
-    title: 'QA Mode',
+    title: 'Staging Mode',
     desc: 'Testing environment that allows users to see and validate changes before release.',
   },
   {
@@ -32,7 +32,7 @@ const MODES = [
   },
 ];
 
-const ModeSwitchModal = ({ visible, onClose }) => {
+const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
   const [showEnvOptions, setShowEnvOptions] = useState(false);
   const [currentMode, setCurrentMode] = useState('dev');
 
@@ -45,6 +45,7 @@ const ModeSwitchModal = ({ visible, onClose }) => {
   const handleModeChange = async (mode) => {
     await setEnvironmentMode(mode);
     setCurrentMode(mode);
+    onSelectMode(mode)
     alert(`Switched to ${mode} mode`);
     onClose();
   };

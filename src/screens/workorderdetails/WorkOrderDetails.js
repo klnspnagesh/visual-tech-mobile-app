@@ -706,7 +706,8 @@ const needWoRender = isArrayPayload
       const obj = item.objects?.[0];
       return (
         item.tableName === 'work_order' ||
-        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment)
+        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment) ||
+        (item.tableName === 'recent_view' && (obj?.reference_type === notesTagsTypes.equipment || obj?.reference_type === notesTagsTypes.work_order))
       );
     })
   : socketPayload?.tableName === 'tag' &&
@@ -763,7 +764,7 @@ const needWoRender = isArrayPayload
     return () => {
       EventRegister.removeEventListener(showInst);
     };
-  }, [WoData, getFlagForTabRender, triggerApiIfNeeded]);
+  }, [ triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
