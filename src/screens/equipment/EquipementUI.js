@@ -13,8 +13,8 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
-import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
+import React, { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';
@@ -88,6 +88,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import EquipAttachmentModal from './modals/EquipAttachmentModal';
+import { launchImageLibrary } from 'react-native-image-picker';
 
 const EquipementUI = ({
   data,
@@ -106,8 +108,14 @@ const EquipementUI = ({
   errorModal,
   HandleCloseErrorModal,
   modalErrors,
+  closeEqAttachModal,
+  handleclose,
+  equipAttachModal,
+  setCameraVisible,
+  openGallery,
+  setShowGalleryModal
 }) => {
-  const {eqptScanLoader, eqptScanLoading} = useTabData();
+  const { eqptScanLoader, eqptScanLoading } = useTabData();
   const ContextData = WorkOrderUseContext();
   const { handleAddFieldDateModal, addfieldsDatePickerStatus } = ContextData;
   const { fontSize, iconSize } = useFontSize();
@@ -652,13 +660,13 @@ const EquipementUI = ({
           .then(() => {
             equipTypes = equipTypes?.filter(it => it?.equipment_type_name?.trim() !== '')
               ?.sort((a, b) =>
-                 a?.equipment_type_name?.trim().localeCompare(b?.equipment_type_name?.trim()),
+                a?.equipment_type_name?.trim().localeCompare(b?.equipment_type_name?.trim()),
               )
             manufacturers = manufacturers?.filter(it => it?.manufacturer_code?.trim() !== '')
               ?.sort((a, b) =>
                 a?.manufacturer_code?.trim().localeCompare(b?.manufacturer_code?.trim()),
               ),
-            resolve({ equipTypes, manufacturers });
+              resolve({ equipTypes, manufacturers });
           })
           .catch(reject);
       });
@@ -678,13 +686,13 @@ const EquipementUI = ({
       setEquipNote(equipObject?.note);
       setManfactureID(
         equipObject?.manufacturer
-        ? equipObject?.manufacturer
-        : manfandEquipTypeData?.manufacturers?.find(item => item.manufacturer_code === equipObject?.manufacturer_code)
+          ? equipObject?.manufacturer
+          : manfandEquipTypeData?.manufacturers?.find(item => item.manufacturer_code === equipObject?.manufacturer_code)
       );
       setEquipType(
-        equipObject?.name 
-        ? equipObject?.name 
-        : manfandEquipTypeData?.equipTypes?.find(item => item?.equipment_code === equipObject?.equipment_type)
+        equipObject?.name
+          ? equipObject?.name
+          : manfandEquipTypeData?.equipTypes?.find(item => item?.equipment_code === equipObject?.equipment_type)
       );
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
@@ -790,165 +798,165 @@ const EquipementUI = ({
           },
         ]}
         pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
-        >
-            <View
-              ref={ref => {
-                fieldRefs.current[item?.name] = ref;
-              }}
-              style={styles.addItemViewStyle}>
+      >
+        <View
+          ref={ref => {
+            fieldRefs.current[item?.name] = ref;
+          }}
+          style={styles.addItemViewStyle}>
+          <View
+            style={{
+              flexDirection: 'row',
+              paddingLeft: 10,
+              justifyContent: 'space-between',
+              flex: 1,
+            }}>
+            <Text
+              style={{
+                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                color: Colors.black,
+              }}>
+              {item?.name}
+            </Text>
+          </View>
+
+          <Text>
+            : {!item?.required && '   '}
+            {item?.required && <Text style={{ color: 'red' }}> *</Text>}
+          </Text>
+
+
+          {item.control_type !== 'Date' ? (
+            item?.additional === true && item?.control_type === 'Browse' ? (
               <View
                 style={{
-                  flexDirection: 'row',
-                  paddingLeft: 10,
-                  justifyContent: 'space-between',
-                  flex: 1,
+                  marginLeft: 10,
+                  marginTop: -6,
+                  // width:
+                  //   orientation === Varaitions.LANDSCAPE
+                  //     ? (WINDOWHEIGHT * 58) / 100
+                  //     : (WINDOWWIDTH * 64) / 100,
+                  width: '65%',
                 }}>
-                <Text
-                  style={{
-                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                    color: Colors.black,
-                  }}>
-                  {item?.name}
-                </Text>
-              </View>
-    
-                <Text>
-                  : {!item?.required && '   '}
-                  {item?.required && <Text style={{color: 'red'}}> *</Text>}
-                </Text>
-           
-
-              {item.control_type !== 'Date' ? (
-                item?.additional === true && item?.control_type === 'Browse' ? (
-                  <View
-                    style={{
-                      marginLeft: 10,
-                      marginTop: -6,
-                      // width:
-                      //   orientation === Varaitions.LANDSCAPE
-                      //     ? (WINDOWHEIGHT * 58) / 100
-                      //     : (WINDOWWIDTH * 64) / 100,
-                      width: '65%',
-                    }}>
-                    <BrowseDropdown
-                      ref={el => {
-                        if (el)
-                          dropdownRefs.additionalField.current.set(
-                            item?.field_id,
-                            el,
-                          );
-                      }}
-                      browseData={item}
-                      validationError={emptyRequiredFields?.includes(
+                <BrowseDropdown
+                  ref={el => {
+                    if (el)
+                      dropdownRefs.additionalField.current.set(
                         item?.field_id,
-                      )}
-                      onChangeTextUpdate={onChangeTextHandler}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      openAbove={openAboveMap[item?.name]}
-                      heightHandlerValues={heightHandlerValues}
-                      onDropDownActive={bool => {
-                        setDropdownZIndex(bool);
-                        if (!bool) {
-                          setDropdownScrollDisable(Boolean(bool))
-                        }
-                        handleBgColorForDropDown(bool);
-                        handleAdditDropdownOpen(
-                          bool,
-                          dropdownRefs.additionalField.current.get(
-                            item?.field_id,
-                          ),
-                        );
-                      }}
-                      isDisabled={handleDisabledAdditionalField(item)}
-                    />
-                  </View>
-                ) : (
-                  <TextInput
-                    style={[
-                      styles.addInputStyle(
-                        emptyRequiredFields,
-                        item?.field_id,
-                        fontSize,
-                      ),
-                      { paddingTop: 8 },
-                      styles.fieldDisable(handleDisabledAdditionalField(item))
-                    ]}
-                    multiline={item.control_type === 'Numeric'
-                      ? false : true}
-                    paddingVertical={6}
-                    editable={!Boolean(activeDropdownId)}
-                    returnKeyType='done'
-                    textAlign="left"
-                    textAlignVertical="top"
-                    placeholder={
-                      item.control_type === 'Numeric'
-                        ? 'Enter Numeric Value'
-                        : item.control_type === 'integer'
-                          ? 'Enter Numbers'
-                          : item.control_type === 'Character'
-                            ? 'Enter Text'
-                            : item.control_type === 'Date'
-                              ? 'Select Date'
-                              : 'Enter Value'
-                    }
-                    placeholderTextColor={Colors.black}
-                    keyboardType={
-                      item.control_type === 'Numeric'
-                        ? 'numeric'
-                        : item.control_type === 'integer'
-                          ? 'phone-pad'
-                          : 'default'
-                    }
-                    value={item?.value}
-                    onChangeText={text => onChangeTextHandler(text, item)}
-                  />
-                )
-              ) : (
-                // <View style={{flex:1,  marginRight: 10 }}>
-                <TouchableOpacity
-                  testID='addFieldsEqpDate'
-                  onPress={() => {
-                    showDatePicker(index, item.field_id, item);
-                    Keyboard.dismiss();
+                        el,
+                      );
                   }}
-                  disabled={Boolean(activeDropdownId)}
-                  style={[styles.addInputdateStyle(
+                  browseData={item}
+                  validationError={emptyRequiredFields?.includes(
+                    item?.field_id,
+                  )}
+                  onChangeTextUpdate={onChangeTextHandler}
+                  activeDropdownId={activeDropdownId}
+                  setActiveDropdownId={setActiveDropdownId}
+                  openAbove={openAboveMap[item?.name]}
+                  heightHandlerValues={heightHandlerValues}
+                  onDropDownActive={bool => {
+                    setDropdownZIndex(bool);
+                    if (!bool) {
+                      setDropdownScrollDisable(Boolean(bool))
+                    }
+                    handleBgColorForDropDown(bool);
+                    handleAdditDropdownOpen(
+                      bool,
+                      dropdownRefs.additionalField.current.get(
+                        item?.field_id,
+                      ),
+                    );
+                  }}
+                  isDisabled={handleDisabledAdditionalField(item)}
+                />
+              </View>
+            ) : (
+              <TextInput
+                style={[
+                  styles.addInputStyle(
                     emptyRequiredFields,
                     item?.field_id,
                     fontSize,
                   ),
+                  { paddingTop: 8 },
                   styles.fieldDisable(handleDisabledAdditionalField(item))
-                  ]}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      height: 'auto',
-                      marginTop: 5,
-                      // backgroundColor: 'red',
-                      // width: '100%',
-                      // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
-                    }}>
-                    <Icon
-                      name="calendar"
-                      size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
-                      color="gray"
-                    />
-                    <Text
-                      style={{
-                        marginRight: 8,
-                        color: Colors.black,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                      }}>
-                      {' '}
-                      {formatViewDate(item?.value)}
-                      {/* {item?.value ? item.value : 'Select Date'} */}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                // </View>
-              )}
-            </View>
+                ]}
+                multiline={item.control_type === 'Numeric'
+                  ? false : true}
+                paddingVertical={6}
+                editable={!Boolean(activeDropdownId)}
+                returnKeyType='done'
+                textAlign="left"
+                textAlignVertical="top"
+                placeholder={
+                  item.control_type === 'Numeric'
+                    ? 'Enter Numeric Value'
+                    : item.control_type === 'integer'
+                      ? 'Enter Numbers'
+                      : item.control_type === 'Character'
+                        ? 'Enter Text'
+                        : item.control_type === 'Date'
+                          ? 'Select Date'
+                          : 'Enter Value'
+                }
+                placeholderTextColor={Colors.black}
+                keyboardType={
+                  item.control_type === 'Numeric'
+                    ? 'numeric'
+                    : item.control_type === 'integer'
+                      ? 'phone-pad'
+                      : 'default'
+                }
+                value={item?.value}
+                onChangeText={text => onChangeTextHandler(text, item)}
+              />
+            )
+          ) : (
+            // <View style={{flex:1,  marginRight: 10 }}>
+            <TouchableOpacity
+              testID='addFieldsEqpDate'
+              onPress={() => {
+                showDatePicker(index, item.field_id, item);
+                Keyboard.dismiss();
+              }}
+              disabled={Boolean(activeDropdownId)}
+              style={[styles.addInputdateStyle(
+                emptyRequiredFields,
+                item?.field_id,
+                fontSize,
+              ),
+              styles.fieldDisable(handleDisabledAdditionalField(item))
+              ]}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  height: 'auto',
+                  marginTop: 5,
+                  // backgroundColor: 'red',
+                  // width: '100%',
+                  // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+                }}>
+                <Icon
+                  name="calendar"
+                  size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
+                  color="gray"
+                />
+                <Text
+                  style={{
+                    marginRight: 8,
+                    color: Colors.black,
+                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  }}>
+                  {' '}
+                  {formatViewDate(item?.value)}
+                  {/* {item?.value ? item.value : 'Select Date'} */}
+                </Text>
+              </View>
+            </TouchableOpacity>
+            // </View>
+          )}
+        </View>
       </View>
     );
   };
@@ -969,32 +977,59 @@ const EquipementUI = ({
     const processScanner = async () => {
       eqptScanLoader(true);
       try {
-        eqptScanLoader(true);
-        const { scannedImages } = await DocumentScanner.scanDocument();
+       if(openCamera)
+        { const { scannedImages } = await DocumentScanner.scanDocument();
         if (
           scannedImages &&
           scannedImages.length > 0 &&
           typeof scannedImages[0] === 'string'
         ) {
-          const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
+          const lastImage = scannedImages[scannedImages.length - 1];
+          const base64Image = await RNFS.readFile(lastImage, 'base64');
           openCamera = false;
-          await recognizeText(base64Image, scannedImages[0]);
+          handleclose();
+          HandleCloseErrorModal()
+          closeEqAttachModal();
+          await recognizeText(base64Image, lastImage);
         } else {
           setEquiScanModal(true);
           // Alert.alert('No documents found');
+        }}
+        else if(openGallery){
+          const result = await launchImageLibrary({
+            mediaType: 'photo',
+            includeBase64: true,
+            quality: 1,
+          });
+          if (result.assets && result.assets.length > 0) {
+            const asset = result.assets[0];
+            if (asset.base64) {
+              const base64Image = asset.base64;
+              setShowGalleryModal(false);
+               closeEqAttachModal();
+              HandleCloseErrorModal();             
+              await recognizeText(base64Image, asset);
+            }
+          }
+
         }
       } catch (error) {
         Alert.alert('Scanner Error', error.message || 'ERROR.');
       } finally {
         openCamera = false;
+        handleclose();
+        setShowGalleryModal(false);
+        closeEqAttachModal();
         eqptScanLoader(false);
       }
     };
 
-    if (openCamera) {
+    if (openCamera || openGallery) {
       processScanner();
     }
-  }, [openCamera]);
+   
+  }, [openCamera,openGallery]);
+
   const recognizeText = async (base64Image, _uri) => {
     try {
       const safetySettings = [
@@ -1399,7 +1434,7 @@ const EquipementUI = ({
       item =>
         item?.master_field === fieldName &&
         (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
-          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (item?.edit || item?.view ))),
+          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (item?.edit || item?.view))),
     );
   };
 
@@ -1407,7 +1442,7 @@ const EquipementUI = ({
     return showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
-          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (!item?.edit && item?.view)),
+        (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (!item?.edit && item?.view)),
     );
   };
 
@@ -1463,7 +1498,7 @@ const EquipementUI = ({
           nestedScrollEnabled={!dropdownScrollDisable}
           contentContainerStyle={{ flexGrow: 1 }}
           ref={scrollRef}>
-          <View style={{width:'98%',alignSelf:'center'}}  pointerEvents= {eqptScanLoading ? 'none' : 'auto'}>
+          <View style={{ width: '98%', alignSelf: 'center' }} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <TouchableOpacity
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
@@ -1481,7 +1516,7 @@ const EquipementUI = ({
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   <View
                     style={
-                       {
+                      {
                         zIndex: 999,
                         width: '100%',
                         alignSelf: 'center',
@@ -1585,7 +1620,7 @@ const EquipementUI = ({
                           ),
                           styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION))
                           ]}
-                          >
+                        >
                           <View style={EquipmentUiStyles.textinputIcon}>
                             <TextInput
                               style={[
@@ -1639,7 +1674,7 @@ const EquipementUI = ({
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
                   <View
                     style={
-                     {
+                      {
                         zIndex: 998,
                         width: '100%',
                         alignSelf: 'center',
@@ -1691,7 +1726,7 @@ const EquipementUI = ({
                         }
                         handleDropdownOpen(label, dropdownRefs.manufacturer);
                       }}
-                       dropdownMargin={4}
+                      dropdownMargin={4}
                       onItemSelect={item => {
                         setHasEdited(true);
                         const higlitField = highlightedFields.filter(
@@ -1717,9 +1752,9 @@ const EquipementUI = ({
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View 
-                    style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) ? 'none' : 'auto'}
+                    <View
+                      style={EquipmentUiStyles.EquipView(orientation)}
+                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1797,9 +1832,9 @@ const EquipementUI = ({
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View 
-                    style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) ? 'none' : 'auto'}
+                    <View
+                      style={EquipmentUiStyles.EquipView(orientation)}
+                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1876,9 +1911,9 @@ const EquipementUI = ({
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View 
-                    style={EquipmentUiStyles.EquipView(orientation)}
-                    pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) ? 'none' : 'auto'}
+                    <View
+                      style={EquipmentUiStyles.EquipView(orientation)}
+                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) ? 'none' : 'auto'}
                     >
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1904,7 +1939,7 @@ const EquipementUI = ({
                             equipementUI_keys.Note,
                             // orientation,
                           ),
-                           styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE))
+                          styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE))
                           ]}>
                           <View style={EquipmentUiStyles.textinputIcon}>
                             <TextInput
@@ -1999,7 +2034,7 @@ const EquipementUI = ({
                           equipementUI_keys.Install_Date,
                           orientation,
                         ),
-                         styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE))
+                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE))
                         ]}>
                         <View
                           pointerEvents="none"
@@ -2009,7 +2044,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               { paddingVertical: 0 },
                             ]}
-                             testID='InstallDate'
+                            testID='InstallDate'
                             editable={false}
                             placeholder={'Select Install Date'}
                             placeholderTextColor={Colors.black}
@@ -2537,6 +2572,16 @@ const EquipementUI = ({
             onErrorPress={handleErrorPress}
           />
           <EquipScanErrorModal visible={equiScanModal} closeModal={() => setEquiScanModal(false)} />
+          <EquipAttachmentModal
+            visible={equipAttachModal}
+            onClose={closeEqAttachModal}
+            onCameraPress={() => {
+              setCameraVisible(!openCamera);
+            }}
+            onGalleryPress={() => {
+              setShowGalleryModal(!openGallery);
+            }}
+          />
         </ScrollView>
       </View>
     </KeyboardAvoidingView>
@@ -2588,7 +2633,7 @@ const styles = StyleSheet.create({
     color: Colors.details,
     width: '65%',
     // height: (WINDOWHEIGHT * 4.3) / 100,
-    height:36,
+    height: 36,
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,
@@ -2729,6 +2774,6 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   fieldDisable: (value) => ({
-   backgroundColor: value ? Colors.gray5 : '',
+    backgroundColor: value ? Colors.gray5 : '',
   }),
 });

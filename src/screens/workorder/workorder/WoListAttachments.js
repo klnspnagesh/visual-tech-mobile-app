@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { FlexProps, IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { PDFCOMVIEW, PICK_MEDIA } from '../../../utils/constants';
+import { PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
 import FileViewer from 'react-native-file-viewer';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -29,6 +29,7 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 import { SubNavigation } from '../../../navigation/SubNavigation';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -284,10 +285,11 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     setwolistImages({ ...wolistImages, data: filteredAttachments });
   };
 
-
+ const orientation = HandleModeChange();
+console.log(orientation,'orientationorientation')
   // const {width: screenWidth } = useWindowDimensions();
-  const { width: fullWidth } = useWindowDimensions();
-  const screenWidth = fullWidth; // 5% reduction
+  const { width: fullWidth , height:fullHeight} = useWindowDimensions();
+  const screenWidth = orientation === Varaitions.LANDSCAPE ? fullHeight : fullWidth; // 5% reduction
   const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6;
   const imagesPerRow = Math.floor(screenWidth / itemWidth);
 
