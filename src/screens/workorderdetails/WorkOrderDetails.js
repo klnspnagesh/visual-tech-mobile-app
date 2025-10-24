@@ -367,23 +367,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     }
   };
 
-  const selectUUID = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM tags',
-          [],
-          (_, { rows }) => {
-            const data = rows.raw();
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
 
   const getAvatarInitials = item => {
     return item?.name?.trim()
@@ -400,6 +383,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
           (_, { rows }) => {
             const data = rows.raw();
             setwoScheduledDate(data[0]);
+            _resolve(true);
           },
           (_, error) => {
             reject(error);
@@ -555,7 +539,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
           setWoData(res),
           // getConverstaionList(),
           getMemoryInfo(),
-          selectUUID(),
           selectassignment(),
         ]);
       }
@@ -567,18 +550,22 @@ const WorkOrderDetails = ({ route, navigation }) => {
   }, [ sono]);
 
   const fetchFormattedPhone = async (contactList) => {
-    const sponsorCountry = await getSponsorCountry();
-  
-        const parsedNumber = parsePhoneNumberFromString(
-          contactList?.telephone,
-          getCountryCodeFromName(sponsorCountry?.country) || 'US'
-        );
-  
-        const formattedPhone =
-          parsedNumber && isValidPhoneNumber(parsedNumber.number)
-            ? parsedNumber.formatNational()
-            : contactList?.telephone;
-        return formattedPhone
+    try {
+      const sponsorCountry = await getSponsorCountry();
+
+      if (!contactList?.telephone) return contactList?.telephone;
+
+      const parsedNumber = parsePhoneNumberFromString(
+        contactList.telephone,
+        getCountryCodeFromName(sponsorCountry?.country) || 'US'
+      );
+
+      return parsedNumber && isValidPhoneNumber(parsedNumber.number)
+        ? parsedNumber.formatNational()
+        : contactList.telephone;
+    } catch {
+      return contactList?.telephone;
+    }
   };
 
   const handlerLongClick = tag => {
@@ -702,7 +689,8 @@ const needWoRender = isArrayPayload
       const obj = item.objects?.[0];
       return (
         item.tableName === 'work_order' ||
-        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment)
+        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment) ||
+        (item.tableName === 'recent_view' && (obj?.reference_type === notesTagsTypes.equipment || obj?.reference_type === notesTagsTypes.work_order))
       );
     })
   : socketPayload?.tableName === 'tag' &&
@@ -759,7 +747,7 @@ const needWoRender = isArrayPayload
     return () => {
       EventRegister.removeEventListener(showInst);
     };
-  }, [WoData, getFlagForTabRender, triggerApiIfNeeded]);
+  }, [ triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(

@@ -443,11 +443,14 @@ const CustomerEditScreen = ({route, navigation}) => {
     getContactData();
   }, [custNo]);
 
-  const fetchFormattedPhone = async (contactList) => {
+const fetchFormattedPhone = async (contactList) => {
+  try {
     const sponsorCountry = await getSponsorCountry();
-  
+
     const updatedContacts = await Promise.all(
       contactList.map(async (item) => {
+        if (!item?.telephone) return item;
+
         const parsedNumber = parsePhoneNumberFromString(
           item?.telephone,
           getCountryCodeFromName(sponsorCountry?.country) || 'US'
@@ -462,8 +465,12 @@ const CustomerEditScreen = ({route, navigation}) => {
         };
       })
     );
+
     return updatedContacts;
-  };
+  } catch {
+    return contactList; // Return the original contact list in case of an error
+  }
+};
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);

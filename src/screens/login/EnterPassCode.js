@@ -43,7 +43,7 @@ import {
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
+import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 
 
 const EnterPassCode = ({ navigation, route, routeCallBack }) => {
@@ -79,7 +79,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
 
   const handleLogout = async () => {
     await clearAllTableData();
-    await AsyncStorage.clear();
+    await clearAsyncStorageExceptMode()
     await LogoutNavigation({
       to: Strings.AUTHPAGE,
       params: '',

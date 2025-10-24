@@ -268,28 +268,38 @@ const CustInfo = ({ route, navigation, data }) => {
     setEquipTags(renameTagArr);
   }, [route?.params?.custItem]);
 
-  const fetchFormattedPhone = async (contactList) => {
+const fetchFormattedPhone = async (contactList) => {
+  try {
     const sponsorCountry = await getSponsorCountry();
-  
+
     const updatedContacts = await Promise.all(
       contactList.map(async (item) => {
+      if (!item) return item;
+
+      try {
         const parsedNumber = parsePhoneNumberFromString(
           item?.telephone,
           getCountryCodeFromName(sponsorCountry?.country) || 'US'
         );
-  
+
         const formattedPhone =
           parsedNumber && isValidPhoneNumber(parsedNumber.number)
             ? parsedNumber.formatNational()
             : item?.telephone;
-        return {
-          ...item,
-          telephone: formattedPhone,
-        };
+
+        return { ...item, telephone: formattedPhone };
+        } catch {
+          return item;
+        }
       })
     );
+
     return updatedContacts;
-  };
+  } catch {
+    return [];
+  }
+};
+
 
   const getMemoryInfo = customerData => {
     db.transaction(tx => {

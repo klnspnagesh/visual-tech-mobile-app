@@ -488,7 +488,6 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
       setisRefreshing(false);
     }
   };
-
   return (
     <SafeAreaView style={{flex: 1,}}>
       <StatusBar

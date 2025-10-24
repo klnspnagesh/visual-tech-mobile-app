@@ -1026,6 +1026,21 @@ const WorkFlow = ({
     const parsedTabFlag = await getFlagForTabRender();
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
 
+    let reference_id = null;
+    const isArrayPayload = Array.isArray(workOrderData);
+    const needWoRender =
+      isArrayPayload &&
+      workOrderData.some(item => {
+        const obj = item.objects?.[0];
+        reference_id = obj?.reference_id;
+        return (
+          item.tableName === 'recent_view' &&
+          obj?.reference_type === notesTagsTypes.work_order_work_flow
+        );
+      });
+    if (needWoRender) {
+      savePushInMemoryBoard(reference_id.toString());
+    }
     await processSocketWorkOrderData({
       fetchFlag,
       workOrderData,

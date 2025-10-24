@@ -1,3 +1,5 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 const ENV = {
   dev: {
     ninePackUrl: 'https://vtapi-dev.azurewebsites.net',
@@ -24,15 +26,40 @@ export const secretKeys = {
  secretPin : '1234' //share
 };
 
-const getEnvVar = () => {
-  return ENV.dev;
-    if (process.env.MY_ENV === 'dev') {
-    return ENV.dev;
-  } else if (process.env.MY_ENV === 'staging') {
-    return ENV.dev;
-  } else {
-    return ENV.dev;
-  }
+// const getEnvVar = () => {
+//     if (process.env.MY_ENV === 'dev') {
+//     return ENV.dev;
+//   } else if (process.env.MY_ENV === 'staging') {
+//     return ENV.dev;
+//   } else {
+//     return ENV.dev;
+//   }
+// };
+
+// export default getEnvVar();
+
+let currentMode = 'dev'; // default
+
+export const initEnvironment = async () => {
+  const mode = await AsyncStorage.getItem('APP_MODE');
+  currentMode = mode || 'dev';
 };
 
-export default getEnvVar();
+export const setEnvironmentMode = async (mode) => {
+  await AsyncStorage.setItem('APP_MODE', mode);
+  currentMode = mode;
+};
+
+const Environment = {
+  get ninePackUrl() {
+    return ENV[currentMode].ninePackUrl;
+  },
+  get middleWareUrl() {
+    return ENV[currentMode].middleWareUrl;
+  },
+  get shareUrl() {
+    return ENV[currentMode].shareUrl;
+  },
+};
+
+export default Environment;
