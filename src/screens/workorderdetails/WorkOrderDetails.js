@@ -367,23 +367,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     }
   };
 
-  const selectUUID = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM tags',
-          [],
-          (_, { rows }) => {
-            const data = rows.raw();
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
 
   const getAvatarInitials = item => {
     return item?.name?.trim()
@@ -400,6 +383,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
           (_, { rows }) => {
             const data = rows.raw();
             setwoScheduledDate(data[0]);
+            _resolve(true);
           },
           (_, error) => {
             reject(error);
@@ -555,7 +539,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
           setWoData(res),
           // getConverstaionList(),
           getMemoryInfo(),
-          selectUUID(),
           selectassignment(),
         ]);
       }
