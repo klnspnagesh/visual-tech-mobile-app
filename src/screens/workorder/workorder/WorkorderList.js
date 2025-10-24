@@ -50,6 +50,7 @@ const WorkorderList = ({
             );
           }}
           keyboardShouldPersistTaps="always"
+          contentContainerStyle={{paddingBottom: '10%'}}
         />
       ) : (
         <ScrollView

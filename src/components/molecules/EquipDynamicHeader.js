@@ -42,7 +42,7 @@ import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
-import {Uuid} from '../../services/Uuid';
+import {generateUuidGlobal} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -108,7 +108,6 @@ const EquipDynamicHeader = ({
     setPrevStatus(newStatus);
   };
 
-  const uuid_id = Uuid();
   const isConnected = useIsConnected();
 
   const orientation = HandleModeChange();
@@ -440,6 +439,7 @@ const EquipDynamicHeader = ({
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const uuid_id = await generateUuidGlobal();
     const imageObj = {
       base64: data.base64,
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',

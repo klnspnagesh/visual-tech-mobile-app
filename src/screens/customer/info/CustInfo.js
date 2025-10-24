@@ -683,6 +683,7 @@ const CustInfo = ({ route, navigation, data }) => {
                       {customerData?.map((item, _index) => (
                         <View>
                           <View>
+                            <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:5}}>
                             {isNameVisible && item?.name?.trim() !== '' ? (
                               <View>
                                 <Text style={styles.addressView(fontSize)}>
@@ -690,78 +691,9 @@ const CustInfo = ({ route, navigation, data }) => {
                                 </Text>
                               </View>
                             ) : null}
-                            {isEmailVisible && item?.name?.trim() && item?.email?.trim() !== '' && (
-                              <View style={{ width: '90%' }}>
-                                <Text style={styles.addressView(fontSize)}>{item?.email}</Text>
-                              </View>
-                            )}
 
 
-
-                            {isPhoneVisible && item?.name && item?.telephone?.trim() !== '' && (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.telephone.replace(
-                                    /(\d{3})(\d{3})(\d{4})/,
-                                    (_, areaCode, prefix, lineNumber) =>
-                                      `${areaCode}-${prefix}-${lineNumber}`,
-                                  )}
-                                </Text>
-                              </View>
-                            )}
-
-                                {isAddressVisible && item?.name && item?.address?.trim() !== '' && (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.address?.trim() !== '' && (
-                                  <Text style={styles.addressView(fontSize)}>{item?.address}</Text>
-                                )}
-                                </Text>
-                              </View>
-                            )}
-
-
-                            {isAddressVisible && item?.name && item?.city?.trim() !== '' && (
-                              <View>
-
-                                {item?.city?.trim() !== '' && (
-                                  <Text style={styles.addressView(fontSize)}>{item?.city}</Text>
-                                )}
-                              </View>
-                            )}
-
-                            {isAddressVisible && item?.state?.trim() ? (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.state}
-                                </Text>
-                              </View>
-                            ) : null}
-
-
-                           
-
-
-                            {isCountryVisible && item?.name?.trim() !== '' && item?.country ? (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>{item?.country}</Text>
-                              </View>
-                            ) : null}
-
-                            
-
-                            <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
-                              <View>
-
-                                {isZipCodeVisible && item?.name?.trim() !== '' && item?.zip_code ? (
-                                  <View>
-                                    <Text style={styles.addressView(fontSize)}>
-                                      {item.zip_code}
-                                    </Text>
-                                  </View>
-                                ) : null}
-                              </View>
-                              <View>
+                            <View>   
                                 <TouchableOpacity
                                   onPress={() => {
                                     setColorModalVisible(true);
@@ -782,20 +714,76 @@ const CustInfo = ({ route, navigation, data }) => {
                                     />
                                   </View>
                                 </TouchableOpacity>
+                            </View>
                               </View>
+                                {isPhoneVisible && item?.name && item?.telephone?.trim() !== '' && (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.telephone.replace(
+                                    /(\d{3})(\d{3})(\d{4})/,
+                                    (_, areaCode, prefix, lineNumber) =>
+                                      `${areaCode}-${prefix}-${lineNumber}`,
+                                  )}
+                                </Text>
+                              </View>
+                            )}
+
+                            {isEmailVisible && item?.name?.trim() && item?.email?.trim() !== '' && (
+                              <View style={{ width: '90%' }}>
+                                <Text style={styles.addressView(fontSize)}>{item?.email}</Text>
+                              </View>
+                            )}
+
+                                {isAddressVisible && item?.name && item?.address?.trim() !== '' && (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.address?.trim() !== '' && (
+                                  <Text style={styles.addressView(fontSize)}>{item?.address}</Text>
+                                )}
+                                </Text>
+                              </View>
+                            )}
+                            <View style={{
+                              flexDirection: 'row',
+                              flexWrap: 'wrap',
+                              alignItems: 'center',
+                            }}>
+
+                              {isCountryVisible && item?.name?.trim() !== '' && item?.country ? (
+                                <View>
+                                  <Text style={styles.addressView(fontSize)}>{item?.country},</Text>
+                                </View>
+                              ) : null}
+
+                              {isAddressVisible && item?.name && item?.city?.trim() !== '' && (
+                                <View>
+                                  {item?.city?.trim() !== '' && (
+                                    <Text style={styles.addressView(fontSize)}>{item?.city},</Text>
+                                  )}
+                                </View>
+                              )}
+
+                              {isAddressVisible && item?.state?.trim() ? (
+                                <View>
+                                  <Text style={styles.addressView(fontSize)}>
+                                    {item?.state}, 
+                                  </Text>
+                                </View>
+                              ) : null}
+
+                                <View>
+                                  {isZipCodeVisible && item?.name?.trim() !== '' && item?.zip_code ? (
+                                    <View>
+                                      <Text style={styles.addressView(fontSize)}>
+                                        {item.zip_code}
+                                      </Text>
+                                    </View>
+                                  ) : null}
+                                </View>
                             </View>
                           </View>
 
-                          {/* <View
-                            style={{
-                              flex: 1,
-                              flexDirection: 'row',
-                              justifyContent: 'flex-end',
-                              width: '99%',
-                            }}>
-
-
-                          </View> */}
+                        
                         </View>
                       ))}
                     </View>
@@ -1327,11 +1315,10 @@ const styles = StyleSheet.create({
   addressView: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.5,
-
-    color: Colors.black3,
+    // letterSpacing: 0.5,
+    color: Colors.black2,
     marginLeft: 5,
-    marginTop: 1,
+    // marginTop: 1,
   }),
   grayImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

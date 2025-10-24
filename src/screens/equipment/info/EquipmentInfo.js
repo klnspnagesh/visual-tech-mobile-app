@@ -6,7 +6,6 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Image,
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
@@ -40,14 +39,9 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+import {useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
-import MemoryBrdBlue from '../../../assets/Images/MBoardBlue.png';
-import MemoryBrd from '../../../assets/Images/MBoard.png';
-import Addround from '../../../assets/Images/addround.png';
-import LeftIcon from '../../../assets/Images/Left_Icon.png';
-import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
@@ -234,12 +228,9 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <Text
                     style={{
-                      // width:
-                      //   orientation === Varaitions.LANDSCAPE
-                      //     ? (WINDOWHEIGHT * 25) / 100
-                      //     : (WINDOWWIDTH * 40) / 100,
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      fontFamily: FontsFamily.SOFIAPRO,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                      color: Colors.black3,
                     }}>
                     {item?.name} :
                     {item?.required === true ? (
@@ -258,6 +249,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       marginTop: 4,
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                      color: Colors.black2,
                     }}>
                     {item?.control_type === 'Date'
                       ? formatViewDate(item?.value)
@@ -353,7 +345,6 @@ const EquipmentInfo = ({route, navigation}) => {
   const sortedFilteredFields = useMemo(() => {
   return [...filteredAdditionalFields].sort((a, b) => a.field_id - b.field_id);
 }, [filteredAdditionalFields]);
-
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <View style={EquipmentInfoStyles.container}>
@@ -406,18 +397,14 @@ const EquipmentInfo = ({route, navigation}) => {
 
             {infoExpanded === true && (
               <View>
-                <View style={{flexDirection: 'row'}}>
+                <View style={{flexDirection: 'row',marginTop:4}}>
                   <View
                     style={{
                       width: '60%',
                       paddingHorizontal: 5,
                     }}>
                     {visibleFields.shouldShowModelNumber && (
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          padding: 5,
-                        }}>
+                      <View style={styles.modalSerialView}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
                         <Text style={styles.valueText(fontSize)}>
                           {equiObject?.model_number}
@@ -426,12 +413,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     )}
 
                     {visibleFields.shouldShowSerialNumber && (
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          // width: '70%',
-                          padding: 3,
-                        }}>
+                      <View style={styles.serialView}>
                         <Text style={styles.labelText(fontSize)}>
                           {'Serial :'}
                         </Text>
@@ -442,12 +424,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     )}
 
                     {visibleFields.shouldShowInstallDate && (
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          // width: '70%',
-                          padding: 3,
-                        }}>
+                       <View style={styles.serialView}>
                         <Text style={styles.labelText(fontSize)}>
                           {'Installed :'}
                         </Text>
@@ -460,12 +437,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     )}
 
                     {visibleFields.shouldShowWarrantyDate && (
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          // width: '70%',
-                          padding: 3,
-                        }}>
+                      <View style={styles.serialView}>
                         <Text style={styles.labelText(fontSize)}>
                           {'Warranty :'}
                         </Text>
@@ -474,7 +446,23 @@ const EquipmentInfo = ({route, navigation}) => {
                         </Text>
                       </View>
                     )}
+
+                     {visibleFields.shouldShowLocation &&
+                      !!equiObject?.location && (
+                        <View style={styles.serialView}>
+                           <Text style={styles.labelText(fontSize)}>
+                          {'Location :'}
+                        </Text>
+                         <Text style={styles.valueText(fontSize)}>
+                        {equiObject?.location}
+                        </Text>
+                        </View>
+                      )}
+
+                   
                   </View>
+
+           
                   <View
                     style={{
                        width: '40%',
@@ -484,107 +472,51 @@ const EquipmentInfo = ({route, navigation}) => {
                     {visibleFields?.shouldShowEquipmentType &&
                       !!equiObject?.equipment_type && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.equipment_type}
+                     {equiObject?.equipment_type}
                         </Text>
                       )}
 
                     {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.manufacturer_code}
+                      {equiObject?.manufacturer_code}
                         </Text>
                       )}
 
 
-                    {visibleFields?.shouldShowManufacturerCode &&
-                      (!!equiObject?.manufacturer_code && manufactName) && (
+                     {visibleFields?.shouldShowManufacturerCode &&
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {manufactName}
+                         {equiObject?.manufacturer?.manufacturer_description}
                         </Text>
-                      )}
+                      } 
 
-                    {visibleFields.shouldShowLocation &&
-                      !!equiObject?.location && (
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.location}
-                        </Text>
-                      )}
-                  </View>
-                </View>
-
-                <View
-                  style={{
-                    paddingHorizontal: 5,
-                    marginTop: 5,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                  }}>
-                  {/* {visibleFields.shouldShowStatus && (
-                    <View style={{width: '20%'}}>
-                      {equiObject?.active?.statusId === 1 ? (
-                        <View
-                          style={{
-                            height: 20,
-                            backgroundColor: '#def2ed',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            borderRadius: 15,
-                          }}>
-                          <Text style={{color: '#77c7b4'}}>Active</Text>
+                   
+                    <View
+                      style={{ alignItems: 'flex-end' }}
+                      pointerEvents={
+                        route?.params?.status === 'Completed' ? 'none' : 'auto'
+                      }>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setColorModalVisible(true);
+                          setServiceId(sono);
+                        }}>
+                        <View style={WoDetailsStyles.DetailsRighttagView}>
+                          <Text
+                            style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
+                            Tag
+                          </Text>
+                          <EditPlusIcon
+                            width={15}
+                            height={15}
+                            style={{ color: 'black', marginLeft: 3 }}
+                          />
                         </View>
-                      ) : (
-                        <View
-                          style={{
-                            height: 20,
-                            backgroundColor: '#e49342',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            borderRadius: 15,
-                          }}>
-                          <Text>Inactive</Text>
-                        </View>
-                      )}
-                    </View>
-                  )}         */}
-
-                      {visibleFields.shouldShowNote && (
-                  <View style={styles.EquipView}>
-                    <View>
-                      <Text style={styles.noteTextStyle(fontSize)}>
-                        {'Note: '}
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.note}
-                        </Text>
-                      </Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
-                )}
-
-                  <View
-                    style={{alignItems: 'flex-end'}}
-                    pointerEvents={
-                      route?.params?.status === 'Completed' ? 'none' : 'auto'
-                    }>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setColorModalVisible(true);
-                        setServiceId(sono);
-                      }}>
-                      <View style={WoDetailsStyles.DetailsRighttagView}>
-                        <Text
-                          style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                          Tag
-                        </Text>
-                        <EditPlusIcon
-                          width={15}
-                          height={15}
-                          style={{color: 'black', marginLeft: 3}}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  </View>
+                          
                 </View>
-
                 <View style={Workorderstyles.tagView}>
                   {equipTags?.map((it, index2) => (
                     <TagItems
@@ -597,7 +529,28 @@ const EquipmentInfo = ({route, navigation}) => {
                     />
                   ))}
                 </View>
-            
+                <View
+                  style={{
+                    paddingHorizontal: 5,
+                    marginTop: 5,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                
+
+                  {visibleFields.shouldShowNote && (
+                    <View style={styles.EquipView}>
+                      <View>
+                        <Text style={styles.noteTextStyle(fontSize)}>
+                          {'Note : '}
+                          <Text style={styles.requiredStyles(fontSize)}>
+                            {equiObject?.note}
+                          </Text>
+                        </Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
               </View>
             )}
             {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
@@ -614,7 +567,6 @@ const EquipmentInfo = ({route, navigation}) => {
 
             <FlatList
               data={sortedFilteredFields}
-              // initialNumToRender={filteredAdditionalFields.length}
               initialNumToRender={5}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
@@ -694,34 +646,17 @@ const styles = StyleSheet.create({
     color: Colors.black,
     marginLeft: 4,
   }),
-  addImageStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    resizeMode: 'contain',
-  }),
-  custnameeqptInputView: fontSize => ({
-    color: Colors.black3,
+
+  noteTextStyle: fontSize => ({
+    color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: 0.14,
-  }),
-  noteTextStyle: fontSize => ({
-    color: Colors.black2,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.14,
   }),
   EquipView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginHorizontal: 10,
-  },
-  EquipViewInfo: {
-    flex: 1,
-    borderColor: '#ccc',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-    paddingHorizontal: 13,
   },
   row: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -746,16 +681,27 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
   }),
-  rightAlignedContainer: {
-    flex: 1,
-    width: '45%',
-    alignItems: 'flex-end',
-  },
   requiredStyles: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
+      color: Colors.black2,
+    // padding: 2,
+  }),
+    requiredDescStyles: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.gray10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.14,
     padding: 2,
   }),
+  modalSerialView: {
+    flexDirection: 'row',
+    // padding: 5,
+  },
+  serialView: {
+    flexDirection: 'row',
+    // padding: 3,
+  }
 });

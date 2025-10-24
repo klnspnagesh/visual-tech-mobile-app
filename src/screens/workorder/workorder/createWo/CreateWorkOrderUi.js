@@ -3171,7 +3171,6 @@ const handleBackButtonModal = () => {
                                           style={
                                             CreateWoUiStyles.mainContactView
                                           }>
-                                            {console.log(customerContact?.telephone,'customerContact?.telephone>>>>>>>')}
                                           {customerContact?.telephone ? (
                                             <TouchableOpacity onPress={handleCall}>
                                             <PhoneIcon
