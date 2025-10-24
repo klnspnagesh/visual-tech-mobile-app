@@ -759,19 +759,9 @@ const fetchFormattedPhone = async (contactList) => {
                               alignItems: 'center',
                             }}>
 
-                              {isCountryVisible && item?.name?.trim() !== '' && item?.country ? (
-                                <View>
-                                  <Text style={styles.addressView(fontSize)}>{item?.country},</Text>
-                                </View>
-                              ) : null}
+                            
 
-                              {isAddressVisible && item?.name && item?.city?.trim() !== '' && (
-                                <View>
-                                  {item?.city?.trim() !== '' && (
-                                    <Text style={styles.addressView(fontSize)}>{item?.city},</Text>
-                                  )}
-                                </View>
-                              )}
+                          
 
                               {isAddressVisible && item?.state?.trim() ? (
                                 <View>
@@ -781,15 +771,30 @@ const fetchFormattedPhone = async (contactList) => {
                                 </View>
                               ) : null}
 
+                                  {isAddressVisible && item?.name && item?.city?.trim() !== '' && (
+                                <View>
+                                  {item?.city?.trim() !== '' && (
+                                    <Text style={styles.addressView(fontSize)}>{item?.city},</Text>
+                                  )}
+                                </View>
+                              )}
+
                                 <View>
                                   {isZipCodeVisible && item?.name?.trim() !== '' && item?.zip_code ? (
                                     <View>
                                       <Text style={styles.addressView(fontSize)}>
-                                        {item.zip_code}
+                                        {item.zip_code},
                                       </Text>
                                     </View>
                                   ) : null}
                                 </View>
+
+
+                                  {isCountryVisible && item?.name?.trim() !== '' && item?.country ? (
+                                <View>
+                                  <Text style={styles.addressView(fontSize)}>{item?.country},</Text>
+                                </View>
+                              ) : null}
                             </View>
                           </View>
 

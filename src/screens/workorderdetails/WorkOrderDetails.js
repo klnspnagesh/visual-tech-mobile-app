@@ -1171,37 +1171,35 @@ const isFieldVisible = fieldName =>
                             flexWrap: 'wrap',
                             alignItems: 'center',
                           }}>
-                          {WoData?.WorkOrderDetails?.Customer?.address?.country && (
-                            <View>
-                              <Text
-                                style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                                {WoData?.WorkOrderDetails?.Customer?.address.country}
-                              </Text>
-                            </View>
-                          )}
-                          {WoData?.WorkOrderDetails?.Customer?.address?.city && (
-                            <Text
-                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.city},
-                            </Text>
-                          )}
+                         
+                   
                           {WoData?.WorkOrderDetails?.Customer?.address?.state && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
                               {WoData.WorkOrderDetails.Customer.address.state},
                             </Text>
                           )}
+                                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                            <Text
+                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                              {WoData.WorkOrderDetails.Customer.address.city},
+                            </Text>
+                          )}
                           {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.zip}
+                              {WoData.WorkOrderDetails.Customer.address.zip},
                             </Text>
                           )}
+                           {WoData?.WorkOrderDetails?.Customer?.address?.country && (
+                            <View>
+                              <Text
+                                style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                                {WoData?.WorkOrderDetails?.Customer?.address.country},
+                              </Text>
+                            </View>
+                          )}
                         </View>
-
-
-
-           
 
                     </>
                   )}
