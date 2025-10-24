@@ -848,7 +848,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   );
 
   const handleButtonClick = async () => {
-    setSpinnerSave(true);
     const dragOccurred = dragOccurredRef.current;
     const foundRecords = combinedWorkflowsRef.current?.filter(
       workflow =>
@@ -870,6 +869,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       willBeRemovedWorkflows.length !== 0 ||
       foundRecords?.length !== 0
     ) {
+      setSpinnerSave(true);
       if (foundRecords?.length !== 0) {
         performActionIfRecordsFound();
       }

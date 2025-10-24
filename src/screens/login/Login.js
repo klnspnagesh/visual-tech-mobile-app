@@ -5,6 +5,7 @@ import {
   Text,
   Image,
   Platform,
+  Linking,
 } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
@@ -27,6 +28,7 @@ import {
   FORGET_PASSWORD,
   loadingMessages,
   manufactureAssignArr,
+  TOKEN,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -65,6 +67,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
+import EnvSwitchModal from '../../config/EnvSwitchModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -82,6 +86,8 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [isLoading, setIsLoading] =useState(false);
   const [internetConnection, setinternetConnection] =useState(false);
   const [isChecked, setIsChecked] =useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [currentMode, setCurrentMode] = useState('');
   const state = UseAppContext();
   const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin } =
     state;
@@ -98,6 +104,9 @@ const Login = ({ navigation, EsLintIssues }) => {
     fetchNetInfo();  
     getUserId();
     createQueryTables();
+    AsyncStorage.getItem('APP_MODE').then(mode => {
+      setCurrentMode(mode || 'dev');
+    });
   }, []);
 
   useEffect(() => {
@@ -109,6 +118,11 @@ const Login = ({ navigation, EsLintIssues }) => {
   
     return () => clearInterval(interval); // clean up on unmount or when isLoading changes
   }, [isLoading]);
+
+  const handleSelectMode = async (mode) => {
+    setCurrentMode(mode);
+  };
+
 
   const createQueryTables = () => {
     new Promise((resolve, reject) => {
@@ -461,12 +475,18 @@ const Login = ({ navigation, EsLintIssues }) => {
         <View style={LoginStyles.poweredByStyles}>
           <Text style={{ textAlign: 'center' }}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
+          <TouchableOpacity
+            onPress={() => Linking.openURL('https://www.9packsoftware.com')}
+            onLongPress={() => setShowModal(true)}
+            delayLongPress={2000} // 10 seconds
+          >
             <Image
               source={require('../../assets/Images/nlogo.png')}
               size={10}
               style={{ height: 80, width: 100 }}
               resizeMode='contain'
-            />
+            />  
+            </TouchableOpacity>
             <Image
               source={require('../../assets/Images/vtLogo.png')}
               size={10}
@@ -481,7 +501,7 @@ const Login = ({ navigation, EsLintIssues }) => {
             alignItems: alignProps.ITEMSCENTER,
             fontFamily: FontsFamily.SOFIAPROREGULAR,
             color: Colors.grey12,
-          }}>App Version: {appVersion}</Text>
+          }}>App Version {currentMode} : {appVersion}</Text>
         </View>
 
 
@@ -515,6 +535,13 @@ const Login = ({ navigation, EsLintIssues }) => {
       </Text>
     </View>
   </View>
+    )}
+    {showModal && (
+      <EnvSwitchModal
+        visible={showModal}
+        onClose={() => setShowModal(false)}
+        onSelectMode={handleSelectMode}
+      />
     )}
     </SafeAreaView>
   );

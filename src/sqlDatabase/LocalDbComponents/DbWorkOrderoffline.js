@@ -606,7 +606,6 @@ export const getadditionalFields = (wono, additionalFields) => {
 };
 
 const customerContactDetail = async contactId => {
-  console.log(contactId,"contactIdcontactId::::::")
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {

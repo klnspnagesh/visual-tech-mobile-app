@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import db from "../SqliteMainDb";
 
 const allTables = [
@@ -42,3 +43,14 @@ export const clearAllTableData = async () => {
       });
     } catch (err) { }
   };
+
+
+export const clearAsyncStorageExceptMode = async () => {
+  try {
+    const keys = await AsyncStorage.getAllKeys();
+    const keysToRemove = keys.filter(key => key !== 'APP_MODE');
+    await AsyncStorage.multiRemove(keysToRemove);
+  } catch (err) {
+    console.error('Error clearing AsyncStorage:', err);
+  }
+};

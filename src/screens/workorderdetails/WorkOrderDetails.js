@@ -550,18 +550,22 @@ const WorkOrderDetails = ({ route, navigation }) => {
   }, [ sono]);
 
   const fetchFormattedPhone = async (contactList) => {
-    const sponsorCountry = await getSponsorCountry();
-  
-        const parsedNumber = parsePhoneNumberFromString(
-          contactList?.telephone,
-          getCountryCodeFromName(sponsorCountry?.country) || 'US'
-        );
-  
-        const formattedPhone =
-          parsedNumber && isValidPhoneNumber(parsedNumber.number)
-            ? parsedNumber.formatNational()
-            : contactList?.telephone;
-        return formattedPhone
+    try {
+      const sponsorCountry = await getSponsorCountry();
+
+      if (!contactList?.telephone) return contactList?.telephone;
+
+      const parsedNumber = parsePhoneNumberFromString(
+        contactList.telephone,
+        getCountryCodeFromName(sponsorCountry?.country) || 'US'
+      );
+
+      return parsedNumber && isValidPhoneNumber(parsedNumber.number)
+        ? parsedNumber.formatNational()
+        : contactList.telephone;
+    } catch {
+      return contactList?.telephone;
+    }
   };
 
   const handlerLongClick = tag => {
@@ -685,7 +689,8 @@ const needWoRender = isArrayPayload
       const obj = item.objects?.[0];
       return (
         item.tableName === 'work_order' ||
-        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment)
+        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment) ||
+        (item.tableName === 'recent_view' && (obj?.reference_type === notesTagsTypes.equipment || obj?.reference_type === notesTagsTypes.work_order))
       );
     })
   : socketPayload?.tableName === 'tag' &&
@@ -742,7 +747,7 @@ const needWoRender = isArrayPayload
     return () => {
       EventRegister.removeEventListener(showInst);
     };
-  }, [WoData, getFlagForTabRender, triggerApiIfNeeded]);
+  }, [ triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
