@@ -50,6 +50,9 @@ const WorkorderList = ({
             );
           }}
           keyboardShouldPersistTaps="always"
+           contentContainerStyle={{
+            paddingBottom: '10%', // adds space for tab bar + some buffer
+          }}
         />
       ) : (
         <ScrollView

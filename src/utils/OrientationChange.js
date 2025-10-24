@@ -1,36 +1,37 @@
-import {useEffect, useRef, useState} from 'react';
-import {Dimensions} from 'react-native';
+import { useEffect, useState } from 'react';
+import Orientation from 'react-native-orientation-locker';
 import Strings from './Strings';
 
 export function HandleModeChange() {
   const [orientation, setOrientation] = useState(Strings.PORTRAIT);
-  const orientationRef = useRef(Strings.PORTRAIT);
-
-  const getOrientation = () => {
-    const {width, height} = Dimensions.get(Strings.WINDOW);
-    const newOrientation =
-      width > height ? Strings.LANDSCAPE : Strings.PORTRAIT;
-
-    if (orientationRef.current !== newOrientation) {
-      orientationRef.current = newOrientation;
-      setOrientation(newOrientation);
-    }
-  };
 
   useEffect(() => {
-    const handleOrientationChange = () => {
-      getOrientation();
+    // Get initial orientation
+    Orientation.getOrientation((ori) => {
+      if (ori.includes('LANDSCAPE')) {
+        setOrientation(Strings.LANDSCAPE);
+      } else {
+        setOrientation(Strings.PORTRAIT);
+      }
+    });
+
+    // Listen to orientation changes
+    const listener = (ori) => {
+      if (ori.includes('LANDSCAPE')) {
+        setOrientation(Strings.LANDSCAPE);
+      } else {
+        setOrientation(Strings.PORTRAIT);
+      }
     };
 
-    const subscription = Dimensions.addEventListener(
-      Strings.CHANGE,
-      handleOrientationChange,
-    );
-    getOrientation();
+    Orientation.addOrientationListener(listener);
+
+    // Cleanup
     return () => {
-      subscription.remove();
+      Orientation.removeOrientationListener(listener);
     };
   }, []);
 
+  console.log('Current orientation:', orientation);
   return orientation;
 }
