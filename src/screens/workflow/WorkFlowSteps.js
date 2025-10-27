@@ -1269,7 +1269,7 @@ const WorkFlowSteps = ({
               matchedWorkflowStep.attachment_list = allAttachments;
 
               // Send to API
-              const result = await PostAttachMediaAsync(pdfAttachment);
+              // const result = await PostAttachMediaAsync(pdfAttachment);
 
               // Show success message
 
