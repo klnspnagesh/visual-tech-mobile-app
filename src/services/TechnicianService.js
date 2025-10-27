@@ -32,7 +32,6 @@ export const getTechnicianAync = async () => {
       }
 
       const resJson = await response.json();
-console.log(resJson,'resJsonresJsonresJson>>>>>')
       return resJson;
     } else {
       return new Promise(async (resolve, reject) => {
@@ -47,7 +46,6 @@ console.log(resJson,'resJsonresJsonresJson>>>>>')
               (_, {rows}) => {
                 try {
                   const data = rows.raw();
-                  console.log(data,'techsSponsor')
                   resolve(data);
                 } catch (dataError) {
                   reject(dataError);

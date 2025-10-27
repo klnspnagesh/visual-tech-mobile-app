@@ -844,9 +844,7 @@ const fetchFormattedPhone = async (contactList) => {
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
-    console.log('sghthdhhd>>>>>', contactstoredId)
     const res = await getDbContactdata(contactstoredId);
-    console.log(res, 'res>>>>')
     setWorkOrderData(prev => ({
       ...prev,
       address: [
@@ -860,7 +858,6 @@ const fetchFormattedPhone = async (contactList) => {
         .join(', '),
       contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
     }));
-    console.log(item, 'assabhdbhas>>>>', res[0])
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
@@ -1133,7 +1130,7 @@ const fetchFormattedPhone = async (contactList) => {
     if (
      Object.keys(ReasonTypeObj).length ===
       0  &&
-      woShowHideValidation("request_code")
+      woShowHideValidation("reason")
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -1141,7 +1138,7 @@ const fetchFormattedPhone = async (contactList) => {
       }));
       setModalErrors(prevState => [
         ...prevState,
-        getFieldLabel('request_code', 'request_code'),
+        getFieldLabel('reason', 'reason'),
       ]);
       Errormsg = Errormsg + 1;
     }
