@@ -463,7 +463,7 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
            ON wo.work_order_id = assi.work_order_id 
            WHERE assi.scheduled >= ? AND assi.scheduled <= ? 
            AND assi.technician_code = ? AND assi.sponsor_id=?
-           ORDER BY assi.scheduled , assi.scheduled_time DESC `,
+           ORDER BY assi.scheduled , assi.scheduled_time ASC `,
           [
             presentDateRange.startDate,
             presentDateRange.endDate,
