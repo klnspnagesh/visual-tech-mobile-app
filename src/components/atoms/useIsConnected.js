@@ -2,7 +2,7 @@ import {useState, useEffect} from 'react';
 import NetInfo from '@react-native-community/netinfo';
 
 const useIsConnected = () => {
-  const [isConnected, setIsConnected] = useState(false);
+const [isConnected, setIsConnected] = useState(null);
 
   // NetInfo to monitor network changes...
 useEffect(() => {
