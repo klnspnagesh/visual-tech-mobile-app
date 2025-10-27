@@ -260,7 +260,7 @@ const AllCustomers = ({ route, navigation }) => {
           iconColor={Colors.iconColor}
         />
 
-        <TouchableOpacity onPress={getCustomerOnSearch} disabled={custSearchLoad}>
+        <TouchableOpacity onPress={getCustomerOnSearch} disabled={custSearchLoad} testID='saveCust'>
           {!custSearchLoad ? (
             <View style={styles.searchButton}>
               <Text style={styles.searchButtonText}>Search</Text>

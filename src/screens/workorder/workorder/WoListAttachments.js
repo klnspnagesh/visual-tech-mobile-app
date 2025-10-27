@@ -7,6 +7,7 @@ import {
   Text,
   Dimensions,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
 import { FlexProps, IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
@@ -289,7 +290,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 console.log(orientation,'orientationorientation')
   // const {width: screenWidth } = useWindowDimensions();
   const { width: fullWidth , height:fullHeight} = useWindowDimensions();
-  const screenWidth = orientation === Varaitions.LANDSCAPE ? fullHeight : fullWidth; // 5% reduction
+  const screenWidth =  orientation === Varaitions.LANDSCAPE ? Platform.OS === 'ios' ? fullHeight : fullWidth : fullWidth; // 5% reduction
   const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6;
   const imagesPerRow = Math.floor(screenWidth / itemWidth);
 

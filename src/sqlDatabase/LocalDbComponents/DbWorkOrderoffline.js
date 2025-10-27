@@ -463,7 +463,7 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
            ON wo.work_order_id = assi.work_order_id 
            WHERE assi.scheduled >= ? AND assi.scheduled <= ? 
            AND assi.technician_code = ? AND assi.sponsor_id=?
-           ORDER BY wo.work_order_id DESC `,
+           ORDER BY assi.scheduled , assi.scheduled_time DESC `,
           [
             presentDateRange.startDate,
             presentDateRange.endDate,
@@ -475,7 +475,6 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-
             resolve(wolist);
           },
           error => reject(error),

@@ -483,13 +483,13 @@ const EquipmentInfo = ({route, navigation}) => {
                         </Text>
                       )}
 
-
+<View style={styles.viewFlexEnd}>
                      {visibleFields?.shouldShowManufacturerCode &&
-                        <Text style={styles.requiredStyles(fontSize)}>
+                        <Text style={[styles.requiredStyles(fontSize),{textAlign:'right'}]}>
                          {equiObject?.manufacturer?.manufacturer_description}
                         </Text>
                       } 
-
+</View>
                    
                     <View
                       style={{ alignItems: 'flex-end' }}
@@ -703,5 +703,6 @@ const styles = StyleSheet.create({
   serialView: {
     flexDirection: 'row',
     // padding: 3,
-  }
+  },
+  viewFlexEnd:{justifyContent:'flex-end',alignItems:'flex-end'}
 });

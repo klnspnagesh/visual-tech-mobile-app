@@ -980,6 +980,7 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
   const woShowHideValidation = valid_name => {
+    console.log(valid_name,'valid_namevalid_name',showHideWoFields)
     const item = showHideWoFields?.find(
       item => item?.master_field === valid_name,
     );
@@ -1129,11 +1130,12 @@ const fetchFormattedPhone = async (contactList) => {
       ]);
       Errormsg = Errormsg + 1;
     }
-
+console.log( Object.keys(ReasonTypeObj).length ===
+      0,'dsfjkgeirht',woShowHideValidation("request_code"))
     if (
      Object.keys(ReasonTypeObj).length ===
       0  &&
-      woShowHideValidation("request_code")
+      woShowHideValidation("reason")
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -1141,7 +1143,7 @@ const fetchFormattedPhone = async (contactList) => {
       }));
       setModalErrors(prevState => [
         ...prevState,
-        getFieldLabel('request_code', 'request_code'),
+        getFieldLabel('reason', 'reason'),
       ]);
       Errormsg = Errormsg + 1;
     }
@@ -1850,6 +1852,7 @@ const handleBackButtonModal = () => {
 
           <TouchableOpacity
             onPress={aiFunction}
+            testID='woAiIcon'
             disabled={Boolean(activeDropdownId)}>
             <View style={CreateWoUiStyles.moleculeIcon}>
               <MoleculeIcon width={26}
@@ -1862,6 +1865,7 @@ const handleBackButtonModal = () => {
             {!spinnerSave ? (
               <TouchableOpacity
                 onPress={woValidationFun}
+                testID='WoSave'
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
               </TouchableOpacity>
@@ -1966,6 +1970,7 @@ const handleBackButtonModal = () => {
                                           ),
                                           // { height: customerInputHeights },
                                         ]}
+                                        testID='WoCustName'
                                         multiline={true}
                                         editable={false}
                                         placeholder={
@@ -2153,7 +2158,7 @@ const handleBackButtonModal = () => {
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
                                         ),
-                                        // { height: addressInputHeights },
+                                        Platform.OS === 'android' && { height: addressInputHeights },
                                         CreateWoUiStyles.textInput,
                                       ]}
                                       placeholder={
@@ -2164,16 +2169,20 @@ const handleBackButtonModal = () => {
                                       multiline={true}
                                       // value={String(workOrderData.address)}
                                       value={String(workOrderData.address)}
-                                      onContentSizeChange={e => {
-                                        if (workOrderData.address?.length > 0) {
-                                          setAddressInputHeights(
-                                            17 +
-                                              e.nativeEvent.contentSize.height,
-                                          );
-                                        } else {
-                                          setAddressInputHeights(36);
-                                        }
-                                      }}
+                                       onContentSizeChange={e => {
+  const newHeight = e.nativeEvent.contentSize.height;
+  setInputHeights(Math.max(36, newHeight)); // minimum height 40
+}}
+                                      // onContentSizeChange={e => {
+                                      //   if (workOrderData.address?.length > 0) {
+                                      //     setAddressInputHeights(
+                                      //       17 +
+                                      //         e.nativeEvent.contentSize.height,
+                                      //     );
+                                      //   } else {
+                                      //     setAddressInputHeights(36);
+                                      //   }
+                                      // }}
                                     />
                                     <View
                                       style={CreateWoUiStyles.edgeiconStyle}>
@@ -2695,11 +2704,12 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
+                                    testID='DescInputWo'
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
                                         ),
-                                        {height: inputHeights},
+                                        Platform.OS === 'android' && {height: inputHeights},
                                       ]}
                                       maxLength={2000}
                                       editable={!Boolean(activeDropdownId)}
@@ -2720,18 +2730,10 @@ const handleBackButtonModal = () => {
                                         }));
                                         setdataChanged(true);
                                       }}
-                                      onContentSizeChange={e => {
-                                        if (
-                                          workOrderData.description?.length > 0
-                                        ) {
-                                          setInputHeights(
-                                            1 +
-                                              e.nativeEvent.contentSize.height,
-                                          );
-                                        } else {
-                                          setInputHeights(40);
-                                        }
-                                      }}
+                                     onContentSizeChange={e => {
+  const newHeight = e.nativeEvent.contentSize.height;
+  setInputHeights(Math.max(36, newHeight)); // minimum height 40
+}}
                                       returnKeyType="done"
                                       submitBehavior="submit"
                                       onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
