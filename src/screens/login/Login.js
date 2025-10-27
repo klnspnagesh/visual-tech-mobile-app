@@ -105,7 +105,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     getUserId();
     createQueryTables();
     AsyncStorage.getItem('APP_MODE').then(mode => {
-      setCurrentMode(mode || 'dev');
+      setCurrentMode(mode || 'production');
     });
   }, []);
 

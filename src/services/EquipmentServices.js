@@ -210,8 +210,8 @@ export const addEquipmentFun = async (
     const existingEquipment = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM equipment WHERE equipment_id = ?',
-          [offlineinpObj.equipment_id],
+          'SELECT * FROM equipment WHERE equipment_id = ? AND customer_id = ?',
+          [offlineinpObj.equipment_id, MathTruncHandler(inpObj?.customer_id)],
           (_tx, results) => {
             resolve(results.rows.length > 0);
           },
@@ -221,7 +221,7 @@ export const addEquipmentFun = async (
         );
       });
     });
-    if (!existingEquipment) {
+    if (!existingEquipment || inpObj?.type === 'Add') {
       const resp = await insertEquipment(
         offlineinpObj,
         transId,
