@@ -88,7 +88,6 @@ const DynamicTableInfo = ({route}) => {
   const imageSource = titleImageMap[totalObj?.title];
 
   const renderItemText = item => {
-    console.log(item, 'itemmmm');
     const title = totalObj?.title;
 
     const mapping = {
