@@ -33,7 +33,6 @@ import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
-import InternetConnectionCheck from './InternetConnectionCheck';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
@@ -71,7 +70,6 @@ const Header = ({
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
-  const [isConnected, setIsConnected] = useState(true);
   const {iconStatus, handleIconStatusHide} = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
@@ -135,11 +133,11 @@ const Header = ({
   };
 
   useEffect(() => {
+  if (IsConnected === null) return; // Wait until we know the actual state
   if (!IsConnected) {
     setWasOffline(true);
     return;
   }
-
   if (wasOffline) {
     const syncAndStop = async () => {
       setIsSyncing(true);
@@ -164,19 +162,17 @@ const Header = ({
  
 
   React.useEffect(() => {
-    const checkInternetConnection = async () => {
+    const checkCreateEnable = async () => {
       const workorderCreateEnable = await getUserFromStorageAsync(
         'create_work_order',
       );
       setCreateWOEnable(workorderCreateEnable);
-      const internet = await InternetConnectionCheck();
-      setIsConnected(internet);
     };
 
-    checkInternetConnection();
+    checkCreateEnable();
+    fetchTechAvatar();
   }, []);
 
-  React.useEffect(() => {
     const fetchTechAvatar = async () => {
       try {
         const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
@@ -185,8 +181,6 @@ const Header = ({
         console.error('Error fetching techId:', error);
       }
     };
-    fetchTechAvatar();
-  }, []);
 
   let orientation = HandleModeChange();
 
@@ -319,7 +313,7 @@ const Header = ({
                   />
                 )}
               </TouchableOpacity>
-              {isConnected ? (
+              {IsConnected ? (
                 <View></View>
               ) : (
                 <TouchableOpacity onPress={() => setDataSyncModalVisible(true)}>
