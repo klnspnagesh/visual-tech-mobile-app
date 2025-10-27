@@ -14,6 +14,8 @@ jobs:
 
       NODE_OPTIONS: --max_old_space_size=4096
       USE_JAVA_17: "1"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx2g"
+      CI: "true"
 
     steps:
       - name: Checkout
@@ -22,7 +24,7 @@ jobs:
       - name: Set up Node.js (LTS)
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 18
           cache: npm
 
       - name: Install Watchman
@@ -42,8 +44,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          corepack enable
-          npm install --legacy-peer-deps
+          if [ -f package-lock.json ]; then
+            echo "Using npm ci"
+            npm ci --legacy-peer-deps
+          else
+            echo "Using npm install"
+            npm install --legacy-peer-deps
+          fi
 
       - name: Make gradlew executable
         run: chmod +x android/gradlew
@@ -51,8 +58,8 @@ jobs:
       - name: Build release APK
         working-directory: android
         run: |
-          ./gradlew --no-daemon clean
-          ./gradlew --no-daemon assembleRelease
+          ./gradlew --no-daemon --stacktrace --warning-mode all clean
+          ./gradlew --no-daemon --stacktrace --warning-mode all assembleRelease
 
       - name: Upload release APK
         if: ${{ always() }}
