@@ -682,25 +682,34 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
 const handleSocketUpdate = async (shouldFetch, socketPayload) => {
   try {
+    const isArrayPayload = Array.isArray(socketPayload);
+    const needWoRender = isArrayPayload
+      ? socketPayload.some(item => {
+          const obj = item.objects?.[0];
+          return (
+            item.tableName === 'work_order' ||
+            (item.tableName === 'tag' &&
+              obj?.reference_type === notesTagsTypes.equipment) ||
+            (item.tableName === 'recent_view' &&
+              (obj?.reference_type === notesTagsTypes.equipment ||
+                obj?.reference_type === notesTagsTypes.work_order))
+          );
+        })
+      : socketPayload?.tableName === 'tag' &&
+        socketPayload?.objects?.[0]?.reference_type ===
+          notesTagsTypes.equipment;
 
-const isArrayPayload = Array.isArray(socketPayload);
-const needWoRender = isArrayPayload
-  ? socketPayload.some(item => {
-      const obj = item.objects?.[0];
-      return (
-        item.tableName === 'work_order' ||
-        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment) ||
-        (item.tableName === 'recent_view' && (obj?.reference_type === notesTagsTypes.equipment || obj?.reference_type === notesTagsTypes.work_order))
-      );
-    })
-  : socketPayload?.tableName === 'tag' &&
-     socketPayload?.objects?.[0]?.reference_type === notesTagsTypes.equipment;
+    const tableName = isArrayPayload
+      ? socketPayload[0]?.tableName
+      : socketPayload?.tableName;
 
-
-    if (needWoRender) {
+    if (needWoRender && tableName !== 'recent_view') {
       getWorkOrdersDetails();
-      return;
+    } else if (tableName === 'recent_view') {
+      if (sono !== socketPayload[0].work_order_id) return;
+      checkMemoryBoard();
     }
+
 
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,

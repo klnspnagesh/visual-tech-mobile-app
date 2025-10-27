@@ -62,6 +62,7 @@ import { WoDetailsStyles } from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
 import {
+  alignProps,
   creationTypes,
   FontsValues,
   IconSizes,
@@ -109,6 +110,7 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import CustomAddressField from './CustomCreateUIComponents/CustomAddressField';
 
 
 let previousDate = new Date();
@@ -204,6 +206,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [validationErrors, setvalidationErrors] = React.useState({
     customer_NameErr: false,
     address_Err: false,
+    country_Err: false,
+    state_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
     name_Err: false,
     type_Err: false,
     statusType_Err: false,
@@ -232,6 +238,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     customer_id: CustomerId,
     telephone: '',
     address: '',
+    city: '',
+    state: '',
+    country:'',
+    zip_code: '',
     reason: ReasonTypeObj?.request_code || '',
     work_order_additional_fields: [],
     browse_type: browseData?.name || '',
@@ -659,6 +669,7 @@ const roundUpToNextHalfHour = timeString => {
             cus.telephone as cust_telephone,
             cus.address as cust_address,
             cus.city as cust_city,
+            cus.country as cust_country,
             cus.state as cust_state,
             cus.zip_code as cust_zip_code
           FROM work_order wo
@@ -718,30 +729,35 @@ const roundUpToNextHalfHour = timeString => {
               status: resolveStatus(
                 creationType === creationTypes.DUPLICATE
                   ? defaultDuplicateStatus
-                  : workOrderDetails?.status
+                  : workOrderDetails?.status,
               ),
-              work_order_type:resolveWOType(workOrderDetails?.work_order_type),
+              work_order_type: resolveWOType(workOrderDetails?.work_order_type),
               description: workOrderDetails.description,
               work_comment: workOrderDetails.work_comment,
               bill_comment: workOrderDetails.bill_comment,
               created_by: techId,
               technician_code: technicianId,
-              call_type_code:
-              resolvecallType(workOrderDetails?.call_type_code),
-              customer_id: workOrderDetails.customer_id || workOrderDetails?.cust_id,
+              call_type_code: resolvecallType(workOrderDetails?.call_type_code),
+              customer_id:
+                workOrderDetails.customer_id || workOrderDetails?.cust_id,
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
-              address: [
-                workOrderDetails.cust_address,
-                workOrderDetails.cust_city,
-                workOrderDetails.cust_state,
-                workOrderDetails.cust_zip_code,
-              ].filter(Boolean).join(', '),
+              address: workOrderDetails.cust_address,
+              city: workOrderDetails.cust_city,
+              country: workOrderDetails.cust_country,
+              state: workOrderDetails.cust_state,
+              zip_code: workOrderDetails.cust_zip_code,
               reason: resolveReasonType(workOrderDetails?.reason),
-              work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
-              scheduled: moment(workOrderDetails.scheduled).local().format('YYYY-MM-DD'),
+              work_order_additional_fields:
+                route?.params?.type === 'Edit' ? updatedFields : getAddFields,
+              scheduled: moment(workOrderDetails.scheduled)
+                .local()
+                .format('YYYY-MM-DD'),
               scheduled_time: formattedTime,
-              contact_id: workOrderDetails.contact_id > 0 ? workOrderDetails.contact_id : 0,
+              contact_id:
+                workOrderDetails.contact_id > 0
+                  ? workOrderDetails.contact_id
+                  : 0,
             });
  
             // 7️⃣ Fetch contact details if available
@@ -844,23 +860,16 @@ const fetchFormattedPhone = async (contactList) => {
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
-    console.log('sghthdhhd>>>>>', contactstoredId)
     const res = await getDbContactdata(contactstoredId);
-    console.log(res, 'res>>>>')
     setWorkOrderData(prev => ({
       ...prev,
-      address: [
-        item?.address,
-        item?.city,
-        item?.state,
-        item?.zip_code,
-        item?.country,
-      ]
-        .filter(Boolean)
-        .join(', '),
+      address: item?.address,
+      city: item?.city,
+      state: item?.state,
+      zip_code: item?.zip_code,
+      country: item?.country,
       contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
     }));
-    console.log(item, 'assabhdbhas>>>>', res[0])
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
@@ -874,6 +883,10 @@ const fetchFormattedPhone = async (contactList) => {
     setvalidationErrors(prevState => ({
       ...prevState,
       address_Err: false,
+      country_Err: false,
+      state_Err: false,
+      city_Err: false,
+      zip_code_Err: false,
     }));
     setdataChanged(true);
   };
@@ -1037,6 +1050,63 @@ const fetchFormattedPhone = async (contactList) => {
       setModalErrors(prevState => [
         ...prevState,
         getFieldLabel(ORIGINALWOMASTERFIELDS.ADDRESS, 'Address'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+
+    if (
+      !workOrderData.city &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCITY)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        city_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERCITY, 'City'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+    if (
+      !workOrderData.country &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        country_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY, 'Country'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+    if (
+      !workOrderData.state &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        state_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE, 'State'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+    if (
+      !workOrderData.zip_code &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        zip_code_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE, 'Zip'),
       ]);
       Errormsg = Errormsg + 1;
     }
@@ -1691,6 +1761,10 @@ const handleBackButtonModal = () => {
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
+        city: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCITY),
+        state: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE),
+        country: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY),
+        zip_code: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE),
         name:
           getValue(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ||
           createworkorderUI_keys.Work_Order,
@@ -1756,6 +1830,18 @@ const handleBackButtonModal = () => {
     ORIGINALWOMASTERFIELDS.WORKORDERNAME,
   );
   const isAddressFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS);
+      const isCustCountryFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
+    );
+      const isCustStateFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
+    );
+    const isCustCityFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
+    );
+      const isCustZipCodeFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE,
+    );
   const isWoDateFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE);
   const isTimeFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME);
   const isWoTypeFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE);
@@ -1790,7 +1876,9 @@ const handleBackButtonModal = () => {
     return showHideWoFields?.find(item => item?.master_field === fieldName)
       ?.required;
   };
-
+    const handleMatchedMasterField = fieldName => {
+    return showHideWoFields?.find(item => item?.master_field === fieldName);
+  };
   const filteredAdditionalFields = getAddFields
     ?.sort((a, b) => a.field_id - b.field_id)
     ?.filter(
@@ -2190,7 +2278,71 @@ const handleBackButtonModal = () => {
                                 </View>
                               </View>
                             )}
+                            <View>
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
+                                labelKey="city_Err"
+                                placeholder="City"
+                                value={workOrderData?.city}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, city: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustCityFieldVisible} 
+                              />
 
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERSTATE}
+                                labelKey="state_Err"
+                                placeholder="State"
+                                value={workOrderData?.state}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, state: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustStateFieldVisible}
+                              />
+
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY}
+                                labelKey="country_Err"
+                                placeholder="Country"
+                                value={workOrderData?.country}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, country: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustCountryFieldVisible}
+                              />
+
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE}
+                                labelKey="zip_code_Err"
+                                placeholder="Zip"
+                                value={workOrderData?.zip_code}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, zip_code: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustZipCodeFieldVisible}
+                              />
+                            </View>
                             {/* //Date View  */}
                             {isWoDateFieldVisible && (
                               <View
