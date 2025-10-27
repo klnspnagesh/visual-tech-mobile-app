@@ -1,0 +1,64 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ Feature ]
+
+jobs:
+  android-apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+
+    env:
+
+      NODE_OPTIONS: --max_old_space_size=4096
+      USE_JAVA_17: "0"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: yarn
+
+      - name: Install Watchman
+        run: |
+          sudo apt-get update
+          # Watchman is optional for CI builds, but some scripts call it.
+          sudo apt-get install -y watchman
+          watchman --version || true
+
+      - name: Install JDK
+        id: java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.USE_JAVA_17 == '1' && '17' || '11' }}
+          cache: gradle
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          yarn install --frozen-lockfile
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon clean
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Upload release APK
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-release
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
