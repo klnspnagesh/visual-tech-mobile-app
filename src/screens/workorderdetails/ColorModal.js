@@ -322,7 +322,6 @@ const ColorModal = ({
       const filtered = allTags.filter(tag =>
         tag?.tag_data?.toLowerCase().includes(text.toLowerCase())
       );
- console.log(text,'texttexttexttexttext',filtered);
       setFilteredTags(filtered);
       setShowDropdown(true);
     } else {

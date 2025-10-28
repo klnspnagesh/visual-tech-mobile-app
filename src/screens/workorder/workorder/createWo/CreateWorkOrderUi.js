@@ -3014,7 +3014,7 @@ const handleBackButtonModal = () => {
                                     ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
-                                      <TextInput
+                                      {/* <TextInput
                                         editable={false}
                                         multiline={true}
                                         style={[
@@ -3050,7 +3050,22 @@ const handleBackButtonModal = () => {
                                             setInputHeight(36);
                                           }
                                         }}
-                                      />
+                                      /> */}
+                                      <TextInput
+  editable={false}
+  multiline={true}
+  style={[
+    CreateWoUiStyles.custEquipNbrInput(fontSize),
+    { height: inputHeight }, // <-- make sure height is applied
+  ]}
+  placeholder={createworkorderUI_keys.Technician_Placeholder}
+  value={Technicianname || showHideWoFields?.find(
+    i => i?.master_field === ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+  )?.default_value}
+  onContentSizeChange={e => {
+    setInputHeight(e.nativeEvent.contentSize.height + 10); // some padding
+  }}
+/>
                                       <View
                                         style={CreateWoUiStyles.edgeiconStyle}>
                                         <Icon

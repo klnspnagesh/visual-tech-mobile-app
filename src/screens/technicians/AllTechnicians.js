@@ -94,18 +94,28 @@ const AllTechnicians = ({route, navigation}) => {
     );
 
     if (checked) {
-      setselectedTechs(prevTechs => [...prevTechs, item]);
-    } else {
+      setselectedTechs(prevTechs => {
+      // Prevent duplicates
+      if (!prevTechs.find(it => it?.id === item?.id)) {
+        return [...prevTechs, item];
+      }
+      return prevTechs;
+    });
+  } else {
+    // Remove from selectedTechs safely
+    setselectedTechs(prevTechs => {
+      const updatedTechs = prevTechs.filter(it => it.id !== item.id);
+
       if (route?.params?.workOrderData?.work_order_id !== 0) {
-        let uncheckedObject = selectedTechs.find(it => it.id === item.id);
+        const uncheckedObject = prevTechs.find(it => it.id === item.id);
         if (uncheckedObject) {
           setunselectedTechs(prevUnselected => [...prevUnselected, uncheckedObject]);
         }
       }
-      const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
-      setselectedTechs(updatedTechs);
-    }
-  };
+      return updatedTechs;
+    });
+  }
+};
 
   const delTechnicianFromLocaldb = async uncheckedlist => {
     try {
@@ -137,6 +147,20 @@ const AllTechnicians = ({route, navigation}) => {
     );
     setFilteredTechnicianList(filteredList);
   };
+
+  const uniqueTechnicians = (list) => {
+  const seen = new Set();
+  return list.filter(item => {
+    if (seen.has(item?.id)) return false;
+    seen.add(item?.id);
+    return true;
+  });
+};
+
+const dataToRender =
+  searchText.length > 0
+    ? uniqueTechnicians(filteredTechnicianList)
+    : uniqueTechnicians(technicianList);
 
 return (
   <SafeAreaView style={styles.safeView}>
@@ -192,7 +216,7 @@ return (
 
     {/* ✅ List only renders technicians */}
     <FlatList
-      data={searchText.length > 0 ? filteredTechnicianList : technicianList}
+      data={dataToRender}
       keyExtractor={item => item.id.toString()}
       renderItem={({ item }) => (
         <View key={item.id} style={styles.main}>

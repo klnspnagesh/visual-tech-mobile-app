@@ -32,7 +32,6 @@ export const getTechnicianAync = async () => {
       }
 
       const resJson = await response.json();
-
       return resJson;
     } else {
       return new Promise(async (resolve, reject) => {
