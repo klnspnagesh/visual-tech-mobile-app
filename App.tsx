@@ -26,6 +26,7 @@ export default function App() {
     get();
   }, []);
 
+  
   return (
     <SafeAreaProvider>
       <StatusBar
