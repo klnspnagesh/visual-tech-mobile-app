@@ -174,11 +174,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
           JSON.stringify(newObj),
         );
         const resJson = await response.json();
-        console.log(resJson,'resJsonresJson255')
-        // if (inpObj.reference_type === notesTagsTypes.work_order) {
-        //   EventRegister.emit('EventListener for Library add', inpObj);
-        //   return;
-        // }
         res = resJson;
       } catch (fetchError) {
         console.error(
@@ -855,7 +850,6 @@ export const automationWorkflowsApiCall = async (
         //     },
         //   );
         // }
-        console.log(resJson,'resJsonresJson')
         return resJson;
       });
 
