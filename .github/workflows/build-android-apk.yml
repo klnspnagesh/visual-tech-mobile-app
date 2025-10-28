@@ -55,6 +55,22 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
+      - name: Pre-bundle sanity checks
+        run: |
+          echo "Checking for known problematic asset path..."
+          if [ ! -f src/assets/Images/FilterIcon.png ]; then
+            echo " Missing expected asset at src/assets/Images/FilterIcon.png"
+            echo "Listing src/assets tree for debugging:";
+            ls -laR src/assets || true
+          else
+            echo " Found src/assets/Images/FilterIcon.png";
+          fi
+          echo "Scanning for dynamic image requires (may break Metro bundling)..."
+          # Warn (don’t fail) if dynamic require found
+          if grep -R "require(\s*FilterImg\s*)" -n src || grep -R "require(\s*.*\)" -n src/screens/communication/filters/CommunicationFilters.js | grep -E "require\(\s*FilterImg\s*\)"; then
+            echo "Detected dynamic require(FilterImg). Consider using a static import or literal require.";
+          fi
+
       - name: Build release APK
         working-directory: android
         run: |
