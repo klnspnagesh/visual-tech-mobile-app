@@ -8,6 +8,7 @@ import {
   Dimensions,
   useWindowDimensions,
   Platform,
+  PixelRatio,
 } from 'react-native';
 import { FlexProps, IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
@@ -286,41 +287,43 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     setwolistImages({ ...wolistImages, data: filteredAttachments });
   };
 
- const orientation = HandleModeChange();
-console.log(orientation,'orientationorientation')
-  // const {width: screenWidth } = useWindowDimensions();
-  const { width: fullWidth , height:fullHeight} = useWindowDimensions();
-  const screenWidth =  orientation === Varaitions.LANDSCAPE ? Platform.OS === 'ios' ? fullHeight : fullWidth : fullWidth; // 5% reduction
-  const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6;
-  const imagesPerRow = Math.floor(screenWidth / itemWidth);
+// 1️⃣ Get orientation and screen width
+const orientation = HandleModeChange();
+const { width: fullWidth, height: fullHeight } = useWindowDimensions();
+const screenWidth = PixelRatio.roundToNearestPixel(
+  orientation === Varaitions.LANDSCAPE
+    ? Platform.OS === 'ios'
+      ? fullHeight
+      : fullWidth
+    : fullWidth
+);
 
-  const totalAttachments = wolistImages?.data?.length || 0;
-  const hasRemaining = totalAttachments > imagesPerRow;
+// 2️⃣ Compute item width including margins
+const itemWidth = PixelRatio.roundToNearestPixel(
+  increaseIconSize(IconSizes.SIZE45, iconSize) + 6
+);
+const rowPadding = 8;
+const availableWidth = PixelRatio.roundToNearestPixel(screenWidth - rowPadding);
 
-  let firstRowCount;
-  let firstRow;
-  let remainingAttachments;
+// 3️⃣ Calculate how many fit
+const totalAttachments = wolistImages?.data?.length || 0;
+const maxItemsThatFit = Math.floor((availableWidth + 2) / itemWidth); // small +2 buffer
+const imagesPerRow = Math.min(totalAttachments, maxItemsThatFit);
 
-  if (!showAll) {
-    // Collapsed: reserve space for '...' if needed
-    const firstRowCount = deviceName.toLowerCase().includes('pixel')
-      ? hasRemaining
-        ? imagesPerRow - 1
-        : imagesPerRow - 1
-      : hasRemaining
-        ? imagesPerRow
-        : imagesPerRow;
+// 4️⃣ Ellipsis logic unchanged
+const hasRemaining = totalAttachments > imagesPerRow;
+const ellipsisNeeded = !showAll && totalAttachments > imagesPerRow ? 1 : 0;
 
-    firstRow = wolistImages?.data?.slice(0, firstRowCount);
-    remainingAttachments = wolistImages?.data?.slice(firstRowCount);
-  } else {
-    // Expanded: show all attachments in rows, no ellipsis, no reserved space
-    firstRowCount = imagesPerRow;
-    firstRow = wolistImages?.data?.slice(0, firstRowCount);
-    remainingAttachments = wolistImages?.data?.slice(firstRowCount);
-  }
+// 5️⃣ Slicing logic same
+const firstRowCount = !showAll
+  ? Math.min(totalAttachments, imagesPerRow - ellipsisNeeded)
+  : Math.min(totalAttachments, imagesPerRow);
 
-  const numRows = Math.ceil(remainingAttachments?.length / imagesPerRow);
+let firstRow = wolistImages?.data?.slice(0, firstRowCount);
+let remainingAttachments = wolistImages?.data?.slice(firstRowCount);
+
+// 6️⃣ Remaining rows
+const numRows = Math.ceil((remainingAttachments?.length || 0) / imagesPerRow);
 
   const fileTypeMapping = {
     [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
