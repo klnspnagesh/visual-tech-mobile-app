@@ -69,8 +69,7 @@ jobs:
       - name: Build release APK
         working-directory: android
         run: |
-          ./gradlew --no-daemon --stacktrace --warning-mode all clean
-          ./gradlew --no-daemon --stacktrace --warning-mode all assembleRelease
+         npm run release-dev
 
       - name: Upload release APK
         if: ${{ always() }}
