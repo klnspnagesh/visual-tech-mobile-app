@@ -24,7 +24,7 @@ jobs:
       - name: Set up Node.js (LTS)
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
           cache: npm
 
       - name: Install Watchman
@@ -44,13 +44,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then
-            echo "Using npm ci"
-            npm ci --legacy-peer-deps
-          else
             echo "Using npm install"
-            npm install --legacy-peer-deps
-          fi
+            npm install --force
 
       - name: Make gradlew executable
         run: chmod +x android/gradlew
@@ -74,8 +69,7 @@ jobs:
       - name: Build release APK
         working-directory: android
         run: |
-          ./gradlew --no-daemon --stacktrace --warning-mode all clean
-          ./gradlew --no-daemon --stacktrace --warning-mode all assembleRelease
+         npm run release-dev
 
       - name: Upload release APK
         if: ${{ always() }}
