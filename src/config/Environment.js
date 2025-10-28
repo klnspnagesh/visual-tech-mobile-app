@@ -38,11 +38,11 @@ export const secretKeys = {
 
 // export default getEnvVar();
 
-let currentMode = 'dev'; // default
+let currentMode = 'production'; // default
 
 export const initEnvironment = async () => {
   const mode = await AsyncStorage.getItem('APP_MODE');
-  currentMode = mode || 'dev';
+  currentMode = mode || 'production';
 };
 
 export const setEnvironmentMode = async (mode) => {

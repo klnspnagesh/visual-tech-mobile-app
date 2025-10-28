@@ -145,7 +145,7 @@ export const insertEquipment = async (
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `INSERT INTO equipment (
+          `INSERT OR REPLACE INTO equipment (
       equipment_id,
       transaction_id,
       customer_id,

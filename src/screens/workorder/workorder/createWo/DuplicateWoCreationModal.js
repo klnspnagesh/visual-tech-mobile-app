@@ -87,7 +87,7 @@ const DuplicateWoCreationModal = ({
   const orientation = HandleModeChange();
 
   useEffect(() => {
-    const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
+    const workflowIDs = selectedWork.map(item =>item?.workflow_id);
     const stringArray = workflowIDs.map(number =>
       String(MathTruncHandler(number)),
     );
@@ -144,144 +144,43 @@ const DuplicateWoCreationModal = ({
       const uuidNo = await generateUuidGlobal();
       const data = {
         workorder_id: MathTruncHandler(`${cID}`),
-        workorders_workflow: woWf,
+        workflowIds: woWf,
         technician_code: techUserId.map(String),
         equipments: eqId,
         uuid: uuidNo,
       };
       const network = await InternetConnectionCheck();
-      if (network) {
-        const responseData = await CreateDuplicateAsyn(data);
-        if (responseData?.success) {
-          const newWoId =
-            responseData?.data?.WorkOrderData?.data?.work_order_id;
-          const newInterfaceNo =
-            responseData?.data?.WorkOrderData?.data?.interface_number;
-          const newStatus = responseData?.data?.WorkOrderData?.data?.status;
-          const duplicateRes = await workorderListAsync(newWoId);
 
-          const parsedRes = duplicateRes;
-
-          const respr = await insertOrReplaceBulkObjects(parsedRes.data);
-
-          const woTagData = await getTagsByReferenceId(String(cID));
-
-          if (woTagData?.length > 0) {
-            for (let i = 0; i < woTagData?.length; i++) {
-              const woTagObj = {
-                work_order_id: responseData?.data?.WorkOrderData?.data?.work_order_id,
-                referenceType: notesTagsTypes.work_order,
-                referenceId: responseData?.data?.WorkOrderData?.data?.work_order_id,
-                name: woTagData[i]?.tag_data,
-                color: woTagData[i]?.color,
-              };
-              const uuid = await generateUuidGlobal();
-              await postTagsAsync(woTagObj, uuid);
-            }
-          }
-          if(eqId?.length > 0){
-            for(let i=0; i < eqId?.length; i++){
-              const eqpTagData = await getTagsByReferenceId(MathTruncHandler(eqId[i]));
-
-              if (eqpTagData?.length > 0) {
-                for (let i = 0; i < eqpTagData?.length; i++) {
-                  const eqpTagObj = {
-                    work_order_id: responseData?.data?.WorkOrderData?.data?.work_order_id,
-                    referenceType: notesTagsTypes.equipment,
-                    referenceId: MathTruncHandler(eqId[i]),
-                    name: eqpTagData[i]?.tag_data,
-                    color: eqpTagData[i]?.color,
-                  };
-                  const uuid = await generateUuidGlobal();
-                  await postTagsAsync(eqpTagObj, uuid);
-
-                }
-              }
-            }
-          }
-
-          const res = {
-            WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
-          };
-
-          const workOrderDetails = {
-            sono: newWoId,
-            interfacenumber: newInterfaceNo,
-            custNo: customerId,
-            customerName: '',
-            customerDesc: '',
-            jobStatus: newStatus,
-            attachment: [],
-            woObject: res.WorkOrderDetails,
-          };
-
-          if (respr) {
-            handleDuplicateModal();
-
-            SubNavigation({
-              to: 'CreateWorkOrderUi',
-              params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
-              navigation: navigation,
-            });
-          }
-        } else {
-          /* empty */
-        }
-      } else {
-        const responseData = await createOfflineDuplicateWorder(data);
-
-        // const insertIntoWorkorderTable = await insertWorkoredrDataDuplicate(
-        //   responseData?.data?.WorkOrderData?.data,
-        // );
-        // const insertIntoAssignmentTable = await insertAssignmentDataDuplicate(
-        //   responseData?.data?.WorkOrderData?.data?.assignmentData,
-        // );
-        // const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(
-        //   responseData?.data?.workflowData,
-        // );
-        // const insertIntoEquipmentTable = await insertEquipmentDataDuplicate(
-        //   responseData?.data?.EquipmentsResponse,
-        // );
-        
-        // if (responseData?.success) {
-          const newWoId =
-            responseData?.data?.WorkOrderData?.data?.work_order_id;
-          const newInterfaceNo =
-            responseData?.data?.WorkOrderData?.data?.interface_number;
-
-          const res = {
+        const res = {
             WorkOrderDetails: await fetchDetails(user, data?.workorder_id, customerId),
           };
 
-          const workOrderDetails = {
-            sono: data?.workorder_id,
-            interfacenumber: interfaceNo,
-            custNo: customerId,
-            customerName: '',
-            customerDesc: '',
-            jobStatus: 'To Do',
-            attachment: [],
-            woObject: res.WorkOrderDetails,
-          };
+        const workOrderDetails = {
+          sono: data?.workorder_id,
+          interfacenumber: interfaceNo,
+          custNo: customerId,
+          customerName: '',
+          customerDesc: '',
+          jobStatus: 'To Do',
+          attachment: [],
+          woObject: res.WorkOrderDetails,
+        };
 
-          handleDuplicateModal();
+        handleDuplicateModal();
 
-          SubNavigation({
-            to: 'CreateWorkOrderUi',
-            params: {
-              ...workOrderDetails,
-              type: 'Edit',
-              creation_type: creationTypes.DUPLICATE,
-              techIds: data?.technician_code,
-              equipIds: data?.equipments,
-            },
-            navigation: navigation,
-          });
-        // }
-        // else {
+        SubNavigation({
+          to: 'CreateWorkOrderUi',
+          params: {
+            ...workOrderDetails,
+            type: 'Edit',
+            creation_type: creationTypes.DUPLICATE,
+            techIds: data?.technician_code,
+            equipIds: data?.equipments,
+            workflowIds: woWf,
+          },
+          navigation: navigation,
+        });
 
-        // }
-      }
     } catch (error) {
     } finally {
       setLoading(false);

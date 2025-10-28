@@ -105,7 +105,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     getUserId();
     createQueryTables();
     AsyncStorage.getItem('APP_MODE').then(mode => {
-      setCurrentMode(mode || 'dev');
+      setCurrentMode(mode || 'production');
     });
   }, []);
 
@@ -501,7 +501,7 @@ const Login = ({ navigation, EsLintIssues }) => {
             alignItems: alignProps.ITEMSCENTER,
             fontFamily: FontsFamily.SOFIAPROREGULAR,
             color: Colors.grey12,
-          }}>App Version {currentMode} : 0.0.83</Text>
+          }}>App Version {currentMode} : 0.0.84</Text>
         </View>
 
 
