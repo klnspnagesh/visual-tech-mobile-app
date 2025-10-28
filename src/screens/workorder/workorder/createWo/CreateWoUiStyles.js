@@ -769,6 +769,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 9,
     width: '98%',
+    textAlignVertical: 'top',
   }),
   custEquipAddressNbrInput: (fontSize, _orientation) => ({
     flex: 1,
