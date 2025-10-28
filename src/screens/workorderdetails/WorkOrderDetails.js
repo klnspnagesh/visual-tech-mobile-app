@@ -1067,7 +1067,7 @@ const isFieldVisible = fieldName =>
                               type: 'WORKORDER',
                             });
                           }}
-                          style={{ marginRight: 5 }}>
+                          style={{ marginRight: 5 }} testID='BlueMemoryBoard'>
                           <BlueMemoryBoardIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1077,7 +1077,7 @@ const isFieldVisible = fieldName =>
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
-                          }}>
+                          }} testID='mboardDetails'> 
                           <MemoryBoardIcon
                             style={{ marginRight: 5 }}
                             width={iconSizeValue}
@@ -1195,7 +1195,7 @@ const isFieldVisible = fieldName =>
                             <View>
                               <Text
                                 style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                                {WoData?.WorkOrderDetails?.Customer?.address.country},
+                                {WoData?.WorkOrderDetails?.Customer?.address.country}
                               </Text>
                             </View>
                           )}
@@ -1315,7 +1315,8 @@ const isFieldVisible = fieldName =>
                     onPress={() => {
                       setColorModalVisible(true);
                       setServiceId(sono);
-                    }}>
+                    }}
+                    testID='ColorTag'>
                     <View
                       ref={rightViewRef}
                       style={WoDetailsStyles.DetailsRighttagView}>
@@ -1772,7 +1773,7 @@ const isFieldVisible = fieldName =>
                                 },
                               });
                             }
-                          }} >
+                          }}>
                           <Icon
                             name={Strings.ADDPLUS}
                             size={increaseIconSize(IconSizes.LARGE, iconSize)}

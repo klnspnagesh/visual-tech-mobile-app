@@ -475,7 +475,6 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-
             resolve(wolist);
           },
           error => reject(error),

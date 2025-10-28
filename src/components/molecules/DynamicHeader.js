@@ -672,7 +672,7 @@ const config = getTitleConfig();
                 custName: route?.customerName,
                 woName: route?.woName ?? '' 
               });
-            }}>
+            }} testID='customerName'>
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>

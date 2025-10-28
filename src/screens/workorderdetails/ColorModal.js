@@ -393,7 +393,7 @@ const ColorModal = ({
                   <TouchableOpacity
                     style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
                     onPress={!isTagSaving ? handleCancelColor : undefined}
-                    activeOpacity={0.7}>
+                    activeOpacity={0.7} testID='tagCancel'>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Text style={styles.buttonText2(fontSize)}>
                         {Strings.CANCEL}
