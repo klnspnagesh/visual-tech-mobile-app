@@ -30,6 +30,7 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
   WORK_ORDER_DETAILS,
+  action,
   createworkorderUI_keys,
   getCountryCodeFromName,
   notesTagsTypes,
@@ -102,13 +103,15 @@ import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
-import { equipmentDuplicateDetails } from '../../../../services/CustomerService';
+import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
 import { handleBulkEquipmentSaveDeleteOfline } from '../../../../services/EquipmentServices';
 import { getTagsByReferenceId, insertWorkorderEquipment } from '../../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { workorderListAsync } from '../../../../services/AuthService';
+import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 
 
 let previousDate = new Date();
@@ -280,7 +283,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   }, [showWorkOrderSectionsHandle]);
 
   const title =
-    route?.params?.type === 'Add'
+    (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
       ? 'Create Work Order'
       : `Work Order #${route?.params?.interfacenumber || ''}`;
 
@@ -367,6 +370,68 @@ const roundUpToNextHalfHour = timeString => {
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
+
+      if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
+        const uuidNo = await generateUuidGlobal();
+        const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
+        const data = {
+          device_local_db_id: '0',
+          device_id: '0',
+          reference_type: String(notesTagsTypes.work_order),
+          uuid: uuidNo,
+          action: action.POST,
+          work_order_id: Number(newWoId),
+          workflow_id: route?.params?.workflowIds?.map(item => Number(item)) || [],
+          equipment_id: route?.params?.equipIds?.map(item => Number(item)) || [],
+        }
+        const responseData = await CreateWoDuplicate(data);
+
+        const duplicateRes = await workorderListAsync(newWoId);
+
+        await insertOrReplaceBulkObjects(duplicateRes.data);
+
+        if (responseData?.success) {
+          const woTagData = await getTagsByReferenceId(String(route?.params?.sono));
+
+          if (woTagData?.length > 0) {
+            for (let i = 0; i < woTagData?.length; i++) {
+              const woTagObj = {
+                work_order_id: newWoId,
+                referenceType: notesTagsTypes.work_order,
+                referenceId: newWoId,
+                name: woTagData[i]?.tag_data,
+                color: woTagData[i]?.color,
+              };
+              const uuid = await generateUuidGlobal();
+              await postTagsAsync(woTagObj, uuid);
+            }
+          }
+          const eqId = route?.params?.equipIds;
+          if (eqId?.length > 0) {
+            for (let i = 0; i < eqId?.length; i++) {
+              const eqpTagData = await getTagsByReferenceId(MathTruncHandler(eqId[i]));
+
+              if (eqpTagData?.length > 0) {
+                for (let i = 0; i < eqpTagData?.length; i++) {
+                  const eqpTagObj = {
+                    work_order_id: newWoId,
+                    referenceType: notesTagsTypes.equipment,
+                    referenceId: MathTruncHandler(eqId[i]),
+                    name: eqpTagData[i]?.tag_data,
+                    color: eqpTagData[i]?.color,
+                  };
+                  const uuid = await generateUuidGlobal();
+                  await postTagsAsync(eqpTagObj, uuid);
+
+                }
+              }
+            }
+          }
+        } else {
+          /* empty */
+        }
+
+      }
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected === false) {
         const equipmentIds = route?.params.equipIds;
         if (equipmentIds?.length > 0) {
@@ -740,7 +805,9 @@ const roundUpToNextHalfHour = timeString => {
               reason: resolveReasonType(workOrderDetails?.reason),
               work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
               scheduled: moment(workOrderDetails.scheduled).local().format('YYYY-MM-DD'),
-              scheduled_time: formattedTime,
+              scheduled_time: creationType === creationTypes.DUPLICATE
+                ? ''
+                : formattedTime,
               contact_id: workOrderDetails.contact_id > 0 ? workOrderDetails.contact_id : 0,
             });
  
@@ -844,9 +911,7 @@ const fetchFormattedPhone = async (contactList) => {
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
-    console.log('sghthdhhd>>>>>', contactstoredId)
     const res = await getDbContactdata(contactstoredId);
-    console.log(res, 'res>>>>')
     setWorkOrderData(prev => ({
       ...prev,
       address: [
@@ -860,7 +925,6 @@ const fetchFormattedPhone = async (contactList) => {
         .join(', '),
       contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
     }));
-    console.log(item, 'assabhdbhas>>>>', res[0])
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
@@ -1135,7 +1199,7 @@ console.log( Object.keys(ReasonTypeObj).length ===
     if (
      Object.keys(ReasonTypeObj).length ===
       0  &&
-      woShowHideValidation("reason")
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.WOREASON)
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -1143,7 +1207,7 @@ console.log( Object.keys(ReasonTypeObj).length ===
       }));
       setModalErrors(prevState => [
         ...prevState,
-        getFieldLabel('reason', 'reason'),
+        getFieldLabel(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
       ]);
       Errormsg = Errormsg + 1;
     }

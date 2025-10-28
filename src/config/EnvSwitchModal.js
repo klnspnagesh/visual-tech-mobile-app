@@ -34,11 +34,11 @@ const MODES = [
 
 const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
   const [showEnvOptions, setShowEnvOptions] = useState(false);
-  const [currentMode, setCurrentMode] = useState('dev');
+  const [currentMode, setCurrentMode] = useState('production');
 
   useEffect(() => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
-      setCurrentMode(mode || 'dev');
+      setCurrentMode(mode || 'production');
     });
   }, [visible]);
 
