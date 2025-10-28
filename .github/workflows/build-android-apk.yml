@@ -47,8 +47,11 @@ jobs:
             echo "Using npm install"
             npm install --force
 
-      - name: Make gradlew executable
-        run: chmod +x android/gradlew
+      - name: Clean Android
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew clean
 
       - name: Pre-bundle sanity checks
         run: |
