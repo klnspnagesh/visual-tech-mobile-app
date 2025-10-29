@@ -64,20 +64,12 @@ export const insertOrUpdateAttachment = async (
   let step_type = '';
   if (attachment?.reference_type === notesTagsTypes.work_order_workflow_step) {
     step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
-    if (step_type === 'Signature') {
-      const item = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
-      console.log(attachment,'attachmentattachment',item)
-      if (item) {
-
-        const uuidNo = await generateUuidGlobal();
-        await DeleteAttachmnetById(isConnected, uuidNo, item?.id ? item?.id : item?.attachment_id);
-        await DeleteAttachmentFromDb(
-          item?.id ? item?.id : item?.attachment_id,
-          item?.reference_type,
-          item?.reference_id,
-          item?.file_name,
-        );
-
+    if (step_type === 'Signature' && attachment?.file_type?.includes('Signature')) {
+      const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
+      const signatureAttachment = items?.find(i => i?.file_type?.includes('Signature'))
+      if (signatureAttachment) {
+        const resp = await updateSignatureAttachment(attachment);
+        return resp;
       }
     }
   }
@@ -92,8 +84,7 @@ export const insertOrUpdateAttachment = async (
               resolve(false);
               return;
             }
-
-            if(resultSet.rows.length > 0){
+            if(resultSet.rows.length > 0 && step_type !== 'Signature'){
             const updateQuery = `
             UPDATE attachment
             SET work_order_id = ?, 
@@ -679,6 +670,52 @@ export const checkWorkOrderAttachmentExists = async (
       reject(error);
     }
   });
+};
+
+export const updateSignatureAttachment = (
+  attachment,
+) => {
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE attachment
+            SET work_order_id = ?, 
+                path_url = ?, 
+                original_path_url = ?, 
+                type = ?, 
+                file_name = ?, 
+                file_type = ?, 
+                reference_type = ?, 
+                uuid_id = ?
+            WHERE reference_id = ? AND file_name = ?
+          `,
+          [
+            attachment?.work_order_id,
+            attachment?.file_path,
+            attachment?.original_file_path,
+            attachment?.file_type,
+            attachment?.filename,
+            attachment?.file_type,
+            attachment?.reference_type,
+            attachment?.uuid_uuid,
+            MathTruncHandler(attachment?.reference_id),
+            attachment?.filename,
+          ],
+          (_, results) => {
+            const success = results?.rowsAffected > 0;
+            if (success) { resolve('updated'); };
+          },
+          (_, error) => {
+            console.error('Update error:', error);
+            reject(error);
+          }
+        );
+      });
+    });
+  } catch (err) {
+    return false;
+  }
 };
 
 export default insertattachmentlistFn;

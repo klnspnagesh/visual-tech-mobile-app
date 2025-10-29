@@ -192,7 +192,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       }
     } else {
       // if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE)) {
-      if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE) || (AttachObj?.file_type || '').includes(PICK_MEDIA.VIDEO)) {
+      const image = [PICK_MEDIA.IMAGE, PICK_MEDIA.VIDEO, PICK_MEDIA.SIGNATURE]
+        .some(type => (AttachObj?.file_type || '').includes(type));
+      if (image) {
         setImageModalVisible(true);
         setImageindex(index);
         SetWoImage(attachmentsFromDB[index]);
@@ -287,7 +289,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   };
 
  const orientation = HandleModeChange();
-console.log(orientation,'orientationorientation')
   // const {width: screenWidth } = useWindowDimensions();
   const { width: fullWidth , height:fullHeight} = useWindowDimensions();
   const screenWidth =  orientation === Varaitions.LANDSCAPE ? Platform.OS === 'ios' ? fullHeight : fullWidth : fullWidth; // 5% reduction
@@ -324,6 +325,7 @@ console.log(orientation,'orientationorientation')
 
   const fileTypeMapping = {
     [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
+    [PICK_MEDIA.SIGNATURE]: styles.pdfwordIcon,
     [PICK_MEDIA.PDF]: require('../../../assets/Images/pdfimg.jpg'),
     [PICK_MEDIA.MSWORD]: require('../../../assets/Images/word.png'),
     [PICK_MEDIA.EXCEL]: require('../../../assets/Images/excel.png'),
@@ -334,7 +336,7 @@ console.log(orientation,'orientationorientation')
 
   const renderAttachment = (it, index, globalIndex) => {
     const fileType = Object.keys(fileTypeMapping).find(ft =>
-      it?.file_type?.includes(ft),
+      it?.file_type?.includes(ft)
     );
     if (!fileType) return null;
 
@@ -347,13 +349,13 @@ console.log(orientation,'orientationorientation')
         style={{ marginHorizontal: 2, marginVertical: 1 }}>
         <Image
           source={
-            fileType === PICK_MEDIA.IMAGE
+            (fileType === PICK_MEDIA.IMAGE || fileType === PICK_MEDIA.SIGNATURE)
               ? {
                 uri: it?.thumbnail_content
                   ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                  : it?.file_path.includes('signature')
+                  : it?.file_type.includes('Signature')
                     ? `file://${it?.file_path}?t=${Date.now()}`
-                    : `file://${it?.file_path}`, // 👈 Add timestamp here
+                    : `file://${it?.file_path}`,
                 cache: 'reload',
               }
               : fileTypeMapping[fileType]

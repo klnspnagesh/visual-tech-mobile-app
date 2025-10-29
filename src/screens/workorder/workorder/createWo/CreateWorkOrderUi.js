@@ -1044,7 +1044,6 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
   const woShowHideValidation = valid_name => {
-    console.log(valid_name,'valid_namevalid_name',showHideWoFields)
     const item = showHideWoFields?.find(
       item => item?.master_field === valid_name,
     );
@@ -1194,8 +1193,6 @@ const fetchFormattedPhone = async (contactList) => {
       ]);
       Errormsg = Errormsg + 1;
     }
-console.log( Object.keys(ReasonTypeObj).length ===
-      0,'dsfjkgeirht',woShowHideValidation("request_code"))
     if (
      Object.keys(ReasonTypeObj).length ===
       0  &&

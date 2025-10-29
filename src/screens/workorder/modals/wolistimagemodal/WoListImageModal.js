@@ -446,7 +446,8 @@ export const WoListImageModal = ({
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
+            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ||
+                activeObject?.file_type?.includes(PICK_MEDIA.SIGNATURE) ? (
               <View
                 style={[
                   styles.imageContainer,
