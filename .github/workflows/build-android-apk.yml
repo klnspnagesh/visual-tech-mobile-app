@@ -39,7 +39,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ env.USE_JAVA_17 == '1' && '17' || '11' }}
+          java-version: ${{ env.USE_JAVA_17 == '1' && '21' || '11' }}
           cache: gradle
 
       - name: Install dependencies
@@ -47,8 +47,11 @@ jobs:
             echo "Using npm install"
             npm install --force
 
-      - name: Make gradlew executable
-        run: chmod +x android/gradlew
+      - name: Clean Android
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew clean
 
       - name: Pre-bundle sanity checks
         run: |
@@ -69,7 +72,8 @@ jobs:
       - name: Build release APK
         working-directory: android
         run: |
-         npm run release-dev
+         ./gradlew --no-daemon --stacktrace --warning-mode all clean
+         ./gradlew --no-daemon --stacktrace --warning-mode all assembleRelease
 
       - name: Upload release APK
         if: ${{ always() }}
