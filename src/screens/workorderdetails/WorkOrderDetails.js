@@ -1076,7 +1076,7 @@ const isFieldVisible = fieldName =>
                               type: 'WORKORDER',
                             });
                           }}
-                          style={{ marginRight: 5 }}>
+                          style={{ marginRight: 5 }} testID='BlueMemoryBoard'>
                           <BlueMemoryBoardIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1086,7 +1086,7 @@ const isFieldVisible = fieldName =>
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
-                          }}>
+                          }} testID='mboardDetails'> 
                           <MemoryBoardIcon
                             style={{ marginRight: 5 }}
                             width={iconSizeValue}
@@ -1324,7 +1324,8 @@ const isFieldVisible = fieldName =>
                     onPress={() => {
                       setColorModalVisible(true);
                       setServiceId(sono);
-                    }}>
+                    }}
+                    testID='ColorTag'>
                     <View
                       ref={rightViewRef}
                       style={WoDetailsStyles.DetailsRighttagView}>
@@ -1781,7 +1782,7 @@ const isFieldVisible = fieldName =>
                                 },
                               });
                             }
-                          }} >
+                          }}>
                           <Icon
                             name={Strings.ADDPLUS}
                             size={increaseIconSize(IconSizes.LARGE, iconSize)}

@@ -322,7 +322,6 @@ const ColorModal = ({
       const filtered = allTags.filter(tag =>
         tag?.tag_data?.toLowerCase().includes(text.toLowerCase())
       );
- console.log(text,'texttexttexttexttext',filtered);
       setFilteredTags(filtered);
       setShowDropdown(true);
     } else {
@@ -394,7 +393,7 @@ const ColorModal = ({
                   <TouchableOpacity
                     style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
                     onPress={!isTagSaving ? handleCancelColor : undefined}
-                    activeOpacity={0.7}>
+                    activeOpacity={0.7} testID='tagCancel'>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Text style={styles.buttonText2(fontSize)}>
                         {Strings.CANCEL}

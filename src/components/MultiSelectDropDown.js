@@ -24,7 +24,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import CloseMainIcon from '../assets/Images/CloseMain.svg';
 import SaveIcon from '../assets/Images/save.svg';
- 
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
     return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
@@ -60,89 +59,84 @@ const MultiSelectDropDown = forwardRef(
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
- 
+
     const [textInput, setTextInput] = useState('');
     const [filteredData, setFilteredData] = useState(data);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
-    const [selectedItems, setSelectedItems] = useState([]); // ✅ multiple selected items
- 
-    // useEffect(() => {
-    //   if (value && Array.isArray(value)) {
-    //     setSelectedItems(value);
-    //     setTextInput(value?.map((v) => v[dropdownNameLabel]).join(', '));
-    //   } else {
-    //     setTextInput('');
-    //   }
-    //   setFilteredData(data);
-    // }, [value, data]);
+    const [selectedItems, setSelectedItems] = useState([]);
+    const [savedSelectedItems, setSavedSelectedItems] = useState([]);
+    const iconSizeValue = increaseIconSize(20, iconSize);
 
-      const iconSizeValue = increaseIconSize(20, iconSize);
-    useEffect(() => {
-  if (value && Array.isArray(value)) {
-    setSelectedItems(value);
-    setTextInput(value.map((v) => v[dropdownNameLabel]).join(', '));
-  } else {
-    setSelectedItems([]);   // ✅ fallback to empty array
-    setTextInput('');
-  }
-  setFilteredData(data || []);
-}, [value, data]);
 
- 
+
+
     const onLayout = (event) => {
       const { height } = event.nativeEvent.layout;
       setComponentHeight(height);
     };
     const remainingHeight = height - componentHeight;
- 
+
+
+
     const textInputHandler = (text) => {
       if (!handleDropdown) {
         setActiveDropdownId(dropDownLabel);
         onDropDownActive(dropDownLabel);
       }
-      setTextInput(text);
-      const filtered = data.filter((item) =>
-        item[dropdownNameLabel].toLowerCase().includes(text.toLowerCase()),
+
+      const sanitizedText = text.replace(/\./g, ',');
+      setTextInput(sanitizedText);
+
+      // Split input into search terms
+      const searchTerms = sanitizedText
+        .split(',')
+        .map(t => t.trim().toLowerCase())
+        .filter(t => t);
+
+      const filtered = data.filter(item =>
+        searchTerms.some(term => item[dropdownNameLabel].toLowerCase().includes(term))
       );
       setFilteredData(filtered);
+
+      setSelectedItems(prev => {
+        const updated = prev.filter(item =>
+          searchTerms.some(term => item[dropdownNameLabel].toLowerCase().includes(term))
+        );
+        return updated;
+      });
     };
- 
-    // ✅ toggle multi-select
-    // const toggleSelectHandler = (item) => {
-    //   setSelectedItems((prev) => {
-    //     const exists = prev.some(
-    //       (i) => i[dropdownIdLabel] === item[dropdownIdLabel],
-    //     );
-    //     let updated;
-    //     if (exists) {
-    //       updated = prev.filter(
-    //         (i) => i[dropdownIdLabel] !== item[dropdownIdLabel],
-    //       );
-    //     } else {
-    //       updated = [...prev, item];
-    //     }
-    //     setTextInput(updated?.map((i) => i[dropdownNameLabel]).join(', '));
-    //     onItemSelect && onItemSelect(updated); // send back full list
-    //     return updated;
-    //   });
-    // };
+
+
+    useEffect(() => {
+      if (value && Array.isArray(value)) {
+        setSelectedItems(value);
+        setSavedSelectedItems(value);
+        setTextInput(value.map(v => v[dropdownNameLabel]).join(', '));
+      } else {
+        setSelectedItems([]);
+        setSavedSelectedItems([]);
+        setTextInput('');
+      }
+      setFilteredData(data || []);
+    }, [value, data]);
+
 
     const toggleSelectHandler = (item) => {
-  setSelectedItems(prev => {
-    const safePrev = Array.isArray(prev) ? prev : [];
-    const exists = safePrev.some(i => i[dropdownIdLabel] === item[dropdownIdLabel]);
-    const updated = exists 
-      ? safePrev.filter(i => i[dropdownIdLabel] !== item[dropdownIdLabel])
-      : [...safePrev, item];
-    
-    setTextInput(updated.map(i => i[dropdownNameLabel]).join(', '));
-    onItemSelect && onItemSelect(updated);
-    return updated;
-  });
-};
+      setSelectedItems(prev => {
+        const exists = prev.some(i => i[dropdownIdLabel] === item[dropdownIdLabel]);
+        const updated = exists
+          ? prev.filter(i => i[dropdownIdLabel] !== item[dropdownIdLabel])
+          : [...prev, item];
 
- 
+        setTextInput(updated.map(i => i[dropdownNameLabel]).join(', ') + (updated.length > 0 ? ', ' : ''));
+        return updated;
+      });
+    };
+
+
+
+
     const dropDownHandler = () => {
       if (handleDropdown) {
         onDropDownActive(null);
@@ -157,13 +151,13 @@ const MultiSelectDropDown = forwardRef(
         setAllowKeyboard(true);
       }
     };
- 
+
     const handleFocus = () => {
       if (textInputRef?.current) {
         textInputRef.current?.focus();
       }
     };
- 
+
     return (
       <View
         style={[
@@ -189,7 +183,6 @@ const MultiSelectDropDown = forwardRef(
             onLayout={onLayout}
             value={textInput}
             onChangeText={textInputHandler}
-           
             style={styles.inputSearchStyle(
               fontSize,
               handleDropdown,
@@ -223,123 +216,125 @@ const MultiSelectDropDown = forwardRef(
             />
           </Pressable>
         </Pressable>
- {handleDropdown && (
-  <View
-    style={styles.dropdownWrapper(
-      remainingHeight,
-      openAbove,
-      heightHandlerValues,
-      isLabelRequired,
-    )}
-  >
-    <FlatList
-      data={textInput ? filteredData : data}
-      renderItem={({ item }) => {
-        // const isChecked = selectedItems?.some(
-        //   (i) => i[dropdownIdLabel] === item[dropdownIdLabel],
-        // );
-
-        const isChecked = Array.isArray(selectedItems)
-          ? selectedItems.some(i => i[dropdownIdLabel] === item[dropdownIdLabel])
-          : false;
-        return (
-          <TouchableOpacity
-            style={[
-              styles.dropdownItem,
-              { flexDirection: 'row', alignItems: 'center' },
-            ]}
-            onPress={() => toggleSelectHandler(item)}
+        {handleDropdown && (
+          <View
+            style={styles.dropdownWrapper(
+              remainingHeight,
+              openAbove,
+              heightHandlerValues,
+              isLabelRequired,
+            )}
           >
-            {/* ✅ Checkbox */}
-            <View
-              style={{
-                width: 20,
-                height: 20,
-                borderWidth: 1,
-                borderColor: 'black',
-                marginRight: 8,
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: isChecked ? 'green' : 'white',
-                borderRadius: 4,
+            <FlatList
+              data={textInput ? filteredData : data}
+              renderItem={({ item }) => {
+                const isChecked = Array.isArray(selectedItems)
+                  ? selectedItems.some(i => i[dropdownIdLabel] === item[dropdownIdLabel])
+                  : false;
+                return (
+                  <TouchableOpacity
+                    style={[
+                      styles.dropdownItem,
+                      { flexDirection: 'row', alignItems: 'center' },
+                    ]}
+                    onPress={() => toggleSelectHandler(item)}
+                  >
+
+                    <View
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderWidth: 1,
+                        borderColor: 'black',
+                        marginRight: 8,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: isChecked ? 'green' : 'white',
+                        borderRadius: 4,
+                      }}
+                    >
+                      {isChecked && (
+                        <Text style={styles.checkMark}>✓</Text>
+                      )}
+                    </View>
+
+
+                    <View style={{ flexDirection: 'column' }}>
+                      <Text style={styles.labelDrpDown}>
+                        {item[dropdownNameLabel]}
+                      </Text>
+                      {item?.manufacturer_description && (
+                        <Text style={{ color: '#555' }}>
+                          {item?.manufacturer_description}
+                        </Text>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                );
               }}
-            >
-              {isChecked && (
-                <Text style={{ color: 'white', fontSize: 12 }}>✓</Text>
-              )}
-            </View>
+              keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }}
+              nestedScrollEnabled={false}
+              style={styles.dropdownList}
+              maxToRenderPerBatch={20}
+              keyboardShouldPersistTaps="handled"
+              ListEmptyComponent={() => EmptyListComponent(filteredData, textInput)}
+            />
 
-            {/* ✅ Code + Description */}
-            <View style={{ flexDirection: 'column' }}>
-              <Text style={{ color:'black',fontFamily:FontsFamily.SOFIAPRO }}>
-                {item[dropdownNameLabel]}
-              </Text>
-              {item?.manufacturer_description && (
-                <Text style={{ color: '#555' }}>
-                  {item?.manufacturer_description}
-                </Text>
-              )}
-            </View>
-          </TouchableOpacity>
-        );
-      }}
-      keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
-      contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }} // 👈 extra bottom space
-      nestedScrollEnabled={false}
-      style={styles.dropdownList}
-      maxToRenderPerBatch={20}
-      keyboardShouldPersistTaps="handled"
-      ListEmptyComponent={() => EmptyListComponent(filteredData, textInput)}
-    />
 
-    {/* ✅ This will stay fixed at the end (bottom) of the dropdown */}
             <View style={styles.bottomFixedContainer}>
               <TouchableOpacity
                 style={[styles.bottomButton]}
                 onPress={() => {
-                  setSelectedItems(value || []);
+                  setSelectedItems(savedSelectedItems);
                   setTextInput(
-                    (Array.isArray(value) ? value : [])
-                      .map(v => v[dropdownNameLabel])
-                      .join(', ')
+                    savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
+                    (savedSelectedItems.length > 0 ? ',' : '')
                   );
                   setActiveDropdownId(null);
                   onDropDownActive(null);
+                  Keyboard.dismiss();
                 }}
               >
-                <View style={{ flexDirection: 'row' }}>
+                <View style={styles.iconStyle}>
                   <Text style={styles.bottomButtonText}>Cancel</Text>
-                  <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={{marginLeft:4,marginTop:2}} />
+                  <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
                 </View>
               </TouchableOpacity>
+
               <TouchableOpacity
                 style={[styles.bottomButton]}
                 onPress={() => {
+                  setSavedSelectedItems(selectedItems);
                   onItemSelect && onItemSelect(selectedItems);
                   setActiveDropdownId(null);
                   onDropDownActive(null);
+                  Keyboard.dismiss();
                 }}
               >
-                <View style={{ flexDirection: 'row' }}>
+                <View style={styles.iconStyle}>
                   <Text style={styles.bottomButtonText}>Save</Text>
-                  <SaveIcon width={iconSizeValue} height={iconSizeValue} style={{marginLeft:4,marginTop:2}} />
+                  <SaveIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
                 </View>
               </TouchableOpacity>
             </View>
-  </View>
-)}
+          </View>
+        )}
       </View>
     );
   },
 );
- 
+
 export default MultiSelectDropDown;
- 
+
 const styles = StyleSheet.create({
   container: (margin = 8) => ({
     marginHorizontal: margin,
     marginTop: 4,
   }),
+  labelDrpDown:{ color: 'black', fontFamily: FontsFamily.SOFIAPRO },
+  iconStyle: { flexDirection: 'row' },
+  saveClose: { marginLeft: 4, marginTop: 2 },
   dropdownLabelStyle: (fontSize) => ({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
@@ -366,39 +361,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     paddingVertical: Platform.OS === 'ios' ? 6 : 2,
   }),
-  dropdownContainer: (
-    screenHeight,
-    openAbove,
-    heightHandlerValues,
-    isLabelRequired,
-  ) => {
-    const calulatedHeight = openAbove
-      ? isLabelRequired
-        ? screenHeight - 200
-        : heightHandlerValues?.spaceAbove - 120 ?? screenHeight - 200
-      : isLabelRequired
-      ? screenHeight - 150
-      : heightHandlerValues?.spaceBelow - 130 ?? screenHeight - 120;
-    return {
-      maxHeight: calulatedHeight,
-      position: 'absolute',
-      top: openAbove ? 'auto' : '100%',
-      bottom: openAbove ? '100%' : 'auto',
-      overflow: 'scroll',
-      left: 0,
-      right: 0,
-      zIndex: 999,
-      backgroundColor: '#fff',
-      borderRadius: 8,
-      marginTop: openAbove ? 0 : 4,
-      marginBottom: openAbove ? 44 : 0,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 4,
-      elevation: 5,
-    };
-  },
+
   dropdownItem: {
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -407,10 +370,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 5,
   },
-   dropdownWrapper:
+  dropdownWrapper:
     (remainingHeight, openAbove, heightHandlerValues, isLabelRequired) => ({
-    //   maxHeight: remainingHeight || 300,
-     maxHeight: remainingHeight-220 || 300,
+      //   maxHeight: remainingHeight || 300,
+      maxHeight: remainingHeight - 220 || 300,
       borderWidth: 1,
       borderColor: '#ccc',
       borderRadius: 8,
@@ -424,9 +387,9 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 6,
     alignItems: 'center',
-    borderWidth:1,
-    borderBottomWidth:3,
-    borderColor:Colors.gray4
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4
   },
 
   bottomButtonText: {
@@ -444,10 +407,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
-
+  checkMark:{ color: 'white', fontSize: 12 },
   bottomFixedContainer: {
-    flexDirection:'row',
-    justifyContent:'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
     position: 'absolute',
     bottom: 0,
     left: 0,
@@ -458,9 +421,4 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
 
-  bottomText: {
-    color: 'black',
-    fontWeight: 'bold',
-  },
 });
- 

@@ -1783,6 +1783,7 @@ const EquipementUI = ({
                         ]}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
+                          textAlign='EqptModal'
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
@@ -1863,6 +1864,7 @@ const EquipementUI = ({
                         ]}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
+                          testID='EqptSerial'
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
@@ -1943,6 +1945,7 @@ const EquipementUI = ({
                           ]}>
                           <View style={EquipmentUiStyles.textinputIcon}>
                             <TextInput
+                            testID='eqptNOte'
                               editable={!Boolean(activeDropdownId)}
                               style={[
                                 EquipmentUiStyles.eqptIdView(fontSize),

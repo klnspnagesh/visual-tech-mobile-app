@@ -242,7 +242,6 @@ export const addEquipmentFun = async (
     }
     // Resolve with the result
   } catch (error) {
-    console.log(error, 'skjflksdjfksd???');
     throw error;
   }
 };

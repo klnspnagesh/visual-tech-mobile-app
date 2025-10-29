@@ -86,13 +86,23 @@ export async function processSocketWorkOrderData({
 
     resetFlagForSocketRender();
   } else if( Array.isArray(workOrderData) && workOrderData[0]?.tableName === 'work_order_equipment' && workOrderData[0]?.operation === 'INSERT'){
-          const newEquipment = workOrderData[1]?.objects?.[0];
-          if (newEquipment && typeof newEquipment === 'object') {
-            setWorkOrderList(existingEquipmentList => [
-              ...existingEquipmentList,
-              newEquipment,
-            ]);
+const workOrderId = workOrderData[0].work_order_id
+    if (workOrderId !== Number(sono)) return;
+      const newEquipment = workOrderData[1]?.objects?.[0];
+ 
+      if (newEquipment && typeof newEquipment === 'object') {
+        setWorkOrderList(existingEquipmentList => {
+          const alreadyExists = existingEquipmentList.some(
+            item => item.equipment_id === newEquipment.equipment_id
+          );
+ 
+          if (alreadyExists) {
+            return existingEquipmentList;
           }
+ 
+          return [...existingEquipmentList, newEquipment];
+        });
+      }
   } else{
   }
 }

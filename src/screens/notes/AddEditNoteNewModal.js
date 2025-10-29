@@ -630,7 +630,7 @@ const AddEditNoteNewModal = ({
                       </View>
                     )}
 
-                  <TouchableOpacity onPress={handleCancelButton}>
+                  <TouchableOpacity onPress={handleCancelButton} testID='close'>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
@@ -663,6 +663,7 @@ const AddEditNoteNewModal = ({
               {/* BUTTONS */}
               <View style={styles.buttons}>
                 <TouchableOpacity
+                testID='cancelNote'
                   onPress={handleCancelButton}
                   style={styles.cancelButton}>
                   <View

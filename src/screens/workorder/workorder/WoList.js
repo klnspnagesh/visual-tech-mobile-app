@@ -393,6 +393,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
                     }}
+                    testID='woMBoard'
                     style={Workorderstyles.unCollapseIconFigma(iconSize)}>
                     <BlueMemoryBoardIcon
                       width={iconSizeValue}
@@ -402,7 +403,8 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 ) : (
                   <TouchableOpacity
                     style={Workorderstyles.statusTouchableOpacity}
-                    onPress={() => setAddMemoryBoardModalVisible(true, item)}>
+                    onPress={() => setAddMemoryBoardModalVisible(true, item)}
+                       testID='woBlueMBoard'>
                     <MemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}

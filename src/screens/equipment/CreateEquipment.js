@@ -285,7 +285,7 @@ const CreateEquipment = ({ route, navigation }) => {
               'original_' +
               MathTruncHandler(item.equipment_id) +
               item.equipment_type +
-              new Date() +
+              uuidNo +
               '.jpg',
               EquipmentImage,
             );
@@ -293,7 +293,7 @@ const CreateEquipment = ({ route, navigation }) => {
             const localfileattachmentscompressed = await storeLocalDeviceAttachments(
               MathTruncHandler(item.equipment_id) +
               item.equipment_type +
-              new Date() +
+              uuidNo +
               '.jpg',
               EquipmentImage,
             );
@@ -303,7 +303,7 @@ const CreateEquipment = ({ route, navigation }) => {
               filename:
                 MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
-                new Date() +
+                uuidNo +
                 '.jpg',
               content: EquipmentImage,
               work_order_id: sono,
@@ -315,12 +315,12 @@ const CreateEquipment = ({ route, navigation }) => {
               'thumbnail-name':
                 MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
-                new Date() +
+                uuidNo +
                 '.jpg',
               attachment_name:
                 MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
-                new Date() +
+                uuidNo +
                 '.jpg',
               file_path: localfileattachmentscompressed,
               original_file_path: localfileattachmentsoriginal,
