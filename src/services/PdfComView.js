@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, Platform} from 'react-native';
+import {StyleSheet, Text, Alert, Platform, View} from 'react-native';
 import { pick, types } from '@react-native-documents/picker';
-import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
+import {ComPDFKit, CPDFReaderView, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
@@ -1493,6 +1493,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
   const config = route?.params?.action === 'view'
     ? ComPDFKit.getDefaultConfig({
       modeConfig: {
+        initialViewMode: CPDFViewMode.CONTENT_EDITOR,
         readerOnly: true,  // lock all editing
       },
       toolbarConfig: {
@@ -1533,7 +1534,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       />
       <CPDFReaderView
         ref={readerRef}
-        document={`file:///${filedPath}`}
+        document={filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`}
         onPageChanged={onPageChanged}
         saveDocument={saveDocument}
         configuration={config}

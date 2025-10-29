@@ -197,21 +197,21 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         setImageindex(index);
         SetWoImage(attachmentsFromDB[index]);
       } else {
-        FileViewer.open(AttachObj.original_file_path).catch(error =>
-          console.error('⚠️ Error opening file:', error)
-        );
-        // try {
-        //   SubNavigation({
-        //     to: PDFCOMVIEW,
-        //     navigation: navigation,
-        //     params: {
-        //       fileName: AttachObj?.attachment_name,
-        //       filePath: AttachObj?.original_file_path,
-        //       workorder: data?.id,
-        //       action: 'view',
-        //     },
-        //   });
-        // } catch (err) { }
+        // FileViewer.open(AttachObj.original_file_path).catch(error =>
+        //   console.error('⚠️ Error opening file:', error)
+        // );
+        try {
+          SubNavigation({
+            to: PDFCOMVIEW,
+            navigation: navigation,
+            params: {
+              fileName: AttachObj?.attachment_name || attachmentsFromDB[index]?.attachment_name,
+              filePath: AttachObj?.original_file_path || attachmentsFromDB[index]?.original_file_path,
+              workorder: data?.id,
+              action: 'view',
+            },
+          });
+        } catch (err) { }
       }
     }
   };

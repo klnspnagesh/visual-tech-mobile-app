@@ -106,17 +106,17 @@ const WorkFlowAttachments = ({
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type?.includes('application/pdf')) {
       try {
-        await FileViewer.open(dataObj?.original_file_path);
-        // SubNavigation({
-        //   to: PDFCOMVIEW,
-        //   navigation: navigation,
-        //   params: {
-        //     fileName: dataObj?.attachment_name,
-        //     filePath: dataObj?.original_file_path,
-        //     workorder: sono,
-        //     action: 'view',
-        //   },
-        // });
+        // await FileViewer.open(dataObj?.original_file_path);
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: dataObj?.attachment_name,
+            filePath: dataObj?.original_file_path,
+            workorder: sono,
+            action: 'view',
+          },
+        });
       } catch (error) {
         // Handle error
       }

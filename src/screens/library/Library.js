@@ -157,19 +157,19 @@ const showWorkOrderMediaHandle = () => {
   const showPdfFun = async data => {
     try {
       if (data.file_type.includes(PDF)) {
-        FileViewer.open(data.original_file_path)
-          .then(() => {})
-          .catch(error => {});
-        // SubNavigation({
-        //   to: PDFCOMVIEW,
-        //   navigation: navigation,
-        //   params: {
-        //     fileName: data?.attachment_name,
-        //     filePath: data?.original_file_path,
-        //     workorder: route?.params?.sono,
-        //     action: 'view',
-        //   },
-        // });
+        // FileViewer.open(data.original_file_path)
+        //   .then(() => {})
+        //   .catch(error => {});
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: data?.attachment_name,
+            filePath: data?.original_file_path,
+            workorder: route?.params?.sono,
+            action: 'view',
+          },
+        });
       }
     } catch (err) {}
   };

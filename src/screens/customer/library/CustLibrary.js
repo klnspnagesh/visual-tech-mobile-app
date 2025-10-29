@@ -93,16 +93,16 @@ const CustLibrary = ({ route, navigation, data }) => {
   const showPdfFun = async dataObj => {
     try {
       if (dataObj?.file_type.includes(PDF)) {
-        FileViewer.open(dataObj?.original_file_path).catch(() => {});
-        // SubNavigation({
-        //   to: PDFCOMVIEW,
-        //   navigation: navigation,
-        //   params: {
-        //     fileName: dataObj?.attachment_name,
-        //     filePath: dataObj?.original_file_path,
-        //     action: 'view',
-        //   },
-        // });
+        // FileViewer.open(dataObj?.original_file_path).catch(() => {});
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: dataObj?.attachment_name,
+            filePath: dataObj?.original_file_path,
+            action: 'view',
+          },
+        });
       }
     } catch (err) { }
   };
