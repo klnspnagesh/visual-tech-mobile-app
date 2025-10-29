@@ -343,9 +343,10 @@ const roundUpToNextHalfHour = timeString => {
         ...additionalFieldsObj,
         customer_id: CustomerId ? CustomerId : 0,
         technician_code: workOrderData?.technician_code,
-        work_order_id: (route?.params?.sono && creationType !== creationTypes.DUPLICATE)
-          ? MathTruncHandler(route?.params?.sono)
-          : IsConnected === false
+        work_order_id:
+          route?.params?.sono && creationType !== creationTypes.DUPLICATE
+            ? MathTruncHandler(route?.params?.sono)
+            : IsConnected === false
             ? uuid
             : 0,
         status: workOrderData?.status || defaultDropDownValues.default_status,
@@ -354,9 +355,12 @@ const roundUpToNextHalfHour = timeString => {
         call_type_code:
           workOrderData?.call_type_code ||
           defaultDropDownValues.default_call_type,
-        address: workOrderData.address,
-        reason:  workOrderData?.reason ||
-          defaultDropDownValues.request_code,
+        address: workOrderData.address || '',
+        city: workOrderData?.city || '',
+        state: workOrderData?.state || '',
+        zip_code: workOrderData?.zip_code || '',
+        country: workOrderData?.country || '',
+        reason: workOrderData?.reason || defaultDropDownValues.request_code,
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
@@ -368,7 +372,7 @@ const roundUpToNextHalfHour = timeString => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type || '',
         work_comment: workOrderData.work_comment,
-        bill_comment: workOrderData.bill_comment
+        bill_comment: workOrderData.bill_comment,
       };
       const sanitizeInput = obj => {
         const sanitized = {};
@@ -729,14 +733,14 @@ const roundUpToNextHalfHour = timeString => {
           `SELECT
             wo.*,
             a.*,
-            cus.customer_id as cust_id,
-            cus.name as customer_name,
-            cus.telephone as cust_telephone,
-            cus.address as cust_address,
-            cus.city as cust_city,
-            cus.country as cust_country,
-            cus.state as cust_state,
-            cus.zip_code as cust_zip_code
+            cus.customer_id AS cust_id,
+            cus.name AS customer_name,
+            cus.telephone AS cust_telephone,
+            cus.address AS cust_address,
+            wo.city  AS cust_city,
+            wo.country AS cust_country,
+            wo.state   AS cust_state,
+            wo.zip_code AS cust_zip_code
           FROM work_order wo
           INNER JOIN assignment a
             ON wo.work_order_id = a.work_order_id

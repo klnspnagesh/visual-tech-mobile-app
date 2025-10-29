@@ -886,7 +886,7 @@ const isFieldVisible = fieldName =>
     
   const isAddressVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
-    !!WoData?.WorkOrderDetails?.Customer?.address;
+    !!WoData?.WorkOrderDetails?.woAdress;
  
   const isReasonVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
@@ -952,7 +952,7 @@ const isFieldVisible = fieldName =>
     checkCoordinates();
   }, [woDetails]);
 
-  const detailsInfo = woDetails?.Customer?.address
+  const detailsInfo = woDetails?.woAdress
     const fullAddress = [
    detailsInfo?.street_1,
    detailsInfo?.street_2,
@@ -1157,7 +1157,7 @@ const isFieldVisible = fieldName =>
 
                   {isAddressVisible && (
                     <>
-                      {WoData?.WorkOrderDetails?.Customer?.address
+                      {WoData?.WorkOrderDetails?.woAdress
                         ?.street_1 && (
                           <View style={{ width: '150%' }}>
                             <Text
@@ -1166,7 +1166,7 @@ const isFieldVisible = fieldName =>
                               )}
                               numberOfLines={1}>
                               {
-                                WoData?.WorkOrderDetails?.Customer?.address
+                                WoData?.WorkOrderDetails?.woAdress
                                   .street_1
                               }
                             </Text>
@@ -1182,29 +1182,29 @@ const isFieldVisible = fieldName =>
                           }}>
                          
                    
-                          {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                          {WoData?.WorkOrderDetails?.woAdress?.state && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.state},
+                              {WoData?.WorkOrderDetails?.woAdress?.state},
                             </Text>
                           )}
-                                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                                 {WoData?.WorkOrderDetails?.woAdress?.city && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.city},
+                              {WoData?.WorkOrderDetails?.woAdress?.city},
                             </Text>
                           )}
-                          {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                          {WoData?.WorkOrderDetails?.woAdress?.zip && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.zip},
+                              {WoData.WorkOrderDetails.woAdress?.zip},
                             </Text>
                           )}
-                           {WoData?.WorkOrderDetails?.Customer?.address?.country && (
+                           {WoData?.WorkOrderDetails?.woAdress?.country && (
                             <View>
                               <Text
                                 style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                                {WoData?.WorkOrderDetails?.Customer?.address.country},
+                                {WoData?.WorkOrderDetails?.woAdress.country}
                               </Text>
                             </View>
                           )}
