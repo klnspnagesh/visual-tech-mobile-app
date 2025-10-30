@@ -38,11 +38,9 @@ import PhoneIcon from '../../../../assets/Images/phone.svg';
 import { getSponsorCountry } from '../../../../services/LocalStorage';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getCountryCodeFromName } from '../../../../utils/constants';
-import { APIMETHODS, notesTagsTypes, referenceType } from '../../../../utils/constants';
-import { CustomerContactAsyn } from '../../../../services/CustomerService';
-import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { DbContactSave, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
-import db from '../../../../sqlDatabase/SqliteMainDb';
+import { updateWoPrimaryContact } from '../../../../services/CustomerService';
+import { updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 
@@ -152,35 +150,21 @@ try {
 
   const handleContactPress = async (selectedItem) => {
     try {
+      // update contact for the work order from workorder details
       if (route?.params?.newPrimaryContact != null) {
-        const uuidNo = await generateUuiduuidv4();
-        let custdata = {
-          device_local_db_id: 0,
-          device_id: referenceType.device_id,
-          action: APIMETHODS.POST,
-          uuid: uuidNo,
-          reference_type: notesTagsTypes.contact,
-          customer_id: selectedItem?.customer_id ? selectedItem.customer_id : `${cidNo}`,
-          contact_id: selectedItem?.contact_id ? selectedItem.contact_id : 0,
-          work_order_id: route?.params?.woNo || 0
-        };
+        const responseData = await updateWoPrimaryContact(route?.params?.woNo,selectedItem.contact_id);
 
-        const responseData = await CustomerContactAsyn(custdata);
-
-      const resContactSave = await DbContactSave(
-        responseData?.data,
-        responseData?.data.contact_id,
-        responseData?.data.contact_id === 0 ? 'Add' : 'Edit',
-      );
-
-        await updateWorkOrderContactId(route?.params?.woNo, responseData?.data.contact_id);
-        route?.params?.newPrimaryContact(responseData);
+        const dbResponse = await updateWorkOrderContactId(
+          MathTruncHandler(route?.params?.woNo),
+          MathTruncHandler(responseData?.data.contact_id)
+        );
+        route?.params?.newPrimaryContact(dbResponse);
       }
 
+      // update contact for the work order from create workorder ui
       if (route?.params?.getContactFromStorage != null) {
         route?.params?.getContactFromStorage(selectedItem);
       }
-
       navigation.goBack();
     } catch (error) {
       console.error('Error handling contact press:', error);
