@@ -721,6 +721,14 @@ export async function fetchDetails(
        work_comment:woDetails[0]?.work_comment,
        bill_comment:woDetails[0]?.bill_comment,
       call_type_code: woDetails[0]?.call_type_code || '',
+      woAdress: {
+          street_1: woDetails[0]?.address || '',
+          street_2: woDetails[0]?.address2 || '',
+          city: woDetails[0]?.city || '',
+          state: woDetails[0]?.state || '',
+          zip: woDetails[0]?.zip_code || '',
+          country: woDetails[0]?.country || '',
+      }
     };
     return serviceOrder;
   } catch (error) {

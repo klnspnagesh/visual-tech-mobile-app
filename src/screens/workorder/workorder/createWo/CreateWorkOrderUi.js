@@ -25,7 +25,6 @@ import {
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
   TOP_TABS_NAVIGATION,
-  TransactionTable_Values,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -52,7 +51,6 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
 import { getTechnicianAync } from '../../../../services/TechnicianService';
-import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useFontSize } from '../../../../components/FontSizeContext';
 
 import { EventRegister } from 'react-native-event-listeners';
@@ -69,16 +67,12 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
-import { generateUuidGlobal, generateUuiduuidv4, generateUuidV32, Uuid } from '../../../../services/Uuid';
+import { generateUuidGlobal, generateUuiduuidv4, generateUuidV32 } from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 import {
   loadAllDropdownData,
-  selectAllCallTypes,
-  selectAllStatus,
-  selectAllWorkOrderTypes,
-  selectWoReasonTypes,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
 
@@ -86,7 +80,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import Colors from '../../../../utils/Colors';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
-import { convertToBase64, getImageUri } from '../workOrderUtils/WorkOrderUtils';
+import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import { GoogleGenAI } from '@google/genai';
@@ -110,6 +104,7 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import CustomAddressField from './CustomCreateUIComponents/CustomAddressField';
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 
@@ -124,21 +119,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [isVisible, setVisible] = React.useState(false);
   const [dataChanged, setdataChanged] = React.useState(false);
   const [getAddFields, setgetAddFields] = React.useState([]);
-  const [selectedDate, setSelectedDate] = useState(null);
   const [getWoType, setgetWoType] = React.useState([]);
   const [statusType, setstatusType] = React.useState([]);
   const [woCallType, setwoCallType] = React.useState([]);
     const [woReasonType, setwoReasonType] =  
     React.useState([]);
   const [customername, setcustomerName] = React.useState('');
-  const [customerEmail, setcustomerEmail] = React.useState('');
-  const [customerPhNum, setcustomerPhNum] = React.useState('');
   const [Technicianname, setTechnicianName] = React.useState('');
   const [customerContact, setcustomerContact] = React.useState('');
-  const [loading, setLoading] = React.useState(true);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [errorModal, setErrorModal] = useState(false);
-  const inputRef = React.useRef(null);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
   const [StatusTypeObj, setStatusTypeObj] = React.useState({});
@@ -146,7 +136,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [ReasonTypeObj, setReasonTypeObj] = React.useState({});
   const [CustomerId, setCustomerId] = React.useState(0);
   const [cidNo, setCIdNo] = React.useState(null);
-  const [contactidNo, setcontactidNo] = React.useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
   const [contData, setContData] = useState([]);
@@ -183,9 +172,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name?.length ?? 36,
   );
-  const [inputReasonHeights, setInputReasonHeights] = React.useState(
-    workOrderData?.reason?.length ?? 36,
-  );
   const [prevTime, setPrevTime] = useState(new Date());
   const {
     handleTimePickerModal,
@@ -197,16 +183,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   } = ContextData;
 
   const [visibleAI, setVisibleAI] = React.useState(false);
-  const [savedData, setSavedData] = useState({
-    responseLabel: [],
-    responseValue: [],
-  });
   const [modalErrors, setModalErrors] = useState([]);
   const scrollRef = useRef(null);
   const fieldRefs = useRef({});
   const [validationErrors, setvalidationErrors] = React.useState({
     customer_NameErr: false,
     address_Err: false,
+    country_Err: false,
+    state_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
     name_Err: false,
     type_Err: false,
     statusType_Err: false,
@@ -235,6 +221,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     customer_id: CustomerId,
     telephone: '',
     address: '',
+    city: '',
+    state: '',
+    country:'',
+    zip_code: '',
     reason: ReasonTypeObj?.request_code || '',
     work_order_additional_fields: [],
     browse_type: browseData?.name || '',
@@ -333,9 +323,10 @@ const roundUpToNextHalfHour = timeString => {
         ...additionalFieldsObj,
         customer_id: CustomerId ? CustomerId : 0,
         technician_code: workOrderData?.technician_code,
-        work_order_id: (route?.params?.sono && creationType !== creationTypes.DUPLICATE)
-          ? MathTruncHandler(route?.params?.sono)
-          : IsConnected === false
+        work_order_id:
+          route?.params?.sono && creationType !== creationTypes.DUPLICATE
+            ? MathTruncHandler(route?.params?.sono)
+            : IsConnected === false
             ? uuid
             : 0,
         status: workOrderData?.status || defaultDropDownValues.default_status,
@@ -344,9 +335,12 @@ const roundUpToNextHalfHour = timeString => {
         call_type_code:
           workOrderData?.call_type_code ||
           defaultDropDownValues.default_call_type,
-        address: workOrderData.address,
-        reason:  workOrderData?.reason ||
-          defaultDropDownValues.request_code,
+        address: workOrderData.address || '',
+        city: workOrderData?.city || '',
+        state: workOrderData?.state || '',
+        zip_code: workOrderData?.zip_code || '',
+        country: workOrderData?.country || '',
+        reason: workOrderData?.reason || defaultDropDownValues.request_code,
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
@@ -358,7 +352,7 @@ const roundUpToNextHalfHour = timeString => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type || '',
         work_comment: workOrderData.work_comment,
-        bill_comment: workOrderData.bill_comment
+        bill_comment: workOrderData.bill_comment,
       };
       const sanitizeInput = obj => {
         const sanitized = {};
@@ -661,7 +655,6 @@ const roundUpToNextHalfHour = timeString => {
   const handleAddDateConfirm = date => {
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
     handleAddFieldDateModal();
-    setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index
         ? { ...field, value: formattedDate }
@@ -677,7 +670,6 @@ const roundUpToNextHalfHour = timeString => {
 
   const getAdditionalFields = React.useCallback(async () => {
   try {
-    setLoading(true);
  const res = await getWoAdditionalFieldsAync();
     // 1️⃣ Load user & dropdown data
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -719,13 +711,14 @@ const roundUpToNextHalfHour = timeString => {
           `SELECT
             wo.*,
             a.*,
-            cus.customer_id as cust_id,
-            cus.name as customer_name,
-            cus.telephone as cust_telephone,
-            cus.address as cust_address,
-            cus.city as cust_city,
-            cus.state as cust_state,
-            cus.zip_code as cust_zip_code
+            cus.customer_id AS cust_id,
+            cus.name AS customer_name,
+            cus.telephone AS cust_telephone,
+            cus.address AS cust_address,
+            wo.city  AS cust_city,
+            wo.country AS cust_country,
+            wo.state   AS cust_state,
+            wo.zip_code AS cust_zip_code
           FROM work_order wo
           INNER JOIN assignment a
             ON wo.work_order_id = a.work_order_id
@@ -783,25 +776,24 @@ const roundUpToNextHalfHour = timeString => {
               status: resolveStatus(
                 creationType === creationTypes.DUPLICATE
                   ? defaultDuplicateStatus
-                  : workOrderDetails?.status
+                  : workOrderDetails?.status,
               ),
-              work_order_type:resolveWOType(workOrderDetails?.work_order_type),
+              work_order_type: resolveWOType(workOrderDetails?.work_order_type),
               description: workOrderDetails.description,
               work_comment: workOrderDetails.work_comment,
               bill_comment: workOrderDetails.bill_comment,
               created_by: techId,
               technician_code: technicianId,
-              call_type_code:
-              resolvecallType(workOrderDetails?.call_type_code),
-              customer_id: workOrderDetails.customer_id || workOrderDetails?.cust_id,
+              call_type_code: resolvecallType(workOrderDetails?.call_type_code),
+              customer_id:
+                workOrderDetails.customer_id || workOrderDetails?.cust_id,
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
-              address: [
-                workOrderDetails.cust_address,
-                workOrderDetails.cust_city,
-                workOrderDetails.cust_state,
-                workOrderDetails.cust_zip_code,
-              ].filter(Boolean).join(', '),
+              address: workOrderDetails.cust_address,
+              city: workOrderDetails.cust_city,
+              country: workOrderDetails.cust_country,
+              state: workOrderDetails.cust_state,
+              zip_code: workOrderDetails.cust_zip_code,
               reason: resolveReasonType(workOrderDetails?.reason),
               work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
               scheduled: moment(workOrderDetails.scheduled).local().format('YYYY-MM-DD'),
@@ -833,7 +825,6 @@ const roundUpToNextHalfHour = timeString => {
   } catch (error) {
     console.log('Error in getAdditionalFields:', error);
   } finally {
-    setLoading(false);
   }
   }, [getTechniciansList, route]);
 
@@ -910,26 +901,19 @@ const fetchFormattedPhone = async (contactList) => {
 
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-    setcontactidNo(contactstoredId);
     const res = await getDbContactdata(contactstoredId);
     setWorkOrderData(prev => ({
       ...prev,
-      address: [
-        item?.address,
-        item?.city,
-        item?.state,
-        item?.zip_code,
-        item?.country,
-      ]
-        .filter(Boolean)
-        .join(', '),
+      address: item?.address,
+      city: item?.city,
+      state: item?.state,
+      zip_code: item?.zip_code,
+      country: item?.country,
       contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
     }));
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
-    setcustomerEmail(item?.email);
-    setcustomerPhNum(item?.telephone);
     setiscontactEmpty(false);
     setvalidationErrors(prevState => ({
       ...prevState,
@@ -938,6 +922,10 @@ const fetchFormattedPhone = async (contactList) => {
     setvalidationErrors(prevState => ({
       ...prevState,
       address_Err: false,
+      country_Err: false,
+      state_Err: false,
+      city_Err: false,
+      zip_code_Err: false,
     }));
     setdataChanged(true);
   };
@@ -1016,10 +1004,6 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
   const handleModalSave = (responseLabel, responseValue) => {
-    setSavedData({
-      responseLabel: responseLabel,
-      responseValue: responseValue,
-    });
 
     const updatedWorkOrderData = { ...workOrderData };
     for (let index = 0; index < responseLabel.length; index++) {
@@ -1102,6 +1086,63 @@ const fetchFormattedPhone = async (contactList) => {
       setModalErrors(prevState => [
         ...prevState,
         getFieldLabel(ORIGINALWOMASTERFIELDS.ADDRESS, 'Address'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+
+    if (
+      !workOrderData.city &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCITY)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        city_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERCITY, 'City'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+    if (
+      !workOrderData.country &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        country_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY, 'Country'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+    if (
+      !workOrderData.state &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        state_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE, 'State'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+    if (
+      !workOrderData.zip_code &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        zip_code_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE, 'Zip'),
       ]);
       Errormsg = Errormsg + 1;
     }
@@ -1757,6 +1798,10 @@ const handleBackButtonModal = () => {
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
+        city: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCITY),
+        state: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE),
+        country: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY),
+        zip_code: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE),
         name:
           getValue(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ||
           createworkorderUI_keys.Work_Order,
@@ -1822,6 +1867,18 @@ const handleBackButtonModal = () => {
     ORIGINALWOMASTERFIELDS.WORKORDERNAME,
   );
   const isAddressFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS);
+      const isCustCountryFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
+    );
+      const isCustStateFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
+    );
+    const isCustCityFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
+    );
+      const isCustZipCodeFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE,
+    );
   const isWoDateFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE);
   const isTimeFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME);
   const isWoTypeFieldVisible = isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE);
@@ -1856,7 +1913,9 @@ const handleBackButtonModal = () => {
     return showHideWoFields?.find(item => item?.master_field === fieldName)
       ?.required;
   };
-
+    const handleMatchedMasterField = fieldName => {
+    return showHideWoFields?.find(item => item?.master_field === fieldName);
+  };
   const filteredAdditionalFields = getAddFields
     ?.sort((a, b) => a.field_id - b.field_id)
     ?.filter(
@@ -2263,7 +2322,71 @@ const handleBackButtonModal = () => {
                                 </View>
                               </View>
                             )}
+                            <View>
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
+                                labelKey="city_Err"
+                                placeholder="City"
+                                value={workOrderData?.city}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, city: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustCityFieldVisible} 
+                              />
 
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERSTATE}
+                                labelKey="state_Err"
+                                placeholder="State"
+                                value={workOrderData?.state}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, state: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustStateFieldVisible}
+                              />
+
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY}
+                                labelKey="country_Err"
+                                placeholder="Country"
+                                value={workOrderData?.country}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, country: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustCountryFieldVisible}
+                              />
+
+                              <CustomAddressField
+                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE}
+                                labelKey="zip_code_Err"
+                                placeholder="Zip"
+                                value={workOrderData?.zip_code}
+                                onChangeText={text => setWorkOrderData({ ...workOrderData, zip_code: text })}
+                                fontSize={fontSize}
+                                orientation={orientation}
+                                validationErrors={validationErrors}
+                                activeDropdownId={activeDropdownId}
+                                handleMatchedMasterField={handleMatchedMasterField}
+                                isFieldRequired={isFieldRequired}
+                                handleDisabledField={handleDisabledField}
+                                visible={isCustZipCodeFieldVisible}
+                              />
+                            </View>
                             {/* //Date View  */}
                             {isWoDateFieldVisible && (
                               <View
