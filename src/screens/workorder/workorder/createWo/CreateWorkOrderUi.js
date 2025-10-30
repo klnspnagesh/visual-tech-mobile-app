@@ -25,7 +25,6 @@ import {
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
   TOP_TABS_NAVIGATION,
-  TransactionTable_Values,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -52,7 +51,6 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
 import { getTechnicianAync } from '../../../../services/TechnicianService';
-import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useFontSize } from '../../../../components/FontSizeContext';
 
 import { EventRegister } from 'react-native-event-listeners';
@@ -63,23 +61,18 @@ import { WoDetailsStyles } from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
 import {
-  alignProps,
   creationTypes,
   FontsValues,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
-import { generateUuidGlobal, generateUuiduuidv4, generateUuidV32, Uuid } from '../../../../services/Uuid';
+import { generateUuidGlobal, generateUuiduuidv4, generateUuidV32 } from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 import {
   loadAllDropdownData,
-  selectAllCallTypes,
-  selectAllStatus,
-  selectAllWorkOrderTypes,
-  selectWoReasonTypes,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
 
@@ -87,7 +80,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import Colors from '../../../../utils/Colors';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
-import { convertToBase64, getImageUri } from '../workOrderUtils/WorkOrderUtils';
+import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import { GoogleGenAI } from '@google/genai';
@@ -126,21 +119,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [isVisible, setVisible] = React.useState(false);
   const [dataChanged, setdataChanged] = React.useState(false);
   const [getAddFields, setgetAddFields] = React.useState([]);
-  const [selectedDate, setSelectedDate] = useState(null);
   const [getWoType, setgetWoType] = React.useState([]);
   const [statusType, setstatusType] = React.useState([]);
   const [woCallType, setwoCallType] = React.useState([]);
     const [woReasonType, setwoReasonType] =  
     React.useState([]);
   const [customername, setcustomerName] = React.useState('');
-  const [customerEmail, setcustomerEmail] = React.useState('');
-  const [customerPhNum, setcustomerPhNum] = React.useState('');
   const [Technicianname, setTechnicianName] = React.useState('');
   const [customerContact, setcustomerContact] = React.useState('');
-  const [loading, setLoading] = React.useState(true);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [errorModal, setErrorModal] = useState(false);
-  const inputRef = React.useRef(null);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
   const [StatusTypeObj, setStatusTypeObj] = React.useState({});
@@ -148,7 +136,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [ReasonTypeObj, setReasonTypeObj] = React.useState({});
   const [CustomerId, setCustomerId] = React.useState(0);
   const [cidNo, setCIdNo] = React.useState(null);
-  const [contactidNo, setcontactidNo] = React.useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
   const [contData, setContData] = useState([]);
@@ -185,9 +172,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name?.length ?? 36,
   );
-  const [inputReasonHeights, setInputReasonHeights] = React.useState(
-    workOrderData?.reason?.length ?? 36,
-  );
   const [prevTime, setPrevTime] = useState(new Date());
   const {
     handleTimePickerModal,
@@ -199,10 +183,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   } = ContextData;
 
   const [visibleAI, setVisibleAI] = React.useState(false);
-  const [savedData, setSavedData] = useState({
-    responseLabel: [],
-    responseValue: [],
-  });
   const [modalErrors, setModalErrors] = useState([]);
   const scrollRef = useRef(null);
   const fieldRefs = useRef({});
@@ -675,7 +655,6 @@ const roundUpToNextHalfHour = timeString => {
   const handleAddDateConfirm = date => {
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
     handleAddFieldDateModal();
-    setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index
         ? { ...field, value: formattedDate }
@@ -691,7 +670,6 @@ const roundUpToNextHalfHour = timeString => {
 
   const getAdditionalFields = React.useCallback(async () => {
   try {
-    setLoading(true);
  const res = await getWoAdditionalFieldsAync();
     // 1️⃣ Load user & dropdown data
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -847,7 +825,6 @@ const roundUpToNextHalfHour = timeString => {
   } catch (error) {
     console.log('Error in getAdditionalFields:', error);
   } finally {
-    setLoading(false);
   }
   }, [getTechniciansList, route]);
 
@@ -924,7 +901,6 @@ const fetchFormattedPhone = async (contactList) => {
 
   const getUserFromStorage = async item => {
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-    setcontactidNo(contactstoredId);
     const res = await getDbContactdata(contactstoredId);
     setWorkOrderData(prev => ({
       ...prev,
@@ -938,8 +914,6 @@ const fetchFormattedPhone = async (contactList) => {
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
-    setcustomerEmail(item?.email);
-    setcustomerPhNum(item?.telephone);
     setiscontactEmpty(false);
     setvalidationErrors(prevState => ({
       ...prevState,
@@ -1030,10 +1004,6 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
   const handleModalSave = (responseLabel, responseValue) => {
-    setSavedData({
-      responseLabel: responseLabel,
-      responseValue: responseValue,
-    });
 
     const updatedWorkOrderData = { ...workOrderData };
     for (let index = 0; index < responseLabel.length; index++) {
