@@ -471,16 +471,17 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const handleNewPrimaryContact = React.useCallback(async (contactItem) => {
     if (contactItem?.success) {
       const primary = contactItem?.data || {};
+      const fullName = primary?.name?.split(' ')
       setcontactDisplayObj(prev => ({
         ...prev,
-        contact_id: primary.contact_id ?? prev.contact_id,
-        first_name: primary.first_name ?? prev.first_name,
-        last_name: primary.last_name ?? prev.last_name,
-        telephone: primary.telephone ?? prev.telephone,
-        email: primary.email ?? prev.email,
-        note: primary.note ?? prev.note,
-        picture: primary.picture ?? prev.picture,
-        name: primary.name ?? prev.name,
+        contact_id: primary?.contact_id,
+        first_name: primary?.first_name || fullName[0],
+        last_name: primary?.last_name || fullName[1],
+        telephone: primary?.telephone,
+        email: primary?.email,
+        note: primary?.note,
+        picture: primary?.picture,
+        name: primary?.name,
       }));
     }
   }, [contactDisplayObj, showHideFields]);

@@ -100,9 +100,7 @@ const openDocumentPicker = async type => {
       default:
         console.warn('Unknown picker type:', type);
     }
-  } catch (err) {
-    Alert.alert('Error', 'Something went wrong while selecting the image.');
-  }
+  } catch (err) {}
 };
 
   const closeModal = () => {
