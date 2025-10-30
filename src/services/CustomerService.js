@@ -296,7 +296,7 @@ export const CreateWoDuplicate = async data => {
 
 
 
-export const updateWoPrimaryContact= async data => {
+export const updateWoPrimaryContact= async (woId,contactId) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -304,11 +304,10 @@ export const updateWoPrimaryContact= async data => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url = Environment.ninePackUrl + '/workorder/PrimaryContactUpdate';
+    const url = Environment.ninePackUrl + `/workorder/primarycontactupdate/${Number(woId)}/${Number(contactId)}`;
     const response = await fetch(url, {
       method: 'PUT',
       headers: headers,
-      body: JSON.stringify(data),
     });
     const responseData = await response.json();
     return responseData;

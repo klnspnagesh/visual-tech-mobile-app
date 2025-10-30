@@ -925,7 +925,11 @@ export const ORIGINALWOMASTERFIELDS = {
   WODESCRIPTION: 'description',
   WOTECHNICIAN: 'technician_code',
   WOCOMMENT:'work_comment',
-  BILLCOMMENT:'bill_comment'
+  BILLCOMMENT:'bill_comment',
+  CUSTOMERCOUNTRY:'country',
+  CUSTOMERSTATE:'state',
+  CUSTOMERCITY:'city',
+  CUSTOMERZIPCODE:'zip_code'
   //billcomment
 };
 

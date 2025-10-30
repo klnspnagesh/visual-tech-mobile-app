@@ -7,12 +7,13 @@ export const saveLoginTimeStampAsync = async (time, key) => {
   AsyncStorage.setItem(key, JSON.stringify(time));
 };
 
-export const removeUserFromStorageAsync = async key => {
-  const value = await AsyncStorage.removeItem(key);
+export const removeUserFromStorageAsync = async (key) => {
   try {
-    const user = JSON.parse(value);
-    return user;
-  } catch (e) {}
+    await AsyncStorage.removeItem(key);
+    return true; 
+  } catch (e) {
+    return false;
+  }
 };
 
 export const getUserFromStorageAsync = async key => {

@@ -1,11 +1,9 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, Platform} from 'react-native';
-import { pick, types } from '@react-native-documents/picker';
-import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
+import {StyleSheet, Text, Alert} from 'react-native';
+import {ComPDFKit, CPDFReaderView, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
-import RNFS from 'react-native-fs';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
 import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
@@ -49,7 +47,6 @@ const PdfComView = ({route, navigation}) => {
   const [versionCode, setVersionCode] = useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const [filedPath, setFiledPath] = useState(null);
-  const [pdfMap, setPdfMap] = useState(false);
   const readerRef = useRef();
   const [loading, setLoading] = React.useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -875,7 +872,6 @@ const PdfComView = ({route, navigation}) => {
         const fileName = `${MathTruncHandler(selectedStep?.workorder_step_id)}_${pdfData?.name}`;
         const pdfContent = pdfData?.pdf || '';
 
-        setPdfMap(pdfMapping?.success);
         const attachmentPayload = {
           file_type: 'application/pdf',
           filename: fileName,
@@ -1493,6 +1489,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
   const config = route?.params?.action === 'view'
     ? ComPDFKit.getDefaultConfig({
       modeConfig: {
+        initialViewMode: CPDFViewMode.CONTENT_EDITOR,
         readerOnly: true,  // lock all editing
       },
       toolbarConfig: {
@@ -1533,7 +1530,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       />
       <CPDFReaderView
         ref={readerRef}
-        document={`file:///${filedPath}`}
+        document={filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`}
         onPageChanged={onPageChanged}
         saveDocument={saveDocument}
         configuration={config}

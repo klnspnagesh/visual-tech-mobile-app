@@ -82,7 +82,22 @@ export const updateWorkOrderContactId = (workOrderId, contactId) => {
           'UPDATE work_order SET contact_id = ? WHERE work_order_id = ?',
           [contactId, workOrderId],
           (_, result) => {
-            resolve(result);
+            if (result?.rowsAffected > 0) {
+              tx.executeSql(
+                'SELECT * FROM contact WHERE contact_id = ?',
+                [contactId],
+                (_, contactResult) => {
+                  // return the selected contact info
+                  const data =
+                    contactResult.rows.length > 0
+                      ? contactResult.rows.item(0)
+                      : null;
+                  resolve({ success: true, data });
+                },
+              );
+            } else {
+              resolve({ success: false, message: 'No rows updated' });
+            }
           },
           (_, error) => {
             reject(error);
