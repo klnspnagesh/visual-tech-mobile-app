@@ -616,8 +616,9 @@ const ChildrenSerisSteps = ({
 
       // Create signature object
       const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+      fileType = 'Signature';
       const signatureObj = {
-        file_type: 'image/png',
+        file_type: fileType,
         filename,
         content: signatureData.split(',')[1], // Remove base64 prefix
         work_order_id: sono,
@@ -649,23 +650,23 @@ const ChildrenSerisSteps = ({
       const currentAttachments = workOrderAttachments || [];
 
       const signatureIndex = currentAttachments.findIndex(
-        attachment => (attachment?.filename || attachment?.attachment_name) === filename
+        attachment => (attachment?.file_type || attachment?.filetype) === fileType
       );
 
       let updatedAttachments;
-      updatedAttachments = [signatureAttachment];
-      // if (signatureIndex !== -1) {
-      //   // Replace existing signature
-      //   updatedAttachments = [...currentAttachments];
-      //   updatedAttachments[signatureIndex] = signatureAttachment;
-      // } else {
-      //   // Add new signature
-      //   updatedAttachments = [...currentAttachments, signatureAttachment];
-      // }
+      // updatedAttachments = [signatureAttachment];
+      if (signatureIndex !== -1) {
+        // Replace existing signature
+        updatedAttachments = [...currentAttachments];
+        updatedAttachments[signatureIndex] = signatureAttachment;
+      } else {
+        // Add new signature
+        updatedAttachments = [...currentAttachments, signatureAttachment];
+      }
       // Sync both state and item.attachment_list
-      // if (item) {
-      //   item.attachment_list = updatedAttachments;
-      // }
+      if (item) {
+        item.attachment_list = updatedAttachments;
+      }
       const stepUpdate = {
         ...selectedSignatureStep,
         resallowAttachment: true,
@@ -707,6 +708,7 @@ const ChildrenSerisSteps = ({
       // selectedSignatureStep.resallowAttachment = true;
       setContentState(true);
       setWorkOrderAttachments(updatedAttachments);
+      item = {...stepUpdate}
       // stop the execution if the sign is not for the form
        const signature_attribute = stepUpdate?.signature_attribute;
       matchedWorkflowStep =
@@ -845,7 +847,7 @@ const closeSignatureModal = () => {
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: item?.type === 'Signature' ? [img] : [...(item.attachment_list || []), img],
+      attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
     if (
@@ -934,7 +936,7 @@ const closeSignatureModal = () => {
         const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: item?.type === 'Signature' ? [img] : [...(item.attachment_list || []), img],
+      attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
     if (
