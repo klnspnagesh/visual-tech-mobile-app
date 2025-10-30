@@ -5,14 +5,13 @@ import {
   Image,
   StyleSheet,
   Text,
-  Dimensions,
   useWindowDimensions,
   Platform,
   PixelRatio,
 } from 'react-native';
-import { FlexProps, IconSizes, increaseIconSize } from '../../../utils/Values';
+import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
+import { PICK_MEDIA, Varaitions } from '../../../utils/constants';
 import FileViewer from 'react-native-file-viewer';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -26,11 +25,8 @@ import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import { WoListImageModal } from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import DeviceInfo from 'react-native-device-info';
-import { SubNavigation } from '../../../navigation/SubNavigation';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
@@ -46,19 +42,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-  const [deviceName, setDeviceName] = React.useState('');
 
-  React.useEffect(() => {
-    const getDeviceName = async () => {
-      const name = await DeviceInfo.getDeviceName();
-      setDeviceName(name);
-    };
-
-    getDeviceName();
-  }, []);
 
   const getAttachemetnsList = React.useCallback(async () => {
-    const network = await InternetConnectionCheck();
     if (attachmentList) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else if (!isConnected) {
@@ -183,8 +169,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           ...rest,
           thumbnail: content,
         };
-
-
         setAttachApi(transformedObject); // ensure array if needed
         setImageindex(0);
         setImageModalVisible(true);
@@ -201,18 +185,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         FileViewer.open(AttachObj.original_file_path).catch(error =>
           console.error('⚠️ Error opening file:', error)
         );
-        // try {
-        //   SubNavigation({
-        //     to: PDFCOMVIEW,
-        //     navigation: navigation,
-        //     params: {
-        //       fileName: AttachObj?.attachment_name,
-        //       filePath: AttachObj?.original_file_path,
-        //       workorder: data?.id,
-        //       action: 'view',
-        //     },
-        //   });
-        // } catch (err) { }
       }
     }
   };
@@ -311,7 +283,6 @@ const maxItemsThatFit = Math.floor((availableWidth + 2) / itemWidth); // small +
 const imagesPerRow = Math.min(totalAttachments, maxItemsThatFit);
 
 // 4️⃣ Ellipsis logic unchanged
-const hasRemaining = totalAttachments > imagesPerRow;
 const ellipsisNeeded = !showAll && totalAttachments > imagesPerRow ? 1 : 0;
 
 // 5️⃣ Slicing logic same
@@ -447,7 +418,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    // padding: 4,
     paddingHorizontal: 4,
     marginBottom: 3,
   },
@@ -455,10 +425,6 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
-    // marginTop: 2,
-    // margin: 2,
-    // padding: 3,
-    // marginLeft: 2,
   }),
   pdfwordIcon: iconSize => ({
     marginLeft: 3,
