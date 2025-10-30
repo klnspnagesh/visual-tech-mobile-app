@@ -15,10 +15,8 @@ import {
 } from 'accordion-collapse-react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
-import FileViewer from 'react-native-file-viewer';
-import { IconSizes, increaseIconSize, FlexProps } from '../../../utils/Values';
+import { IconSizes, increaseIconSize, FlexProps, LibraryCategories } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
-import { LibraryCategories } from '../../../utils/Values';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
@@ -52,7 +50,6 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
-  const [base64Images, setBase64Images] = React.useState([]);
   const [manualsArray, setmanualsArray] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
@@ -128,7 +125,6 @@ const EquipmentLibrary = ({ route, navigation }) => {
           images.push(null);
         }
       }
-      setBase64Images(images);
       setLoading(false);
     };
 

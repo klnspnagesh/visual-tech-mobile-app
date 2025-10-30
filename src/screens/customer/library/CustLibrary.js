@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useRef}from 'react';
+import React, {useEffect, useState}from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,6 @@ import {
 } from 'accordion-collapse-react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
-import FileViewer from 'react-native-file-viewer';
 import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
@@ -299,9 +298,6 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   if (updatedGalleryAttachments.length !== galleryAttachments.length) {
     setGalleryAttachments(updatedGalleryAttachments);
   }
-  // if (updatedDocAttachments.length !== docAttachments.length) {
-  //   setDocAttachments(updatedDocAttachments);
-  // }
 
   // 🔹 Always update index if the deleted item was found
   if (currentIndex !== -1) {

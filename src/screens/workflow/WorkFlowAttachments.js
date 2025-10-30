@@ -1,5 +1,5 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, Button} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {View, TouchableOpacity, Image, StyleSheet, useWindowDimensions} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -9,11 +9,8 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import FileViewer from 'react-native-file-viewer';
 import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
-import DeviceInfo from 'react-native-device-info';
 import { useFontSize } from '../../components/FontSizeContext';
-import { useWindowDimensions } from 'react-native';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import { SubNavigation } from '../../navigation/SubNavigation';

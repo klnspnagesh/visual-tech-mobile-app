@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect} from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -16,12 +16,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import LibraryStyles from './LibraryStyles';
 import { useIsFocused } from '@react-navigation/native';
 import Strings from '../../utils/Strings';
-import FileViewer from 'react-native-file-viewer';
 import {
   IconSizes,
   IconNames,
   FlexProps,
   increaseIconSize,
+  LibraryCategories,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
@@ -38,7 +38,6 @@ import {
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { LibraryCategories } from '../../utils/Values';
 
 import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
