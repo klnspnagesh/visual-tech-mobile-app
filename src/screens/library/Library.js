@@ -34,6 +34,7 @@ import {
   SMALLAUDIO,
   notesTagsTypes,
   PDFCOMVIEW,
+  SIGNATURE,
 } from '../../utils/constants';
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -183,7 +184,8 @@ const showWorkOrderMediaHandle = () => {
       attachment =>
         attachment.file_type?.includes(SMALLIMAGE) ||
         attachment.file_type?.includes(SMALLVIDEO) ||
-        attachment.file_type?.includes(SMALLAUDIO),
+        attachment.file_type?.includes(SMALLAUDIO) ||
+        attachment.file_type?.includes(SIGNATURE)
     );
 
     let docAttach = attachmentList?.filter(
@@ -384,7 +386,6 @@ const setSocketUpdate = React.useCallback(
 
 const removeAttachment = (attachName, options) => {
   const { updateIndex } = options || {};
-  console.log('updateIndex:', updateIndex);
 
   if (!attachName) return;
 
@@ -469,7 +470,7 @@ const removeAttachment = (attachName, options) => {
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
-                          {data?.file_type?.startsWith('image/') ? (
+                          {data?.file_type?.startsWith('image/') || data?.file_type?.includes(SIGNATURE) ? (
                             <Image
                               key={
                                 parseInt(data?.attachment_id) ||

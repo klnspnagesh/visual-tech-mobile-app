@@ -17,7 +17,7 @@ import Strings from '../../../utils/Strings';
 import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {APPLICATIONSLASH, PDF, PDFCOMVIEW} from '../../../utils/constants';
+import {APPLICATIONSLASH, PDF, SIGNATURE} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { useFontSize } from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
@@ -364,9 +364,8 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                 APPLICATIONSLASH,
                               ) && (
                                   <View style={{ flex: 1, paddingHorizontal: 3 }}>
-                                    {attachment?.attachment_type?.includes(
-                                      'image',
-                                    ) ? (
+                                    {attachment?.attachment_type?.includes('image') || 
+                                    attachment?.attachment_type?.includes(SIGNATURE) ? (
                                       <Image
                                         source={{
                                           uri: attachment?.file_path?.includes(

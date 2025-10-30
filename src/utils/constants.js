@@ -74,6 +74,7 @@ export const PICK_MEDIA = {
   EXCEL: 'application/vnd.ms-excel',
   VIDEO: 'video/',
   IMAGE: 'image/',
+  SIGNATURE: 'Signature',
   AUDIO: 'audio/',
   TEXT: 'text/',
   AUDIOMP3: 'audio/',
@@ -266,6 +267,7 @@ export const PDF = 'pdf';
 export const APPLICATIONSLASH = 'application/';
 export const TEXTPLAIN = 'text/plain';
 export const SMALLIMAGE = 'image';
+export const SIGNATURE = 'Signature';
 export const SMALLVIDEO = 'video';
 export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
