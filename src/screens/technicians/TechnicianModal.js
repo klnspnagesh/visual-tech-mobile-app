@@ -116,6 +116,7 @@ const TechnicianModal = ({...props}) => {
                             fontSize,
                           ),
                           fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          color: Colors.black
                         }}>
                         Call
                       </Text>

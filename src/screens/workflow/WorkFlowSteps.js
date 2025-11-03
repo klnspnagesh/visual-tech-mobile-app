@@ -3075,7 +3075,7 @@ const closeSignatureModal = () => {
               const calcValue =
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined && calcValue !== null) {
-                const formattedCalcValue = formatIfDate(fieldValue);
+                const formattedCalcValue = formatIfDate(calcValue);
                 textObj.setText(String(formattedCalcValue));
               }else{
                 textObj.setText('');
@@ -3087,7 +3087,7 @@ const closeSignatureModal = () => {
               const remoteValue =
                 masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined && remoteValue !== null) {
-                const formattedRemoteValue = formatIfDate(fieldValue);
+                const formattedRemoteValue = formatIfDate(remoteValue);
                 textObj.setText(String(formattedRemoteValue));
               }else{
                 textObj.setText('');
@@ -4458,7 +4458,7 @@ const closeSignatureModal = () => {
                                 </Text>
                               ) : (
                                 <Text
-                                  style={[styles.styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
@@ -4484,12 +4484,12 @@ const closeSignatureModal = () => {
                               style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedEndDate ? (
                                 <Text
-                                  style={styles.styles.selectStartTime}>
+                                  style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndDate}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={[styles.styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}

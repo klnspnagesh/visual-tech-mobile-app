@@ -145,7 +145,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [defaultDropDownValues, setdefaultDropDownValues] = useState({});
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
-  const [inputHeight, setInputHeight] = React.useState(40);
+  const [inputHeight, setInputHeight] = React.useState(36);
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
@@ -550,11 +550,7 @@ const roundUpToNextHalfHour = timeString => {
     typeObj === undefined ? setCallTypeObj({}) : setCallTypeObj(typeObj);
     return typeObj?.call_type_code;
   };
-//     const getWoReasonType = (field_setup, resType) => {
-//     const typeObj = resType?.find(item => item?.request_code === field_setup);
-//     typeObj === undefined ? setReasonTypeObj({}) : setReasonTypeObj(typeObj);
-//     return typeObj?.request_code;
-//   };
+
 
   const getWoReasonType = (field_setup, resType) => {
   if (!field_setup) return [];
@@ -2287,22 +2283,12 @@ const handleBackButtonModal = () => {
                                       placeholderTextColor={Colors.black}
                                       editable={false}
                                       multiline={true}
-                                      // value={String(workOrderData.address)}
                                       value={String(workOrderData.address)}
-                                       onContentSizeChange={e => {
-  const newHeight = e.nativeEvent.contentSize.height;
-  setInputHeights(Math.max(36, newHeight)); // minimum height 40
-}}
-                                      // onContentSizeChange={e => {
-                                      //   if (workOrderData.address?.length > 0) {
-                                      //     setAddressInputHeights(
-                                      //       17 +
-                                      //         e.nativeEvent.contentSize.height,
-                                      //     );
-                                      //   } else {
-                                      //     setAddressInputHeights(36);
-                                      //   }
-                                      // }}
+                                      onContentSizeChange={e => {
+                                        const newHeight = e.nativeEvent.contentSize.height;
+                                        setInputHeights(Math.max(36, newHeight)); // minimum height 40
+                                      }}
+
                                     />
                                     <View
                                       style={CreateWoUiStyles.edgeiconStyle}>
@@ -2914,10 +2900,10 @@ const handleBackButtonModal = () => {
                                         }));
                                         setdataChanged(true);
                                       }}
-                                     onContentSizeChange={e => {
-  const newHeight = e.nativeEvent.contentSize.height;
-  setInputHeights(Math.max(36, newHeight)); // minimum height 40
-}}
+                                      onContentSizeChange={e => {
+                                        const newHeight = e.nativeEvent.contentSize.height;
+                                        setInputHeights(Math.max(36, newHeight)); // minimum height 40
+                                      }}
                                       returnKeyType="done"
                                       submitBehavior="submit"
                                       onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
@@ -3134,58 +3120,21 @@ const handleBackButtonModal = () => {
                                     ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
-                                      {/* <TextInput
+                                      <TextInput
                                         editable={false}
                                         multiline={true}
                                         style={[
-                                          CreateWoUiStyles.custEquipNbrInput(
-                                            fontSize,
-                                          ),
-                                          // {
-                                          //   height: inputHeight,
-                                          // },
+                                          CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                          // <-- make sure height is applied
                                         ]}
-                                        placeholder={
-                                          createworkorderUI_keys.Technician_Placeholder
-                                        }
-                                        value={
-                                          route?.params?.type === 'Add'
-                                            ? Technicianname
-                                              ? Technicianname
-                                              : showHideWoFields?.find(
-                                                  i =>
-                                                    i?.master_field ===
-                                                    ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
-                                                )?.default_value
-                                            : Technicianname
-                                        }
+                                        placeholder={createworkorderUI_keys.Technician_Placeholder}
+                                        value={Technicianname || showHideWoFields?.find(
+                                          i => i?.master_field === ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+                                        )?.default_value}
                                         onContentSizeChange={e => {
-                                          if (Technicianname.length > 0) {
-                                            setInputHeight(
-                                              17 +
-                                                e.nativeEvent.contentSize
-                                                  .height,
-                                            );
-                                          } else {
-                                            setInputHeight(36);
-                                          }
+                                          setInputHeight(e.nativeEvent.contentSize.height + 10); // some padding
                                         }}
-                                      /> */}
-                                      <TextInput
-  editable={false}
-  multiline={true}
-  style={[
-    CreateWoUiStyles.custEquipNbrInput(fontSize),
-    { height: inputHeight }, // <-- make sure height is applied
-  ]}
-  placeholder={createworkorderUI_keys.Technician_Placeholder}
-  value={Technicianname || showHideWoFields?.find(
-    i => i?.master_field === ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
-  )?.default_value}
-  onContentSizeChange={e => {
-    setInputHeight(e.nativeEvent.contentSize.height + 10); // some padding
-  }}
-/>
+                                      />
                                       <View
                                         style={CreateWoUiStyles.edgeiconStyle}>
                                         <Icon

@@ -707,11 +707,13 @@ export async function fetchDetails(
         },
       },
       attachments: attachmentsResponse,
-      tags: tags?.map(tagdetail => ({
+      tags: tags?.map(tagdetail => (
+        tagdetail.tag_id &&
+        {
         id: tagdetail.tag_id,
         name: tagdetail.tag_data,
         color: tagdetail.color,
-      })),
+      }))?.filter(Boolean),
       equipments,
       notes: notesres,
       Technician: wotechnician,

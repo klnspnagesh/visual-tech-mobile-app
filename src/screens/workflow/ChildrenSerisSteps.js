@@ -2508,7 +2508,7 @@ const closeSignatureModal = () => {
               const calcValue =
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined && calcValue !== null) {
-                const formattedCalcValue = formatIfDate(fieldValue);
+                const formattedCalcValue = formatIfDate(calcValue);
                 textObj.setText(String(formattedCalcValue));
               }else{
                 textObj.setText('');
@@ -2520,7 +2520,7 @@ const closeSignatureModal = () => {
               const remoteValue =
                 masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined && remoteValue !== null) {
-                const formattedRemoteValue = formatIfDate(fieldValue);
+                const formattedRemoteValue = formatIfDate(remoteValue);
                 textObj.setText(String(formattedRemoteValue));
               }else{
                 textObj.setText('');

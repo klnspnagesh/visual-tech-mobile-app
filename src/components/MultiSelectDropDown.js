@@ -196,13 +196,14 @@ const MultiSelectDropDown = forwardRef(
               setActiveDropdownId(dropDownLabel);
               onDropDownActive(dropDownLabel);
             }}
-            onBlur={() => {
-              setActiveDropdownId(null);
-              onDropDownActive(null);
-            }}
+            // onBlur={() => {
+            //   setActiveDropdownId(null);
+            //   onDropDownActive(null);
+            // }}
             pointerEvents="box-none"
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
+            multiline
           />
           <Pressable
             onPress={dropDownHandler}
@@ -352,14 +353,14 @@ const styles = StyleSheet.create({
     backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
-    height: 36,
+    // height: 36,
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     letterSpacing: 0.5,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center',
-    paddingVertical: Platform.OS === 'ios' ? 6 : 2,
+    paddingVertical: Platform.OS === 'ios' ? 6 : 4,
   }),
 
   dropdownItem: {

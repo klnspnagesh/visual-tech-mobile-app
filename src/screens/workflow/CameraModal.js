@@ -191,8 +191,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'black',
   },
   preview: {
-    ...StyleSheet.absoluteFillObject,
-  },
+  flex: 1,
+  width: '100%',
+  height: '100%',
+  resizeMode: 'contain',  // ensures the preview keeps its sensor aspect ratio
+},
+
   // Close button at top-right
   closeButton: {
     position: 'absolute',

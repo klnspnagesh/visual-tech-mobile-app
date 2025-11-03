@@ -281,7 +281,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
       db.transaction(function (tx) {
         tx.executeSql(
-          'SELECT * FROM work_Flows WHERE sponsor_id= ? ORDER BY workflow_name ASC',
+          'SELECT * FROM work_Flows WHERE sponsor_id= ? ORDER BY workflow_name COLLATE NOCASE ASC',
           [loggedInSponsor],
           (_, results) => {
             const rows = results.rows;

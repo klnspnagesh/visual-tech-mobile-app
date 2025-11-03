@@ -7,7 +7,6 @@ import {
   Text,
   useWindowDimensions,
   Platform,
-  PixelRatio,
 } from 'react-native';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
@@ -43,7 +42,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
-
   const getAttachemetnsList = React.useCallback(async () => {
     if (attachmentList) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
@@ -65,36 +63,36 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         let updatedAttachments;
-        if(galleryAttachments?.length > 0){
+        if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
-          const originalImage = originalImagesOfWo.data.find(
-            img => img.attachment_id === attachment.attachment_id,
-          );
-          return originalImage
-            ? {
-              ...attachment,
-              content: originalImage.content,
-              work_order_id: Number(woId),
-            }
-            : attachment;
-        });
-        }else{
+            const originalImage = originalImagesOfWo.data.find(
+              img => img.attachment_id === attachment.attachment_id,
+            );
+            return originalImage
+              ? {
+                  ...attachment,
+                  content: originalImage.content,
+                  work_order_id: Number(woId),
+                }
+              : attachment;
+          });
+        } else {
           updatedAttachments = Woattachments.data.map(attachment => {
-          const originalImage = originalImagesOfWo.data.find(
-            img => img.attachment_id === attachment.attachment_id,
-          );
-          return originalImage
-            ? {
-              ...attachment,
-              content: originalImage.content,
-              work_order_id: Number(woId),
-            }
-            : attachment;
-        });
+            const originalImage = originalImagesOfWo.data.find(
+              img => img.attachment_id === attachment.attachment_id,
+            );
+            return originalImage
+              ? {
+                  ...attachment,
+                  content: originalImage.content,
+                  work_order_id: Number(woId),
+                }
+              : attachment;
+          });
         }
         originalWoDownLoadAttachments(updatedAttachments, woId);
-      } catch (bgError) { }
-    } catch (error) { }
+      } catch (bgError) {}
+    } catch (error) {}
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
@@ -123,7 +121,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
                   results.rows.item(i).workorder_workflow_id,
-                created_date: results.rows.item(i).created_date
+                created_date: results.rows.item(i).created_date,
               });
             }
             setGalleryAttachments(attachments);
@@ -154,7 +152,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     });
   };
 
-
   const showPdfFun = async (AttachObj, index) => {
     const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
     const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
@@ -164,19 +161,14 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           AttachObj?.attachment_id || AttachObj?.id
         );
         const { content, ...rest } = originalResponse?.data || {};
-
-        const transformedObject = {
-          ...rest,
-          thumbnail: content,
-        };
-        setAttachApi(transformedObject); // ensure array if needed
+        const transformedObject = { ...rest, thumbnail: content };
+        setAttachApi(transformedObject);
         setImageindex(0);
         setImageModalVisible(true);
       } catch (error) {
         console.error('⚠️ Error fetching or transforming image:', error);
       }
     } else {
-      // if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE)) {
       const image = [PICK_MEDIA.IMAGE, PICK_MEDIA.VIDEO, PICK_MEDIA.SIGNATURE]
         .some(type => (AttachObj?.file_type || '').includes(type));
       if (image) {
@@ -184,9 +176,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         setImageindex(index);
         SetWoImage(attachmentsFromDB[index]);
       } else {
-        // FileViewer.open(AttachObj.original_file_path).catch(error =>
-        //   console.error('⚠️ Error opening file:', error)
-        // );
         try {
           SubNavigation({
             to: PDFCOMVIEW,
@@ -198,19 +187,13 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
               action: 'view',
             },
           });
-        } catch (err) { }
+        } catch (err) {}
       }
     }
   };
 
-
-
-
   const handleImageIndex = activeIndex => {
-
     setImageindex(activeIndex);
-
-    // Find next valid image or video starting from activeIndex
     const nextValidIndex = galleryAttachments.findIndex((item, index) =>
       index >= activeIndex &&
       (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/'))
@@ -219,34 +202,26 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     if (nextValidIndex !== -1) {
       const selectedAttachment = galleryAttachments[nextValidIndex];
       SetWoImage(selectedAttachment);
-    } else {
-      console.log('No image or video found to display');
     }
   };
-
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
   };
 
-  const AttachmentCloseModal = () => {
-    setDeleteModal(false);
-  };
+  const AttachmentCloseModal = () => setDeleteModal(false);
 
   const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     if (!attachName) return;
 
     const normalizedId = attachName.toString();
-
-    // Find index before removal
     const currentIndex = wolistImages?.data?.findIndex(
       item =>
         item?.attachment_name?.toString() === normalizedId ||
         item?.filename?.toString() === normalizedId
     );
 
-    // Filter out the attachment
     const filteredAttachments = (wolistImages?.data || []).filter(
       item =>
         !(
@@ -255,60 +230,52 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         )
     );
 
-    // Always update index if the deleted item was found
     if (currentIndex !== -1) {
       const isLastAttachment = currentIndex === wolistImages.data.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
       handleImageIndex(nextIndex);
     }
 
-    // Close modal if updateIndex is true OR no attachments left
     if (updateIndex || filteredAttachments.length === 0) {
       setTimeout(() => setImageModalVisible(false), 100);
     }
 
-    // Update state
     setGalleryAttachments(filteredAttachments);
     HandleAttachCount(filteredAttachments.length);
     setwolistImages({ ...wolistImages, data: filteredAttachments });
   };
 
-// 1️⃣ Get orientation and screen width
-const orientation = HandleModeChange();
-const { width: fullWidth, height: fullHeight } = useWindowDimensions();
-const screenWidth = PixelRatio.roundToNearestPixel(
-  orientation === Varaitions.LANDSCAPE
-    ? Platform.OS === 'ios'
-      ? fullHeight
-      : fullWidth
-    : fullWidth
-);
+  // ✅ Dynamic layout calculation (your preferred version)
+  const orientation = HandleModeChange();
+  const { width: fullWidth, height: fullHeight } = useWindowDimensions();
+  const screenWidth =
+    orientation === Varaitions.LANDSCAPE
+      ? Platform.OS === 'ios'
+        ? fullHeight
+        : fullWidth
+      : fullWidth;
 
-// 2️⃣ Compute item width including margins
-const itemWidth = PixelRatio.roundToNearestPixel(
-  increaseIconSize(IconSizes.SIZE45, iconSize) + 6
-);
-const rowPadding = 8;
-const availableWidth = PixelRatio.roundToNearestPixel(screenWidth - rowPadding);
+  const containerPadding = 8;
+  const totalAvailableWidth = screenWidth - containerPadding * 2;
+  const baseIconWidth = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const totalAttachments = wolistImages?.data?.length || 0;
 
-// 3️⃣ Calculate how many fit
-const totalAttachments = wolistImages?.data?.length || 0;
-const maxItemsThatFit = Math.floor((availableWidth + 2) / itemWidth); // small +2 buffer
-const imagesPerRow = Math.min(totalAttachments, maxItemsThatFit);
+  let maxFit = Math.floor(totalAvailableWidth / baseIconWidth);
+  if (maxFit < 1) maxFit = 1;
 
-// 4️⃣ Ellipsis logic unchanged
-const ellipsisNeeded = !showAll && totalAttachments > imagesPerRow ? 1 : 0;
+  const totalItemWidth = baseIconWidth * maxFit;
+  const remainingSpace = totalAvailableWidth - totalItemWidth;
+  const dynamicGap = remainingSpace / (maxFit + 1);
 
-// 5️⃣ Slicing logic same
-const firstRowCount = !showAll
-  ? Math.min(totalAttachments, imagesPerRow - ellipsisNeeded)
-  : Math.min(totalAttachments, imagesPerRow);
+  const ellipsisNeeded = !showAll && totalAttachments > maxFit ? 1 : 0;
+  const imagesPerRow = Math.min(totalAttachments, maxFit);
+  const firstRowCount = !showAll
+    ? Math.min(totalAttachments, imagesPerRow - ellipsisNeeded)
+    : Math.min(totalAttachments, imagesPerRow);
 
-let firstRow = wolistImages?.data?.slice(0, firstRowCount);
-let remainingAttachments = wolistImages?.data?.slice(firstRowCount);
-
-// 6️⃣ Remaining rows
-const numRows = Math.ceil((remainingAttachments?.length || 0) / imagesPerRow);
+  const firstRow = wolistImages?.data?.slice(0, firstRowCount);
+  const remainingAttachments = wolistImages?.data?.slice(firstRowCount);
+  const numRows = Math.ceil((remainingAttachments?.length || 0) / imagesPerRow);
 
   const fileTypeMapping = {
     [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
@@ -326,14 +293,14 @@ const numRows = Math.ceil((remainingAttachments?.length || 0) / imagesPerRow);
       it?.file_type?.includes(ft)
     );
     if (!fileType) return null;
-
+ 
     return (
       <TouchableOpacity
         key={it?.id || index}
         onPress={() => showPdfFun(it, globalIndex + index)}
         onLongPress={() => HandleAttachmentDeleteModal(it)}
         delayLongPress={300}
-        style={{ marginHorizontal: 2, marginVertical: 1 }}>
+        style={{ width: baseIconWidth, height: baseIconWidth }}>
         <Image
           source={
             (fileType === PICK_MEDIA.IMAGE || fileType === PICK_MEDIA.SIGNATURE)
@@ -348,26 +315,39 @@ const numRows = Math.ceil((remainingAttachments?.length || 0) / imagesPerRow);
               : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
-          // resizeMode="contain"
+          resizeMode="cover"
         />
       </TouchableOpacity>
     );
   };
-
+ 
+  // ✅ RENDER
   return (
     <View>
-      <View style={styles.row}>
+      {/* FIRST ROW */}
+      <View
+        style={[
+          styles.rowDynamic,
+          {
+            paddingHorizontal: dynamicGap / 2,
+            columnGap: dynamicGap,
+          },
+        ]}>
         {firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
           <TouchableOpacity
             onPress={() => setShowAll(true)}
-            style={Workorderstyles.newdotView}
+            style={[
+              Workorderstyles.newdotView,
+              { width: baseIconWidth, height: baseIconWidth },
+            ]}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
             <Text style={styles.ellipsisText}>...</Text>
           </TouchableOpacity>
         )}
       </View>
-
+ 
+      {/* EXPANDED ROWS */}
       {showAll &&
         Array.from({ length: numRows }).map((_, rowIndex) => {
           const rowItems = remainingAttachments.slice(
@@ -376,16 +356,27 @@ const numRows = Math.ceil((remainingAttachments?.length || 0) / imagesPerRow);
           );
           const isLastRow = rowIndex === numRows - 1;
           const globalIndex = firstRow.length + rowIndex * imagesPerRow;
-
+ 
           return (
-            <View key={rowIndex} style={styles.row}>
+            <View
+              key={rowIndex}
+              style={[
+                styles.rowDynamic,
+                {
+                  paddingHorizontal: dynamicGap / 2,
+                  columnGap: dynamicGap,
+                },
+              ]}>
               {rowItems.map((it, index) =>
                 renderAttachment(it, index, globalIndex),
               )}
               {isLastRow && (
                 <TouchableOpacity
                   onPress={() => setShowAll(false)}
-                  style={Workorderstyles.newView}>
+                  style={[
+                    Workorderstyles.newView,
+                    { width: baseIconWidth, height: baseIconWidth },
+                  ]}>
                   <Icon
                     name={Strings.UPARROW}
                     size={20}
@@ -397,41 +388,53 @@ const numRows = Math.ceil((remainingAttachments?.length || 0) / imagesPerRow);
             </View>
           );
         })}
-
-      {ImageModalVisible && <WoListImageModal
-        ImageModal={() => { setImageModalVisible(false), setAttachApi([]) }}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage || attachApi}
-        workOrderAttachments={galleryAttachments}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
-        specificStepItem={attachmentItem?.reference_id}
-        navigation={navigation}
-      />}
-      {deleteModal && <AttachmentDeleteModal
-      key={attachmentItem?.filename || 'modal'}
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
-        specificStepItem={attachmentItem?.reference_id}
-      />}
+ 
+      {/* MODALS */}
+      {ImageModalVisible && (
+        <WoListImageModal
+          ImageModal={() => {
+            setImageModalVisible(false), setAttachApi([]);
+          }}
+          handleImage={ImageModalVisible}
+          activeObject={WoImage || attachApi}
+          workOrderAttachments={galleryAttachments}
+          SetActiveObject={SetWoImage}
+          Index={imageindex}
+          handleImageIndex={handleImageIndex}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={name =>
+            removeAttachment(name, { updateIndex: false })
+          }
+          specificStepItem={attachmentItem?.reference_id}
+          navigation={navigation}
+        />
+      )}
+ 
+      {deleteModal && (
+        <AttachmentDeleteModal
+          key={attachmentItem?.filename || 'modal'}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={name =>
+            removeAttachment(name, { updateIndex: true })
+          }
+          specificStepItem={attachmentItem?.reference_id}
+        />
+      )}
     </View>
   );
 };
-
+ 
 export default WoListAttachments;
-
+ 
 const styles = StyleSheet.create({
-  row: {
+  rowDynamic: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexWrap: 'nowrap',
     alignItems: 'center',
     paddingHorizontal: 4,
     marginBottom: 3,
@@ -442,13 +445,8 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   }),
   pdfwordIcon: iconSize => ({
-    marginLeft: 3,
     height: increaseIconSize(IconSizes.SIZE48, iconSize),
     width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
-  audioImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
   }),
   ellipsisText: {
     fontSize: 20,
