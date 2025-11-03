@@ -226,18 +226,18 @@ const EquipmentCard = ({
   };
 
   React.useEffect(() => {
-    const checkMemoryBoard = async () => {
+    checkMemoryBoard();
+    manualsCount();
+  }, [item, route?.params?.sono, checkMemoryBoard]);
+
+      const checkMemoryBoard = async () => {
       const flag = await findByEquipmentRcentViewExists(
         10,
         item?.equipment_id,
         notesTagsTypes.equipment,
       );
-
       setIsInMemoryBoard(flag);
     };
-    checkMemoryBoard();
-    manualsCount();
-  }, [item?.equipment_id, route?.params?.sono]);
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
     try {

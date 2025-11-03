@@ -680,10 +680,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
           return (
             item.tableName === 'work_order' ||
             (item.tableName === 'tag' &&
-              obj?.reference_type === notesTagsTypes.equipment) ||
-            (item.tableName === 'recent_view' &&
-              (obj?.reference_type === notesTagsTypes.equipment ||
-                obj?.reference_type === notesTagsTypes.work_order))
+              obj?.reference_type === notesTagsTypes.equipment)
           );
         })
       : socketPayload?.tableName === 'tag' &&
@@ -694,11 +691,12 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       ? socketPayload[0]?.tableName
       : socketPayload?.tableName;
 
-    if (needWoRender && tableName !== 'recent_view') {
+    if (needWoRender) {
       getWorkOrdersDetails();
     } else if (tableName === 'recent_view') {
-      if (sono !== socketPayload[0].work_order_id) return;
+      if (Number(sono) !== Number(socketPayload[0].work_order_id)) return;
       checkMemoryBoard();
+       getWorkOrdersDetails();
     }
 
 
@@ -971,7 +969,7 @@ const isFieldVisible = fieldName =>
         // handleScroll(scrollY);
       }}
       style={WoDetailsStyles.mainView}
-      keyboardShouldPersistTaps="always"
+      keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>

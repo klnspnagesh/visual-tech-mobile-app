@@ -107,6 +107,7 @@ import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-j
 import CustomAddressField from './CustomCreateUIComponents/CustomAddressField';
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 
 let previousDate = new Date();
@@ -1665,7 +1666,7 @@ const handleBackButtonModal = () => {
     ref.current.measureInWindow?.((x, y, width, height) => {
       // const screenHeight = Dimensions.get('window').height;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceBelow < 150; // threshold
+      const shouldOpenAbove = spaceBelow < 10; // threshold
 
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
@@ -1680,18 +1681,20 @@ const handleBackButtonModal = () => {
       setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
-
-    ref?.measureInWindow?.((x, y, width, height) => {
-      // const screenHeight = Dimensions.get('window').height;
-      const spaceAbove = y;
-      const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({ spaceAbove, spaceBelow });
+      const shouldOpenAbove = true; // spaceAbove > spaceBelow;
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setDropdownScrollDisable(true)
+    // ref?.measureInWindow?.((x, y, width, height) => {
+    //   // const screenHeight = Dimensions.get('window').height;
+    //   const spaceAbove = y;
+    //   const spaceBelow = DimensionsHeight - (y + height); // space below input
+    //   const shouldOpenAbove = true; // spaceAbove > spaceBelow;
+    //   setHeightHandlerValues({ spaceAbove, spaceBelow });
+    //   setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
-      // Now scroll to input
-      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
-    });
+    //   // Now scroll to input
+    //   shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
+    // });
   };
 
   const scrollToOriginal = () => {
@@ -1936,7 +1939,7 @@ const handleBackButtonModal = () => {
   };
 
   const iconSizeValue = increaseIconSize(22, iconSize);
-
+  const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
   return (
     <>
       <SafeAreaView
@@ -1992,23 +1995,14 @@ const handleBackButtonModal = () => {
         </View>
 
         <View style={CreateWoUiStyles.verticalLine} />
-        <KeyboardAvoidingView
-          style={{flex: 1}}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={0}>
-          <ScrollView
-            ref={scrollRef}
-            scrollEnabled={!dropdownScrollDisable}
-            contentContainerStyle={{flexGrow: 1}}
-            keyboardShouldPersistTaps={'handled'}
-            automaticallyAdjustKeyboardInsets={true}>
-            <TouchableWithoutFeedback>
-              <View>
-                <View style={CreateWoUiStyles.scrollTopView}>
-                  <ScrollView
-                    scrollEnabled={!dropdownScrollDisable}
-                    nestedScrollEnabled={!dropdownScrollDisable}
-                    keyboardShouldPersistTaps={'handled'}>
+        <KeyboardAwareScrollView
+                  keyboardShouldPersistTaps={'handled'}
+                  enableOnAndroid={true}
+                  extraHeight={150}
+                  scrollEnabled={!dropdownScrollDisable}
+                  style={CreateWoUiStyles.scrollTopView}
+                  nestedScrollEnabled={!dropdownScrollDisable}
+                  ref={scrollRef}>
                     <TouchableWithoutFeedback>
                       <View>
                         <TouchableOpacity
@@ -2281,14 +2275,37 @@ const handleBackButtonModal = () => {
                                         createworkorderUI_keys.Address_Placeholder
                                       }
                                       placeholderTextColor={Colors.black}
-                                      editable={false}
                                       multiline={true}
                                       value={String(workOrderData.address)}
                                       onContentSizeChange={e => {
-                                        const newHeight = e.nativeEvent.contentSize.height;
-                                        setInputHeights(Math.max(36, newHeight)); // minimum height 40
+                                            const newHeight = e.nativeEvent.contentSize.height;
+                                            setInputHeights(Math.max(36, newHeight)); // minimum height 40
                                       }}
+                                      onChangeText={text => {
+                                        setvalidationErrors(prevState => ({
+                                          ...prevState,
+                                          address_Err: false,
+                                        }));
 
+                                        setWorkOrderData(prev => ({
+                                          ...prev,
+                                          address: text,
+                                        }));
+                                        setdataChanged(true);
+                                      }}
+                                      returnKeyType="done"
+                                      submitBehavior="blurAndSubmit"
+                                      onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
+                                      // onContentSizeChange={e => {
+                                      //   if (workOrderData.address?.length > 0) {
+                                      //     setAddressInputHeights(
+                                      //       17 +
+                                      //         e.nativeEvent.contentSize.height,
+                                      //     );
+                                      //   } else {
+                                      //     setAddressInputHeights(36);
+                                      //   }
+                                      // }}
                                     />
                                     <View
                                       style={CreateWoUiStyles.edgeiconStyle}>
@@ -2542,7 +2559,10 @@ const handleBackButtonModal = () => {
                             {/* type view */}
                             {isWoTypeFieldVisible && (
                               <View
-                              style={{zIndex:999}}
+                              style={{zIndex: zIndexHandler(getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOTYPE,
+                                    createworkorderUI_keys.WorkOrder_Type,
+                                  ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2613,7 +2633,10 @@ const handleBackButtonModal = () => {
                             {/* Status view */}
                             {isStatusFieldVisible && (
                               <View
-                                style={{zIndex:998}}
+                                style={{zIndex:zIndexHandler(getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOSTATUS,
+                                    createworkorderUI_keys.WorkOrder_Status,
+                                  ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2685,7 +2708,10 @@ const handleBackButtonModal = () => {
                             {/* calltypestatus */}
                             {isCallTypeFieldVisible && (
                               <View
-                                style={{zIndex:997}}
+                                style={{zIndex:zIndexHandler(getFieldLabel(
+                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
+                                      createworkorderUI_keys.WorkOrder_CallTypes,
+                                    ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2756,7 +2782,10 @@ const handleBackButtonModal = () => {
                             {/* {reason view} */}
                             {isReasonFieldVisible && (
                               <View
-                                style={{zIndex: 996}}
+                                style={{zIndex: zIndexHandler(getFieldLabel(
+                                      ORIGINALWOMASTERFIELDS.WOREASON,
+                                      createworkorderUI_keys.Reason,
+                                    ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -3125,7 +3154,7 @@ const handleBackButtonModal = () => {
                                         multiline={true}
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                          // <-- make sure height is applied
+                                          { height: inputHeight }, // <-- make sure height is applied
                                         ]}
                                         placeholder={createworkorderUI_keys.Technician_Placeholder}
                                         value={Technicianname || showHideWoFields?.find(
@@ -3635,14 +3664,8 @@ const handleBackButtonModal = () => {
                         <View style={{marginTop: 30}}></View>
                       </View>
                     </TouchableWithoutFeedback>
-                  </ScrollView>
-                </View>
-              </View>
-            </TouchableWithoutFeedback>
 
-            <View style={CreateWoUiStyles.buttonSubView} />
-          </ScrollView>
-        </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
 
       {isVisible && (

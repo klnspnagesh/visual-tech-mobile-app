@@ -734,11 +734,17 @@ const handleLastNameChange = text => {
         supportedOrientations={['portrait', 'landscape']}
         visible={handleModal}
         propagateSwipe>
-           <KeyboardAvoidingView
-             style={{flex: 1}}
-             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-             >
+          <KeyboardAwareScrollView
+            extraHeight={100}
+            enableOnAndroid={true}
+            enableAutomaticScroll={true}
+            keyboardOpeningTime={0}
+            resetScrollToCoords={{ x: 0, y: 0 }}
+            scrollEnabled={true}
+            contentContainerStyle={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+            onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+          >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.modalfirst}>
           <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9 }]}>
@@ -1121,7 +1127,7 @@ const handleLastNameChange = text => {
           </View>
         </View>
         </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
+     </KeyboardAwareScrollView>
         {selectedDocPickerModalVisible && (
           <AttachPickerContactModal
             handleAttachPickerModal={() =>

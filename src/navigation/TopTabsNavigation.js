@@ -272,11 +272,7 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.MainView}>
-      <KeyboardAvoidingView
-             style={styles.flexView}
-             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            //  keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-             >
+
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <>
       <DynamicHeader
@@ -313,7 +309,6 @@ const TopTabsNavigation = ({route, navigation}) => {
       </Tab.Navigator>
       </>
       </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

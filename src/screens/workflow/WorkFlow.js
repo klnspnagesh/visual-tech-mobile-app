@@ -2276,6 +2276,7 @@ const caputeScrollOnUnmount = (event) => {
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
+            automaticallyAdjustKeyboardInsets={true}
             style={WorkFlowStyles.mainView}
             contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingTop: 4}}
             onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
