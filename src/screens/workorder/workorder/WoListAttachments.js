@@ -158,7 +158,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     if (attachmentsFromDB.length === 0) {
       try {
         const originalResponse = await getMediaOriginalImg(
-          AttachObj?.attachment_id || AttachObj?.id
+          AttachObj?.attachment_id || AttachObj?.id,
         );
         const { content, ...rest } = originalResponse?.data || {};
         const transformedObject = { ...rest, thumbnail: content };
@@ -198,7 +198,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       index >= activeIndex &&
       (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/'))
     );
-
     if (nextValidIndex !== -1) {
       const selectedAttachment = galleryAttachments[nextValidIndex];
       SetWoImage(selectedAttachment);
@@ -214,12 +213,11 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
   const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     if (!attachName) return;
-
     const normalizedId = attachName.toString();
     const currentIndex = wolistImages?.data?.findIndex(
       item =>
         item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId
+        item?.filename?.toString() === normalizedId,
     );
 
     const filteredAttachments = (wolistImages?.data || []).filter(
@@ -227,7 +225,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         !(
           item?.attachment_name?.toString() === normalizedId ||
           item?.filename?.toString() === normalizedId
-        )
+        ),
     );
 
     if (currentIndex !== -1) {
