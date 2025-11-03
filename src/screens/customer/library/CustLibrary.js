@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useRef}from 'react';
+import React, {useEffect, useState}from 'react';
 import {
   View,
   Text,
@@ -14,11 +14,10 @@ import {
 } from 'accordion-collapse-react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
-import FileViewer from 'react-native-file-viewer';
 import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {APPLICATIONSLASH, PDF, PDFCOMVIEW} from '../../../utils/constants';
+import {APPLICATIONSLASH, PDF, PDFCOMVIEW, SIGNATURE} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { useFontSize } from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
@@ -93,16 +92,16 @@ const CustLibrary = ({ route, navigation, data }) => {
   const showPdfFun = async dataObj => {
     try {
       if (dataObj?.file_type.includes(PDF)) {
-        FileViewer.open(dataObj?.original_file_path).catch(() => {});
-        // SubNavigation({
-        //   to: PDFCOMVIEW,
-        //   navigation: navigation,
-        //   params: {
-        //     fileName: dataObj?.attachment_name,
-        //     filePath: dataObj?.original_file_path,
-        //     action: 'view',
-        //   },
-        // });
+        // FileViewer.open(dataObj?.original_file_path).catch(() => {});
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: dataObj?.attachment_name,
+            filePath: dataObj?.original_file_path,
+            action: 'view',
+          },
+        });
       }
     } catch (err) { }
   };
@@ -299,9 +298,6 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   if (updatedGalleryAttachments.length !== galleryAttachments.length) {
     setGalleryAttachments(updatedGalleryAttachments);
   }
-  // if (updatedDocAttachments.length !== docAttachments.length) {
-  //   setDocAttachments(updatedDocAttachments);
-  // }
 
   // 🔹 Always update index if the deleted item was found
   if (currentIndex !== -1) {
@@ -368,9 +364,8 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                 APPLICATIONSLASH,
                               ) && (
                                   <View style={{ flex: 1, paddingHorizontal: 3 }}>
-                                    {attachment?.attachment_type?.includes(
-                                      'image',
-                                    ) ? (
+                                    {attachment?.attachment_type?.includes('image') || 
+                                    attachment?.attachment_type?.includes(SIGNATURE) ? (
                                       <Image
                                         source={{
                                           uri: attachment?.file_path?.includes(

@@ -9,7 +9,6 @@ import {
   Linking,
   StyleSheet,
   RefreshControl,
-  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -26,7 +25,7 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -36,10 +35,8 @@ import {
   EMAIL,
   PASSWORD,
   Status,
-  ADDEQUIPMENT,
   WINDOWWIDTH,
   notesTagsTypes,
-  WINDOWHEIGHT,
   CREATEEQUIPMENT,
   Varaitions,
   PREFERENCES,
@@ -53,11 +50,8 @@ import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
 import UserAvatar from 'react-native-user-avatar';
 
-import NetInfo from '@react-native-community/netinfo';
 
-import WOCommunicationList from './WOCommunicationList';
 import {
-  getModifiedWoByDate,
   readMailsFromCust,
   workorderListAsync,
 } from '../../services/AuthService';
@@ -83,7 +77,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import { generateUuiduuidv4, useUuid } from '../../services/Uuid';
+import { useUuid } from '../../services/Uuid';
 
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -153,7 +147,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
 
   const [workOrderAttachments] = React.useState('');
-  const [woListforFilter, setWoListforFilter] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -223,7 +216,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
 
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-    const [newPrimaryContact, setNewPrimaryContact] = React.useState({});
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
@@ -250,7 +242,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [tagsStartY, setTagsStartY] = useState(0);
   const [reasonStartY, setReasonStartY] = useState(0);
   const [descStartY, setDescStartY] = useState(0);
-  const { handleIconStatusShow } = UseAppContext();
   const { dispatch } = WorkOrderUseContext();
   const state = WorkOrderUseContext();
   const isFocused = useIsFocused();
@@ -471,16 +462,17 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const handleNewPrimaryContact = React.useCallback(async (contactItem) => {
     if (contactItem?.success) {
       const primary = contactItem?.data || {};
+      const fullName = primary?.name?.split(' ')
       setcontactDisplayObj(prev => ({
         ...prev,
-        contact_id: primary.contact_id ?? prev.contact_id,
-        first_name: primary.first_name ?? prev.first_name,
-        last_name: primary.last_name ?? prev.last_name,
-        telephone: primary.telephone ?? prev.telephone,
-        email: primary.email ?? prev.email,
-        note: primary.note ?? prev.note,
-        picture: primary.picture ?? prev.picture,
-        name: primary.name ?? prev.name,
+        contact_id: primary?.contact_id,
+        first_name: primary?.first_name || fullName[0],
+        last_name: primary?.last_name || fullName[1],
+        telephone: primary?.telephone,
+        email: primary?.email,
+        note: primary?.note,
+        picture: primary?.picture,
+        name: primary?.name,
       }));
     }
   }, [contactDisplayObj, showHideFields]);
@@ -529,7 +521,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
           setServiceOrderNotes(res?.WorkOrderDetails?.notes),
           setWoDetails(res?.WorkOrderDetails),
           setPrevStatus(res?.WorkOrderDetails?.status),
-          setWoListforFilter(res?.WorkOrderDetails?.equipments),
           fetchFormattedPhone(res?.WorkOrderDetails?.contact).then(formattedPhone => {
           setcontactDisplayObj({
             ...res?.WorkOrderDetails?.contact,
@@ -682,25 +673,34 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
 const handleSocketUpdate = async (shouldFetch, socketPayload) => {
   try {
+    const isArrayPayload = Array.isArray(socketPayload);
+    const needWoRender = isArrayPayload
+      ? socketPayload.some(item => {
+          const obj = item.objects?.[0];
+          return (
+            item.tableName === 'work_order' ||
+            (item.tableName === 'tag' &&
+              obj?.reference_type === notesTagsTypes.equipment) ||
+            (item.tableName === 'recent_view' &&
+              (obj?.reference_type === notesTagsTypes.equipment ||
+                obj?.reference_type === notesTagsTypes.work_order))
+          );
+        })
+      : socketPayload?.tableName === 'tag' &&
+        socketPayload?.objects?.[0]?.reference_type ===
+          notesTagsTypes.equipment;
 
-const isArrayPayload = Array.isArray(socketPayload);
-const needWoRender = isArrayPayload
-  ? socketPayload.some(item => {
-      const obj = item.objects?.[0];
-      return (
-        item.tableName === 'work_order' ||
-        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment) ||
-        (item.tableName === 'recent_view' && (obj?.reference_type === notesTagsTypes.equipment || obj?.reference_type === notesTagsTypes.work_order))
-      );
-    })
-  : socketPayload?.tableName === 'tag' &&
-     socketPayload?.objects?.[0]?.reference_type === notesTagsTypes.equipment;
+    const tableName = isArrayPayload
+      ? socketPayload[0]?.tableName
+      : socketPayload?.tableName;
 
-
-    if (needWoRender) {
+    if (needWoRender && tableName !== 'recent_view') {
       getWorkOrdersDetails();
-      return;
+    } else if (tableName === 'recent_view') {
+      if (sono !== socketPayload[0].work_order_id) return;
+      checkMemoryBoard();
     }
+
 
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,
@@ -877,7 +877,7 @@ const isFieldVisible = fieldName =>
     
   const isAddressVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
-    !!WoData?.WorkOrderDetails?.Customer?.address;
+    !!WoData?.WorkOrderDetails?.woAdress;
  
   const isReasonVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
@@ -943,7 +943,7 @@ const isFieldVisible = fieldName =>
     checkCoordinates();
   }, [woDetails]);
 
-  const detailsInfo = woDetails?.Customer?.address
+  const detailsInfo = woDetails?.woAdress
     const fullAddress = [
    detailsInfo?.street_1,
    detailsInfo?.street_2,
@@ -1067,7 +1067,7 @@ const isFieldVisible = fieldName =>
                               type: 'WORKORDER',
                             });
                           }}
-                          style={{ marginRight: 5 }}>
+                          style={{ marginRight: 5 }} testID='BlueMemoryBoard'>
                           <BlueMemoryBoardIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1077,7 +1077,7 @@ const isFieldVisible = fieldName =>
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
-                          }}>
+                          }} testID='mboardDetails'> 
                           <MemoryBoardIcon
                             style={{ marginRight: 5 }}
                             width={iconSizeValue}
@@ -1148,7 +1148,7 @@ const isFieldVisible = fieldName =>
 
                   {isAddressVisible && (
                     <>
-                      {WoData?.WorkOrderDetails?.Customer?.address
+                      {WoData?.WorkOrderDetails?.woAdress
                         ?.street_1 && (
                           <View style={{ width: '150%' }}>
                             <Text
@@ -1157,7 +1157,7 @@ const isFieldVisible = fieldName =>
                               )}
                               numberOfLines={1}>
                               {
-                                WoData?.WorkOrderDetails?.Customer?.address
+                                WoData?.WorkOrderDetails?.woAdress
                                   .street_1
                               }
                             </Text>
@@ -1173,29 +1173,29 @@ const isFieldVisible = fieldName =>
                           }}>
                          
                    
-                          {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                          {WoData?.WorkOrderDetails?.woAdress?.state && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.state},
+                              {WoData?.WorkOrderDetails?.woAdress?.state},
                             </Text>
                           )}
-                                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                                 {WoData?.WorkOrderDetails?.woAdress?.city && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.city},
+                              {WoData?.WorkOrderDetails?.woAdress?.city},
                             </Text>
                           )}
-                          {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                          {WoData?.WorkOrderDetails?.woAdress?.zip && (
                             <Text
                               style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.Customer.address.zip},
+                              {WoData.WorkOrderDetails.woAdress?.zip},
                             </Text>
                           )}
-                           {WoData?.WorkOrderDetails?.Customer?.address?.country && (
+                           {WoData?.WorkOrderDetails?.woAdress?.country && (
                             <View>
                               <Text
                                 style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                                {WoData?.WorkOrderDetails?.Customer?.address.country},
+                                {WoData?.WorkOrderDetails?.woAdress.country}
                               </Text>
                             </View>
                           )}
@@ -1315,7 +1315,8 @@ const isFieldVisible = fieldName =>
                     onPress={() => {
                       setColorModalVisible(true);
                       setServiceId(sono);
-                    }}>
+                    }}
+                    testID='ColorTag'>
                     <View
                       ref={rightViewRef}
                       style={WoDetailsStyles.DetailsRighttagView}>
@@ -1772,7 +1773,7 @@ const isFieldVisible = fieldName =>
                                 },
                               });
                             }
-                          }} >
+                          }}>
                           <Icon
                             name={Strings.ADDPLUS}
                             size={increaseIconSize(IconSizes.LARGE, iconSize)}

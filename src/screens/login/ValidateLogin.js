@@ -1,5 +1,4 @@
 import { loginAsync } from '../../services/AuthService';
-import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import {BottomTabValues} from '../../utils/constants';
@@ -16,7 +15,6 @@ export const LoginValidation = async (username, password, companyId) => {
   } else {
     try {
       const deviceToken = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
-console.log(deviceToken,'deviceToken>>>>>')
       // const location = await LocationService.getCurrentLocation();
       const deviceName = Platform.OS === 'ios' ? DeviceInfo.getModel() : await DeviceInfo.getDeviceName();
       const formattedName = deviceName.replace(/\s+/g, '');

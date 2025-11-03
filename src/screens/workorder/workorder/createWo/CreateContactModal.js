@@ -134,7 +134,7 @@ const CreateContactModal = ({
   };
   let orientation = HandleModeChange();
   const handleFirstName = text => {
-    if(text.endsWith (" ")) return;
+    // if(text.endsWith (" ")) return;
     setFirstName(text);
     if (text) {
       setvalidationErrors(prev => ({
@@ -145,7 +145,7 @@ const CreateContactModal = ({
   };
 
   const handleLastName = text => {
-    if(text.endsWith (" ")) return;
+    // if(text.endsWith (" ")) return;
     setLastName(text);
     if (text) {
       setvalidationErrors(prev => ({
@@ -707,14 +707,22 @@ const CreateContactModal = ({
 
 
 
-  const handleFirstNameChange = text => {
-  const filteredText = text.replace(/[0-9]/g, '');
+// First Name: letters + optional single space
+const handleFirstNameChange = text => {
+  const filteredText = text
+    .replace(/[^A-Za-z ]/g, '')
+    .replace(/^\s+/, '')
+    .replace(/^([A-Za-z]+) (\w*).*$/, '$1 $2');
   handleFirstName(filteredText);
 };
 
 
+
 const handleLastNameChange = text => {
-  const filteredText = text.replace(/[0-9]/g, '');
+  const filteredText = text
+    .replace(/[^A-Za-z ]/g, '')
+    .replace(/^\s+/, '')
+    .replace(/^([A-Za-z]+) (\w*).*$/, '$1 $2');
   handleLastName(filteredText);
 };
 

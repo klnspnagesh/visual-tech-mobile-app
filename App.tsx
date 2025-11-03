@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import Navigation from './src/navigation/Navigation';
 import {LogBox, StatusBar} from 'react-native';
 import {FontSizeProvider} from './src/components/FontSizeContext';
@@ -7,23 +7,27 @@ import {TabDataProvider} from './src/navigation/CreateTopTabContext/TabDataConte
 import {WorkflowProvider} from './src/screens/workflow/WorkflowContext';
 import {WebSocketProvider} from './src/screens/WebSocket/WebSocketContext';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
-import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
 import {getUserFromStorageAsync} from './src/services/LocalStorage';
 import Strings from './src/utils/Strings';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
+import {KeyboardProvider} from 'react-native-keyboard-controller';
+import { initEnvironment } from './src/config/Environment';
 
 export default function App() {
   LogBox.ignoreAllLogs();
-  const [navData, setNavData] = React.useState<any>(undefined);
-  const get = async () => {
+  const [navData, setNavData] = useState(undefined);
+
+  const initialize = async () => {
+    await initEnvironment();
+
     const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
     if (state) {
       setNavData(state);
     }
   };
   useEffect(() => {
-    get();
+    initialize();
   }, []);
 
   

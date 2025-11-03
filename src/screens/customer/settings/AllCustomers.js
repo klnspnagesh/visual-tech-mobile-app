@@ -24,16 +24,14 @@ import {
   getAllCustomersList,
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
-  getCustomersOnlineAsync,
   getTagsNotesRecentViewsByReferenceId,
 } from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
-import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
-import { WINDOWHEIGHT, WINDOWWIDTH } from '../../../utils/constants';
+import { WINDOWWIDTH } from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
   getAllExistedCustomers,
@@ -107,13 +105,19 @@ const AllCustomers = ({ route, navigation }) => {
   };
 
   const handleSearchChange = text => {
+    const textLength = text?.trim()?.length;
+    const valid = textLength < searchTerm?.trim()?.length
     setSearchTerm(text);
+    if(textLength === 0 && valid){
+      setCustSearchLoad(true);
+      setFilteredCustomerList(customerList);
+      setCustSearchLoad(false);
+    }
   };
 
-  const getCustomerOnSearch = async() => {
+  const getCustomerOnSearch = async(value) => {
     setCustSearchLoad(true);
-    const res = await getAllCustomersList(searchTerm);
-    setCustomerList(res?.data);
+    const res = await getAllCustomersList(value);
     setFilteredCustomerList(res?.data);
     setCustSearchLoad(false);
   }
@@ -224,7 +228,7 @@ const AllCustomers = ({ route, navigation }) => {
   );
 
   return (
-    <SafeAreaView style={styles.safeView}>
+    <SafeAreaView style={styles.safeView} pointerEvents={custSearchLoad ? 'none' : 'auto'}>
       <View style={styles.secondView}>
         <TouchableOpacity onPress={goBackFun}>
           <View style={styles.iconView}>
@@ -260,7 +264,7 @@ const AllCustomers = ({ route, navigation }) => {
           iconColor={Colors.iconColor}
         />
 
-        <TouchableOpacity onPress={getCustomerOnSearch} disabled={custSearchLoad}>
+        <TouchableOpacity onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad} testID='saveCust'>
           {!custSearchLoad ? (
             <View style={styles.searchButton}>
               <Text style={styles.searchButtonText}>Search</Text>

@@ -3,16 +3,14 @@ import {
   View,
   Modal,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   StyleSheet,
   Platform,
   ActivityIndicator,
   Alert,
   TextInput,
   Text,
-  ScrollView,
   FlatList,
-  Keyboard
+  Keyboard,
 } from 'react-native';
 import Colors, { getContrastTextColor } from '../../utils/Colors';
 import {
@@ -45,8 +43,8 @@ import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const ColorModal = ({
   handlecolorModal,
@@ -72,6 +70,8 @@ const ColorModal = ({
   const [allTags, setAllTags] = useState([]);
   const [filteredTags, setFilteredTags] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   const orientation = HandleModeChange();
 
@@ -93,13 +93,15 @@ const ColorModal = ({
   };
   
   const colorModalPropHandler = () => {
-        tagNoteRef?.current?.blur();
-       handlecolorModal();
+    Keyboard.dismiss();
+    tagNoteRef?.current?.blur();
+    handlecolorModal();
   }
  
   const handleSaveColor = async () => {
-    if (title && title.trim() === '') {
-       Alert.alert('Please enter a tag name.');
+    if (title.trim()?.length === 0) {
+       setShowMessage('Please enter a tag name.');
+       setMessageModalVisible(true);
       return;
     }
     setIsTagSaving(true);
@@ -108,6 +110,32 @@ const ColorModal = ({
     let res;
     const error = !title ? Strings.TAGERROR : '';
 
+    const getReferenceId = (
+        equipmentId,
+        workorderworkflowId,
+        custNo,
+        serviceId,
+      ) => {
+        if (equipmentId) {
+          return equipmentId;
+        } else if (workorderworkflowId) {
+          return workorderworkflowId;
+        } else if (custNo) {
+          return custNo;
+        } else {
+          return serviceId;
+        }
+      };
+    const refId = getReferenceId(equipmentId,workorderworkflowId,custNo,serviceId)
+    const matched = allTags?.filter(
+      (item)=>item?.tag_data === title && String(item?.reference_id) === String(refId)
+    );
+    if(matched?.length > 0){
+      setShowMessage('This tag has already been added.');
+      setMessageModalVisible(true);
+      setIsTagSaving(false);
+      return;
+    }
     if (!error) {
       const handleSuccessCase = async resp => {
         colorModalPropHandler();
@@ -133,23 +161,6 @@ const ColorModal = ({
           onNewTagPushWorkFlow(fakeRes);
         }
         handleClearAction();
-      };
-
-      const getReferenceId = (
-        equipmentId,
-        workorderworkflowId,
-        custNo,
-        serviceId,
-      ) => {
-        if (equipmentId) {
-          return equipmentId;
-        } else if (workorderworkflowId) {
-          return workorderworkflowId;
-        } else if (custNo) {
-          return custNo;
-        } else {
-          return serviceId;
-        }
       };
 
       try {
@@ -322,7 +333,6 @@ const ColorModal = ({
       const filtered = allTags.filter(tag =>
         tag?.tag_data?.toLowerCase().includes(text.toLowerCase())
       );
- console.log(text,'texttexttexttexttext',filtered);
       setFilteredTags(filtered);
       setShowDropdown(true);
     } else {
@@ -394,7 +404,7 @@ const ColorModal = ({
                   <TouchableOpacity
                     style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
                     onPress={!isTagSaving ? handleCancelColor : undefined}
-                    activeOpacity={0.7}>
+                    activeOpacity={0.7} testID='tagCancel'>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Text style={styles.buttonText2(fontSize)}>
                         {Strings.CANCEL}
@@ -433,6 +443,14 @@ const ColorModal = ({
         navigation={navigation}
         onColorChange={handleColorChange}
       /> */}
+      {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+      />)}
     </Modal>
   );
 };

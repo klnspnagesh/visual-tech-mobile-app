@@ -243,7 +243,7 @@ const isConnected = useIsConnected();
                             </TouchableOpacity>)}
                         </View>
                     }
-                    <TouchableOpacity onPress={handleCancelButton}>
+                    <TouchableOpacity onPress={handleCancelButton} testID='memoryCancel'>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>

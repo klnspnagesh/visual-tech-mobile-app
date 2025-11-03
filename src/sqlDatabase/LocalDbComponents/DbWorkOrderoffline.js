@@ -475,7 +475,6 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-
             resolve(wolist);
           },
           error => reject(error),
@@ -708,11 +707,13 @@ export async function fetchDetails(
         },
       },
       attachments: attachmentsResponse,
-      tags: tags?.map(tagdetail => ({
+      tags: tags?.map(tagdetail => (
+        tagdetail.tag_id &&
+        {
         id: tagdetail.tag_id,
         name: tagdetail.tag_data,
         color: tagdetail.color,
-      })),
+      }))?.filter(Boolean),
       equipments,
       notes: notesres,
       Technician: wotechnician,
@@ -722,6 +723,14 @@ export async function fetchDetails(
        work_comment:woDetails[0]?.work_comment,
        bill_comment:woDetails[0]?.bill_comment,
       call_type_code: woDetails[0]?.call_type_code || '',
+      woAdress: {
+          street_1: woDetails[0]?.address || '',
+          street_2: woDetails[0]?.address2 || '',
+          city: woDetails[0]?.city || '',
+          state: woDetails[0]?.state || '',
+          zip: woDetails[0]?.zip_code || '',
+          country: woDetails[0]?.country || '',
+      }
     };
     return serviceOrder;
   } catch (error) {

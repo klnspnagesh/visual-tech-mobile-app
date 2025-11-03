@@ -444,9 +444,13 @@ export const getAttachCountBasedOnReferenceId = (reference_id) => {
         [MathTruncHandler(reference_id)],
         (_, results) => {
           if (results.rows.length > 0) {
-            resolve(results.rows.item(0));
+            const attachments = [];
+            for(let i=0; i<results.rows.length; i++){
+              attachments.push(results.rows.item(i));
+            }
+            resolve(attachments);
           } else {
-            resolve(null);
+            resolve([]);
           }
         },
         (_, error) => {

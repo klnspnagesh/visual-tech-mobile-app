@@ -56,7 +56,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
-   const {width} = useWindowDimensions();
+  const {width} = useWindowDimensions();
   const {fontSize, iconSize} = useFontSize();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
@@ -72,7 +72,7 @@ const Workorder = ({navigation, route}) => {
   const isFirstLoad = useRef(true);
   const isConnected = useIsConnected();
   const state = UseAppContext();
-const { isInitialLogin ,handleSetInitialLogin} = state;
+  const { isInitialLogin ,handleSetInitialLogin} = state;
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
       // await uploadTransactions();
@@ -186,24 +186,24 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [
-          ...(workOrderList?.WorkOrderList
-            ? workOrderList?.WorkOrderList
-            : workOrderList),
-        ].filter(
-          item =>
-            item?.interfacenumber
-              ?.toString()
-              .toLowerCase()
-              .includes(lowercaseText) ||
-            item?.description?.toLowerCase().includes(lowercaseText) ||
-            item?.name?.toString().toLowerCase().includes(lowercaseText) ||
-            item?.tags?.some(tag =>
-              tag.name?.toLowerCase().includes(lowercaseText),
-            ),
-        )
+        ...(workOrderList?.WorkOrderList
+          ? workOrderList?.WorkOrderList
+          : workOrderList),
+      ].filter(
+        item =>
+          item?.interfacenumber
+            ?.toString()
+            .toLowerCase()
+            .includes(lowercaseText) ||
+          item?.description?.toLowerCase().includes(lowercaseText) ||
+          item?.name?.toString().toLowerCase().includes(lowercaseText) ||
+          item?.tags?.some(tag =>
+            tag.name?.toLowerCase().includes(lowercaseText),
+          ),
+      )
       : woListforFilter?.WorkOrderList
-      ? woListforFilter.WorkOrderList
-      : woListforFilter;
+        ? woListforFilter.WorkOrderList
+        : woListforFilter;
     setWorkOrderList(searchResults);
     setSearch(text);
   };
@@ -242,7 +242,7 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
         const res = await workorderListAsync();
         if (!res?.data)
           throw new Error('workorderListAsync returned no data?>>>>');
-  
+
         await insertOrReplaceBulkObjects(res?.data);
       }
       handleSetInitialLogin(false)
@@ -373,13 +373,21 @@ const { isInitialLogin ,handleSetInitialLogin} = state;
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
-        const res = await initialworkorderListAsync();
+        let res = await initialworkorderListAsync();
+        const sortedArray = res?.data.sort((a, b) => {
+          // normalize the scheduled_time
+          const timeA = a.Technician.scheduled_time.replace("+00", "Z");
+          const timeB = b.Technician.scheduled_time.replace("+00", "Z");
+          const dateA = new Date(`${a.Technician.scheduled}T${timeA}`);
+          const dateB = new Date(`${b.Technician.scheduled}T${timeB}`);
+          return dateA - dateB; // ascending
+        });
         const workorder = [];
-        res?.data.map(async workOrder => {
+        sortedArray.map(async workOrder => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
         });
-        setWorkOrderList(res?.data);
-        setWoListforFilter(res?.data);
+        setWorkOrderList(sortedArray);
+        setWoListforFilter(sortedArray);
         setLoading(false);
         startBackgroundTask(workorder, res);
       } else {

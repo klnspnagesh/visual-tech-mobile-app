@@ -6,7 +6,6 @@ export const storeLocalDeviceAttachments = async (
   fileName,
   base64ImageData,
 ) => {
-console.log("storeLocalDeviceAttachments called with fileName:", fileName,base64ImageData);
   const folderName = 'ninepack';
 
   // Use correct base directory per platform

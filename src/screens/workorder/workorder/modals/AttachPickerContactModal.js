@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {View, Modal, TouchableOpacity, Text, StyleSheet, Alert} from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
@@ -12,7 +12,6 @@ import {
 import Strings from '../../../../utils/Strings';
 import {PickerTypes, WINDOWWIDTH} from '../../../../utils/constants';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
-import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
 import Loader from '../../../../utils/Loader';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {
@@ -24,7 +23,6 @@ import {
   IconNames,
   increaseIconSize,
 } from '../../../../utils/Values';
-import CheckPermissions, { requestPhotoLibraryPermission } from '../../../../components/organisms/CheckPermissions';
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 
 const AttachPickerContactModal = ({
@@ -100,9 +98,7 @@ const openDocumentPicker = async type => {
       default:
         console.warn('Unknown picker type:', type);
     }
-  } catch (err) {
-    Alert.alert('Error', 'Something went wrong while selecting the image.');
-  }
+  } catch (err) {}
 };
 
   const closeModal = () => {

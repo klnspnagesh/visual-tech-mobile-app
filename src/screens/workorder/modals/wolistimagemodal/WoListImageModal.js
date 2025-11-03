@@ -6,11 +6,9 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  PermissionsAndroid,
   Platform,
   NativeModules,
   useWindowDimensions,
-  PanResponder,
 } from 'react-native';
 import {
   increaseIconSize,
@@ -28,17 +26,11 @@ import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-vi
 import {
   PICK_MEDIA,
   Varaitions,
-  MEDIA,
-  TOP_TABS_NAVIGATION,
   notesTagsTypes,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
 } from '../../../../utils/constants';
 import RNFS from 'react-native-fs';
 import CameraRoll from '@react-native-camera-roll/camera-roll';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
-import Video from 'react-native-video';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import { ProgressBar } from '@react-native-community/progress-bar-android';
@@ -87,8 +79,6 @@ export const WoListImageModal = ({
   const [isVideoPlay, setIsVideoPlay] = React.useState(false);
   const [showControls, setShowControls] = React.useState(true);
   const [videoProgress, setVideoProgress] = React.useState(0);
-  const [videoDuration, setVideoDuration] = React.useState(0);
-  const [isSeeking, setIsSeeking] = React.useState(false);
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [currentPosition, setCurrentPosition] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
@@ -96,8 +86,6 @@ export const WoListImageModal = ({
   const [toastVisible, setToastVisible] = React.useState(false);
   const [videoEnded, setVideoEnded] = React.useState(false);
   const [isFullScreen, setIsFullScreen] = React.useState(false);
-  const [volumeLevel, setVolumeLevel] = React.useState(1);
-  const [isVolumeVisible, setIsVolumeVisible] = React.useState(false);
   const [lastTapTime, setLastTapTime] = React.useState(0);
   const [zoomPercentage, setZoomPercentage] = React.useState(0);
   const [userName, setUserNmae] = React.useState('');
@@ -105,7 +93,6 @@ export const WoListImageModal = ({
 
   const videoRef = React.useRef(null);
   const controlsTimeout = React.useRef(null);
-  const iconSizeValue = increaseIconSize(22, iconSize);
   const lastIndex = workOrderAttachments?.length - 1;
 
   // Dynamic image size
@@ -446,7 +433,8 @@ export const WoListImageModal = ({
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
+            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ||
+                activeObject?.file_type?.includes(PICK_MEDIA.SIGNATURE) ? (
               <View
                 style={[
                   styles.imageContainer,

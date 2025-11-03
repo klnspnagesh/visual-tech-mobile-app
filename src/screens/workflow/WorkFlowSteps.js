@@ -1113,8 +1113,9 @@ const WorkFlowSteps = ({
 
       // Create signature object
       const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+      fileType = 'Signature';
       const signatureObj = {
-        file_type: 'image/png',
+        file_type: fileType,
         filename,
         content: signatureData.split(',')[1], // Remove base64 prefix
         work_order_id: sono,
@@ -1146,22 +1147,21 @@ const WorkFlowSteps = ({
       const currentAttachments = workOrderAttachments || [];
 
       const signatureIndex = currentAttachments.findIndex(
-        attachment => (attachment?.filename || attachment?.attachment_name) === filename
+        attachment => (attachment?.file_type || attachment?.filetype) === fileType
       );
       let updatedAttachments;
-      updatedAttachments = [signatureAttachment];
-      // if (signatureIndex !== -1) {
-      //   // Replace existing signature
-      //   updatedAttachments = [...currentAttachments];
-      //   updatedAttachments[signatureIndex] = signatureAttachment;
-      // } else {
-      //   // Add new signature
-      //   updatedAttachments = [...currentAttachments, signatureAttachment];
-      // }
+      if (signatureIndex !== -1) {
+        // Replace existing signature
+        updatedAttachments = [...currentAttachments];
+        updatedAttachments[signatureIndex] = signatureAttachment;
+      } else {
+        // Add new signature
+        updatedAttachments = [...currentAttachments, signatureAttachment];
+      }
       // Sync both state and item.attachment_list
-      // if (item) {
-      //   item.attachment_list = updatedAttachments;
-      // }
+      if (item) {
+        item.attachment_list = updatedAttachments;
+      }
       const stepUpdate = {
         ...selectedSignatureStep,
         resallowAttachment: true,
@@ -1202,6 +1202,7 @@ const WorkFlowSteps = ({
       // selectedSignatureStep.resallowAttachment = true;
       setContentState(true);
       setWorkOrderAttachments(updatedAttachments);
+      item = {...stepUpdate}
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
 
@@ -1269,7 +1270,7 @@ const WorkFlowSteps = ({
               matchedWorkflowStep.attachment_list = allAttachments;
 
               // Send to API
-              const result = await PostAttachMediaAsync(pdfAttachment);
+              // const result = await PostAttachMediaAsync(pdfAttachment);
 
               // Show success message
 
@@ -1341,7 +1342,7 @@ const closeSignatureModal = () => {
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: item?.type === 'Signature' ? [img] : [...(item.attachment_list || []), img],
+      attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
     const dataFlag = checkStepRules({
@@ -1451,7 +1452,7 @@ const closeSignatureModal = () => {
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: item?.type === 'Signature' ? [img] : [...(item.attachment_list || []), img],
+      attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
 
@@ -3074,7 +3075,7 @@ const closeSignatureModal = () => {
               const calcValue =
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined && calcValue !== null) {
-                const formattedCalcValue = formatIfDate(fieldValue);
+                const formattedCalcValue = formatIfDate(calcValue);
                 textObj.setText(String(formattedCalcValue));
               }else{
                 textObj.setText('');
@@ -3086,7 +3087,7 @@ const closeSignatureModal = () => {
               const remoteValue =
                 masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined && remoteValue !== null) {
-                const formattedRemoteValue = formatIfDate(fieldValue);
+                const formattedRemoteValue = formatIfDate(remoteValue);
                 textObj.setText(String(formattedRemoteValue));
               }else{
                 textObj.setText('');
@@ -4457,7 +4458,7 @@ const closeSignatureModal = () => {
                                 </Text>
                               ) : (
                                 <Text
-                                  style={[styles.styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
@@ -4483,12 +4484,12 @@ const closeSignatureModal = () => {
                               style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedEndDate ? (
                                 <Text
-                                  style={styles.styles.selectStartTime}>
+                                  style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndDate}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={[styles.styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
