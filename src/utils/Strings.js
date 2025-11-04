@@ -252,6 +252,7 @@ export default {
   LOCATION: 'Location',
   GALLERY: 'Gallery',
   AUDIO: 'Audio',
+  FILES: 'Files',
   VIDEO: 'Video',
   CALENDER: 'Calender',
   PHOTOSCREEN: 'Photoscreen',

@@ -446,7 +446,7 @@ useEffect(() => {
 
 
 const getTitleConfig = () => {
-  const interfaceNumber = `${route?.interfacenumber ?? ''}`;
+  const interfaceNumber = `${route?.interfacenumber ? route?.interfacenumber : route?.sono}`;
   const woName = route?.woName ?? '';
   const maxPrefixLength = 15; // Tweak as needed
 

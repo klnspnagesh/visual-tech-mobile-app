@@ -147,6 +147,7 @@ export const IconNames = {
   TRASH: 'trash',
   CLIPBORD: 'clipboard',
   MUSICALNOTE: 'musical-note',
+  FOLDER: 'folder',
   YOUTUBE: 'logo-youtube',
   CALENDAROUTLINE: 'calendar-outline',
   CLIPBORDOUTLINE: 'clipboard-outline',

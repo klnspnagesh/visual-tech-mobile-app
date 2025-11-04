@@ -161,18 +161,15 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     let res = null;
     if (netState.isConnected) {
       try {
-        const response = await RNFetchBlob.config({
-          trusty: true,
-        }).fetch(
-          APIMETHODS.POST,
-          requestUrl,
-          {
+        const response = await fetch(requestUrl, {
+          method: APIMETHODS.POST,
+          headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
             Authorization: `Bearer ${token}`,
           },
-          JSON.stringify(newObj),
-        );
+          body: JSON.stringify(newObj),
+        });
         const resJson = await response.json();
         res = resJson;
       } catch (fetchError) {

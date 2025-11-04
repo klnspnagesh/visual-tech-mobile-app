@@ -70,7 +70,7 @@ const AttachPickerModal = ({
   const isConnected = useIsConnected();
 
 
-const openDocumentPicker = async type => {
+const openDocumentPicker = async (type, mode) => {
   const companyId = await getUserFromStorageAsync('companyId');
 
   try {
@@ -87,13 +87,10 @@ const openDocumentPicker = async type => {
 
       case PickerTypes.DOCUMENT:
         res = await pick({
-          type: [
-            types.images,
-            types.audio,
-            types.video,
-            types.pdf,
-            types.plainText,
-          ],
+          type:
+            mode === 'gallery'
+              ? [types.images] // Only images
+              : [types.images, types.audio, types.video, types.pdf, types.plainText], // All files
         });
 
         const file = res[0];
@@ -103,22 +100,22 @@ const openDocumentPicker = async type => {
           destination: 'cachesDirectory',
         });
 
-        // --- Improved validation ---
+        // ✅ Extract MIME and extension
         const mimeType = file.type || file.nativeType || '';
         const extension = file.name?.split('.').pop()?.toLowerCase();
 
-        const allowedTypes = [
-          'image/',
-          'audio/',
-          'video/',
-          'application/pdf',
-          'text/plain',
-        ];
+        // ✅ Allowed types
+        const allowedTypes =
+          mode === 'gallery'
+            ? ['image/']
+            : ['image/','audio/','video/','application/pdf','text/plain'];
 
-        const allowedExtensions = [
-          'pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'
-        ];
+        const allowedExtensions =
+          mode === 'gallery'
+            ? ['jpg', 'jpeg', 'png', 'heic', 'webp']
+            : ['pdf','txt','jpg','jpeg','png','mp3','mp4','mov','wav'];
 
+        // ✅ Validation
         const isValid =
           allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
           (extension && allowedExtensions.includes(extension));
@@ -346,7 +343,7 @@ const openDocumentPicker = async type => {
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
+                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'gallery')}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
@@ -361,17 +358,17 @@ const openDocumentPicker = async type => {
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO)}>
+                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'files')}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
-                          name={IconNames.MUSICALNOTE}
+                          name={IconNames.FOLDER}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={{color: Colors.white}}
                         />
                       </View>
                       <Text style={styles.txtStyles(fontSize)}>
-                        {Strings.AUDIO}
+                        {Strings.FILES}
                       </Text>
                     </View>
                   </TouchableOpacity>
