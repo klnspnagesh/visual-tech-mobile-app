@@ -276,7 +276,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const title =
     (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
       ? 'Create Work Order'
-      : `Work Order #${route?.params?.interfacenumber || ''}`;
+      : `Work Order #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
 
 const roundUpToNextHalfHour = timeString => {
   // Parse the given time (e.g., "2:35 PM")
@@ -364,8 +364,8 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
 
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -595,18 +595,18 @@ const roundUpToNextHalfHour = timeString => {
         const res = await getTechnicianAync();
 
         if (network) {
-          techItems = res?.data?.filter(item => idsArray.includes(item?.id));
+techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
         } else {
-          techItems = res?.filter(item => idsArray.includes(item?.id));
+          techItems = res?.filter(item => idsArray.includes(item?.technician_code));
         }
         setWorkOrderData(prev => ({
           ...prev,
           technician_code: [],
         }));
 
-        const technicianNames = techItems.map(item => item.name).join(', ');
+        const technicianNames = techItems?.map(item => item?.name).join(', ');
         setTechnicianName(technicianNames);
-        const Techids = techItems.map(item => item.id);
+        const Techids = techItems.map(item => item?.technician_code);
         setvalidationErrors(prevState => ({
           ...prevState,
           technician_Err: false,
@@ -680,8 +680,8 @@ const roundUpToNextHalfHour = timeString => {
     setstatusType(statusTypeRes);
     setwoCallType(callTyperes);
     setwoReasonType(reasonTyperes);
- 
-    const defaultDuplicateStatus = 'To Do';
+    const defaultDuplicateStatus = statusTypeRes?.find(
+      item => ['to do', 'todo'].includes(item?.status?.trim().toLowerCase()));
     const resolveStatus = (statusValue) => {
       return getStatusType(
         statusValue || defaultDuplicateStatus,
@@ -772,7 +772,7 @@ const roundUpToNextHalfHour = timeString => {
               name: workOrderDetails.name,
               status: resolveStatus(
                 creationType === creationTypes.DUPLICATE
-                  ? defaultDuplicateStatus
+                  ? defaultDuplicateStatus?.status
                   : workOrderDetails?.status,
               ),
               work_order_type: resolveWOType(workOrderDetails?.work_order_type),
@@ -928,7 +928,7 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
   const getTechFromStorage = items => {
-    if (items.length === 0) {
+    if (items?.length === 0) {
       setTechnicianName('');
       setWorkOrderData(prev => ({
         ...prev,
@@ -941,7 +941,7 @@ const fetchFormattedPhone = async (contactList) => {
       return;
     }
 
-    const techCodes = items.map(item => item.id);
+    const techCodes = items.map(item => item?.technician_code);
     const technicianNames = items.map(item => item.name).join(', ');
 
     setTechnicianName(technicianNames);

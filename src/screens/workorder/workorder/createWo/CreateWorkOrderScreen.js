@@ -191,7 +191,7 @@ useEffect(() => {
           <View>
             <CustomText
               txtStyle={styles.woNameText(fontSize)}
-              text={`${item?.name || ''} #${item?.interface_number || ''}`}
+              text={`${item?.name || ''} #${item?.interface_number ? item?.interface_number : item?.work_order_id}`}
             />
           </View>
 

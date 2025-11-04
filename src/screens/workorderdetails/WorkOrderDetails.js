@@ -447,12 +447,12 @@ const [showDots, setShowDots] = useState(false);
   const wolinkedTechs = async res => {
     const wotechs = await Promise.all(
       res?.WorkOrderDetails?.Technician.map(async item => {
-        const technicianId = item.technician_code;
+        const technicianId = item?.technician_code;
 
         return new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
-              'SELECT * FROM Technician WHERE id = ?',
+              'SELECT * FROM Technician WHERE technician_code = ?',
               [technicianId],
               (_tx, results) => {
                 if (results.rows.length > 0) {
@@ -526,7 +526,7 @@ const [showDots, setShowDots] = useState(false);
       if (res) {
         const workordertechs = await wolinkedTechs(res);
         const uniqueArray = Array.from(
-          new Map(workordertechs.map(tech => [tech.id, tech])).values(),
+          new Map(workordertechs.map(tech => [tech.technician_id, tech])).values(),
         );
         setWoTechinicians(uniqueArray);
         await Promise.all([

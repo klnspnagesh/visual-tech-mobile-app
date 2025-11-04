@@ -410,7 +410,7 @@ const aiHandler = async () => {
                         {preview?.name} #{''}
                         {preview?.interfacenumber
                           ? preview?.interfacenumber
-                          : preview?.interface_number}
+                          : preview?.id}
                       </Text>
                     </View>
 

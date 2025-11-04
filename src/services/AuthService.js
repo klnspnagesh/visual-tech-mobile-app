@@ -45,7 +45,7 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
         .fetch(
           APIMETHODS.GET,
           Environment.ninePackUrl +
-            `/auth/${username}/${password}/company/${companyId}?ip_address=2&os=2&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
+            `/auth/${username}/${password}/company/${companyId}?enabled_training=0&ip_address=2&os=2&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -69,7 +69,6 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
               'USERNAME',
             );
           }
-
           return resJson;
         })
         .catch(err => {
