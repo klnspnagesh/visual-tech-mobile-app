@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,10 +6,11 @@ import {
   Image,
   ScrollView,
   StyleSheet,
+  Dimensions,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
-
+import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -59,6 +60,7 @@ import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import { isTablet } from 'react-native-device-info';
 
 const EquipmentCard = ({ 
   item,
@@ -85,41 +87,67 @@ const EquipmentCard = ({
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(23, iconSize);
   const navigation = useNavigation();
-  const [tagsArr, setTagsArr] = React.useState([]);
+  const [tagsArr, setTagsArr] = useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    React.useState(false);
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [TagFullName, SetTagFullName] = React.useState({});
-  const [Wonum, SetWonum] = React.useState('');
-  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [equipmentId, setEquipmentId] = React.useState('');
-  const [serviceId, setServiceId] = React.useState('');
+    useState(false);
+  const [TagNameModalVisible, setTagNameModalVisible] = useState(false);
+  const [DeleteTag, SetDeleteTag] = useState({});
+  const [TagFullName, SetTagFullName] = useState({});
+  const [Wonum, SetWonum] = useState('');
+  const [ColorModalVisible, setColorModalVisible] = useState(false);
+  const [equipmentId, setEquipmentId] = useState('');
+  const [serviceId, setServiceId] = useState('');
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
-  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
-  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [selectedItem, setSelectedItem] = React.useState(null);
+  const [galleryAttachments, setGalleryAttachments] = useState([]);
+  const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
   const [eqptImageModalVisible, seteqptImageModalVisible] =
-    React.useState(false);
+    useState(false);
 
-  const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
-  const [eqptmanualCount, seteqptmanualCount] = React.useState(0);
+  const [cardViewExpanded, setcardViewExpanded] = useState(true);
+  const [eqptmanualCount, seteqptmanualCount] = useState(0);
 
   const [eqID, setEqID] = useState(null);
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [memoryBoardNote, setmemoryBoardNote] = useState([]);
+  const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
   const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
   const [eqpDeleteItem, setEqpDeleteItem] = useState({});
   const [selectedEqpImage, setSelectedEqpImage] = useState({});
-  const [imageindex, setImageindex] = React.useState(0);
-  const [deleteModal, setDeleteModal] = React.useState(false);
-  const [attachmentItem, setAttachmentItem] = React.useState({});
-  const [equipDeleteProgress, setEquipDeleteProgress] = React.useState(false);
-  const [showMessage, setShowMessage] = React.useState('');
-  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [imageindex, setImageindex] = useState(0);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [attachmentItem, setAttachmentItem] = useState({});
+  const [equipDeleteProgress, setEquipDeleteProgress] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
   const {eqptWoAttachments, seteqptWoAttachments } = useTabData();
+  const [tagsStartY, setTagsStartY] = useState(0);
+    const tagsViewRef = useRef(null);
+const [expanded, setExpanded] = useState(false);
+const [showDots, setShowDots] = useState(false);
+      const [orientationKey, setOrientationKey] = useState(0);
 
+ const containerWidth =
+    tagsStartY <= 100 - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
+
+  const scrollWidth = containerWidth * 0.8;
+  
+  useEffect(() => {
+    const sub = Dimensions.addEventListener('change', () => {
+      setOrientationKey(prev => prev + 1); // forces re-render
+    });
+    return () => sub?.remove();
+  }, []);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -127,7 +155,7 @@ const EquipmentCard = ({
   const uuid = Uuid();
   const isConnected = useIsConnected();
 
-  const getEquipmentTags = React.useCallback(async () => {
+  const getEquipmentTags = useCallback(async () => {
     const pageName = route?.params?.pageName || route?.pageName;
     const TagsList = await getEquiptagDetails(
       woId || route?.params?.sono,
@@ -144,10 +172,15 @@ const EquipmentCard = ({
       workflow_id: item?.workflow_id,
       workorder_workflow: item?.workorder_workflow_id || 0,
     }));
+    setTimeout(() => {
+      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setTagsStartY(pageY);
+      });
+    }, 100);
     setTagsArr(renameTagArr);
   }, [item]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getEquipmentTags();
   }, [getEquipmentTags]);
 
@@ -171,7 +204,7 @@ const EquipmentCard = ({
     setEquipmentId('');
   };
 
-  const getMemoryInfo = React.useCallback(async () => {
+  const getMemoryInfo = useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view',
@@ -211,7 +244,7 @@ const EquipmentCard = ({
       seteqptmanualCount(0);
     }
   };
-  React.useEffect(() => {
+  useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
 
@@ -225,7 +258,7 @@ const EquipmentCard = ({
     setIsInMemoryBoard(false);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     checkMemoryBoard();
     manualsCount();
   }, [item, route?.params?.sono, checkMemoryBoard]);
@@ -239,7 +272,7 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     };
 
-  const getWoEquipmentAttachments = React.useCallback(async () => {
+  const getWoEquipmentAttachments = useCallback(async () => {
     try {
       db.transaction(tx => {
         tx.executeSql(
@@ -282,7 +315,7 @@ const EquipmentCard = ({
     } catch (error) { }
   }, [item?.equipment_id]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if(eqptWoAttachments?.length == 0){
       getWoEquipmentAttachments();
     }
@@ -739,17 +772,29 @@ const EquipmentCard = ({
           </View>
           {cardViewExpanded === true && (
             <View>
-              <ScrollView
-                contentContainerStyle={{ flexGrow: 1 }}
-                horizontal={false}
-                keyboardShouldPersistTaps={"handled"}
-                showsVerticalScrollIndicator={false}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    padding: 3,
-                  }}>
+              <View
+                                  ref={tagsViewRef}
+                                  style={{
+                                    width: '100%',
+                                    flexDirection: !expanded ? 'row' : 'column'
+                                  }}
+                                >
+                                  <ScrollView
+                                    horizontal={expanded ? false : true}
+                                    showsVerticalScrollIndicator={false}
+                                    style={{ width: !expanded ? '80%' : 'auto' }}
+                                  >
+                                    <View onLayout={(e) => {
+                                      const totalWidth = e.nativeEvent.layout.width;
+                                      setShowDots(totalWidth > scrollWidth);
+                                    }} key={orientationKey}
+                                      style={{
+                                        flexDirection: 'row',
+                                        flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                                        marginRight: 15,
+                                        paddingHorizontal: 10,
+                                      }}
+                                    >
                   {tagsArr?.map(it => (
                     <TagItems
                       key={it.id}
@@ -761,6 +806,27 @@ const EquipmentCard = ({
                   ))}
                 </View>
               </ScrollView>
+               {!expanded && showDots && (
+                                                    <View
+                                                      style={{
+                                                        justifyContent: 'flex-end',
+                                                        alignItems: 'flex-end',
+                                                        paddingHorizontal: 10,
+                                                        alignSelf: 'flex-end',
+                                                      }}
+                                                    >
+                                                      <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
+                                                    </View>
+                                                  )}
+                                                  {expanded && (
+                                                    <TouchableOpacity
+                                                      onPress={() => setExpanded(false)}
+                                                      style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                                                    >
+                                                      <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                                                    </TouchableOpacity>
+                                                  )}
+              </View>
             </View>
           )}
           <View style={styles.equipmentImageContainer}>

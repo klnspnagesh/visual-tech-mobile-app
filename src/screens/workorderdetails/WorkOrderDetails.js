@@ -9,6 +9,7 @@ import {
   Linking,
   StyleSheet,
   RefreshControl,
+  Dimensions,
 } from 'react-native';
 import {
   Collapse,
@@ -245,7 +246,22 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const { dispatch } = WorkOrderUseContext();
   const state = WorkOrderUseContext();
   const isFocused = useIsFocused();
+const [expanded, setExpanded] = useState(false);
+const [showDots, setShowDots] = useState(false);
+ const containerWidth =
+    tagsStartY <= rightEndY - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
 
+  const scrollWidth = containerWidth * 0.8;
   useEffect(() => {
     const checkStepCompletion = async workOrderId => {
       try {
@@ -961,6 +977,15 @@ const isFieldVisible = fieldName =>
   
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
+    const [orientationKey, setOrientationKey] = useState(0);
+
+useEffect(() => {
+  const sub = Dimensions.addEventListener('change', () => {
+    setOrientationKey(prev => prev + 1); // forces re-render
+  });
+  return () => sub?.remove();
+}, []);
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -1367,44 +1392,67 @@ const isFieldVisible = fieldName =>
                   </View>
                 )}
 
-                  {workodrDetailsTags?.length > 0 && (
-                    <View
-                      ref={tagsViewRef}
-                      style={{
-                        width:
-                          tagsStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
-                              : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.6
-                            : orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH
-                              : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
-                      }}>
-                      <ScrollView
-                        horizontal={false}
-                        showsVerticalScrollIndicator={false}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            flexWrap: 'wrap',
-                            marginRight: 15,
-                             paddingHorizontal: 10,
-                            // width: (70/100 * WINDOWWIDTH),
-                          }}>
-                          {Array.isArray(workodrDetailsTags) &&
-                            workodrDetailsTags.map(it => (
-                              <TagItems
-                                key={it.id}
-                                it={it}
-                                item={it}
-                                handlerClick={handlerClick}
-                                handlerLongClick={handlerLongClick}
-                              />
-                            ))}
-                        </View>
-                      </ScrollView>
-                    </View>
-                  )}
+                {workodrDetailsTags?.length > 0 && (
+                  <View
+                    ref={tagsViewRef}
+                    style={{
+                      width: containerWidth,
+                      flexDirection: !expanded ? 'row' : 'column'
+                    }}
+                  >
+                    <ScrollView
+                      horizontal={expanded ? false : true}
+                      showsVerticalScrollIndicator={false}
+                      style={{ width: !expanded ? '80%' : 'auto' }}
+                    >
+                      <View onLayout={(e) => {
+                        const totalWidth = e.nativeEvent.layout.width;
+                        setShowDots(totalWidth > scrollWidth);
+                      }} key={orientationKey}
+                        style={{
+                          flexDirection: 'row',
+                          flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                          marginRight: 15,
+                          paddingHorizontal: 10,
+                        }}
+                      >
+                        {workodrDetailsTags.map((it, index) => (
+                          <TagItems
+                            key={it.id}
+                            it={it}
+                            item={it}
+                            handlerClick={handlerClick}
+                            handlerLongClick={handlerLongClick}
+                          />
+                        ))}
+
+
+                      </View>
+
+                    </ScrollView>
+                    {!expanded && showDots && (
+                      <View
+                        style={{
+                          justifyContent: 'flex-end',
+                          alignItems: 'flex-end',
+                          paddingHorizontal: 10,
+                          alignSelf: 'flex-end',
+                        }}
+                      >
+                        <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
+                      </View>
+                    )}
+                    {expanded && (
+                      <TouchableOpacity
+                        onPress={() => setExpanded(false)}
+                        style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                      >
+                        <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+
               {isTechnicianVisible && (
                 <>
                   <View style={WoDetailsStyles.descriptiontechview}>
@@ -1732,21 +1780,6 @@ const isFieldVisible = fieldName =>
                           onPress={() => {
                             if (workOrderList?.length > 0 || equipList > 0) {
                               setAddEquipmentModal(true);
-                              // SubNavigation({
-                              //   to: ADDEQUIPMENT,
-                              //   navigation: navigation,
-                              //   params: {
-                              //     sono: route.params.sono,
-                              //     jobStatus: route.params.jobStatus,
-                              //     custNo: route.params.custNo,
-                              //     customerName: route.params.customerName,
-                              //     interfacenumber: route.params.interfacenumber,
-                              //     customerDesc: route.params.customerDesc,
-                              //     work_order_workflow_id: 0,
-                              //     workorder_step_id: 0,
-                              //     pageName: 'workorder',
-                              //   },
-                              // });
                             } else {
                               SubNavigation({
                                 to: CREATEEQUIPMENT,
@@ -1963,17 +1996,6 @@ const isFieldVisible = fieldName =>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
                       <TouchableOpacity
-                        // onPress={() => {
-                        //   navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                        //     screen: Strings.COMMUNICATION,
-                        //     params: {
-                        //       ConArr: dataArr,
-                        //       sono: sono,
-                        //       data: WoData,
-                        //     },
-                        //   });
-                        //   handleIconStatusShow();
-                        // }}
                         >
                         <View
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
@@ -2009,21 +2031,10 @@ const isFieldVisible = fieldName =>
                 </TouchableOpacity>
               </CollapseHeader>
               <CollapseBody>
-                {/* {dataArr?.length > 0 ? (
-                  <WOCommunicationList
-                    navigation={navigation}
-                    dataArr={dataArr.slice(0, 3)}
-                  />
-                ) : (
-                  <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-                    {Strings.NOCOMMUNICATION}
-                  </Text>
-                )} */}
               </CollapseBody>
             </Collapse>
           )}
           <View style={WoDetailsStyles.spacingView} />
-          {/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
           <CreateContactModal
             handleModalContact={() => {
               setCreateContactModal(false);

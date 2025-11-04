@@ -219,7 +219,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         item?.attachment_name?.toString() === normalizedId ||
         item?.filename?.toString() === normalizedId,
     );
-
     const filteredAttachments = (wolistImages?.data || []).filter(
       item =>
         !(
@@ -227,7 +226,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           item?.filename?.toString() === normalizedId
         ),
     );
-
     if (currentIndex !== -1) {
       const isLastAttachment = currentIndex === wolistImages.data.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex + 1;

@@ -7,7 +7,6 @@ import {
   Image,
   StyleSheet,
   Alert,
-  ActivityIndicator,
   InteractionManager,
   Keyboard,
   useWindowDimensions,
@@ -24,7 +23,6 @@ import {
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
   Varaitions,
-  WINDOWHEIGHT,
   equipementUI_keys,
   equipement_type,
   manufacture_type,
@@ -78,13 +76,11 @@ import {
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
-import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -100,7 +96,6 @@ const EquipementUI = ({
   emptyRequiredFields,
   setEmptyRequiredFields,
   clientId,
-  editable,
   openCamera,
   handleBgColorForDropDown,
   sono,
@@ -147,7 +142,6 @@ const EquipementUI = ({
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
-  const [Loading, setLoading] = React.useState(false);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const IsConnected = useIsConnected();
@@ -348,7 +342,6 @@ const EquipementUI = ({
 
   const handleAdditDropdownOpen = (label, ref) => {
     if (!label || !ref) {
-      // scrollToOriginal();
       setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
@@ -832,10 +825,6 @@ const EquipementUI = ({
                 style={{
                   marginLeft: 10,
                   marginTop: -6,
-                  // width:
-                  //   orientation === Varaitions.LANDSCAPE
-                  //     ? (WINDOWHEIGHT * 58) / 100
-                  //     : (WINDOWWIDTH * 64) / 100,
                   width: '65%',
                 }}>
                 <BrowseDropdown
@@ -913,7 +902,6 @@ const EquipementUI = ({
               />
             )
           ) : (
-            // <View style={{flex:1,  marginRight: 10 }}>
             <TouchableOpacity
               testID='addFieldsEqpDate'
               onPress={() => {
@@ -933,9 +921,6 @@ const EquipementUI = ({
                   flexDirection: 'row',
                   height: 'auto',
                   marginTop: 5,
-                  // backgroundColor: 'red',
-                  // width: '100%',
-                  // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
                 }}>
                 <Icon
                   name="calendar"
@@ -950,11 +935,9 @@ const EquipementUI = ({
                   }}>
                   {' '}
                   {formatViewDate(item?.value)}
-                  {/* {item?.value ? item.value : 'Select Date'} */}
                 </Text>
               </View>
             </TouchableOpacity>
-            // </View>
           )}
         </View>
       </View>
@@ -993,13 +976,12 @@ const EquipementUI = ({
           await recognizeText(base64Image, lastImage);
         } else {
           setEquiScanModal(true);
-          // Alert.alert('No documents found');
         }}
         else if(openGallery){
           const result = await launchImageLibrary({
             mediaType: 'photo',
             includeBase64: true,
-            quality: 1,
+            quality: 0.8,
           });
           if (result.assets && result.assets.length > 0) {
             const asset = result.assets[0];

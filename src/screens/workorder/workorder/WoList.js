@@ -7,12 +7,13 @@ import {
   Text,
   ScrollView,
   Pressable,
+  Dimensions,
 } from 'react-native';
 import React from 'react';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-
+import Icon from 'react-native-vector-icons/Ionicons';
 import {
   TOP_TABS_NAVIGATION,
   EQUIPMENT,
@@ -21,6 +22,7 @@ import {
   WORK_FLOW,
   notesTagsTypes,
   ViewType,
+  WINDOWWIDTH,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
@@ -69,9 +71,12 @@ import UserIcon from '../../../assets/Images/user.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+import { isTablet } from 'react-native-device-info';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
+  const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -100,7 +105,33 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const [attachCount, setAttachCount] = React.useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
+    const [tagsStartY, setTagsStartY] = React.useState(0);
+    const tagsViewRef = React.useRef(null);
+const [expanded, setExpanded] = React.useState(false);
+const [showDots, setShowDots] = React.useState(false);
+      const [orientationKey, setOrientationKey] = React.useState(0);
 
+ const containerWidth =
+    tagsStartY <= 100 - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
+
+  const scrollWidth = containerWidth * 0.8;
+  
+  React.useEffect(() => {
+    const sub = Dimensions.addEventListener('change', () => {
+      setOrientationKey(prev => prev + 1); // forces re-render
+    });
+    return () => sub?.remove();
+  }, []);
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
@@ -233,7 +264,15 @@ const WoList = ({item, params, navigation, isFocused}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
+ setTimeout(() => {
+      // rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+      //   setRightEndY(pageY + height);
+      // });
 
+      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setTagsStartY(pageY);
+      });
+    }, 100);
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
@@ -380,7 +419,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 <Text
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
-                  #{item?.interfacenumber ? item?.interfacenumber : item?.id}
+                  #{item?.interfacenumber}
                 </Text>
               </View>
 
@@ -562,16 +601,30 @@ const WoList = ({item, params, navigation, isFocused}) => {
 
             {woViewExpanded === true && (
               <View>
-                <ScrollView
-                  contentContainerStyle={{flexGrow: 1}}
-                  horizontal={false}
-                  showsVerticalScrollIndicator={false}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      padding: 3,
-                    }}>
+  <View
+                     ref={tagsViewRef}
+                     style={{
+                       width: '100%',
+                       flexDirection: !expanded ? 'row' : 'column'
+                     }}
+                   >
+                     <ScrollView
+                       horizontal={expanded ? false : true}
+                       showsVerticalScrollIndicator={false}
+                       style={{ width: !expanded ? '80%' : 'auto' }}
+                     >
+                       <View onLayout={(e) => {
+                         const totalWidth = e.nativeEvent.layout.width;
+                         console.log(totalWidth > scrollWidth, '  ', totalWidth, scrollWidth)
+                         setShowDots(totalWidth > scrollWidth);
+                       }} key={orientationKey}
+                         style={{
+                           flexDirection: 'row',
+                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                           marginRight: 15,
+                           paddingHorizontal: 10,
+                         }}
+                       >
                     {tagsArr?.map(it => (
                       <TagItems
                         key={it.id}
@@ -583,6 +636,27 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     ))}
                   </View>
                 </ScrollView>
+                 {!expanded && showDots && (
+                                      <View
+                                        style={{
+                                          justifyContent: 'flex-end',
+                                          alignItems: 'flex-end',
+                                          paddingHorizontal: 10,
+                                          alignSelf: 'flex-end',
+                                        }}
+                                      >
+                                        <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
+                                      </View>
+                                    )}
+                                    {expanded && (
+                                      <TouchableOpacity
+                                        onPress={() => setExpanded(false)}
+                                        style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                                      >
+                                        <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                                      </TouchableOpacity>
+                                    )}
+               </View>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity

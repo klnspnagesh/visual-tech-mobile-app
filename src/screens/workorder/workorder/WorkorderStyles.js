@@ -146,7 +146,7 @@ const Workorderstyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     width:
       orientation === Strings.LANDSCAPE
-        ? SearchDimensions.WIDTH96
+        ? '100%'
         : WINDOWWIDTH,
     paddingVertical: 5,
     borderRadius: 10,

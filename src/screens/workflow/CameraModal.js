@@ -196,7 +196,6 @@ const styles = StyleSheet.create({
   height: '100%',
   resizeMode: 'contain',  // ensures the preview keeps its sensor aspect ratio
 },
-
   // Close button at top-right
   closeButton: {
     position: 'absolute',
