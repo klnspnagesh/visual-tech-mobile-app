@@ -24,6 +24,7 @@ import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import PasswordSyncModal from './PasswordSyncModal';
 
 const ForgetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -221,6 +222,14 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
         TechEmail={resetEmail || userEmail}
         routeCallBack={routeCallBack}
       />
+
+
+      {/* <PasswordSyncModal
+        visible={isModalVisible}
+        onClose={() => setIsModalVisible(false)}
+        // onConfirm={handleConfirm}
+      /> */}
+
     </View>
   );
 };

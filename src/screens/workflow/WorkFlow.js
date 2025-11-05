@@ -2566,7 +2566,7 @@ flexRowWrap:{
                 flexWrap: 'wrap',
                 padding: 3,
 },
-paddingH8:{paddingHorizontal: 8},
+// paddingH8:{paddingHorizontal: 8},
   paddingWidth: {
     width: '100%',
     paddingHorizontal: 4,

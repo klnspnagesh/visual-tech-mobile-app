@@ -486,6 +486,7 @@ export default {
 
   //PIN LOGIN
   PINLOGIN: 'Pin Login',
+  TRAINING: 'Training',
   DELETE: 'Delete',
   TITLE_CHOOSE: 'Enter new passcode',
   TITLE_CONFIRM: 'Verify your new passcode',

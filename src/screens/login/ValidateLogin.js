@@ -5,7 +5,7 @@ import {BottomTabValues} from '../../utils/constants';
 import {Platform} from 'react-native';
 import { getPersistentDeviceId } from '../../utils/Values';
 
-export const LoginValidation = async (username, password, companyId) => {
+export const LoginValidation = async (username, password, companyId, traningCheck) => {
   if (
     companyId.length === 0 ||
     username.length === 0 ||
@@ -30,7 +30,7 @@ export const LoginValidation = async (username, password, companyId) => {
         BottomTabValues.DeviceId,
       );
 
-      const res = await loginAsync(username, password, companyId, inpObj);
+      const res = await loginAsync(username, password, companyId, inpObj, traningCheck);
       return res;
     } catch (error) {
       return false;

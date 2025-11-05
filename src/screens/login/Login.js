@@ -69,6 +69,7 @@ import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import CustomCheckbox from '../../utils/CustomCheckbox';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -79,6 +80,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [password, setPassword] = useState('');
   const [storedUser, setStoredUser] =useState('');
   const [storedPswd, setStoredPswd] =useState('');
+    const [traningCheck, setTraningCheck] = useState(0);
   const [storedCompanyId, setStoredCompanyId] =useState('');
   const [pwdEye, setPwdEye] =useState(true);
   const [isvalid, setisvalid] =useState(false);
@@ -308,6 +310,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         internetConnection ? username : storedUser,
         internetConnection ? password : storedPswd,
         0,
+        traningCheck
       );
 
       if (internetConnection) {
@@ -351,15 +354,16 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   return (
-    <SafeAreaView style={{flex:1}} edges={['left','right']}>
-      {!isLoading ?  <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow: 1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
-
-
-        <LoginHeader /> 
-
+    <SafeAreaView style={{flex: 1}} edges={['left', 'right',]}>
+      {!isLoading ? (
+        <KeyboardAwareScrollView
+          style={{flex: 1}}
+          contentContainerStyle={{flexGrow: 1}}
+          keyboardShouldPersistTaps={'handled'}
+          enableOnAndroid>
+          <LoginHeader />
 
         <View style={LoginStyles.welcomeStyles}>
-
           <CustomText
             txtStyle={LoginStyles.welcomeText(fontSize)}
             text={Strings.WELCOME}
@@ -385,7 +389,7 @@ const Login = ({ navigation, EsLintIssues }) => {
             />
           </View>
         )}
-        <View style={{alignSelf:'center',width:'95%'}}>
+        <View style={{alignSelf: 'center', width: '95%'}}>
           <View style={LoginStyles.inputContainer}>
             <View style={LoginStyles.inputContainerShadow}>
               <CustomTextInput
@@ -422,8 +426,18 @@ const Login = ({ navigation, EsLintIssues }) => {
             </View>
           </View>
 
-          <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
-            {usePasswordLogin && (
+          <View style={LoginStyles.pinforgot(orientation, true)}>
+            <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
+              <CustomText
+                txtStyle={LoginStyles.pin(fontSize)}
+                text={Strings.TRAINING}
+              />
+              <CustomCheckbox
+                value={traningCheck === 1}
+                onValueChange={value => setTraningCheck(value ? 1 : 0)}
+              />
+            </View>
+            {true && (
               <View>
                 <TouchableOpacity
                   disabled={isLoading}
@@ -442,18 +456,6 @@ const Login = ({ navigation, EsLintIssues }) => {
                 </TouchableOpacity>
               </View>
             )}
-
-            <TouchableOpacity
-              disabled={isLoading}
-              onPress={() => {
-                SubNavigation({
-                  to: FORGET_PASSWORD,
-                  params: '',
-                  navigation: navigation,
-                });
-              }}>
-              <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
-            </TouchableOpacity>
           </View>
           {!isLoading ? (
             <View style={LoginStyles.signinbutton}>
@@ -470,10 +472,23 @@ const Login = ({ navigation, EsLintIssues }) => {
               <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
             </View>
           )}
+          <TouchableOpacity
+            disabled={isLoading}
+            onPress={() => {
+              SubNavigation({
+                to: FORGET_PASSWORD,
+                params: '',
+                navigation: navigation,
+              });
+            }}>
+            <Text style={LoginStyles.fogotpasTxt(fontSize)}>
+              {Strings.FORGOTPASSWORD}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <View style={LoginStyles.poweredByStyles}>
-          <Text style={{ textAlign: 'center' }}>Powered By</Text>
+          <Text style={{textAlign: 'center'}}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
           <TouchableOpacity
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
@@ -483,58 +498,69 @@ const Login = ({ navigation, EsLintIssues }) => {
             <Image
               source={require('../../assets/Images/nlogo.png')}
               size={10}
-              style={{ height: 80, width: 100 }}
-              resizeMode='contain'
-            />  
+              style={{height: 80, width: 100}}
+              resizeMode="contain"
+            />
             </TouchableOpacity>
             <Image
               source={require('../../assets/Images/vtLogo.png')}
               size={10}
-              style={{ height: 70, width: 100 }}
-              resizeMode='contain'
+              style={{height: 70, width: 100}}
+              resizeMode="contain"
             />
           </View>
-        </View>
-        <View style={{padding: 10}}>
-          <Text style={{
-            textAlign: alignProps.ITEMSCENTER,
-            alignItems: alignProps.ITEMSCENTER,
-            fontFamily: FontsFamily.SOFIAPROREGULAR,
-            color: Colors.grey12,
-          }}>App Version {currentMode} : 0.0.84</Text>
+                  <View style={{padding: 10}}>
+          <Text
+            style={{
+              textAlign: alignProps.ITEMSCENTER,
+              alignItems: alignProps.ITEMSCENTER,
+              fontFamily: FontsFamily.SOFIAPROREGULAR,
+              color: Colors.grey12,
+            }}>
+            App Version {currentMode} : 0.0.88
+          </Text>
         </View>
 
-
-        <View style={{ padding: 0 }}>
-          <Text style={{
-            textAlign: alignProps.ITEMSCENTER,
-            alignItems: alignProps.ITEMSCENTER,
-            fontFamily: FontsFamily.SOFIAPROREGULAR,
-            color: Colors.grey12,
-          }}>{Strings.COPYRIGHT}</Text>
+        <View style={{padding: 0}}>
+          <Text
+            style={{
+              textAlign: alignProps.ITEMSCENTER,
+              alignItems: alignProps.ITEMSCENTER,
+              fontFamily: FontsFamily.SOFIAPROREGULAR,
+              color: Colors.grey12,
+            }}>
+            {Strings.COPYRIGHT}
+          </Text>
         </View>
-      </KeyboardAwareScrollView>: (
+        </View>
+      </KeyboardAwareScrollView>
+    ) : (
       <View style={LoginStyles.overlay} pointerEvents="auto">
-    <ActivityIndicator animating={true} size={48} color={Colors.blue7} />
-    
-    <Text style={LoginStyles.loadingTextt}>
-      {loadingMessages[loadingTextIndex]}
-    </Text>
+        <ActivityIndicator animating={true} size={48} color={Colors.blue7} />
 
-    {/* Optional small footer inside overlay */}
-    <View style={{ position: 'absolute', bottom: '8%', width: '100%', alignItems: 'center' }}>
-      <Text
-        style={{
-          textAlign: 'center',
-          fontFamily: FontsFamily.SOFIAPROREGULAR,
-          color: Colors.grey12,
-          fontSize: 11,
-        }}
-      >
-        {Strings.COPYRIGHT}
-      </Text>
-    </View>
-  </View>
+        <Text style={LoginStyles.loadingTextt}>
+          {loadingMessages[loadingTextIndex]}
+        </Text>
+
+        {/* Optional small footer inside overlay */}
+        <View
+          style={{
+            position: 'absolute',
+            bottom: '8%',
+            width: '100%',
+            alignItems: 'center',
+          }}>
+          <Text
+            style={{
+              textAlign: 'center',
+              fontFamily: FontsFamily.SOFIAPROREGULAR,
+              color: Colors.grey12,
+              fontSize: 11,
+            }}>
+            {Strings.COPYRIGHT}
+          </Text>
+        </View>
+      </View>
     )}
     {showModal && (
       <EnvSwitchModal

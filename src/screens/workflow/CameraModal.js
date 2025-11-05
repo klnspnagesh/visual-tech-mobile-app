@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   flex: 1,
   width: '100%',
   height: '100%',
-  resizeMode: 'contain',  // ensures the preview keeps its sensor aspect ratio
+  // resizeMode: 'contain',  // ensures the preview keeps its sensor aspect ratio
 },
   // Close button at top-right
   closeButton: {

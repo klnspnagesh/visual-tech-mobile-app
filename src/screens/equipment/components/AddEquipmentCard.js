@@ -252,6 +252,7 @@ const AddEquipmentCard = ({
           <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
             Model: {eqItem?.model_number}
           </Text>
+          <View style={{ width: 15 }} /> 
           <Text
             style={styles.serialText}>
             Serial No: {eqItem?.serial_number}
@@ -320,10 +321,10 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 50) / 100,
   }),
   modalSerial:{
-            width: '100%',
-            justifyContent: "space-evenly",
             flexDirection: 'row',
-            flexWrap: 'wrap',
+            alignItems: 'center',
+            flexWrap: 'nowrap', // prevent wrapping to next line
+            marginLeft:7
           },
           serialText:{
               textAlign: 'right',

@@ -677,10 +677,6 @@ const [showDots, setShowDots] = useState(false);
             <View
               style={{
                 flexDirection: 'row',
-                width:
-                  orientation === Varaitions.LANDSCAPE
-                    ? '85%'
-                    : (WINDOWWIDTH * 65) / 100,
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
@@ -751,25 +747,39 @@ const [showDots, setShowDots] = useState(false);
               </TouchableOpacity>
             </View>
           </View>
-          <View
-            style={{
-              justifyContent:"space-evenly",
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-            }}>
-              <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM,color:Colors.black}}>
-                Model : {item?.model_number}
-              </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                flexWrap: 'nowrap', // prevent wrapping to next line
+                marginLeft:7
+              }}
+            >
               <Text
                 style={{
-                  textAlign: 'right',
-                  alignSelf: 'stretch',
                   fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  color:Colors.black
-                }}>
+                  flexShrink: 1, // allow shrinking if needed
+                }}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                Model: {item?.model_number}
+              </Text>
+
+              <View style={{ width: 15 }} /> 
+
+              <Text
+                style={{
+                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                  textAlign: 'right',
+                  flexShrink: 1,
+                }}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
                 Serial No: {item?.serial_number}
               </Text>
-          </View>
+              </View>
           {cardViewExpanded === true && (
             <View>
               <View
