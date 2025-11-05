@@ -44,15 +44,6 @@ const EquipmentCannotBeSavedModal = ({
     let transformedData = {};
     const screen = route?.params?.screen;
     let equipObj = route?.params?.equipObj;
-    // if (equipObj?.equipmentAdditionalField) {
-    //   transformedData = {
-    //     ...equipObj,
-    //     ...equipObj.equipmentAdditionalField.reduce((acc, field, index) => {
-    //       acc[field?.master_field] = field.value;
-    //       return acc;
-    //     }, {}),
-    //   };
-    // }
     setEquipObj(equipObj);
     onClose();
 
@@ -97,9 +88,12 @@ const EquipmentCannotBeSavedModal = ({
         propagateSwipe={true}
         visible={isVisible}>
         <TouchableOpacity
-          style={EquipmentCannotBeSavedModalStyles.mainView}
-          onPress={onClose}>
-          <View>
+  activeOpacity={1}
+  style={[
+    EquipmentCannotBeSavedModalStyles.mainView,
+    { justifyContent: 'center', alignItems: 'center' },
+  ]}
+  onPress={onClose}>
             <TouchableWithoutFeedback>
               <View style={EquipmentCannotBeSavedModalStyles.modalView}>
                 <View
@@ -147,21 +141,7 @@ const EquipmentCannotBeSavedModal = ({
                     </Text>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
-                  {/* 
-                  <CustomButton
-                    btnStyle={styles.saveButton}
-                    text={Strings.DISCARD}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={handleDiscard}
-                    imageUrl={require('../../../assets/Images/saveLarge.png')}
-                    imageStyle={{
-                      height: 18,
-                      width: 18,
-                      marginLeft: 1,
-                    }}
-                  /> */}
-
-                  <TouchableOpacity
+                   <TouchableOpacity
                     style={styles.saveButton}
                     onPress={handleDiscard}>
                     <Text style={styles.buttonText(fontSize)}>
@@ -175,7 +155,6 @@ const EquipmentCannotBeSavedModal = ({
                 </View>
               </View>
             </TouchableWithoutFeedback>
-          </View>
         </TouchableOpacity>
       </Modal>
     </View>

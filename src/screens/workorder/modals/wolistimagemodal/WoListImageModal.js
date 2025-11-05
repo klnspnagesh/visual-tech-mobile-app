@@ -622,9 +622,10 @@ export const WoListImageModal = ({
                       flexDirection: 'row',
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.footerText}>
-                      WorkOrder #{activeObject?.reference_id}
+                    <Text style={[styles.footerText,{width:'90%'}]} numberOfLines={1}>
+                      WorkOrder<Text>#{activeObject?.reference_id}</Text>
                     </Text>
+                     
                     <WoIcon
                       width={20}
                       height={20}
