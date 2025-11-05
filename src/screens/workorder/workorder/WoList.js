@@ -358,7 +358,7 @@ const [showDots, setShowDots] = React.useState(false);
   const woInfo =  item?.woAdress ? item?.woAdress : item
   console.log(woInfo,'woInfowoInfo')
   const fullAddress = [
-    woInfo?.street_1 ? woInfo?.street_1 : address,
+    woInfo?.street_1 ? woInfo?.street_1 : woInfo?.address,
     woInfo?.city,
     woInfo?.state,
     woInfo?.zip ? woInfo?.zip :  woInfo?.zip_code,

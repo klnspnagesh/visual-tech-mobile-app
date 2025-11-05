@@ -45,6 +45,9 @@ import {
   check,
 } from 'react-native-permissions';
 import { requestPickerPermission } from '../../../components/Permissions/permissionPickerHelper';
+import { launchImageLibrary } from 'react-native-image-picker';
+import ImageResizer from 'react-native-image-resizer';
+import Exif from 'react-native-exif';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -86,40 +89,80 @@ const openDocumentPicker = async (type, mode) => {
         break;
 
       case PickerTypes.DOCUMENT:
-        res = await pick({
+const galleryAttach = await launchImageLibrary({
+      mediaType: 'mixed', // allows both images and videos
+      selectionLimit: 1,
+      includeBase64: true,  // 0 = unlimited selection
+    });
+    const asset = galleryAttach.assets[0];
+     if (asset.type?.startsWith('image')) {
+      const resizedImage = await ImageResizer.createResizedImage(
+        asset.uri,
+        asset.width,
+        asset.height,
+        'JPEG',
+        80,
+        0
+      );
+      await PostAttachmentMedia(
+                {
+                  ...asset,
+                  uri: resizedImage.uri, // for RNFS.readFile fallback
+                  fileCopyUri: resizedImage.uri, // ✅ for compression functions
+                  name:resizedImage.name,
+                },
+                companyId,
+              );
+    }
+    else {
+ await PostAttachmentMedia(
+                {
+                  ...asset,
+                  uri: asset.uri, // for RNFS.readFile fallback
+                  fileCopyUri: asset.uri, // ✅ for compression functions
+                  name:asset.fileName,
+                },
+                companyId,
+              );
+    }
+            
+        break;
+
+      case PickerTypes.PICKERAUDIO:
+       res = await pick({
           type:
             mode === 'gallery'
               ? [types.images] // Only images
               : [types.images, types.audio, types.video, types.pdf, types.plainText], // All files
         });
-
+ 
         const file = res[0];
-
+ 
         const [localCopy] = await keepLocalCopy({
           files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
           destination: 'cachesDirectory',
         });
-
+ 
         // ✅ Extract MIME and extension
         const mimeType = file.type || file.nativeType || '';
         const extension = file.name?.split('.').pop()?.toLowerCase();
-
+ 
         // ✅ Allowed types
         const allowedTypes =
           mode === 'gallery'
             ? ['image/']
             : ['image/','audio/','video/','application/pdf','text/plain'];
-
+ 
         const allowedExtensions =
           mode === 'gallery'
             ? ['jpg', 'jpeg', 'png', 'heic', 'webp']
             : ['pdf','txt','jpg','jpeg','png','mp3','mp4','mov','wav'];
-
+ 
         // ✅ Validation
         const isValid =
           allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
           (extension && allowedExtensions.includes(extension));
-
+ 
         if (isValid) {
              await PostAttachmentMedia(
                 {
@@ -134,26 +177,6 @@ const openDocumentPicker = async (type, mode) => {
         }
         break;
 
-      case PickerTypes.PICKERAUDIO:
-        res = await pick({ type: [types.audio] });
-
-        const audioFile = res[0];
-        const [audioCopy] = await keepLocalCopy({
-          files: [{ uri: audioFile.uri, fileName: audioFile.name ?? 'fallbackName' }],
-          destination: 'documentDirectory',
-        });
-
-        PostAttachmentMedia(
-          {
-            ...audioFile,
-            uri: audioCopy.localUri,
-            fileCopyUri: audioCopy.localUri,
-          },
-          companyId,
-        );
-
-        break;
-
       case PickerTypes.PICKERVIDEO:
         handleVideoPageNavigation();
         break;
@@ -162,7 +185,7 @@ const openDocumentPicker = async (type, mode) => {
         break;
     }
   } catch (err) {
-    console.error(err);
+    console.error(err,'eroerer');
   }
 };
 
@@ -358,7 +381,7 @@ const openDocumentPicker = async (type, mode) => {
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'files')}>
+                    onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO,'files')}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
