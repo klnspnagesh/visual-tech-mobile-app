@@ -154,6 +154,7 @@ const MemoryBoardModalPreview = ({
               for (let i = 0; i < results.rows.length; i++) {
                 memoryNoteDataPreview.push(results.rows.item(i));
               }
+
               let mNote = memoryNoteDataPreview[0];
               const descText = mNote?.note;
               setDescription(descText);
@@ -408,9 +409,11 @@ const aiHandler = async () => {
                     <View style={{flexDirection: 'row'}}>
                       <Text style={styles.headertext(fontSize)}>
                         {preview?.name} #{''}
-                        {preview?.interfacenumber
-                          ? preview?.interfacenumber
-                          : preview?.id}
+                          {preview?.interfacenumber
+                            ? preview.interfacenumber
+                            : preview?.interface_number
+                              ? preview.interface_number
+                              : preview?.id}
                       </Text>
                     </View>
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -32,16 +32,16 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
-  const insets = useSafeAreaInsets(); // ✅ safe padding
-  const [loading, setLoading] = React.useState(false);
-  const [technicianList, setTechnicianList] = React.useState([]);
-  const [searchText, setSearchText] = React.useState('');
-  const [filteredTechnicianList, setFilteredTechnicianList] = React.useState([]);
-  const [selectedTechs, setselectedTechs] = React.useState([]);
-  const [unselectedTechs, setunselectedTechs] = React.useState([]);
+  const insets = useSafeAreaInsets();
+  const [loading, setLoading] = useState(false);
+  const [technicianList, setTechnicianList] = useState([]);
+  const [searchText, setSearchText] = useState('');
+  const [filteredTechnicianList, setFilteredTechnicianList] = useState([]);
+  const [selectedTechs, setselectedTechs] = useState([]);
+  const [unselectedTechs, setunselectedTechs] = useState([]);
   let orientation = HandleModeChange();
 
-  const getTechniciansList = React.useCallback(async () => {
+  const getTechniciansList = useCallback(async () => {
     setLoading(true);
     const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
     try {
@@ -82,7 +82,7 @@ const AllTechnicians = ({route, navigation}) => {
     }
   }, [route?.params?.workOrderData]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getTechniciansList();
   }, [getTechniciansList]);
 
@@ -164,9 +164,8 @@ const dataToRender =
 
 return (
   <SafeAreaView style={styles.safeView}>
-    {/* ✅ Header + Search outside FlatList */}
+
     <View>
-      {/* Header Bar */}
       <View style={styles.secondView(orientation)}>
         <View style={styles.iconView}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -214,7 +213,6 @@ return (
       )}
     </View>
 
-    {/* ✅ List only renders technicians */}
     <FlatList
       data={dataToRender}
       keyExtractor={item => item?.technician_id.toString()}

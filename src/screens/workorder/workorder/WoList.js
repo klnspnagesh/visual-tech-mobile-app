@@ -352,17 +352,16 @@ const [showDots, setShowDots] = React.useState(false);
         item.Customer.longitude !== '0.0';
       setHasValidCoordinates(isValid);
     };
-
     checkCoordinates();
   }, [item]);
 
-  const woInfo =  item?.Customer?.address
+  const woInfo =  item?.woAdress ? item?.woAdress : item
+  console.log(woInfo,'woInfowoInfo')
   const fullAddress = [
-    woInfo?.street_1,
-    woInfo?.street_2,
+    woInfo?.street_1 ? woInfo?.street_1 : address,
     woInfo?.city,
     woInfo?.state,
-    woInfo?.zip,
+    woInfo?.zip ? woInfo?.zip :  woInfo?.zip_code,
     woInfo?.country,
   ]
     .filter(Boolean)
@@ -496,33 +495,34 @@ const [showDots, setShowDots] = React.useState(false);
               </View>
             </View>
 
-            {(item?.Customer?.address?.street_1?.trim().length > 0 ||
-              item?.Customer?.address?.city?.trim().length > 0 ||
-              item?.Customer?.address?.state?.trim().length > 0 ||
-              item?.Customer?.address?.zip?.trim().length > 0) && (
-              <View style={Workorderstyles.addressView}>
-                <CustomText
-                  txtStyle={Workorderstyles.reqDate(fontSize)}
-                  text={`${
-                    item?.Customer?.address?.street_1
-                      ? `${item?.Customer?.address.street_1}, `
-                      : ''
-                  }${
-                    item?.Customer?.address?.city
-                      ? `${item?.Customer?.address.city}, `
-                      : ''
-                  }${
-                    item?.Customer?.address?.state
-                      ? `${item?.Customer?.address?.state}, `
-                      : ''
-                  }${
-                    item?.Customer?.address?.zip
-                      ? `${item?.Customer?.address?.zip}`
-                      : ''
-                  }`}
-                />
-              </View>
-            )}
+            {(
+              item?.address?.trim()?.length > 0 ||
+              item?.city?.trim()?.length > 0 ||
+              item?.state?.trim()?.length > 0 ||
+              item?.country?.trim()?.length > 0 ||
+              item?.zip_code?.trim()?.length > 0 ||
+              item?.woAdress?.street_1?.trim()?.length > 0 ||
+              item?.woAdress?.city?.trim()?.length > 0 ||
+              item?.woAdress?.state?.trim()?.length > 0 ||
+              item?.woAdress?.country?.trim()?.length > 0 ||
+              item?.woAdress?.zip?.trim()?.length > 0
+            ) && (
+                <View style={Workorderstyles.addressView(orientation)}>
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    text={[
+                      item?.woAdress?.street_1 || item?.address,
+                      item?.woAdress?.city || item?.city,
+                      item?.woAdress?.state || item?.state,
+                      item?.woAdress?.country || item?.country,
+                      item?.woAdress?.zip || item?.zip_code,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  />
+                </View>
+              )}
+
 
             <View style={Workorderstyles.statusMainView}>
               {(scheduledTime?.trim().length > 0 ||

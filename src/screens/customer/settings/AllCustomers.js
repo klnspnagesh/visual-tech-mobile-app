@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -31,7 +31,7 @@ import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
-import { WINDOWWIDTH } from '../../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
   getAllExistedCustomers,
@@ -41,19 +41,22 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getCustOriginalEquip } from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
-
+import {Avatar} from 'react-native-paper';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
-import UserAvatar from 'react-native-user-avatar';
+import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const [loading, setLoading] = React.useState(false);
-  const [customerList, setCustomerList] = React.useState([]);
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [filteredCustomerList, setFilteredCustomerList] = React.useState([]);
-  const [custSearchLoad, setCustSearchLoad] = React.useState(false);
+  const [loading, setLoading] = useState(false);
+  const [customerList, setCustomerList] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredCustomerList, setFilteredCustomerList] = useState([]);
+  const [custSearchLoad, setCustSearchLoad] = useState(false);
 
-  const getCustomersList = React.useCallback(async () => {
+  const orientation = HandleModeChange();
+  const getCustomersList = useCallback(async () => {
     setLoading(true);
     try {
       if (route?.params?.IsConnected) {
@@ -69,7 +72,7 @@ const AllCustomers = ({ route, navigation }) => {
     setLoading(false);
   }, []);
 
-  React.useEffect(() => {
+useEffect(() => {
     getCustomersList();
   }, [getCustomersList]);
 
@@ -85,14 +88,12 @@ const AllCustomers = ({ route, navigation }) => {
           [],
           (_tx, results) => {
             const customers = [];
-
             for (let i = 0; i < results.rows.length; i++) {
               customers.push(results.rows.item(i));
             }
             const exists = customers.some(
               c => String(c.customer_id) === String(item.customer_id),
             );
-
             resolve(!exists);
           },
           (_tx, error) => {
@@ -126,7 +127,7 @@ const AllCustomers = ({ route, navigation }) => {
     navigation.goBack();
   };
 
-  const handleCustomerPress = React.useCallback(
+  const handleCustomerPress = useCallback(
     async item => {
       setLoading(true);
       const exists = await customerExistorNot(item);
@@ -142,7 +143,6 @@ const AllCustomers = ({ route, navigation }) => {
             tableName: 'contact',
           };
           await insertOrReplaceBulkObjects(insert_body);
-
           const customerData = [
             {
               Customer: {
@@ -200,27 +200,94 @@ const AllCustomers = ({ route, navigation }) => {
     [route.params, navigation],
   );
 
-  const avatariconSizeValue = increaseIconSize(28, iconSize);
+  const avatariconSizeValue = increaseIconSize(30, iconSize);
+
+  const getNameInitials = (name) => {
+  if (!name) return '';
+  const nameArray = name.trim().toUpperCase().split(/\s+/);
+  if (nameArray.length > 1) {
+    // Take first letter of first two words
+    return `${nameArray[0][0]}${nameArray[1][0]}`;
+  } else {
+    // Take first two letters of single word
+    return nameArray[0].substring(0, 2);
+  }
+};
+
 
   const renderCustomer = ({ item }) => (
     <View style={styles.main}>
       <TouchableOpacity
+        activeOpacity={0.6}
         onPress={() => handleCustomerPress(item)}
         delayPressIn={0}
-        delayPressOut={0}>
-        <View style={styles.second}>
-          <View style={styles.imageText}>
-            <View style={styles.avatarMainView}>
-              <View style={styles.avatarView}>
-                <UserAvatar
-                  size={avatariconSizeValue}
-                  name={item?.name}
-                  bgColor={Colors.tochableColor}
-                  textColor={Colors.black}
-                />
+        delayPressOut={0} style={{ width: '95%',}}>
+
+        <View
+          style={styles.avatarView}>
+          <View style={styles.avatarSubView}>
+            <View style={styles.avatarNameView}>
+              <View style={{ flexDirection: 'row' }}>
+                <TouchableOpacity>
+                  <View>
+                    <View style={styles.mainView}>
+                      <View style={styles.mainView2}>
+                        <Avatar.Text
+                          size={avatariconSizeValue}
+                          label={getNameInitials(item?.name)}
+                          style={styles.avatar}
+                          labelStyle={{
+                            color: Colors.black,
+                          }}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+
+                <View style={{ marginLeft: 3, marginTop: 5 }}>
+                  {item?.name &&
+                    <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
+                      {item?.name}
+                    </Text>
+                  }
+
+                  {item?.telephone &&
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item?.telephone}
+                    </Text>
+                  }
+
+                  {item?.email &&
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item?.email}
+                    </Text>
+                  }
+             
+                  <View style={styles.addressCity(orientation)}>
+                    {(item?.address || item?.state || item?.city || item?.zip_code || item?.country) ? (
+                      <Text
+                        style={[
+                          CreateWoUiStyles.contactSubText(fontSize),
+                          { flexShrink: 1, flexWrap: 'wrap', width: orientation === Varaitions.LANDSCAPE ? '100%' : '90%' },
+                        ]}
+                        numberOfLines={0} // allow wrapping
+                      >
+                        {[
+                          item?.address,
+                          item?.state,
+                          item?.city,
+                          item?.zip_code,
+                          item?.country,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </Text>
+                    ) : null}
+                  </View>
+                </View>
               </View>
             </View>
-            <Text style={styles.nameText(fontSize)}>{item?.name}</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -246,15 +313,9 @@ const AllCustomers = ({ route, navigation }) => {
         <Search
           onChangeText={handleSearchChange}
           placeholder={Strings.SEARCHCUSTOMER}
-          placeholderTextColor={Colors.detailsSearch}
           width={'83%'}
           height={SearchDimensions.HEIGHT}
-          inputStyle={{
-            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            fontSize: 15,
-            height: 42,
-            marginTop: 2,
-          }}
+          inputStyle={styles.searchInputStyle}
           borderBottomWidth={3}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
@@ -312,16 +373,6 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  avatarMainView: {
-    height: 40,
-    width: 40,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  avatarView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-  },
   addcust: {
     flex: 1,
     marginTop: 1,
@@ -334,21 +385,15 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
+  mainView:{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' },
   main: {
     flex: 1,
-    paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  second: {
-    flexDirection: FlexProps.DIRECTIONROW,
-  },
-  imageText: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
+    alignItems:'center',
+    justifyContent:'center'
   },
   nameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
@@ -387,5 +432,46 @@ const styles = StyleSheet.create({
     marginTop: 4,
     flexDirection: 'row',
     paddingHorizontal: 8
-  }
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatar: {
+    backgroundColor: Colors.tochableColor ,// customize color
+    height:30,width:30
+  },
+  nameText: {
+    fontWeight: '600',
+    color: '#222',
+    marginLeft: 5,
+    flexShrink: 1,
+  },
+  avatarView: {
+    flex: 1,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 4,
+    marginTop: 7,
+    overflow:'hidden'
+  },
+  avatarSubView: { flexDirection: 'row', paddingHorizontal: 3 },
+  avatarNameView: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  searchInputStyle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 15,
+    height: 42,
+    marginTop: 2,
+  },
+  mainView2:{ flexDirection: 'row', alignItems: 'center' },
+  addressCity:(orientation)=>({
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  })
 });

@@ -15,6 +15,7 @@ import Search from '../../search/Search';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
+import { Avatar } from 'react-native-paper';
 import {
   FlexProps,
   FontsFamily,
@@ -29,9 +30,6 @@ import {
 import CreateContactModal from './CreateContactModal';
 import { getContactList } from '../../../../services/CreateWoService';
 import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
-import UserAvatar from 'react-native-user-avatar';
-
-
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
@@ -171,18 +169,33 @@ try {
     }
   };
 
-
-
     const handleEditDetails = data => {
     setEditData(data);
   };
 
 
   const getAvatarInitials = (item) => {
-    return item?.name?.trim()
-      ? item.name
-      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
-  };
+  if (!item) return '';
+
+  // Determine the display name
+  const displayName = item?.name?.trim()
+    ? item.name.trim()
+    : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+
+  if (!displayName) return '';
+
+  // Split name into parts
+  const nameArray = displayName.toUpperCase().split(/\s+/);
+
+  if (nameArray.length > 1) {
+    // Take first letter of first two words
+    return `${nameArray[0][0]}${nameArray[1][0]}`;
+  } else {
+    // Take first two letters of single word
+    return nameArray[0].substring(0, 2);
+  }
+};
+
 
   const renderItem = ({ item }) => {
     const processedPicture = item?.picture
@@ -196,22 +209,10 @@ try {
         disabled={!!route.params.custinfoParam}
         style={styles.iconView}>
         <View
-          style={{
-            flex: 1,
-            padding: 3,
-            borderWidth: 1,
-            borderColor: 'black',
-            borderRadius: 4,
-            marginTop: 7,
-            width: '98%',
-          }}>
-          <View style={{ flexDirection: 'row', paddingHorizontal: 3}}>
+          style={styles.mainView}>
+          <View style={styles.mainSubView}>
             <View
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-              }}>
+              style={styles.contactView}>
               <View style={{ flexDirection: 'row' }}>
                 <TouchableOpacity onPress={() => {
                   setEditContactModal(
@@ -228,16 +229,20 @@ try {
                       style={styles.contactUserPic(iconSize)}
                     />
                   ) : (
-                    <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
+                    <View style={styles.avatarMainView}>
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <UserAvatar
-                          size={30}
-                          name={getAvatarInitials(item)}
-                          bgColor="#dddddd"
-                          textColor="black"
-                          style={{ marginRight: 8 }}
-                        />
-
+                            <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
+                              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Avatar.Text
+                                  size={26}
+                                  label={getAvatarInitials(item)}
+                                  style={styles.avatar}
+                                  labelStyle={{
+                                    color: Colors.black
+                                  }}
+                                />
+                              </View>
+                            </View>
                       </View>
                     </View>)}
                 </View>
@@ -258,8 +263,6 @@ try {
                       {item.email}
                     </Text>
                   )}
-               
-                   
                 </View>
               </View>
                
@@ -326,7 +329,6 @@ try {
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCONTACT}
-          placeholderTextColor={Colors.black}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
           inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM,paddingVertical:0 }}
@@ -372,10 +374,6 @@ try {
 export default CustomerContacts;
 
 const styles = StyleSheet.create({
-  contactUser: iconSize => ({
-    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
-    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
-  }),
   contactUserPic: iconSize => ({
     height: 30,
     width: 30,
@@ -418,5 +416,25 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-  }
+  },
+  avatar: {
+    backgroundColor: Colors.tochableColor,// customize color
+    height: 30, width: 30
+  },
+  mainView: {
+    flex: 1,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 4,
+    marginTop: 7,
+    width: '98%',
+  },
+  mainSubView: { flexDirection: 'row', paddingHorizontal: 3 },
+  contactView: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  avatarMainView:{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }
 });

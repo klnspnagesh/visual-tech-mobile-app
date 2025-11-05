@@ -69,6 +69,7 @@ import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 
 const Login = ({ navigation, EsLintIssues }) => {
@@ -305,11 +306,12 @@ const Login = ({ navigation, EsLintIssues }) => {
     try {
       setIsLoading(true);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-
+      const uuidNo = await generateUuiduuidv4();
       const res = await LoginValidation(
         internetConnection ? username : storedUser,
         internetConnection ? password : storedPswd,
         0,
+        uuidNo,
         traningCheck
       );
 

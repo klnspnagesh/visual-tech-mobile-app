@@ -34,7 +34,6 @@ export const localdbAllTechnicians = async () => {
             insertQuery,
             params,
             (_, result) => {
-              console.log('✅ Technicians inserted successfully', result);
             },
             (_, error) => {
               console.error('🔥 SQL execution error:', error);
@@ -46,7 +45,6 @@ export const localdbAllTechnicians = async () => {
           console.error('🔥 Transaction error:', error);
         },
         () => {
-          console.log('✅ Transaction completed successfully');
         }
       );
     } catch (txError) {

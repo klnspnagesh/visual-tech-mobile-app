@@ -21,10 +21,13 @@ const Workorderstyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  addressView: {
+  addressView:orientation  => ( {
     marginLeft: 8,
-    width: (WINDOWWIDTH * 70) / 100,
-  },
+    width:
+      orientation === Strings.LANDSCAPE
+        ? WINDOWWIDTH
+        : (WINDOWWIDTH * 90) / 100,
+  }),
   custView: {width: 105},
   subView: {flex: 1},
   header3Views: {

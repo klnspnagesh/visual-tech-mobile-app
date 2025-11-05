@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import {
   alignProps,
@@ -21,10 +21,10 @@ const TechsUi = ({ it, handlerClick }) => {
     setChecked(!checked);
   };
 
-  React.useEffect(() => {
+useEffect(() => {
     setChecked(it?.checked ? it.checked : false);
   }, [it?.checked]);
-  React.useEffect(() => {
+useEffect(() => {
     handlerClick(it, it.checked);
   }, []);
   return (
@@ -82,7 +82,4 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-
-
-
 });

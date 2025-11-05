@@ -593,7 +593,12 @@ export const TransactionTable_Values = {
   SELECT_MANUFACTURER: 'SELECT * from manufacturer',
   SELECT_EQUIPMENT_TYPE: 'SELECT * from equipment_type',
   SELECT_DIVISION: 'SELECT * from division',
-  SELECT_MASTERFORM: 'SELECT * from master_form',
+  SELECT_MASTERFIELD: 'SELECT * from master_field',
+  SELECT_REASON: 'SELECT * from reason',
+  SELECT_RECENTVIEW: 'SELECT * from recent_view',
+  SELECT_SPONSORMAINTENANCE:'SELECT * from sponsor_maintenance',
+  SELECT_USER:'SELECT * from user',
+
 };
 
 export const dropdownOptions = [

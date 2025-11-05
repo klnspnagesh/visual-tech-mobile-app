@@ -15,6 +15,7 @@ import {
   Keyboard,
   StyleSheet,
   Linking,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -108,6 +109,7 @@ import CustomAddressField from './CustomCreateUIComponents/CustomAddressField';
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { secretKeys } from '../../../../config/Environment';
 
 
 let previousDate = new Date();
@@ -173,6 +175,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name?.length ?? 36,
   );
+    const [aiLoading, setaiLoading] = useState(false);
   const [prevTime, setPrevTime] = useState(new Date());
   const {
     handleTimePickerModal,
@@ -1514,9 +1517,12 @@ const scheduledTimeFun = () => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
-  const aiFunction = async () => {
+
+    const aiFunction = async () => {
+    try {
+      setaiLoading(true); // Show loader before API call
     const ai = new GoogleGenAI({
-      apiKey: 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
+      apiKey: secretKeys.aiKey,
     });
 
     const aiObject = {
@@ -1538,7 +1544,6 @@ const scheduledTimeFun = () => {
     const jsonString = fencedMatch
       ? fencedMatch[1]
       : raw.replace(/(^`|`$)/g, '');
-    try {
       const data = JSON.parse(jsonString);
       setWorkOrderData(prev => ({
         ...prev,
@@ -1546,7 +1551,11 @@ const scheduledTimeFun = () => {
         reason: data['reason'],
         description: data['description'],
       }));
-    } catch (e) { }
+    } catch (e) {
+      console.error('AI error:', e);
+    } finally {
+      setaiLoading(false); // Hide loader after response/error
+    }
   };
 
   const woValidationFun = () => {
@@ -1955,7 +1964,7 @@ const handleBackButtonModal = () => {
             <View
               style={[
                 CreateWoUiStyles.emailIcon,
-                {opacity: spinnerSave ? 0.1 : 1}, // 👈 decrease opacity
+                {opacity: spinnerSave ? 0.1 : 1},
               ]}>
               <ArrowIcon width={28} height={28} />
             </View>
@@ -1971,12 +1980,18 @@ const handleBackButtonModal = () => {
 
           <TouchableOpacity
             onPress={aiFunction}
-            testID='woAiIcon'
-            disabled={Boolean(activeDropdownId)}>
+            testID="woAiIcon"
+            disabled={Boolean(activeDropdownId) || aiLoading}
+            style={{ opacity: aiLoading ? 0.6 : 1 }}>
+
             <View style={CreateWoUiStyles.moleculeIcon}>
-              <MoleculeIcon width={26}
-                height={26} style=
-                {{marginTop: 2}} />
+              {aiLoading ? (
+                <View style={{justifyContent:'center',alignItems:'center'}}>
+                <ActivityIndicator size="small" color={Colors.blue7} style={{height:26,width:26,marginTop:1}} />
+                </View>
+              ) : (
+                <MoleculeIcon width={26} height={26} style={{ marginTop: 2 }} />
+              )}
             </View>
           </TouchableOpacity>
 

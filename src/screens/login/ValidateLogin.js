@@ -4,8 +4,9 @@ import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import {BottomTabValues} from '../../utils/constants';
 import {Platform} from 'react-native';
 import { getPersistentDeviceId } from '../../utils/Values';
+import { addTransactionInUUID } from '../../services/uuidOperations';
 
-export const LoginValidation = async (username, password, companyId, traningCheck) => {
+export const LoginValidation = async (username, password, companyId,uuidNo, traningCheck) => {
   if (
     companyId.length === 0 ||
     username.length === 0 ||
@@ -30,7 +31,7 @@ export const LoginValidation = async (username, password, companyId, traningChec
         BottomTabValues.DeviceId,
       );
 
-      const res = await loginAsync(username, password, companyId, inpObj, traningCheck);
+      const res = await loginAsync(username, password, companyId,uuidNo, inpObj, traningCheck);
       return res;
     } catch (error) {
       return false;
