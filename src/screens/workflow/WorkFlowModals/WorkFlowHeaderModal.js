@@ -59,7 +59,7 @@ const WorkFlowHeaderModal = ({
     Customer: {id: route?.custNo},
   };
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
-  const [enableInstructions, setenableInstructions] = useState(false);
+  const [enableInstructions, setenableInstructions] = useState(true);
   const [showOpenSteps, setShowOpenSteps] = useState(false);
   const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = useState('');
@@ -74,8 +74,9 @@ const WorkFlowHeaderModal = ({
     handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
-    EventRegister.emit('SHOW_INSTUCTIONS', true);
-    setenableInstructions(!enableInstructions);
+    const value = enableInstructions
+    EventRegister.emit('SHOW_INSTUCTIONS', value);
+    setenableInstructions(!value);
   };
 
   const handleShowOpenSteps = async () => {

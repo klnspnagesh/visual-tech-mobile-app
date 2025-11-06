@@ -38,6 +38,7 @@ const AddEquipmentModal = ({
       supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
+      onDismiss={HandleModalClose}
       visible={addEquipmentModal}>
       <View style={WorkFlowModalStyles.modalfirst}>
         <TouchableOpacity
@@ -71,7 +72,8 @@ const AddEquipmentModal = ({
                 <TouchableOpacity
                   style={WorkFlowModalStyles.customButtonEqpt(orientation)}
                   activeOpacity={0.7}
-                  onPress={() =>
+                  onPress={() => {
+                    HandleModalClose() 
                     SubNavigation({
                       to: ADDEQUIPMENT,
                       navigation: navigation,
@@ -88,6 +90,7 @@ const AddEquipmentModal = ({
                         onPressing: Strings.CURRENT_EQUIPMENT,
                       },
                     })
+                  }
                   }>
                   <Text style={WorkFlowModalStyles.buttonText3(fontSize)}>
                     {Strings.CURRENT_EQUIPMENT}
@@ -102,7 +105,8 @@ const AddEquipmentModal = ({
                 <TouchableOpacity
                   style={WorkFlowModalStyles.customButtonEqpt(orientation)}
                   activeOpacity={0.7}
-                  onPress={() =>
+                  onPress={() => {
+                    HandleModalClose()
                     SubNavigation({
                       to: ADDEQUIPMENT,
                       navigation: navigation,
@@ -122,6 +126,7 @@ const AddEquipmentModal = ({
                         // from_screen: route?.from_screen,
                       },
                     })
+                  }
                   }>
                   <Text style={WorkFlowModalStyles.buttonText3(fontSize)}>
                     {Strings.CREATE_NEW}

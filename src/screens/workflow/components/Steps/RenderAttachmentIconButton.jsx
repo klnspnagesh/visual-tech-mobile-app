@@ -1,0 +1,60 @@
+import React from "react";
+import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { ContentTypes } from "../../../../utils/constants";
+import { increaseIconSize } from "../../../../utils/Values";
+import GalleryIcon from '../../../../assets/Images/ImageGallery.svg';
+import GalleryAddIcon from '../../../../assets/Images/GalleryAdd.svg';
+import ReqGalleryAddIcon from '../../../../assets/Images/ReqGallery.svg';
+import Colors from "../../../../utils/Colors";
+import { useFontSize } from "../../../../components/FontSizeContext";
+import { EventRegister } from "react-native-event-listeners";
+
+const RenderAttachmentIconButton = ({ item }) => {
+    const { iconSize } = useFontSize();
+    const hasAttachments = item?.attachment_list?.length > 0;
+    const choiceId = item?.choice_result
+    const matchedChoice = item?.step_choice.find((item) => item.choice_id === choiceId)
+    const isRequired = item?.type === ContentTypes.CONTENT_TYPE ? item?.step_required :
+        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item?.image_required;
+
+    const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
+    const iconSizeValue = increaseIconSize(24, iconSize);
+    const handleAttachments = ()=>{
+      EventRegister.emit('AttachmentModalHandler', { visible: true, woStepId: item.workorder_step_id });
+    }
+    return (
+        <View style={styles.atachmentContainer(hasAttachments)}>
+            <TouchableOpacity onPress={handleAttachments}>
+                <View
+                    style={styles.marginRight3}
+                >
+                    <Icon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                    />
+                </View>
+            </TouchableOpacity>
+        </View>
+    );
+};
+
+export default React.memo(RenderAttachmentIconButton);
+
+const styles = StyleSheet.create({
+    atachmentContainer: (hasAttachments) => {
+        if (hasAttachments) {
+            return {
+                marginTop: 2,
+                height: 24,
+                width: 24,
+                borderRadius: 12,
+                borderColor: Colors.gray4,
+                justifyContent: 'center',
+                alignItems: 'center',
+            }
+        } else {
+            return { marginTop: 2, }
+        }
+    },
+    marginRight3: { marginRight: 3 },
+})

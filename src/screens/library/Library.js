@@ -54,6 +54,7 @@ import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/Attachme
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import { SubNavigation } from '../../navigation/SubNavigation';
+import { useRoute } from '@react-navigation/native';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -80,7 +81,7 @@ const Library = ({ route, navigation }) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-
+  const routeDeatils = useRoute()
     const {
       workflows,
       setworkflows,
@@ -204,7 +205,9 @@ const showWorkOrderMediaHandle = () => {
 
   React.useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    setSocketUpdate(fetchFlag, workOrderData);
+    if(routeDeatils.name === "Media Center") {
+      setSocketUpdate(fetchFlag, workOrderData);
+    }
   }, [getFlagForSocketRender]);
 
 const setSocketUpdate = React.useCallback(
@@ -246,19 +249,22 @@ const setSocketUpdate = React.useCallback(
             });
           }
         } else {
-          await processSocketWorkOrderData({
-            fetchFlag,
-            workOrderData,
-            sono,
-            workflows,
-            setworkflows,
-            resetFlagForSocketRender,
-            expandedSteps,
-            setExpandedSteps,
-            setWorkOrderList,
-            setServiceOrderNotes,
-            setworkodrDetailsTags,
-          });
+
+          // The Reason for comment this code is because of the state workflows state reset when syncing was trigger. So currently commenting this code, Please cross check with the workflows when uncomment this piece of code, it leads to crash in syncing.
+
+          // await processSocketWorkOrderData({
+          //   fetchFlag,
+          //   workOrderData,
+          //   sono,
+          //   workflows,
+          //   setworkflows,
+          //   resetFlagForSocketRender,
+          //   expandedSteps,
+          //   setExpandedSteps,
+          //   setWorkOrderList,
+          //   setServiceOrderNotes,
+          //   setworkodrDetailsTags,
+          // });
         }
 
         return;
@@ -280,19 +286,20 @@ const setSocketUpdate = React.useCallback(
           const fileName = objectData?.file_name?.toString();
           if (fileName) TotalAttachmentsFilter(fileName);
         } else {
-          await processSocketWorkOrderData({
-            fetchFlag,
-            workOrderData,
-            sono,
-            workflows,
-            setworkflows,
-            resetFlagForSocketRender,
-            expandedSteps,
-            setExpandedSteps,
-            setWorkOrderList,
-            setServiceOrderNotes,
-            setworkodrDetailsTags,
-          });
+          // The Reason for comment this code is because of the state workflows state reset when syncing was trigger. So currently commenting this code, Please cross check with the workflows when uncomment this piece of code, it leads to crash in syncing.
+          // await processSocketWorkOrderData({
+          //   fetchFlag,
+          //   workOrderData,
+          //   sono,
+          //   workflows,
+          //   setworkflows,
+          //   resetFlagForSocketRender,
+          //   expandedSteps,
+          //   setExpandedSteps,
+          //   setWorkOrderList,
+          //   setServiceOrderNotes,
+          //   setworkodrDetailsTags,
+          // });
         }
       }
     } catch (error) {

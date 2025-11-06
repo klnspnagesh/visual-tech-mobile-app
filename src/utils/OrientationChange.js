@@ -1,44 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, createContext, useContext, } from 'react';
 import Orientation from 'react-native-orientation-locker';
 import Strings from './Strings';
-import { useWindowDimensions } from 'react-native';
+const OrientationContext = createContext(Strings.PORTRAIT);
 
-export function HandleModeChange() {
+export const OrientationProvider = ({ children }) => {
   const [orientation, setOrientation] = useState(Strings.PORTRAIT);
 
   useEffect(() => {
-    // Get initial orientation
-    Orientation.getOrientation((ori) => {
-      if (ori.includes('LANDSCAPE')) {
-        setOrientation(Strings.LANDSCAPE);
-      } else {
-        setOrientation(Strings.PORTRAIT);
-      }
-    });
-
-    // Listen to orientation changes
-    const listener = (ori) => {
-      if (ori.includes('LANDSCAPE')) {
-        setOrientation(Strings.LANDSCAPE);
-      } else {
-        setOrientation(Strings.PORTRAIT);
-      }
+    const update = (ori) => {
+      setOrientation(ori.includes('LANDSCAPE') ? Strings.LANDSCAPE : Strings.PORTRAIT);
     };
-
-    Orientation.addOrientationListener(listener);
-
-    // Cleanup
-    return () => {
-      Orientation.removeOrientationListener(listener);
-    };
+    Orientation.getOrientation(update);
+    Orientation.addOrientationListener(update);
+    return () => Orientation.removeOrientationListener(update);
   }, []);
 
-  return orientation;
-}
+  return (
+    <OrientationContext.Provider value={orientation}>
+      {children}
+    </OrientationContext.Provider>
+  );
+};
 
-export function useOrientation() {
-  const { width, height } = useWindowDimensions();
- 
-  const orientation = width > height ? Strings.LANDSCAPE : Strings.PORTRAIT;
-  return orientation;
-}
+export const HandleModeChange = () => useContext(OrientationContext);
+

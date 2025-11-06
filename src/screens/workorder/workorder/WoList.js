@@ -40,7 +40,6 @@ import {
   LettersSpacing,
 } from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
@@ -87,14 +86,11 @@ const WoList = ({item, params, navigation, isFocused}) => {
     React.useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
   const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [TagFullName, SetTagFullName] = React.useState({});
   const [tagsArr, setTagsArr] = React.useState(item.tags);
   const [imageindex, setImageindex] = React.useState(0);
-  const [Wonum, SetWonum] = React.useState('');
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
@@ -231,11 +227,6 @@ const [showDots, setShowDots] = React.useState(false);
     SetDeleteTag(tag);
   };
 
-  const handlerClick = tag => {
-    setTagNameModalVisible(true);
-    SetTagFullName(tag);
-    SetWonum(item);
-  };
 
   const showWorkOrdersHandle = React.useCallback(async val => {
     setwoViewExpanded(val);
@@ -628,7 +619,6 @@ const [showDots, setShowDots] = React.useState(false);
                         key={it.id}
                         it={it}
                         item={item}
-                        handlerClick={handlerClick}
                         handlerLongClick={handlerLongClick}
                       />
                     ))}
@@ -862,13 +852,6 @@ const [showDots, setShowDots] = React.useState(false);
           tagupdate={value => tagUpdated(value)}
         />
       )}
-      <TagNameModal
-        handleTagNameModal={() => setTagNameModalVisible(false)}
-        handleTagNameCloseModal={TagNameModalVisible}
-        navigation={navigation}
-        tagfullname={TagFullName}
-        workordernum={Wonum}
-      />
       {sharingModal && (
         <SharingOptionsModal
           visible={sharingModal}

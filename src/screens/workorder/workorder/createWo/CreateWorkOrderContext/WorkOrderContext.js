@@ -19,46 +19,21 @@ const initialState = {
   WfConformClick: false,
   transactionProcess: false,
   attachmentTableUpdate: false,
-  workflowStepNoteDeleteUpdate: false,
 };
 
 const WorkOrderProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
   const isConnected = useIsConnected();
-
   useEffect(() => {
-    uploadTransactions();
-  }, [isConnected]);
-
-  useEffect(() => {
-    const getContactList = async () => {
-      try {
+    const getFetch = async () => {
         const token = await getUserFromStorageAsync('Token');
-        const cusID = await getUserFromStorageAsync('CUST_ID');
-        const headers = {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        };
-        const url = `https://dev-api.9packsoftware.com/customer/contact/${cusID}/fetch`;
-        const response = await fetch(url, {
-          method: 'GET',
-          headers: headers,
-        });
-
-        if (!response.ok) {
-          throw new Error('error create contact');
+          if(token && isConnected) {        
+          uploadTransactions()  
         }
-        const responseData = await response.json();
-        let res = responseData?.data.reverse();
-
-        dispatch({type: 'API_DATA', payload: res});
-      } catch (error) {
-        throw error;
-      }
-    };
-    getContactList();
-  }, [state.contactListModalStatus]);
+    }
+    getFetch()
+    
+  }, [isConnected]);
 
   const handleContactModal = () => {
     dispatch({
@@ -133,12 +108,6 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
-  const handleworkflowStepNoteDeleteUpdate = () => {
-    dispatch({
-      type: 'NOTE_DELETE_UPDATE_WORKFLOW_STEP',
-      payload: !state.workflowStepNoteDeleteUpdate,
-    });
-  };
 
   return (
     <WorkOrderContext.Provider
@@ -156,7 +125,6 @@ const WorkOrderProvider = ({children}) => {
         handleSyncComplete,
         dispatch,
         handleAttachmentTable,
-        handleworkflowStepNoteDeleteUpdate,
       }}>
       {children}
     </WorkOrderContext.Provider>

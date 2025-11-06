@@ -10,6 +10,8 @@ import 'react-native-reanimated';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 // import {requestTrackingPermission} from 'react-native-tracking-transparency';
 import {enableScreens} from 'react-native-screens';
+import { NetworkProvider } from './src/components/atoms/useIsConnected';
+import { OrientationProvider } from './src/utils/OrientationChange';
 // Function to request permissions
 const requestPermissions = async () => {
   if (Platform.OS === 'android') {
@@ -54,9 +56,11 @@ requestPermissions();
 
 const AppWithProvider = () => (
   <AppProvider>
-    <GestureHandlerRootView style={{flex: 1}}>
+    <NetworkProvider>
+      <OrientationProvider>
       <App />
-    </GestureHandlerRootView>
+      </OrientationProvider>
+    </NetworkProvider>
   </AppProvider>
 );
 

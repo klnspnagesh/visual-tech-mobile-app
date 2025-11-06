@@ -31,7 +31,6 @@ export const storeLocalDeviceAttachments = async (
     if (base64ImageData) {
       await RNFS.writeFile(filePath, base64ImageData, 'base64');
     }
-console.log(filePath,base64ImageData,'filePath,base64ImageData');
     return filePath;
   } catch (error) {
     console.error('Error saving signature:', error);

@@ -25,14 +25,10 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { Varaitions } from '../../../utils/constants';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
-  const [internetConnection, setinternetConnection] = React.useState(true);
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize } = useFontSize();
     const orientation = HandleModeChange();
-  const {handleworkflowStepNoteDeleteUpdate} = WorkOrderUseContext();
 
-  NetInfo.fetch().then(state => {
-    setinternetConnection(!state.isConnected);
-  });
+
 
   const decisionMaking = async (noteId, referenceId, referenceType) => {
     const uuidNo = await generateUuidGlobal();
@@ -42,7 +38,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     let res = await deleteNoteAsync(noteId, uuidNo);
     let res2 = await deleteNoteOffline(noteId);
     let res3 = await UpdateForDeleteNote(noteId);
-    handleworkflowStepNoteDeleteUpdate();
+
 
     props.props(false);
   };

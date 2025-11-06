@@ -329,7 +329,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
             columnGap: dynamicGap,
           },
         ]}>
-        {firstRow?.map((it, index) => renderAttachment(it, index, 0))}
+        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
           <TouchableOpacity
             onPress={() => setShowAll(true)}
@@ -424,9 +424,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     </View>
   );
 };
- 
-export default WoListAttachments;
- 
+
+export default React.memo(WoListAttachments);
+
 const styles = StyleSheet.create({
   rowDynamic: {
     flexDirection: 'row',

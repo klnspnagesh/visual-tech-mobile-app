@@ -51,7 +51,7 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 
-const AddEditNoteNewModal = ({
+const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
   handleNoteModal,
   sono,
@@ -713,7 +713,7 @@ const getEnablevalues = async () => {
       )}
     </Modal>
   );
-};
+});
 export default AddEditNoteNewModal;
 const styles = StyleSheet.create({
   modalfirst: {

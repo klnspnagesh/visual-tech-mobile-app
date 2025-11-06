@@ -23,16 +23,14 @@ export async function processSocketWorkOrderData({
     Array.isArray(workOrderData) &&
     workOrderData[0]?.tableName !== 'work_order_equipment'
   ) {
-    const workOrderId =
-      workOrderData?.[0]?.work_order_id ||
-      workOrderData?.[0]?.[0]?.work_order_id;
+    const workOrderId = workOrderData?.[0]?.[0]?.work_order_id || workOrderData?.[0]?.work_order_id ;
     if (parseInt(workOrderId) !== parseInt(sono) && workOrderData[0]?.tableName !== 'equipment') return;
 
     if (workOrderData.length > 0) {
       const firstItem = workOrderData[0][0];
       if (
         Array.isArray(workOrderData[0]) &&
-        firstItem?.tableName === 'work_order_workflow'
+        firstItem?.tableName === 'work_order_workflow' && firstItem?.operation === 'INSERT'
       ) {
         const workflowStepRecords = [];
         const workflowOnlyRecords = [];
@@ -63,7 +61,7 @@ export async function processSocketWorkOrderData({
             setExpandedSteps,
           );
         }
-      } else if (workOrderData[0]?.work_order_id !== '') {
+      } else if (workOrderId !== '') {
         await handleWorkOrderOperation(
           workOrderData,
           sono,
@@ -298,7 +296,7 @@ setworkflows(prev =>
     function updateStep(step) {
       const updatedStep = {...step};
  
-      if (MathTruncHandler(step.workorder_step_id) === MathTruncHandler(stepId)) {
+      if (Number(step.workorder_step_id) === Number(stepId)) {
         let choiceResdata = {};
         try {
           choiceResdata =
@@ -329,11 +327,12 @@ setworkflows(prev =>
     record1?.tableName === 'work_order_workflow'
   ) {
     const workflowId = record1?.objects?.[0]?.work_order_workflow_id;
+    const equipmentId = record1?.objects?.[0]?.equipment_id;
     const woequip = [{...record2?.objects?.[0], ...record3?.objects?.[0]}];
     setworkflows(prev =>
       prev.map(workflow => {
         if (
-          parseInt(workflow.work_order_workflow_id) !== parseInt(workflowId)
+          Number(workflow.work_order_workflow_id) !== Number(workflowId)
         ) {
           return workflow;
         }
@@ -346,19 +345,18 @@ setworkflows(prev =>
           : [];
 
         const existingIds = new Set(
-          validEquipments.map(e => parseInt(e.equipment_id)),
+          validEquipments.map(e => Number(e.equipment_id)),
         );
 
         const newEquipments = woequip.filter(
           e =>
             e &&
             e.equipment_id != null &&
-            !existingIds.has(parseInt(e.equipment_id)),
+            !existingIds.has(Number(e.equipment_id)),
         );
-
         return {
           ...workflow,
-          Equipments: [...validEquipments, ...newEquipments],
+          Equipments: equipmentId == null ? [] : [...validEquipments, ...newEquipments],
           workflow_note: record1?.objects?.[0]?.note || '',
           line_number:
             record1?.objects?.[0]?.line_number ?? workflow.line_number,

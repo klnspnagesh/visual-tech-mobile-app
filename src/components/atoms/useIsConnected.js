@@ -1,27 +1,31 @@
-import {useState, useEffect} from 'react';
+import React, { createContext, useState, useEffect, useContext } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 
-const useIsConnected = () => {
-const [isConnected, setIsConnected] = useState(null);
+const NetworkContext = createContext(false);
 
-  // NetInfo to monitor network changes...
-useEffect(() => {
-  const fetchInitialState = async () => {
-    const state = await NetInfo.fetch();
-    setIsConnected(state.isConnected);
-  };
+export const NetworkProvider = ({ children }) => {
+  const [isConnected, setIsConnected] = useState(false);
 
-  fetchInitialState();
+  useEffect(() => {
+    const fetchInitial = async () => {
+      const state = await NetInfo.fetch();
+      setIsConnected(!!state.isConnected && !!state.isInternetReachable);
+    };
+    fetchInitial();
 
-  const unsubscribeNetInfo = NetInfo.addEventListener(state => {
-    setIsConnected(state.isConnected);
-  });
+    const unsubscribe = NetInfo.addEventListener(state => {
+      setIsConnected(!!state.isConnected && !!state.isInternetReachable);
+    });
 
-  return () => unsubscribeNetInfo();
-}, []);
+    return unsubscribe;
+  }, []);
 
-
-  return isConnected;
+  return (
+    <NetworkContext.Provider value={isConnected}>
+      {children}
+    </NetworkContext.Provider>
+  );
 };
 
-export default useIsConnected;
+const useIsConnected = () => useContext(NetworkContext);
+export default useIsConnected

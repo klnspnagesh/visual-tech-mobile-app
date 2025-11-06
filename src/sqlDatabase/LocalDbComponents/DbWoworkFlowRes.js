@@ -1792,3 +1792,49 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
     throw error;
   }
 };
+
+
+export const getResponseWorkflow = async (workflow_step_choice_id) => {
+  if (!workflow_step_choice_id) return [];
+
+  const query = 'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?';
+  const params = [Number(workflow_step_choice_id)];
+
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          query,
+          params,
+          (_, results) => {
+            const rows = results.rows;
+            if (!rows.length) return resolve([]);
+
+            const data = Array.from({ length: rows.length }, (_, i) => {
+              const row = rows.item(i);
+              let response_workflow_id = [];
+
+              if (row.response_workflow_id) {
+                try {
+                  response_workflow_id = JSON.parse(row.response_workflow_id);
+                } catch {
+                  response_workflow_id = [];
+                }
+              }
+
+              return { response_workflow_id };
+            });
+
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+            return false; // prevent default error logging
+          }
+        );
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+};

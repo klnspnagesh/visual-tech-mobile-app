@@ -186,7 +186,6 @@ const ChildrenSerisSteps = ({
   it,
   replaceWorkflowStep,
   EsLintIssues,
-  forwardworkflowfun,
   backwardworkflowfun,
   equipmentUpdate,
 }) => {

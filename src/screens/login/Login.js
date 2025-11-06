@@ -520,7 +520,7 @@ const Login = ({ navigation, EsLintIssues }) => {
               fontFamily: FontsFamily.SOFIAPROREGULAR,
               color: Colors.grey12,
             }}>
-            App Version {currentMode} : 0.0.88
+            App Version {currentMode} : 0.0.89
           </Text>
         </View>
 

@@ -25,7 +25,6 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
@@ -110,6 +109,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { useRoute } from '@react-navigation/native';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -123,7 +123,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   } = route?.params;
 
   const orientation = HandleModeChange();
-
+  const routeDeatils = useRoute()
   const uuid = useUuid();
   const isConnected = useIsConnected();
   const isTablet = DeviceInfo.isTablet();
@@ -155,8 +155,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  const [TagFullName, SetTagFullName] = React.useState({});
 
   const {
     serviceOrderNotes,
@@ -191,9 +189,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
-  const [initialLoading, setInitialLoading] = useState(!WoData);
-
-  // const [showHideFields, setShowHideFields] = useState([]);
+  const [initialLoading, setInitialLoading] = useState(true);
 
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [equipList, setEquipList] = React.useState(0);
@@ -204,7 +200,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     React.useState(false);
   const [techName, setTechName] = React.useState('');
   const [techId, setTechId] = React.useState('');
-  const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
 
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
@@ -213,7 +208,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
 
-  const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
   };
@@ -223,12 +217,9 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
-  const [editContactModal, setEditContactModal] = React.useState(false);
   const [createEqpenable, setCreateEqpenable] = React.useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
-  const [customerAllContactsList, setcustomerAllContactsList] =
-    React.useState('');
   const scrollRef = useRef(null);
   const rightViewRef = useRef(null);
   const tagsViewRef = useRef(null);
@@ -575,10 +566,6 @@ const [showDots, setShowDots] = useState(false);
     SetDeleteTag(tag);
   };
 
-  const handlerClick = tag => {
-    setTagNameModalVisible(true);
-    SetTagFullName(tag);
-  };
 
   const getConverstaionList = useCallback(async () => {
     // setLoading(true);
@@ -677,7 +664,7 @@ const [showDots, setShowDots] = useState(false);
 
   useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    if (fetchFlag) {
+    if (fetchFlag && "Details" === routeDeatils.name) {
       handleSocketUpdate(fetchFlag, workOrderData);
     }
   }, [getFlagForSocketRender]);
@@ -740,11 +727,11 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
 
     const tabFlag = await getFlagForTabRender();
     if (!WoData || tabFlag) {
-      if (!WoData) {
-        setInitialLoading(true);
-      } else {
-        setInitialLoading(false);
-      }
+      // if (!WoData) {
+      //   setInitialLoading(true);
+      // } else {
+      //   setInitialLoading(false);
+      // }
       triggerApiIfNeeded();
     }
 
@@ -795,9 +782,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     setSelectedNoteId2(selectedNoteId);
   };
 
-  const setNewContact = item => {
-    setcustomerAllContactsList(contactList => [item, ...contactList]);
-  };
 
 
   const handleinstantNotePush = (instantnote, isEdited) => {
@@ -1002,7 +986,7 @@ useEffect(() => {
           pointerEvents={
             jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
           }>
-          {loading && <OverlayLoader visible={true} />}
+          {/* {loading && <OverlayLoader visible={true} />} */}
 
           <Collapse
             isExpanded={!DetailsExpanded}
@@ -1378,12 +1362,10 @@ useEffect(() => {
                           paddingHorizontal: 10,
                         }}
                       >
-                        {workodrDetailsTags.map((it, index) => (
+                        {workodrDetailsTags.map((it) => (
                           <TagItems
                             key={it.id}
                             it={it}
-                            item={it}
-                            handlerClick={handlerClick}
                             handlerLongClick={handlerLongClick}
                           />
                         ))}
@@ -1494,7 +1476,7 @@ useEffect(() => {
 
                     <TouchableOpacity
                       onPress={() => {
-                        setCreateContactModal(!createContactModal);
+                        // setCreateContactModal(!createContactModal);
                         SubNavigation({
                           to: 'CustomerContacts',
                           navigation: navigation,
@@ -1793,7 +1775,6 @@ useEffect(() => {
                         item={item}
                         index={index}
                         woViewExpanded
-                        handlerClick={handlerClick}
                         handlerLongClick={handlerLongClick}
                         navigation={navigation}
                         woId={sono}
@@ -1997,7 +1978,8 @@ useEffect(() => {
             </Collapse>
           )}
           <View style={WoDetailsStyles.spacingView} />
-          <CreateContactModal
+          {/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
+          {/* {(createContactModal || editContactModal) && (<CreateContactModal
             handleModalContact={() => {
               setCreateContactModal(false);
               setEditContactModal(false);
@@ -2008,9 +1990,9 @@ useEffect(() => {
             editData={contactObj}
             setNewContact={setNewContact}
             editContactModal={editContactModal}
-          />
+          />)} */}
 
-          <ColorModal
+          {ColorModalVisible && (<ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -2021,7 +2003,7 @@ useEffect(() => {
             handleClearAction={handleClearAction}
             uuid={uuid}
             referenceType={notesTagsTypes.work_order}
-          />
+          />)}
 
           {ImageModalVisible && <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
@@ -2031,24 +2013,18 @@ useEffect(() => {
             workOrderAttachments={workOrderAttachments}
             SetActiveObject={SetWoImage}
           />}
-          <DeleteTagModal
+          {DeleteTagModalVisible && (<DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}
             navigation={navigation}
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
-          />
-          <TagNameModal
-            handleTagNameModal={() => setTagNameModalVisible(false)}
-            handleTagNameCloseModal={TagNameModalVisible}
-            navigation={navigation}
-            tagfullname={TagFullName}
-          />
-          <SelectComTypeModal
+          />)}
+          {selComTypeModal && (<SelectComTypeModal
             navigation={navigation}
             handleModal={selComTypeModal}
             handleComModal={() => setSelComTypeModal(false)}
-          />
+          />)}
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview
               ModalVisible={() => setMemoryBoardPreview(false)}
@@ -2065,7 +2041,7 @@ useEffect(() => {
               setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
             />
           )}
-          <TechnicianModal
+          {TechnicianModalVisible && (<TechnicianModal
             props={() => setTechnicianModalVisible(false)}
             deleteTechFormDetails={deleteTechFormDetails}
             props3={TechnicianModalVisible}
@@ -2073,7 +2049,7 @@ useEffect(() => {
             techItem={WoTechinicians}
             selectedId={techId}
             woId={sono}
-          />
+          />)}
 
           {isNoteModalVisible && (<AddEditNoteNewModal
             NoteModalVisible={isNoteModalVisible}
@@ -2096,7 +2072,7 @@ useEffect(() => {
             isEdited={false}
           />)}
 
-          <AddMemoryBoardNote
+          {AddMemoryBoardModalVisible && (<AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}
             handleModal={AddMemoryBoardModalVisible}
             navigation={navigation}
@@ -2107,9 +2083,9 @@ useEffect(() => {
               customerDesc: WoData?.WorkOrderDetails?.description,
             }}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
-          />
+          />)}
 
-          <AddEquipmentModal
+          {addEquipmentModal && (<AddEquipmentModal
             addEquipmentModal={addEquipmentModal}
             HandleModalClose={() => {
               setAddEquipmentModal(false);
@@ -2119,7 +2095,7 @@ useEffect(() => {
             pageName={'workorder'}
             refreshnewEquipment={refreshnewEquipment}
             selectedWfId={0}
-          />
+          />)}
         </View>
       )}
     </ScrollView>

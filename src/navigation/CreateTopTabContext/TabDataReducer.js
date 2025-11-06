@@ -21,6 +21,7 @@ export const initialState = {
     selectedResponse: '',
     removedWorkflows: '',
     proceedButtonCallbackHandler: () => {},
+    cancelButtonCallbackHandler:() => {}
   },
   yesOrNoModalData: {
     isOpen: false,
@@ -28,11 +29,7 @@ export const initialState = {
     isAddOrRemoveText: false,
   },
   yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false},
-
-  /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
-  workflowStepsNoteModal:{isOpen:false, AddEditModalDataState:{}},
-  workflowStepsAttachPickerModal:{isOpen:false, modalProps:{}},
-/////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+  isInMemoryBoard:false,
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
   workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
@@ -97,14 +94,10 @@ export const tabDataReducer = (state, action) => {
       return {...state, eqptWoAttachments: action.payload};
     case 'RESET_STATE':
       return initialState; // Reset state to initial state
+    
+    case 'SET_IS_IN_MEMORY_BOARD':
+      return {...state, isInMemoryBoard: action.payload};
 
-    /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
-    case 'WORKFLOW_STEPS_NOTE_MODAL':
-      return {...state, workflowStepsNoteModal:{...state.workflowStepsNoteModal, ...action.payload} }
-
-    case 'WORKFLOW_STEPS_ATTACH_PICKER_MODAL':
-      return {...state, workflowStepsAttachPickerModal:{...state.workflowStepsAttachPickerModal, ...action.payload} }
-    /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
 
     /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
     case 'WORKFLOW_CHILDREN_NOTE_MODAL':

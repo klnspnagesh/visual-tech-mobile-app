@@ -109,7 +109,7 @@ const Header = ({
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT * FROM transactions WHERE server_sync = 0`,
+          `SELECT * FROM Transactions WHERE server_sync = 0`,
           [],
           (_tx, results) => {
             const transactions = [];
