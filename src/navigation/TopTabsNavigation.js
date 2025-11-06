@@ -272,7 +272,6 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.MainView}>
-
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <>
       <DynamicHeader

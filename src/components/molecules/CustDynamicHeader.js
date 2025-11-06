@@ -420,7 +420,7 @@ const expandAllCustomersHandle = () => {
                       customerDesc: route?.customerDesc,
                       jobStatus: route?.status,
                       woObject: route?.custItem,
-                      woName: route?.woName || '',
+                      woName: route?.params?.woName ?  route?.params?.woName : route?.woName || '',
                     },
                     navigation: navigation,
                   });

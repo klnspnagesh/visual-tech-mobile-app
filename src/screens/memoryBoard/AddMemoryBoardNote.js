@@ -1,10 +1,9 @@
-import React,{useRef} from 'react';
+import React,{useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
   Modal,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   StyleSheet,
   TextInput,
   Alert,
@@ -32,14 +31,14 @@ import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../components/FontSizeContext';
 import { generateUuidGlobal } from '../../services/Uuid';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
- import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -53,16 +52,21 @@ const AddMemoryBoardNote = ({
   savePushInMemoryBoard,
 }) => {
   const { fontSize, iconSize } = useFontSize();
-  const [description, setDescription] = React.useState('');
-  const [descriptionError, setDescriptionError] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
-    const [showMessage, setShowMessage] = React.useState('');
-    const [messageModalVisible, setMessageModalVisible] = React.useState(false);
-  const [aiLoading, setAiLoading] = React.useState(false);
+  const [description, setDescription] = useState('');
+  const [descriptionError, setDescriptionError] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiEnable, setAienable] = useState(false);
 
-    
-
+  const isConnected = useIsConnected();
   const memoryNoteRef = useRef(null);
+  const maxChars = 200;
+  const remainingChars = maxChars - description.length;
+  const orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(20, iconSize);
+
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
@@ -78,7 +82,15 @@ const AddMemoryBoardNote = ({
     }
   };
 
-  React.useEffect(() => {
+  const getEnablevalues = async () => {
+    const enableAiIcon = await getUserFromStorageAsync(
+      'enabled_ai',
+    );
+    setAienable(enableAiIcon);
+  };
+
+  useEffect(() => {
+    getEnablevalues();
     if (handleModal) {
       const timeout = setTimeout(() => {
         memoryNoteRef.current?.focus();
@@ -173,13 +185,13 @@ const AddMemoryBoardNote = ({
     setDescription('');
   };
 
-const isConnected = useIsConnected();
+
 
   const aiHandler = async () => {
     const trimmedDescription = description.slice(0, 200);
     try {
-      Keyboard.dismiss(); // ✅ hide keyboard
-      setAiLoading(true); // ✅ start loader
+      Keyboard.dismiss();
+      setAiLoading(true);
       const response = await aiFunction(
         trimmedDescription,
         setMessageModalVisible,
@@ -196,73 +208,61 @@ const isConnected = useIsConnected();
 
   const handleCancelButton = () => {
     memoryNoteRef?.current.blur();
-   
-      setDescription('');
-      ModalVisible();
+    setDescription('');
+    ModalVisible();
   };
-  const maxChars = 200;
-  const remainingChars = maxChars - description.length;
-  const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+
+
+
   return (
- <>
+    <>
       <Modal
         animationType={Strings.FADE}
         supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}
-        style={{flex: 1,}}
+        style={{ flex: 1, }}
         onRequestClose={clearDescription}>
-                <KeyboardAvoidingView
-             style={{flex: 1}}
-             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-             >
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+        >
 
-        <View
-          style={styles.modalfirst}
-          >
-          <View style={styles.centeredView}>
-              <View
-                style={styles.settingsmodalView(orientation)}
+          <View style={styles.modalfirst}>
+            <View style={styles.centeredView}>
+              <View style={styles.settingsmodalView(orientation)}
                 pointerEvents={loading === true || aiLoading === true ? 'none' : 'auto'}>
+
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
                     text="Add Memory Board Note"
                   />
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                    {isConnected &&
-                        <View>
-                          {aiLoading ? (
-                            <ActivityIndicator size="small" color={Colors.blue7} />
-                          ) : (
-                            <TouchableOpacity onPress={aiHandler}testID='aiMemory'>
-                              <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                            </TouchableOpacity>)}
-                        </View>
-                    }
-                    <TouchableOpacity onPress={handleCancelButton} testID='memoryCancel'>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
-                  </View>
-                  </View>
+                  <AiEnableDisableHandler
+                    isConnected={isConnected}
+                    aiEnable={aiEnable}
+                    aiLoading={aiLoading}
+                    aiHandler={aiHandler}
+                    handleCancelButton={handleCancelButton}
+                    iconSizeValue={22}
+                  />
+                </View>
 
-                  {/* Note Label */}
-                  <Text
-                    style={{
-                      marginRight: 10,
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                      letterSpacing: LettersSpacing.NORMAL,
-                      color: Colors.Icon_black,
-                    }}
-                  >
-                    Note :
-                  </Text>
+                <Text
+                  style={{
+                    marginRight: 10,
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                    letterSpacing: LettersSpacing.NORMAL,
+                    color: Colors.Icon_black,
+                  }}
+                >
+                  Note :
+                </Text>
 
-                {/* Text Input */}
+
                 <View style={styles.memorycontainer}>
                   <TextInput
                     multiline
@@ -277,77 +277,63 @@ const isConnected = useIsConnected();
                   </Text>
                 </View>
 
-                  {/* Buttons */}
-                  <View style={styles.buttons}>
-                    <TouchableOpacity
-                      style={styles.cancelButton}
-                      onPress={handleCancelButton}
-                    >
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <Text style={styles.buttonText2(fontSize)}>{Strings.CANCEL}</Text>
-                        <CloseMainIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </View>
-                    </TouchableOpacity>
+                {/* Buttons */}
+                <View style={styles.buttons}>
+                  <TouchableOpacity style={styles.cancelButton}
+                    onPress={handleCancelButton}
+                  >
+                    <View style={styles.closeSaveBtn}>
+                      <Text style={styles.buttonText2(fontSize)}>{Strings.CANCEL}</Text>
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
-                    <TouchableOpacity
-                      style={styles.saveButton}
-                      onPress={async () => {
-                        const uuidNo = await generateUuidGlobal();
-                        saveMemoryBoardNote(uuidNo);
-                      }}
-                      disabled={loading || aiLoading}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {loading ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.blue7}
-                            style={{ marginRight: 5 }}
+                  <TouchableOpacity
+                    style={styles.saveButton}
+                    onPress={async () => {
+                      const uuidNo = await generateUuidGlobal();
+                      saveMemoryBoardNote(uuidNo);
+                    }}
+                    disabled={loading || aiLoading}>
+                    <View style={styles.closeSaveBtn}>
+                      {loading ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                          style={{ marginRight: 5 }}
+                        />
+                      ) : (
+                        <>
+                          <Text style={styles.buttonText(fontSize)}>
+                            {Strings.SAVE}
+                          </Text>
+                          <SaveIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
-                        ) : (
-                          <>
-                            <Text style={styles.buttonText(fontSize)}>
-                              {Strings.SAVE}
-                            </Text>
-                            <SaveIcon
-                              width={iconSizeValue}
-                              height={iconSizeValue}
-                            />
-                          </>
-                        )}
-                      </View>
-                    </TouchableOpacity>
-                  </View>
+                        </>
+                      )}
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
+            </View>
           </View>
         </KeyboardAvoidingView>
-      {messageModalVisible && (<ShowMessageModal
-        handleMessageModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-        }}
-        messageModalVisible={messageModalVisible}
-        showMessage={showMessage}
-      />
-    )}
-  </Modal>
-</>
-
+        {messageModalVisible && (<ShowMessageModal
+          handleMessageModal={() => {
+            setMessageModalVisible(false);
+            setShowMessage('');
+          }}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+        />
+        )}
+      </Modal>
+    </>
   );
 };
 
@@ -358,13 +344,6 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: Colors.modalbgColor,
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // The background shade
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -441,17 +420,6 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
-
-  textInput: {
-    // margin: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-    paddingBottom: 14,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 14,
-    // textAlignVertical: 'top',
-  },
-
   remainingCount: {
     position: 'absolute',
     bottom: 6,
@@ -460,4 +428,9 @@ const styles = StyleSheet.create({
     color: Colors.gray3,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+  closeSaveBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  }
 });

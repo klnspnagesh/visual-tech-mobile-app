@@ -44,19 +44,14 @@ import {
   ORIGINALWOMASTERFIELDS,
   getCountryCodeFromName,
 } from '../../utils/constants';
-
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-
 import UserAvatar from 'react-native-user-avatar';
-
-
 import {
   readMailsFromCust,
   workorderListAsync,
 } from '../../services/AuthService';
-// import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
 import EquipmentCard from '../equipment/components/EquipmentCard';
@@ -1170,61 +1165,28 @@ useEffect(() => {
                   )}
 
                   {isAddressVisible && (
-                    <>
-                      {WoData?.WorkOrderDetails?.woAdress
-                        ?.street_1 && (
-                          <View style={{ width: '150%' }}>
-                            <Text
-                              style={WoDetailsStyles.servicetypeTextstreet(
-                                fontSize,
-                              )}
-                              numberOfLines={1}>
-                              {
-                                WoData?.WorkOrderDetails?.woAdress
-                                  .street_1
-                              }
-                            </Text>
-                          </View>
-                        )}
-
-                       
+                    <View>
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            flexWrap: 'wrap',
-                            alignItems: 'center',
-                          }}>
-                         
-                   
-                          {WoData?.WorkOrderDetails?.woAdress?.state && (
+                          style={styles.addressView(orientation)}>
+                          {WoData?.WorkOrderDetails?.woAdress && (
                             <Text
-                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData?.WorkOrderDetails?.woAdress?.state},
+                              style={[
+                                WoDetailsStyles.servicetypeTextstreet(fontSize),
+                                { flexShrink: 1, flexWrap: 'wrap' },
+                              ]}>
+                              {[
+                                WoData?.WorkOrderDetails?.woAdress?.street_1,
+                                WoData?.WorkOrderDetails?.woAdress?.city,
+                                WoData?.WorkOrderDetails?.woAdress?.state,
+                                WoData?.WorkOrderDetails?.woAdress?.country,
+                                WoData?.WorkOrderDetails?.woAdress?.zip,
+                              ]
+                                .filter(Boolean)
+                                .join(', ')}
                             </Text>
-                          )}
-                                 {WoData?.WorkOrderDetails?.woAdress?.city && (
-                            <Text
-                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData?.WorkOrderDetails?.woAdress?.city},
-                            </Text>
-                          )}
-                          {WoData?.WorkOrderDetails?.woAdress?.zip && (
-                            <Text
-                              style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                              {WoData.WorkOrderDetails.woAdress?.zip},
-                            </Text>
-                          )}
-                           {WoData?.WorkOrderDetails?.woAdress?.country && (
-                            <View>
-                              <Text
-                                style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                                {WoData?.WorkOrderDetails?.woAdress.country}
-                              </Text>
-                            </View>
                           )}
                         </View>
-
-                    </>
+                    </View>
                   )}
 
                 
@@ -1892,7 +1854,7 @@ useEffect(() => {
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               isDetailsNotes: true,
-                              interfaceNo: route?.params?.interfacenumber,
+                              interfaceNo: route?.params?.interfacenumber ?  route?.params?.interfacenumber : sono,
                             },
                             navigation: navigation,
                           });
@@ -2183,8 +2145,11 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     resizeMode: 'contain',
   }),
-  wocomment:{ paddingHorizontal: 12, flexDirection: 'row',marginTop:1 }
-
-
-
+  wocomment:{ paddingHorizontal: 12, flexDirection: 'row',marginTop:1 },
+  addressView: orientation => ({
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    width: orientation == Varaitions.LANDSCAPE ? '115%' : '120%',
+  })
 });

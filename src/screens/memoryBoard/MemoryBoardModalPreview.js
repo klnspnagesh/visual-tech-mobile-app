@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -20,8 +20,6 @@ import {
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
-
-
 import {
   FontsFamily,
   LettersSpacing,
@@ -29,30 +27,24 @@ import {
   alignProps,
   FlexProps,
   FontsValues,
-  IconSizes,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import CustomIcon from '../../components/atoms/CustomIcon';
 import {
   addMemoryBoardNoteAsync,
   deleteMemoryBoardNoteAsync,
   UpdateTransactionsForDelete,
 } from '../../services/MemoryBoardNoteService';
-
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {findAndRemoveIfExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
-const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import {useRef} from 'react';
-
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
@@ -60,67 +52,63 @@ import UserIcon from '../../assets/Images/user.svg';
 import EquipmentIcon from '../../assets/Images/equipment.svg';
 import WrenchIcon from '../../assets/Images/Wrench.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
-import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
   handleModal,
   navigation,
   mBoardProps,
-  workflow,
-  equipment,
   preview,
   removeItem,
   workflowpreview,
   setIsInMemoryBoardState,
-  wolisttype,
   removeInMemoryBoard,
-  EQUIPMENTINFO,
-  eqptType,
   wodetails,
   eqptinfo,
   route,
   custtype,
-  customermbnote,
   pageName,
   onRefresh,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [description, setDescription] = React.useState('');
-  const [descriptionError, setDescriptionError] = React.useState(false);
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
-  const [loading, setLoading] = React.useState(false);
-  const [isRemoveProgress, setisRemoveProgress] = React.useState(false);
-  const [showMessage, setShowMessage] = React.useState('');
-  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
-  const [aiLoading, setAiLoading] = React.useState(false);
+  const [description, setDescription] = useState('');
+  const [descriptionError, setDescriptionError] = useState(false);
+  const [memoryBoardNote, setmemoryBoardNote] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [isRemoveProgress, setisRemoveProgress] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiEnable, setAienable] = useState(false);
   
 
   const IsConnected = useIsConnected();
-
-  const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
-
   const memoryPreviewNoteRef = useRef(null);
+  let orientation = HandleModeChange();
+  const maxChars = 200;
+  const remainingChars = maxChars - description?.length;
+  const iconSizeValue = increaseIconSize(20, iconSize);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
       () => {
         setKeyboardVisible(true);
       },
     );
-
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
       () => {
         setKeyboardVisible(false);
       },
     );
-
     return () => {
       keyboardDidShowListener.remove();
       keyboardDidHideListener.remove();
@@ -154,7 +142,6 @@ const MemoryBoardModalPreview = ({
               for (let i = 0; i < results.rows.length; i++) {
                 memoryNoteDataPreview.push(results.rows.item(i));
               }
-
               let mNote = memoryNoteDataPreview[0];
               const descText = mNote?.note;
               setDescription(descText);
@@ -171,28 +158,26 @@ const MemoryBoardModalPreview = ({
   );
 
 
-const aiHandler = async () => {
-  const trimmedDescription = description.slice(0, 200);
-  try {
-    Keyboard.dismiss();         // hide keyboard
-    setAiLoading(true);         // start loader
-
-    const response = await aiFunction(
-      trimmedDescription,
-      setMessageModalVisible,
-      setShowMessage
-    );
-
-    setDescription(response.slice(0, 200));
-  } catch (error) {
-    console.error(error);
-  } finally {
-    setAiLoading(false);        // stop loader
-  }
-};
+  const aiHandler = async () => {
+    const trimmedDescription = description.slice(0, 200);
+    try {
+      Keyboard.dismiss();
+      setAiLoading(true);
+      const response = await aiFunction(
+        trimmedDescription,
+        setMessageModalVisible,
+        setShowMessage
+      );
+      setDescription(response.slice(0, 200));
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
 
-  React.useEffect(() => {
+useEffect(() => {
     if (preview && preview.type === 'WORKORDER') {
       getMemoryInfoPreview(
         preview?.id ? preview.id : preview.reference_id,
@@ -213,21 +198,19 @@ const aiHandler = async () => {
       return;
     }
   }, [preview, getMemoryInfoPreview]);
+  
 
   const clearDescription = () => {
-    
     memoryPreviewNoteRef.current?.blur();
-      setDescription('');
+    setDescription('');
   };
 
-  let orientation = HandleModeChange();
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
     recentViewId = MathTruncHandler(recentViewId);
     try {
       setisRemoveProgress(true);
       let res = await findAndRemoveIfExists(woId, recentViewId);
-
       if (res) {
         await deleteMemoryBoardNoteAsync(
           woId,
@@ -236,7 +219,6 @@ const aiHandler = async () => {
           uuidNo,
         );
         await UpdateTransactionsForDelete(recentViewId);
-
         setIsInMemoryBoardState;
 
         if (preview?.work_order_workflow_id) {
@@ -287,25 +269,29 @@ const aiHandler = async () => {
 
   const handleCancelButton = () => {
     memoryPreviewNoteRef.current?.blur();
-     
-          setDescription('');
+    setDescription('');
     ModalVisible();
- 
+
   };
 
-  const maxChars = 200;
-  const remainingChars = maxChars - description?.length;
 
-  React.useEffect(() => {
+  const getEnablevalues = async () => {
+    const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI)
+    setAienable(enableAiIcon);
+  };
+
+
+  useEffect(() => {
+    getEnablevalues();
     if (handleModal) {
       const timeout = setTimeout(() => {
         memoryPreviewNoteRef.current?.focus();
       }, 100);
-      return () => {    clearTimeout(timeout)};
+      return () => { clearTimeout(timeout) };
     }
   }, [handleModal]);
 
-  const iconSizeValue = increaseIconSize(20, iconSize);
+
 
   const RemoveFromMemoryBoardContent = ({fontSize}) => (
     <View style={styles.mboardView}>
@@ -352,7 +338,7 @@ const aiHandler = async () => {
       <CloseRoundIcon
         width={iconSizeValue}
         height={iconSizeValue}
-        style={{marginLeft: 4}} // optional spacing between text & icon
+        style={{marginLeft: 4}}
       />
     </View>
   );
@@ -365,12 +351,12 @@ const aiHandler = async () => {
       propagateSwipe={true}
       visible={handleModal}
       onRequestClose={clearDescription}>
-              <KeyboardAvoidingView
-            //  style={{flex: 1}}
-             contentContainerStyle={{flexGrow: 1}}
-             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-             >
+      <KeyboardAvoidingView
+        //  style={{flex: 1}}
+        contentContainerStyle={{ flexGrow: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+      >
       <View
         style={styles.modalfirst}>
         <View style={styles.centeredView}>
@@ -417,21 +403,16 @@ const aiHandler = async () => {
                       </Text>
                     </View>
 
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                        {IsConnected &&
-                          <View>
-                            {aiLoading ? (
-                              <ActivityIndicator size="small" color={Colors.blue7} />
-                            ) : (
-                              <TouchableOpacity onPress={aiHandler} testID='woMBoard'>
-                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                              </TouchableOpacity>)}</View>}
-                      <TouchableOpacity
-                        onPress={handleCancelButton}
-                        disabled={isRemoveProgress}>
-                        <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                      </TouchableOpacity>
-                    </View>
+                  <AiEnableDisableHandler
+                    isConnected={IsConnected}
+                    aiEnable={aiEnable}
+                    aiLoading={aiLoading}
+                    aiHandler={aiHandler}
+                    handleCancelButton={handleCancelButton}
+                    disabled={isRemoveProgress}
+                    iconSizeValue={22}
+                  />
+
                   </View>
 
                   <View>
@@ -613,21 +594,15 @@ const aiHandler = async () => {
                       </Text>
                     </View>
 
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                        {IsConnected &&
-                          <View>
-                            {aiLoading ? (
-                              <ActivityIndicator size="small" color={Colors.blue7} />
-                            ) : (
-                              <TouchableOpacity onPress={aiHandler} testID='wFlowMBoard'>
-                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                              </TouchableOpacity>)}
-                            </View>
-                        }
-                    <TouchableOpacity onPress={handleCancelButton}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
-                    </View>
+                  <AiEnableDisableHandler
+                    isConnected={IsConnected}
+                    aiEnable={aiEnable}
+                    aiLoading={aiLoading}
+                    aiHandler={aiHandler}
+                    handleCancelButton={handleCancelButton}
+                    disabled={isRemoveProgress}
+                    iconSizeValue={22}
+                  />
                   </View>
 
                   <View>
@@ -803,21 +778,16 @@ const aiHandler = async () => {
                           : preview?.manufacturer_code}
                       </Text>
                     </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                    {IsConnected &&
-                          <View>
-                            {aiLoading ? (
-                              <ActivityIndicator size="small" color={Colors.blue7} />
-                            ) : (
-                              <TouchableOpacity onPress={aiHandler} testID='EqptMBoard'>
-                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                              </TouchableOpacity>)}
-                            </View>
-                        }
-                      <TouchableOpacity onPress={handleCancelButton}>
-                        <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                      </TouchableOpacity>
-                    </View>
+                  
+                  <AiEnableDisableHandler
+                    isConnected={IsConnected}
+                    aiEnable={aiEnable}
+                    aiLoading={aiLoading}
+                    aiHandler={aiHandler}
+                    handleCancelButton={handleCancelButton}
+                    disabled={isRemoveProgress}
+                    iconSizeValue={22} // optional
+                  />
                   </View>
                   <View style={{paddingHorizontal: 3}}>
                     <Text
@@ -998,21 +968,16 @@ const aiHandler = async () => {
                           : preview?.name}
                       </Text>
                     </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                     {IsConnected &&
-                          <View>
-                            {aiLoading ? (
-                              <ActivityIndicator size="small" color={Colors.blue7} />
-                            ) : (
-                              <TouchableOpacity onPress={aiHandler} testID='customerMBoard'>
-                                <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-                              </TouchableOpacity>)}
-                            </View>
-                        }
-                      <TouchableOpacity onPress={handleCancelButton}>
-                        <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                      </TouchableOpacity>
-                    </View>
+                 
+                  <AiEnableDisableHandler
+                    isConnected={IsConnected}
+                    aiEnable={aiEnable}
+                    aiLoading={aiLoading}
+                    aiHandler={aiHandler}
+                    handleCancelButton={handleCancelButton}
+                    disabled={isRemoveProgress}
+                    iconSizeValue={22} // optional
+                  />
                   </View>
                   <View>
                     <Text
@@ -1292,17 +1257,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderBottomWidth: 3,
   },
-
-  textInput: {
-    margin: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-    paddingBottom: 24, // give bottom space for the character counter
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 14,
-    textAlignVertical: 'top',
-  },
-
   remainingCount: {
     position: 'absolute',
     bottom: 6,

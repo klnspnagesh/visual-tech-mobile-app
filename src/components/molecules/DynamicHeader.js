@@ -468,8 +468,7 @@ const getTitleConfig = () => {
   }
 
   // Build prefix: use woName if available, else fallback
-  const rawPrefix =  woName  || `${Strings.WORKORDER3}`;
-
+  const rawPrefix =  woName  || `${Strings.WORKORDER4}`;
   // Truncate prefix if needed
   const truncatedPrefix =
     rawPrefix.length > maxPrefixLength

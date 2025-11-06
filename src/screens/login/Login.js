@@ -258,6 +258,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       create_equipment: responseData?.create_equipment === '1',
       create_contact: responseData?.create_contact === '1',
       communication_enable: responseData?.communication_enable === '1',
+      enabled_ai: responseData?.enabled_ai === '1',
       [Strings.TECHEMAIL]: responseData?.email,
       [Strings.VIEWLIMIT]: responseData?.viewLimit,
       [Strings.SPONSOR]: responseData?.sponsor,

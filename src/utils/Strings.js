@@ -22,6 +22,7 @@ export default {
   PORTRAIT: 'PORTRAIT',
   CHANGE: 'change',
   WINDOW: 'window',
+  ENABLEAI:'enabled_ai',
   //............Note search keys.............//
   CONTENT: 'content',
   NOTE: 'note',
@@ -164,6 +165,7 @@ export default {
   SAVE: 'Save',
   SAVE_AND_UPLOAD: 'Save and Upload',
   WORKORDER3: 'Work Order #',
+  WORKORDER4: 'Work Order',
   WORKORDERCUSTOMER: 'Customer #',
   SEARCHEQPT: 'Search Equipment',
   SEARCHCUSTOMER: 'Type a name',

@@ -356,7 +356,6 @@ const [showDots, setShowDots] = React.useState(false);
   }, [item]);
 
   const woInfo =  item?.woAdress ? item?.woAdress : item
-  console.log(woInfo,'woInfowoInfo')
   const fullAddress = [
     woInfo?.street_1 ? woInfo?.street_1 : woInfo?.address,
     woInfo?.city,
@@ -615,7 +614,6 @@ const [showDots, setShowDots] = React.useState(false);
                      >
                        <View onLayout={(e) => {
                          const totalWidth = e.nativeEvent.layout.width;
-                         console.log(totalWidth > scrollWidth, '  ', totalWidth, scrollWidth)
                          setShowDots(totalWidth > scrollWidth);
                        }} key={orientationKey}
                          style={{
@@ -812,7 +810,7 @@ const [showDots, setShowDots] = React.useState(false);
                 ) : (
                   ''
                 )}
-                <View style={{marginTop: 4}}>
+                <View style={{marginTop: 4,paddingHorizontal:10}}>
                   <WoListAttachments
                     attachmentList={item?.attachments}
                     data={item}

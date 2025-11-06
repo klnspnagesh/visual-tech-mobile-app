@@ -3,13 +3,11 @@ import {
   View,
   Modal,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   StyleSheet,
   TextInput,
   Alert,
   Platform,
   ActivityIndicator,
-  Dimensions,
   Keyboard,
   Text,
   useColorScheme,
@@ -46,13 +44,12 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -86,26 +83,28 @@ const AddEditNoteNewModal = ({
   const [title, setTitle] = useState('');
   const [noteId, setNoteId] = useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] = useState(false);
-    const [aiLoading, setAiLoading] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiEnable, setAienable] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [inputHeight, setInputHeight] = useState(100); // initial height
+  const [openModal, setOpenModal] = useState(NoteModalVisible)
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+
+
+
   const {width, height} = useWindowDimensions()
-
-
-     const colorScheme = useColorScheme();
-
   const orientation = HandleModeChange();
   const uuid = Uuid();
   const isConnected = useIsConnected();
-
   const noteRef = useRef(null);
+  const iconSizeValue = increaseIconSize(20, iconSize);
+
+
   const getWorkOrdersDetails = useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     await getWorkorderDetailsasync(sono, user, custNo);
   }, [sono, custNo]);
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [inputHeight, setInputHeight] = useState(100); // initial height
-  const [openModal, setOpenModal] = useState(NoteModalVisible)
-  const [showMessage, setShowMessage] = React.useState('');
-  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -123,7 +122,13 @@ const AddEditNoteNewModal = ({
     };
   }, [keyboardVisible]);
 
+const getEnablevalues = async () => {
+    const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI);
+    setAienable(enableAiIcon);
+};
+
   useEffect(() => {
+    getEnablevalues();
     getWorkOrdersDetails();
     setDiscription(flag ? '' : item?.content || item?.note);
     setTitle(item?.title ? item?.title : '');
@@ -582,7 +587,7 @@ const AddEditNoteNewModal = ({
     }
   };
              
-  const iconSizeValue = increaseIconSize(20, iconSize);
+ 
   return (
     <Modal
       animationType={Strings.FADE}
@@ -590,58 +595,43 @@ const AddEditNoteNewModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={openModal}
-      style={{flex: 1}}>
-          <KeyboardAvoidingView
-                     style={{flex: 1}}
-                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                    //  keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
-                     >
+      style={{ flex: 1 }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <View style={styles.modalOverlay}>
- 
-      <View
-        
-        style={styles.modalfirst}>
-        <View style={styles.centeredView}>
-            <View
-              style={styles.settingsmodalView(
-                orientation,
-                inputHeight,
-                keyboardVisible,
-                width,
-                height
-              )}
-              pointerEvents={ noteLoading || aiLoading ? 'none' : 'auto'}>
-              <View style={styles.settingstxtView}>
-                <CustomText
-                  txtStyle={styles.headertext(fontSize)}
-                  text={isEdited ? `Edit Note` : `Add Note`}
-                />
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                  
-                    {isConnected && (
-                      <View>
-                        {aiLoading ? (
-                          <ActivityIndicator size="small" color={Colors.blue7} />
-                        ) : (
-                          <TouchableOpacity onPress={aiHandler} testID='aiIcon'>
-                            <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
-                          </TouchableOpacity>
-                        )}
-                      </View>
-                    )}
-
-                  <TouchableOpacity onPress={handleCancelButton} testID='close'>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {/* TEXT INPUT */}
+          <View style={styles.modalfirst}>
+            <View style={styles.centeredView}>
               <View
-                style={[
-                  styles.memorycontainer,
-                  {minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 0},
-                ]}>
+                style={styles.settingsmodalView(
+                  orientation,
+                  inputHeight,
+                  keyboardVisible,
+                  width,
+                  height
+                )}
+                pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
+                <View style={styles.settingstxtView}>
+                  <CustomText
+                    txtStyle={styles.headertext(fontSize)}
+                    text={isEdited ? `Edit Note` : `Add Note`}
+                  />
+
+                  <AiEnableDisableHandler
+                    isConnected={isConnected}
+                    aiEnable={aiEnable}
+                    aiLoading={aiLoading}
+                    aiHandler={aiHandler}
+                    handleCancelButton={handleCancelButton}
+                    iconSizeValue={22} // optional
+                  />
+
+                </View>
+
+                <View style={[ styles.memorycontainer,
+                    {minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 0},
+                  ]}>
                   <TextInput
                     multiline
                     placeholder="Please enter description."
@@ -658,73 +648,69 @@ const AddEditNoteNewModal = ({
                     }}
                     ref={noteRef}
                   />
-              </View>
+                </View>
 
-              {/* BUTTONS */}
-              <View style={styles.buttons}>
-                <TouchableOpacity
-                testID='cancelNote'
-                  onPress={handleCancelButton}
-                  style={styles.cancelButton}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <Text style={styles.buttonText2(fontSize)}>
-                      {Strings.CANCEL}
-                    </Text>
-                    <CloseMainIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
-                  </View>
-                </TouchableOpacity>
 
-                {noteLoading  ? (
-                  <View style={styles.saveButton}>
-                    <ActivityIndicator size={'small'} color={Colors.blue7} />
-                  </View>
-                ) : (
+                <View style={styles.buttons}>
                   <TouchableOpacity
-                    style={styles.saveButton}
-                    disabled={aiLoading}
-                    onPress={
-                      isWorkflowsAdd && isWorkflows
-                        ? forWorkflowAddNote
-                        : isWorkflows
-                        ? forWorkflowEditNote
-                        : addEditNoteFun
-                    }>
-                    <Text style={styles.buttonText(fontSize)}>
-                      {Strings.SAVE}
-                    </Text>
-                    <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                    testID='cancelNote'
+                    onPress={handleCancelButton}
+                    style={styles.cancelButton}>
+                    <View
+                      style={styles.cancelViewBtn}>
+                      <Text style={styles.buttonText2(fontSize)}>
+                        {Strings.CANCEL}
+                      </Text>
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </View>
                   </TouchableOpacity>
-                )}
+
+                  {noteLoading ? (
+                    <View style={styles.saveButton}>
+                      <ActivityIndicator size={'small'} color={Colors.blue7} />
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      style={styles.saveButton}
+                      disabled={aiLoading}
+                      onPress={
+                        isWorkflowsAdd && isWorkflows
+                          ? forWorkflowAddNote
+                          : isWorkflows
+                            ? forWorkflowEditNote
+                            : addEditNoteFun
+                      }>
+                      <Text style={styles.buttonText(fontSize)}>
+                        {Strings.SAVE}
+                      </Text>
+                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                    </TouchableOpacity>
+                  )}
+                </View>
               </View>
             </View>
+          </View>
         </View>
-      </View>
-</View>
-</KeyboardAvoidingView>
+      </KeyboardAvoidingView>
       {noteCannotBeSavedModal && (<NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
         props3={noteCannotBeSavedModal}
         navigation={navigation}
       />
-    )}
-    {messageModalVisible && (
-      <ShowMessageModal
-        handleMessageModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-        }}
-        messageModalVisible={messageModalVisible}
-        showMessage={showMessage}
-      />
-    )}
+      )}
+      {messageModalVisible && (
+        <ShowMessageModal
+          handleMessageModal={() => {
+            setMessageModalVisible(false);
+            setShowMessage('');
+          }}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+        />
+      )}
     </Modal>
   );
 };
@@ -737,7 +723,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
   flex: 1,
-  backgroundColor: 'rgba(0, 0, 0, 0.5)', // This adds the dimmed background
+  backgroundColor: 'rgba(0, 0, 0, 0.5)',
   justifyContent: 'center',
   alignItems: 'center',
 },
@@ -831,5 +817,10 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
     height: '70%',
+  },
+  cancelViewBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   }
 });

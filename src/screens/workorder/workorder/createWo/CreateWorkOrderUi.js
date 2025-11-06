@@ -110,6 +110,7 @@ import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { secretKeys } from '../../../../config/Environment';
+import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
 
 
 let previousDate = new Date();
@@ -153,6 +154,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
+  const [aiEnable, setAienable] = useState(false);
   const ContextData = WorkOrderUseContext();
 
  
@@ -258,6 +260,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     ContextData.handleContactModal();
   };
 
+  const isConnected = useIsConnected();
+
   const showWorkOrderSectionsHandle = React.useCallback(async () => {
     setInfoViewExpanded(!InfoViewExpanded);
     setContactsViewExpanded(!ContactsViewExpanded);
@@ -279,7 +283,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const title =
     (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
       ? 'Create Work Order'
-      : `Work Order #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
+      : ` ${route?.params?.woName ? route?.params?.woName : `Work Order #`} #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
 
 const roundUpToNextHalfHour = timeString => {
   // Parse the given time (e.g., "2:35 PM")
@@ -543,8 +547,14 @@ const roundUpToNextHalfHour = timeString => {
     });
   }, []);
 
+    const getEnablevalues = async () => {
+      const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI);
+      setAienable(enableAiIcon);
+    };
+
 
   React.useEffect(() => {
+    getEnablevalues();
     getAllAssignments();
     getAdditionalFields();
   }, [getAdditionalFields]);
@@ -1978,22 +1988,16 @@ const handleBackButtonModal = () => {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            onPress={aiFunction}
-            testID="woAiIcon"
-            disabled={Boolean(activeDropdownId) || aiLoading}
-            style={{ opacity: aiLoading ? 0.6 : 1 }}>
-
-            <View style={CreateWoUiStyles.moleculeIcon}>
-              {aiLoading ? (
-                <View style={{justifyContent:'center',alignItems:'center'}}>
-                <ActivityIndicator size="small" color={Colors.blue7} style={{height:26,width:26,marginTop:1}} />
-                </View>
-              ) : (
-                <MoleculeIcon width={26} height={26} style={{ marginTop: 2 }} />
-              )}
-            </View>
-          </TouchableOpacity>
+          <View style={CreateWoUiStyles.moleculeIcon}>
+            <AiEnableDisableHandler
+              isConnected={isConnected}
+              aiEnable={aiEnable}
+              aiLoading={aiLoading}
+              aiHandler={aiFunction}
+              iconSizeValue={22} // optional
+              showCloseButton={false}
+            />
+          </View>
 
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
