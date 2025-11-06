@@ -70,6 +70,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
 
 import AddIcon from '../../assets/Images/plus.svg';
+import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 
 const DynamicHeader = ({
@@ -516,7 +517,7 @@ const config = getTitleConfig();
         return (
           <View style={buttonContainerStyle}>
             <TouchableOpacity onPress={handleAttachModal}>
-              <AddIcon width={25} height={25} />
+              <GalleryAddIcon width={25} height={25} />
             </TouchableOpacity>
           </View>
         );
