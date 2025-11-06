@@ -55,6 +55,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
+import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
@@ -508,7 +509,7 @@ const expandAllCustomersHandle = () => {
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
                         <TouchableOpacity onPress={() => getActionOnHeader()} testID='CustLibAdd'>
-                          <AddIcon width={26} height={26} />
+                          <GalleryAddIcon width={26} height={26} />
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
                         <TouchableOpacity testID='CustEqptAdd'

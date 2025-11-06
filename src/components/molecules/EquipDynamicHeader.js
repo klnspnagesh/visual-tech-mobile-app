@@ -67,6 +67,7 @@ import Add_Icon from '../../assets/Images/Addimg.png';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
+import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../MathTruncHandler';
 
@@ -611,7 +612,7 @@ const EquipDynamicHeader = ({
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
                 <TouchableOpacity onPress={handleAttachModal} testID='EqptLibrary'>
-                  <AddIcon width={iconSizeValue} height={iconSizeValue} />
+                  <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               )}
             </View>
