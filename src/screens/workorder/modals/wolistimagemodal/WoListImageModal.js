@@ -85,7 +85,6 @@ export const WoListImageModal = ({
   const [toastMessage, setToastMessage] = React.useState('');
   const [toastVisible, setToastVisible] = React.useState(false);
   const [videoEnded, setVideoEnded] = React.useState(false);
-  const [isFullScreen, setIsFullScreen] = React.useState(false);
   const [lastTapTime, setLastTapTime] = React.useState(0);
   const [zoomPercentage, setZoomPercentage] = React.useState(0);
   const [userName, setUserNmae] = React.useState('');
@@ -97,7 +96,7 @@ export const WoListImageModal = ({
 
   // Dynamic image size
   const imageMaxWidth = isLandscape ? deviceWidth * 0.6 : deviceWidth * 0.8;
-  const imageMaxHeight = isLandscape ? deviceHeight * 0.6 : deviceHeight * 0.5;
+  const imageMaxHeight = isLandscape ? deviceHeight * 0.6 : deviceHeight * 0.3;
 
   React.useEffect(() => {
     if (handleImage) {
@@ -139,11 +138,6 @@ export const WoListImageModal = ({
         setShowControls(false);
       }, 5000);
     }
-  };
-
-  // --- Full-Screen Toggle ---
-  const toggleFullScreen = () => {
-    setIsFullScreen((prev) => !prev);
   };
 
   // --- Handle Next/Previous ---
@@ -406,6 +400,7 @@ export const WoListImageModal = ({
                     flexDirection: 'row',
                     alignItems: 'center',
                     backgroundColor: Colors.gray4,
+                    maxHeight:orientation === Varaitions.LANDSCAPE ? '60%' : '80%',
                   },
                 ]}>
                 <TouchableOpacity
@@ -441,19 +436,11 @@ export const WoListImageModal = ({
                   {
                     flexDirection: 'row',
                     backgroundColor: Colors.gray4,
-                    ...(isFullScreen && {
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      zIndex: 1000,
-                      backgroundColor: 'black',
-                    }),
+                    maxHeight:orientation === Varaitions.LANDSCAPE ? '50%' : '80%',
                   },
                 ]}>
                 {/* Show nav buttons only if NOT in full screen */}
-                {/* {!isFullScreen && ( */}
+               
                 <TouchableOpacity
                   onPress={handlePrevious}
                   disabled={Index <= 0}
@@ -463,18 +450,12 @@ export const WoListImageModal = ({
                   ]}>
                   <RightChevronIcon width={28} height={28} />
                 </TouchableOpacity>
-                {/* // )} */}
 
                 {/* Image Container */}
                 <View
                   style={[
                     styles.imagePadding,
-                    isFullScreen && {
-                      flex: 1,
-                      width: '100%',
-                      height: '100%',
-                      margin: 0,
-                    },
+               
                   ]}>
                   <ReactNativeZoomableView
                     key={Index}
@@ -482,8 +463,8 @@ export const WoListImageModal = ({
                     minZoom={1}
                     initialZoom={1}
                     zoomStep={0.5}
-                    contentWidth={isFullScreen ? '100%' : imageMaxWidth}
-                    contentHeight={isFullScreen ? '100%' : imageMaxHeight}
+                    contentWidth={imageMaxWidth}
+                    contentHeight={imageMaxHeight}
                     onZoomAfter={(
                       event,
                       gestureState,
@@ -495,10 +476,7 @@ export const WoListImageModal = ({
                     }}
                     style={[
                       styles.zoomView,
-                      isFullScreen && {
-                        width: '100%',
-                        height: '100%',
-                      },
+                
                     ]}>
                     <Image
                       source={{
@@ -507,11 +485,11 @@ export const WoListImageModal = ({
                         )
                           ? `file://${activeObject.original_file_path}`
                           : `${activeObject.original_file_path}`,
-                        cache: 'reload', // or remove 'cache' entirely
+                      
                       }}
                       style={{
-                        width: isFullScreen ? '100%' : imageMaxWidth,
-                        height: isFullScreen ? '100%' : imageMaxHeight,
+                        width:  imageMaxWidth,
+                        height:  imageMaxHeight,
                         resizeMode: 'contain',
                       }}
                     />
@@ -519,7 +497,6 @@ export const WoListImageModal = ({
                 </View>
 
                 {/* Show next button only if NOT in full screen */}
-                {/* {!isFullScreen && ( */}
                 <TouchableOpacity
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
@@ -529,9 +506,7 @@ export const WoListImageModal = ({
                   ]}>
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
-                {/* )} */}
 
-                {/* Zoom / Exit Button */}
               </View>
             ) : activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
               <View style={styles.audioContainer}>
@@ -563,16 +538,6 @@ export const WoListImageModal = ({
               <Text>{Strings.UNKNOWNFILE}</Text>
             )}
 
-            {/* Zoom Percentage */}
-
-            {/* <TouchableOpacity
-              onPress={() => setIsFullScreen((prev) => !prev)}
-              style={{ padding: 10 }}
-            >
-              <Text style={{ color: 'black' }}>
-                {isFullScreen ? 'Close' : 'Zoom'}
-              </Text>
-            </TouchableOpacity> */}
 
             {activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) && (
               <View
@@ -616,15 +581,18 @@ export const WoListImageModal = ({
                 //   });
                 // }}
               >
-                <View>
+                <View style={{width:'100%'}}>
                   <View
                     style={{
                       flexDirection: 'row',
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={[styles.footerText,{width:'90%'}]} numberOfLines={1}>
-                      WorkOrder<Text>#{activeObject?.reference_id}</Text>
+                      <View style={{flexWrap:'wrap',width:'80%'}}>
+ <Text style={[styles.footerText,{width:'100%'}]} numberOfLines={1}>
+                      {referenceTypeLabels[activeObject?.reference_type]}
                     </Text>
+                      </View>
+                   
                      
                     <WoIcon
                       width={20}
@@ -632,8 +600,8 @@ export const WoListImageModal = ({
                       style={{marginLeft: 6, marginTop: 3}}
                     />
                   </View>
-                  <Text>
-                    {referenceTypeLabels[activeObject?.reference_type] ||
+                  <Text numberOfLines={1}>
+                    {`#${activeObject?.reference_id}` ||
                       'Unknown'}
                   </Text>
                 </View>
@@ -863,7 +831,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   footerText: {
-    textAlign: 'center',
+    // textAlign: 'center',
     fontSize: 14,
     color: Colors.blue7,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD
