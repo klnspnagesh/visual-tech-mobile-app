@@ -2252,6 +2252,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                   completeStepLevel={completeStepLevel}
                   interfacenumber={route?.params?.interfacenumber}
                   viewFormRequired={viewFormRequired}
+                  replaceWorkflowStep={replaceWorkflowStep}
                 />
                   {createEqpenable === true && (
                     <View style={styles.addequipmentimg}>

@@ -40,6 +40,7 @@ export default function ViewFormIconButton({
   completeStepLevel,
   interfacenumber,
   viewFormRequired,
+  replaceWorkflowStep,
 }) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false); // NEW: loading state
@@ -65,7 +66,7 @@ export default function ViewFormIconButton({
         workorder_step_id: wostepid,
       } = item;
 
-      const dataFlag = checkStepRules({ item, flag: true });
+      const dataFlag = checkStepRules({ item, flag: true, replaceWorkflowStep, it: formItem, isConnected });
 
       try {
         const masterFieldData = await getAllMasterfields();

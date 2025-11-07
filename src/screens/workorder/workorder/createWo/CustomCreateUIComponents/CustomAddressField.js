@@ -6,6 +6,7 @@ import Colors from '../../../../../utils/Colors';
 import EquipmentUiStyles from '../../../../equipment/EquipmentUiStyles';
 import { alignProps, FontsValues } from '../../../../../utils/Values';
 import { Varaitions } from '../../../../../utils/constants';
+import CreateWoUiStyles from '../CreateWoUiStyles';
 
 
 const CustomAddressField = ({
@@ -47,7 +48,10 @@ const CustomAddressField = ({
         pointerEvents={fieldDisabled ? 'none' : 'auto'}>
         <View style={EquipmentUiStyles.textinputIcon}>
           <TextInput
-            style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+            style={[
+              CreateWoUiStyles.custEquipNbrInput(
+                fontSize,
+              )]}
             placeholder={`Please enter ${placeholder.toLowerCase()}`}
             placeholderTextColor={Colors.black}
             editable={!Boolean(activeDropdownId)}
@@ -75,7 +79,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: FontsValues.SMALLSEMI,
         paddingLeft: 5,
         height: 37,
-        width: orientation === Varaitions.LANDSCAPE ? '98%' : '96%',
+        width: '100%',
         borderWidth: 1,
         borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
         alignSelf: alignProps.SELFCENTER,

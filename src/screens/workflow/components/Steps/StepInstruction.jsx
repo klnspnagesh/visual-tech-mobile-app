@@ -6,7 +6,7 @@ import { EventRegister } from 'react-native-event-listeners';
 
 const StepInstruction = ({item}) => {
     const {fontSize} = useFontSize()
-    const [showInstructions, setShowInstructions] = React.useState(false);
+    const [showInstructions, setShowInstructions] = React.useState(true);
 
     useEffect(() => {
     const showInst = EventRegister.addEventListener(

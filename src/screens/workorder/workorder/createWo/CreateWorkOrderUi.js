@@ -1340,7 +1340,7 @@ const fetchFormattedPhone = async (contactList) => {
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
-
+scrollToOriginal();
       const getWorkOrderName = () => {
         return workOrderData?.name?.trim()
           || route?.params?.woName?.trim()
@@ -2341,7 +2341,7 @@ const handleBackButtonModal = () => {
                                 </View>
                               </View>
                             )}
-                            <View>
+                            <View style={{marginHorizontal:8}}>
                               <CustomAddressField
                                 fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
                                 labelKey="city_Err"

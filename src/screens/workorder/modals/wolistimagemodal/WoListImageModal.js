@@ -45,6 +45,7 @@ import RightChevronIcon from '../../../../assets/Images/left_chevron.svg';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import VideoComponent from './VideoComponent';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
+import db from '../../../../sqlDatabase/SqliteMainDb';
 
 
 export const WoListImageModal = ({
@@ -88,8 +89,7 @@ export const WoListImageModal = ({
   const [lastTapTime, setLastTapTime] = React.useState(0);
   const [zoomPercentage, setZoomPercentage] = React.useState(0);
   const [userName, setUserNmae] = React.useState('');
-
-
+const [referenceTypeName, setReferenceTypeName] = React.useState('');
   const videoRef = React.useRef(null);
   const controlsTimeout = React.useRef(null);
   const lastIndex = workOrderAttachments?.length - 1;
@@ -98,11 +98,87 @@ export const WoListImageModal = ({
   const imageMaxWidth = isLandscape ? deviceWidth * 0.6 : deviceWidth * 0.8;
   const imageMaxHeight = isLandscape ? deviceHeight * 0.6 : deviceHeight * 0.3;
 
+const getReferenceTypeNameofAttach = () => {
+  const respectedType = referenceTypeLabels[activeObject?.reference_type];
+
+  if (respectedType === 'Work Order') {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT name FROM work_order WHERE work_order_id = ?',
+        [Number(activeObject?.reference_id)],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const name = results.rows.item(0).name;
+            console.log('Work Order Name:', name);
+            // You can use or set the name here
+            setReferenceTypeName(name);
+          } else {
+            console.log('No work order found for this ID');
+          }
+        },
+        (_, error) => {
+          console.error('SQL SELECT error:', error);
+          return false; // important: return false to indicate error handled
+        }
+      );
+    });
+  }
+  else if(respectedType === 'Work Order Step'){
+      db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
+        [Number(activeObject?.reference_id)],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const Attribute = results.rows.item(0).attribute;
+            const JsonAttribute = JSON.parse(Attribute)
+const name = JsonAttribute[0].step_name
+            console.log('Work Order Name:', name);
+            // You can use or set the name here
+             setReferenceTypeName(name);
+          } else {
+            console.log('No work order found for this ID');
+          }
+        },
+        (_, error) => {
+          console.error('SQL SELECT error:', error);
+          return false; // important: return false to indicate error handled
+        }
+      );
+    });
+  }
+  else if(respectedType === 'Equipment')
+  {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT equipment_type FROM equipment WHERE equipment_id = ?',
+        [Number(activeObject?.reference_id)],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const name = results.rows.item(0).equipment_type;
+            console.log('Work Order Name:', name);
+            // You can use or set the name here
+            setReferenceTypeName(name);
+          } else {
+            console.log('No work order found for this ID');
+          }
+        },
+        (_, error) => {
+          console.error('SQL SELECT error:', error);
+          return false; // important: return false to indicate error handled
+        }
+      );
+    });
+  }
+};
+        
+
   React.useEffect(() => {
     if (handleImage) {
       setLoading(false);
     }
-  }, [handleImage]);
+    getReferenceTypeNameofAttach()
+  }, [handleImage,handleImageIndex]);
 
   React.useEffect(() => {
     return SoundPlayer.stop();
@@ -177,40 +253,6 @@ export const WoListImageModal = ({
 
   const progress = duration > 0 ? currentPosition / duration : 0;
 
-  // --- Storage Permission ---
-  // const requestStoragePermission = async () => {
-  //   try {
-  //     if (Platform.OS === 'android') {
-  //       if (Platform.Version >= 33) {
-  //         const readImages = await PermissionsAndroid.request(
-  //           PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
-  //         );
-  //         const readVideos = await PermissionsAndroid.request(
-  //           PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
-  //         );
-  //         if (readImages === PermissionsAndroid.RESULTS.GRANTED || readVideos === PermissionsAndroid.RESULTS.GRANTED) {
-  //           return true;
-  //         } else {
-  //           showToast('Permission Denied. This app needs permission to access media files.');
-  //           return false;
-  //         }
-  //       } else {
-  //         const granted = await PermissionsAndroid.request(
-  //           PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
-  //         );
-  //         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-  //           return true;
-  //         } else {
-  //           showToast('Permission Required. Please grant storage access to download files.');
-  //           return false;
-  //         }
-  //       }
-  //     }
-  //     return true;
-  //   } catch (error) {
-  //     return false;
-  //   }
-  // };
 
   const getUserFromStorage = React.useCallback(async () => {
     const loginuserName = await getUserFromStorageAsync(Strings.TECH_NAME);
@@ -488,8 +530,8 @@ export const WoListImageModal = ({
                       
                       }}
                       style={{
-                        width:  imageMaxWidth,
-                        height:  imageMaxHeight,
+                        width:  deviceWidth*0.8,
+                        height:  deviceHeight*0.7,
                         resizeMode: 'contain',
                       }}
                     />
@@ -601,7 +643,7 @@ export const WoListImageModal = ({
                     />
                   </View>
                   <Text numberOfLines={1}>
-                    {`#${activeObject?.reference_id}` ||
+                    {referenceTypeName ||
                       'Unknown'}
                   </Text>
                 </View>
@@ -747,6 +789,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    
 
   },
   headerCenterTextView: { width: '60%', height: 40, justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
