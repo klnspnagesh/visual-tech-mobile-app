@@ -8,6 +8,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { ChildSerisStepsStyles } from '../../ChildSerisStepsStyles';
 import { ChildrenworkflowStyles } from '../../ChildrenworkflowStyles';
 import { ContentTypes } from '../../../../utils/constants';
+import Colors from '../../../../utils/Colors';
 
 const RenderStepNameView = ({item, isChildren=false}) => {
     const orientation = HandleModeChange();
@@ -21,10 +22,13 @@ const RenderStepNameView = ({item, isChildren=false}) => {
       <View style={isChildren ? ChildSerisStepsStyles.nameTextView(orientation) : WorkflowLatestStyles.nameTextView(orientation)}>
         <View style={styles.flexRowAlignCenter}>
           <Text style={isChildren ? ChildSerisStepsStyles.StepName(fontSize) : WorkflowLatestStyles.StepName(fontSize)}>
-            {item?.name}: {item?.type === ContentTypes.CREATESERIES && `(${completedChildrenSteps}/${item?.children?.length + 1})`}
+            {item?.name}: 
             {item?.step_required && (
               <Text style={isChildren ? ChildrenworkflowStyles.required(fontSize) : WorkFlowStyles.required(fontSize)}> *</Text>
             )}
+            {item?.type === ContentTypes.CREATESERIES && 
+            (<Text style={{ color: Colors.gray10,fontSize:12}}>{' '}({completedChildrenSteps}/{item?.children?.length + 1})</Text>)
+            }
           </Text>
           {item?.resallowCustomerView && (
             <EyeIcon

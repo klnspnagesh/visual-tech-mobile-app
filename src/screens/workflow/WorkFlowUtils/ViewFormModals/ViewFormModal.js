@@ -1,6 +1,6 @@
 
 import React, { useMemo, useState, useCallback } from 'react';
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
 import { Menu, Divider, TouchableRipple } from 'react-native-paper';
 import ViewFormIcon from '../../../../assets/Images/View_Form_Icon.svg';
 import ViewFormIconRed from '../../../../assets/Images/ViewFormIconRed.svg';
@@ -11,7 +11,7 @@ import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { getPdfmapping_fields } from '../viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { notesTagsTypes } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -66,7 +66,7 @@ export default function ViewFormIconButton({
         workorder_step_id: wostepid,
       } = item;
 
-      const dataFlag = checkStepRules({ item, flag: true, replaceWorkflowStep, it: formItem, isConnected });
+      const dataFlag = checkStepRules({ item, flag: true, replaceWorkflowStep, it: formItem, autoCheck: item?.type !== ContentTypes.CHECKBOX, });
 
       try {
         const masterFieldData = await getAllMasterfields();
@@ -212,6 +212,12 @@ export default function ViewFormIconButton({
           </React.Fragment>
         ))}
       </Menu>
+      {loading && (<Modal
+        visible={loading}
+        transparent
+      >
+
+      </Modal>)}
     </View>
   );
 }

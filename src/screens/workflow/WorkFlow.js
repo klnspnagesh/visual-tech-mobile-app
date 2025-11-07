@@ -2225,14 +2225,14 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                       { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },
                       ]}>
                     <Text
-                      numberOfLines={2}
+                      // numberOfLines={2}
                       style={[
                         WorkFlowStyles.workflownameView(fontSize),
                         { flexShrink: 1, marginRight: 4 },
                       ]}
                     >
                       {section.workflow_name} :
-                      <Text style={{ color: Colors.gray4,fontSize:12 }}>
+                      <Text style={{ color: Colors.gray10,fontSize:12 }}>
                         {` (${completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
                       </Text>
                     </Text>

@@ -157,8 +157,9 @@ handleIsFromPinManager(true)
   transparent={true}
   visible={handleModal}
   onRequestClose={ModalVisible}
+  onDismiss={ModalVisible}
 >
-  <TouchableWithoutFeedback onPress={ModalVisible}>
+  <TouchableWithoutFeedback>
     <View style={styles.modalOverlay}>
       <View
         style={[

@@ -503,14 +503,13 @@ const EquipmentWorkFlows = ({
                             <Text
                               numberOfLines={1}
                               style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALLMEDIUM,
-                                  fontSize,
-                                ),
+                                fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
                                 color: Colors.black2,
                                 letterSpacing: LettersSpacing.NORMAL,
                               }}>
-                              {'#' + it?.interface_number}
+                              {it?.interface_number && it?.interface_number.trim() !== ''
+                                ? `#${it?.interface_number}`
+                                : `#${it?.work_order_id}`}
                             </Text>
                           </View>
                         </View>
