@@ -6,10 +6,6 @@ import Strings from '../../../utils/Strings';
 import {FilterStyles} from '../../workorder/filters/FilterStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-const FilterImg = '../../../assets/Images/FilterIcon.png';
-const CalendarImg = '../../../assets/Images/Calender.png';
-const StatusImg = '../../../assets/Images/Status.png';
-
 const CommunicationFilters = ({
   handleCTypefilter,
   handleCDatefilter,
@@ -23,7 +19,7 @@ const CommunicationFilters = ({
         text={Strings.COMMUNICATION_TYPE}
         textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCTypefilter}
-        imageUrl={require(FilterImg)}
+        imageUrl={require('../../../assets/Images/FilterIcon.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle}
       />
       <CustomButton
@@ -31,7 +27,7 @@ const CommunicationFilters = ({
         text={Strings.DATE}
         textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCDatefilter}
-        imageUrl={require(CalendarImg)}
+        imageUrl={require('../../../assets/Images/Calender.png')}
         imageStyle={CommunicationFiltersStyle.iconStyle3}
       />
       <CustomButton
@@ -39,7 +35,7 @@ const CommunicationFilters = ({
         text={Strings.STATUS}
         textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCStatusFilter}
-        imageUrl={require(StatusImg)}
+        imageUrl={require('../../../assets/Images/Status.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle2}
       />
     </View>
