@@ -556,9 +556,9 @@ const Navigation = ({navData}) => {
       {isPinVerified ? (
         <NavigationContainer
           key={'app'}
-          initialState={navData ?? undefined}
+          // initialState={navData ?? undefined}
           onStateChange={async state => {
-            await saveUserInLocalStorageAsync(state, Strings.PERSISTENCE_KEY);
+            // await saveUserInLocalStorageAsync(state, Strings.PERSISTENCE_KEY);
           }}>
           <Stack.Navigator>
             <Stack.Screen

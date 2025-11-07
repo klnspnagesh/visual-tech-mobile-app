@@ -16,7 +16,7 @@ import Strings from '../../../../utils/Strings';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import RNFS from 'react-native-fs';
 import { PDFDocument } from 'pdf-lib';
-import { getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
+import { formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';

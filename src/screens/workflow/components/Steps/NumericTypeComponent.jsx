@@ -1540,6 +1540,9 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 ? 12
                                 : 50
                             } // Optionally set max length for placeholder
+                          returnKeyType="done"
+                          submitBehavior="submit"
+                          onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
                           />
   
                           {genericFieldError.phoneNumber?.length > 0 && (

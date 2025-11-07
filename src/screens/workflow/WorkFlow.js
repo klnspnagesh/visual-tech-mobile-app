@@ -105,6 +105,7 @@ import { checkNonReqStepValidity } from './NonRequiredStepRules';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import ViewFormIconButton from './WorkFlowUtils/ViewFormModals/ViewFormModal';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -750,7 +751,7 @@ const WorkFlow = ({
     valid_email,
     valid_phoneNumber,
   ) => {
-    if (item?.step_required === true) {
+    // if (item?.step_required === true) {
       const choiceId = item?.choice_result;
 
       const matchedChoice = item?.step_choice?.find(
@@ -800,7 +801,7 @@ const WorkFlow = ({
         specificflow?.Equipments.length === 0
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Equipment_Required);
       } else if (
         item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
         (item.choice_result == null || item.choice_result === '')
@@ -822,22 +823,31 @@ const WorkFlow = ({
           // attachments exist → push rule
           AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
         }
-      }
-      
-    } else {
-      if (
-        item.note_required === true &&
-        item.notes.workorder_workflow_step_notes.length === 0
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
-      }
+      } else if(item.type === EquipmentWorkFlows_Values.Signature) {
+        const attachments = item?.attachment_list || [];
+        const hasSignature = attachments.some(
+          att => att?.file_type === 'Signature',
+        );
 
-      if (item.image_required === true && item.attachment_list.length === 0) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+        if (attachments.length === 0 || !hasSignature) {
+          setErrorMsgVisible(!ErrorMsgVisible);
+          AttachContentRules.push(EquipmentWorkFlows_Values.Signature_Required);
+        }
       }
-    }
+    // } else {
+    //   if (
+    //     item.note_required === true &&
+    //     item.notes.workorder_workflow_step_notes.length === 0
+    //   ) {
+    //     setErrorMsgVisible(!ErrorMsgVisible);
+    //     AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
+    //   }
+
+    //   if (item.image_required === true && item.attachment_list.length === 0) {
+    //     setErrorMsgVisible(!ErrorMsgVisible);
+    //     AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+    //   }
+    // }
   };
   const handleClearAction = () => {
     setServiceId('');
@@ -2139,7 +2149,16 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
          setAddMemoryBoardModalVisible(true);
          setWfId(section.work_order_workflow_id);
     },[AddMemoryBoardModalVisible])
-
+    const getCompleteFormRequired = (workflows = []) => {
+      return workflows.some(item =>
+        (item?.type === ContentTypes?.COMPLETEFORM && item?.step_required &&
+          item?.attachment_list?.length <= 0) ||
+        item?.children?.some(
+          child =>
+            child?.type === ContentTypes?.COMPLETEFORM && child?.step_required &&
+            child?.attachment_list?.length <= 0)
+      );
+    };
     const getCompletedStepsCount = (workflows = []) => {
       let count = 0;
       workflows.forEach(step => {
@@ -2154,7 +2173,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       });
       return count;
     };
-
     const getEquipmentRequired = (workflows = []) => {
       return workflows.some(item =>
         (item?.type === ContentTypes?.CREATEEQUIPMENT && item?.step_required) ||
@@ -2165,6 +2183,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     const SectionHeaderItems = React.memo(({section}) => {
       const completedStepsCount =  getCompletedStepsCount(section?.Workflows_steps);
       const equipRequired = getEquipmentRequired(section?.Workflows_steps);
+      const viewFormRequired = getCompleteFormRequired(section?.Workflows_steps);
         return (
           <View
             style={styles.sectionHeaderContainerStyles(
@@ -2221,7 +2240,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                   pointerEvents={
                     jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                   }
-                  style={styles.addquipment}>
+                  style={[styles.addquipment]}>
+                <ViewFormIconButton
+                  formItem={section}
+                  navigation={navigation}
+                  sono={sono}
+                  completeStepLevel={completeStepLevel}
+                  interfacenumber={route?.params?.interfacenumber}
+                  viewFormRequired={viewFormRequired}
+                />
                   {createEqpenable === true && (
                     <View style={styles.addequipmentimg}>
                       {section?.Equipments?.length > 0 ? (
@@ -2508,7 +2535,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   addequipmentimg: { paddingRight: 10 },
-  addquipment: { marginTop: 2, flexDirection: 'row' },
+  addquipment: { marginTop: 2, flexDirection: 'row', alignItems: 'center', right: 9 },
   checkbox: { backgroundColor: 'red' },
   scrollBar: {
     position: 'absolute',

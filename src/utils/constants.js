@@ -501,6 +501,7 @@ export const EquipmentWorkFlows_Values = {
   Add_Input_Field: 'Add Input Field',
   Value_Required: 'Value Required',
   Create_Equipment: 'Create Equipment',
+  Equipment_Required: 'Equipment Required',
   Create_Drop_Down: 'Create Drop Down',
   Choice_Required: 'Choice Required',
   YesNo_Selection: 'Yes/No Selection',
@@ -508,7 +509,9 @@ export const EquipmentWorkFlows_Values = {
   Static_custNo: '135',
   Attach_Content: 'Attach Content',
   Complete_Form :'Complete Form',
-  ViewForm_Required : 'Form not yet viewed'
+  ViewForm_Required : 'Form not yet viewed',
+  Signature: 'Signature',
+  Signature_Required : 'Signature Required',
 };
 
 export const Mediacenter_values = {

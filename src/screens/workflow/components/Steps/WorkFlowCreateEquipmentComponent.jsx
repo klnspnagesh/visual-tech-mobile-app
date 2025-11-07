@@ -101,15 +101,12 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                               item={item}
                               
                             />  
-                      <TouchableOpacity
-                        onPress={() => handleCheckbox(item, it)}
-                        activeOpacity={0.8}>
                        
                         <CheckMarakIconComponent
                             item={item}
+                            section={it}
                             handleCheckbox={handleCheckbox}
                             />
-                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>

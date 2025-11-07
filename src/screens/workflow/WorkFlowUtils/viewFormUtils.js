@@ -379,7 +379,6 @@ const HandleUpdateFields = async (
         console.warn('Invalid field type. Skipping update.');
         return;
     }
-
     // 👇 Use woStep.content_note or fallback to empty string
     const updatedText = woStep?.content_note ?? '';
     textObj.setFontSize(15.7);
@@ -389,7 +388,6 @@ const HandleUpdateFields = async (
         const notes_item = noteSummary?.find(
             it => it?.reference_id === wowfstepId,
         );
-
         if (notes_item) {
             textObj.setText(notes_item?.note);
         } else {
@@ -530,12 +528,10 @@ export const getPdfmapping_fields = async(
           });
         }),
       ]);
-
       const workflowSteps = workOrderWorkflowStep?.map(item => {
         const attribute = JSON.parse(item?.attribute);
         return attribute[0];
       });
-
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
         new Promise((resolve, reject) => {
@@ -571,7 +567,6 @@ export const getPdfmapping_fields = async(
           });
         }),
       ]);
-
       const [noteSummary] = await Promise.all([
         new Promise((resolve, reject) => {
           db.transaction(tx => {
@@ -599,7 +594,6 @@ export const getPdfmapping_fields = async(
           return [];
         }
       });
-
       const equipmentData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -620,7 +614,6 @@ export const getPdfmapping_fields = async(
           );
         });
       });
-
       const manufacturerData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -637,7 +630,6 @@ export const getPdfmapping_fields = async(
           );
         });
       });
-
       const technicianData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -654,7 +646,6 @@ export const getPdfmapping_fields = async(
           );
         });
       });
-
       const divisionData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -710,7 +701,6 @@ export const getPdfmapping_fields = async(
             reason: `Mapping for sponsor ${sponsor_id} not found`,
           };
         }
-
         let pdfMappingFields;
         try {
           pdfMappingFields =
@@ -777,7 +767,6 @@ export const getPdfmapping_fields = async(
               item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
             const masterData = JSON.parse(workOrder?.master_data)
-
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -816,7 +805,6 @@ export const getPdfmapping_fields = async(
                   );
                   break;
               }
-
               if (fieldValue !== undefined && fieldValue !== null) {
                 const formattedLocalValue = formatIfDate(fieldValue);
                 textObj.setText(String(formattedLocalValue));
@@ -859,12 +847,10 @@ export const getPdfmapping_fields = async(
             const actual_name = field.getName();
             let fieldName = field.getName();
             let field_stepType;
-
             if (fieldName?.includes('.')) {
               const lastDotIndex = fieldName.lastIndexOf('.');
               const fieldBase = fieldName.substring(0, lastDotIndex);
               const fieldStepType = fieldName.substring(lastDotIndex + 1);
-
               fieldName = fieldBase;
               field_stepType = fieldStepType;
             } else {
@@ -875,7 +861,6 @@ export const getPdfmapping_fields = async(
                 step?.master_form_field?.trim().toLowerCase() ===
                 fieldName?.trim().toLowerCase(),
             );
-
             if (!matchedStep) {
               console.warn(
                 `Skipping field "${actual_name}" because matchedStep not found`,
@@ -955,7 +940,6 @@ export const getPdfmapping_fields = async(
                   console.warn(`Missing dropdown for ${actual_name}`);
                 }
               }
-
               if (typeof field.getAcroField === 'function') {
                 const acroField = field.getAcroField();
                 if (acroField && typeof acroField.setFlag === 'function') {
@@ -974,12 +958,10 @@ export const getPdfmapping_fields = async(
               // Handle field errors if needed
             }
           });
-
         const updatedPdfBytes = await existingPdfDoc.save({
           useObjectStreams: false,
           defaultUpdateAppearances: true,
         });
-
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
         pdfContent = updatedPdfBase64;

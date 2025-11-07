@@ -44,7 +44,7 @@ const RemoveYesNoWorkFlows = memo(() => {
               </View>
               <TouchableOpacity style={styles.closeMain}
                 onPress={()=>{
-                  runModalCancelCallback()
+                  // runModalCancelCallback()
                   onModalClose()
                 }}>
                 <View>
@@ -69,7 +69,20 @@ const RemoveYesNoWorkFlows = memo(() => {
           </View>
 
           <View
-            style={styles.buttonView}>
+            style={[styles.buttonView]}>
+            <TouchableOpacity
+              onPress={() => {
+                onModalClose()
+              }}
+            >
+              <View
+                style={styles.proceedView}>
+                <Text
+                  style={styles.proceedText}>
+                  Undo
+                </Text>
+              </View>
+            </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
                 runModalProceedCallback()
@@ -80,7 +93,7 @@ const RemoveYesNoWorkFlows = memo(() => {
                 style={styles.proceedView}>
                 <Text
                   style={styles.proceedText}>
-                  <Text>Proceed</Text>
+                  Proceed
                 </Text>
               </View>
             </TouchableOpacity>
@@ -138,7 +151,8 @@ const styles = StyleSheet.create({
   },
   buttonView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     marginTop: 10,
+    paddingHorizontal: 15,
   }
 });
