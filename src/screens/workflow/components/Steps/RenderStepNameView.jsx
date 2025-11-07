@@ -7,16 +7,21 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ChildSerisStepsStyles } from '../../ChildSerisStepsStyles';
 import { ChildrenworkflowStyles } from '../../ChildrenworkflowStyles';
+import { ContentTypes } from '../../../../utils/constants';
 
 const RenderStepNameView = ({item, isChildren=false}) => {
     const orientation = HandleModeChange();
     const { fontSize } = useFontSize();
-
+  const completedChildrenSteps =
+    (item?.children?.filter(
+      step => step?.step_complete === 1 || step?.step_complete === '1'
+    )?.length || 0) +
+    ((item?.step_complete == 1) ? 1 : 0);
     return (
       <View style={isChildren ? ChildSerisStepsStyles.nameTextView(orientation) : WorkflowLatestStyles.nameTextView(orientation)}>
         <View style={styles.flexRowAlignCenter}>
           <Text style={isChildren ? ChildSerisStepsStyles.StepName(fontSize) : WorkflowLatestStyles.StepName(fontSize)}>
-            {item?.name}
+            {item?.name}: {item?.type === ContentTypes.CREATESERIES && `(${completedChildrenSteps}/${item?.children?.length + 1})`}
             {item?.step_required && (
               <Text style={isChildren ? ChildrenworkflowStyles.required(fontSize) : WorkFlowStyles.required(fontSize)}> *</Text>
             )}

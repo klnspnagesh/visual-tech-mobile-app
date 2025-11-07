@@ -4,7 +4,7 @@ import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT } from '../../../../utils/c
 import { WorkFlowStyles } from '../../WorkFlowStyles'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
 import { SubNavigation } from '../../../../navigation/SubNavigation'
-import EquipmentIcon from '../../../../assets/Images/EqptOutline.svg';
+import EquipmentIcon from '../../../../assets/Images/equipment.svg';
 import RenderStepNameView from './RenderStepNameView'
 import RenderAttachmentIconButton from './RenderAttachmentIconButton'
 import RenderNoteIconButton from './RenderNoteIconButton'
@@ -80,8 +80,8 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                         onPress={equipmentIconPressHandler}>
                         <View>
                           <EquipmentIcon
-                            width={30}
-                            height={30}
+                            width={25}
+                            height={25}
                             style={styles.ml3}
                           />
                         </View>
@@ -181,7 +181,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                                           completeStepLevel={completeStepLevel}
                                           it={it}
                                           item={item}
-                                          replaceWorkflowStep={item}
+                                          replaceWorkflowStep={replaceWorkflowStep}
                               
                                           />
   

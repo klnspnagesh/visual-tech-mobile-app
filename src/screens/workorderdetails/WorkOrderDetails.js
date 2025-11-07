@@ -42,6 +42,7 @@ import {
   PREFERENCES,
   ORIGINALWOMASTERFIELDS,
   getCountryCodeFromName,
+  ADDEQUIPMENT,
 } from '../../utils/constants';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
@@ -965,6 +966,50 @@ useEffect(() => {
   return () => sub?.remove();
 }, []);
 
+  const handleEquipmentNavigation = () => {
+    if (workOrderList?.length > 0 || equipList > 0) {
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id: 0,
+          workorder_step_id: 0,
+          pageName: 'workorder',
+          onPressing: Strings.CURRENT_EQUIPMENT,
+        },
+      })
+    } else {
+      SubNavigation({
+        to: CREATEEQUIPMENT,
+        navigation: navigation,
+        params: {
+          equipment_id: 0,
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber:
+            route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id:
+            route?.params?.work_order_workflow_id || 0,
+          workorder_step_id: 0,
+          type: 'Add',
+          refreshnewEquipment: refreshnewEquipment,
+          pageName: route?.params?.pageName
+            ? route?.params?.pageName
+            : 'workorder',
+        },
+      });
+    }
+  };
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -1170,8 +1215,8 @@ useEffect(() => {
                             </Text>
                           )}
                         </View>
-                    </View>
-                  )}
+                      </View>
+                    )}
 
                 
 
@@ -1722,32 +1767,7 @@ useEffect(() => {
                       {createEqpenable === true && (
                         <TouchableOpacity  testID='DetailsEqpt'
                           onPress={() => {
-                            if (workOrderList?.length > 0 || equipList > 0) {
-                              setAddEquipmentModal(true);
-                            } else {
-                              SubNavigation({
-                                to: CREATEEQUIPMENT,
-                                navigation: navigation,
-                                params: {
-                                  equipment_id: 0,
-                                  sono: route?.params?.sono,
-                                  jobStatus: route?.params?.jobStatus,
-                                  custNo: route?.params?.custNo,
-                                  customerName: route?.params?.customerName,
-                                  interfacenumber:
-                                    route?.params?.interfacenumber,
-                                  customerDesc: route?.params?.customerDesc,
-                                  work_order_workflow_id:
-                                    route?.params?.work_order_workflow_id || 0,
-                                  workorder_step_id: 0,
-                                  type: 'Add',
-                                  refreshnewEquipment: refreshnewEquipment,
-                                  pageName: route?.params?.pageName
-                                    ? route?.params?.pageName
-                                    : 'workorder',
-                                },
-                              });
-                            }
+                            handleEquipmentNavigation();
                           }}>
                           <Icon
                             name={Strings.ADDPLUS}
@@ -1990,7 +2010,7 @@ useEffect(() => {
             editData={contactObj}
             setNewContact={setNewContact}
             editContactModal={editContactModal}
-          />)} */}
+          /> */}
 
           {ColorModalVisible && (<ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
@@ -2127,5 +2147,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     width: orientation == Varaitions.LANDSCAPE ? '115%' : '120%',
-  })
+  }),
+
+
+
 });

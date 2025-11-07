@@ -32,7 +32,7 @@ const NumericTypeComponent = ({item, handleCheckbox, route, sono , navigation,
 }) => {
   const orientation = HandleModeChange()
   const { fontSize } = useFontSize();
-  const isConnected = useIsConnected()
+  const isConnected = useIsConnected();
   
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
   const [localDateAndTime, setLocalDateAndTime] = useState(() => {
@@ -1419,10 +1419,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 handleTextChange(sanitizedText, item, 'min');
                               }}
                               onBlur={() => {
-                                const sanitizedText = item?.content_note?.replace(
-                                  /[^0-9]/g,
-                                  '',
-                                );
+                                const sanitizedText = item?.content_note?.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
                                   item,
                                   sanitizedText,
@@ -1455,10 +1452,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 handleTextChange(sanitizedText, item, 'max');
                               }}
                               onBlur={() => {
-                                const sanitizedText = item?.content_note?.replace(
-                                  /[^0-9]/g,
-                                  '',
-                                );
+                                const sanitizedText = item?.content_note?.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
                                   item,
                                   sanitizedText,
@@ -1621,7 +1615,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                           completeStepLevel={completeStepLevel}
                                           it={it}
                                           item={item}
-                                          replaceWorkflowStep={item}
+                                          replaceWorkflowStep={replaceWorkflowStep}
                     />
   
            

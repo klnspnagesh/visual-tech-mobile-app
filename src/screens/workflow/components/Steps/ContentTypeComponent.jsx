@@ -65,7 +65,7 @@ const ContentTypeComponent = ({ item, handleCheckbox, sono, route, navigation,co
                                           completeStepLevel={completeStepLevel}
                                           it={it}
                                           item={item}
-                                          replaceWorkflowStep={item}
+                                          replaceWorkflowStep={replaceWorkflowStep}
 
 
         />

@@ -25,7 +25,6 @@ const WorkFlowSteps = ({item,
   completeStepLevel,
   replaceWorkflowStep, }) => {
   const { CONTENT_TYPE, NUMERIC, COMPLETEFORM, TABLE, MULTIPLECHOICE, YESNO, CREATEEQUIPMENT, CHECKBOX, CREATESERIES, SIGNATURE } = ContentTypes
-  console.log("Hello", item.type)
   switch (item.type) {
     case CONTENT_TYPE:
       return <ContentTypeComponent

@@ -140,7 +140,8 @@ const MemoryBoardModalPreview = ({
             if (results.rows.length > 0) {
               let memoryNoteDataPreview = [];
               for (let i = 0; i < results.rows.length; i++) {
-                memoryNoteDataPreview.push(results.rows.item(i));
+                const valid = results.rows.item(i)?.note?.trim().length > 0 
+                valid && memoryNoteDataPreview.push(results.rows.item(i));
               }
               let mNote = memoryNoteDataPreview[0];
               const descText = mNote?.note;

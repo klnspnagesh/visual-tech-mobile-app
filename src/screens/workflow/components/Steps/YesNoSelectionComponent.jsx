@@ -4,7 +4,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import RenderStepNameView from './RenderStepNameView';
 import { ContentTypes } from '../../../../utils/constants';
-import YesNoIcon from '../../../../assets/Images/YesNo.svg';
+import YesNofill from '../../../../assets/Images/YesNofill';
 import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -31,7 +31,7 @@ const YesNoSelectionComponent = ({ item, replaceWorkflowStep, handleCheckbox,
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
-                    <YesNoIcon width={30} height={30} />
+                    <YesNofill width={30} height={30} />
                       <RenderStepNameView
                     item={item}
                   />
@@ -87,7 +87,7 @@ const YesNoSelectionComponent = ({ item, replaceWorkflowStep, handleCheckbox,
                                           completeStepLevel={completeStepLevel}
                                           it={it}
                                           item={item}
-                                          replaceWorkflowStep={item}
+                                          replaceWorkflowStep={replaceWorkflowStep}
 
 
             />

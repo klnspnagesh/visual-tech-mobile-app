@@ -2110,7 +2110,6 @@ const closeSignatureModal = () => {
           }
         }
       } catch (error) {
-        console.log(error, 'sdjfsldjf');
       } finally {
         setLoading(false);
       }
@@ -2316,7 +2315,7 @@ const closeSignatureModal = () => {
       const technicianData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            `SELECT * FROM technician WHERE id = ?`,
+            `SELECT * FROM technician WHERE technician_code = ?`,
             [techCode],
             (_, result) => {
               if (result.rows.length > 0) {

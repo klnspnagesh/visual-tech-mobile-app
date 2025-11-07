@@ -13,6 +13,7 @@ import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import { useFontSize } from '../../../../components/FontSizeContext'
+import Checkbox from '../../../../assets/Images/CheckboxStep.svg';
 
 const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
   completeStepLevel, it, replaceWorkflowStep
@@ -23,11 +24,15 @@ const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
       <View style={WorkFlowStyles.mainItemView}>
         <View style={WorkflowLatestStyles.ImageNameView}>
           <View style={WorkFlowStyles.titleSubView}>
-            <Icon
+            {/* <Icon
               name={IconNames.CHECKMARK}
               size={increaseIconSize(IconSizes.LARGE, iconSize)}
               style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
-            />
+            /> */}
+            <View style={{padding:3}} >
+                      <Checkbox width={25} height={25} />
+            </View>
+    
 
             <RenderStepNameView item={item} />
 
@@ -65,7 +70,7 @@ const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
         completeStepLevel={completeStepLevel}
         it={it}
         item={item}
-        replaceWorkflowStep={item}
+        replaceWorkflowStep={replaceWorkflowStep}
       />
 
 

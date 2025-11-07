@@ -3,7 +3,7 @@ import React from 'react'
 import { ContentTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
-import SignatureIcon from '../../../../assets/Images/signature.svg';
+import SignatureIcon from '../../../../assets/Images/SignatureStep.svg';
 import RenderStepNameView from './RenderStepNameView';
 import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
@@ -87,7 +87,7 @@ const SignatureComponent = ({ item, handleCheckbox,
         completeStepLevel={completeStepLevel}
         it={it}
         item={item}
-        replaceWorkflowStep={item}
+        replaceWorkflowStep={replaceWorkflowStep}
 
       />
 

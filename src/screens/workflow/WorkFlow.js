@@ -99,6 +99,7 @@ import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
+import EquipAddRed from '../../assets/Images/EquipAddRed.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { checkNonReqStepValidity } from './NonRequiredStepRules';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
@@ -911,34 +912,34 @@ const WorkFlow = ({
     }
   };
 
-expandedStepsHandler = async () => {
-   const expSteps = await getUserFromStorageAsync('expandedSteps');
-  const initialExpandedSteps = {...expSteps};
-      if (Object.keys(initialExpandedSteps).length > 0) {
-        response?.forEach((workflow, index) => {
-          workflow?.Workflows_steps?.forEach(step => {
-            if (step?.children?.length > 0) {
-              if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
-                initialExpandedSteps[step.workorder_step_id] =
-                  expSteps[step.workorder_step_id];
-              } else {
-                initialExpandedSteps[step.workorder_step_id] = true;
-              }
-            }
-          });
-        });
-        setExpandedSteps(initialExpandedSteps);
-      } else {
-        response?.forEach((workflow, index) => {
-          workflow?.Workflows_steps?.forEach(step => {
-            if (step?.children?.length > 0) {
+  const expandedStepsHandler = async (response) => {
+    const expSteps = await getUserFromStorageAsync('expandedSteps');
+    const initialExpandedSteps = { ...expSteps };
+    if (Object.keys(initialExpandedSteps).length > 0) {
+      response?.forEach((workflow, index) => {
+        workflow?.Workflows_steps?.forEach(step => {
+          if (step?.children?.length > 0) {
+            if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
+              initialExpandedSteps[step.workorder_step_id] =
+                expSteps[step.workorder_step_id];
+            } else {
               initialExpandedSteps[step.workorder_step_id] = true;
             }
-          });
+          }
         });
-        setExpandedSteps(initialExpandedSteps);
-      }
-}
+      });
+      setExpandedSteps(initialExpandedSteps);
+    } else {
+      response?.forEach((workflow, index) => {
+        workflow?.Workflows_steps?.forEach(step => {
+          if (step?.children?.length > 0) {
+            initialExpandedSteps[step.workorder_step_id] = true;
+          }
+        });
+      });
+      setExpandedSteps(initialExpandedSteps);
+    }
+  }
 
 
 
@@ -1873,7 +1874,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
 
       const sono = route?.params?.sono;
-
+    const internetConnection = useIsConnected();
     const { collapsedSections, setCollapsedSections} = useWorkflowContext();
     const { setworkflows, setWorkOrderList, isInMemoryBoard, handleIsInMemoryBoard, expandedSteps,setExpandedSteps}  = useTabData();
 
@@ -2139,8 +2140,31 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
          setWfId(section.work_order_workflow_id);
     },[AddMemoryBoardModalVisible])
 
-    const SectionHeaderItems = React.memo(({section}) => {
+    const getCompletedStepsCount = (workflows = []) => {
+      let count = 0;
+      workflows.forEach(step => {
+        if (step?.step_complete == 1) {
+          count++;
+        }
+        step?.children?.forEach(child => {
+          if (child?.step_complete == 1) {
+            count++;
+          }
+        });
+      });
+      return count;
+    };
 
+    const getEquipmentRequired = (workflows = []) => {
+      return workflows.some(item =>
+        (item?.type === ContentTypes?.CREATEEQUIPMENT && item?.step_required) ||
+        item?.children?.some(child => child?.type === ContentTypes?.CREATEEQUIPMENT && child?.step_required)
+      );
+    };
+
+    const SectionHeaderItems = React.memo(({section}) => {
+      const completedStepsCount =  getCompletedStepsCount(section?.Workflows_steps);
+      const equipRequired = getEquipmentRequired(section?.Workflows_steps);
         return (
           <View
             style={styles.sectionHeaderContainerStyles(
@@ -2176,11 +2200,20 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                     </TouchableOpacity>
                   </View>
                   <View
-                    style={styles.orientationBasedWidth(orientation)}>
+                    style={[
+                      styles.orientationBasedWidth(orientation),
+                      { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },
+                      ]}>
                     <Text
                       numberOfLines={2}
-                      style={WorkFlowStyles.workflownameView(fontSize)}>
+                      style={[
+                        WorkFlowStyles.workflownameView(fontSize),
+                         { flexShrink: 1, marginRight: 4 },
+                        ]}>
                       {section.workflow_name}:
+                    </Text>
+                    <Text style={WorkFlowStyles.workflownameView(fontSize)}>
+                      {`(${completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
                     </Text>
                   </View>
                 </View>
@@ -2202,15 +2235,21 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                           />
                         </TouchableOpacity>
                       ) : (
-                        <TouchableOpacity
-                          testID = 'wflEqptCreation'
-                          onPress={() => workflowEquipCreateHandler(section)}>
-                          <EquipmentAddIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={WorkFlowStyles.usericon(iconSize)}
-                          />
-                        </TouchableOpacity>
+                          <TouchableOpacity
+                            testID='wflEqptCreation'
+                            onPress={() => workflowEquipCreateHandler(section)}>
+                            {!equipRequired
+                              ? (<EquipmentAddIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                                style={WorkFlowStyles.usericon(iconSize)}
+                              />) : (<EquipAddRed
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                                style={WorkFlowStyles.usericon(iconSize)}
+                              />)
+                            }
+                          </TouchableOpacity>
                       )}
                     </View>
                   )}
@@ -2539,6 +2578,7 @@ orientationBasedWidth:(orientation)=>({
                     orientation === Varaitions.LANDSCAPE
                       ? (WINDOWHEIGHT * 75) / 100
                       : (WINDOWHEIGHT * 32) / 100,
+                  flexDirection: FlexProps.COLUMN
 }),
 editPlusIcon:{color: 'black', marginLeft: 3},
 flexRowWrap:{

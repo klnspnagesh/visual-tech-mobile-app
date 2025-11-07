@@ -3,6 +3,7 @@ import React from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
+  FontWeight,
   FontsFamily,
   FontsValues,
   IconSizes,
@@ -83,7 +84,7 @@ const AddEquipment = ({route, navigation}) => {
   //   setEquipList(equipmentList);
   // }, [sono]);
 
-  const getCustomerEquipmentList = React.useCallback(async (route) => {
+  const getCustomerEquipmentList = React.useCallback(async () => {
     const woid = route?.params?.sono;
     const wowfid = route?.params?.work_order_workflow_id;
     const query =
@@ -331,30 +332,34 @@ const AddEquipment = ({route, navigation}) => {
         }
         if(wflwEquipments?.length > 0){
           const formattedList = wflwEquipments.map((item, index) => (
-            <View key={index} style={{ marginBottom: 10 }}>
-              <Text style={{ fontWeight: 'bold' }}>
-                {index + 1}. {item.name}
+            <Text
+              key={index}
+              style={{
+                marginBottom: 6,
+                textAlign: 'left', // ensures left alignment
+                display: 'flex',   // forces block layout so lines start at left
+              }}>
+              <Text style={{fontWeight: FontWeight.BOLD}}>
+                {index + 1}. Workflows tied to {item.name} :
+                {"\n"}
               </Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginLeft: 15, marginTop: 2 }}>
-                <Text style={{ fontWeight: '600' }}>Workflows: </Text>
-                {item.workflows.map((wf, i) => (
-                  <Text key={i} style={{ marginRight: 6 }}>
-                    {wf}
-                    {i !== item.workflows.length - 1 ? ',' : ''}
-                  </Text>
-                ))}
-              </View>
-            </View>
+              <Text>
+                {item.workflows.map(
+                  (wf, i) => `${wf}${i !== item.workflows.length - 1 ? ",\n" : ''}`
+                )}
+              </Text>
+              {"\n\n"}
+            </Text>
           ));
           setMessageModalVisible(true);
           setShowMessage(
-            <View>
+            <Text>
               <Text style={{ color: Colors.red, marginBottom: 10 }}>
-                The following equipment(s) are tied to the workflow(s) listed below.{"\n"}
-                Are you sure you want to remove them?
+                The following equipment(s) are tied to the workflow(s) listed below.
+                Are you sure you want to remove them?{"\n\n"}
               </Text>
               {formattedList}
-            </View>
+            </Text>
           );
         }else{
           handleAddEquipmentSave();
@@ -510,49 +515,30 @@ const AddEquipment = ({route, navigation}) => {
   };
 
   const handleCreateButton = () => {
-    if (route?.params?.creation_type !== 'Duplicate') {
-      SubNavigation({
-        to: ADDEQUIPMENT,
-        navigation: navigation,
-        params: {
-          sono: route?.params?.sono,
-          jobStatus: route?.params?.jobStatus,
-          custNo: route?.params?.custNo,
-          customerName: route?.params?.customerName,
-          interfacenumber: route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-          workorder_step_id: 0,
-          pageName: pageName,
-          creation_type: 'Duplicate',
-          // route: route,
-          // from_screen: route?.from_screen,
-        },
-      });
-    } else {
-      SubNavigation({
-        to: CREATEEQUIPMENT,
-        navigation: navigation,
-        params: {
-          equipment_id: 0,
-          sono: route?.params?.sono,
-          jobStatus: route?.params?.jobStatus,
-          custNo: route?.params?.custNo,
-          customerName: route?.params?.customerName,
-          interfacenumber: route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-          workorder_step_id: 0,
-          type: 'Add',
-          refreshnewEquipment: refreshnewEquipment,
-          pageName: pageName,
-          route: route?.params?.route,
-          from_screen: route?.params?.from_screen
-            ? route?.params?.from_screen
-            : '',
-        },
-      });
-    }
+    SubNavigation({
+      to: CREATEEQUIPMENT,
+      navigation: navigation,
+      params: {
+        equipment_id: 0,
+        sono: route?.params?.sono,
+        jobStatus: route?.params?.jobStatus,
+        custNo: route?.params?.custNo,
+        customerName: route?.params?.customerName,
+        interfacenumber: route?.params?.interfacenumber,
+        customerDesc: route?.params?.customerDesc,
+        work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
+        workorder_step_id: 0,
+        type: 'Add',
+        refreshnewEquipment: refreshnewEquipment,
+        pageName: pageName,
+        route: route?.params?.route,
+        from_screen: route?.params?.from_screen
+          ? route?.params?.from_screen
+          : '',
+        getWoEquipmentList:getWoEquipmentList,
+        getCustomerEquipmentList:getCustomerEquipmentList,
+      },
+    });
   };
 
   const handleEqipCard = item => {
@@ -577,6 +563,8 @@ const AddEquipment = ({route, navigation}) => {
         from_screen: route?.params?.from_screen
           ? route?.params?.from_screen
           : '',
+        getWoEquipmentList:getWoEquipmentList,
+        getCustomerEquipmentList:getCustomerEquipmentList,
       },
     });
   };
@@ -786,6 +774,7 @@ const AddEquipment = ({route, navigation}) => {
           setMessageModalVisible(false);
           setShowMessage('');
           getWoEquipmentList();
+          getCustomerEquipmentList(route);
         }}
       />)}
     </SafeAreaView>

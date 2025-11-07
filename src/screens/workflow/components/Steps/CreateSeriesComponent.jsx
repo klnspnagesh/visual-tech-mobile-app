@@ -70,7 +70,7 @@ const CreateSeriesComponent = ({item,handleCheckbox, route, sono,navigation,
                                           completeStepLevel={completeStepLevel}
                                           it={it}
                                           item={item}
-                                          replaceWorkflowStep={item}
+                                          replaceWorkflowStep={replaceWorkflowStep}
                                                          />
   
            

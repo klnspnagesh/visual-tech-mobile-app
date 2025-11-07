@@ -419,7 +419,7 @@ const [showDots, setShowDots] = useState(false);
       );
     if(item?.woWfNames.length > 0){
       const wfNamesList = item?.woWfNames
-        .map((field, index) => `${index + 1}. ${field}`)
+        .map((field, index) => `${index + 1}. ${field}${index !== item.woWfNames.length - 1 ? ",\n" : ''}`)
         .join('\n'); // newline between items
 
       setMessageModalVisible(true);
@@ -428,7 +428,7 @@ const [showDots, setShowDots] = useState(false);
           <Text style={{ color: Colors.red }}>
             This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?
           </Text>
-          {'\n'}
+          {'\n\n'}
           {wfNamesList}
         </Text>
       );

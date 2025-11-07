@@ -1104,7 +1104,7 @@ const technicianDataDuplicaeDetails = async data => {
       return new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            `SELECT * FROM technician WHERE id = ?`,
+            `SELECT * FROM technician WHERE technician_code = ?`,
             [techId],
             async (_tx, {rows}) => {
               const rowData = rows.raw ? rows.raw() : Array.from(rows); // Convert to array if needed

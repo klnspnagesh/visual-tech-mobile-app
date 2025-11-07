@@ -48,7 +48,7 @@ import { requestPickerPermission } from '../../../components/Permissions/permiss
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImageResizer from 'react-native-image-resizer';
 import Exif from 'react-native-exif';
-
+ 
 const AttachPickerModal = ({
   handleAttachPickerModal,
   handleAttachPickerCloseModal,
@@ -65,137 +65,137 @@ const AttachPickerModal = ({
   attachmentPicker,
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
-
+ 
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
+ 
+ 
+  const openDocumentPicker = async (type, mode) => {
+    const companyId = await getUserFromStorageAsync('companyId');
 
+    try {
+      // ✅ Ask for permission first
+      const granted = await requestPickerPermission(type);
+      if (!granted) return;
 
-const openDocumentPicker = async (type, mode) => {
-  const companyId = await getUserFromStorageAsync('companyId');
+      let res;
 
-  try {
-    // ✅ Ask for permission first
-    const granted = await requestPickerPermission(type);
-    if (!granted) return;
+      switch (type) {
+        case PickerTypes.PICKERIMAGE:
+          handleNextPageNavigation();
+          break;
 
-    let res;
+        case PickerTypes.DOCUMENT:
+          const galleryAttach = await launchImageLibrary({
+            mediaType: 'mixed', // allows both images and videos
+            selectionLimit: 1,
+            includeBase64: true,  // 0 = unlimited selection
+          });
+          const asset = galleryAttach.assets[0];
+          if (asset.type?.startsWith('image')) {
+            const resizedImage = await ImageResizer.createResizedImage(
+              asset.uri,
+              asset.width,
+              asset.height,
+              'JPEG',
+              80,
+              0
+            );
+            await PostAttachmentMedia(
+              {
+                ...asset,
+                uri: resizedImage.uri, // for RNFS.readFile fallback
+                fileCopyUri: resizedImage.uri, // ✅ for compression functions
+                name: resizedImage.name,
+              },
+              companyId,
+            );
+          }
+          else {
+            await PostAttachmentMedia(
+              {
+                ...asset,
+                uri: asset.uri, // for RNFS.readFile fallback
+                fileCopyUri: asset.uri, // ✅ for compression functions
+                name: asset.fileName,
+              },
+              companyId,
+            );
+          }
 
-    switch (type) {
-      case PickerTypes.PICKERIMAGE:
-        handleNextPageNavigation();
-        break;
+          break;
 
-      case PickerTypes.DOCUMENT:
-const galleryAttach = await launchImageLibrary({
-      mediaType: 'mixed', // allows both images and videos
-      selectionLimit: 1,
-      includeBase64: true,  // 0 = unlimited selection
-    });
-    const asset = galleryAttach.assets[0];
-     if (asset.type?.startsWith('image')) {
-      const resizedImage = await ImageResizer.createResizedImage(
-        asset.uri,
-        asset.width,
-        asset.height,
-        'JPEG',
-        80,
-        0
-      );
-      await PostAttachmentMedia(
-                {
-                  ...asset,
-                  uri: resizedImage.uri, // for RNFS.readFile fallback
-                  fileCopyUri: resizedImage.uri, // ✅ for compression functions
-                  name:resizedImage.name,
-                },
-                companyId,
-              );
-    }
-    else {
- await PostAttachmentMedia(
-                {
-                  ...asset,
-                  uri: asset.uri, // for RNFS.readFile fallback
-                  fileCopyUri: asset.uri, // ✅ for compression functions
-                  name:asset.fileName,
-                },
-                companyId,
-              );
-    }
-            
-        break;
+        case PickerTypes.PICKERAUDIO:
+          res = await pick({
+            type:
+              mode === 'gallery'
+                ? [types.images] // Only images
+                : [types.images, types.audio, types.video, types.pdf, types.plainText], // All files
+          });
 
-      case PickerTypes.PICKERAUDIO:
-       res = await pick({
-          type:
+          const file = res[0];
+
+          const [localCopy] = await keepLocalCopy({
+            files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
+            destination: 'cachesDirectory',
+          });
+
+          // ✅ Extract MIME and extension
+          const mimeType = file.type || file.nativeType || '';
+          const extension = file.name?.split('.').pop()?.toLowerCase();
+
+          // ✅ Allowed types
+          const allowedTypes =
             mode === 'gallery'
-              ? [types.images] // Only images
-              : [types.images, types.audio, types.video, types.pdf, types.plainText], // All files
-        });
- 
-        const file = res[0];
- 
-        const [localCopy] = await keepLocalCopy({
-          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
-          destination: 'cachesDirectory',
-        });
- 
-        // ✅ Extract MIME and extension
-        const mimeType = file.type || file.nativeType || '';
-        const extension = file.name?.split('.').pop()?.toLowerCase();
- 
-        // ✅ Allowed types
-        const allowedTypes =
-          mode === 'gallery'
-            ? ['image/']
-            : ['image/','audio/','video/','application/pdf','text/plain'];
- 
-        const allowedExtensions =
-          mode === 'gallery'
-            ? ['jpg', 'jpeg', 'png', 'heic', 'webp']
-            : ['pdf','txt','jpg','jpeg','png','mp3','mp4','mov','wav'];
- 
-        // ✅ Validation
-        const isValid =
-          allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
-          (extension && allowedExtensions.includes(extension));
- 
-        if (isValid) {
-             await PostAttachmentMedia(
-                {
-                  ...file,
-                  uri: localCopy.localUri, // for RNFS.readFile fallback
-                  fileCopyUri: localCopy.localUri, // ✅ for compression functions
-                },
-                companyId,
-              );
-        } else {
-          Alert.alert('Unsupported file', 'The selected file type is not allowed.');
-        }
-        break;
+              ? ['image/']
+              : ['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
 
-      case PickerTypes.PICKERVIDEO:
-        handleVideoPageNavigation();
-        break;
+          const allowedExtensions =
+            mode === 'gallery'
+              ? ['jpg', 'jpeg', 'png', 'heic', 'webp']
+              : ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
 
-      default:
-        break;
+          // ✅ Validation
+          const isValid =
+            allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
+            (extension && allowedExtensions.includes(extension));
+
+          if (isValid) {
+            await PostAttachmentMedia(
+              {
+                ...file,
+                uri: localCopy.localUri, // for RNFS.readFile fallback
+                fileCopyUri: localCopy.localUri, // ✅ for compression functions
+              },
+              companyId,
+            );
+          } else {
+            Alert.alert('Unsupported file', 'The selected file type is not allowed.');
+          }
+          break;
+
+        case PickerTypes.PICKERVIDEO:
+          handleVideoPageNavigation();
+          break;
+
+        default:
+          break;
+      }
+    } catch (err) {
+      console.error(err, 'eroerer');
     }
-  } catch (err) {
-    console.error(err,'eroerer');
-  }
-};
-
-
+  };
+ 
+ 
   const closeModal = () => {
     if (selectedDocument) {
       handleAttachPickerModal();
     }
   };
-
+ 
   const PostAttachmentMedia = async (item, companyId) => {
     const uuidNo = await generateUuidGlobal();
     try {
@@ -221,7 +221,7 @@ const galleryAttach = await launchImageLibrary({
           base64Content = await RNFS.readFile(item?.uri, 'base64');
         } catch (error) {}
       }
-
+ 
       const localinpObj = {
         file_type: item?.type,
         filename: `${MathTruncHandler(
@@ -243,7 +243,7 @@ const galleryAttach = await launchImageLibrary({
         compressed_uri:
           !item?.type?.includes('application/') && base64Content?.compressedUri,
       };
-
+ 
       let localfileattachmentscompressed = '';
       if (!item?.type?.includes('application/')) {
         localfileattachmentscompressed = await storeLocalDeviceAttachments(
@@ -251,7 +251,7 @@ const galleryAttach = await launchImageLibrary({
           base64Content?.compressedUri,
         );
       }
-
+ 
       const inpObj = {
         file_type: item?.type,
         filename: `${reference_id ?? uuid_id}_${item?.name.replace(
@@ -308,8 +308,8 @@ const galleryAttach = await launchImageLibrary({
       setLoading(false);
     }
   };
-
-
+ 
+ 
   return (
     <View>
       <Modal

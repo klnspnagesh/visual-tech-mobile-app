@@ -110,36 +110,32 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
     );
     const transId = await getTransactionIdFun(uuidNo);
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
-          APIMETHODS.POST,
-          requestUrl,
-          {
+      try {
+        const token = await getUserFromStorageAsync(TOKEN);
+
+        const apiResponse = await fetch(requestUrl, {
+          method: APIMETHODS.POST,
+          headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
             Authorization: `Bearer ${token}`,
           },
-          JSON.stringify(InpObj),
-        )
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-            await UpdateTransactionFun(
-              transId[0]?.transaction_id,
-              '', // zero''
-              JSON.stringify(resJson?.data),
-              resJson?.data?.recentview?.recent_view_id,
-            );
-          }
-          return resJson;
-        })
-        .catch(_err => {
-          throw new Error('Error fetching data');
+          body: JSON.stringify(InpObj),
         });
-      response = res;
+
+        const resJson = await apiResponse.json();
+        if (resJson?.success) {
+          await UpdateTransactionFun(
+            transId?.[0]?.transaction_id,
+            '', // zero''
+            JSON.stringify(resJson?.data),
+            resJson?.data?.recentview?.recent_view_id,
+          );
+        }
+        response = resJson;
+      } catch (error) {
+        throw new Error('Error fetching data');
+      }
     }
 
     return new Promise(async (resolve, reject) => {

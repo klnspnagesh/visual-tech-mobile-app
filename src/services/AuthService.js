@@ -1333,7 +1333,6 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
       );
     }
   } catch (error) {
-    console.log(error)
   }
 };
 

@@ -1753,7 +1753,7 @@ const handleBackButtonModal = () => {
     try {
       const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
       if (!data?.[0]?.work_order_preferences) {
-        console.warn('No preferences found for equipment.');
+        console.warn('No preferences found for workorder.');
         return;
       }
 

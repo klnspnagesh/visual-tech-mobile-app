@@ -10,7 +10,7 @@ import RenderNoteIconButton from './RenderNoteIconButton'
 import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 
-const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStepLevel }) => {
+const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStepLevel,replaceWorkflowStep }) => {
       const { fontSize, iconSize } = useFontSize()
   return (
                <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
@@ -66,7 +66,7 @@ const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStep
                                           completeStepLevel={completeStepLevel}
                                           it={it}
                                           item={item}
-                                          replaceWorkflowStep={item}
+                                          replaceWorkflowStep={replaceWorkflowStep}
                     
                     
                                 />

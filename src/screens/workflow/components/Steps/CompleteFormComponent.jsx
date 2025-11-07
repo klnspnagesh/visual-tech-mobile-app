@@ -80,7 +80,7 @@ const CompleteFormComponent = ({ item, handleCheckbox, replaceWorkflowStep, rout
                 completeStepLevel={completeStepLevel}
                 it={it}
                 item={item}
-                replaceWorkflowStep={item}
+                replaceWorkflowStep={replaceWorkflowStep}
             />
 
         </View>
