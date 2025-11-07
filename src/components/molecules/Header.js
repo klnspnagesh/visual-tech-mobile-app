@@ -3,7 +3,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
-  Dimensions,
   ActivityIndicator,
   Keyboard,
 } from 'react-native';
@@ -21,10 +20,8 @@ import {
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {
-  WINDOWWIDTH,
   TAGSEARCH,
   TOP_TABS_NAVIGATION,
-  Varaitions,
   SMALL,
   transactionType,
 } from '../../utils/constants';
@@ -38,7 +35,6 @@ import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
-import UserAvatar from 'react-native-user-avatar';
 
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
@@ -48,6 +44,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
+import { Avatar } from 'react-native-paper';
 
 const Header = ({
   IconWidth,
@@ -87,7 +84,7 @@ const Header = ({
     setDetails(data);
   }, [isFocused, data]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'LASTWORKORDER',
       newStatus => {
@@ -133,7 +130,7 @@ const Header = ({
   };
 
   useEffect(() => {
-  if (IsConnected === null) return; // Wait until we know the actual state
+  if (IsConnected === null) return; 
   if (!IsConnected) {
     setWasOffline(true);
     return;
@@ -161,7 +158,7 @@ const Header = ({
   }, [IsConnected, isFocused, isLoader, syncData]);
  
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkCreateEnable = async () => {
       const workorderCreateEnable = await getUserFromStorageAsync(
         'create_work_order',
@@ -268,6 +265,20 @@ const Header = ({
     );
   };
 
+
+
+  const getNameInitials = (name) => {
+    if (!name) return '';
+    const nameArray = name.trim().toUpperCase().split(/\s+/);
+    if (nameArray.length > 1) {
+      // Take first letter of first two words
+      return `${nameArray[0][0]}${nameArray[1][0]}`;
+    } else {
+      // Take first two letters of single word
+      return nameArray[0].substring(0, 2);
+    }
+  };
+
   return (
     <View>
       <View style={headerStyle}>
@@ -300,12 +311,14 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)} testID='List'>
                 {techAvatar ? (
-                  <UserAvatar
-                    size={avatariconSizeValue}
-                    name={techAvatar}
-                    bgColor={Colors.tochableColor}
-                    textColor={Colors.black}
-                  />
+                    <Avatar.Text
+                      size={30}
+                      label={getNameInitials(techAvatar)}
+                      style={styles.avatar}
+                      labelStyle={{
+                        color: Colors.black,
+                      }}
+                    />
                 ) : (
                   <PersonIcon
                     width={avatariconSizeValue}
@@ -416,6 +429,12 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
     marginTop: 15,
   }),
+    avatar: {
+      backgroundColor: Colors.tochableColor,// customize color
+      height: 30, width: 30,
+      justifyContent: 'center', alignItems: 'center'
+    },
+   
   addWoImg: {marginRight: 10},
   syncImg: {height: 28, width: 28, marginLeft: 5},
 });

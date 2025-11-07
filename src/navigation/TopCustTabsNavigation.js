@@ -27,7 +27,7 @@ import {useIsFocused} from '@react-navigation/native';
 
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
-import BriefCaseOutlineIcon from '../assets/Images/BriefCaseOutline.svg';
+import BriefCaseOutlineIcon from '../assets/Images/BreifCaseunfilled.svg';
 import BriefCaseIcon from '../assets/Images/BriefCase.svg';
 import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
 import EqptIcon from '../assets/Images/equipment.svg';

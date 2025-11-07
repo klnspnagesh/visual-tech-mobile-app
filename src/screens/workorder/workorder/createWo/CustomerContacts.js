@@ -234,7 +234,7 @@ try {
                             <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
                               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                 <Avatar.Text
-                                  size={26}
+                                  size={30}
                                   label={getAvatarInitials(item)}
                                   style={styles.avatar}
                                   labelStyle={{

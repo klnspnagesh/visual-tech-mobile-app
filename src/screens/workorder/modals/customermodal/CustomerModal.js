@@ -12,10 +12,8 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
 import {
-  AttachmentDimensions,
   FontsFamily,
   FontsValues,
-  IconSizes,
   ModalPositions,
   increaseFontSize,
   increaseIconSize,
@@ -28,17 +26,12 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
-import UserAvatar from 'react-native-user-avatar';
-import {
-  convertToBase64,
-  getImageUri,
-} from '../../workorder/workOrderUtils/WorkOrderUtils';
-const CustomerImg = '../../../../assets/Images/customerImg.png';
-
+import {getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
+import { Avatar } from 'react-native-paper';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -100,6 +93,21 @@ const CustomerModal = ({
       ? customerItem?.contact
       : {};
 
+
+
+  const getNameInitials = (name) => {
+    if (!name) return '';
+    const nameArray = name.trim().toUpperCase().split(/\s+/);
+    if (nameArray.length > 1) {
+      // Take first letter of first two words
+      return `${nameArray[0][0]}${nameArray[1][0]}`;
+    } else {
+      // Take first two letters of single word
+      return nameArray[0].substring(0, 2);
+    }
+  };
+ 
+
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
@@ -130,13 +138,13 @@ const CustomerModal = ({
                       ) : (
                     
                           <View>
-                            <UserAvatar size={30}
-                              name={primaryContact_name?.name
+                            <Avatar.Text
+                              size={30}
+                              label={getNameInitials(primaryContact_name?.name
                                 ? primaryContact_name?.name
-                                : ''}
-                              bgColor={Colors.tochableColor}
-                              textColor={Colors.black}
-                              style={CustomerModalStyles.custavatarImage(iconSize)}
+                                : '')}
+                              style={styles.avatar}
+                              labelStyle={styles.lableStyles}
                             />
                           </View>
                      
@@ -283,10 +291,6 @@ const CustomerModal = ({
                           height={iconSizeValue}
                           style={{marginLeft: 8}}
                         />
-                        {/* <Image
-                          source={require(logout)}
-                          style={{marginLeft: 8}}
-                        /> */}
                       </View>
                     </TouchableOpacity>
                   </View>
@@ -311,5 +315,13 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
+    avatar: {
+      backgroundColor: Colors.tochableColor,// customize color
+      height: 30, width: 30,
+      justifyContent: 'center', alignItems: 'center'
+    },
+  lableStyles: {
+    color: Colors.black,
+  }
  
 });

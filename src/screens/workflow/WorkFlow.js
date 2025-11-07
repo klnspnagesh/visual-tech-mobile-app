@@ -2218,6 +2218,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                       </View>
                     </TouchableOpacity>
                   </View>
+               
                   <View
                     style={[
                       styles.orientationBasedWidth(orientation),
@@ -2227,13 +2228,16 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                       numberOfLines={2}
                       style={[
                         WorkFlowStyles.workflownameView(fontSize),
-                         { flexShrink: 1, marginRight: 4 },
-                        ]}>
-                      {section.workflow_name}:
+                        { flexShrink: 1, marginRight: 4 },
+                      ]}
+                    >
+                      {section.workflow_name} :
+                      <Text style={{ color: Colors.gray4,fontSize:12 }}>
+                        {` (${completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
+                      </Text>
                     </Text>
-                    <Text style={WorkFlowStyles.workflownameView(fontSize)}>
-                      {`(${completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
-                    </Text>
+
+           
                   </View>
                 </View>
                 <View

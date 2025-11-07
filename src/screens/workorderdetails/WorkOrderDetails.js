@@ -47,7 +47,6 @@ import {
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-import UserAvatar from 'react-native-user-avatar';
 import {
   readMailsFromCust,
   workorderListAsync,
@@ -111,6 +110,7 @@ import DeviceInfo from 'react-native-device-info';
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { useRoute } from '@react-navigation/native';
+import { Avatar } from 'react-native-paper';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -134,28 +134,28 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
 
-  const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
-  const [ContactsExpanded, setContactsExpanded] = React.useState(false);
-  const [NotesExpanded, setNotesExpanded] = React.useState(false);
-  const [EquipmentsExpanded, setEquipmentsExpanded] = React.useState(false);
+  const [DetailsExpanded, setDetailsExpanded] = useState(false);
+  const [ContactsExpanded, setContactsExpanded] = useState(false);
+  const [NotesExpanded, setNotesExpanded] = useState(false);
+  const [EquipmentsExpanded, setEquipmentsExpanded] = useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
-    React.useState(false);
-  const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
-  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+    useState(false);
+  const [TechniciansExpanded, setTechniciansExpanded] = useState(false);
+  const [ColorModalVisible, setColorModalVisible] = useState(false);
 
-  const [workOrderAttachments] = React.useState('');
+  const [workOrderAttachments] = useState('');
 
   const [loading, setLoading] = useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [equipmentId, setEquipmentId] = React.useState('');
-  const [serviceId, setServiceId] = React.useState('');
-  const [workflowId, setWorkflowId] = React.useState('');
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
-  const [id, setId] = React.useState(null);
+  const [ImageModalVisible, setImageModalVisible] = useState(false);
+  const [WoImage, SetWoImage] = useState('');
+  const [equipmentId, setEquipmentId] = useState('');
+  const [serviceId, setServiceId] = useState('');
+  const [workflowId, setWorkflowId] = useState('');
+  const [prevStatus, setPrevStatus] = useState(route?.params?.jobStatus);
+  const [id, setId] = useState(null);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    React.useState(false);
-  const [DeleteTag, SetDeleteTag] = React.useState({});
+    useState(false);
+  const [DeleteTag, SetDeleteTag] = useState({});
 
   const {
     serviceOrderNotes,
@@ -192,35 +192,36 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const [initialLoading, setInitialLoading] = useState(true);
 
-  const [additionalFields, setAdditionalFields] = React.useState(false);
-  const [equipList, setEquipList] = React.useState(0);
+  const [additionalFields, setAdditionalFields] = useState(false);
+  const [equipList, setEquipList] = useState(0);
 
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [TechnicianModalVisible, setTechnicianModalVisible] =
-    React.useState(false);
-  const [techName, setTechName] = React.useState('');
-  const [techId, setTechId] = React.useState('');
-  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+    useState(false);
+  const [techName, setTechName] = useState('');
+  const [techId, setTechId] = useState('');
+  const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
 
-  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
+  const [isNoteModalVisible, setNoteModalVisible] = useState(false);
 
-  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
 
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [memoryBoardNote, setmemoryBoardNote] = useState([]);
 
   const handleDetailsSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
   };
 
-  const [dataArr, setDataArr] = React.useState([]);
+    const avatariconSizeValue = increaseIconSize(30, iconSize);
+  const [dataArr, setDataArr] = useState([]);
   const [techAvatar, setTechAvatar] = useState('');
-  const [selComTypeModal, setSelComTypeModal] = React.useState(false);
+  const [selComTypeModal, setSelComTypeModal] = useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
-  const [createEqpenable, setCreateEqpenable] = React.useState(false);
+  const [createEqpenable, setCreateEqpenable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
-  const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
+  const [addEquipmentModal, setAddEquipmentModal] = useState(false);
   const scrollRef = useRef(null);
   const rightViewRef = useRef(null);
   const tagsViewRef = useRef(null);
@@ -362,11 +363,6 @@ const [showDots, setShowDots] = useState(false);
   };
 
 
-  const getAvatarInitials = item => {
-    return item?.name?.trim()
-      ? item.name
-      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
-  };
 
   const selectassignment = () => {
     return new Promise((_resolve, reject) => {
@@ -1010,6 +1006,37 @@ useEffect(() => {
     }
   };
 
+
+
+  const getAvatarInitials = (item) => {
+    let name = item?.name?.trim();
+    if (!name) {
+      name = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+    }
+    if (!name) return '';
+    const parts = name.split(/\s+/);
+    const initials =
+      parts.length > 1
+        ? `${parts[0][0]}${parts[1][0]}`
+        : parts[0].substring(0, 2);
+    return initials.toUpperCase();
+  };
+
+
+  const getNameInitials = (name) => {
+    if (!name) return '';
+    const nameArray = name.trim().toUpperCase().split(/\s+/);
+    if (nameArray.length > 1) {
+      // Take first letter of first two words
+      return `${nameArray[0][0]}${nameArray[1][0]}`;
+    } else {
+      // Take first two letters of single word
+      return nameArray[0].substring(0, 2);
+    }
+  };
+ 
+ 
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -1470,11 +1497,11 @@ useEffect(() => {
                             {techAvatar ? (
                               <View style={styles.avatarMainView}>
                                 <View style={styles.avatarSubView}>
-                                  <UserAvatar
-                                    size={30}
-                                    name={techAvatar}
-                                    bgColor={Colors.tochableColor}
-                                    textColor={Colors.black}
+                                  <Avatar.Text
+                                    size={avatariconSizeValue}
+                                    label={getNameInitials(item?.name)}
+                                    style={styles.avatar}
+                                    labelStyle={styles.labelStyles}
                                   />
                                 </View>
                               </View>
@@ -1565,14 +1592,14 @@ useEffect(() => {
                               />
                             ) : (
                               <View style={styles.avatarMainView}>
-                                <View style={styles.avatarSubView}>
-                                  <UserAvatar
-                                    size={30}
-                                    name={getAvatarInitials(contactDisplayObj)}
-                                    bgColor={Colors.tochableColor}
-                                    textColor={Colors.black}                         
-                                  />
-                                </View>
+                                    <View style={styles.avatarSubView}>
+                                      <Avatar.Text
+                                        size={avatariconSizeValue}
+                                        label={getAvatarInitials(contactDisplayObj)}
+                                        style={styles.avatar}
+                                        labelStyle={styles.labelStyles}
+                                      />
+                                    </View>
                               </View>
                             )}
                           </View>
@@ -2148,7 +2175,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: orientation == Varaitions.LANDSCAPE ? '115%' : '120%',
   }),
-
-
-
+  labelStyles:{color:Colors.black},
+  avatar: {
+    backgroundColor: Colors.tochableColor,// customize color
+    height: 30, width: 30,
+    justifyContent: 'center', alignItems: 'center'
+  },
 });

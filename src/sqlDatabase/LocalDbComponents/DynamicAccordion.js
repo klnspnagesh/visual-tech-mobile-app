@@ -51,6 +51,8 @@ import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import WorkordersIcon from '../../assets/Images/Workorders.svg';
 import EqptTypeIcon from '../../assets/Images/EqptType.svg';
 import NotebookIcon from '../../assets/Images/Notebook.svg';
+import WoFlowStepIcon from '../../assets/Images/WorkflowFilled.svg';
+import WoStepIcon from '../../assets/Images/StairsFilled.svg';
 
 const DynamicAccordion = ({ allTablesData, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -113,12 +115,12 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
   'UUID': UUIDICON,
   'user': UserIcon,
   'Work Order': WorkordersIcon,
-  'Work Order Step': AttachContentIcon,
+  'Work Order Step': WoStepIcon,
   'Work Order Type': WoTypeIcon,
-  'Work Order Workflow': AttachContentIcon,
+  'Work Order Workflow': WorkFlowWrenchIcon,
   'Workflow': WorkFlowWrenchIcon,
   'Workflow Step Choice': WorkFlowStepChoiceIcon,
-  'Workflow Step Table': AttachContentIcon,
+  'Workflow Step Table': WoFlowStepIcon,
   'WorkOrder Equipment': WoEqptIcon,
   'assignment': NotebookIcon,
 };

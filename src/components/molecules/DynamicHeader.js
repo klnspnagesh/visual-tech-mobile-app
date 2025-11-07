@@ -605,8 +605,7 @@ const config = getTitleConfig();
               </Text>
               <Text
                 style={[
-                  styles.titleColor(fontSize, orientation),
-                  { marginLeft: 4 },
+                  styles.titleColor(fontSize, orientation)
                 ]}
               >
                 {config.labelSuffix}

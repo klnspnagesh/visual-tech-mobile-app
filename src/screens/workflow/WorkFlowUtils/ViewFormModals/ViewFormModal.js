@@ -183,17 +183,17 @@ export default function ViewFormIconButton({
             activeOpacity={0.2}
             style={styles.iconButton}>
             {loading ? (
-              <ActivityIndicator size={iconSize} color={Colors.primary || '#007AFF'} />
+              <ActivityIndicator size={iconSize} color={Colors.blue7} />
             ) : (
               !viewFormRequired
                 ? (<ViewFormIcon
-                  width={iconSize}
-                  height={iconSize}
+                  width={27}
+                  height={27}
                   style={[WorkFlowStyles.usericon(iconSize)]}
                 />)
                 : (<ViewFormIconRed
-                  width={iconSize}
-                  height={iconSize}
+                  width={27}
+                  height={27}
                   style={[WorkFlowStyles.usericon(iconSize)]}
                 />)
             ) }
