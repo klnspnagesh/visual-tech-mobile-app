@@ -2180,7 +2180,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       );
     };
 
-    const SectionHeaderItems = React.memo(({section}) => {
+    const SectionHeaderItems = ({section}) => {
       const completedStepsCount =  getCompletedStepsCount(section?.Workflows_steps);
       const equipRequired = getEquipmentRequired(section?.Workflows_steps);
       const viewFormRequired = getCompleteFormRequired(section?.Workflows_steps);
@@ -2346,7 +2346,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                       key={i}
                       it={it}
                       handlerLongClick={handlerLongClick}
-                      isEquipmentTag={true}
                     />
                   ))}
                 </View>
@@ -2356,6 +2355,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
               {section?.Equipments?.length > 0 &&  (
                 <EquipmentCard
                   item={section?.Equipments[0]}
+                  section={section}
+                  key={section?.Equipments[0]}
                   navigation={navigation}
                   route={{...route, pageName: 'workflows'}}
                   equipmentUpdate={equipmentUpdate}
@@ -2367,7 +2368,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             </View>
           </View>
         );
-    })
+    }
 
   const ChildrenRenderItem = useCallback(({childItem,section}) => {
     return (
@@ -2439,7 +2440,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             stickySectionHeadersEnabled={true}
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
-            renderSectionHeader={({section})=><SectionHeaderItems section={section}/>}
+            renderSectionHeader={SectionHeaderItems}
             SectionSeparatorComponent={SectionItemSeparator}
             renderItem={SectionRenderItems}
             showsVerticalScrollIndicator={false}

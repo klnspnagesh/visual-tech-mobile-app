@@ -314,9 +314,6 @@ export const getAttachmentDetailsByFilename = async (
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
-                const content_type_original = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).original_path_url,
-                );
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,

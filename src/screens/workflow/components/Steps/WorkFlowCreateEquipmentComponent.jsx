@@ -142,6 +142,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                           referencetype={'workflows'}
                           work_order_workflow_id={it?.work_order_workflow_id}
                           deleteProp={equipmentDeleteProp.workflow}
+                          section={it}
                         />
                       ))}
                     </View>

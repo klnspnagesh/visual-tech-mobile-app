@@ -138,14 +138,14 @@ const getEnablevalues = async () => {
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flag, item?.content, getWorkOrdersDetails, item, isEdited]);
+  }, []);
 
   useEffect(() => {
     if (isConnected && item !== undefined) {
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
       setDiscription(item?.content ? item?.content : item?.note);
     }
-  }, [isConnected, item, route]);
+  }, []);
 
   const addEditNoteFun = async () => {
     try {
