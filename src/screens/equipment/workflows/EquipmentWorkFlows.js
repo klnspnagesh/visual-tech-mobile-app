@@ -490,7 +490,7 @@ const EquipmentWorkFlows = ({
                                 color: Colors.black2,
                                 letterSpacing: LettersSpacing.NORMAL,
                               }}>
-                              {it.name}
+                              {it?.name}
                             </Text>
                           </View>
 

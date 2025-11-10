@@ -111,6 +111,7 @@ import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSo
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
+import { mapsNavigation } from '../../config/Environment';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -524,7 +525,8 @@ const [showDots, setShowDots] = useState(false);
           setcontactDisplayObj({
             ...res?.WorkOrderDetails?.contact,
             telephone: formattedPhone, // ✅ replace telephone directly
-          })}),
+          })
+          }),
           // setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
           setWoData(res),
           // getConverstaionList(),
@@ -635,7 +637,6 @@ const [showDots, setShowDots] = useState(false);
     });
     setIsInMemoryBoard(false);
   };
-  
   const showWorkOrderDetailsHandle =  () => {
      const shouldExpandAll = !(DetailsExpanded && NotesExpanded && ContactsExpanded && additionalFields && EquipmentsExpanded && CommunicationsExpanded &&  TechniciansExpanded);
     setDetailsExpanded(shouldExpandAll);
@@ -853,53 +854,40 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     setEquipList(count);
   };
 
-
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
- 
   const isCustomerNameVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
     !!WoData?.WorkOrderDetails?.Customer?.name;
-    
    const isWoNameVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
     !!WoData?.WorkOrderDetails?.name;
-    
   const isAddressVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
     !!WoData?.WorkOrderDetails?.woAdress;
- 
   const isReasonVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
     !!WoData?.WorkOrderDetails?.reason?.length;
- 
   const isDescriptionVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
     !!WoData?.WorkOrderDetails?.description?.length;
- 
   const shouldShowWorkOrderType =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
     !!woDetails?.work_order_type;
- 
   const shouldShowCallType =
     isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
     !!woDetails?.call_type_code;
- 
   const isScheduledVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
     !!woScheduledDate?.scheduled;
- 
   const isScheduledTimeVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
     !!woScheduledDate?.scheduled_time;
- 
   const isTechnicianVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
- 
   const isWoCommentVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
- 
   const isBillCommentVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
 
@@ -916,42 +904,20 @@ const isFieldVisible = fieldName =>
     return dateStr;
   };
 
-  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
-
-  useEffect(() => {
-    const checkCoordinates = () => {
-      const isValid =
-        woDetails?.Customer?.latitude &&
-        woDetails?.Customer?.longitude &&
-        woDetails?.Customer.latitude !== '0.0000' &&
-        woDetails?.Customer.longitude !== '0.0000' &&
-        woDetails?.Customer.latitude !== '0.0' &&
-        woDetails?.Customer.longitude !== '0.0';
-      setHasValidCoordinates(isValid);
-    };
-
-    checkCoordinates();
-  }, [woDetails]);
-
   const detailsInfo = woDetails?.woAdress
-    const fullAddress = [
-   detailsInfo?.street_1,
-   detailsInfo?.street_2,
-   detailsInfo?.city,
-   detailsInfo?.state,
-   detailsInfo?.zip,
-   detailsInfo?.country,
+  const fullAddress = [
+    detailsInfo?.street_1,
+    detailsInfo?.street_2,
+    detailsInfo?.city,
+    detailsInfo?.state,
+    detailsInfo?.zip,
+    detailsInfo?.country,
   ]
     .filter(Boolean)
     .join(", ");
 
-      const mapUrl = hasValidCoordinates
-    ? `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`
-    : fullAddress
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
-    : null;
-  
-    const iconColor = mapUrl ? Colors.black : '#f0eeed';
+  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
+ const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
     const [orientationKey, setOrientationKey] = useState(0);
 
@@ -1034,9 +1000,6 @@ useEffect(() => {
       return nameArray[0].substring(0, 2);
     }
   };
- 
- 
-
   return (
     <ScrollView
       ref={scrollRef}
@@ -1082,18 +1045,18 @@ useEffect(() => {
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
-                        <TouchableOpacity
-                          onPress={() => Linking.openURL(mapUrl)}
-                          disabled={!mapUrl}
-                        >
-                          <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                            <LocationIcon
-                              width={iconSizeValue}
-                              height={iconSizeValue}
-                              style={{ color: iconColor }}
-                            />
-                          </View>
-                        </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => Linking.openURL(mapUrl)}
+                        disabled={!mapUrl}
+                      >
+                        <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                          <LocationIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            style={{ color: iconColor }}
+                          />
+                        </View>
+                      </TouchableOpacity>
 
                       {communicationEnable === true && (
                         <TouchableOpacity
@@ -1173,7 +1136,6 @@ useEffect(() => {
                     flexBasis: 0,
                     paddingRight: 8,
                   }}>
-                    
                   {isWoNameVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <View style={{ width: (WINDOWWIDTH * 70) / 100 }}>
@@ -1195,7 +1157,6 @@ useEffect(() => {
                       </View>
                     </View>
                   )}
-                  
                   {WoData?.WorkOrderDetails?.Customer?.phone && (
                     <View>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
@@ -1244,8 +1205,6 @@ useEffect(() => {
                         </View>
                       </View>
                     )}
-
-                
 
                   {/* {...........* Reason................. */}
                   {isReasonVisible && (
@@ -1374,7 +1333,6 @@ useEffect(() => {
                   </TouchableOpacity>
                 </View>
               </View>
-              
               {isWoCommentVisible && (
                 <View style={styles.wocomment}>
                   <View>
@@ -1399,7 +1357,7 @@ useEffect(() => {
                         Bill Comment :
                       </Text>
                     </View>
-                    <View style={{marginTop:1}}>
+                    <View style={{marginTop: 1 }}>
                       <Text style={WoDetailsStyles.servicetypeReasonText(
                         fontSize,
                       )}>
@@ -1703,12 +1661,8 @@ useEffect(() => {
 
 
                       </View>
-                      
-             
                     </View>
-                      
                   </View>
-                  
                 </View>
               ) : (
                 <View
@@ -1792,7 +1746,7 @@ useEffect(() => {
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
                       {createEqpenable === true && (
-                        <TouchableOpacity  testID='DetailsEqpt'
+                        <TouchableOpacity testID='DetailsEqpt'
                           onPress={() => {
                             handleEquipmentNavigation();
                           }}>
@@ -1882,7 +1836,7 @@ useEffect(() => {
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               isDetailsNotes: true,
-                              interfaceNo: route?.params?.interfacenumber ?  route?.params?.interfacenumber : sono,
+                              interfaceNo: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
                             },
                             navigation: navigation,
                           });
@@ -2168,7 +2122,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     resizeMode: 'contain',
   }),
-  wocomment:{ paddingHorizontal: 12, flexDirection: 'row',marginTop:1 },
+  wocomment: { paddingHorizontal: 12, flexDirection: 'row', marginTop: 1 },
   addressView: orientation => ({
     flexDirection: 'row',
     flexWrap: 'wrap',

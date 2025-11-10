@@ -75,8 +75,21 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                 <View style={WorkFlowModalStyles.buttons}>
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton}
-                    text={Strings.DELETION}
-                    textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
+                    text={Strings.CANCEL}
+                    onClick={props.props}
+                    textStyle={WorkFlowModalStyles.buttonText(fontSize)}
+                    imageUrl={require('../../../assets/Images/AddMain.png')}
+                    imageStyle={{
+                      transform: [{ rotate: '45deg' }],
+                      height: 18,
+                      width: 18,
+                      marginTop: 1,
+                      marginLeft: 1,
+                    }}
+                  />
+                  <CustomButton
+                    btnStyle={WorkFlowModalStyles.customButton}
+                    text={Strings.DELETE}
                     onClick={() =>
                       decisionMaking(
                         props?.noteId,
@@ -84,12 +97,14 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                         props?.workOrderStepId,
                       )
                     }
-                  />
-                  <CustomButton
-                    btnStyle={WorkFlowModalStyles.customButton}
-                    text={Strings.CANCEL}
                     textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                    onClick={props.props}
+                    imageUrl={require('../../../assets/Images/trash.png')}
+                    imageStyle={{
+                      height: 18,
+                      width: 18,
+                      marginLeft: 1,
+                      marginLeft: 3,
+                    }}
                   />
                 </View>
               </View>

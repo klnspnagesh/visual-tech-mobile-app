@@ -26,6 +26,10 @@ export const secretKeys = {
  secretPin : '1234' //share
 };
 
+export const mapsNavigation = {
+locationUrl:`https://www.google.com/maps/dir/?api=1&destination=`
+};
+
 // const getEnvVar = () => {
 //     if (process.env.MY_ENV === 'dev') {
 //     return ENV.dev;

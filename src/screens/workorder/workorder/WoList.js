@@ -61,7 +61,7 @@ import {
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import Environment, { secretKeys } from '../../../config/Environment';
+import Environment, { mapsNavigation, secretKeys } from '../../../config/Environment';
 
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
@@ -330,21 +330,7 @@ const [showDots, setShowDots] = React.useState(false);
     return dateStr;
   };
 
-  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
 
-  React.useEffect(() => {
-    const checkCoordinates = () => {
-      const isValid =
-        item?.Customer?.latitude &&
-        item?.Customer?.longitude &&
-        item.Customer.latitude !== '0.0000' &&
-        item.Customer.longitude !== '0.0000' &&
-        item.Customer.latitude !== '0.0' &&
-        item.Customer.longitude !== '0.0';
-      setHasValidCoordinates(isValid);
-    };
-    checkCoordinates();
-  }, [item]);
 
   const woInfo =  item?.woAdress ? item?.woAdress : item
   const fullAddress = [
@@ -357,13 +343,7 @@ const [showDots, setShowDots] = React.useState(false);
     .filter(Boolean)
     .join(", ");
 
-
-    const mapUrl = hasValidCoordinates
-  ? `https://www.google.com/maps?q=${item?.Customer?.latitude},${item?.Customer?.longitude}`
-  : fullAddress
-  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
-  : null;
-
+  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
 
   const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
