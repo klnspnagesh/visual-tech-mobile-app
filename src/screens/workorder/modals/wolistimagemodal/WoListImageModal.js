@@ -46,6 +46,7 @@ import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import VideoComponent from './VideoComponent';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
 import db from '../../../../sqlDatabase/SqliteMainDb';
+import { isTablet } from 'react-native-device-info';
 
 
 export const WoListImageModal = ({
@@ -478,7 +479,9 @@ const name = JsonAttribute[0].step_name
                   {
                     flexDirection: 'row',
                     backgroundColor: Colors.gray4,
-                    maxHeight:orientation === Varaitions.LANDSCAPE ? '50%' : '80%',
+                    maxHeight: orientation === Varaitions.LANDSCAPE
+                      ? (isTablet() ? '80%' : '50%')
+                      : '80%',
                   },
                 ]}>
                 {/* Show nav buttons only if NOT in full screen */}
@@ -530,8 +533,8 @@ const name = JsonAttribute[0].step_name
                       
                       }}
                       style={{
-                        width:  deviceWidth*0.8,
-                        height:  deviceHeight*0.7,
+                        width:  orientation === Varaitions.LANDSCAPE ? imageMaxWidth : deviceWidth*0.8,
+                        height:  orientation === Varaitions.LANDSCAPE ? imageMaxHeight : deviceHeight*0.5,
                         resizeMode: 'contain',
                       }}
                     />

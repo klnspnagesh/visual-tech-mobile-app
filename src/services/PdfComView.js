@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert} from 'react-native';
-import {ComPDFKit, CPDFReaderView, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
+import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
@@ -1505,7 +1505,39 @@ MathTruncHandler(inputitem?.workorder_step_id),
         availableTools: [],
       },
     })
-    : ComPDFKit.getDefaultConfig({})
+    : ComPDFKit.getDefaultConfig({
+      modeConfig: {
+        initialViewMode: '',
+        availableViewModes: []
+      },
+      toolbarConfig: {
+        annotationToolbarVisible: false, // hide annotation toolbar
+        showInkToggleButton: false,
+        androidAvailableActions: [
+          CPDFToolbarAction.SEARCH,
+          CPDFToolbarAction.MENU,
+        ],
+        iosLeftBarAvailableActions: [],
+        iosRightBarAvailableActions: [
+          CPDFToolbarAction.SEARCH,
+          CPDFToolbarAction.MENU
+        ],
+        availableMenus: [
+          CPDFToolbarMenuAction.SAVE,
+          CPDFToolbarMenuAction.DOCUMENT_INFO,
+          CPDFToolbarMenuAction.SHARE,
+          CPDFToolbarMenuAction.VIEW_SETTINGS,
+        ]
+      },
+      formsConfig: {
+        availableTypes: [],   // disable editing of all form fields
+        availableTools: [],
+      },
+      annotationsConfig: {
+        availableTypes: [],   // disable annotation editing
+        availableTools: [],
+      },
+    })
 
   if (!isInitialized || !filedPath) {
     return (

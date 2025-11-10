@@ -2149,41 +2149,67 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
          setAddMemoryBoardModalVisible(true);
          setWfId(section.work_order_workflow_id);
     },[AddMemoryBoardModalVisible])
-    const getCompleteFormRequired = (workflows = []) => {
-      return workflows.some(item =>
-        (item?.type === ContentTypes?.COMPLETEFORM && item?.step_required &&
-          item?.attachment_list?.length <= 0) ||
-        item?.children?.some(
-          child =>
-            child?.type === ContentTypes?.COMPLETEFORM && child?.step_required &&
-            child?.attachment_list?.length <= 0)
-      );
-    };
-    const getCompletedStepsCount = (workflows = []) => {
-      let count = 0;
-      workflows.forEach(step => {
-        if (step?.step_complete == 1) {
-          count++;
+
+    const analyzeWorkflows = (workflows = []) => {
+      let viewFormRequired = false;
+      let completedStepsCount = 0;
+      let equipRequired = false;
+
+      const checkItem = (item) => {
+        if (!item) return;
+
+        // Count completed steps
+        if (item.step_complete == 1) {
+          completedStepsCount++;
         }
-        step?.children?.forEach(child => {
-          if (child?.step_complete == 1) {
-            count++;
+
+        // Skip further requirement checks if both found
+        if (!viewFormRequired || !equipRequired) {
+          // Check for COMPLETEFORM requirement
+          if (
+            !viewFormRequired &&
+            item.type === ContentTypes.COMPLETEFORM &&
+            item.step_required &&
+            (!item.attachment_list || item.attachment_list.length <= 0)
+          ) {
+            viewFormRequired = true;
           }
-        });
-      });
-      return count;
-    };
-    const getEquipmentRequired = (workflows = []) => {
-      return workflows.some(item =>
-        (item?.type === ContentTypes?.CREATEEQUIPMENT && item?.step_required) ||
-        item?.children?.some(child => child?.type === ContentTypes?.CREATEEQUIPMENT && child?.step_required)
-      );
+
+          // Check for CREATEEQUIPMENT requirement
+          if (
+            !equipRequired &&
+            item.type === ContentTypes.CREATEEQUIPMENT &&
+            item.step_required
+          ) {
+            equipRequired = true;
+          }
+        }
+
+        // Continue checking children if they exist
+        if (Array.isArray(item.children) && item.children.length > 0) {
+          for (const child of item.children) {
+            checkItem(child);
+            // stop recursion early if both found
+            if (viewFormRequired && equipRequired) break;
+          }
+        }
+      };
+
+      // main traversal — also short-circuited
+      for (const item of workflows) {
+        checkItem(item);
+        if (viewFormRequired && equipRequired) break;
+      }
+
+      return {
+        viewFormRequired,
+        completedStepsCount,
+        equipRequired,
+      };
     };
 
     const SectionHeaderItems = ({section}) => {
-      const completedStepsCount =  getCompletedStepsCount(section?.Workflows_steps);
-      const equipRequired = getEquipmentRequired(section?.Workflows_steps);
-      const viewFormRequired = getCompleteFormRequired(section?.Workflows_steps);
+      const analyzedData = analyzeWorkflows(section?.Workflows_steps);
         return (
           <View
             style={styles.sectionHeaderContainerStyles(
@@ -2233,7 +2259,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                     >
                       {section.workflow_name} :
                       <Text style={{ color: Colors.gray10,fontSize:12 }}>
-                        {` (${completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
+                        {` (${analyzedData?.completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
                       </Text>
                     </Text>
 
@@ -2251,7 +2277,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                   sono={sono}
                   completeStepLevel={completeStepLevel}
                   interfacenumber={route?.params?.interfacenumber}
-                  viewFormRequired={viewFormRequired}
+                  viewFormRequired={analyzedData?.viewFormRequired}
                   replaceWorkflowStep={replaceWorkflowStep}
                 />
                   {createEqpenable === true && (
@@ -2270,7 +2296,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                           <TouchableOpacity
                             testID='wflEqptCreation'
                             onPress={() => workflowEquipCreateHandler(section)}>
-                            {!equipRequired
+                            {!analyzedData?.equipRequired
                               ? (<EquipmentAddIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}

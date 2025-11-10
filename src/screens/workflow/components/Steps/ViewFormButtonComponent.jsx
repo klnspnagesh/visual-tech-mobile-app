@@ -300,9 +300,14 @@ const closeSignatureModal = () => {
           return [...formSteps].sort((a, b) =>
             a?.name?.trim().localeCompare(b?.name?.trim())
           )[0];
+        } else if (item?.type === ContentTypes.SIGNATURE) {
+          const forms = [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+            .filter(step => step?.type === ContentTypes.COMPLETEFORM);
+          return forms?.sort((a, b) => a?.name?.localeCompare(b?.name))[0];
+        } else {
+          return [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+            .find(step => step?.workorder_step_id === item?.workorder_step_id && item?.type === ContentTypes.COMPLETEFORM);
         }
-        return [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
-          .find(step => step?.workorder_step_id === item?.workorder_step_id);
       })();
 
       if (!matchedWorkflowStep) {
@@ -358,6 +363,8 @@ const closeSignatureModal = () => {
         navigation,
         replaceWorkflowStep,
         it,
+        setShowMessage,
+        setMessageModalVisible,
       );
 
 
