@@ -1839,19 +1839,22 @@ export const getResponseWorkflow = async (workflow_step_choice_id) => {
   });
 };
 
-export const checkForIncompletedSteps = async id => {
+export const checkForIncompletedSteps = async step => {
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [MathTruncHandler(id)],
+          [MathTruncHandler(step?.work_order_workflow_id)],
           (tx2, results) => {
             let inCompletedSteps = false;
             for (let i = 0; i < results.rows.length; i++) {
              const row = results?.rows.item(i);
              const attribute = JSON.parse(row?.attribute);
-             if(attribute[0]?.step_required && row?.step_complete !== 1){
+              if (attribute[0]?.step_required &&
+                row?.step_complete !== 1 &&
+                String(step?.workorder_step_id) !== String(row?.work_order_workflow_step_id)
+              ) {
                inCompletedSteps = true;
                break;
              }

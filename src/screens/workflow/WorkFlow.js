@@ -679,7 +679,7 @@ const WorkFlow = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Phone number input'
     ) {
-      valid_phoneNumber = (await mobileNumberValidation(content)) || false;
+      valid_phoneNumber = (content && await mobileNumberValidation(content)) || false;
     }
 
     // ✅ Validate emails
@@ -1763,6 +1763,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         props={() => setErrorMsgVisible(false)}
         props3={ErrorMsgVisible}
         message={ErrorMsg}
+        woId={route?.params?.sono}
       />)}
 
       {/* {workFlowStatusModalVisible && (<WoStatusUpdateModal2

@@ -261,7 +261,7 @@ const closeSignatureModal = () => {
   const handleSignatureButtonPress = async (step) => {
     const isWorkflowSignature = step?.signature_attribute?.workflow;
     if (isWorkflowSignature) {
-      const hasIncompleteSteps = await checkForIncompletedSteps(step?.work_order_workflow_id);
+      const hasIncompleteSteps = await checkForIncompletedSteps(step);
       if (hasIncompleteSteps) {
         setMessageModalVisible(true);
         setShowMessage('All required steps must be completed before proceeding to sign the workflow.');

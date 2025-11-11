@@ -48,8 +48,11 @@ const ErrorMsgModal = ({...props}) => {
                   <View style={styles.filterIconView}>
                     <View style={styles.headerTextView}>
                       <CustomText
-                        txtStyle={ErrorMsgModalStyles.ImageGallerytxt(fontSize)}
-                        text={'Required fields'}
+                        txtStyle={[
+                          ErrorMsgModalStyles.ImageGallerytxt(fontSize),
+                          {color: Colors.white}
+                        ]}
+                        text={`Error - Work Order#${props?.woId}`}
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
@@ -70,17 +73,18 @@ const ErrorMsgModal = ({...props}) => {
                     </View>
                   </View>
                 </View>
-                <ScrollView>
+                <ScrollView style={styles.errScrollView}>
                   <View>
                     {list?.map((error, index) => (
                       <View key={index}>
                         <View style={[ErrorMsgModalStyles.prtText]}>
-                          <Text style={{letterSpacing: 0.3, color: 'black'}}>
-                            *
+                          <Text style={{letterSpacing: 0.3, color: Colors.red}}>
+                            **
                           </Text>
                           <Text
                             style={[
                               ErrorMsgModalStyles.custdescTxtStyle(fontSize),
+                              {color: Colors.red}
                             ]}>
                             {error}
                           </Text>
@@ -143,7 +147,8 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    padding: 8,
+    padding: 7,
+    backgroundColor: Colors.blue7
   },
   cancelTxt: {fontWeight: 'bold', fontSize: 14},
   statusupdatemodalView: orientation => ({
@@ -189,7 +194,7 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
   },
-  headerTextView: {flex: 1, justifyContent: JustifyContentProps.SPACEBETWEEN},
+  headerTextView: {flex: 1, justifyContent: JustifyContentProps.SPACEBETWEEN, marginBottom: 2},
   filterIcon: {
     marginTop: 3,
     marginRight: 5,
@@ -217,5 +222,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     borderWidth: 1,
     borderColor: Colors.black,
+  },
+  errScrollView: {
+   minHeight:40,
+   marginTop: 6,
   },
 });
