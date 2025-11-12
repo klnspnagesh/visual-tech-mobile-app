@@ -6,12 +6,14 @@ import {
   TouchableOpacity,
   StyleSheet,
   TouchableWithoutFeedback,
+  ActivityIndicator,
 } from 'react-native';
 import { FontsFamily } from '../../utils/Values';
 import Colors from '../../utils/Colors';
+import { appLoginMode } from '../../utils/constants';
 
-const PasswordSyncModal = ({ visible, onClose, onConfirm }) => {
-  const [selectedOption, setSelectedOption] = useState('Both');
+const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
+  const [selectedOption, setSelectedOption] = useState(appLoginMode.both);
 
   return (
     <Modal
@@ -33,32 +35,43 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm }) => {
             <View style={styles.radioGroup}>
             <TouchableOpacity
                 style={styles.optionRow}
-                onPress={() => setSelectedOption('Both')}
+                onPress={() => setSelectedOption(appLoginMode.both)}
             >
-                <View style={[styles.radioOuter, selectedOption === 'Both' && styles.radioSelected]}>
-                {selectedOption === 'Both' && <View style={styles.radioInner} />}
+                <View style={[styles.radioOuter, selectedOption === appLoginMode.both && styles.radioSelected]}>
+                {selectedOption === appLoginMode.both && <View style={styles.radioInner} />}
                 </View>
                 <Text style={styles.optionText}>Both Live and Training</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
                 style={styles.optionRow}
-                onPress={() => setSelectedOption('Live')}
+                onPress={() => setSelectedOption(appLoginMode.live)}
             >
-                <View style={[styles.radioOuter, selectedOption === 'Live' && styles.radioSelected]}>
-                {selectedOption === 'Live' && <View style={styles.radioInner} />}
+                <View style={[styles.radioOuter, selectedOption === appLoginMode.live && styles.radioSelected]}>
+                {selectedOption === appLoginMode.live && <View style={styles.radioInner} />}
                 </View>
                 <Text style={styles.optionText}>Just Live</Text>
             </TouchableOpacity>
             </View>
 
           {/* Button */}
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => onConfirm(selectedOption)}
-          >
-            <Text style={styles.buttonText}>Change Updates</Text>
-          </TouchableOpacity>
+            {isSyncing ?
+              (
+                <ActivityIndicator
+                  size="large"
+                  color={Colors.blue7}
+                  style={{ marginTop: 4 }}
+                />
+              ) :
+              (
+                <TouchableOpacity
+                  style={styles.button}
+                  onPress={() => onConfirm(selectedOption)}
+                >
+                  <Text style={styles.buttonText}>Change Updates</Text>
+                </TouchableOpacity>
+              )
+            }
         </View>
       </View>
       </TouchableWithoutFeedback>

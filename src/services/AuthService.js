@@ -718,7 +718,7 @@ export const generateTokenAsync = async user => {
   return res;
 };
 
-export const changePasswordApi = async (email, newName) => {
+export const changePasswordApi = async (email, newName, type) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
@@ -733,6 +733,7 @@ export const changePasswordApi = async (email, newName) => {
         body: JSON.stringify({
           user_email: email,
           new_pass: newName,
+          type : type,
         }),
       },
     );

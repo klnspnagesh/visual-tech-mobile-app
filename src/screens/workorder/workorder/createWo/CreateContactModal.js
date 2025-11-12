@@ -193,14 +193,15 @@ const CreateContactModal = ({
   );
 
 
-  const handleEmail = text => {
-    setEmail(text);
-    if (text) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        EmailErr: false,
-      }));
-    }
+  const handleEmail = (text) => {
+    const sanitizedText = text.replace(/\s/g, '');
+    const allowedText = sanitizedText.replace(/[^a-zA-Z0-9@._-]/g, '');
+    setEmail(allowedText);
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    setvalidationErrors((prev) => ({
+      ...prev,
+      EmailErr: !emailRegex.test(allowedText),
+    }));
   };
 
   const handleValidation = () => {

@@ -19,7 +19,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
-import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../utils/constants';
+import {appLoginMode, BOTTOM_TAB_NAVIGATION, Varaitions} from '../../utils/constants';
 import {Buffer} from 'buffer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Environment from '../../config/Environment';
@@ -27,6 +27,7 @@ import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Loginstyles from './LoginStyles';
 import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import RNFetchBlob from 'rn-fetch-blob';
+import PasswordSyncModal from './PasswordSyncModal';
 
 const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -47,6 +48,8 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const [pwdEyeConfirm, setPwdEyeConfirm] = React.useState(true);
   const [techEmailId, setTechEmailId] = React.useState('');
   const [changePWDpage, setCHnagePWDpage] = React.useState(false);
+  const [isTrainingModalVisible, setIsTrainingModalVisible] = React.useState(false);
+  const [isSyncing, setIsSyncing] = React.useState(false);
 
   const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -230,7 +233,11 @@ const isWeakPassword = (password) => {
     return null;
   };
 
-  const handleChangePassword = async () => {
+  const handleOpenModal = () => {
+    setIsTrainingModalVisible(true);
+  };
+
+  const handlePasswordValidation = async () => {
     setLoading(true);
     const passwordValidationError = validatePasswords(
       newUserPassRef.current.newPassword,
@@ -241,12 +248,17 @@ const isWeakPassword = (password) => {
       setLoading(false);
       return;
     }
+    handleOpenModal();
+    setLoading(false);
+  };
 
-    // If validation passes, proceed with the password change
+  const handleChangePassword = async (type) => {
+    setIsSyncing(true);
     try {
       const response = await changePasswordApi(
         techEmailId,
         newUserPassRef.current.newPassword,
+        type === appLoginMode.live ? '' : appLoginMode.both
       );
 
       if (response?.authResponse?.success) {
@@ -257,8 +269,10 @@ const isWeakPassword = (password) => {
       }
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
+      setIsSyncing(false);
     } finally {
-      setLoading(false);
+      setIsSyncing(false);
+      setIsTrainingModalVisible(false);
     }
   };
 
@@ -418,12 +432,18 @@ const isWeakPassword = (password) => {
                     btnStyle={LoginStyles.customButton}
                     text={Strings.RESETPASSWORD}
                     textStyle={LoginStyles.buttonText(fontSize)}
-                    onClick={handleChangePassword}
+                    onClick={handlePasswordValidation}
                   />
                 </View>
               )}
             </View>
           </View>
+          <PasswordSyncModal
+            visible={isTrainingModalVisible}
+            onClose={() => setIsTrainingModalVisible(false)}
+            onConfirm={handleChangePassword}
+            isSyncing={isSyncing}
+          />
         </View>
       </>
     );
