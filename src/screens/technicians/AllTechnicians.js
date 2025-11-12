@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -32,16 +32,16 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
-  const insets = useSafeAreaInsets(); // ✅ safe padding
-  const [loading, setLoading] = React.useState(false);
-  const [technicianList, setTechnicianList] = React.useState([]);
-  const [searchText, setSearchText] = React.useState('');
-  const [filteredTechnicianList, setFilteredTechnicianList] = React.useState([]);
-  const [selectedTechs, setselectedTechs] = React.useState([]);
-  const [unselectedTechs, setunselectedTechs] = React.useState([]);
+  const insets = useSafeAreaInsets();
+  const [loading, setLoading] = useState(false);
+  const [technicianList, setTechnicianList] = useState([]);
+  const [searchText, setSearchText] = useState('');
+  const [filteredTechnicianList, setFilteredTechnicianList] = useState([]);
+  const [selectedTechs, setselectedTechs] = useState([]);
+  const [unselectedTechs, setunselectedTechs] = useState([]);
   let orientation = HandleModeChange();
 
-  const getTechniciansList = React.useCallback(async () => {
+  const getTechniciansList = useCallback(async () => {
     setLoading(true);
     const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
     try {
@@ -57,7 +57,7 @@ const AllTechnicians = ({route, navigation}) => {
         network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
       } else {
         let filteredTechnicians1 = res.filter(item =>
-          route?.params?.workOrderData?.technician_code?.includes(item?.id),
+          route?.params?.workOrderData?.technician_code?.includes(item?.technician_code),
         );
         filteredTechnicians1 = filteredTechnicians1.map(item => ({
           ...item,
@@ -65,7 +65,7 @@ const AllTechnicians = ({route, navigation}) => {
         }));
         setselectedTechs(filteredTechnicians1);
 
-        let filteredTechnicians2 = res.filter(item => item.id !== techCode);
+        let filteredTechnicians2 = res.filter(item => item?.technician_code !== techCode);
         filteredTechnicians2 = filteredTechnicians2.map(item => ({
           ...item,
           checked: false,
@@ -82,21 +82,21 @@ const AllTechnicians = ({route, navigation}) => {
     }
   }, [route?.params?.workOrderData]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getTechniciansList();
   }, [getTechniciansList]);
 
   const handleCustomerPress = (item, checked) => {
     setTechnicianList(prevList =>
       prevList.map(tech =>
-        tech.id === item.id ? {...tech,checked} : tech,
+        tech.technician_code === item.technician_code ? {...tech,checked} : tech,
       ),
     );
 
     if (checked) {
       setselectedTechs(prevTechs => {
       // Prevent duplicates
-      if (!prevTechs.find(it => it?.id === item?.id)) {
+      if (!prevTechs.find(it => it?.technician_code === item?.technician_code)) {
         return [...prevTechs, item];
       }
       return prevTechs;
@@ -104,10 +104,10 @@ const AllTechnicians = ({route, navigation}) => {
   } else {
     // Remove from selectedTechs safely
     setselectedTechs(prevTechs => {
-      const updatedTechs = prevTechs.filter(it => it.id !== item.id);
+      const updatedTechs = prevTechs.filter(it => it?.technician_code !== item?.technician_code);
 
       if (route?.params?.workOrderData?.work_order_id !== 0) {
-        const uncheckedObject = prevTechs.find(it => it.id === item.id);
+        const uncheckedObject = prevTechs.find(it => it?.technician_code === item?.technician_code);
         if (uncheckedObject) {
           setunselectedTechs(prevUnselected => [...prevUnselected, uncheckedObject]);
         }
@@ -121,7 +121,7 @@ const AllTechnicians = ({route, navigation}) => {
     try {
       const deletePromises = uncheckedlist.map(item =>
         deleteWoAssignment(
-          item.id,
+          item?.technician_code,
           route?.params?.workOrderData?.work_order_id,
         ),
       );
@@ -143,7 +143,7 @@ const AllTechnicians = ({route, navigation}) => {
   const filterTechnicians = text => {
     setSearchText(text);
     const filteredList = technicianList.filter(item =>
-      item.name.toLowerCase().includes(text.toLowerCase()),
+      item?.name.toLowerCase().includes(text.toLowerCase()),
     );
     setFilteredTechnicianList(filteredList);
   };
@@ -151,8 +151,8 @@ const AllTechnicians = ({route, navigation}) => {
   const uniqueTechnicians = (list) => {
   const seen = new Set();
   return list.filter(item => {
-    if (seen.has(item?.id)) return false;
-    seen.add(item?.id);
+    if (seen.has(item?.technician_code)) return false;
+    seen.add(item?.technician_code);
     return true;
   });
 };
@@ -164,9 +164,8 @@ const dataToRender =
 
 return (
   <SafeAreaView style={styles.safeView}>
-    {/* ✅ Header + Search outside FlatList */}
+
     <View>
-      {/* Header Bar */}
       <View style={styles.secondView(orientation)}>
         <View style={styles.iconView}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -214,12 +213,11 @@ return (
       )}
     </View>
 
-    {/* ✅ List only renders technicians */}
     <FlatList
       data={dataToRender}
-      keyExtractor={item => item.id.toString()}
+      keyExtractor={item => item?.technician_id.toString()}
       renderItem={({ item }) => (
-        <View key={item.id} style={styles.main}>
+        <View key={item?.technician_id} style={styles.main}>
           <TechsUi it={item} handlerClick={handleCustomerPress} />
         </View>
       )}

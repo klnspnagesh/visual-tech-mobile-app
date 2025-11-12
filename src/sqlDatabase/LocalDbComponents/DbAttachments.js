@@ -5,6 +5,7 @@ import {
   ACCEPT,
   APIMETHODS,
   CONTENT_TYPE,
+  ContentTypes,
   notesTagsTypes,
   TOKEN,
 } from '../../utils/constants';
@@ -64,9 +65,15 @@ export const insertOrUpdateAttachment = async (
   let step_type = '';
   if (attachment?.reference_type === notesTagsTypes.work_order_workflow_step) {
     step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
-    if (step_type === 'Signature' && attachment?.file_type?.includes('Signature')) {
+    if (
+      step_type === ContentTypes.SIGNATURE && attachment?.file_type?.includes('Signature') ||
+      step_type === ContentTypes.COMPLETEFORM
+    ) {
       const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
-      const signatureAttachment = items?.find(i => i?.file_type?.includes('Signature'))
+      const signatureAttachment = 
+       step_type === ContentTypes.SIGNATURE 
+        ? items?.find(i => i?.file_type?.includes('Signature'))
+        : items[0]
       if (signatureAttachment) {
         const resp = await updateSignatureAttachment(attachment);
         return resp;
@@ -306,9 +313,6 @@ export const getAttachmentDetailsByFilename = async (
               for (let i = 0; i < results.rows.length; i++) {
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
-                );
-                const content_type_original = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).original_path_url,
                 );
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({

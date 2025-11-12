@@ -66,7 +66,6 @@ const AddEquipmentCard = ({
   
     setGlobalProcessing(true);
     setBulkSave(true);
-  
     try {
       const equipment = await getEquipmentBasedOnWoWfId(woWfId, sono);
   
@@ -101,6 +100,11 @@ const AddEquipmentCard = ({
   
       // If deleting only
       if (type === 'delete') {
+        await equipmentDelete(
+          item?.equipment_id,
+          sono,
+          woWfId,
+        );
         await getWoWfEquipmentList();
         await getCustomerEquipmentList(route);
          removeFromCurrentEquipments(item); 
@@ -202,7 +206,6 @@ const AddEquipmentCard = ({
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
-          if (creation_type !== 'Duplicate') {
             if (pageName === 'workorder') {
               if (type === 'custEpmnt') {
                 addToCurrentEquipments(item);
@@ -211,9 +214,6 @@ const AddEquipmentCard = ({
               await handlewfEqpt(item,'add');
               removeFromCurrentEquipments(item); 
             }
-          } else {
-            await handleEqipCard(item);
-          }
         }}>
         <View
           style={{
@@ -224,26 +224,41 @@ const AddEquipmentCard = ({
             {eqItem?.equipment_type} {'  '}
             {eqItem?.manufacturer_code}
           </Text>
-          {type === 'woEpmnt' && (
-            <TouchableOpacity
-            onPress={async () => {
-              if (pageName === 'workorder') {
-                removeFromCurrentEquipments(item);  
-              }
-              else{
-                await handlewfEqpt(item,'delete');
-               
-              }
 
-            }}
-          >
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {/* Dupliate*/}
+            <TouchableOpacity
+              onPress={() => {
+                handleEqipCard(item);
+              }}
+              style={{ marginRight: type === 'woEpmnt' ? 15 : 0 }}
+            >
               <Icon
-                name={'trash'}
-                size={20}
-                color={Colors.black} // optional, depends on your design
+                name={'copy-outline'}
+                size={23}
+                color={'black'}
               />
             </TouchableOpacity>
-          )}
+            {/* Delete*/}
+            {type === 'woEpmnt' && (
+              <TouchableOpacity
+                onPress={async () => {
+                  if (pageName === 'workorder') {
+                    removeFromCurrentEquipments(item);
+                  } else {
+                    await handlewfEqpt(item, 'delete');
+                  }
+                }}
+
+              >
+                <Icon
+                  name="trash"
+                  size={23}
+                  color={Colors.black}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
 
 
@@ -252,6 +267,7 @@ const AddEquipmentCard = ({
           <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
             Model: {eqItem?.model_number}
           </Text>
+          <View style={{ width: 15 }} /> 
           <Text
             style={styles.serialText}>
             Serial No: {eqItem?.serial_number}
@@ -320,10 +336,10 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 50) / 100,
   }),
   modalSerial:{
-            width: '100%',
-            justifyContent: "space-evenly",
             flexDirection: 'row',
-            flexWrap: 'wrap',
+            alignItems: 'center',
+            flexWrap: 'nowrap', // prevent wrapping to next line
+            marginLeft:7
           },
           serialText:{
               textAlign: 'right',

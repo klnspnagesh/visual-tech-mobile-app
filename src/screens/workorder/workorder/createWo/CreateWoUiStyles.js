@@ -129,7 +129,7 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 3,
   },
   emailIcon: {padding: 3},
-  moleculeIcon: {padding: 3, marginRight: 4},
+  moleculeIcon: {padding: 3, marginRight: 4,width:26,justifyContent:'center',alignItems:'center'},
   savebtncust: {
     alignItems: 'center',
     justifyContent: 'center',

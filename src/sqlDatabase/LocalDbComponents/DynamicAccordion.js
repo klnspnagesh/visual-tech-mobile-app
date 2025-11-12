@@ -1,20 +1,12 @@
-import React, {useState} from 'react';
+import React, {useState, useMemo} from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
   FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import WorkOrderTables from './TansactionLogTables/WorkOrderTables';
-import TagTables from './TansactionLogTables/TagTables';
-import NoteTables from './TansactionLogTables/NoteTables';
-import AttachmentTables from './TansactionLogTables/AttachmentTables';
-import CustomerTables from './TansactionLogTables/CustomerTables';
-import EquipmentTables from './TansactionLogTables/EquipmentTables';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {
   alignProps,
   FlexProps,
@@ -24,289 +16,216 @@ import {
   increaseFontSize,
   increaseIconSize,
   JustifyContentProps,
+  SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import TechniciansTables from './TansactionLogTables/TechniciansTables';
-import WorkOrderWorkFlowTables from './TansactionLogTables/WorkOrderWorkFlowTables';
+import { useFontSize } from '../../components/FontSizeContext';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { DYNAMICTABLEINFO } from '../../utils/constants';
+import Search from '../../screens/workorder/search/Search';
+import Strings from '../../utils/Strings';
 
-import WorkOrderStepTables from './TansactionLogTables/WorkOrderStepTables';
-import WorkFlowTables from './TansactionLogTables/WorkFlowTables';
-import WorkFlowStepChoiceTables from './TansactionLogTables/WorkFlowStepChoiceTables';
-import SponsorTables from './TansactionLogTables/SponsorTables';
-import WorkflowStepTables from './TansactionLogTables/WorkflowStepTables';
-import ContactTables from './TansactionLogTables/ContactTables';
-import work_order_equipmentTable from './TansactionLogTables/work_order_equipmentTable';
-import {useFontSize} from '../../components/FontSizeContext';
-import UuidTable from './TansactionLogTables/UuidTable';
-import AssignmentTable from './TansactionLogTables/AssignmentTable';
-import {Image} from 'react-native';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {DYNAMICTABLEINFO, WINDOWWIDTH} from '../../utils/constants';
-import ManufacturerTables from './TansactionLogTables/ManufacturerTables';
-import EquipmentTypeTables from './TansactionLogTables/EquipmentTypeTables';
-import DivisionTypeTable from './TansactionLogTables/DivisionTypeTable';
-import MasterFormTable from './TansactionLogTables/MasterFormTable';
+// SVG Icons
+import AttachContentIcon from '../../assets/Images/AttachContent.svg';
+import BrowseIcon from '../../assets/Images/Browse.svg';
+import ContactsIcon from '../../assets/Images/Contacts.svg';
+import DivisionIcon from '../../assets/Images/Division.svg';
+import ManufacturerIcon from '../../assets/Images/Manufacturer.svg';
+import MasterFieldIcon from '../../assets/Images/MasterField.svg';
+import UUIDICON from '../../assets/Images/UUID.svg';
+import TechnicianIcon from '../../assets/Images/Technician.svg';
+import WoTypeIcon from '../../assets/Images/WoType.svg';
+import TagIcon from '../../assets/Images/Tags.svg';
+import WoEqptIcon from '../../assets/Images/WoEqpt.svg';
+import PhoneIcon from '../../assets/Images/phone.svg';
+import StatusIcon from '../../assets/Images/Status.svg';
+import EyeIcon from '../../assets/Images/Eye.svg';
+import NoteIcon from '../../assets/Images/Note.svg';
+import StarIcon from '../../assets/Images/Star.svg';
+import UserIcon from '../../assets/Images/user.svg';
+import FormIcon from '../../assets/Images/Form.svg';
+import WorkFlowWrenchIcon from '../../assets/Images/WorkFlowWrench.svg';
+import WorkFlowStepChoiceIcon from '../../assets/Images/WorkflowStepChoice.svg';
+import EquipmentIcon from '../../assets/Images/equipment.svg';
+import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+import WorkordersIcon from '../../assets/Images/Workorders.svg';
+import EqptTypeIcon from '../../assets/Images/EqptType.svg';
+import NotebookIcon from '../../assets/Images/Notebook.svg';
+import WoFlowStepIcon from '../../assets/Images/WorkflowFilled.svg';
+import WoStepIcon from '../../assets/Images/StairsFilled.svg';
 
-const DynamicAccordion = ({allTablesData, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const DynamicAccordion = ({ allTablesData, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const accordionData = [
-    {
-      id: 1,
-      title: 'Work Order',
-      component: WorkOrderTables,
-      content: allTablesData.Work_orders,
-    },
-    {id: 2, title: 'Tags', component: TagTables, content: allTablesData.Tags},
-    {
-      id: 3,
-      title: 'Equipments',
-      component: EquipmentTables,
-      content: allTablesData.Equipments,
-    },
-    {
-      id: 4,
-      title: 'Customers',
-      component: CustomerTables,
-      content: allTablesData.Customers,
-    },
-    {
-      id: 5,
-      title: 'Attachments',
-      component: AttachmentTables,
-      content: allTablesData.Attachments,
-    },
-    {
-      id: 6,
-      title: 'Notes',
-      component: NoteTables,
-      content: allTablesData.Notes,
-    },
-    {
-      id: 7,
-      title: 'Technicians',
-      component: TechniciansTables,
-      content: allTablesData.Technicians,
-    },
-    {
-      id: 8,
-      title: 'Work Order Workflow',
-      component: WorkOrderWorkFlowTables,
-      content: allTablesData.Workorder_workflow,
-    },
-    {
-      id: 9,
-      title: 'Work Order Step',
-      component: WorkOrderStepTables,
-      content: allTablesData.work_order_step,
-    },
-    {
-      id: 10,
-      title: 'WorkFlows',
-      component: WorkFlowTables,
-      content: allTablesData.work_Flows,
-    },
-    {
-      id: 11,
-      title: 'WorkFlow Step Choice',
-      component: WorkFlowStepChoiceTables,
-      content: allTablesData.workflow_step_choice,
-    },
-    {
-      id: 12,
-      title: 'Workflow Step Tables',
-      component: WorkflowStepTables,
-      content: allTablesData.workflow_step,
-    },
-    {
-      id: 13,
-      title: 'Sponsor',
-      component: SponsorTables,
-      content: allTablesData.sponsor,
-    },
-    {
-      id: 14,
-      title: 'Contact',
-      component: ContactTables,
-      content: allTablesData.Contact,
-    },
-    {
-      id: 15,
-      title: 'WorkOrder Equipment',
-      component: work_order_equipmentTable,
-      content: allTablesData.Work_order_equipment,
-    },
-    {
-      id: 16,
-      title: 'UUID',
-      component: UuidTable,
-      content: allTablesData.UUID,
-    },
-    {
-      id: 17,
-      title: 'assignment',
-      component: AssignmentTable,
-      content: allTablesData.Assignment,
-    },
-    {
-      id: 18,
-      title: 'manufacturer',
-      component: ManufacturerTables,
-      content: allTablesData.manufacturer,
-    },
-    {
-      id: 19,
-      title: 'Equipment type',
-      component: EquipmentTypeTables,
-      content: allTablesData.equipment_type,
-    },
-    {
-      id: 20,
-      title: 'Division',
-      component: DivisionTypeTable,
-      content: allTablesData.division,
-    },
-     {
-      id: 19,
-      title: 'work order type',
-      component: EquipmentTypeTables,
-      content: allTablesData.work_order_type,
-    },
-    {
-      id: 21,
-      title: 'master_form',
-      component: MasterFormTable,
-      content: allTablesData?.master_form,
-    },
+    { id: 1, title: 'Work Order', content: allTablesData.Work_orders },
+    { id: 2, title: 'Tags', content: allTablesData.Tags },
+    { id: 3, title: 'Equipment', content: allTablesData.Equipments },
+    { id: 4, title: 'Customer', content: allTablesData.Customers },
+    { id: 5, title: 'Attachment', content: allTablesData.Attachments },
+    { id: 6, title: 'Note', content: allTablesData.Notes },
+    { id: 7, title: 'Technician', content: allTablesData.Technicians },
+    { id: 8, title: 'Work Order Workflow', content: allTablesData.Workorder_workflow },
+    { id: 9, title: 'Work Order Step', content: allTablesData.work_order_step },
+    { id: 10, title: 'Workflow', content: allTablesData.work_Flows },
+    { id: 11, title: 'Workflow Step Choice', content: allTablesData.workflow_step_choice },
+    { id: 12, title: 'Workflow Step Table', content: allTablesData.workflow_step },
+    { id: 13, title: 'Sponsor', content: allTablesData.sponsor },
+    { id: 14, title: 'Contact', content: allTablesData.Contact },
+    { id: 15, title: 'WorkOrder Equipment', content: allTablesData.Work_order_equipment },
+    { id: 16, title: 'UUID', content: allTablesData.UUID },
+    { id: 17, title: 'assignment', content: allTablesData.Assignment },
+    { id: 18, title: 'manufacturer', content: allTablesData.manufacturer },
+    { id: 19, title: 'Equipment Type', content: allTablesData.equipment_type },
+    { id: 20, title: 'Division', content: allTablesData.division },
+    { id: 21, title: 'Work Order Type', content: allTablesData.work_order_type },
+    { id: 22, title: 'master_Form', content: allTablesData?.master_form },
+    { id: 23, title: 'call_Type', content: allTablesData?.calltype },
+    { id: 24, title: 'browse', content: allTablesData?.browse },
+    { id: 25, title: 'reason', content: allTablesData?.reason },
+    { id: 26, title: 'Recent View', content: allTablesData?.recent_view },
+    { id: 27, title: 'status', content: allTablesData?.status },
+    { id: 28, title: 'user', content: allTablesData?.user },
+    { id: 29, title: 'master_Field', content: allTablesData?.master_field },
+    { id: 30, title: 'sponsor_maintenance', content: allTablesData?.sponsor_maintenance },
   ];
 
+
   const titleImageMap = {
-    'Work Order': require('../../assets/Images/wotable.png'),
-    Tags: require('../../assets/Images/TagTable.png'),
-    Customers: require('../../assets/Images/CustTable.png'),
-    Equipments: require('../../assets/Images/EqptTable.png'),
-    Attachments: require('../../assets/Images/AttachTable.png'),
-    Notes: require('../../assets/Images/NotesTable.png'),
-    Technicians: require('../../assets/Images/TechsTable.png'),
-    'Work Order Workflow': require('../../assets/Images/SettingsTable.png'),
-    WorkFlows: require('../../assets/Images/SettingsTable.png'),
-    'WorkFlow Step Choice': require('../../assets/Images/WoWoFlowTable.png'),
-    'Work Order Step': require('../../assets/Images/StairCaseTable.png'),
-    'Workflow Step Tables': require('../../assets/Images/woflowTable.png'),
-    Sponsor: require('../../assets/Images/StarTable.png'),
-    UUID: require('../../assets/Images/UuidTable.png'),
-    'WorkOrder Equipment': require('../../assets/Images/WoEqptTables.png'),
-    assignment: require('../../assets/Images/AssgnmentTable.png'),
-    Contact: require('../../assets/Images/ContactTables.png'),
-    manufacturer: require('../../assets/Images/WoEqptTables.png'),
-    'Equipment type': require('../../assets/Images/WoEqptTables.png'),
-    'work order type': require('../../assets/Images/WoEqptTables.png'),
-    Division: require('../../assets/Images/woflowTable.png'),
-    master_form: require('../../assets/Images/NotesTable.png'),
-  };
+  'Attachment': AttachContentIcon,
+  'browse': BrowseIcon,
+  'call_Type': PhoneIcon,
+  'Customer': UserCircleIcon,
+  'Contact': ContactsIcon,
+  'Division': DivisionIcon,
+  'Equipment': EquipmentIcon,
+  'Equipment Type': EqptTypeIcon,
+  'master_Field': MasterFieldIcon,
+  'master_Form': FormIcon,
+  'manufacturer': ManufacturerIcon,
+  'Note': NoteIcon,
+  'Recent View': EyeIcon,
+  'Reason': AttachContentIcon,
+  'status': StatusIcon,
+  'Sponsor': StarIcon,
+  'sponsor_maintenance': AttachContentIcon,
+  'Tags': TagIcon,
+  'Technician': TechnicianIcon,
+  'UUID': UUIDICON,
+  'user': UserIcon,
+  'Work Order': WorkordersIcon,
+  'Work Order Step': WoStepIcon,
+  'Work Order Type': WoTypeIcon,
+  'Work Order Workflow': WorkFlowWrenchIcon,
+  'Workflow': WorkFlowWrenchIcon,
+  'Workflow Step Choice': WorkFlowStepChoiceIcon,
+  'Workflow Step Table': WoFlowStepIcon,
+  'WorkOrder Equipment': WoEqptIcon,
+  'assignment': NotebookIcon,
+};
+
 
   const tableNavigate = item => () =>
     SubNavigation({
       to: DYNAMICTABLEINFO,
       navigation: navigation,
-      params: {info: item},
+      params: { info: item },
     });
 
-  const [expandedId, setExpandedId] = useState(null);
-
-  const toggleAccordion = id =>
-    setExpandedId(prevId => (prevId === id ? null : id));
+  const filteredData = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return [...accordionData]
+      .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()))
+      .filter(item => item.title.toLowerCase().includes(query))
+      .filter(item => item?.content && item?.content?.length > 0);
+  }, [searchQuery, accordionData]);
 
   return (
-    <View
-      style={{
-        flex: 1,
-        paddingHorizontal: 10,
-      }}>
-       
-      <FlatList
-        data={[...accordionData].sort((a, b) =>
-          a?.title?.toLowerCase().localeCompare(b?.title?.toLowerCase())
-        )}
-        keyExtractor={item => item.id.toString()}
-        renderItem={({ item }) => {
-          const isExpanded = expandedId === item.id;
-          if (!item?.content || item?.content?.length === 0) {
-            return null
-          }
-          return (
-            <View
-              style={[
-                styles.collapseHeaderView,
-                {
-                  marginBottom: 10,
-                  borderRadius: 8,
-                  backgroundColor: '#fff',
-                  elevation: 2,
-                  overflow: 'hidden',
-                  // backgroundColor: 'red',
-                },
-              ]}>
-              <TouchableOpacity onPress={tableNavigate(item)}>
-                <View
-                  style={[
-                    {
-                      padding: 10,
-                      flexDirection: FlexProps.DIRECTIONROW,
-                      justifyContent: JustifyContentProps.SPACEBETWEEN,
-                      alignItems: alignProps.ITEMSCENTER,
-                    },
-                  ]}>
+    <View style={{ flex: 1, paddingHorizontal: 10 }}>
+        <View style={{ marginTop: 6 }}>
+          <Search
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder={Strings.SEARCH}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            width={'100%'}
+            height={SearchDimensions.HEIGHT}
+            backgroundColor={Colors.white}
+            inputStyle={styles.inputStyle}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      <View>
+        <FlatList
+          data={filteredData}
+          keyExtractor={item => item.id.toString()}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => {
+            const IconComponent = titleImageMap[item?.title] || AttachContentIcon;
+            return (
+              <View
+                style={[
+                  styles.collapseHeaderView,
+                  {
+                    marginBottom: 10,
+                    borderRadius: 8,
+                    backgroundColor: '#fff',
+                    elevation: 2,
+                    overflow: 'hidden',
+                  },
+                ]}>
+                <TouchableOpacity onPress={tableNavigate(item)}>
                   <View
-                    style={{
-                      flexDirection: FlexProps.DIRECTIONROW,
-                      alignItems: alignProps.ITEMSCENTER,
-                    }}>
-                    <Image
-                      source={titleImageMap[item?.title]}
-                      style={{
-                        width: 27,
-                        height: 27,
-                        resizeMode: 'contain',
-                        marginLeft: 6,
-                      }}
+                    style={styles.mainView}>
+                    <View
+                      style={styles.subView}>
+                      {IconComponent ? (
+                        <IconComponent width={27} height={27} style={{ marginLeft: 6 }} />
+                      ) : (
+                        <Icon name="document-text-outline" size={24} color={Colors.blue7} />
+                      )}
+                      <Text style={styles.headerTextStyle(fontSize)}>
+                        {item?.title
+                          ?.replace(/\s+/g, ' ')
+                          ?.replace(/[-_]/g, ' ')
+                          ?.replace(/^./, char => char.toUpperCase())}
+                      </Text>
+                    </View>
+                    <Icon
+                      name="chevron-forward-outline"
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      color={Colors.shadow}
                     />
-                    <Text style={styles.headerTextStyle(fontSize)}>
-                      {item?.title
-                        ?.replace(/\s+/g, ' ')              // replace multiple spaces with one
-                        .replace(/[-_]/g, ' ')              // remove dashes and underscores, replace with space
-                        .replace(/^./, (char) => char.toUpperCase())}
-                    </Text>
-
-
                   </View>
-                  <Icon
-                    name={
-                      isExpanded ? 'chevron-forward-outline' : 'chevron-forward'
-                    }
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    color={Colors.shadow}
-                    style={{ marginLeft: 3 }}
-                  />
-                </View>
-              </TouchableOpacity>
-            </View>
-          );
-        }}
-        showsVerticalScrollIndicator={false}
-        ListFooterComponent={<View style={{ marginBottom: 20 }} />}
-      />
+                </TouchableOpacity>
+              </View>
+            );
+          }}
+          ListEmptyComponent={<Text style={styles.noResultText}>No Tables Found.</Text>}
+          ListFooterComponent={<View style={{ marginBottom: 40 }} />}
+        />
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  noResultText: {
+    textAlign: 'center',
+    color: '#666',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    marginTop: 20,
+  },
   collapseHeaderView: {
     marginTop: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
     borderColor: '#CCCCCC',
-    // width: (WINDOWWIDTH * 95) / 100,
   },
   headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -315,6 +234,22 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     marginTop: 1,
   }),
+  mainView: {
+    padding: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  subView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  inputStyle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 15,
+    height: 42,
+    marginTop: 2,
+  }
 });
 
 export default DynamicAccordion;

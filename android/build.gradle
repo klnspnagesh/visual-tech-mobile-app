@@ -13,11 +13,9 @@ buildscript {
         google()
         mavenCentral()
 
-        // Required for img.ly
-        maven { url "https://artifactory.img.ly/artifactory/imgly" }
+        maven { url = "https://artifactory.img.ly/artifactory/imgly" }
 
-        // Required for react-native-background-fetch
-        maven { url "https://transistorsoft.github.io/maven" }
+        maven { url = "https://transistorsoft.github.io/maven" }
     }
     dependencies {
         classpath("com.android.tools.build:gradle:$agp_version")
@@ -38,18 +36,18 @@ allprojects {
         mavenCentral()
 
         // Required for img.ly
-        maven { url "https://artifactory.img.ly/artifactory/imgly" }
+        maven { url = "https://artifactory.img.ly/artifactory/imgly" }
 
         // Required for react-native-background-fetch
-        maven { url "https://transistorsoft.github.io/maven" }
+        maven { url = "https://transistorsoft.github.io/maven" }
 
         // Local libs (if needed for background-fetch)
         maven {
-            url("${project(':react-native-background-fetch').projectDir}/libs")
+            url = "${project(':react-native-background-fetch').projectDir}/libs"
         }
         //COMPDF IMPLEMENTATION
      
-        maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
+        maven { url = 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
     }
 }
 

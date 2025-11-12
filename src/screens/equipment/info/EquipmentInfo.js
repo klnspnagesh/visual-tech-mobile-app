@@ -1,5 +1,6 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
+  Dimensions,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -11,6 +12,7 @@ import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
+  WINDOWWIDTH,
   notesTagsTypes,
 } from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -44,7 +46,7 @@ import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-
+import Icon from 'react-native-vector-icons/Ionicons';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
@@ -52,39 +54,67 @@ import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { isTablet } from 'react-native-device-info';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
-  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [additionalFields, setAdditionalFields] = React.useState([]);
-  const [eqptAdditionalFields, seteqptAdditionalFields] = React.useState(true);
-  const [infoExpanded, setinfoExpanded] = React.useState(true);
+  const [ColorModalVisible, setColorModalVisible] = useState(false);
+  const [additionalFields, setAdditionalFields] = useState([]);
+  const [eqptAdditionalFields, seteqptAdditionalFields] = useState(true);
+  const [infoExpanded, setinfoExpanded] = useState(true);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
-  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    React.useState(false);
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
+    useState(false);
+  const [TagNameModalVisible, setTagNameModalVisible] = useState(false);
   const [showHideFields, setShowHideFields] = useState([]);
-  const [TagFullName, SetTagFullName] = React.useState({});
-  const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [TagFullName, SetTagFullName] = useState({});
+  const [DeleteTag, SetDeleteTag] = useState({});
+  const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
   const [equipmentObject, setEquipmentObject] = useState([]);
-  const [serviceId, setServiceId] = React.useState('');
-  const [selectedItem, setSelectedItem] = React.useState(null);
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [equipTags, setEquipTags] = React.useState();
-  const [manufactName, setmMnufactName] = React.useState('');
+  const [serviceId, setServiceId] = useState('');
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [memoryBoardNote, setmemoryBoardNote] = useState([]);
+  const [equipTags, setEquipTags] = useState();
+  const [manufactName, setmMnufactName] = useState('');
   const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
   const {sono} = route?.params;
-  const [data, setData] = React.useState(
+  const [data, setData] = useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
+      const [tagsStartY, setTagsStartY] = useState(0);
+      const tagsViewRef = useRef(null);
+      const [expanded, setExpanded] = useState(false);
+      const [showDots, setShowDots] = useState(false);
+            const [orientationKey, setOrientationKey] = useState(0);
+      
+       const containerWidth =
+          tagsStartY <= 100 - 1
+            ? orientation !== 'LANDSCAPE'
+              ? WINDOWWIDTH* 0.68
+              : isTablet
+              ? WINDOWWIDTH * 1.4
+              : WINDOWWIDTH * 1.6
+            : orientation !== 'LANDSCAPE'
+            ? WINDOWWIDTH
+            : isTablet
+            ? WINDOWWIDTH * 1.6
+            : WINDOWWIDTH * 1.9;
+      
+        const scrollWidth = containerWidth * 0.8;
+        
+        useEffect(() => {
+          const sub = Dimensions.addEventListener('change', () => {
+            setOrientationKey(prev => prev + 1); // forces re-render
+          });
+          return () => sub?.remove();
+        }, []);
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = increaseIconSize(22, iconSize);
   useEffect(() => {
@@ -109,10 +139,16 @@ const EquipmentInfo = ({route, navigation}) => {
         });
       });
     };
+     setTimeout(() => {
+
+      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setTagsStartY(pageY);
+      });
+    }, 100);
     gettagDetails();
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
 
-  const getAdditionalFieldsFun = React.useCallback(async () => {
+  const getAdditionalFieldsFun = useCallback(async () => {
     const res = await getDynamicPreferences(PREFERENCES.Equipment);
     const parsed = JSON.parse(res[0].equipment_preferences);
     setShowHideFields(parsed);
@@ -134,7 +170,7 @@ const EquipmentInfo = ({route, navigation}) => {
     setmMnufactName(manfItem?.manufacturer_name);
   };
 
-  const getMemoryInfo = React.useCallback(async () => {
+  const getMemoryInfo = useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view',
@@ -158,12 +194,12 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getAdditionalFieldsFun();
     getManufacturerName();
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
 
@@ -177,7 +213,7 @@ const EquipmentInfo = ({route, navigation}) => {
     setIsInMemoryBoard(false);
   };
 
-  const getEquipmentMemoryBoard = React.useCallback(async () => {
+  const getEquipmentMemoryBoard = useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
@@ -203,7 +239,7 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   }, [equipmentObject, route?.params?.equipmentId, route?.params?.sono]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getEquipmentMemoryBoard();
   }, []);
 
@@ -272,7 +308,7 @@ const EquipmentInfo = ({route, navigation}) => {
     setServiceId('');
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkMemoryBoard = async () => {
       const flag = await findByRecordeRcentViewExists(
         10,
@@ -306,7 +342,7 @@ const EquipmentInfo = ({route, navigation}) => {
   };
 
 
-  const visibleFields = React.useMemo(() => {
+  const visibleFields = useMemo(() => {
   if (!showHideFields) return {};
 
   const visibleSet = new Set(
@@ -517,7 +553,29 @@ const EquipmentInfo = ({route, navigation}) => {
                   </View>
                           
                 </View>
-                <View style={Workorderstyles.tagView}>
+                 <View
+                                     ref={tagsViewRef}
+                                     style={{
+                                       width: '100%',
+                                       flexDirection: !expanded ? 'row' : 'column'
+                                     }}
+                                   >
+                                     <ScrollView
+                                       horizontal={expanded ? false : true}
+                                       showsVerticalScrollIndicator={false}
+                                       style={{ width: !expanded ? '80%' : 'auto' }}
+                                     >
+                                       <View onLayout={(e) => {
+                                         const totalWidth = e.nativeEvent.layout.width;
+                                         setShowDots(totalWidth > scrollWidth);
+                                       }} key={orientationKey}
+                                         style={{
+                                           flexDirection: 'row',
+                                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                                           marginRight: 15,
+                                           paddingHorizontal: 10,
+                                         }}
+                                       >
                   {equipTags?.map((it, index2) => (
                     <TagItems
                       key={it?.id || it?.tag_id}
@@ -528,6 +586,28 @@ const EquipmentInfo = ({route, navigation}) => {
                       isEquipmentTag={true}
                     />
                   ))}
+                  </View>
+                  </ScrollView>
+                   {!expanded && showDots && (
+                                                        <View
+                                                          style={{
+                                                            justifyContent: 'flex-end',
+                                                            alignItems: 'flex-end',
+                                                            paddingHorizontal: 10,
+                                                            alignSelf: 'flex-end',
+                                                          }}
+                                                        >
+                                                          <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
+                                                        </View>
+                                                      )}
+                                                      {expanded && (
+                                                        <TouchableOpacity
+                                                          onPress={() => setExpanded(false)}
+                                                          style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                                                        >
+                                                          <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                                                        </TouchableOpacity>
+                                                      )}
                 </View>
                 <View
                   style={{

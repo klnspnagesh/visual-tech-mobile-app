@@ -15,6 +15,7 @@ import {
   Keyboard,
   StyleSheet,
   Linking,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -107,6 +108,9 @@ import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-j
 import CustomAddressField from './CustomCreateUIComponents/CustomAddressField';
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { secretKeys } from '../../../../config/Environment';
+import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
 
 
 let previousDate = new Date();
@@ -150,6 +154,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
+  const [aiEnable, setAienable] = useState(false);
   const ContextData = WorkOrderUseContext();
 
  
@@ -172,6 +177,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name?.length ?? 36,
   );
+    const [aiLoading, setaiLoading] = useState(false);
   const [prevTime, setPrevTime] = useState(new Date());
   const {
     handleTimePickerModal,
@@ -254,6 +260,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     ContextData.handleContactModal();
   };
 
+  const isConnected = useIsConnected();
+
   const showWorkOrderSectionsHandle = React.useCallback(async () => {
     setInfoViewExpanded(!InfoViewExpanded);
     setContactsViewExpanded(!ContactsViewExpanded);
@@ -275,7 +283,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const title =
     (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
       ? 'Create Work Order'
-      : `Work Order #${route?.params?.interfacenumber || ''}`;
+      : ` ${route?.params?.woName ? route?.params?.woName : `Work Order #`} #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
 
 const roundUpToNextHalfHour = timeString => {
   // Parse the given time (e.g., "2:35 PM")
@@ -363,8 +371,8 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
 
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -539,8 +547,14 @@ const roundUpToNextHalfHour = timeString => {
     });
   }, []);
 
+    const getEnablevalues = async () => {
+      const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI);
+      setAienable(enableAiIcon);
+    };
+
 
   React.useEffect(() => {
+    getEnablevalues();
     getAllAssignments();
     getAdditionalFields();
   }, [getAdditionalFields]);
@@ -594,18 +608,18 @@ const roundUpToNextHalfHour = timeString => {
         const res = await getTechnicianAync();
 
         if (network) {
-          techItems = res?.data?.filter(item => idsArray.includes(item?.id));
+techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
         } else {
-          techItems = res?.filter(item => idsArray.includes(item?.id));
+          techItems = res?.filter(item => idsArray.includes(item?.technician_code));
         }
         setWorkOrderData(prev => ({
           ...prev,
           technician_code: [],
         }));
 
-        const technicianNames = techItems.map(item => item.name).join(', ');
+        const technicianNames = techItems?.map(item => item?.name).join(', ');
         setTechnicianName(technicianNames);
-        const Techids = techItems.map(item => item.id);
+        const Techids = techItems.map(item => item?.technician_code);
         setvalidationErrors(prevState => ({
           ...prevState,
           technician_Err: false,
@@ -679,8 +693,8 @@ const roundUpToNextHalfHour = timeString => {
     setstatusType(statusTypeRes);
     setwoCallType(callTyperes);
     setwoReasonType(reasonTyperes);
- 
-    const defaultDuplicateStatus = 'To Do';
+    const defaultDuplicateStatus = statusTypeRes?.find(
+      item => ['to do', 'todo'].includes(item?.status?.trim().toLowerCase()));
     const resolveStatus = (statusValue) => {
       return getStatusType(
         statusValue || defaultDuplicateStatus,
@@ -771,7 +785,7 @@ const roundUpToNextHalfHour = timeString => {
               name: workOrderDetails.name,
               status: resolveStatus(
                 creationType === creationTypes.DUPLICATE
-                  ? defaultDuplicateStatus
+                  ? defaultDuplicateStatus?.status
                   : workOrderDetails?.status,
               ),
               work_order_type: resolveWOType(workOrderDetails?.work_order_type),
@@ -927,7 +941,7 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
   const getTechFromStorage = items => {
-    if (items.length === 0) {
+    if (items?.length === 0) {
       setTechnicianName('');
       setWorkOrderData(prev => ({
         ...prev,
@@ -940,7 +954,7 @@ const fetchFormattedPhone = async (contactList) => {
       return;
     }
 
-    const techCodes = items.map(item => item.id);
+    const techCodes = items.map(item => item?.technician_code);
     const technicianNames = items.map(item => item.name).join(', ');
 
     setTechnicianName(technicianNames);
@@ -1326,7 +1340,7 @@ const fetchFormattedPhone = async (contactList) => {
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
-
+scrollToOriginal();
       const getWorkOrderName = () => {
         return workOrderData?.name?.trim()
           || route?.params?.woName?.trim()
@@ -1513,9 +1527,12 @@ const scheduledTimeFun = () => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
-  const aiFunction = async () => {
+
+    const aiFunction = async () => {
+    try {
+      setaiLoading(true); // Show loader before API call
     const ai = new GoogleGenAI({
-      apiKey: 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
+      apiKey: secretKeys.aiKey,
     });
 
     const aiObject = {
@@ -1537,7 +1554,6 @@ const scheduledTimeFun = () => {
     const jsonString = fencedMatch
       ? fencedMatch[1]
       : raw.replace(/(^`|`$)/g, '');
-    try {
       const data = JSON.parse(jsonString);
       setWorkOrderData(prev => ({
         ...prev,
@@ -1545,7 +1561,11 @@ const scheduledTimeFun = () => {
         reason: data['reason'],
         description: data['description'],
       }));
-    } catch (e) { }
+    } catch (e) {
+      console.error('AI error:', e);
+    } finally {
+      setaiLoading(false); // Hide loader after response/error
+    }
   };
 
   const woValidationFun = () => {
@@ -1665,7 +1685,7 @@ const handleBackButtonModal = () => {
     ref.current.measureInWindow?.((x, y, width, height) => {
       // const screenHeight = Dimensions.get('window').height;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceBelow < 150; // threshold
+      const shouldOpenAbove = spaceBelow < 10; // threshold
 
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
@@ -1680,18 +1700,20 @@ const handleBackButtonModal = () => {
       setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
-
-    ref?.measureInWindow?.((x, y, width, height) => {
-      // const screenHeight = Dimensions.get('window').height;
-      const spaceAbove = y;
-      const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({ spaceAbove, spaceBelow });
+      const shouldOpenAbove = true; // spaceAbove > spaceBelow;
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setDropdownScrollDisable(true)
+    // ref?.measureInWindow?.((x, y, width, height) => {
+    //   // const screenHeight = Dimensions.get('window').height;
+    //   const spaceAbove = y;
+    //   const spaceBelow = DimensionsHeight - (y + height); // space below input
+    //   const shouldOpenAbove = true; // spaceAbove > spaceBelow;
+    //   setHeightHandlerValues({ spaceAbove, spaceBelow });
+    //   setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
-      // Now scroll to input
-      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
-    });
+    //   // Now scroll to input
+    //   shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
+    // });
   };
 
   const scrollToOriginal = () => {
@@ -1731,7 +1753,7 @@ const handleBackButtonModal = () => {
     try {
       const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
       if (!data?.[0]?.work_order_preferences) {
-        console.warn('No preferences found for equipment.');
+        console.warn('No preferences found for workorder.');
         return;
       }
 
@@ -1936,7 +1958,7 @@ const handleBackButtonModal = () => {
   };
 
   const iconSizeValue = increaseIconSize(22, iconSize);
-
+  const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
   return (
     <>
       <SafeAreaView
@@ -1952,7 +1974,7 @@ const handleBackButtonModal = () => {
             <View
               style={[
                 CreateWoUiStyles.emailIcon,
-                {opacity: spinnerSave ? 0.1 : 1}, // 👈 decrease opacity
+                {opacity: spinnerSave ? 0.1 : 1},
               ]}>
               <ArrowIcon width={28} height={28} />
             </View>
@@ -1966,16 +1988,16 @@ const handleBackButtonModal = () => {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            onPress={aiFunction}
-            testID='woAiIcon'
-            disabled={Boolean(activeDropdownId)}>
-            <View style={CreateWoUiStyles.moleculeIcon}>
-              <MoleculeIcon width={26}
-                height={26} style=
-                {{marginTop: 2}} />
-            </View>
-          </TouchableOpacity>
+          <View style={CreateWoUiStyles.moleculeIcon}>
+            <AiEnableDisableHandler
+              isConnected={isConnected}
+              aiEnable={aiEnable}
+              aiLoading={aiLoading}
+              aiHandler={aiFunction}
+              iconSizeValue={22} // optional
+              showCloseButton={false}
+            />
+          </View>
 
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
@@ -1992,23 +2014,14 @@ const handleBackButtonModal = () => {
         </View>
 
         <View style={CreateWoUiStyles.verticalLine} />
-        <KeyboardAvoidingView
-          style={{flex: 1}}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={0}>
-          <ScrollView
-            ref={scrollRef}
-            scrollEnabled={!dropdownScrollDisable}
-            contentContainerStyle={{flexGrow: 1}}
-            keyboardShouldPersistTaps={'handled'}
-            automaticallyAdjustKeyboardInsets={true}>
-            <TouchableWithoutFeedback>
-              <View>
-                <View style={CreateWoUiStyles.scrollTopView}>
-                  <ScrollView
-                    scrollEnabled={!dropdownScrollDisable}
-                    nestedScrollEnabled={!dropdownScrollDisable}
-                    keyboardShouldPersistTaps={'handled'}>
+        <KeyboardAwareScrollView
+                  keyboardShouldPersistTaps={'handled'}
+                  enableOnAndroid={true}
+                  extraHeight={150}
+                  scrollEnabled={!dropdownScrollDisable}
+                  style={CreateWoUiStyles.scrollTopView}
+                  nestedScrollEnabled={!dropdownScrollDisable}
+                  ref={scrollRef}>
                     <TouchableWithoutFeedback>
                       <View>
                         <TouchableOpacity
@@ -2281,14 +2294,37 @@ const handleBackButtonModal = () => {
                                         createworkorderUI_keys.Address_Placeholder
                                       }
                                       placeholderTextColor={Colors.black}
-                                      editable={false}
                                       multiline={true}
                                       value={String(workOrderData.address)}
                                       onContentSizeChange={e => {
-                                        const newHeight = e.nativeEvent.contentSize.height;
-                                        setInputHeights(Math.max(36, newHeight)); // minimum height 40
+                                            const newHeight = e.nativeEvent.contentSize.height;
+                                            setInputHeights(Math.max(36, newHeight)); // minimum height 40
                                       }}
+                                      onChangeText={text => {
+                                        setvalidationErrors(prevState => ({
+                                          ...prevState,
+                                          address_Err: false,
+                                        }));
 
+                                        setWorkOrderData(prev => ({
+                                          ...prev,
+                                          address: text,
+                                        }));
+                                        setdataChanged(true);
+                                      }}
+                                      returnKeyType="done"
+                                      submitBehavior="blurAndSubmit"
+                                      onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
+                                      // onContentSizeChange={e => {
+                                      //   if (workOrderData.address?.length > 0) {
+                                      //     setAddressInputHeights(
+                                      //       17 +
+                                      //         e.nativeEvent.contentSize.height,
+                                      //     );
+                                      //   } else {
+                                      //     setAddressInputHeights(36);
+                                      //   }
+                                      // }}
                                     />
                                     <View
                                       style={CreateWoUiStyles.edgeiconStyle}>
@@ -2305,7 +2341,7 @@ const handleBackButtonModal = () => {
                                 </View>
                               </View>
                             )}
-                            <View>
+                            <View style={{marginHorizontal:8}}>
                               <CustomAddressField
                                 fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
                                 labelKey="city_Err"
@@ -2542,7 +2578,10 @@ const handleBackButtonModal = () => {
                             {/* type view */}
                             {isWoTypeFieldVisible && (
                               <View
-                              style={{zIndex:999}}
+                              style={{zIndex: zIndexHandler(getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOTYPE,
+                                    createworkorderUI_keys.WorkOrder_Type,
+                                  ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2613,7 +2652,10 @@ const handleBackButtonModal = () => {
                             {/* Status view */}
                             {isStatusFieldVisible && (
                               <View
-                                style={{zIndex:998}}
+                                style={{zIndex:zIndexHandler(getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOSTATUS,
+                                    createworkorderUI_keys.WorkOrder_Status,
+                                  ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2685,7 +2727,10 @@ const handleBackButtonModal = () => {
                             {/* calltypestatus */}
                             {isCallTypeFieldVisible && (
                               <View
-                                style={{zIndex:997}}
+                                style={{zIndex:zIndexHandler(getFieldLabel(
+                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
+                                      createworkorderUI_keys.WorkOrder_CallTypes,
+                                    ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -2756,7 +2801,10 @@ const handleBackButtonModal = () => {
                             {/* {reason view} */}
                             {isReasonFieldVisible && (
                               <View
-                                style={{zIndex: 996}}
+                                style={{zIndex: zIndexHandler(getFieldLabel(
+                                      ORIGINALWOMASTERFIELDS.WOREASON,
+                                      createworkorderUI_keys.Reason,
+                                    ))}}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
@@ -3125,7 +3173,7 @@ const handleBackButtonModal = () => {
                                         multiline={true}
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                          // <-- make sure height is applied
+                                          { height: inputHeight }, // <-- make sure height is applied
                                         ]}
                                         placeholder={createworkorderUI_keys.Technician_Placeholder}
                                         value={Technicianname || showHideWoFields?.find(
@@ -3635,14 +3683,8 @@ const handleBackButtonModal = () => {
                         <View style={{marginTop: 30}}></View>
                       </View>
                     </TouchableWithoutFeedback>
-                  </ScrollView>
-                </View>
-              </View>
-            </TouchableWithoutFeedback>
 
-            <View style={CreateWoUiStyles.buttonSubView} />
-          </ScrollView>
-        </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
 
       {isVisible && (

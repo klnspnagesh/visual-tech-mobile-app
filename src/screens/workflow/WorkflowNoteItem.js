@@ -40,7 +40,6 @@ const WorkflowNoteItem = ({
   params,
   action,
   refresh,
-  selectedNoteId,
   lock,
   id,
   when,
@@ -118,12 +117,11 @@ const WorkflowNoteItem = ({
   };
 
   return (
-    <View>
+    <>
       <View
-        key={item?.id}
         style={[
           WoDetailsStyles.NotesWorkflowDisplayMainView,
-          selectedNoteId === item?.id && styles.SelectedNote,
+          styles.SelectedNote,
         ]}>
         <TouchableOpacity
           onLongPress={() => handleLongPress(item)}
@@ -227,9 +225,7 @@ const WorkflowNoteItem = ({
         </TouchableOpacity>
       </View>
 
-      {lock ? (
-        <View />
-      ) : (
+      {notesHistoryModalVisible && selectedItemId === item?.id  && (
         <NoteEditDeleteModal
           visible={notesHistoryModalVisible && selectedItemId === item?.id}
           onClose={handleCloseModal}
@@ -244,7 +240,7 @@ const WorkflowNoteItem = ({
         />
       )}
 
-      <WorkflowNoteDeleteModal
+      {noteDeleteModal && (<WorkflowNoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
         content={item?.content || item?.note}
@@ -254,7 +250,7 @@ const WorkflowNoteItem = ({
         referenceType={item?.reference_type}
         noteId={item?.note_id ? item?.note_id : item?.id}
         removeNoteForStep={removeNoteForStep}
-      />
+      />)}
 
       {isNoteModalVisible && (<AddEditNoteNewModal
         NoteModalVisible={isNoteModalVisible}
@@ -276,7 +272,7 @@ const WorkflowNoteItem = ({
         editNoteForStepSoftReload={editNoteForStepSoftReload}
         isEdited={isEdited}
       />)}
-    </View>
+    </>
   );
 };
 const styles = StyleSheet.create({
@@ -295,4 +291,4 @@ const styles = StyleSheet.create({
   mT5:{ marginTop: 5 }
 });
 
-export default WorkflowNoteItem;
+export default React.memo(WorkflowNoteItem);

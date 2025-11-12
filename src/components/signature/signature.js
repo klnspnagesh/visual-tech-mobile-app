@@ -101,7 +101,7 @@ const SignatureScreen = ({
                         : ''
                         }
                         </Text>
-                        <TouchableOpacity onPress={onClose}>
+                        <TouchableOpacity onPress={onClose} disabled={isLoading}>
                             <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImgStyle(iconSize)}

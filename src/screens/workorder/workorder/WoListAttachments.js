@@ -219,7 +219,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         item?.attachment_name?.toString() === normalizedId ||
         item?.filename?.toString() === normalizedId,
     );
-
     const filteredAttachments = (wolistImages?.data || []).filter(
       item =>
         !(
@@ -227,7 +226,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           item?.filename?.toString() === normalizedId
         ),
     );
-
     if (currentIndex !== -1) {
       const isLastAttachment = currentIndex === wolistImages.data.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
@@ -331,7 +329,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
             columnGap: dynamicGap,
           },
         ]}>
-        {firstRow?.map((it, index) => renderAttachment(it, index, 0))}
+        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
           <TouchableOpacity
             onPress={() => setShowAll(true)}
@@ -426,9 +424,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     </View>
   );
 };
- 
-export default WoListAttachments;
- 
+
+export default React.memo(WoListAttachments);
+
 const styles = StyleSheet.create({
   rowDynamic: {
     flexDirection: 'row',

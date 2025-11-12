@@ -20,8 +20,8 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 const RemoveYesNoWorkFlows = memo(() => {
-  const { removeWorkflowModalData, handleRemovedWorkflowData, runModalProceedCallback } = useTabData();
-  const { fontSize } = useFontSize();
+  const { removeWorkflowModalData, handleRemovedWorkflowData, runModalProceedCallback,runModalCancelCallback } = useTabData();
+  
   const orientation = HandleModeChange();
   const onModalClose = () => {
     handleRemovedWorkflowData({ isOpen: false, selectedResponse: removeWorkflowModalData.selectedResponse, removedWorkflows: "", })
@@ -31,7 +31,10 @@ const RemoveYesNoWorkFlows = memo(() => {
     <Modal
       visible={removeWorkflowModalData.isOpen}
       transparent={true}
-      onRequestClose={onModalClose}>
+      onRequestClose={()=>{
+        runModalCancelCallback()
+        onModalClose()
+      }}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <View>
@@ -40,7 +43,10 @@ const RemoveYesNoWorkFlows = memo(() => {
                 <Text style={styles.modalText}>Remove Workflow?</Text>
               </View>
               <TouchableOpacity style={styles.closeMain}
-                onPress={onModalClose}>
+                onPress={()=>{
+                  // runModalCancelCallback()
+                  onModalClose()
+                }}>
                 <View>
                   <CloseIcon width={23} height={23} style={{ marginRight: 5 }} />
                 </View>
@@ -63,7 +69,20 @@ const RemoveYesNoWorkFlows = memo(() => {
           </View>
 
           <View
-            style={styles.buttonView}>
+            style={[styles.buttonView]}>
+            <TouchableOpacity
+              onPress={() => {
+                onModalClose()
+              }}
+            >
+              <View
+                style={styles.proceedView}>
+                <Text
+                  style={styles.proceedText}>
+                  Undo
+                </Text>
+              </View>
+            </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
                 runModalProceedCallback()
@@ -74,7 +93,7 @@ const RemoveYesNoWorkFlows = memo(() => {
                 style={styles.proceedView}>
                 <Text
                   style={styles.proceedText}>
-                  <Text>Proceed</Text>
+                  Proceed
                 </Text>
               </View>
             </TouchableOpacity>
@@ -132,7 +151,8 @@ const styles = StyleSheet.create({
   },
   buttonView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     marginTop: 10,
+    paddingHorizontal: 15,
   }
 });

@@ -13,6 +13,7 @@ import {getUserFromStorageAsync} from './src/services/LocalStorage';
 import Strings from './src/utils/Strings';
 import {KeyboardProvider} from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
+import { PaperProvider } from 'react-native-paper';
 
 export default function App() {
   LogBox.ignoreAllLogs();
@@ -46,7 +47,9 @@ export default function App() {
             <WorkflowProvider>
               <TabDataProvider>
                 <WebSocketProvider>
+                  <PaperProvider>
                   <Navigation navData={navData} />
+                  </PaperProvider>
                 </WebSocketProvider>
               </TabDataProvider>
             </WorkflowProvider>

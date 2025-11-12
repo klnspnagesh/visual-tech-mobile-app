@@ -25,14 +25,10 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { Varaitions } from '../../../utils/constants';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
-  const [internetConnection, setinternetConnection] = React.useState(true);
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize } = useFontSize();
     const orientation = HandleModeChange();
-  const {handleworkflowStepNoteDeleteUpdate} = WorkOrderUseContext();
 
-  NetInfo.fetch().then(state => {
-    setinternetConnection(!state.isConnected);
-  });
+
 
   const decisionMaking = async (noteId, referenceId, referenceType) => {
     const uuidNo = await generateUuidGlobal();
@@ -42,7 +38,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     let res = await deleteNoteAsync(noteId, uuidNo);
     let res2 = await deleteNoteOffline(noteId);
     let res3 = await UpdateForDeleteNote(noteId);
-    handleworkflowStepNoteDeleteUpdate();
+
 
     props.props(false);
   };
@@ -79,8 +75,21 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                 <View style={WorkFlowModalStyles.buttons}>
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton}
-                    text={Strings.DELETION}
-                    textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
+                    text={Strings.CANCEL}
+                    onClick={props.props}
+                    textStyle={WorkFlowModalStyles.buttonText(fontSize)}
+                    imageUrl={require('../../../assets/Images/AddMain.png')}
+                    imageStyle={{
+                      transform: [{ rotate: '45deg' }],
+                      height: 18,
+                      width: 18,
+                      marginTop: 1,
+                      marginLeft: 1,
+                    }}
+                  />
+                  <CustomButton
+                    btnStyle={WorkFlowModalStyles.customButton}
+                    text={Strings.DELETE}
                     onClick={() =>
                       decisionMaking(
                         props?.noteId,
@@ -88,12 +97,14 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                         props?.workOrderStepId,
                       )
                     }
-                  />
-                  <CustomButton
-                    btnStyle={WorkFlowModalStyles.customButton}
-                    text={Strings.CANCEL}
                     textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                    onClick={props.props}
+                    imageUrl={require('../../../assets/Images/trash.png')}
+                    imageStyle={{
+                      height: 18,
+                      width: 18,
+                      marginLeft: 1,
+                      marginLeft: 3,
+                    }}
                   />
                 </View>
               </View>

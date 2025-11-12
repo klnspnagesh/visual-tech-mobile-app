@@ -1,14 +1,12 @@
 import React, {useState} from 'react';
-
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Image,
   FlatList,
+  Alert,
 } from 'react-native';
-
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   alignProps,
@@ -17,28 +15,26 @@ import {
   FontsValues,
   increaseFontSize,
   JustifyContentProps,
+  SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-
 import {useFontSize} from '../../components/FontSizeContext';
-
-import {WINDOWWIDTH} from '../../utils/constants';
-
 import {SafeAreaView} from 'react-native-safe-area-context';
-
 import Strings from '../../utils/Strings';
-
 import {useNavigation} from '@react-navigation/native';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import Search from '../../screens/workorder/search/Search';
+import Clipboard from '@react-native-clipboard/clipboard';
 
-const DynamicTableInfo = ({route}) => {
+
+const DynamicTableInfo = ({ route }) => {
   const navigation = useNavigation();
 
   const {fontSize} = useFontSize();
-
   const totalObj = route?.params?.info;
 
   const [expandedItems, setExpandedItems] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const toggleExpand = index => {
     setExpandedItems(prev =>
@@ -46,115 +42,101 @@ const DynamicTableInfo = ({route}) => {
     );
   };
 
-  const titleImageMap = {
-    'Work Order': require('../../assets/Images/wotable.png'),
-    Tags: require('../../assets/Images/TagTable.png'),
 
-    Customers: require('../../assets/Images/CustTable.png'),
-
-    Equipments: require('../../assets/Images/EqptTable.png'),
-
-    Attachments: require('../../assets/Images/AttachTable.png'),
-
-    Notes: require('../../assets/Images/NotesTable.png'),
-
-    Technicians: require('../../assets/Images/TechsTable.png'),
-
-    'Work Order Workflow': require('../../assets/Images/SettingsTable.png'),
-
-    WorkFlows: require('../../assets/Images/SettingsTable.png'),
-
-    'WorkFlow Step Choice': require('../../assets/Images/WoWoFlowTable.png'),
-
-    'Work Order Step': require('../../assets/Images/StairCaseTable.png'),
-
-    'Workflow Step Tables': require('../../assets/Images/woflowTable.png'),
-
-    Sponsor: require('../../assets/Images/StarTable.png'),
-
-    UUID: require('../../assets/Images/UuidTable.png'),
-
-    'WorkOrder Equipment': require('../../assets/Images/WoEqptTables.png'),
-
-    assignment: require('../../assets/Images/AssgnmentTable.png'),
-
-    Contact: require('../../assets/Images/ContactTables.png'),
-    'Equipment type': require('../../assets/Images/ContactTables.png'),
-     'Work Order type': require('../../assets/Images/ContactTables.png'),
-    Division: require('../../assets/Images/WoWoFlowTable.png'),
-    master_form: require('../../assets/Images/NotesTable.png'),
-  };
-
-  const imageSource = titleImageMap[totalObj?.title];
-
-  const renderItemText = item => {
+  const renderItemText = (item) => {
     const title = totalObj?.title;
 
     const mapping = {
-      Equipments: item?.equipment_type,
+      assignment: `Assignment Id : ${MathTruncHandler(item?.assignment_id) || MathTruncHandler(item?.work_order_id)}`,
+      Attachment: `Attachment Id : ${MathTruncHandler(item?.id)}`,
+      browse: `Browse Id : ${MathTruncHandler(item?.browse_id)}`,
+      call_Type: ` Call Type : ${item?.call_type_code} (${MathTruncHandler(item?.call_type_id)})`,
+      Contact: item?.name,
+      Customer: `${item?.name} (${MathTruncHandler(item?.customer_id)})`,
+      'WorkOrder Equipment': `equipment_id : ${MathTruncHandler(item?.equipment_id)}`,
+      Equipment: `Equipment Id : ${MathTruncHandler(item?.equipment_id)}`,
       'Work Order': item?.name,
       Tags: item?.tag_data,
-
-      Customers: item?.name,
-
-      Attachments: `Attachment id : ${MathTruncHandler(item?.id)}`,
-
-      Technicians: item?.name,
-
-      Notes: `note_id : ${MathTruncHandler(item?.note_id)}`,
-
+      Technician: item?.name,
+      Note: `note_id : ${MathTruncHandler(item?.note_id)}`,
       Sponsor: item?.name,
-      Contact: item?.name,
-      'WorkOrder Equipment': `equipment_id : ${MathTruncHandler(item?.equipment_id)}`,
-
       UUID: item?.uuid_id,
-
-      assignment: MathTruncHandler(item?.assignment_id) || MathTruncHandler(item?.work_order_id),
-
       'Work Order Workflow': item?.label_workflow,
-
-      'Workflow Step Tables': item?.step_name,
-
-      'WorkFlow Step Choice': `workflow_step_id : ${item?.workflow_step_id}`,
-
-      WorkFlows: item?.workflow_name,
-
-      manufacturer: item?.manufacturer_name,
-      'Equipment type': item?.equipment_code,
-      'work order type': item?.work_order_type_code,
+      'Workflow Step Table': item?.step_name,
+      'Workflow Step Choice': `workflow_step_id : ${MathTruncHandler(item?.workflow_step_id)}`,
+      Workflow: item?.workflow_name,
+      manufacturer: `${item?.manufacturer_code} (${MathTruncHandler(item?.manufacturer_id)})`,
+      'Equipment Type': `${item?.equipment_code} (${MathTruncHandler(item?.equipment_type_id)})`,
+      'Work Order Type': item?.work_order_type_code,
       'Work Order Step': `Workorder WorkflowStepId : ${MathTruncHandler(item?.work_order_workflow_step_id)}`,
-      Division: ` ${item?.division_name}  ${item?.division_id}`,
-      master_form: ` ${item?.name} (${item?.master_form_id})`,
+      Division: ` ${item?.division_name}  (${MathTruncHandler(item?.division_id)})`,
+      master_Form: ` ${item?.name} (${MathTruncHandler(item?.master_form_id)})`,
+      reason: ` Reason Id :${MathTruncHandler(item?.reason_id)} (${item?.request_code})`,
+      master_Field: `${item?.field_name} (${MathTruncHandler(item?.master_field_id)})`,
+      status: `${item?.status} (${MathTruncHandler(item?.status_id)})`,
+      user: `${item?.user_name} (${MathTruncHandler(item?.user_id)})`,
+        'Recent View': `Recent View Id : (${MathTruncHandler(item?.recent_view_id)})`,
     };
-    const textValue = mapping[title]; 
-    if (title === 'UUID' || title === 'WorkFlows') {
-      return <Text style={styles.uuidtext(fontSize)}>{textValue}</Text>;
-    }
+    const textValue = mapping[title];
+    if (!textValue) return null;
 
-    if (title === 'Contact') {
-      return (
-        <>
-          <Text style={styles.itemName(fontSize)}>{textValue}</Text>
-        </>
-      );
-    }
-
-
-    return textValue ? (
-      <View style={{flexDirection: 'row', alignItems: 'center'}}>
-             <Text style={styles.itemName(fontSize)}>{textValue}</Text>
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={[styles.itemName(fontSize)]}>
+          {textValue}
+        </Text>
       </View>
- 
-    ) : null;
+    );
   };
 
-  const sortedData = Array.isArray(totalObj?.content)
-  ? [...totalObj.content].sort((a, b) => {
-      const valA = String(a.name || a.equipment_type || a.manufacturer_name || a.tag_data || a.work_order_type_code || a.label_workflow || a.workflow_name || '');
-      const valB = String(b.name || b.equipment_type || b.manufacturer_name || b.tag_data || b.work_order_type_code || b.label_workflow || b.workflow_name || '');
-      return valA.localeCompare(valB);
+
+  React.useEffect(() => {
+    if (!searchQuery) {
+      setExpandedItems([]);
+      return;
+    }
+
+    const matchedIndexes = filteredData.map((item, index) => {
+      const isMatch = Object.values(item).some(value => {
+        if (!value) return false;
+        const stringValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
+        return stringValue.toLowerCase().includes(searchQuery.toLowerCase());
+      });
+      return isMatch ? index : null;
+    }).filter(i => i !== null);
+
+    setExpandedItems(matchedIndexes);
+  }, [searchQuery, filteredData]);
+
+
+const handleCopy = (item) => {
+  try {
+    const cleanedItem = Object.hasOwn(item, 'pdf_mapping_fields')
+      ? { ...item, pdf_mapping_fields: JSON.parse(item.pdf_mapping_fields) }
+      : item;
+    const formattedData = JSON.stringify(cleanedItem, null, 2);
+    Clipboard.setString(formattedData);
+    Alert.alert('Copied', 'Transaction data copied to clipboard.');
+  } catch (error) {
+    console.log(error);
+    Alert.alert('Error', 'Failed to copy data.');
+  }
+};
+
+
+  const filteredData = Array.isArray(totalObj?.content)
+    ? totalObj?.content?.filter(item => {
+      if (!searchQuery) return true; // show all if search is empty
+      // Loop through all keys in item
+      return Object.values(item).some(value => {
+        if (value === null || value === undefined) return false;
+        // If value is object (like pdf_mapping_fields), convert to string
+        const stringValue =
+          typeof value === 'object' ? JSON.stringify(value) : String(value);
+        return stringValue.toLowerCase().includes(searchQuery.toLowerCase());
+      });
     })
-  : [];
+    : [];
 
 
   return (
@@ -163,18 +145,12 @@ const DynamicTableInfo = ({route}) => {
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+          hitSlop={styles.hitSlopStyle}>
           <Icon name={Strings.ARROWBACK} size={24} color={Colors.shadow} />
         </TouchableOpacity>
 
         <View style={styles.titleStyle}>
-          <Text
-            style={{
-              fontSize: 18,
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              color: Colors.black,
-            }}
-          >
+          <Text style={styles.mainStyle}>
             {totalObj?.title
               ?.trim()
               .toLowerCase()
@@ -182,45 +158,48 @@ const DynamicTableInfo = ({route}) => {
               .replace(/^./, (char) => char.toUpperCase())}
           </Text>
         </View>
-
       </View>
 
-      <View style={{borderBottomColor: Colors.blue7, borderBottomWidth: 2}} />
+      <View style={styles.submaskView}/>
+      <View style={{marginTop:6}}>
+        <Search
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder={Strings.SEARCH}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          elevation={5}
+          width={SearchDimensions.WIDTH98}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.white}
+          inputStyle={styles.subinputStyle}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+        </View>
 
-      <View style={{marginBottom: 10, marginTop: 10}}>
-        <Text style={styles.headerTextStyle(fontSize)}>
-          {totalObj?.title
-            ?.trim()
-            .toLowerCase()
-            .replace(/[_\s]+/g, ' ')
-            .replace(/^./, (char) => char.toUpperCase())}
-        </Text>
-
-      </View>
 
       <FlatList
-        data={sortedData}
+        data={filteredData}
         keyExtractor={(item, index) => index.toString()}
-        renderItem={({item, index}) => {
+        renderItem={({ item, index }) => {
           const masterData = Object.hasOwn(item, 'pdf_mapping_fields')
-            ? {
-                ...item,
-                pdf_mapping_fields: JSON.parse(item?.pdf_mapping_fields),
-              }
+            ? { ...item, pdf_mapping_fields: JSON.parse(item?.pdf_mapping_fields) }
             : item;
-
           return (
             <TouchableOpacity
               style={styles.itemContainer}
               onPress={() => toggleExpand(index)}
-              activeOpacity={0.7}>
+              activeOpacity={0.7}
+            >
               <View style={styles.row}>
-                <View style={{flexDirection: 'row'}}>
-                  {imageSource && (
-                    <Image source={imageSource} style={styles.image} />
-                  )}
+                <View style={styles.flatListSubView}>
                   {renderItemText(item)}
                 </View>
+                <TouchableOpacity onPress={() => handleCopy(item)}  style={{ marginLeft: 10 }}>
+                  <Icon name="copy-outline" size={22} color={Colors.black} />
+                </TouchableOpacity>
               </View>
               {expandedItems.includes(index) && (
                 <View style={{ padding: 10 }}>
@@ -228,15 +207,17 @@ const DynamicTableInfo = ({route}) => {
                     .sort((a, b) => a.localeCompare(b))
                     .map((key) => {
                       const displayKey = key.replace(/_/g, ' ');
-                      const value = masterData[key];
+                      const value = String(masterData[key]);
                       return (
-                        <Text key={key} style={styles.itemDetails(fontSize)}>
-                          {displayKey}: {String(value)}
+                        <Text
+                          key={key}
+                          style={[styles.itemDetails(fontSize)]}
+                        >
+                          {displayKey}: {value}
                         </Text>
                       );
                     })}
                 </View>
-
               )}
             </TouchableOpacity>
           );
@@ -246,7 +227,7 @@ const DynamicTableInfo = ({route}) => {
             <Text style={styles.noDataText}>No {totalObj?.title} found</Text>
           </View>
         }
-        contentContainerStyle={{paddingHorizontal: 8}}
+        contentContainerStyle={{ paddingHorizontal: 8 }}
       />
     </SafeAreaView>
   );
@@ -281,138 +262,60 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
   },
-
   backButton: {
     padding: 10,
-
     zIndex: 10,
   },
-
-  titleWrapper: {
-    position: 'absolute',
-
-    left: 0,
-
-    right: 0,
-
-    marginTop: 9,
-
-    alignItems: 'center',
-  },
-
-  headerTitle: fontSize => ({
-    fontSize: 18,
-
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-
-    color: Colors.black,
-  }),
-
   itemContainer: {
     marginBottom: 10,
-
     borderRadius: 8,
-
     paddingVertical: 10,
-
     paddingHorizontal: 10,
-
     backgroundColor: '#fff',
-
     elevation: 2,
-
     marginTop: 5,
-
     borderWidth: 1,
-
     borderColor: '#CCCCCC',
   },
-
   noDataText: {
     fontSize: 16,
-
     color: 'gray',
   },
-
   row: {
-    flexDirection: 'row',
-
-    alignItems: 'center',
-  },
-
-  image: {
-    width: 30,
-
-    height: 30,
-
-    resizeMode: 'contain',
-
-    marginRight: 10,
-  },
-
-  itemName: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-
-    fontWeight: 'bold',
-
-    color: Colors.black,
-    width: '90%',
-  }),
-
-  uuidtext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-
-    fontWeight: 'bold',
-
-    color: Colors.black,
-
-    width: (WINDOWWIDTH * 70) / 100,
-  }),
-
-  itemDetails: fontSize => ({
-    letterSpacing: 0.5,
-
-    width: '100%',
-
-    fontFamily: FontsFamily.SOFIAPRO,
-
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-  }),
-
-  headerTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-
-    color: Colors.blue7,
-
-    paddingLeft: 10,
-
-    marginTop: 1,
-  }),
-  headerContainer: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    height: 25,
-    backgroundColor: Colors.white,
-  },
-
-  backButton: {
-    // width: 40,
-    // height: 30,
-    padding: 10,
-    zIndex: 10,
-  },
-  headerFixed: {
-    width: '100%',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    borderRadius: 8,
   },
-
+  image: {
+    width: 30,
+    height: 30,
+    resizeMode: 'contain',
+    marginRight: 10,
+  },
+  itemName: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontWeight: 'bold',
+    color: Colors.black,
+    width: '90%',
+  }),
+  itemDetails: fontSize => ({
+    letterSpacing: 0.5,
+    width: '100%',
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+  }),
+  headerTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+    color: Colors.blue7,
+    paddingLeft: 10,
+    marginTop: 1,
+  }),
+  backButton: {
+    padding: 10,
+    zIndex: 10,
+  },
   titleStyle: {
     position: 'absolute',
     left: 0,
@@ -420,18 +323,30 @@ const styles = StyleSheet.create({
     marginTop: 9,
     alignItems: 'center',
   },
-
   title: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: 'bold',
     color: Colors.black,
   }),
-  mainView: {flex: 1, backgroundColor: 'white'},
+  mainView: { flex: 1, backgroundColor: 'white' },
   subMainView: {
     width: '100%',
-    // padding: 8,
     flexDirection: 'row',
   },
+  subinputStyle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 15,
+    height: 42,
+    marginTop: 2,
+  },
+  mainStyle: {
+    fontSize: 18,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+  },
+  hitSlopStyle:{ top: 10, bottom: 10, left: 10, right: 10 },
+  submaskView:{borderBottomColor: Colors.blue7, borderBottomWidth: 2 },
+  flatListSubView:{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
 });
 
 export default DynamicTableInfo;

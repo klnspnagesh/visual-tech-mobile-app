@@ -151,6 +151,7 @@ export const EquipmentStyles = StyleSheet.create({
   }),
   eqptMainView: {
     marginTop: 5,
+    paddingHorizontal: 5,
     width: '100%',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
@@ -163,9 +164,9 @@ export const EquipmentStyles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 5,
     justifyContent: 'center',
-    paddingHorizontal: 5,
-    width: orientation === Varaitions.LANDSCAPE ? '98%' : '100%',
-    minWidth: (WINDOWWIDTH * 90) / 100,
+    // paddingHorizontal: 5,
+    // width: orientation === Varaitions.LANDSCAPE ? '98%' : '100%',
+    // minWidth: (WINDOWWIDTH * 90) / 100,
   }),
   EqHeaderText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),

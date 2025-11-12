@@ -70,9 +70,10 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
 
 import AddIcon from '../../assets/Images/plus.svg';
+import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 
-const DynamicHeader = ({
+const DynamicHeader = React.memo(({
   route,
   navigation,
   title,
@@ -93,9 +94,6 @@ const DynamicHeader = ({
   const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
   const [cameraModalVisible, setcameraModalVisible] = useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] = useState(false);
-  const [CustName, setCustName] = useState('');
-  const [sono, setSono] = useState();
-  const [nam, setNam] = useState('');
   const [statusData, setStatusData] = useState('');
   const [cameraLoading, setcameraLoading] = useState(false);
   const [cameraSwitch, setcameraSwitch] = useState(false);
@@ -104,11 +102,11 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
 
   const {resetState} = useTabData();
-  let orientation;
+  
 
-  EsLintIssue && CustName;
+
   const isFocused = useIsFocused();
-  orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus.data.status);
@@ -156,7 +154,7 @@ useEffect(() => {
   };
 
   useEffect(() => {
-    route?.jobStatus === Status.TO_DO ? setAction(true) : setAction(false);
+ 
 
     if (title === Strings.WOWORKFLOW) {
       setFilterIconVisable(true);
@@ -446,7 +444,7 @@ useEffect(() => {
 
 
 const getTitleConfig = () => {
-  const interfaceNumber = `${route?.interfacenumber ?? ''}`;
+  const interfaceNumber = `${route?.interfacenumber ? route?.interfacenumber : route?.sono}`;
   const woName = route?.woName ?? '';
   const maxPrefixLength = 15; // Tweak as needed
 
@@ -467,8 +465,7 @@ const getTitleConfig = () => {
   }
 
   // Build prefix: use woName if available, else fallback
-  const rawPrefix =  woName  || `${Strings.WORKORDER3}`;
-
+  const rawPrefix =  woName  || `${Strings.WORKORDER4}`;
   // Truncate prefix if needed
   const truncatedPrefix =
     rawPrefix.length > maxPrefixLength
@@ -502,7 +499,7 @@ const config = getTitleConfig();
             <TouchableOpacity testID='woEdit' onPress={() => {
               SubNavigation({
                 to: 'CreateWorkOrderUi',
-                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: sono, woName: route?.woName || '', },
+                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', },
                 navigation: navigation,
               });
             }}>
@@ -516,7 +513,7 @@ const config = getTitleConfig();
         return (
           <View style={buttonContainerStyle}>
             <TouchableOpacity onPress={handleAttachModal}>
-              <AddIcon width={25} height={25} />
+              <GalleryAddIcon width={25} height={25} />
             </TouchableOpacity>
           </View>
         );
@@ -527,16 +524,8 @@ const config = getTitleConfig();
   };
 
 
-
-
-  return (
-    <View style={{width: '100%'}}>
-      <View style={styles.threeViews(orientation)}>
-        <View style={styles.backButtonView}>
-          <TouchableOpacity
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}} testID='WoDetails'
-            onPress={() => {
-              if (route.screen === Strings.CUSTOMER) {
+ const backNavigationHandler = () => {
+    if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
                   screen: 'Work Orders',
                   custItem: route?.route?.custItem || route?.route?.custNo,
@@ -589,7 +578,15 @@ const config = getTitleConfig();
                   navigation: navigation,
                 });
               }
-            }}>
+  }
+  
+  return (
+    <View style={{width: '100%'}}>
+      <View style={styles.threeViews(orientation)}>
+        <View style={styles.backButtonView}>
+          <TouchableOpacity 
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}} testID='WoDetails'
+            onPress={backNavigationHandler}>
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
@@ -608,8 +605,7 @@ const config = getTitleConfig();
               </Text>
               <Text
                 style={[
-                  styles.titleColor(fontSize, orientation),
-                  { marginLeft: 4 },
+                  styles.titleColor(fontSize, orientation)
                 ]}
               >
                 {config.labelSuffix}
@@ -662,7 +658,7 @@ const config = getTitleConfig();
         <View style={styles.direction}>
           <TouchableOpacity
             onPress={() => {
-              resetState();
+              // resetState();
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
                 custItem: route?.custNo || route?.custId,
@@ -694,22 +690,24 @@ const config = getTitleConfig();
         </View>
       </View>
       <View style={[styles.bottomLine(orientation)]} />
-      <SoStatusModal
+      {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
         status={route?.jobStatus}
         navigation={navigation}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
-      />
-      <CustomerModal
+      />)}
+      {CustomerModalVisible && (<CustomerModal
         closeCustomerModal={() => setCustomerModalVisible(false)}
         custModalVisible={CustomerModalVisible}
         custItem={route?.woObject}
         customerName={route?.customerName}
         custNo={route?.custNo}
         params={DYNAMICHEADER}
-      />
+
+
+        />)}
       <WorkFlowHeaderModal
         handleWorkFlowHeaderModal={handleCloseWorkflowModal}
         handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
@@ -751,7 +749,7 @@ const config = getTitleConfig();
         attachmentPicker={custAttachmentsModal}
       />)}
 
-      <CameraModal
+      {cameraModalVisible && (<CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
         navigation={navigation}
@@ -762,8 +760,8 @@ const config = getTitleConfig();
         setcameraSwitch={setcameraSwitch}
         loading={cameraLoading}
         setloading={setcameraLoading}
-      />
-      <VideoModal
+      />)}
+      {videoModalVisible && (<VideoModal
         handleVideoModal={() =>{
           setvideoModalVisible(false);
           setVideoSwitch(false);
@@ -774,10 +772,10 @@ const config = getTitleConfig();
         stopRecording={stopRecording}
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
-      />
+      />)}
     </View>
   );
-};
+});
 export default DynamicHeader;
 
 const styles = StyleSheet.create({

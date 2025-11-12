@@ -1,0 +1,79 @@
+import React, { memo, useMemo, useCallback } from "react";
+import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { ContentTypes } from "../../../../utils/constants";
+import { WorkFlowStyles } from "../../WorkFlowStyles";
+import { increaseIconSize } from "../../../../utils/Values";
+import AnchorIcon from "../../../../assets/Images/RedPencil.svg";
+import BlackIcon from "../../../../assets/Images/BlackPencil.svg";
+import EditPencilIcon from "../../../../assets/Images/EditPencil.svg";
+import { useFontSize } from "../../../../components/FontSizeContext";
+import { EventRegister } from "react-native-event-listeners";
+
+const RenderNoteIconButton = ({ item }) => {
+  const { iconSize } = useFontSize();
+
+  // ✅ Memoize derived values so they only recompute when `item` changes
+  const { hasNotes, isRequired, Icon, iconStyle, iconSizeValue } = useMemo(() => {
+    const choiceId = item?.choice_result;
+    const matchedChoice = item?.step_choice?.find(
+      (choice) => choice.choice_id === choiceId
+    );
+
+    const isRequiredCheck =
+      item?.step_required
+        ? item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE
+          ? matchedChoice?.note_required ?? item?.note_required
+          : item?.note_required
+        : item?.note_required;
+
+    const hasNotesCheck = item?.notes?.workorder_workflow_step_notes?.length > 0;
+
+    const SelectedIcon = hasNotesCheck
+      ? EditPencilIcon
+      : isRequiredCheck
+      ? AnchorIcon
+      : BlackIcon;
+
+    const computedIconStyle = hasNotesCheck
+      ? WorkFlowStyles.editimgstyle(iconSize)
+      : WorkFlowStyles.pencilImgstyle(iconSize);
+
+    const computedIconSize = increaseIconSize(24, iconSize);
+
+    return {
+      hasNotes: hasNotesCheck,
+      isRequired: isRequiredCheck,
+      Icon: SelectedIcon,
+      iconStyle: computedIconStyle,
+      iconSizeValue: computedIconSize,
+    };
+  }, [item, iconSize]);
+
+  // ✅ Stable handler
+  const handleNote = useCallback(() => {
+    EventRegister.emit("NoteModalHandler", {
+      visible: true,
+      woStepId: item?.workorder_step_id,
+    });
+  }, [item?.workorder_step_id]);
+
+  return (
+    <View
+      style={hasNotes ? WorkFlowStyles.editIconView2 : WorkFlowStyles.pencilView}
+    >
+      <TouchableOpacity onPress={handleNote}>
+        <View style={styles.mr2}>
+          <Icon style={iconStyle} width={iconSizeValue} height={iconSizeValue} />
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+export default memo(RenderNoteIconButton);
+
+const styles = StyleSheet.create({
+  mr2: {
+    marginRight: 2,
+  },
+});

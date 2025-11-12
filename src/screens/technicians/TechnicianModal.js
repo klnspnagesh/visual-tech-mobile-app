@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Linking,
+  StyleSheet,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
@@ -25,12 +26,10 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Colors from '../../utils/Colors';
 
-
-import UserAvatar from 'react-native-user-avatar';
-
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
+import { Avatar } from 'react-native-paper';
 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -38,6 +37,20 @@ const TechnicianModal = ({...props}) => {
   let orientation = HandleModeChange();
 
   const iconSizeValue = increaseIconSize(20, iconSize);
+
+
+    const getNameInitials = (name) => {
+    if (!name) return '';
+    const nameArray = name.trim().toUpperCase().split(/\s+/);
+    if (nameArray.length > 1) {
+      // Take first letter of first two words
+      return `${nameArray[0][0]}${nameArray[1][0]}`;
+    } else {
+      // Take first two letters of single word
+      return nameArray[0].substring(0, 2);
+    }
+  };
+ 
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -56,11 +69,11 @@ const TechnicianModal = ({...props}) => {
                 <View
                   style={CustomerModalStyles.viewAligncustomer3(orientation)}>
                   <View style={[CustomerModalStyles.fisrttechnicianView(orientation)]}>
-                    <UserAvatar size={28}
-                      name={props?.technicianName}
-                      bgColor={Colors.tochableColor}
-                      textColor={Colors.black}
-                      style={CustomerModalStyles.custImage(iconSize)}
+                    <Avatar.Text
+                      size={30}
+                      label={getNameInitials(props?.technicianName)}
+                      style={styles.avatar}
+                      labelStyle={styles.labelStyles}
                     />
                     <View style={CustomerModalStyles.techWidth(orientation)}>
                       <CustomText
@@ -154,6 +167,7 @@ const TechnicianModal = ({...props}) => {
                               fontSize,
                             ),
                             fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            color:Colors.black
                           }}>
                           Remove From Wo
                         </Text>
@@ -176,3 +190,14 @@ const TechnicianModal = ({...props}) => {
 };
  
 export default TechnicianModal;
+
+
+
+const styles = StyleSheet.create({
+  avatar: {
+    backgroundColor: Colors.tochableColor,// customize color
+    height: 30, width: 30,
+    justifyContent: 'center', alignItems: 'center'
+  },
+ labelStyles:{color:Colors.black}
+});

@@ -1,6 +1,5 @@
-import React, {createContext, useContext, useReducer, useMemo, useRef} from 'react';
+import React, {createContext, useContext, useReducer, useRef} from 'react';
 import {tabDataReducer, initialState} from './TabDataReducer';
-import { type } from 'os';
 
 const TabDataContext = createContext();
 
@@ -128,12 +127,16 @@ const setcontactDisplayObj = contactDisplayObj => {
   };
 
   const modalCallbackRef = useRef(() => {});
+  const cancelCallbackRef = useRef(() => {});
 
   const handleRemovedWorkflowData = (data) => {
-    const { proceedButtonCallbackHandler, ...rest } = data;
+    const { proceedButtonCallbackHandler,cancelButtonCallbackHandler, ...rest } = data;
 
     if (typeof proceedButtonCallbackHandler === 'function') {
       modalCallbackRef.current = proceedButtonCallbackHandler;
+    }
+    if (typeof cancelButtonCallbackHandler === 'function') {
+      cancelCallbackRef.current = cancelButtonCallbackHandler;
     }
 
     dispatch({
@@ -148,6 +151,13 @@ const setcontactDisplayObj = contactDisplayObj => {
       modalCallbackRef.current();
     }
   };
+
+  // 🔴 Trigger cancel
+const runModalCancelCallback = () => {
+  if (typeof cancelCallbackRef.current === 'function') {
+    cancelCallbackRef.current();
+  }
+};
 
     const seteqptWoAttachments = eqptWoAttachments => {
     if (typeof eqptWoAttachments === 'function') {
@@ -167,22 +177,12 @@ const setcontactDisplayObj = contactDisplayObj => {
     });
   };
 
-/////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
-  const handleWorkFlowStepNoteModal = (data) => {
+  const handleIsInMemoryBoard = (bool) => {
     dispatch({
-      type: 'WORKFLOW_STEPS_NOTE_MODAL',
-      payload: data,
-    });
-  };
-
-  const handleWorkFlowStepAttachPickerModal = (data) => {
-    dispatch({
-      type: 'WORKFLOW_STEPS_ATTACH_PICKER_MODAL',
-      payload: data,
-    });
-  };
-
-/////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
+      type:"SET_IS_IN_MEMORY_BOARD",
+      payload: bool
+    })
+  }
 
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
@@ -200,8 +200,7 @@ const setcontactDisplayObj = contactDisplayObj => {
     dispatch({type: 'SET_FETCH_EQLOAD', payload: value});
   };
 
-  const contextValue = useMemo(
-    () => ({
+const contextValue = {
       ...state,
       setworkflows,
       setExpandedSteps,
@@ -228,21 +227,15 @@ const setcontactDisplayObj = contactDisplayObj => {
       handleRemovedWorkflowData,
       handleYesOrNoModalData,
       runModalProceedCallback,
-
-      /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
-      handleWorkFlowStepNoteModal,
-      handleWorkFlowStepAttachPickerModal,
-      /////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
+      runModalCancelCallback,
+      handleIsInMemoryBoard,
 
       /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
       handleWorkFlowChildrenNoteModal,
       /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
       eqptScanLoader
 
-    }),
-    [state],
-  );
-
+}
   return (
     <TabDataContext.Provider value={contextValue}>
       {children}

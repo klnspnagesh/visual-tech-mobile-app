@@ -283,8 +283,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
   videoContainer: {
-    width: SCREEN_WIDTH * 0.8,
-    height: SCREEN_WIDTH * (9 / 16),
+    width: '100%',
+    height: 'auto',
     backgroundColor: 'black',
     borderRadius: 8,
     marginHorizontal: 10,

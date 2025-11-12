@@ -13,22 +13,20 @@ import {
   AttachmentDimensions,
 } from '../utils/Values';
 import {
-  Image,
   View,
   StyleSheet,
   TouchableOpacity,
   Text,
-  Dimensions,
   Animated,
   Platform,
+  useWindowDimensions,
+  TouchableWithoutFeedback,
   Keyboard
 } from 'react-native';
-import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {WORK_ORDER_DETAILS, WORKFLOWS, MEDIA_CENTER} from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
 import {saveUserInLocalStorageAsync} from '../services/LocalStorage';
-import {useIsFocused} from '@react-navigation/native';
 
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
@@ -37,31 +35,23 @@ import WrenchOutLineIcon from '../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../assets/Images/bookOutline.svg';
 import ManualsIcon from '../assets/Images/Manuals.svg';
 
-const FilledDoc = '../assets/Images/docfilled.png';
-const UnFilledDoc = '../assets/Images/docunfilled.png';
-const FilledWrench = '../assets/Images/focusWrench.png';
-const UnFilledWrench = '../assets/Images/WrenchImg.png';
-const FilledLibrary = '../assets/Images/bookmark.png';
-const UnFilledLibrary = '../assets/Images/bookmarklight.png';
-
 import {useFontSize} from '../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import { TouchableWithoutFeedback } from 'react-native';
 
 const Tab = createMaterialTopTabNavigator();
-function MyTabBar({
+const MyTabBar = React.memo(({
   state,
   descriptors,
   navigation,
   position,
   fontSize,
   iconSize,
-}) {
+  screenWidth
+}) => {
   const translateX = useRef(new Animated.Value(0)).current;
-  const tabWidth = Dimensions.get('window').width / state.routes.length;
   useEffect(() => {
     Animated.spring(translateX, {
-      toValue: state.index * tabWidth,
+      toValue: state.index * screenWidth,
       useNativeDriver: true,
     }).start();
   }, [state.index]);
@@ -123,7 +113,7 @@ function MyTabBar({
   return (
     <View style={styles.labelContainer}>
       <Animated.View
-        style={styles.animatedView(translateX, tabWidth)}
+        style={styles.animatedView(translateX, screenWidth)}
       />
       {state.routes.map((route, index) => {
         const {options} = descriptors[route.key];
@@ -172,36 +162,37 @@ function MyTabBar({
       })}
     </View>
   );
-}
-const renderWoDetails = (route, navigation, _title) => {
+})
+const WorkdetailsComponent = ({ route, navigation }) => {
+  const params = route?.params?.params ?? route;
+  return <WorkOrderDetails route={params} navigation={navigation} />;
+};
 
-  return (
-    <WorkOrderDetails
-    route={route?.params?.params !== undefined ? route?.params : route}
-    navigation={navigation}
-    />
-  );
-}
 
-const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) => {
+const WorkFlowComponent = ({ route, navigation }) => {
+  const params = route?.params?.params ?? route;
+  const jobStatus = params?.jobStatus;
+
+  const handleWoStatusFun = (res) => {
+    if (res?.data?.status) {
+      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
+    }
+  };
+
   return (
     <WorkFlow
-      route={route.params.params !== undefined ? route.params : route}
+      route={params}
       navigation={navigation}
-      handleWoStatusFun={WoStatusFun}
+      handleWoStatusFun={handleWoStatusFun}
       jobStatus={jobStatus}
     />
   );
-}
+};
 
-const renderLibrary = (route, navigation, _title) => {
-   return (
-    <Library
-      route={route.params.params !== undefined ? route.params : route}
-      navigation={navigation}
-    />
-  );
-}
+const LibraryComponent = ({ route, navigation }) => {
+  const params = route?.params?.params ?? route;
+  return <Library route={params} navigation={navigation} />;
+};
 
 const TopTabsNavigation = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -209,54 +200,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState({});
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
-  const isFocused = useIsFocused();
-
-  const LibraryComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-
-    useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]);
-
-    return shouldRender ? renderLibrary(route, navigation, _title) : null;
-  };
-
-  const WorkdetailsComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-
-    useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]);
-
-    return shouldRender ? renderWoDetails(route, navigation, _title) : null;
-  };
-
-  const WorkFlowComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-
-    useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]);
-
-    return shouldRender
-      ? renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
-      : null;
-  };
+  const {width} = useWindowDimensions()
 
   React.useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
@@ -271,13 +215,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.MainView}>
-      <KeyboardAvoidingView
-             style={styles.flexView}
-             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            //  keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-             >
-              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+    <SafeAreaView style={styles.MainView}> 
                 <>
       <DynamicHeader
         title={_title}
@@ -286,34 +224,36 @@ const TopTabsNavigation = ({route, navigation}) => {
         reload={''}
         jobStatus={jobStatus}
         handleWoStatusFun={WoStatusFun}
-        isFocused={isFocused}
       />
       <Tab.Navigator
+      // screenOptions={{lazy:true}}
+      // removeClippedSubviews={true}
         tabBar={props => (
-          <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />
+          <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} screenWidth={width/3} />
         )}>
         <Tab.Screen
           name={Strings.DETAILS}
           component={WorkdetailsComponent}
+          initialParams={route?.params}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
 
         <Tab.Screen
           name={Strings.WORKFLOW}
           component={WorkFlowComponent}
+          initialParams={route?.params}
           listeners={() => setTitle(WORKFLOWS)}
-          options={{animationEnabled: false}}
+          // options={{animationEnabled: false}}
         />
 
         <Tab.Screen
           name={Strings.MEDIACENTER2}
+          initialParams={route?.params}
           component={LibraryComponent}
           listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
       </>
-      </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

@@ -194,7 +194,8 @@ const Workorder = ({navigation, route}) => {
           item?.interfacenumber
             ?.toString()
             .toLowerCase()
-            .includes(lowercaseText) ||
+            .includes(lowercaseText)  || item?.id?.toString().toLowerCase()
+            .includes(lowercaseText)||
           item?.description?.toLowerCase().includes(lowercaseText) ||
           item?.name?.toString().toLowerCase().includes(lowercaseText) ||
           item?.tags?.some(tag =>

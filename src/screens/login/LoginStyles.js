@@ -222,7 +222,7 @@ const Loginstyles = StyleSheet.create({
   
   }),
   welcomeStyles: { height: '8%', justifyContent: 'center', alignItems: 'center' },
-  poweredByStyles: { height: '18%', alignItems: 'center', justifyContent: 'center' },
+  poweredByStyles: { height: '18%', alignItems: 'center', justifyContent: 'center', marginTop: 20 },
   imageStyles: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   logoTextView: {
     fontSize: FontsValues.FONT30,
@@ -269,7 +269,8 @@ const Loginstyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textDecorationLine: 'underline' 
+    textDecorationLine: 'underline',
+    marginTop: 10,
   }),
   errorTextView: {
     // marginTop: 6,

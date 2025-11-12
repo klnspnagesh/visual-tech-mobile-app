@@ -113,7 +113,6 @@ const AttachmentDeleteModal = ({
       TotalAttachmentsFilter(attachName);
       setAttachDeleteProgress(false);
     } catch (error) {
-      console.log(error, 'asdkfjlskdjfksdjf');
     } finally {
       AttachmentCloseModal();
     }

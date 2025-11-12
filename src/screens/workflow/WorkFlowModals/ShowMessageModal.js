@@ -34,7 +34,7 @@ const ShowMessageModal = ({
           <View style={WorkFlowModalStyles.centeredView}>
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
-                <View style={WorkFlowModalStyles.completeWoView}>
+                <View style={styles.contentView}>
                   <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
                     <Text style={styles.message(fontSize)}>
                       {showMessage}
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     }),
   modalView: {
     backgroundColor: Colors.white,
-    width: '94%',
+    width: '97%',
     borderRadius: 10,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     padding: 16,
@@ -140,5 +140,10 @@ const styles = StyleSheet.create({
         justifyContent: JustifyContentProps.SPACEEVENLY,
         marginTop: 12,
         marginBottom: 0,
-    }
+    },
+  contentView: {
+    paddingHorizontal: 15,
+    marginTop: 2,
+    borderRadius: 8,
+  },
 });

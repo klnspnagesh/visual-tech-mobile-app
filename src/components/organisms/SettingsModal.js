@@ -157,8 +157,9 @@ handleIsFromPinManager(true)
   transparent={true}
   visible={handleModal}
   onRequestClose={ModalVisible}
+  onDismiss={ModalVisible}
 >
-  <TouchableWithoutFeedback onPress={ModalVisible}>
+  <TouchableWithoutFeedback>
     <View style={styles.modalOverlay}>
       <View
         style={[
@@ -301,7 +302,7 @@ handleIsFromPinManager(true)
           {/* VERSION */}
           <View style={styles.versionView}>
             <Text style={styles.profileInfo(fontSize)}>
-              App Version: 31-10-2025(0.0.87)
+              App Version: 07-11-2025(0.0.90)
             </Text>
           </View>
         </ScrollView>

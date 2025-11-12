@@ -34,10 +34,39 @@ import moment from 'moment';
 import Environment from '../config/Environment';
 import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
+import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
-export const loginAsync = async (username, password, companyId, inpObj) => {
+export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
+
+
+  let loginData = {
+    username: username,
+    password: password,
+    companyId: companyId,
+    uuidNo: uuidNo,
+    deviceName: inpObj?.name,
+    deviceId: inpObj?.device_id
+  };
   try {
+      await addTransactionInUUID(loginData, uuidNo);
+
+      const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`;
+
+     const insertTran =  await insertTransactionFun(
+        'Login',
+        'Add',
+        0,
+        network,
+        uuidNo,
+        requestUrl,
+        loginData,
+        network
+      );
+   const getTran = await getTransactionIdFun(uuidNo);
+   const updateTran = await UpdateTransactionIdInUUID(
+        getTran[0].transaction_id, uuidNo);
     if (network) {
       const res = await RNFetchBlob.config({
         trusty: true,
@@ -45,7 +74,7 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
         .fetch(
           APIMETHODS.GET,
           Environment.ninePackUrl +
-            `/auth/${username}/${password}/company/${companyId}?ip_address=2&os=2&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
+            `/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -53,9 +82,20 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          if (resJson.success) {
+          if (resJson?.success) {
+            await UpdateTransactionFun(
+              true,
+              resJson.data?.user_id,
+              uuidNo,
+              resJson?.data ? JSON.stringify(resJson?.data) : null
+            );
+
+            await UpdateTransactionInUUID(resJson?.data,
+              resJson?.data?.transLog?.transaction_id,
+              uuidNo
+            );
             await saveUserInLocalStorageAsync(
-              resJson.data.technician_name,
+              resJson?.data?.technician_name,
               EMP_NAME,
             );
             await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
@@ -69,7 +109,6 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
               'USERNAME',
             );
           }
-
           return resJson;
         })
         .catch(err => {
@@ -1294,7 +1333,6 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
       );
     }
   } catch (error) {
-    console.log(error)
   }
 };
 

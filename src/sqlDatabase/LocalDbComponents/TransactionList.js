@@ -4,18 +4,25 @@ import {
   StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
+  ScrollView,
+  Alert,
+  Platform,
+  PermissionsAndroid,
 } from 'react-native';
 import React, {useState, useMemo} from 'react';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
-import JSONTree from 'react-native-json-tree'
+import JSONTree from 'react-native-json-tree';
+import Clipboard from '@react-native-clipboard/clipboard';
+import Icon from 'react-native-vector-icons/Ionicons';
+import RNFS from 'react-native-fs';
+import FileViewer from 'react-native-file-viewer';
 
 export default function TransactionList({item}) {
   const {fontSize} = useFontSize();
   const [expanded, setExpanded] = useState(false);
   const {width, height} = useWindowDimensions();
-
   const isLandscape = width > height;
 
   const handleToggleExpand = () => setExpanded(prev => !prev);
@@ -24,11 +31,11 @@ export default function TransactionList({item}) {
     item?.table_name === 'attachment'
       ? item?.transaction_data?.substring(0, 100)
       : item?.transaction_data;
-      
-      
+
+  // 🧩 Utility: Sort object keys alphabetically
   function sortObjectKeys(obj) {
     if (Array.isArray(obj)) {
-      return obj.map(sortObjectKeys); // sort inside array elements too
+      return obj.map(sortObjectKeys);
     } else if (obj && typeof obj === 'object') {
       return Object.keys(obj)
         .sort()
@@ -37,27 +44,17 @@ export default function TransactionList({item}) {
           return acc;
         }, {});
     }
-    return obj; // primitive values (string, number, etc.)
+    return obj;
   }
-const whiteTheme = {
-  base00: Colors.white, // background
-  base01: Colors.white,
-  base02: Colors.white,
-  base03: Colors.black, // faint text
-  base04: Colors.black,
-  base05: Colors.black, // normal text
-  base06: Colors.black,
-  base07: Colors.black,
-  base08: Colors.black,
-  base09: Colors.black,
-  base0A: Colors.black,
-  base0B: Colors.black,
-  base0C: Colors.black,
-  base0D: Colors.black,
-  base0E: Colors.black,
-  base0F: Colors.black,
-};
 
+  const whiteTheme = {
+    base00: Colors.white,
+    base05: Colors.black,
+    base0B: Colors.black,
+    base0D: Colors.black,
+  };
+
+  // 🧩 Try parsing JSON safely
   let parsedItem = {};
   try {
     if (
@@ -67,67 +64,171 @@ const whiteTheme = {
     ) {
       parsedItem = JSON.parse(transactionData);
     } else {
-      parsedItem = { raw: transactionData };
+      parsedItem = {raw: transactionData};
     }
   } catch (e) {
     console.warn('Invalid JSON in transactionData:', e.message);
-    parsedItem = { error: 'Invalid JSON', raw: transactionData };
+    parsedItem = {error: 'Invalid JSON', raw: transactionData};
   }
   const sortedItem = sortObjectKeys(parsedItem);
 
   const containerStyle = useMemo(
-    () => ({
-      borderWidth: 1,
-      borderColor: '#e7dcdc',
-      paddingHorizontal: 10,
-      borderRadius: 8,
-      marginTop: 10,
-      backgroundColor: '#fff',
-      elevation: 1,
-      borderBottomWidth: 1,
-      padding: 8,
-    }),
+    () => (styles.containerView
+    ),
     [isLandscape, width],
   );
-   
 
+  // 🧩 Clean object: remove empty/null/logo keys and format keys
   function cleanObject(obj) {
-  if (Array.isArray(obj)) {
-    return obj.map(cleanObject);
-  } else if (obj && typeof obj === 'object') {
-    return Object.keys(obj)
-      .filter(key => {
-        const val = obj[key];
-        // remove empty objects or null/undefined
-        return !(val && typeof val === 'object' && Object.keys(val).length === 0);
-      })
-      .reduce((acc, key) => {
-        const newKey = key.replace(/_/g, ' '); // replace underscores with space
-        acc[newKey] = cleanObject(obj[key]);
-        return acc;
-      }, {});
+    if (Array.isArray(obj)) {
+      return obj.map(cleanObject);
+    } else if (obj && typeof obj === 'object') {
+      return Object.keys(obj)
+        .filter(key => {
+          const val = obj[key];
+          return (
+            key !== 'logo' &&
+            !(val && typeof val === 'object' && Object.keys(val).length === 0)
+          );
+        })
+        .reduce((acc, key) => {
+          const newKey = key.replace(/_/g, ' ');
+          acc[newKey] = cleanObject(obj[key]);
+          return acc;
+        }, {});
+    }
+    return obj;
   }
-  return obj; // primitive value
-}
-
 
   const cleanedItem = cleanObject(sortedItem);
+
+  // 🧩 Convert JSON → CSV
+  const jsonToCSV = obj => {
+    const rows = [];
+    function flatten(current, prefix = '') {
+      Object.keys(current).forEach(key => {
+        const value = current[key];
+        const newKey = prefix ? `${prefix}.${key}` : key;
+        if (typeof value === 'object' && value !== null) {
+          flatten(value, newKey);
+        } else {
+          rows.push({key: newKey, value});
+        }
+      });
+    }
+    flatten(obj);
+    const header = 'Key,Value';
+    const body = rows.map(r => `"${r.key}","${r.value}"`).join('\n');
+    return `${header}\n${body}`;
+  };
+
+  // ✅ Request storage permission
+const requestStoragePermission = async () => {
+  if (Platform.OS === 'android') {
+    if (Platform.Version >= 33) {
+      // Android 13+ (scoped storage)
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
+      );
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    } else {
+      // Android 12 and below
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+      );
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    }
+  }
+  return true; // iOS doesn’t need storage permission
+};
+
+  // ✅ Export CSV & open file
+  const handleExportCSV = async () => {
+    try {
+      const csvString = jsonToCSV(cleanedItem);
+      const fileName = `transaction_${item?.server_id || Date.now()}.csv`;
+      let filePath = '';
+
+      if (Platform.OS === 'android') {
+        const hasPermission = await requestStoragePermission();
+        if (!hasPermission) {
+          Alert.alert(
+            'Permission Denied',
+            'Storage permission is required to save the file.',
+          );
+          return;
+        }
+
+        const androidVersion = parseInt(Platform.Version, 10);
+
+        if (androidVersion >= 30) {
+          // Scoped storage limitation
+          filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+          Alert.alert(
+            'Notice',
+            'File saved in app Documents folder (Android 11+ restriction).',
+          );
+        } else {
+          filePath = `${RNFS.DownloadDirectoryPath}/${fileName}`;
+        }
+      } else {
+        filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+      }
+
+      await RNFS.writeFile(filePath, csvString, 'utf8');
+
+      // Try to open
+      try {
+        await FileViewer.open(filePath);
+      } catch {
+        Alert.alert('File Saved', `File saved at:\n${filePath}`);
+      }
+    } catch (error) {
+      console.error('Export CSV Error:', error);
+      Alert.alert('Error', 'Failed to export CSV file.');
+    }
+  };
+
+  // ✅ Copy JSON to clipboard
+  const handleCopy = () => {
+    try {
+      const formattedData = JSON.stringify(cleanedItem, null, 2);
+      Clipboard.setString(formattedData);
+      Alert.alert('Copied!', 'Transaction data copied to clipboard.');
+    } catch (error) {
+      Alert.alert('Error', 'Failed to copy data.');
+    }
+  };
+
 
   return (
     <View style={containerStyle}>
       <TouchableOpacity onPress={handleToggleExpand}>
-        <Text style={styles.titleText}>
-          {item?.server_id} /{' '}
+        <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
           <Text style={styles.titleText}>
-            {item?.transaction_type === 'Add'
-              ? 'Post'
-              : item?.transaction_type === 'Edit'
-              ? 'Put'
-              : item?.transaction_type === 'Delete'
-              ? 'Delete'
-              : item?.transaction_type}
+            {item?.server_id} /{' '}
+            <Text style={styles.titleText}>
+              {item?.transaction_type === 'Add'
+                ? 'Post'
+                : item?.transaction_type === 'Edit'
+                ? 'Put'
+                : item?.transaction_type === 'Delete'
+                ? 'Delete'
+                : item?.transaction_type}
+            </Text>
           </Text>
-        </Text>
+
+          <View style={{flexDirection: 'row'}}>
+            <TouchableOpacity
+              onPress={handleCopy}
+              style={{marginRight: 10, marginTop: 4}}>
+              <Icon name="copy-outline" size={22} color={Colors.black} />
+            </TouchableOpacity>
+            {/* <TouchableOpacity onPress={handleExportCSV} style={{marginTop: 4}}>
+              <Icon name="download-outline" size={22} color={Colors.black} />
+            </TouchableOpacity> */}
+          </View>
+        </View>
 
         <View style={styles.row}>
           <Text style={styles.labelText}>Request Url : </Text>
@@ -151,14 +252,31 @@ const whiteTheme = {
           <Text style={styles.labelText}>Client Id : </Text>
           <Text style={styles.valueText}>{item?.client_id}</Text>
         </View>
-          <View style={styles.row}>
+        <View style={styles.row}>
           <Text style={styles.labelText}>Table Name : </Text>
           <Text style={styles.valueText}>{item?.table_name}</Text>
         </View>
       </TouchableOpacity>
       {expanded && (
-        <View style={{ marginTop: 10, backgroundColor: 'white', }}>
-          <JSONTree data={cleanedItem} invertTheme={false} theme={whiteTheme} hideRoot={true} shouldExpandNode={() => true} />
+        <View style={{marginTop: 10, flex: 1}}>
+          <ScrollView
+            horizontal={false}
+            contentContainerStyle={{
+              width: width - 20,
+              paddingHorizontal: 10,
+            }}
+            showsHorizontalScrollIndicator={false}>
+            <JSONTree
+              data={cleanedItem}
+              invertTheme={false}
+              theme={whiteTheme}
+              hideRoot={true}
+              shouldExpandNode={() => true}
+              valueRenderer={(raw, value) => (
+                <Text style={{ color: '#000' }}>{String(value)}</Text>
+              )}
+            />
+          </ScrollView>
         </View>
       )}
     </View>
@@ -190,10 +308,11 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: '#000',
   },
-  transactionDataValue: fontSize => ({
-    width: '100%',
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    // color: Colors.blue7,
-  }),
+  containerView: {borderWidth: 1,
+      borderColor: '#e7dcdc',
+      borderRadius: 8,
+      marginTop: 10,
+      backgroundColor: '#fff',
+      elevation: 1,
+      padding: 8,}
 });

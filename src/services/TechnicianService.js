@@ -17,7 +17,7 @@ export const getTechnicianAync = async () => {
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
-        Environment.ninePackUrl + '/technician/list',
+        Environment.ninePackUrl + '/maintenance/user/setup/getTechDetails',
         {
           method: APIMETHODS.GET,
           headers: {
@@ -41,7 +41,7 @@ export const getTechnicianAync = async () => {
           );
           db.transaction(tx => {
             tx.executeSql(
-              'SELECT DISTINCT id, name, email, phone FROM technician WHERE sponsor_id = ?',
+              'SELECT DISTINCT technician_code, name, email, phone FROM technician WHERE sponsor_id = ?',
               [loggedInSponsor],
               (_, {rows}) => {
                 try {

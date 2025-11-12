@@ -45,6 +45,8 @@ import RightChevronIcon from '../../../../assets/Images/left_chevron.svg';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import VideoComponent from './VideoComponent';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import { isTablet } from 'react-native-device-info';
 
 
 export const WoListImageModal = ({
@@ -85,25 +87,99 @@ export const WoListImageModal = ({
   const [toastMessage, setToastMessage] = React.useState('');
   const [toastVisible, setToastVisible] = React.useState(false);
   const [videoEnded, setVideoEnded] = React.useState(false);
-  const [isFullScreen, setIsFullScreen] = React.useState(false);
   const [lastTapTime, setLastTapTime] = React.useState(0);
   const [zoomPercentage, setZoomPercentage] = React.useState(0);
   const [userName, setUserNmae] = React.useState('');
-
-
+const [referenceTypeName, setReferenceTypeName] = React.useState('');
   const videoRef = React.useRef(null);
   const controlsTimeout = React.useRef(null);
   const lastIndex = workOrderAttachments?.length - 1;
 
   // Dynamic image size
   const imageMaxWidth = isLandscape ? deviceWidth * 0.6 : deviceWidth * 0.8;
-  const imageMaxHeight = isLandscape ? deviceHeight * 0.6 : deviceHeight * 0.5;
+  const imageMaxHeight = isLandscape ? deviceHeight * 0.6 : deviceHeight * 0.3;
+
+const getReferenceTypeNameofAttach = () => {
+  const respectedType = referenceTypeLabels[activeObject?.reference_type];
+
+  if (respectedType === 'Work Order') {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT name FROM work_order WHERE work_order_id = ?',
+        [Number(activeObject?.reference_id)],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const name = results.rows.item(0).name;
+            console.log('Work Order Name:', name);
+            // You can use or set the name here
+            setReferenceTypeName(name);
+          } else {
+            console.log('No work order found for this ID');
+          }
+        },
+        (_, error) => {
+          console.error('SQL SELECT error:', error);
+          return false; // important: return false to indicate error handled
+        }
+      );
+    });
+  }
+  else if(respectedType === 'Work Order Step'){
+      db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
+        [Number(activeObject?.reference_id)],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const Attribute = results.rows.item(0).attribute;
+            const JsonAttribute = JSON.parse(Attribute)
+const name = JsonAttribute[0].step_name
+            console.log('Work Order Name:', name);
+            // You can use or set the name here
+             setReferenceTypeName(name);
+          } else {
+            console.log('No work order found for this ID');
+          }
+        },
+        (_, error) => {
+          console.error('SQL SELECT error:', error);
+          return false; // important: return false to indicate error handled
+        }
+      );
+    });
+  }
+  else if(respectedType === 'Equipment')
+  {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT equipment_type FROM equipment WHERE equipment_id = ?',
+        [Number(activeObject?.reference_id)],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const name = results.rows.item(0).equipment_type;
+            console.log('Work Order Name:', name);
+            // You can use or set the name here
+            setReferenceTypeName(name);
+          } else {
+            console.log('No work order found for this ID');
+          }
+        },
+        (_, error) => {
+          console.error('SQL SELECT error:', error);
+          return false; // important: return false to indicate error handled
+        }
+      );
+    });
+  }
+};
+        
 
   React.useEffect(() => {
     if (handleImage) {
       setLoading(false);
     }
-  }, [handleImage]);
+    getReferenceTypeNameofAttach()
+  }, [handleImage,handleImageIndex]);
 
   React.useEffect(() => {
     return SoundPlayer.stop();
@@ -139,11 +215,6 @@ export const WoListImageModal = ({
         setShowControls(false);
       }, 5000);
     }
-  };
-
-  // --- Full-Screen Toggle ---
-  const toggleFullScreen = () => {
-    setIsFullScreen((prev) => !prev);
   };
 
   // --- Handle Next/Previous ---
@@ -183,40 +254,6 @@ export const WoListImageModal = ({
 
   const progress = duration > 0 ? currentPosition / duration : 0;
 
-  // --- Storage Permission ---
-  // const requestStoragePermission = async () => {
-  //   try {
-  //     if (Platform.OS === 'android') {
-  //       if (Platform.Version >= 33) {
-  //         const readImages = await PermissionsAndroid.request(
-  //           PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
-  //         );
-  //         const readVideos = await PermissionsAndroid.request(
-  //           PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
-  //         );
-  //         if (readImages === PermissionsAndroid.RESULTS.GRANTED || readVideos === PermissionsAndroid.RESULTS.GRANTED) {
-  //           return true;
-  //         } else {
-  //           showToast('Permission Denied. This app needs permission to access media files.');
-  //           return false;
-  //         }
-  //       } else {
-  //         const granted = await PermissionsAndroid.request(
-  //           PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
-  //         );
-  //         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-  //           return true;
-  //         } else {
-  //           showToast('Permission Required. Please grant storage access to download files.');
-  //           return false;
-  //         }
-  //       }
-  //     }
-  //     return true;
-  //   } catch (error) {
-  //     return false;
-  //   }
-  // };
 
   const getUserFromStorage = React.useCallback(async () => {
     const loginuserName = await getUserFromStorageAsync(Strings.TECH_NAME);
@@ -406,6 +443,7 @@ export const WoListImageModal = ({
                     flexDirection: 'row',
                     alignItems: 'center',
                     backgroundColor: Colors.gray4,
+                    maxHeight:orientation === Varaitions.LANDSCAPE ? '60%' : '80%',
                   },
                 ]}>
                 <TouchableOpacity
@@ -441,19 +479,13 @@ export const WoListImageModal = ({
                   {
                     flexDirection: 'row',
                     backgroundColor: Colors.gray4,
-                    ...(isFullScreen && {
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      zIndex: 1000,
-                      backgroundColor: 'black',
-                    }),
+                    maxHeight: orientation === Varaitions.LANDSCAPE
+                      ? (isTablet() ? '80%' : '50%')
+                      : '80%',
                   },
                 ]}>
                 {/* Show nav buttons only if NOT in full screen */}
-                {/* {!isFullScreen && ( */}
+               
                 <TouchableOpacity
                   onPress={handlePrevious}
                   disabled={Index <= 0}
@@ -463,18 +495,12 @@ export const WoListImageModal = ({
                   ]}>
                   <RightChevronIcon width={28} height={28} />
                 </TouchableOpacity>
-                {/* // )} */}
 
                 {/* Image Container */}
                 <View
                   style={[
                     styles.imagePadding,
-                    isFullScreen && {
-                      flex: 1,
-                      width: '100%',
-                      height: '100%',
-                      margin: 0,
-                    },
+               
                   ]}>
                   <ReactNativeZoomableView
                     key={Index}
@@ -482,8 +508,8 @@ export const WoListImageModal = ({
                     minZoom={1}
                     initialZoom={1}
                     zoomStep={0.5}
-                    contentWidth={isFullScreen ? '100%' : imageMaxWidth}
-                    contentHeight={isFullScreen ? '100%' : imageMaxHeight}
+                    contentWidth={imageMaxWidth}
+                    contentHeight={imageMaxHeight}
                     onZoomAfter={(
                       event,
                       gestureState,
@@ -495,10 +521,7 @@ export const WoListImageModal = ({
                     }}
                     style={[
                       styles.zoomView,
-                      isFullScreen && {
-                        width: '100%',
-                        height: '100%',
-                      },
+                
                     ]}>
                     <Image
                       source={{
@@ -507,11 +530,11 @@ export const WoListImageModal = ({
                         )
                           ? `file://${activeObject.original_file_path}`
                           : `${activeObject.original_file_path}`,
-                        cache: 'reload', // or remove 'cache' entirely
+                      
                       }}
                       style={{
-                        width: isFullScreen ? '100%' : imageMaxWidth,
-                        height: isFullScreen ? '100%' : imageMaxHeight,
+                        width:  orientation === Varaitions.LANDSCAPE ? imageMaxWidth : deviceWidth*0.8,
+                        height:  orientation === Varaitions.LANDSCAPE ? imageMaxHeight : deviceHeight*0.5,
                         resizeMode: 'contain',
                       }}
                     />
@@ -519,7 +542,6 @@ export const WoListImageModal = ({
                 </View>
 
                 {/* Show next button only if NOT in full screen */}
-                {/* {!isFullScreen && ( */}
                 <TouchableOpacity
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
@@ -529,9 +551,7 @@ export const WoListImageModal = ({
                   ]}>
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
-                {/* )} */}
 
-                {/* Zoom / Exit Button */}
               </View>
             ) : activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
               <View style={styles.audioContainer}>
@@ -563,16 +583,6 @@ export const WoListImageModal = ({
               <Text>{Strings.UNKNOWNFILE}</Text>
             )}
 
-            {/* Zoom Percentage */}
-
-            {/* <TouchableOpacity
-              onPress={() => setIsFullScreen((prev) => !prev)}
-              style={{ padding: 10 }}
-            >
-              <Text style={{ color: 'black' }}>
-                {isFullScreen ? 'Close' : 'Zoom'}
-              </Text>
-            </TouchableOpacity> */}
 
             {activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) && (
               <View
@@ -616,23 +626,27 @@ export const WoListImageModal = ({
                 //   });
                 // }}
               >
-                <View>
+                <View style={{width:'100%'}}>
                   <View
                     style={{
                       flexDirection: 'row',
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.footerText}>
-                      WorkOrder #{activeObject?.reference_id}
+                      <View style={{flexWrap:'wrap',width:'80%'}}>
+ <Text style={[styles.footerText,{width:'100%'}]} numberOfLines={1}>
+                      {referenceTypeLabels[activeObject?.reference_type]}
                     </Text>
+                      </View>
+                   
+                     
                     <WoIcon
                       width={20}
                       height={20}
                       style={{marginLeft: 6, marginTop: 3}}
                     />
                   </View>
-                  <Text>
-                    {referenceTypeLabels[activeObject?.reference_type] ||
+                  <Text numberOfLines={1}>
+                    {referenceTypeName ||
                       'Unknown'}
                   </Text>
                 </View>
@@ -778,6 +792,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    
 
   },
   headerCenterTextView: { width: '60%', height: 40, justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
@@ -862,7 +877,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   footerText: {
-    textAlign: 'center',
+    // textAlign: 'center',
     fontSize: 14,
     color: Colors.blue7,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD

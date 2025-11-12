@@ -1,0 +1,694 @@
+import { View, Text, StyleSheet,TouchableOpacity, ActivityIndicator, Keyboard, Modal, Alert, } from 'react-native'
+import React,{useCallback, useState} from 'react'
+import Colors from '../../../../utils/Colors';
+import EyeIcon from '../../../../assets/Images/Eye.svg';
+import SignatureIcon from '../../../../assets/Images/signature.svg';
+import { checkStepRules } from '../../CheckStepRules';
+import { ContentTypes, notesTagsTypes, PDFCOMVIEW } from '../../../../utils/constants';
+import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { getWoCaliculations } from '../../../../services/WorkOrderService';
+import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
+import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import Strings from '../../../../utils/Strings';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import RNFS from 'react-native-fs';
+import { PDFDocument } from 'pdf-lib';
+import { formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
+import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
+import SignatureScreen from '../../../../components/signature/signature';
+import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
+import { Buffer } from 'buffer';
+import RNFetchBlob from 'rn-fetch-blob';
+import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { checkForIncompletedSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+
+
+
+const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,replaceWorkflowStep, isCompleteFormComponent,interfacenumber}) => {
+    const [loading, setLoading] = useState(false);
+    const [showMessage, setShowMessage] = useState('');
+    const [messageModalVisible, setMessageModalVisible] = useState(false);
+      const [signatureModalVisible, setSignatureModalVisible] = useState(false);
+      const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
+      const [isSignatureSaving, setIsSignatureSaving] = useState(false);
+      const isConnected = useIsConnected();
+ const handleSignatureSave = async (signatureData) => {
+  let matchedWorkflowSteps;
+    try {
+      setIsSignatureSaving(true);
+      let selectedSignatureStep = item;
+
+      // Generate UUID and get company ID
+      const uuidNo = await generateUuidGlobal();
+     
+
+      // Create signature object
+      const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+      const fileType = 'Signature';
+      const signatureObj = {
+        file_type: fileType,
+        filename,
+        content: signatureData.split(',')[1], // Remove base64 prefix
+        work_order_id: sono,
+        reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+        reference_type: notesTagsTypes.work_order_step,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: isConnected,
+      };
+
+
+      // Save locally
+      const localSignaturePath = await storeLocalDeviceAttachments(
+        'original_' + signatureObj.filename,
+        signatureObj.content
+      );
+
+      // Build full attachment with thumbnail
+      const signatureAttachment = {
+        ...signatureObj,
+        thumbnail: signatureData,
+        'thumbnail-name': signatureObj.filename,
+        attachment_name: signatureObj.filename,
+        file_path: localSignaturePath,
+        original_file_path: localSignaturePath,
+      };
+
+      // Update attachments list: Replace or Add
+      const currentAttachments = item?.attachment_list || [];
+
+      const signatureIndex = currentAttachments.findIndex(
+        attachment => (attachment?.file_type || attachment?.filetype) === fileType
+      );
+      let updatedAttachments;
+      // updatedAttachments = [signatureAttachment];
+      if (signatureIndex !== -1) {
+        // Replace existing signature
+        updatedAttachments = [...currentAttachments];
+        updatedAttachments[signatureIndex] = signatureAttachment;
+      } else {
+        // Add new signature
+        updatedAttachments = [...currentAttachments, signatureAttachment];
+      }
+      // Sync both state and item.attachment_list
+      if (item) {
+        item.attachment_list = updatedAttachments;
+      }
+      const stepUpdate = {
+        ...selectedSignatureStep,
+        resallowAttachment: true,
+        attachment_list: updatedAttachments,
+      };
+
+
+      // Check and complete step if needed
+      const dataFlag = checkStepRules({
+        item: stepUpdate,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
+      });
+
+
+      if (dataFlag) {
+        // selectedSignatureStep.step_complete = 1;
+        await completeStepLevel({
+          ...stepUpdate,
+          step_complete: 1,
+        });
+        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+      } else{
+        await completeStepLevel(stepUpdate);
+      }
+            // Save to API
+      let apiResult = null;
+      try {
+        apiResult = await PostAttachMediaAsync(signatureAttachment);
+      } catch (apiError) {
+        console.error('API call failed (will retry later):', apiError);
+        apiResult = { success: false };
+      }
+
+      // Mark step as allowing attachments and complete level
+      // selectedSignatureStep.resallowAttachment = true;
+
+      item= {...stepUpdate};
+
+      // stop the execution if the sign is not for the form
+      const signature_attribute = stepUpdate?.signature_attribute;
+
+      matchedWorkflowSteps = Array.from(
+        new Map(
+          [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+            .filter(step => step?.type === 'Complete Form')
+            .map(step => [step?.workorder_step_id, step])
+        ).values(),
+      )
+
+      if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
+        return;
+      }
+
+      // If this is a sign form step, automatically execute getSignFormMappings
+      if (stepUpdate?.workflow_id && stepUpdate?.work_order_workflow_id) {
+        try {
+          // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
+          const signatureBase64 = signatureData?.includes('data:image/png;base64,')
+            ? signatureData?.split('data:image/png;base64,')[1]
+            : signatureData;
+
+          for (const viewFormStep of matchedWorkflowSteps) {
+            const pdfResult = await getSignFormMappings(
+              viewFormStep?.attachment_list,
+              signatureBase64,
+              sono,
+              stepUpdate,
+              viewFormStep,
+            );
+
+            // If PDF was successfully updated with signatures, send it to API as attachment
+            if (pdfResult && pdfResult.success && pdfResult.filePath && pdfResult.base64Data) {
+
+              try {
+                // Generate UUID for the PDF attachment
+                const pdfUuid = await generateUuidGlobal();
+                const companyId = await getUserFromStorageAsync('companyId');
+
+                // Create PDF attachment object
+                const pdfAttachment = {
+                  file_type: 'application/pdf',
+                  filename: pdfResult.fileName || 'signed_form.pdf',
+                  content: pdfResult.base64Data,
+                  work_order_id: sono,
+                  reference_id: MathTruncHandler(viewFormStep?.workorder_step_id),
+                  reference_type: notesTagsTypes.work_order_step,
+                  uuid_uuid: pdfUuid,
+                  id: pdfUuid,
+                  isConnected: isConnected,
+                  attachment_name: pdfResult.fileName || 'signed_form.pdf',
+                  file_path: pdfResult.filePath,
+                  original_file_path: pdfResult.filePath,
+                  thumbnail: `data:application/pdf;base64,${pdfResult.base64Data}`,
+                };
+
+                // Add to complete form step attachments list
+                const pdfExistsIndex = viewFormStep?.attachment_list.findIndex(
+                  attachment => (attachment?.filename || attachment?.attachment_name) === pdfResult.fileName
+                );
+                let allAttachments;
+                allAttachments = viewFormStep?.attachment_list || [];
+                if (pdfExistsIndex !== -1) {
+                  allAttachments[pdfExistsIndex] = pdfAttachment;
+                } else {
+                  allAttachments = [...allAttachments, pdfAttachment];
+                }
+                viewFormStep.attachment_list = allAttachments;
+
+                // Send to API
+                const result = await PostAttachMediaAsync(pdfAttachment);
+
+                // Show success message
+
+              } catch (apiError) {
+                console.error('Error sending PDF attachment to API:', apiError);
+              }
+            } else if (pdfResult && !pdfResult.success) {
+              console.error('PDF processing failed:', pdfResult.error);
+            } else {
+              //empty
+            }
+          }
+
+        } catch (error) {
+          console.error('Error executing getSignFormMappings after signature save:', error);
+        }
+      }
+
+
+    } catch (error) {
+      console.error('Error saving signature:', error);
+      Alert.alert(
+        'Signature Saved Locally',
+        'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setIsSignatureSaving(false);
+      setSignatureModalVisible(false);
+      setSelectedSignatureStep(null);
+      if (item?.signature_attribute?.master_form) {
+        matchedWorkflowSteps?.length > 0
+          ? onFormSubmit(matchedWorkflowSteps)
+          : (setShowMessage(
+            'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.'
+          ),
+            setMessageModalVisible(true));
+      }
+    }
+  };
+ 
+ 
+const closeSignatureModal = () => {
+  setSignatureModalVisible(false);
+  setSelectedSignatureStep(null);
+};
+
+  const handleSignatureButtonPress = async (step) => {
+    const isWorkflowSignature = step?.signature_attribute?.workflow;
+    if (isWorkflowSignature) {
+      const hasIncompleteSteps = await checkForIncompletedSteps(step);
+      if (hasIncompleteSteps) {
+        setMessageModalVisible(true);
+        setShowMessage('All required steps must be completed before proceeding to sign the workflow.');
+        return;
+      }
+    }
+    setSelectedSignatureStep(step);
+    setSignatureModalVisible(true);
+  };
+
+  const closeShowMessageModalhandler = () => {
+  
+            setMessageModalVisible(false);
+            setShowMessage('');
+          
+  }
+
+  const checkCommonStepRules = (woItem) => {
+    const dataFlag = checkStepRules({
+      item: woItem,
+      flag: true,
+      replaceWorkflowStep,
+      it,
+      autoCheck: woItem?.type !== ContentTypes.CHECKBOX,
+    });
+    return dataFlag;
+  };
+
+  const onFormSubmit = async (formSteps) => {
+    Keyboard.dismiss();
+    setLoading(true);
+
+    try {
+      const matchedWorkflowStep = (() => {
+        if (formSteps?.length > 0) {
+          return [...formSteps].sort((a, b) =>
+            a?.name?.trim().localeCompare(b?.name?.trim())
+          )[0];
+        } else if (item?.type === ContentTypes.SIGNATURE) {
+          const forms = [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+            .filter(step => step?.type === ContentTypes.COMPLETEFORM);
+          return forms?.sort((a, b) => a?.name?.localeCompare(b?.name))[0];
+        } else {
+          return [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+            .find(step => step?.workorder_step_id === item?.workorder_step_id && item?.type === ContentTypes.COMPLETEFORM);
+        }
+      })();
+
+      if (!matchedWorkflowStep) {
+        setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
+        setMessageModalVisible(true);
+        setLoading(false);
+        return;
+      }
+
+      const {
+        workflow_step_id: stepId,
+        work_order_workflow_id: woworkflowId,
+        workflow_id: workFlowId,
+        workorder_step_id: wostepid,
+      } = matchedWorkflowStep;
+
+      const woItem = matchedWorkflowStep;
+
+      const masterFieldData = await getAllMasterfields();
+      const localFields = [];
+      const calculationFields = [];
+      const remoteFields = [];
+
+      for (const field of masterFieldData) {
+        const type = String(field?.field_type);
+        if (type === '1') localFields.push(field);
+        else if (type === '3') calculationFields.push(field);
+        else if (type === '2') remoteFields.push(field);
+      }
+
+      const formattedCalculationFields = [
+        ...new Map(
+          calculationFields.map(f => [`[${f?.field_name}]`.toLowerCase(), `[${f?.field_name}]`])
+        ).values(),
+      ].join(', ');
+
+
+      const caliculation_data = isConnected
+        ? await getWoCaliculations(Number(interfacenumber), formattedCalculationFields)
+        : {};
+
+      const pdfResponse = await getPdfmapping_fields(
+        sono,
+        stepId,
+        woworkflowId,
+        workFlowId,
+        wostepid,
+        matchedWorkflowStep,
+        caliculation_data,
+        localFields,
+        calculationFields,
+        remoteFields,
+        navigation,
+        replaceWorkflowStep,
+        it,
+        setShowMessage,
+        setMessageModalVisible,
+      );
+
+
+      if (!pdfResponse?.success) throw new Error('PDF generation failed.');
+
+      const pdfData = pdfResponse.data?.[0];
+      const { name: fileName, path: filedPath, pdf: pdfContent = '' } = pdfData || {};
+
+      if (formSteps?.length > 0) {
+        for (const woItem of formSteps) {
+          const dataFlag = checkCommonStepRules(woItem);
+          if (dataFlag && woItem.step_complete === 0) {
+            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
+            await updateStepComplete(woItem?.workorder_step_id, false);
+          }
+        }
+      } else {
+        const dataFlag = checkCommonStepRules(woItem);
+        if (dataFlag && woItem.step_complete === 0) {
+          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
+          await updateStepComplete(woItem?.workorder_step_id, false);
+        }
+      } 
+
+
+      const uuid = await generateUuiduuidv4();
+      const pdfExists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_path?.includes(filedPath));
+      const attachmentPayload = {
+        file_type: 'application/pdf',
+        filename: fileName,
+        content: pdfContent,
+        work_order_id: sono,
+        reference_id: MathTruncHandler(wostepid),
+        reference_type: notesTagsTypes.work_order_step,
+        content_original: pdfContent,
+        uuid_uuid: uuid,
+        id: uuid,
+        isConnected,
+        pdfExists,
+      };
+      const mediaPayload = {
+        thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
+        'thumbnail-name': fileName,
+        filename: fileName,
+        file_path: `file://${filedPath}`,
+        original_file_path: `file://${filedPath}`,
+        file_type: attachmentPayload.file_type,
+      };
+
+
+      await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload }).catch(err =>
+        console.error('Error posting media attachment:', err)
+      );
+
+
+      // if (dataFlag && woItem.step_complete === 0 && woItem?.series_number) {
+      //   await completeStepLevel({ ...woItem, step_complete: 1 }, false);
+      // }
+
+    } catch (error) {
+      console.error('Error in onFormSubmit:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+    const HandleUpdateFields = async (
+    textObj,
+    woStep,
+    field_stepType,
+    noteSummary,
+    wowfstepId,
+  ) => {
+    const constructorName = textObj?.constructor?.name;
+
+    const isValidField =
+      constructorName === 'PDFTextField' || constructorName === 't';
+
+    if (!isValidField) {
+      console.warn('Invalid field type. Skipping update.');
+      return;
+    }
+
+    // 👇 Use woStep.content_note or fallback to empty string
+    const updatedText = woStep?.content_note ?? '';
+    textObj.setFontSize(15.7);
+    if (field_stepType !== 'Note') {
+      textObj.setText(updatedText);
+    } else {
+      const notes_item = noteSummary?.find(
+        it => it?.reference_id === wowfstepId,
+      );
+
+      if (notes_item) {
+        textObj.setText(notes_item?.note);
+      } else {
+        textObj.setText('');
+      }
+    }
+
+    // textObj.enableEditing();
+  };
+    const HandleUpdateCheckBox = useCallback((checkBoxObj, value, fieldName) => {
+      if (!checkBoxObj) return;
+  
+      const isValidCheckBox =
+        checkBoxObj.constructor?.name === 'PDFCheckBox' ||
+        checkBoxObj.constructor?.name === 't';
+  
+      if (!isValidCheckBox) return;
+  
+      if (value === true) {
+        checkBoxObj.check(); // Check the checkbox
+      } else {
+        checkBoxObj.uncheck(); // Uncheck if not checked
+      }
+  
+      // Ensure the checkbox remains editable
+      // checkBoxObj.enableEditing();
+    }, []);
+
+      const Handledropdown = useCallback((dropdown, value) => {
+        if (!dropdown) return;
+    
+        const isValiddropdown =
+          dropdown.constructor?.name === 'PDFDropdown' ||
+          dropdown.constructor?.name === 't';
+    
+        if (!isValiddropdown) return;
+    
+        // const matchedItem = field_values?.find(
+        //   item => item?.uuid === checkBoxName,
+        // );
+    
+        dropdown.select(value);
+      }, []);
+
+
+  const ViewFormComponent = () => {
+    if (loading) {
+      return (
+        <TouchableOpacity>
+          <View
+            style={styles.signatureLoadingContainer}>
+            <View
+              style={styles.singnatureLoadingInnerView}>
+              <ActivityIndicator size="small" color={Colors.blue7} />
+            </View>
+          </View>
+        </TouchableOpacity>
+      )
+    } else {
+      return (
+        <View>
+          <TouchableOpacity
+            onPress={() => onFormSubmit([])}>
+            <View
+              style={styles.viewFormBtnContainer}>
+              <View
+                style={styles.viewFormBtnContainerInnerView}>
+                <Text
+                  style={styles.viewFormTxt}>
+                  View Form
+                </Text>
+                <EyeIcon
+                  width={20}
+                  height={20}
+                  style={styles.eyeIcon} // Space and vertical alignment
+                />
+
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+      )
+    }
+  }
+
+  const SignatureComponent = () => {
+    return (
+      <View style={styles.contentCenterWithRow}>
+        {item?.signature_attribute?.master_form === true &&
+          <View style={styles.pr10}>
+            <ViewFormComponent />
+          </View>
+        }
+        <View>
+          <TouchableOpacity
+            disabled={loading}
+            onPress={() => handleSignatureButtonPress(item)}>
+            <View
+              style={styles.signOffWorkflowContainer(loading)}>
+              <View
+                style={styles.signOffWorkflowInnerContainer}>
+                <Text
+                  style={styles.viewFormTxt}>
+                  {
+                    item?.signature_attribute?.master_form
+                      ? 'Sign Form'
+                      : item?.signature_attribute?.workflow
+                        ? 'Sign Workflow'
+                        : item?.signature_attribute?.work_order
+                          ? 'Sign WorkOrder'
+                          : ''
+                  }
+                </Text>
+                <View style={styles.ml6}>
+                  <SignatureIcon width={18} height={18} />
+                </View>
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+    )
+  }
+
+  return (
+    <>
+    {isCompleteFormComponent ? <ViewFormComponent/> : <SignatureComponent/>}
+
+                                 
+        {messageModalVisible && (<ShowMessageModal
+          handleMessageModal={closeShowMessageModalhandler}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+        />)}
+        {signatureModalVisible && (<SignatureScreen
+          isVisible={signatureModalVisible}
+          onClose={closeSignatureModal}
+          onDiscard={closeSignatureModal}
+          onSave={handleSignatureSave}
+          signatureData={selectedSignatureStep}
+          isLoading={isSignatureSaving}
+          signatureType={item?.signature_attribute}
+          />)}
+      {loading && (<Modal
+        visible={loading}
+        transparent
+      >
+ 
+      </Modal>)}
+      </>
+  )
+}
+
+export default React.memo(ViewFormButtonComponent)
+
+const styles = StyleSheet.create({
+  eyeIcon: { marginLeft: 5, alignSelf: 'center' },
+  contentCenterWithRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  signatureLoadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 4,
+    // marginBottom: 3,
+  },
+  singnatureLoadingInnerView: {
+    flex: 1,
+    height: 30,
+    width: 100,
+    backgroundColor: '#E9EBEC',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+  },
+  pr10: { paddingRight: 10 },
+
+  viewFormBtnContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 4,
+
+  },
+  viewFormBtnContainerInnerView: {
+    flex: 1,
+    flexDirection: 'row',
+    height: 30,
+    width: 120,
+    backgroundColor: Colors.bgColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    // marginBottom: 4,
+  },
+  viewFormTxt: {
+    color: 'black',
+    letterSpacing: 0.5,
+    fontSize: 14,
+  },
+  signOffWorkflowContainer: (loading) => ({
+
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 5,
+    opacity: loading ? 0.5 : 1
+
+  }),
+  signOffWorkflowInnerContainer: {
+    flex: 1,
+    height: 30,
+    // width: '30%',
+    backgroundColor: Colors.bgColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    // padding: 5,
+    paddingHorizontal: 7,
+    flexDirection: 'row',
+  },
+  ml6: { marginLeft: 6 },
+
+
+
+});

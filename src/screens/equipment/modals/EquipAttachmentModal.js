@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Modal,
   View,
@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import { increaseIconSize, IconSizes, IconNames } from '../../../utils/Values';
+import { increaseIconSize, IconSizes, IconNames, increaseFontSize, FontsValues } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 const EquipAttachmentModal = ({
@@ -40,7 +40,7 @@ const EquipAttachmentModal = ({
                   color={Colors.white}
                 />
               </View>
-              <Text style={[styles.optionText, { fontSize }]}>Camera</Text>
+               <Text style={styles.optionText(fontSize)}>Camera</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={onGalleryPress} style={styles.option}>
@@ -51,7 +51,7 @@ const EquipAttachmentModal = ({
                   color={Colors.white}
                 />
               </View>
-              <Text style={[styles.optionText, { fontSize }]}>Gallery</Text>
+              <Text style={styles.optionText(fontSize)}>Gallery</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -93,10 +93,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  optionText: {
+  optionText: (fontSize)=>({
     color: Colors.white,
     textAlign: 'center',
-  },
+   fontSize:increaseFontSize(FontsValues.SMALL,fontSize)
+  }),
 });
 
 export default EquipAttachmentModal;

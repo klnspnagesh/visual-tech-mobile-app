@@ -36,6 +36,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {
   CustomerContactAsyn,
   getContactId,
+  updateWoPrimaryContact,
 } from '../../../../services/CustomerService';
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -84,6 +85,7 @@ import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUI
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
+import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -294,6 +296,7 @@ const CreateContactModal = ({
     if (!validate) return;
       const uuidNo = await generateUuiduuidv4();
     const rawTelephone = phNum.replace(/[^\d]/g, '');
+    const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
     let custdata = {
       device_local_db_id: 0,
       device_id: referenceType.device_id,
@@ -309,7 +312,8 @@ const CreateContactModal = ({
       note: `${description}`,
       telephone_2: '',
       picture: `${thumbnail}`,
-      work_order_id: woNo || 0
+      work_order_id: 0,
+      customer_interface_number: String(custDetails?.interface_number),
     };
     
     const network = await InternetConnectionCheck();
@@ -382,7 +386,10 @@ const CreateContactModal = ({
       // Step 5: Save to local DB
       try {
         await DbContactSave(custdata, custdata.contact_id, Type);
+        if(woNo){
+        await updateWoPrimaryContact(woNo,custdata.contact_id);
         await updateWorkOrderContactId(woNo, custdata.contact_id);
+        }
       } catch (dbError) {
         console.error('💾 Local DB Save Error:', dbError);
       }
@@ -734,11 +741,17 @@ const handleLastNameChange = text => {
         supportedOrientations={['portrait', 'landscape']}
         visible={handleModal}
         propagateSwipe>
-           <KeyboardAvoidingView
-             style={{flex: 1}}
-             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-             >
+          <KeyboardAwareScrollView
+            extraHeight={100}
+            enableOnAndroid={true}
+            enableAutomaticScroll={true}
+            keyboardOpeningTime={0}
+            resetScrollToCoords={{ x: 0, y: 0 }}
+            scrollEnabled={true}
+            contentContainerStyle={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+            onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+          >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.modalfirst}>
           <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9 }]}>
@@ -1121,7 +1134,7 @@ const handleLastNameChange = text => {
           </View>
         </View>
         </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
+     </KeyboardAwareScrollView>
         {selectedDocPickerModalVisible && (
           <AttachPickerContactModal
             handleAttachPickerModal={() =>

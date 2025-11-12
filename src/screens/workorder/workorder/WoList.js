@@ -7,12 +7,13 @@ import {
   Text,
   ScrollView,
   Pressable,
+  Dimensions,
 } from 'react-native';
 import React from 'react';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-
+import Icon from 'react-native-vector-icons/Ionicons';
 import {
   TOP_TABS_NAVIGATION,
   EQUIPMENT,
@@ -21,6 +22,7 @@ import {
   WORK_FLOW,
   notesTagsTypes,
   ViewType,
+  WINDOWWIDTH,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
@@ -38,7 +40,6 @@ import {
   LettersSpacing,
 } from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
@@ -60,7 +61,7 @@ import {
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import Environment, { secretKeys } from '../../../config/Environment';
+import Environment, { mapsNavigation, secretKeys } from '../../../config/Environment';
 
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
@@ -69,9 +70,12 @@ import UserIcon from '../../../assets/Images/user.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+import { isTablet } from 'react-native-device-info';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
+  const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -82,14 +86,11 @@ const WoList = ({item, params, navigation, isFocused}) => {
     React.useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
   const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [TagFullName, SetTagFullName] = React.useState({});
   const [tagsArr, setTagsArr] = React.useState(item.tags);
   const [imageindex, setImageindex] = React.useState(0);
-  const [Wonum, SetWonum] = React.useState('');
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
@@ -100,7 +101,33 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const [attachCount, setAttachCount] = React.useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
+    const [tagsStartY, setTagsStartY] = React.useState(0);
+    const tagsViewRef = React.useRef(null);
+const [expanded, setExpanded] = React.useState(false);
+const [showDots, setShowDots] = React.useState(false);
+      const [orientationKey, setOrientationKey] = React.useState(0);
 
+ const containerWidth =
+    tagsStartY <= 100 - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
+
+  const scrollWidth = containerWidth * 0.8;
+  
+  React.useEffect(() => {
+    const sub = Dimensions.addEventListener('change', () => {
+      setOrientationKey(prev => prev + 1); // forces re-render
+    });
+    return () => sub?.remove();
+  }, []);
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
@@ -200,11 +227,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
     SetDeleteTag(tag);
   };
 
-  const handlerClick = tag => {
-    setTagNameModalVisible(true);
-    SetTagFullName(tag);
-    SetWonum(item);
-  };
 
   const showWorkOrdersHandle = React.useCallback(async val => {
     setwoViewExpanded(val);
@@ -233,7 +255,15 @@ const WoList = ({item, params, navigation, isFocused}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
+ setTimeout(() => {
+      // rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+      //   setRightEndY(pageY + height);
+      // });
 
+      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setTagsStartY(pageY);
+      });
+    }, 100);
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
@@ -300,42 +330,20 @@ const WoList = ({item, params, navigation, isFocused}) => {
     return dateStr;
   };
 
-  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
 
-  React.useEffect(() => {
-    const checkCoordinates = () => {
-      const isValid =
-        item?.Customer?.latitude &&
-        item?.Customer?.longitude &&
-        item.Customer.latitude !== '0.0000' &&
-        item.Customer.longitude !== '0.0000' &&
-        item.Customer.latitude !== '0.0' &&
-        item.Customer.longitude !== '0.0';
-      setHasValidCoordinates(isValid);
-    };
 
-    checkCoordinates();
-  }, [item]);
-
-  const woInfo =  item?.Customer?.address
+  const woInfo =  item?.woAdress ? item?.woAdress : item
   const fullAddress = [
-    woInfo?.street_1,
-    woInfo?.street_2,
+    woInfo?.street_1 ? woInfo?.street_1 : woInfo?.address,
     woInfo?.city,
     woInfo?.state,
-    woInfo?.zip,
+    woInfo?.zip ? woInfo?.zip :  woInfo?.zip_code,
     woInfo?.country,
   ]
     .filter(Boolean)
     .join(", ");
 
-
-    const mapUrl = hasValidCoordinates
-  ? `https://www.google.com/maps?q=${item?.Customer?.latitude},${item?.Customer?.longitude}`
-  : fullAddress
-  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
-  : null;
-
+  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
 
   const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
@@ -380,7 +388,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 <Text
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
-                  #{item?.interfacenumber}
+                  #{item?.interfacenumber  ? item?.interfacenumber : item?.id}
                 </Text>
               </View>
 
@@ -457,33 +465,34 @@ const WoList = ({item, params, navigation, isFocused}) => {
               </View>
             </View>
 
-            {(item?.Customer?.address?.street_1?.trim().length > 0 ||
-              item?.Customer?.address?.city?.trim().length > 0 ||
-              item?.Customer?.address?.state?.trim().length > 0 ||
-              item?.Customer?.address?.zip?.trim().length > 0) && (
-              <View style={Workorderstyles.addressView}>
-                <CustomText
-                  txtStyle={Workorderstyles.reqDate(fontSize)}
-                  text={`${
-                    item?.Customer?.address?.street_1
-                      ? `${item?.Customer?.address.street_1}, `
-                      : ''
-                  }${
-                    item?.Customer?.address?.city
-                      ? `${item?.Customer?.address.city}, `
-                      : ''
-                  }${
-                    item?.Customer?.address?.state
-                      ? `${item?.Customer?.address?.state}, `
-                      : ''
-                  }${
-                    item?.Customer?.address?.zip
-                      ? `${item?.Customer?.address?.zip}`
-                      : ''
-                  }`}
-                />
-              </View>
-            )}
+            {(
+              item?.address?.trim()?.length > 0 ||
+              item?.city?.trim()?.length > 0 ||
+              item?.state?.trim()?.length > 0 ||
+              item?.country?.trim()?.length > 0 ||
+              item?.zip_code?.trim()?.length > 0 ||
+              item?.woAdress?.street_1?.trim()?.length > 0 ||
+              item?.woAdress?.city?.trim()?.length > 0 ||
+              item?.woAdress?.state?.trim()?.length > 0 ||
+              item?.woAdress?.country?.trim()?.length > 0 ||
+              item?.woAdress?.zip?.trim()?.length > 0
+            ) && (
+                <View style={Workorderstyles.addressView(orientation)}>
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    text={[
+                      item?.woAdress?.street_1 || item?.address,
+                      item?.woAdress?.city || item?.city,
+                      item?.woAdress?.state || item?.state,
+                      item?.woAdress?.country || item?.country,
+                      item?.woAdress?.zip || item?.zip_code,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  />
+                </View>
+              )}
+
 
             <View style={Workorderstyles.statusMainView}>
               {(scheduledTime?.trim().length > 0 ||
@@ -562,27 +571,60 @@ const WoList = ({item, params, navigation, isFocused}) => {
 
             {woViewExpanded === true && (
               <View>
-                <ScrollView
-                  contentContainerStyle={{flexGrow: 1}}
-                  horizontal={false}
-                  showsVerticalScrollIndicator={false}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      padding: 3,
-                    }}>
+  <View
+                     ref={tagsViewRef}
+                     style={{
+                       width: '100%',
+                       flexDirection: !expanded ? 'row' : 'column'
+                     }}
+                   >
+                     <ScrollView
+                       horizontal={expanded ? false : true}
+                       showsVerticalScrollIndicator={false}
+                       style={{ width: !expanded ? '80%' : 'auto' }}
+                     >
+                       <View onLayout={(e) => {
+                         const totalWidth = e.nativeEvent.layout.width;
+                         setShowDots(totalWidth > scrollWidth);
+                       }} key={orientationKey}
+                         style={{
+                           flexDirection: 'row',
+                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                           marginRight: 15,
+                           paddingHorizontal: 10,
+                         }}
+                       >
                     {tagsArr?.map(it => (
                       <TagItems
                         key={it.id}
                         it={it}
                         item={item}
-                        handlerClick={handlerClick}
                         handlerLongClick={handlerLongClick}
                       />
                     ))}
                   </View>
                 </ScrollView>
+                 {!expanded && showDots && (
+                                      <View
+                                        style={{
+                                          justifyContent: 'flex-end',
+                                          alignItems: 'flex-end',
+                                          paddingHorizontal: 10,
+                                          alignSelf: 'flex-end',
+                                        }}
+                                      >
+                                        <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
+                                      </View>
+                                    )}
+                                    {expanded && (
+                                      <TouchableOpacity
+                                        onPress={() => setExpanded(false)}
+                                        style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                                      >
+                                        <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                                      </TouchableOpacity>
+                                    )}
+               </View>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
@@ -738,7 +780,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 ) : (
                   ''
                 )}
-                <View style={{marginTop: 4}}>
+                <View style={{marginTop: 4,paddingHorizontal:10}}>
                   <WoListAttachments
                     attachmentList={item?.attachments}
                     data={item}
@@ -790,13 +832,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
           tagupdate={value => tagUpdated(value)}
         />
       )}
-      <TagNameModal
-        handleTagNameModal={() => setTagNameModalVisible(false)}
-        handleTagNameCloseModal={TagNameModalVisible}
-        navigation={navigation}
-        tagfullname={TagFullName}
-        workordernum={Wonum}
-      />
       {sharingModal && (
         <SharingOptionsModal
           visible={sharingModal}

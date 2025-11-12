@@ -69,27 +69,6 @@ const device = cameraFlip ? frontCamera : backCamera;
     { photoResolution: 'max' }, // Max resolution for sharp photos
     { videoResolution: 'max' },
   ]);
-  const [cameraDevice, setCameraDevice] = useState(null);
-  const [zoom, setZoom] = useState(1);
-
-  // // Dynamic selection of correct camera to avoid zoom issues on iPhone Pro/Pro Max
-  // React.useEffect(() => {
-  //   if (devices.back?.devices?.length) {
-  //     const wideCamera = devices.back.devices.find(
-  //       d => d.deviceType === 'wide-angle-camera',
-  //     );
-
-  //     const selectedDevice =
-  //       wideCamera ||
-  //       devices.back.devices.reduce((prev, curr) => {
-  //         return prev.minZoom < curr.minZoom ? prev : curr;
-  //       });
-
-  //     setCameraDevice(selectedDevice);
-  //     setZoom(selectedDevice.minZoom ?? 1);
-  //   }
-  //   return () => setcameraSwitch(false);
-  // }, [devices, cameraFlip]);
 
   // Capture photo with high resolution and auto focus
   const capturePhoto = async () => {
@@ -109,7 +88,7 @@ const device = cameraFlip ? frontCamera : backCamera;
               exifData?.ImageHeight,
               'JPEG',
               80,
-              0,
+              cameraFlip ? -90 : 0,
             ) // 0 = no forced rotation
               .then(async resizedImage => {
                 const imageData = {
@@ -152,7 +131,7 @@ const device = cameraFlip ? frontCamera : backCamera;
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
             outputOrientation="preview"
-            zoom={zoom}
+            zoom={1}
           />
          <TouchableOpacity
     style={styles.closeButton}
@@ -196,7 +175,6 @@ const styles = StyleSheet.create({
   height: '100%',
   resizeMode: 'contain',  // ensures the preview keeps its sensor aspect ratio
 },
-
   // Close button at top-right
   closeButton: {
     position: 'absolute',

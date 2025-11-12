@@ -501,6 +501,7 @@ export const EquipmentWorkFlows_Values = {
   Add_Input_Field: 'Add Input Field',
   Value_Required: 'Value Required',
   Create_Equipment: 'Create Equipment',
+  Equipment_Required: 'Equipment Required',
   Create_Drop_Down: 'Create Drop Down',
   Choice_Required: 'Choice Required',
   YesNo_Selection: 'Yes/No Selection',
@@ -508,7 +509,9 @@ export const EquipmentWorkFlows_Values = {
   Static_custNo: '135',
   Attach_Content: 'Attach Content',
   Complete_Form :'Complete Form',
-  ViewForm_Required : 'Form not yet viewed'
+  ViewForm_Required : 'Form not yet viewed',
+  Signature: 'Signature',
+  Signature_Required : 'Signature Required',
 };
 
 export const Mediacenter_values = {
@@ -593,7 +596,12 @@ export const TransactionTable_Values = {
   SELECT_MANUFACTURER: 'SELECT * from manufacturer',
   SELECT_EQUIPMENT_TYPE: 'SELECT * from equipment_type',
   SELECT_DIVISION: 'SELECT * from division',
-  SELECT_MASTERFORM: 'SELECT * from master_form',
+  SELECT_MASTERFIELD: 'SELECT * from master_field',
+  SELECT_REASON: 'SELECT * from reason',
+  SELECT_RECENTVIEW: 'SELECT * from recent_view',
+  SELECT_SPONSORMAINTENANCE:'SELECT * from sponsor_maintenance',
+  SELECT_USER:'SELECT * from user',
+
 };
 
 export const dropdownOptions = [

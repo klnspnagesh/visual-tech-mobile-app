@@ -92,7 +92,7 @@ const DuplicateWoCreationModal = ({
       String(MathTruncHandler(number)),
     );
     setWoWf(stringArray);
-    const techIDs = selectedTech.map(item => item?.id);
+    const techIDs = selectedTech.map(item => item?.technician_code);
     const tech = techIDs.map(number => String(number));
 
     setTectUserId(tech);
@@ -213,7 +213,7 @@ const DuplicateWoCreationModal = ({
                   paddingHorizontal:5}}>
                   <CustomText
                     txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
-                    text={`Duplicate Work Order for #${interfaceNo}`}
+                    text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
                   />
              
 

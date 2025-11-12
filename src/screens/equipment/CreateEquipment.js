@@ -389,6 +389,13 @@ const CreateEquipment = ({ route, navigation }) => {
       setVisible(true);
       return true; // prevent default back
     } else {
+      if (
+        typeof route?.params?.getWoEquipmentList === 'function' &&
+        typeof route?.params?.getCustomerEquipmentList === 'function'
+      ) {
+        route?.params?.getWoEquipmentList();
+        route?.params?.getCustomerEquipmentList();
+      }
       navigation.goBack();
       return true;
     }
