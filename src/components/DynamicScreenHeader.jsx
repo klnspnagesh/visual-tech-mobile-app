@@ -1,14 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 
-const DynamicScreenHader = () => {
+const DynamicScreenHeader = () => {
   return (
     <View>
-      <Text>DynamicScreenHader</Text>
+      <Text>DynamicScreenHeader</Text>
     </View>
   )
 }
 
-export default DynamicScreenHader
+export default DynamicScreenHeader
 
 const styles = StyleSheet.create({})
