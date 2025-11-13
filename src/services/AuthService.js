@@ -180,6 +180,7 @@ export const loginUserDataAsync = async () => {
 
 export const resetPasswordApi = async (email, newName) => {
   try {
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const requestUrl = Environment.ninePackUrl + `/auth/invite`;
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(requestUrl, {
@@ -192,6 +193,7 @@ export const resetPasswordApi = async (email, newName) => {
       body: JSON.stringify({
         email_id: email,
         password: newName,
+        sponsor_id: Number(sponsor_id),
       }),
     });
 
@@ -1367,3 +1369,4 @@ export const getCustOriginalEquip = async customerData => {
     return null;
   }
 };
+
