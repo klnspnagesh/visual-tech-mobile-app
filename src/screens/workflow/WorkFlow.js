@@ -166,7 +166,10 @@ const {
     updateStep,
     updateWorkflow,
     updateWorkflowArray,
-    updateStepField
+    updateStepField,
+    fetchIncompleteWorkflowsSteps,
+    fetchNonCompletedWorkflows,
+    loadSeriesChildren
     // Add more as needed
   } = useWorkflowStore();
 
@@ -189,7 +192,6 @@ const {
   const [expandAllWorkflows, setExpandAllWorkflows] = React.useState(false);
   const [showInstructions, setShowInstructions] = React.useState(false);
 
-  const [getWorkflowIds, setWorkflowIds] = React.useState([]);
   const [isAllRequiredStepsAreDone, setIsAllRequiredStepsAreDone] =
     React.useState(false);
   const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] =
@@ -981,82 +983,46 @@ async function setWorkflowsCounts(wfStepData) {
         let updateWorkflows = [];
 
         if (type === 'single') {
-          const workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
+           fetchIncompleteWorkflowsSteps(
             sono,
             id,
             false,
             val2 ?? true,
           );
-
-          setWorkflowIds(extractIds(workflowRes));
-          updateWorkflows = workflowRes.flat();
         } else if (type === 'all') {
-          const woresult = await woresponse(sono);
-
-          const workflowPromises = woresult[0].map(workflow =>
-            getIncompleteStepsByWorkOrderAndWorkflow(
+           workflows.map(workflow =>
+             fetchIncompleteWorkflowsSteps(
               sono,
               workflow.work_order_workflow_id,
               false,
               val,
             ),
           );
-
-          const workflowsResults = await Promise.all(workflowPromises);
-
-          updateWorkflows = workflowsResults?.flatMap(item => item[0]);
         } else if (type === 'header') {
           if (val2 === 'all') {
           await getWoResponse();
           updateWorkflows = null;
           } else if (val2 === 'open') {
-            try {
-              const woresult = await woresponseNonComplited(sono, false, false);
-              updateWorkflows = woresult[0];
-            } catch (_error) {
-              console.error('Error fetching non-completed workflows:', _error);
-            }
+            fetchNonCompletedWorkflows(sono, false, false);
           } else if (val2 === 'required') {
-            try {
-              const woresult = await woresponseNonComplited(sono, false, true);
-              updateWorkflows = woresult[0];
-            } catch (_error) {
-              console.error('Error fetching required workflows:', _error);
-            }
+            fetchNonCompletedWorkflows(sono, false, true);
           } else {
             console.warn('Unknown val2 mode:', val2);
           }
         } else if (type === 'children') {
-          const workflowRes = await getIncompleteStepsBySeriesNumber(
-            sono,
-            id?.work_order_workflow_id,
-            id?.series_number,
-            !val,
-          );
-          updateWorkflows = null
-          setworkflows(prevWorkflows =>
-            prevWorkflows.map(workflow =>
-              workflow.work_order_workflow_id === id?.work_order_workflow_id
-                ? {
-                  ...workflow,
-                  Workflows_steps: workflow.Workflows_steps.map(step =>
-                    step.workorder_step_id === id?.workorder_step_id
-                      ? {
-                        ...step,
-                        children: workflowRes,
-                      }
-                      : step,
-                  ),
-                }
-                : workflow,
-            ),
-          );
+          loadSeriesChildren(
+           sono,
+           id.workorder_step_id, // parent step ID
+           id.work_order_workflow_id, // workflow ID
+           id.series_number, // series number
+           !val, // required only?
+         );
         } else {
           console.warn('No matching workflow found for ID:', id);
         }
-       if (updateWorkflows != null) {
-         setworkflows(updateWorkflows || []);
-       }
+      //  if (updateWorkflows != null) {
+      //    setworkflows(updateWorkflows || []);
+      //  }
       } catch (error) {
         console.error('Error in viewRemainingOpenSteps:', error);
       } finally {
@@ -1083,7 +1049,7 @@ async function setWorkflowsCounts(wfStepData) {
     return () => {
       EventRegister.removeEventListener(expanded);
     };
-  }, [expandAllWorkflows, getWorkflowIds]);
+  }, [expandAllWorkflows]);
 
   const extractIds = (list) => {
     const ids = [];

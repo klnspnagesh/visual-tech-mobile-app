@@ -280,7 +280,7 @@ export const getRequiredNonCompletedSeriesSteps = async (
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     const stepCompleteBool = !!stepComplete;
-    const includeAllSteps = !stepRequired; // <-- Key: if false → include all
+    const includeAllSteps = !stepRequired; // if false → include all
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -313,28 +313,48 @@ export const getRequiredNonCompletedSeriesSteps = async (
               rows.push(res.rows.item(i));
             }
 
-            // Normalize step_complete
             const normalizeStepComplete = val => {
-              if (val === null || val === undefined) return false;
-              if (typeof val === 'number') return val === 1;
-              if (typeof val === 'string') return val === '1' || val.toLowerCase() === 'true';
-              return Boolean(val);
+              try {
+                if (val === null || val === undefined) return false;
+                if (typeof val === 'number') return val === 1;
+                if (typeof val === 'string')
+                  return val === '1' || val.toLowerCase() === 'true';
+                return Boolean(val);
+              } catch (e) {
+                console.error(e, 'normalizeStepComplete error');
+                return false;
+              }
             };
 
-            // Step 1: Filter by step_complete
-            const candidates = rows.filter(row =>
-              normalizeStepComplete(row.step_complete) === stepCompleteBool
+            // Step 1: filter by completion state
+            const candidates = rows.filter(
+              row =>
+                normalizeStepComplete(row.step_complete) === stepCompleteBool,
             );
 
-            // Step 2: Group by series_number
-            const nonSeriesSteps = []; // series_number = null
-            const seriesGroups = {};   // key = series_number (non-null)
+            const nonSeriesSteps = [];
+            const seriesGroups = {};
 
             candidates.forEach(step => {
-              const seriesNum = step.series_number;
-              const isRequiredInMaster = step.step_required === 1;
+              let parsedAttr = {};
+              try {
+                parsedAttr = JSON.parse(step.attribute)?.[0] ?? {};
+              } catch (e) {
+                console.warn('Failed to parse attribute JSON', e, step.attribute);
+              }
 
-              const enrichedStep = { ...step, isRequiredInMaster };
+              const seriesNum = step.series_number ?? parsedAttr.series_number;
+              const stepType = step.step_type ?? parsedAttr.step_type;
+              const isRequiredInMaster =
+                parsedAttr.step_required === true ||
+                parsedAttr.step_required === 1;
+
+              const enrichedStep = {
+                ...step,
+                step_type: stepType,
+                isRequiredInMaster,
+                series_number: seriesNum,
+              };
 
               if (seriesNum === null || seriesNum === undefined) {
                 nonSeriesSteps.push(enrichedStep);
@@ -346,24 +366,26 @@ export const getRequiredNonCompletedSeriesSteps = async (
 
             const result = [];
 
-            // Step 3: Handle non-series steps (series_number = null)
+            // Step 3: handle non-series steps
             nonSeriesSteps.forEach(step => {
               const isParent = step.step_type === 'Create Series';
-              const shouldInclude = includeAllSteps || step.isRequiredInMaster || isParent;
+              const shouldInclude =
+                includeAllSteps || step.isRequiredInMaster || isParent;
 
-              if (shouldInclude) {
-                result.push(step);
-              }
+              if (shouldInclude) result.push(step);
             });
+
+            // Step 4: handle series groups
             Object.values(seriesGroups).forEach(group => {
               const parent = group.find(s => s.step_type === 'Create Series');
-
               let parentShouldInclude = false;
 
               if (parent) {
-                parentShouldInclude = includeAllSteps || parent.isRequiredInMaster;
+                parentShouldInclude =
+                  includeAllSteps || parent.isRequiredInMaster;
               } else {
-                parentShouldInclude = includeAllSteps || group.some(s => s.isRequiredInMaster);
+                parentShouldInclude =
+                  includeAllSteps || group.some(s => s.isRequiredInMaster);
               }
 
               if (parentShouldInclude) {
@@ -1554,26 +1576,14 @@ export const getIncompleteStepsBySeriesNumber = async (
       return []; // Return empty array if no steps found
     }
 
-    // Fetch workflow details
-    // const workflows = await getworkflows(WoWorkflowId).then(res => res[0]);
-
-    // Build the workflow_steps array similarly to getIncompleteStepsByWorkOrderAndWorkflow
     const workflowSteps = await Promise.all(
       workorderSteps.map(async step => {
         const workflowstepsres = JSON.parse(step?.attribute);
         const choiceRes = JSON.parse(step?.choice_attribute) || [];
         const [
-          // workflowStepDetails,
-          // stepChoices,
           notesDetails,
           attachmentDetails,
         ] = await Promise.all([
-          // getworkflowsteps(step.workflow_step_id),
-          // getworkflowstepchoice(
-          //   step.workflow_step_id,
-          //   step.sponsor_id,
-          //   WoWorkflowId,
-          // ),
           getnotesDetails(
             sono,
             step.workorder_workflow_id,
