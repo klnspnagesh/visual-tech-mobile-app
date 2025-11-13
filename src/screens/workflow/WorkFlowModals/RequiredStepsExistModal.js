@@ -115,9 +115,8 @@ const RequiredStepsExistModal = ({ ...props }) => {
                               );
                         props.onClose(); // TODO: rename this function to something clearer
                       }}
-                      style={styles.remainStepsSub}
-                    >
-                      <Text style={styles.cancelTxt(fontSize)}>View Open Steps</Text>
+                      style={styles.remainStepsSub}>
+                      <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text>
                     </TouchableOpacity>
                   </View>
  
@@ -240,7 +239,7 @@ const styles = StyleSheet.create({
  
   remainStepsSub: {
     height: 30,
-     width: (WINDOWWIDTH * 40) / 100,
+    //  width: (WINDOWWIDTH * 40) / 100,
     //  paddingHorizontal:20,
     borderWidth: 1,
     borderColor: Colors.gray4,
@@ -252,6 +251,8 @@ const styles = StyleSheet.create({
     // marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    alignSelf: alignProps.ITEMSCENTER,
+    paddingHorizontal: 10
   },
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,

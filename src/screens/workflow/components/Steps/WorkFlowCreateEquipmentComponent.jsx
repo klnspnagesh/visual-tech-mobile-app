@@ -76,17 +76,13 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                 <View style={WorkFlowStyles.mainItemView}>
                   <View style={WorkflowLatestStyles.ImageNameView}>
                     <View style={WorkFlowStyles.titleSubView}>
-                      <TouchableOpacity
-                        onPress={equipmentIconPressHandler}>
                         <View>
                           <EquipmentIcon
                             width={25}
                             height={25}
                             style={styles.ml3}
                           />
-                        </View>
-                      </TouchableOpacity>
-                  
+                        </View>           
                         <RenderStepNameView
                       item={item}
                     />
