@@ -220,6 +220,7 @@ const CreateEquipment = ({ route, navigation }) => {
 
         const isValidationPassed = validateNotNull(inpObj, equipRequiredItems);
         if (!isValidationPassed) {
+          enableBackButton(navigation);
           return;
         }
 
@@ -364,9 +365,11 @@ const CreateEquipment = ({ route, navigation }) => {
 
           await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
         } else {
+          enableBackButton(navigation);
           Alert.alert(resOfAddEquip?.reason || 'Failed to create equipment.');
         }
       } catch (error) {
+        enableBackButton(navigation);
         console.error('Error in createEquipFun:', error);
         Alert.alert('Error', 'Something went wrong while creating equipment.');
       } finally {

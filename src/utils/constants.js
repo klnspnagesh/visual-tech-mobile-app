@@ -1012,3 +1012,8 @@ export const loadingMessages = [
   "Loading the bookcase to Narnia.",
   "Polishing the gears…",
 ];
+
+export const appLoginMode = {
+  live: 'live',
+  both: 'both',
+}
