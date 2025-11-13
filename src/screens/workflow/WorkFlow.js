@@ -106,6 +106,7 @@ import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import ViewFormIconButton from './WorkFlowUtils/ViewFormModals/ViewFormModal';
+import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -124,7 +125,7 @@ const WorkFlow = ({
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
   const {
-    workflows,
+    // workflows,
     setworkflows,
     getFlagForTabRender,
     resetFlagForTabRender,
@@ -154,8 +155,23 @@ const WorkFlow = ({
     resetFlagForSocketRender,
   } = useWebSocket();
 
-  const [loading, setLoading] = React.useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+const {
+    workflows,
+    stepsByWorkflowId,
+    loading,
+    initialLoading,
+    fetchWorkflows, // Action to fetch
+    completeStep, // Example action
+    stepsById,
+    updateStep,
+    updateWorkflow,
+    updateWorkflowArray,
+    updateStepField
+    // Add more as needed
+  } = useWorkflowStore();
+
+  // const [loading, setLoading] = React.useState(false);
+  // const [initialLoading, setInitialLoading] = useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
@@ -210,7 +226,7 @@ const WorkFlow = ({
   const internetConnection = useIsConnected();
 
   const scrollViewRef = useRef(null);
-  const workflowsRef = useRef(workflows);
+  // const workflowsRef = useRef(workflows);
   
    const scrollPosition = useRef(0);
 
@@ -254,19 +270,20 @@ const WorkFlow = ({
 
 
 // Keep the ref always synced with the latest state
-  useEffect(() => {
-    workflowsRef.current = workflows;
-  }, [workflows]);
+  // useEffect(() => {
+  //   workflowsRef.current = workflows;
+  // }, [workflows]);
 
   const tagUpdated = value => {
-    const tagId = value?.id ? value?.id : value?.tag_id;
-    const updatedWorkflows = workflows.map(workflow => {
-      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-      return { ...workflow, tags: updatedTags };
+    const tagId = value?.id ?? value?.tag_id;
+    workflows.forEach(wf => {
+      updateWorkflowArray(wf.work_order_workflow_id, 'tags', prev =>
+        prev.filter(tag => tag.id !== tagId)
+      );
     });
-    setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
   };
+
   const completeNonRequiredwoStep = async (item, stepFlag) => {
     try {
       try {
@@ -296,12 +313,6 @@ const WorkFlow = ({
         step.children?.every(child => child.step_complete === 1) ?? true;
       return step.step_complete === 1 && childrenComplete;
     });
-
-    // const requiredStepsCompleted = updatedSteps.every(step => {
-    //   const childrenComplete =
-    //     step.children?.every(child => child.step_complete === 1) ?? true;
-    //   return !step.step_required || (step.step_complete === 1 && childrenComplete);
-    // });
 
     const anyStepIncomplete = updatedSteps.some(step => {
       const childrenIncomplete =
@@ -368,214 +379,138 @@ const WorkFlow = ({
     return forwardStatus ? 1 : 0;
   };
 
+const updateStepsWithChildren = async (stepToUpdate, isChildExist, isForward) => {
 
-  const updateStepsWithChildren = async (
-    steps,
-    stepToUpdate,
-    isChildExist,
-    isForward,
-  ) => {
-    let isParentStepValid = false;
+  const step = stepsById[stepToUpdate.workorder_step_id];
+  if (!step) return;
 
-    const updatedSteps = await Promise.all(
-      steps.map(async step => {
-        let updatedChildren = Array.isArray(step.children)
-          ? await updateStepsWithChildren(
-              step.children,
-              stepToUpdate,
-              isChildExist,
-              isForward,
-            )
-          : [];
+  // --- Validation checks ---
+  const isNoteValid = stepToUpdate?.note_required
+    ? (stepToUpdate?.notes?.workorder_workflow_step_notes?.length > 0)
+    : true;
 
-        let stepComplete = step.step_complete;
-        const isTargetStep =
-          step.workorder_step_id.toString() ===
-          stepToUpdate.workorder_step_id.toString();
-        const isSameSeries = step.series_number === stepToUpdate.series_number;
-        const isCreateSeries = step.type === ContentTypes.CREATESERIES;
+  const isImageValid = stepToUpdate?.image_required
+    ? (stepToUpdate?.attachment_list?.length > 0)
+    : true;
 
-        if (isTargetStep) {
-          const isNoteValid =
-            stepToUpdate?.note_required === true
-              ? stepToUpdate.notes?.workorder_workflow_step_notes?.length > 0
-              : true;
-          const isImageValid =
-            stepToUpdate?.image_required === true
-              ? stepToUpdate.attachment_list?.length > 0
-              : true;
-          const isStepValid =
-            stepToUpdate?.step_required === true ? stepToUpdate?.step_complete === 1 : true;
-          const nonReq_step = stepToUpdate?.step_required
-            ? true
-            : checkNonReqStepValidity(stepToUpdate);
-            stepComplete = isForward
-              ? isNoteValid && isImageValid
-                ? stepComplete === 1
-                  ? 0
-                  : 1
-                : stepComplete
-              : isStepValid && isNoteValid && isImageValid && nonReq_step
-              ? 1
-              : 0;
-          // }
-        }
+  const isStepValid = stepToUpdate?.step_required
+    ? stepToUpdate?.step_complete === 1
+    : true;
 
-        if ( isSameSeries && isCreateSeries && !isChildExist) {
+  const nonReqStep = stepToUpdate?.step_required
+    ? true
+    : checkNonReqStepValidity(stepToUpdate);
 
-          // const allChildrenComplete = updatedChildren.every(
-          //   child => child.step_complete === 1,
-          // );
-            const rqrdIncmpUpdt =  await checkIfAllChidCompleteDone(step)
-          const seriesStatus = evaluateStepCompletion(step, updatedChildren, rqrdIncmpUpdt);
-          const isNoteValid =
-            step.note_required === true
-              ? step.notes?.workorder_workflow_step_notes?.length > 0
-              : true;
-          const isImageValid =
-            step.image_required === true
-              ? step.attachment_list?.length > 0
-              : true;
+  // --- Determine completion logic ---
+  const stepComplete = isForward
+    ? (isNoteValid && isImageValid ? (step.step_complete === 1 ? 0 : 1) : step.step_complete)
+    : (isStepValid && isNoteValid && isImageValid && nonReqStep ? 1 : 0);
 
-          const isWfStepsRemaining =
-            step?.isWfStepsRemaining || stepToUpdate?.isWfStepsRemaining;
+  // ✅ Fast single-step update (no Immer)
+  updateStep(stepToUpdate.workorder_step_id, {
+    ...stepToUpdate,
+    step_complete: stepComplete,
+  });
 
-          // // ✅ Await getSeriesCompletedsteps
-          // isParentStepValid =
-          //   stepToUpdate?.step_complete == 1 &&
-          //   (isWfStepsRemaining
-          //     ? await checkIfAllChidCompleteDone(step)
-          //     : await checkParentStepCompletion(step.children, stepToUpdate));
-          // const newStepComplete =
-          //   allChildrenComplete &&
-          //   isNoteValid &&
-          //   isImageValid &&
-          //   isParentStepValid
-          //     ? 1
-          //     : 0;
+  // --- Handle child steps ---
+  const childSteps = Object.values(stepsById).filter(
+    (s) => s.parent_step_id === stepToUpdate.workorder_step_id
+  );
+  if (childSteps.length === 0) return;
 
-           // ✅ Await getSeriesCompletedsteps
-          isParentStepValid =
-          step.step_complete === 1 ? true :
-            stepToUpdate?.step_complete == 1 &&
-            (isWfStepsRemaining
-              ? rqrdIncmpUpdt
-              : await checkParentStepCompletion(step.children, stepToUpdate));
-          const newStepComplete =
-            seriesStatus &&
-              isNoteValid &&
-              isImageValid &&
-              isParentStepValid
-              ? 1
-              : 0;
+  const rqrdIncmpUpdt = await checkIfAllChidCompleteDone(step);
+  const seriesStatus = evaluateStepCompletion(step, childSteps, rqrdIncmpUpdt);
 
-          if (stepComplete !== newStepComplete) {
-            completeNonRequiredwoStep(
-              { ...step, step_complete: newStepComplete },
-              stepComplete === 1,
-            );
-            stepComplete = newStepComplete;
-          }
-        }
-    return {
-      ...(isTargetStep ? stepToUpdate : step),
-      step_complete: stepComplete,
-      children: updatedChildren,
-    };
+  const isParentStepValid =
+    step.step_complete === 1
+      ? true
+      : stepToUpdate?.step_complete === 1 &&
+        (stepToUpdate?.isWfStepsRemaining
+          ? rqrdIncmpUpdt
+          : await checkParentStepCompletion(childSteps, stepToUpdate));
 
-      }),
-    );
+  const newStepComplete =
+    seriesStatus && isNoteValid && isImageValid && isParentStepValid ? 1 : 0;
 
-    return updatedSteps;
-  };
+  // ✅ Update parent & children efficiently
+  if (step.step_complete !== newStepComplete) {
+    updateStep(step.workorder_step_id, { step_complete: newStepComplete });
+  }
 
-  const updateWorkflowSteps = async (stepToUpdate, isChildExist, isForward) => {
-    const currentWorkflows = workflowsRef.current;
-    let forwardStatus = false;
-    let rqrdIncmpUpdt = false;
-    let finalWorkflowCompleteStatus = 0;
-    // Process workflows asynchronously
-    const updatedWorkflows = await Promise.all(
-      currentWorkflows.map(async workflowObject => {
-        if (
-          workflowObject.work_order_workflow_id.toString() ===
-          stepToUpdate.work_order_workflow_id.toString()
-        ) {
-          const updatedSteps = await updateStepsWithChildren(
-            workflowObject.Workflows_steps,
-            stepToUpdate,
-            isChildExist,
-            isForward
-          );
-
-          const updatedWorkflowObject = {
-            ...workflowObject,
-            Workflows_steps: updatedSteps,
-          };
-
-          forwardStatus = await areAllStepsCompleted(updatedWorkflowObject);
-
-
-          rqrdIncmpUpdt =
-            forwardStatus &&
-            stepToUpdate?.isWfStepsRemaining &&
-            (await getWoFlowResponseFlag(
-              updatedWorkflowObject.work_order_workflow_id
-            ));
-
-          const workflowCompleteStatusFromSteps = evaluateWorkflowCompletion(
-            workflowObject,
-            updatedWorkflowObject.Workflows_steps,
-            forwardStatus, 
-            rqrdIncmpUpdt
-          );
-
-          finalWorkflowCompleteStatus = resolveWorkflowComplete(
-            stepToUpdate?.isWfStepsRemaining,
-            forwardStatus,
-            rqrdIncmpUpdt,
-            workflowCompleteStatusFromSteps
-          );
-
-          return {
-            ...updatedWorkflowObject,
-            workflow_complete: finalWorkflowCompleteStatus,
-          };
-        }
-
-        return workflowObject;
-      })
-    );
-
-    setworkflows(updatedWorkflows);
-    workflowsRef.current = updatedWorkflows;
-  
-
-    await workflowCmpltStatus(
-      stepToUpdate?.work_order_workflow_id,
-      updatedWorkflows.find(
-        wf =>
-          wf.work_order_workflow_id.toString() ===
-          stepToUpdate.work_order_workflow_id.toString()
-      )?.workflow_complete ?? 0
-    );
-
-    return updatedWorkflows;
-  };
-
-  const getWoFlowResponseFlag = async workflowId => {
-    try {
-      const workflowData = await checkWorkflowCompletion(sono, workflowId);
-      // ✅ Check if all steps are complete
-      const isWkflComplete = workflowData?.Workflows_steps?.every(
-        step => step.step_complete === 1,
-      );
-      return isWkflComplete;
-    } catch (error) {
-      console.error('Error fetching workflow response flag:', error);
-      return false; // ✅ Return false in case of an error
+  for (const child of childSteps) {
+    if (child.step_complete !== newStepComplete) {
+      updateStep(child.workorder_step_id, { step_complete: newStepComplete });
     }
-  };
+  }
+};
+
+
+
+
+const updateWorkflowSteps = async (stepToUpdate, isChildExist, isForward) => {
+
+  // Update step hierarchy
+  updateStepsWithChildren(stepToUpdate, isChildExist, isForward);
+
+  const workflowId = stepToUpdate.work_order_workflow_id;
+  const stepIds = stepsByWorkflowId[workflowId] || [];
+  const workflowSteps = stepIds.map(id => stepsById[id]);
+
+  const updatedWorkflow = workflows.find(w => w.work_order_workflow_id === workflowId);
+  if (!updatedWorkflow) return;
+
+  const forwardStatus = areAllStepsCompleted(workflowId);
+  const rqrdIncmpUpdt = forwardStatus && stepToUpdate?.isWfStepsRemaining && await getWoFlowResponseFlag(workflowId);
+
+  const workflowCompleteStatusFromSteps = evaluateWorkflowCompletion(
+    updatedWorkflow,
+    workflowSteps,
+    forwardStatus,
+    rqrdIncmpUpdt
+  );
+
+  const finalWorkflowCompleteStatus = resolveWorkflowComplete(
+    stepToUpdate?.isWfStepsRemaining,
+    forwardStatus,
+    rqrdIncmpUpdt,
+    workflowCompleteStatusFromSteps
+  );
+
+  // Zustand atomic update
+  useWorkflowStore.setState(state => ({
+    workflows: state.workflows.map(wf =>
+      wf.work_order_workflow_id === workflowId
+        ? { ...wf, workflow_complete: finalWorkflowCompleteStatus }
+        : wf
+    ),
+  }));
+
+  // DB update in background (non-blocking)
+  setTimeout(() => workflowCmpltStatus(workflowId, finalWorkflowCompleteStatus), 0);
+};
+
+
+
+const responseFlagCache = new Map();
+
+const getWoFlowResponseFlag = async (workflowId) => {
+  if (responseFlagCache.has(workflowId)) {
+    return responseFlagCache.get(workflowId);
+  }
+
+  try {
+    const workflowData = await checkWorkflowCompletion(sono, workflowId);
+    const isWkflComplete = workflowData?.Workflows_steps?.every(
+      step => step.step_complete === 1
+    );
+    responseFlagCache.set(workflowId, isWkflComplete);
+    return isWkflComplete;
+  } catch (error) {
+    console.error('Error fetching workflow response flag:', error);
+    return false;
+  }
+};
+
 
   const checkParentStepCompletion = async (childSteps, CheckWF) => {
     try {
@@ -606,34 +541,13 @@ const WorkFlow = ({
     }
   };
 
-  const checkIfAllChidCompleteDone = async (step) => {
-    try {
-      const seriesSteps = await getNonCompletedWorkflowStepLevelForCheck(step, false, sono);
+const checkIfAllChidCompleteDone = (step) => {
+  const childSteps = Object.values(stepsById).filter(
+    s => s.parent_step_id === step.workorder_step_id
+  );
+  return childSteps.every(c => c.step_complete === 1);
+};
 
-      const parsedSteps = seriesSteps.flatMap((workflowStep) => {
-        try {
-          const attributes = JSON.parse(workflowStep?.attribute);
-          return Array.isArray(attributes)
-            ? attributes.map(({ step_name, step_type, step_required }) => ({
-                step_name,
-                step_type,
-                step_required,
-              }))
-            : [];
-        } catch (e) {
-          console.warn('Invalid JSON in attribute:', workflowStep?.attribute);
-          return [];
-        }
-      });
-
-      setWorkflowStepType(parsedSteps);
-      const isAllChildStepsComplete = seriesSteps.every(step => step.step_complete === 1);
-      return isAllChildStepsComplete;
-    } catch (error) {
-      console.error('Error checking child step completion:', error);
-      return false;
-    }
-  };
 
   const forwardworkflowStepfun = async stepToUpdate => {
     await updateWorkflowSteps(
@@ -663,192 +577,138 @@ const WorkFlow = ({
     setRequiredCountWorkflow(isAllStepsChecked ? 0 : 1);
     setIsAllRequiredStepsAreDone(isAllStepsChecked);
   };
-  
 
-  const handleCheckbox = async (item, specificflow) => {
-    const AttachContentRules = [];
-    setErrorMsg([]);
+    const handleCheckbox = async (item, specificflow) => {
+      const AttachContentRules = [];
+      setErrorMsg([]);
 
-    let valid_email = true;
-    let valid_phoneNumber = true;
+      const content = item?.content_note?.trim() ?? '';
+      const isStepComplete = item.step_complete === 1;
+      const isGeneralField = item?.numeric_type === 'General Fields';
 
-    const content = item?.content_note?.trim() ?? ''; // ✅ Cleaned content input once
+      // ✅ Run validations in parallel
+      const [valid_phoneNumber, valid_email] = await Promise.all([
+        isGeneralField && item?.numeric_unit === 'Phone number input'
+          ? mobileNumberValidation(content)
+          : true,
+        isGeneralField && item?.numeric_unit === 'Email input'
+          ? emailValidation(content)
+          : true,
+      ]);
 
-    // ✅ Validate phone numbers
-    if (
-      item?.numeric_type === 'General Fields' &&
-      item?.numeric_unit === 'Phone number input'
-    ) {
-      valid_phoneNumber = (content && await mobileNumberValidation(content)) || false;
-    }
-
-    // ✅ Validate emails
-    if (
-      item?.numeric_type === 'General Fields' &&
-      item?.numeric_unit === 'Email input'
-    ) {
-      valid_email = (content && emailValidation(content)) || false;
-    }
-    // ✅ Handling series validation
-    if (
-      item?.step_complete !== 1 ? item.type === ContentTypes.CREATESERIES &&
-      item.children?.length > 0 &&
-      !(await checkIfAllChidCompleteDone(item)) : false
-    ) {
-      const incompleteChildren =
-        item.children?.filter(child => child.step_complete !== 1) || [];
-      if (item?.step_complete !== 1) {
-        AttachContentRules.push(`Parent Step "${item.name}" is incomplete.`);
-      }
-
-      if (incompleteChildren.length > 0) {
-        const incompleteSteps = incompleteChildren
-          .map(child => `* ${child.name}.`)
-          .join('\n');
-        AttachContentRules.push(
-          `Series Steps are incomplete:\n${incompleteSteps}`,
-        );
-      }
-      if (AttachContentRules.length > 0) {
-        await checkForRemainingSteps(item);
-      }
-    }
-    else {
-      await itemValidation(
-        item,
-        AttachContentRules,
-        specificflow,
-        valid_email,
-        valid_phoneNumber,
-      );
-    }
-    // ✅ Set error messages
-    setErrorMsg(AttachContentRules);
-
-    if (!valid_email || !valid_phoneNumber) {
-      if (item?.step_complete !== 1) return;
-    }
-
-    if (!AttachContentRules.length) {
-      const updatedItem = {
-        ...item,
-        step_complete: item.step_complete === 1 ? 0 : 1,
-      };
-      if (item?.isWfStepsRemaining) {
-        await completeNonRequiredwoStep(updatedItem, item.step_complete === 1);
-        await forwardworkflowStepfun(updatedItem); // ✅ This runs second if `throughRemainingSteps` is true
+      // ✅ Series validation
+      if (!isStepComplete && item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
+        const allChildrenComplete = await checkIfAllChidCompleteDone(item);
+        if (!allChildrenComplete) {
+          const incompleteChildren = item.children.filter(child => child.step_complete !== 1);
+          if (incompleteChildren.length > 0) {
+            AttachContentRules.push(
+              `Parent Step "${item.name}" is incomplete.`,
+              `Series Steps are incomplete:\n${incompleteChildren.map(c => `* ${c.name}.`).join('\n')}`
+            );
+          }
+          await checkForRemainingSteps(item);
+        }
       } else {
-        await forwardworkflowStepfun(updatedItem);
-        await completeNonRequiredwoStep(updatedItem, item.step_complete === 1);
+            const validationErrors = itemValidation(
+              item,
+              specificflow,
+              valid_email,
+              valid_phoneNumber,
+            );
+            AttachContentRules.push(...validationErrors);
+
+            // ✅ Update UI once
+            if (validationErrors.length > 0) {
+              setErrorMsgVisible(true);
+            }
       }
-    }
-  };
 
-  const itemValidation = async (
-    item,
-    AttachContentRules,
-    specificflow,
-    valid_email,
-    valid_phoneNumber,
-  ) => {
-    // if (item?.step_required === true) {
+      setErrorMsg(AttachContentRules);
+
+      if ((!valid_email || !valid_phoneNumber) && !isStepComplete) return;
+
+      // ✅ Workflow step handling
+      if (!AttachContentRules.length) {
+        const updatedItem = { ...item, step_complete: isStepComplete ? 0 : 1 };
+
+        const actions = item?.isWfStepsRemaining
+          ? [completeNonRequiredwoStep(updatedItem, isStepComplete), forwardworkflowStepfun(updatedItem)]
+          : [forwardworkflowStepfun(updatedItem), completeNonRequiredwoStep(updatedItem, isStepComplete)];
+
+        await Promise.all(actions); // ✅ Run both in parallel
+      }
+    };
+
+    const itemValidation = (item, specificflow, valid_email, valid_phoneNumber) => {
+      const errors = [];
+
+      // ✅ Update requirements based on choice
       const choiceId = item?.choice_result;
+      const matchedChoice = item?.step_choice?.find(choice => choice.choice_id === choiceId);
 
-      const matchedChoice = item?.step_choice?.find(
-        (choice) => choice.choice_id === choiceId
-      );
-      if (matchedChoice && (item?.type === EquipmentWorkFlows_Values.YesNo_Selection || item?.type === EquipmentWorkFlows_Values.Create_Drop_Down)) {
+      if (matchedChoice && 
+          (item?.type === EquipmentWorkFlows_Values.YesNo_Selection || 
+          item?.type === EquipmentWorkFlows_Values.Create_Drop_Down)) {
         item.image_required = matchedChoice.image_required ?? item.image_required;
         item.note_required = matchedChoice.note_required ?? item.note_required;
       }
 
-      if (
-        item.note_required === true &&
-        item.notes.workorder_workflow_step_notes.length === 0
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
-      }
-
-      if (item.image_required === true && item.attachment_list.length === 0) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-      }
-
-      if (
-        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-          item.content_note === '') ||
-        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-          item.content_note === null) ||
-        valid_email === false ||
-        valid_phoneNumber === false
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-      }
-
-      if (
-        item.type === EquipmentWorkFlows_Values.Attach_Content &&
-        item?.attachment_list?.length === 0 &&
-        !AttachContentRules.includes(
-          EquipmentWorkFlows_Values.Attachment_Required,
-        )
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.Create_Equipment &&
-        specificflow?.Equipments.length === 0
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Equipment_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
-        (item.choice_result == null || item.choice_result === '')
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
-        !item.choice_result
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      } else if (item.type === EquipmentWorkFlows_Values.Complete_Form) {
-        if (!item?.attachment_list || item.attachment_list.length === 0) {
-          // show error message
-          setErrorMsgVisible(true);
-          AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
-        } else {
-          // attachments exist → push rule
-          AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
+      // ✅ Validation rules
+      const rules = [
+        {
+          condition: item.note_required && item.notes.workorder_workflow_step_notes.length === 0,
+          message: EquipmentWorkFlows_Values.Note_Required
+        },
+        {
+          condition: item.image_required && item.attachment_list.length === 0,
+          message: EquipmentWorkFlows_Values.Attachment_Required
+        },
+        {
+          condition: item.type === EquipmentWorkFlows_Values.Add_Input_Field && 
+                    (!item.content_note || valid_email === false || valid_phoneNumber === false),
+          message: EquipmentWorkFlows_Values.Value_Required
+        },
+        {
+          condition: item.type === EquipmentWorkFlows_Values.Attach_Content && 
+                    item.attachment_list.length === 0,
+          message: EquipmentWorkFlows_Values.Attachment_Required
+        },
+        {
+          condition: item.type === EquipmentWorkFlows_Values.Create_Equipment && 
+                    specificflow?.Equipments.length === 0,
+          message: EquipmentWorkFlows_Values.Equipment_Required
+        },
+        {
+          condition: item.type === EquipmentWorkFlows_Values.Create_Drop_Down && 
+                    (!item.choice_result),
+          message: EquipmentWorkFlows_Values.Choice_Required
+        },
+        {
+          condition: item.type === EquipmentWorkFlows_Values.YesNo_Selection && 
+                    !item.choice_result,
+          message: EquipmentWorkFlows_Values.Choice_Required
+        },
+        {
+          condition: item.type === EquipmentWorkFlows_Values.Complete_Form && 
+                    (!item.attachment_list || item.attachment_list.length === 0),
+          message: EquipmentWorkFlows_Values.ViewForm_Required
+        },
+        {
+          condition: item.type === EquipmentWorkFlows_Values.Signature && 
+                    !item.attachment_list.some(att => att.file_type === 'Signature'),
+          message: EquipmentWorkFlows_Values.Signature_Required
         }
-      } else if(item.type === EquipmentWorkFlows_Values.Signature) {
-        const attachments = item?.attachment_list || [];
-        const hasSignature = attachments.some(
-          att => att?.file_type === 'Signature',
-        );
+      ];
 
-        if (attachments.length === 0 || !hasSignature) {
-          setErrorMsgVisible(!ErrorMsgVisible);
-          AttachContentRules.push(EquipmentWorkFlows_Values.Signature_Required);
-        }
+      // ✅ Collect errors
+      for (const rule of rules) {
+        if (rule.condition) errors.push(rule.message);
       }
-    // } else {
-    //   if (
-    //     item.note_required === true &&
-    //     item.notes.workorder_workflow_step_notes.length === 0
-    //   ) {
-    //     setErrorMsgVisible(!ErrorMsgVisible);
-    //     AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
-    //   }
 
-    //   if (item.image_required === true && item.attachment_list.length === 0) {
-    //     setErrorMsgVisible(!ErrorMsgVisible);
-    //     AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-    //   }
-    // }
-  };
+      return errors;
+    };
+
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
@@ -857,14 +717,7 @@ const WorkFlow = ({
 
   //code is required
   const handleNewTagPush = tag => {
-    const updatedWorkflows = workflows?.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = [...workflow.tags, tag];
-        return { ...workflow, tags: updatedTags };
-      }
-      return workflow;
-    });
-    setworkflows(updatedWorkflows);
+    updateWorkflowArray(workorderworkflowId, 'tags', prev => [...prev, tag]);
     setWorkorderworkflowId('');
   };
 
@@ -902,25 +755,21 @@ const WorkFlow = ({
     }
   }, [scrollPosition.current]);
 
-  const getWoResponse = async () => {
-    try {
-      const ifExist = await countByServiceOrderId(sono);
-      if (ifExist > 0) {
-        const response = await woresponse(sono);
-        setworkflows(response[0]);
-        expandedStepsHandler(response[0])
-
-
-    }
-    setLoading(false);
-    setInitialLoading(false);
-      
-    } catch (error) {
-      setLoading(false);
-     setInitialLoading(false);
-      // setworkflows([]);
-    }
-  };
+      const getWoResponse = async () => {
+        try {
+          const ifExist = await countByServiceOrderId(sono);
+          if (ifExist > 0) {
+            await fetchWorkflows(sono);
+            // const response = await woresponse(sono);
+          }
+          // setLoading(false);
+          // setInitialLoading(false);
+        } catch (error) {
+          // setLoading(false);
+          //  setInitialLoading(false);
+          // setworkflows([]);
+        }
+      };
 
   const expandedStepsHandler = async (response) => {
     const expSteps = await getUserFromStorageAsync('expandedSteps');
@@ -980,7 +829,7 @@ const WorkFlow = ({
     if (needWoRender) {
       savePushInMemoryBoard(reference_id.toString());
     }
-    // await
+    await
      processSocketWorkOrderData({
       fetchFlag,
       workOrderData,
@@ -1000,7 +849,7 @@ const WorkFlow = ({
     }
 
     if (parsedTabFlag) {
-      setLoading(true);
+      // setLoading(true);
       resetFlagForTabRender();
     }
   }
@@ -1021,7 +870,7 @@ useFocusEffect(
   useCallback(() => {
     getEnabledvalues();
     checkAndUpdateData();
-  }, [])
+  }, [workflows?.length]) // 👈 safer & efficient
 );
   
 
@@ -1043,17 +892,11 @@ useFocusEffect(
   handleIsInMemoryBoard(false);
 };
 
+    const handleTagDeletePush = (workflowId, tagId) => {
+      updateWorkflowArray(workflowId, 'tags', prev => prev.filter(tag => tag.id !== tagId));
+      setWorkorderworkflowId('');
+    };
 
-
-
-  const handleTagDeletePush = tagId => {
-    const updatedWorkflows = workflows.map(workflow => {
-      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-      return { ...workflow, tags: updatedTags };
-    });
-    setworkflows(updatedWorkflows);
-    setWorkorderworkflowId('');
-  };
 
   const setCompleteWoFun = React.useCallback(async () => {
     const getRequiredCount = await getRequiredCompletedWorkflowStepsCount(
@@ -1129,7 +972,7 @@ useFocusEffect(
 
   const viewRemainingOpenSteps = React.useCallback(
     async (val, id, type, val2) => {
-      type !== 'children' && setInitialLoading(true);
+      type !== 'children';
 
       try {
         let updateWorkflows = [];
@@ -1219,7 +1062,7 @@ useFocusEffect(
         setIsReqWWID(null);
         setRequiredStepExistModalVisible(false);
         setRequiredCountWorkflow(null);
-        setInitialLoading(false);
+        // setInitialLoading(false);
       }
     },
     [sono, setworkflows],
@@ -1249,137 +1092,147 @@ useFocusEffect(
     return ids;
   }
 
-  const areAllRequiredStepsCompleted = (workflow) => {
-    return workflow.Workflows_steps.every(
-      step =>
-        !step.step_required ||
-        checkStepRules({ item: step, isConnected: internetConnection }),
-    );
+
+const areAllStepsCompleted = (workflowId) => {
+  const stepIds = stepsByWorkflowId[workflowId] || [];
+  for (let id of stepIds) {
+    const step = stepsById[id];
+    if (!step) continue;
+    if (step.step_complete !== 1) return false;
   }
+  return true;
+};
 
-
-
-
-  const areAllStepsCompleted = (workflow, index) => {
  
-      const softCheckValue = workflow.Workflows_steps.every(step => {
-        const isStepCompleted = step?.step_complete === 1;
-        const areChildrenCompleted =
-          step?.children?.every(child => child?.step_complete === 1) ?? true;
-        return isStepCompleted && areChildrenCompleted;
-      });
 
-      return softCheckValue;
-  
-  };
+ const completeStepLevel = async (specificStep) => {
 
-const completeStepLevel = async (specificStep) => {
   try {
-    const currentWorkflows = workflowsRef.current;
-    let workflowCompleteStatusFromSteps = 0;
-    let rqrdIncmpUpdt = false;
+    const stepId = specificStep.workorder_step_id;
+    const workflowId = specificStep.work_order_workflow_id;
 
-    const updatedWorkflows = await Promise.all(currentWorkflows.map(async item => {
-      if (
-        item.work_order_workflow_id.toString() ===
-        specificStep.work_order_workflow_id.toString()
-      ) {
-        const updatedSteps = item.Workflows_steps.map(step =>
-          step.workorder_step_id.toString() ===
-          specificStep.workorder_step_id.toString()
-            ? specificStep
-            : // step_complete: specificStep.step_complete ?? step.step_complete,
-              // attachment_list: specificStep.choice_result ?? [],
-              // notes: specificStep.notes?.workorder_workflow_step_notes ?? [],
-              // choice_result: specificStep.choice_result ?? ''
-              step,
-        );
+    // 1️⃣ Update the step first in Zustand
+    updateStep(stepId, specificStep);
 
-        // Evaluate if all steps are completed
-        const forwardStatus = areAllStepsCompleted({
-          ...item,
-          Workflows_steps: updatedSteps,
-        });
+    // 2️⃣ Get all steps for this workflow
+    const stepIds = stepsByWorkflowId[workflowId] || [];
+    const updatedSteps = stepIds.map((id) => useWorkflowStore.getState().stepsById[id]);
 
-        // Check if workflow should be marked complete based on response flag
-        rqrdIncmpUpdt =
-          forwardStatus &&
-          (await getWoFlowResponseFlag(specificStep?.work_order_workflow_id));
+    // 3️⃣ Determine workflow completion
+    const forwardStatus = areAllStepsCompleted({ Workflows_steps: updatedSteps });
 
-        workflowCompleteStatusFromSteps = evaluateWorkflowCompletion(
-          item,
-          updatedSteps,
-          forwardStatus,
-          rqrdIncmpUpdt
-        );
-        return {
-          ...item,
-          Workflows_steps: updatedSteps,
-          workflow_complete: workflowCompleteStatusFromSteps ? workflowCompleteStatusFromSteps : rqrdIncmpUpdt ? 1 : 0,
-        };
-      }
-      return item;
-    }));
+    const rqrdIncmpUpdt =
+      forwardStatus && (await getWoFlowResponseFlag(workflowId));
 
-
-      // Commit state updates
-      setworkflows(updatedWorkflows);
-      workflowsRef.current = updatedWorkflows;
-   
-
-    // Update server workflow completion status
-    await workflowCmpltStatus(
-      specificStep.work_order_workflow_id, workflowCompleteStatusFromSteps ? workflowCompleteStatusFromSteps : rqrdIncmpUpdt ? 1 : 0
+    const workflowCompleteStatusFromSteps = evaluateWorkflowCompletion(
+      { work_order_workflow_id: workflowId },
+      updatedSteps,
+      forwardStatus,
+      rqrdIncmpUpdt
     );
-     return updatedWorkflows;
+
+    // 4️⃣ Update the workflow object itself
+    const updatedWorkflows = workflows.map((wf) =>
+      wf.work_order_workflow_id === workflowId
+        ? {
+            ...wf,
+            workflow_complete:
+              workflowCompleteStatusFromSteps
+                ? workflowCompleteStatusFromSteps
+                : rqrdIncmpUpdt
+                ? 1
+                : 0,
+          }
+        : wf
+    );
+
+    // Commit workflow update
+    useWorkflowStore.setState({ workflows: updatedWorkflows });
+
+    // 5️⃣ Update completion status in DB
+    await workflowCmpltStatus(
+      workflowId,
+      workflowCompleteStatusFromSteps
+        ? workflowCompleteStatusFromSteps
+        : rqrdIncmpUpdt
+        ? 1
+        : 0
+    );
+
+    return updatedWorkflows;
   } catch (error) {
-    console.error('❌ Error in completeStepLevel:', error, "__________", "C");
+    console.error('❌ Error in completeStepLevel:>>>>>>', error);
   }
-  // })
 };
 
 
-  const completeworkflowLevel = async (WoWfId, type) => {
-    try {
-        const currentWorkflows = workflowsRef.current;
-        const updatedWorkflows = currentWorkflows.map(item => {
-          if (MathTruncHandler(item.work_order_workflow_id) === MathTruncHandler(WoWfId)) {
-            return { ...item, workflow_complete: type };
-          }
-          return item;
-        });
 
-      setworkflows(updatedWorkflows);
+    const completeworkflowLevel = async (WoWfId, type) => {
+      updateWorkflow(WoWfId, { workflow_complete: type });
+
       if (internetConnection) {
         workflowCompelteUpdate(WoWfId, type);
         await workflowCmpltStatus(WoWfId, type);
       } else {
         await workflowCmpltStatus(WoWfId, type);
       }
-    } catch (error) {
-      console.error('Error in completeStepLevel:', error);
-    }
+    };
+
+// utils/workflowCompletionUtils.js
+
+
+  const areAllRequiredStepsCompleted = (
+    workflowId,
+    stepsById,
+    stepsByWorkflowId,
+    internetConnection
+  ) => {
+    if (!stepsByWorkflowId?.[workflowId]) return false;
+
+    const checkStepRecursively = (stepId) => {
+      const step = stepsById?.[stepId];
+      if (!step) return true;
+
+      const isStepValid =
+        !step.step_required ||
+        checkStepRules({ item: step, isConnected: internetConnection });
+
+      const areChildrenValid =
+        step.childrenIds?.length > 0
+          ? step.childrenIds.every(checkStepRecursively)
+          : true;
+
+      return isStepValid && areChildrenValid;
+    };
+
+    return stepsByWorkflowId[workflowId].every(checkStepRecursively);
   };
 
-  const areAllNonRequiredStepsCompleted = (workflow) => {
-    // ✅ Identify incomplete parent steps
-    const incompleteParentSteps = workflow.Workflows_steps.filter(
-      step => step.step_required && step.step_complete === 0,
-    );
+  const areAllNonRequiredStepsCompleted = (
+    workflowId,
+    stepsById,
+    stepsByWorkflowId
+  ) => {
+    if (!stepsByWorkflowId?.[workflowId]) return false;
 
-    // ✅ Identify incomplete child steps (without extra `.some()` check)
-    const incompleteChildrenSteps = workflow.Workflows_steps.flatMap(
-      step =>
-        step.children?.filter(
-          child => child.step_required && child.step_complete === 0,
-        ) || [],
-    );
+    const checkStepRecursively = (stepId) => {
+      const step = stepsById?.[stepId];
+      if (!step) return true;
 
-    // ✅ Return true if any parent or child step is incomplete
-    return (
-      incompleteParentSteps.length > 0 || incompleteChildrenSteps.length > 0
-    );
-  }
+      const isStepValid =
+        !step.step_required ? step.step_complete === 1 : true;
+
+      const areChildrenValid =
+        step.childrenIds?.length > 0
+          ? step.childrenIds.every(checkStepRecursively)
+          : true;
+
+      return isStepValid && areChildrenValid;
+    };
+
+    return stepsByWorkflowId[workflowId].every(checkStepRecursively);
+  };
+
 
   const areAllNonRqudStepsCompleted = (workflow) => {
     return (
@@ -1439,20 +1292,6 @@ const completeStepLevel = async (specificStep) => {
 
               const areAllValid = isStepValid && isNoteValid && isImageValid;
               const newStepComplete = areAllValid ? 1 : step.step_complete;
-
-              // const updatedChildren = step.children
-              //   ? step.children.map(child => {
-              //       const newChildComplete =
-              //         child.step_required === false ? 1 : child.step_complete;
-              //       if (newChildComplete !== child.step_complete) {
-              //         completeNonRequiredwoStep(child, false);
-              //       }
-              //       return {
-              //         ...child,
-              //         step_complete: newChildComplete,
-              //       };
-              //     })
-              //   : [];
               if (newStepComplete !== originalStep) {
                 completeNonRequiredwoStep(step, false);
               }
@@ -1626,7 +1465,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
   if (jobStatus === Status.COMPLETED) return;
 
   const workflowComplete = workflowItem?.workflow_complete;
-
+const wfId = workflowItem?.work_order_workflow_id
   const isIncomplete = 
     workflowComplete === 0 || workflowComplete === null;
 
@@ -1634,13 +1473,27 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
   //                         it?.work_order_workflow_id,
   //                       ))
   if (isIncomplete) {
+        try {
     setRequiredStepExistModalVisible(true);
     setWorkflowsCounts(workflowItem.work_order_workflow_id);
     setIsReqWWID(workflowItem.work_order_workflow_id);
-    setIsAllRequiredStepsAreDone(areAllRequiredStepsCompleted(workflowItem));
-    setIsAllNonRequiredStepsAreDone(areAllNonRequiredStepsCompleted(workflowItem));
+      const allRequiredDone = areAllRequiredStepsCompleted(
+        wfId,
+        stepsById,
+        stepsByWorkflowId,
+        internetConnection
+      );
 
-    try {
+      const allNonRequiredDone = areAllNonRequiredStepsCompleted(
+        wfId,
+        stepsById,
+        stepsByWorkflowId
+      );
+
+      setIsAllRequiredStepsAreDone(allRequiredDone);
+      setIsAllNonRequiredStepsAreDone(allNonRequiredDone);
+
+
       const wfStepData = await getWoFlowStepAndType(
         sono,
         workflowItem.work_order_workflow_id
@@ -1787,7 +1640,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           nonRequiredCount={nonRequiredCount}
           requiredCount={requiredCount}
           forciblyCompletesAll={forciblyCompletesAll}
-          wflows={workflowsRef.current}
+          wflows={workflows}
           work_order_id={sono}
           status={Status.COMPLETED}
         />
@@ -1875,7 +1728,17 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     handleCheckbox,
     replaceWorkflowStep,
   }) => {
-      const {workflows}= useTabData()
+const {
+    workflows,
+    stepsByWorkflowId,
+    loading,
+    initialLoading,
+    fetchWorkflows, // Action to fetch
+    completeStep, // Example action
+    stepsById,
+    updateStep
+    // Add more as needed
+  } = useWorkflowStore();
       const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
       const [DeleteTag, SetDeleteTag] = useState({});
       const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
@@ -1910,36 +1773,12 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                         );
     };
 
-    const savePushInMemoryBoard = workflowIdToUpdate => {
-      const updatedWorkflows = workflows.map(workflow => {
-        if (workflow.work_order_workflow_id === workflowIdToUpdate) {
 
-          return {
-            ...workflow,
-            isInMemoryBoard: true,
-          };
-        } else {
-          return workflow;
-        }
-      });
+    const savePushInMemoryBoard = id =>
+      updateWorkflow(id, { isInMemoryBoard: true });
 
-      setworkflows(updatedWorkflows);
-    };
-
-      const removeInMemoryBoard = workflowIdToUpdate => {
-    const updatedWorkflows = workflows.map(workflow => {
-      if (workflow.work_order_workflow_id === workflowIdToUpdate) {
-        return {
-          ...workflow,
-          isInMemoryBoard: false,
-        };
-      } else {
-        return workflow;
-      }
-    });
-
-    setworkflows(updatedWorkflows);
-  };
+    const removeInMemoryBoard = id =>
+      updateWorkflow(id, { isInMemoryBoard: false });
 
 
     
@@ -1974,29 +1813,16 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                         }
     }
 
-    const refreshnewEquipment = equipment => {
-    setworkflows(prevWorkflows => {
-      return prevWorkflows.map(workflow => {
-        const equipmentIndex = workflow.Equipments.findIndex(
-          eq => eq.equipment_id === equipment?.data?.equipment_id,
-        );
-        // If the equipment is found, replace it with the new equipment
-        if (equipmentIndex !== -1) {
-          const updatedWorkflow = {
-            ...workflow,
-            Equipments: [
-              ...workflow.Equipments.slice(0, equipmentIndex),
-              equipment,
-              ...workflow.Equipments.slice(equipmentIndex + 1),
-            ],
-          };
-          return updatedWorkflow;
-        }
-        // If equipment not found, return the original workflow
-        return workflow;
-      });
-    });
-    };
+      const refreshnewEquipment = equipment => {
+        const eqId = equipment?.data?.equipment_id;
+        updateWorkflowArray(equipment.workflowId, 'Equipments', prev => {
+          const idx = prev.findIndex(eq => eq.equipment_id === eqId);
+          if (idx === -1) return prev;
+          const updated = [...prev];
+          updated[idx] = equipment;
+          return updated;
+        });
+      };
 
     const addWorkflowEquipment = (item) => {
     SubNavigation({
@@ -2081,21 +1907,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       );
     };
 
-    const processedWorkflows = useMemo(() => {
-  if (Array.isArray(workflows) && workflows.length > 0) {
-    return workflows
-      .sort((a, b) => a.line_number - b.line_number)
-      .map(wf => ({
-        ...wf,
-        data: collapsedSections[wf.work_order_workflow_id]
-          ? wf.Workflows_steps ?? []
-          : [], // 👈 Hide items completely when collapsed
-      }));
-  }
-  return [];
-}, [workflows, collapsedSections]);
-
-
+        const processedWorkflows = useMemo(() => {
+          return workflows.map(wf => ({
+            title: wf.workflow_name || wf.work_order_label,
+            data: collapsedSections[wf.work_order_workflow_id]
+              ? stepsByWorkflowId[wf.work_order_workflow_id] || []
+              : [], // Array of step IDs
+            wf, // Pass full wf for header if needed
+          }));
+        }, [stepsByWorkflowId, collapsedSections]);
 
     const headerExpandHandler = useCallback((id) => {
           handleOpenCloseWorkFlows(id)
@@ -2209,20 +2029,31 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       };
     };
 
-    const SectionHeaderItems = ({section}) => {
-      const analyzedData = analyzeWorkflows(section?.Workflows_steps);
-        return (
-          <View
-            style={styles.sectionHeaderContainerStyles(
-              collapsedSections[section?.work_order_workflow_id],
-            )}>
-            <TouchableOpacity onPress={()=>headerExpandHandler(section?.work_order_workflow_id)} testID='woFlow'>
+    const SectionHeaderItems = ({ section }) => {
+      const wf = section.wf; // ← the whole workflow object
+      const analyzedData = analyzeWorkflows(
+        // we still need the steps for the counter → pull them from the store
+        Object.values(useWorkflowStore.getState().stepsById).filter(s =>
+          stepsByWorkflowId[wf.work_order_workflow_id]?.includes(
+            s.workorder_step_id,
+          ),
+        ),
+      );
+
+    return (
+      <View style={styles.sectionHeaderContainerStyles(
+        collapsedSections[wf.work_order_workflow_id]
+      )}>
+        <TouchableOpacity
+          onPress={() => headerExpandHandler(wf.work_order_workflow_id)}
+          testID="woFlow"
+        >
               <View style={WorkFlowStyles.wfnameStyle}>
                 <View style={styles.flexRow}>
                   <View
                     style={styles.justifyAlignCenter}>
                     <TouchableOpacity
-                        onPress={() => handleOpenRequiredStepsModal(section)}
+                        onPress={() => handleOpenRequiredStepsModal(section.wf)}
                       // disabled={
                       //   it?.workflow_complete === 1
                       // }
@@ -2258,10 +2089,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                         { flexShrink: 1, marginRight: 4 },
                       ]}
                     >
-                      {section.workflow_name} :
-                      <Text style={{ color: Colors.gray10,fontSize:12 }}>
-                        {` (${analyzedData?.completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
-                      </Text>
+                        {wf.workflow_name} :
+                          <Text style={{ color: Colors.gray10, fontSize: 12 }}>
+                            {` (${analyzedData?.completedStepsCount}/${section.data.length})`}
+                        </Text>
                     </Text>
 
            
@@ -2417,47 +2248,57 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     )
   },[])
 
-  const SectionRenderItems = useCallback(({ item, section, }) => {
-    const hasChildren = item?.children?.length > 0;
+  const SectionRenderItems = React.memo(({item: stepId, section}) => {
+    const step = stepsById[stepId]; // still used for hasChildren check
+    if (!step) return null;
+
+    const hasChildren = step.childrenIds?.length > 0;
 
     return (
-      <View style={[styles.stepsContainer(item.type)]}>
-   
-        <TouchableOpacity
-          onPress={() => toggleStep(item?.workorder_step_id)}
-          disabled={!hasChildren}>
-                <View
-                  style={styles.flexContainer}
-                  pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-              <WorkFlowSteps
-              completeStepLevel={completeStepLevel}
+      <View style={styles.stepsContainer(step.type)}>
+        <TouchableOpacity onPress={() => hasChildren} disabled={!hasChildren}>
+          <View pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
+            {/* ✅ Pass stepId instead of step */}
+            <WorkFlowSteps
+              stepId={stepId}
+              selectedSection={section.wf}
               handleCheckbox={handleCheckbox}
-              item={item}
               navigation={navigation}
-              replaceWorkflowStep={replaceWorkflowStep}
               route={route}
-              sono={sono} 
-              selectedSection={section}                  
-              />
-              </View>
+              sono={sono}
+              completeStepLevel={completeStepLevel}
+              replaceWorkflowStep={replaceWorkflowStep}
+            />
+          </View>
         </TouchableOpacity>
 
-        {hasChildren && expandedSteps[item?.workorder_step_id] && (
-        <View  style={styles.flexContainer}>
-          <FlatList
-            data={item?.children || []}
-            renderItem={({item:childItem})=>ChildrenRenderItem({childItem, section})}
-            keyExtractor={(child) => child?.line_number?.toString()}
-      
-            scrollEnabled={false}
-          />
-        </View>
-
-)}
+        {hasChildren && (
+          <View style={styles.flexContainer}>
+            <FlatList
+              data={step.childrenIds}
+              keyExtractor={id => id}
+              renderItem={({item: childId}) => (
+                <View style={styles.ChildrenStepsContainer}>
+                  <WorkFlowSteps
+                    stepId={childId} // ✅ Pass ID only
+                    selectedSection={section.wf}
+                    handleCheckbox={handleCheckbox}
+                    navigation={navigation}
+                    route={route}
+                    sono={sono}
+                    completeStepLevel={backwardworkflowfun}
+                    replaceWorkflowStep={replaceWorkflowStep}
+                  />
+                  <View style={WorkFlowStyles.labelGap} />
+                </View>
+              )}
+              scrollEnabled={false}
+            />
+          </View>
+        )}
       </View>
     );
-  },[collapsedSections, expandedSteps])
-  
+  });
     return (
       <>
         <View style={styles.flexContainer} collapsable={false}>
@@ -2466,38 +2307,32 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             updateCellsBatchingPeriod={100}
             stickySectionHeadersEnabled={true}
             sections={processedWorkflows}
-            keyExtractor={keyExtractor}
-            renderSectionHeader={SectionHeaderItems}
+            keyExtractor={item => item}
+            renderSectionHeader={({section}) => (
+              <SectionHeaderItems section={section} />
+            )}
             SectionSeparatorComponent={SectionItemSeparator}
-            renderItem={SectionRenderItems}
+            renderItem={({item, section}) => (
+              <SectionRenderItems item={item} section={section} />
+            )}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
             automaticallyAdjustKeyboardInsets={true}
             style={WorkFlowStyles.mainView}
             contentContainerStyle={{flexGrow: workflows.length === 0 ? 1 : 0}}
-
             onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-            // ref={scrollViewRef}
-              // removeClippedSubviews={true}
-            // onScroll={caputeScrollOnUnmount}
-            // onLayout={() =>{
-            //   if(initialScroll) {
-            //     setIsLayoutReady(true)
-            //       }
-            //     }
-            //   }
             scrollEventThrottle={16}
             keyboardShouldPersistTaps={'handled'}
-            initialNumToRender={20}       // adjust based on screen
+            initialNumToRender={20} // adjust based on screen
             maxToRenderPerBatch={10}
-            // windowSize={3} 
           />
         </View>
-  {DeleteTagModalVisible && (<DeleteTagModal
+    {DeleteTagModalVisible && (
+      <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
         handleDeleteTagCloseModal={DeleteTagModalVisible}
         navigation={navigation}
@@ -2505,9 +2340,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         onHandleTagDeletePush={handleTagDeletePush}
         action={'workflow'}
         tagupdate={tagUpdated}
-      />)}
+      />
+    )}
 
-          {AddMemoryBoardModalVisible && (
+      {AddMemoryBoardModalVisible && (
         <AddMemoryBoardNote
           ModalVisible={() => setAddMemoryBoardModalVisible(false)}
           handleModal={AddMemoryBoardModalVisible}
@@ -2524,7 +2360,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         />
       )}
 
-    {MemoryBoardPreview && (
+      {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
           handleModal={MemoryBoardPreview}
@@ -2535,14 +2371,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           onRefresh={onRefresh}
           mBoardProps={{
             sono: route.params.sono,
-            custNo:  route?.params?.custNo,
+            custNo: route?.params?.custNo,
             customerName: route.params.customerName,
           }}
           setIsInMemoryBoardState={() => handleIsInMemoryBoard(false)}
         />
       )}
 
-      {workFlowStatusModalVisible && (<WoStatusUpdateModal2
+      {workFlowStatusModalVisible && (
+      <WoStatusUpdateModal2
         modalVisible={workFlowStatusModalVisible}
         handleModal={() =>
           setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
@@ -2550,7 +2387,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         navigation={navigation}
         params={route?.params}
         handleWoStatusFun={handleWoStatusFun}
-      />)}
+      />
+    )}
       </>
     );
   }

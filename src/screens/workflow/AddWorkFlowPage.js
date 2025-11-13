@@ -103,15 +103,16 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
+import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
-    workflows,
-    setworkflows,
     setExpandedSteps,
     expandedSteps,
     setWorkOrderList,
   } = useTabData();
+
+  const {batchUpdateWorkflows} = useWorkflowStore.getState();
   const {fontSize, iconSize} = useFontSize();
   
   const {sono} = route?.params;
@@ -330,33 +331,19 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   }, [getSpecificWorkFlows]);
 
 
-  const updateLineNumbers = async (combined, updated) => {
-    combined.forEach(combinedItem => {
-      const matchingItem = updated.find(
-        updatedItem =>
-          updatedItem.work_order_workflow_id ===
-          combinedItem.work_order_workflow_id ||
-          (combinedItem.uuid_id &&
-            updatedItem.work_order_workflow_id === combinedItem.uuid_id),
-      );
 
-      if (matchingItem) {
-        matchingItem.line_number = combinedItem.line_number;
-      }
-    });
-    // Ensure newdragarray exists and is an array
+  const handleLineNumberUpdate = async (newdragarray) => {
     if (Array.isArray(newdragarray) && newdragarray.length > 0) {
       const mappedlineArr = newdragarray.map((it, index) => ({
         wo_workflow_id: parseInt(it.work_order_workflow_id),
         line_number: index + 1,
       }));
 
-      const inplineObj = {
+      const inputObj = {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
-// 
       const uuid = await generateUuidGlobal();
-      await WorkFlowlineAdd(inplineObj, uuid);
+      await WorkFlowlineAdd(inputObj, uuid);
     }
   };
 
@@ -394,106 +381,66 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   };
 
   const PostWorkFlows = async () => {
-    await handleScrollStorage(0);
-    let updatedWorkflows = [...workflows];
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    let workFlowArr = [];
-    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const removalPromises = willBeRemovedWorkflows.map(
-      async (workflow, index) => {
+    try {
+
+      await handleScrollStorage(0);
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const Today = new Date();
+
+      // 1️⃣ Collect workflow IDs to remove
+      const removeIds = willBeRemovedWorkflows?.map(
+        (w) => w.work_order_workflow_id
+      );
+
+      // 2️⃣ Handle removal operations (DB cleanup / sync)
+      const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const removalPromises = willBeRemovedWorkflows.map(async (workflow, index) => {
         await delay(index * 1000);
         const uuidNO = await generateUuidGlobal();
         await forEachRemoveWorkflows(workflow, uuidNO);
-        // Filter out the workflow being removed
-        updatedWorkflows = updatedWorkflows.filter(
-          item =>
-            item?.work_order_workflow_id !== workflow?.work_order_workflow_id,
-        );
-      },
-    );
-    await Promise.all(removalPromises);
-
-    // Process selectedWorkflows and create workFlowArr
-    await Promise.all(
-      selectedWorkflows.map(async option => {
-        const workflowObj = {
-          workflow: option.workflow_id,
-          note: option.workflow_name,
-          label: option.workflow_name,
-        };
-        workFlowArr.push(workflowObj);
-      }),
-    );
-
-    updatedWorkflows = updatedWorkflows.map(wkfw => {
-      if (preNotesEdit.hasOwnProperty(wkfw?.work_order_workflow_id)) {
-        return {
-          ...wkfw,
-          workflow_note: preNotesEdit[wkfw?.work_order_workflow_id],
-        };
-      }
-      return wkfw;
-    });
-
-    const Today = new Date();
-
-    if (isConnected) {
-      // Online: Call insertData
-      insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
-        async () => {
-          let initialExpandedSteps = { ...expandedSteps };
-          updatedWorkflows?.forEach(workflow => {
-            workflow?.Workflows_steps?.forEach(step => {
-              if (step?.children?.length > 0) {
-                initialExpandedSteps[step.workorder_step_id] = true;
-              }
-            });
-          });
-          await saveUserInLocalStorageAsync(
-            initialExpandedSteps,
-            'expandedSteps',
-          );
-          setExpandedSteps(initialExpandedSteps);
-          
-        },
-      );
-    } else {
-      // Offline: Call insertDataOffline
-      await insertDataOffline(
-        selectedWorkflows,
-        sono,
-        user,
-        Today,
-        updatedWorkflows,
-      ).then(async () => {
-        let initialExpandedSteps = { ...expandedSteps };
-        updatedWorkflows?.forEach(workflow => {
-          workflow?.Workflows_steps?.forEach(step => {
-            if (step?.children?.length > 0) {
-              initialExpandedSteps[step.workorder_step_id] = true;
-            }
-          });
-        });
-        await saveUserInLocalStorageAsync(
-          initialExpandedSteps,
-          'expandedSteps',
-        );
-        setExpandedSteps(initialExpandedSteps);
-        
       });
+      await Promise.all(removalPromises);
+
+      // 3️⃣ Prepare selected workflows for posting
+      const workFlowArr = selectedWorkflows.map((option) => ({
+        workflow: option.workflow_id,
+        note: option.workflow_name,
+        label: option.workflow_name,
+      }));
+
+      // 4️⃣ Post workflows (online/offline logic)
+  try {
+    // 4️⃣ Post workflows
+    let newWorkflowIds = [];
+    if (isConnected) {
+      const result = await insertData(selectedWorkflows, sono, user, Today);
+      newWorkflowIds = result?.newWorkflowIds || [];
+    } else {
+      const result = await insertDataOffline(selectedWorkflows, sono, user, Today);
+      newWorkflowIds = result?.newWorkflowIds || [];
     }
 
-    updateLineNumbers(combinedWorkflowsRef.current, updatedWorkflows);
+    // 5️⃣ Batch update
+    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds });
+    handleLineNumberUpdate(newdragarray);
+  } catch (error) {
+    console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);
+  }
 
-    setworkflows(updatedWorkflows);
+      setSpinnerSave(false);
+      // navigation.goBack();
+    } catch (error) {
+      console.error("Error in PostWorkFlows:", error);
+      setSpinnerSave(false);
+    }
   };
+
 
   const insertData = async (
     selOptions,
     wono,
     _user,
     _Today,
-    updatedWorkflows,
   ) => {
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
 
@@ -527,17 +474,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             work_order_workflow_id: lines.work_order_workflow_id,
             line_number: lines?.line_number,
           };
-
           request_body.data.line_numbers.push(lines_object);
         }
 
-        // Add workflows from selOptions to the request body
+        // Add workflows
         for (const data of selOptions) {
           const workflow_object = {
-            workflow: data?.workflow_id,
-            label: data?.workflow_name,
-            note: data?.note === undefined ? '' : data?.note,
-            line_number: data?.line_number,
+            workflow: data.workflow_id,
+            label: data.workflow_name,
+            note: data.note ?? '',
+            line_number: data.line_number,
           };
           request_body.data.workflows.push(workflow_object);
         }
@@ -565,6 +511,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             transId[0].transaction_id,
             JSON.stringify(request_body),
           );
+          let newWorkflowIds = [];
 
           if (isConnected) {
             const response = await workflowApiCall(
@@ -574,69 +521,42 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               transId,
             );
 
-            if (response?.success === true) {
-              try {
+            if (response?.success) {
                 const result = await insertWorkflowData(
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
-                await Promise.all(
-                  response?.workflow?.workflowData?.map(async workflowData => {
-                    try {
-                      const addedWorkflow = await woFlowResponse(
-                        sono,
-                        workflowData?.WoWorkflow?.work_order_workflow_id,
-                      );
-
-                      if (addedWorkflow?.length > 0) {
-                        updatedWorkflows.push(addedWorkflow[0]);
-                      }
-                    } catch (err) {
-                      console.log(err, 'oriorut');
-                    }
-                  }),
+                newWorkflowIds = response?.workflow?.workflowData.map(
+                  wf => wf.WoWorkflow?.work_order_workflow_id,
                 );
-                resolve(result);
-              } catch (err) {
-                reject(err);
-              }
+                resolve({ result, newWorkflowIds });
+              } else {
+              reject('Workflow API failed');
             }
           } else {
-            try {
-              const loggedInSponsor = await getUserFromStorageAsync(
-                Strings.SPONSOR,
-              );
+            const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
               const result = await addWorkflowSummaryFromUuid(
                 request_body,
                 { id: techcode, sponsor: loggedInSponsor },
-                sono,
+                wono,
                 selOptions,
                 isConnected,
               );
-              await Promise.all(
-                result?.workflowData.map(async workflowData => {
-                  try {
-                    const addedWorkflow = await woFlowResponse(
-                      sono,
-                      workflowData?.work_order_workflow_id,
-                    );
 
-                    if (addedWorkflow?.length > 0) {
-                      updatedWorkflows.push(addedWorkflow[0]);
-                    }
-                  } catch (err) { }
-                }),
-              );
-            } catch (err) {
-              reject(err);
-            }
+            newWorkflowIds = result?.workflowData?.map(
+              wf => wf.WoWorkflow?.work_order_workflow_id,
+            );
+            resolve({ result, newWorkflowIds });
           }
+        } else {
+          resolve({ result: null, newWorkflowIds: [] });
         }
+
         setSpinnerSave(false);
         navigation.goBack();
-        resolve('All operations completed successfully.');
       } catch (error) {
-        reject(error); // Reject on any other error
+        console.error(error, 'pjiu40yijegrgye4>>>>>>>')
+        reject(error);
       }
     });
   };
@@ -646,7 +566,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     wono,
     _user,
     _Today,
-    updatedWorkflows,
   ) => {
     try{
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
@@ -761,14 +680,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             await Promise.all(
               result?.workflowData.map(async workflowData => {
                 try {
-                  const addedWorkflow = await woFlowResponse(
-                    sono,
-                    workflowData?.work_order_workflow_id,
-                  );
-
-                  if (addedWorkflow?.length > 0) {
-                    updatedWorkflows.push(addedWorkflow[0]);
-                  }
+                  await addWorkflowFromDb(sono, workflowData?.WoWorkflow?.work_order_workflow_id);
+                  // if (addedWorkflow?.length > 0) {
+                  //   updatedWorkflows.push(addedWorkflow[0]);
+                  // }
                 } catch (err) { }
               }),
             );

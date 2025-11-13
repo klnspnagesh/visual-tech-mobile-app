@@ -53,9 +53,11 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import useWorkflowStore from '../workflow/WorkflowStore/stores/workflowStore';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
+  const { clearWorkflows } = useWorkflowStore();
   const {width} = useWindowDimensions();
   const {fontSize, iconSize} = useFontSize();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -231,6 +233,7 @@ const Workorder = ({navigation, route}) => {
       setSearch('');
       getWorkOrdersList();
       resetState();
+      clearWorkflows()
       const {fetchFlag, workOrderData} = getFlagForSocketRender();
       setSocketUpdate(fetchFlag, workOrderData);
     }, [getFlagForSocketRender, isConnected]),
