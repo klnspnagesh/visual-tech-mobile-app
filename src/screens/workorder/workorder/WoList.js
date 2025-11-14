@@ -72,6 +72,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../utils/OrientationChange';
+import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -351,6 +352,7 @@ const [showDots, setShowDots] = React.useState(false);
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
+        testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
         onPress={() => {
@@ -397,11 +399,11 @@ const [showDots, setShowDots] = React.useState(false);
                 pointerEvents={item.status === 'Completed' ? 'none' : 'auto'}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
+                    testID='woMBoard'
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
                     }}
-                    testID='woMBoard'
                     style={Workorderstyles.unCollapseIconFigma(iconSize)}>
                     <BlueMemoryBoardIcon
                       width={iconSizeValue}
@@ -410,9 +412,10 @@ const [showDots, setShowDots] = React.useState(false);
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
+                  testID='woBlueMBoard'
                     style={Workorderstyles.statusTouchableOpacity}
                     onPress={() => setAddMemoryBoardModalVisible(true, item)}
-                       testID='woBlueMBoard'>
+                       >
                     <MemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}

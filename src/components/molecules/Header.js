@@ -45,6 +45,7 @@ import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
+import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
 const Header = ({
   IconWidth,
@@ -309,7 +310,7 @@ const Header = ({
             </TouchableOpacity>
           ) : (
             <View style={styles.mainView}>
-              <TouchableOpacity onPress={() => setSettingsModalVisible(true)} testID='List'>
+              <TouchableOpacity testID={ReusalbeComponentTestIds.homeTechnIcon} onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
                     <Avatar.Text
                       size={30}

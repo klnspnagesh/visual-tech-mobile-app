@@ -45,6 +45,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import { ModalTestIds } from '../../utils/AutomationTestId';
 
 const ColorModal = ({
   handlecolorModal,
@@ -295,7 +296,7 @@ const ColorModal = ({
                     text={'Add Tag'}
                   />
                 </View>
-                <TouchableOpacity onPress={handleCancelColor}>
+                <TouchableOpacity testID={ModalTestIds.tagModalCloseIcon} onPress={handleCancelColor}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
@@ -402,9 +403,10 @@ const ColorModal = ({
 
                 <View style={styles.buttons}>
                   <TouchableOpacity
+                    testID='tagCancel'
                     style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
                     onPress={!isTagSaving ? handleCancelColor : undefined}
-                    activeOpacity={0.7} testID='tagCancel'>
+                    activeOpacity={0.7}>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Text style={styles.buttonText2(fontSize)}>
                         {Strings.CANCEL}

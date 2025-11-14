@@ -78,6 +78,7 @@ import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { CustomerTestIds } from '../../../utils/AutomationTestId';
 
 const CustInfo = ({ route, navigation, data }) => {
   const sono = route?.params?.wonum;
@@ -657,6 +658,7 @@ const fetchFormattedPhone = async (contactList) => {
                         {isInMemoryBoard ? (
                           <View style={styles.imageicons}>
                             <TouchableOpacity
+                              testID={CustomerTestIds.custBlueMemBoard}
                               onPress={() => {
                                 setMemoryBoardPreview(!MemoryBoardPreview);
                               }}>
@@ -670,6 +672,7 @@ const fetchFormattedPhone = async (contactList) => {
                         ) : (
                           //
                           <TouchableOpacity
+                            testID={CustomerTestIds.custMemBoard}
                             onPress={() => {
                               setAddMemoryBoardModalVisible(true, customerData);
                             }}>
@@ -711,6 +714,7 @@ const fetchFormattedPhone = async (contactList) => {
 
                             <View>   
                                 <TouchableOpacity
+                                  testID={CustomerTestIds.custTagAddButton}
                                   onPress={() => {
                                     setColorModalVisible(true);
                                     setServiceId(route?.params?.wonum);
@@ -1041,6 +1045,7 @@ const fetchFormattedPhone = async (contactList) => {
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                       <TouchableOpacity
+                        testID='custNotesList'
                         onPress={() => {
                           SubNavigation({
                             to: NOTES,
@@ -1062,7 +1067,7 @@ const fetchFormattedPhone = async (contactList) => {
                             },
                             navigation: navigation,
                           });
-                        }} testID='custNotesList'>
+                        }}>
                         <View style={{ marginTop: 4 }}>
                           <BlackIcon
                             width={iconSizeValue}
@@ -1086,10 +1091,11 @@ const fetchFormattedPhone = async (contactList) => {
                     </View>
 
                     <TouchableOpacity
+                      testID='CustNotes'
                       onPress={() => {
                         setNoteModalVisible(!isNoteModalVisible);
                       }}
-                      testID='CustNotes'>
+                      >
                       <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <View style={WoDetailsStyles.servicedateView}>
                           <View style={{ marginRight: 5, marginTop: 2 }}>

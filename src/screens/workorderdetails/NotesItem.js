@@ -35,6 +35,7 @@ import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
 import UserAvatar from 'react-native-user-avatar';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 
 const NotesItem = ({
   item,
@@ -133,6 +134,7 @@ const NotesItem = ({
             MathTruncHandler(item?.note_id) && styles.SelectedNote,
         ]}>
         <TouchableOpacity
+        testID={WorkOrderTestIds.notesCradClick}
           style={{
             borderRadius: 3,
             padding: 7,
@@ -146,7 +148,7 @@ const NotesItem = ({
             const { date_created, ...newItem } = item;
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);
-          }} testID='NotesItem'>
+          }}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>

@@ -40,9 +40,10 @@ const AddEquipHeader = ({
       <View style={styles.threeViews}>
         <View style={styles.leftView(pageName)}>
           <TouchableOpacity
+            testID='addEqptHeader'
             onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
             activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
-            style={bulkSave ? {opacity: 0.5} : null} testID='addEqptHeader'>
+            style={bulkSave ? {opacity: 0.5} : null}>
             <ArrowIcon width={28} height={28} />
             {/* <Icon
               name={Strings.ARROWBACK}
@@ -67,9 +68,10 @@ const AddEquipHeader = ({
               </View>
             ) : (pageName === 'workorder' &&
               <TouchableOpacity
+                testID='saveEqptIcon'
                 onPress={() => {
                   handleAddEquipmentSave();
-                }} testID='saveEqptIcon'>
+                }}>
                 {/* <Image source={SaveIcon} /> */}
                 <SaveIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>

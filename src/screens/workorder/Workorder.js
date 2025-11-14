@@ -53,6 +53,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -539,6 +540,7 @@ const Workorder = ({navigation, route}) => {
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
               isIconVisible={true}
+              automationTestId={WorkOrderTestIds.WolListSearchInput}
             />
           </View>
         )}

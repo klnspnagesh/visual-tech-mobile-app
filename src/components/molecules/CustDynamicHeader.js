@@ -57,6 +57,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
+import { CustomerTestIds } from '../../utils/AutomationTestId';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -384,6 +385,7 @@ const expandAllCustomersHandle = () => {
         <View style={styles.subView}>
           <View style={styles.backButtonView}>
             <TouchableOpacity
+              testID={CustomerTestIds.custHeaderBackButton}
               onPress={() => {
                 if (
                   route?.from_screen === Strings.WORKORDERLIST ||
@@ -499,7 +501,7 @@ const expandAllCustomersHandle = () => {
                         }
                       }>
                       {title === Strings.TITLECUSTINFO ? (
-                        <TouchableOpacity onPress={handleIconPress} testID='CustInfoEdit'>
+                        <TouchableOpacity testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
                           <Icon
                             name={'pencil'}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -508,7 +510,7 @@ const expandAllCustomersHandle = () => {
                           />
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
-                        <TouchableOpacity onPress={() => getActionOnHeader()} testID='CustLibAdd'>
+                        <TouchableOpacity testID='CustLibAdd' onPress={() => getActionOnHeader()}>
                           <GalleryAddIcon width={26} height={26} />
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (

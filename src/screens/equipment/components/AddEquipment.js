@@ -37,6 +37,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { postTagsAsync } from '../../../services/TagService';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -644,6 +645,7 @@ const AddEquipment = ({route, navigation}) => {
       />
       <View style={{height: 37, marginTop: 10}}>
         <TouchableOpacity
+          testID={EquipmentTestIds.createNewEquipButton}
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>

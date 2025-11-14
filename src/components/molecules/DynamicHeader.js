@@ -72,6 +72,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
+import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 
 const DynamicHeader = React.memo(({
   route,
@@ -496,7 +497,7 @@ const config = getTitleConfig();
       case Strings.WODETAIL:
         return (
           <View style={buttonContainerStyle}>
-            <TouchableOpacity testID='woEdit' onPress={() => {
+            <TouchableOpacity testID={WorkOrderTestIds.WoEdit} onPress={() => {
               SubNavigation({
                 to: 'CreateWorkOrderUi',
                 params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', },
@@ -512,7 +513,7 @@ const config = getTitleConfig();
       case Strings.MEDIACENTER2:
         return (
           <View style={buttonContainerStyle}>
-            <TouchableOpacity onPress={handleAttachModal}>
+            <TouchableOpacity testID={WorkOrderTestIds.woHeaderAttachmentAddIcon} onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
             </TouchableOpacity>
           </View>
@@ -585,14 +586,15 @@ const config = getTitleConfig();
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity 
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}} testID='WoDetails'
+            testID='WoDetails'
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             onPress={backNavigationHandler}>
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
         <View style={styles.titileView}>    
         {config && (
-          <TouchableOpacity onPress={config.onPress}>
+          <TouchableOpacity testID={WorkOrderTestIds.woNameOnHeader} onPress={config.onPress}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 numberOfLines={1}
@@ -622,6 +624,7 @@ const config = getTitleConfig();
               pointerEvents={route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'}
               style={{ opacity: route?.jobStatus === Status.COMPLETED ? 0.5 : 1 }}>
               <TouchableOpacity
+                testID={WorkflowsTestIds.addWorkflowsButton}
                 onPress={() => {
                   SubNavigation({
                     to: ADD_WORKFLOW_PAGE,
@@ -644,7 +647,7 @@ const config = getTitleConfig();
           )}
         {renderTitleAction()}
    
-          <Pressable onPress={() => getActionOnHeader()}  testID='woflowheader'>
+          <Pressable testID={WorkflowsTestIds.wfActionHeaderDots} onPress={() => getActionOnHeader()}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -657,6 +660,7 @@ const config = getTitleConfig();
       <View style={styles.woView}>
         <View style={styles.direction}>
           <TouchableOpacity
+          testID={WorkOrderTestIds.woHeaderCustName}
             onPress={() => {
               // resetState();
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -668,7 +672,7 @@ const config = getTitleConfig();
                 custName: route?.customerName,
                 woName: route?.woName ?? '' 
               });
-            }} testID='customerName'>
+            }}>
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>

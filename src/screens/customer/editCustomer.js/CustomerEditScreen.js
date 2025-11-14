@@ -64,6 +64,7 @@ import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHa
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { CustomerTestIds } from '../../../utils/AutomationTestId';
 
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -649,6 +650,7 @@ const fetchFormattedPhone = async (contactList) => {
         <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
+          testID={CustomerTestIds.custEditBackButton}
           disabled={Boolean(activeDropdownId) || spinnerSave}
           onPress={() => {
             if (!spinnerSave) {

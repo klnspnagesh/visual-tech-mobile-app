@@ -11,6 +11,7 @@ import {
 import {CustomTextInput_Values} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
+import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
 const CustomTextInput = ({
   placeholder,
@@ -54,6 +55,7 @@ const CustomTextInput = ({
         <View style={styles.inputanderror(pwdIcon)}>
           {isError === true && <Text style={errorStyle}>{errorText}</Text>}
           <TextInput
+            tesID={ReusalbeComponentTestIds.customInput}
             ref={inputRef} // Passing the ref to TextInput
             placeholder={placeholder}
             placeholderTextColor={

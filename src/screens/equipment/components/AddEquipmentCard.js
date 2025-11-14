@@ -221,7 +221,7 @@ const AddEquipmentCard = ({
             justifyContent: 'space-between',
           }}>
           <Text style={styles.equipName(fontSize)}>
-            {eqItem?.equipment_type} {'  '}
+            {eqItem?.name?.equipment_code || eqItem?.equipment_type} {'  '}
             {eqItem?.manufacturer_code}
           </Text>
 

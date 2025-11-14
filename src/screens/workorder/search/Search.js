@@ -36,6 +36,7 @@ const Search = ({
   borderBottomWidth,
   isIconVisible,
   isSearch,
+  automationTestId,
 }) => {
   const {iconSize} = useFontSize();
   return (
@@ -65,6 +66,7 @@ const Search = ({
         />
       )}
       <TextInput
+        testID={automationTestId}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

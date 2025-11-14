@@ -341,7 +341,7 @@ export const deleteWorkorderWorkflowBasedOnIdTag =
       return await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'DELETE FROM tag WHERE work_order_workflow_id = ?',
+            'DELETE FROM tag WHERE reference_id = ?',
             [work_order_workflow_id],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
