@@ -55,6 +55,7 @@ import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
+import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -405,11 +406,12 @@ const EquipmentInfo = ({route, navigation}) => {
                   }>
                   {isInMemoryBoard ? (
                     <TouchableOpacity
+                      testID='memoryBoardPreview'
                       onPress={() => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
-                      style={{marginRight: 10, marginTop: 10}} testID='memoryBoardPreview'>
+                      style={{marginRight: 10, marginTop: 10}}>
                       <BlueMemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -417,10 +419,11 @@ const EquipmentInfo = ({route, navigation}) => {
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
+                      testID='addToMemoryBoard'
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}
-                      style={{marginRight: 10, marginTop: 10}} testID='addToMemoryBoard'>
+                      style={{marginRight: 10, marginTop: 10}}>
                       <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -533,6 +536,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         route?.params?.status === 'Completed' ? 'none' : 'auto'
                       }>
                       <TouchableOpacity
+                        testID={EquipmentTestIds.equipInfoTagAdd}
                         onPress={() => {
                           setColorModalVisible(true);
                           setServiceId(sono);

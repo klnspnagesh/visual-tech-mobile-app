@@ -47,6 +47,7 @@ import {getSpecificUserDetails} from '../../services/AuthService';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import { CommonActions, useNavigation } from '@react-navigation/native';
+import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -290,7 +291,7 @@ handleIsFromPinManager(true)
             </TouchableOpacity>
           )}
 
-          <TouchableOpacity onPress={handleLogoutModal}>
+          <TouchableOpacity testID={ReusalbeComponentTestIds.logoutButton} onPress={handleLogoutModal}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}

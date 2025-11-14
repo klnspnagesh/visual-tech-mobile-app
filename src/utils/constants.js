@@ -332,12 +332,12 @@ export const BottomTabValues = {
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {
-  let types = data?.filter(it => it?.equipment_type_name?.trim() !== '');
+  let types = data?.filter(it => it?.equipment_code?.trim() !== '');
   equipement_type = [
     ...types?.sort((a, b) =>
-      a?.equipment_type_name
+      a?.equipment_code
         ?.trim()
-        .localeCompare(b?.equipment_type_name?.trim()),
+        .localeCompare(b?.equipment_code?.trim()),
     ),
   ];
 };

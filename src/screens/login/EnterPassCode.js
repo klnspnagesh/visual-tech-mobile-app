@@ -44,6 +44,7 @@ import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
+import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
 
 const EnterPassCode = ({ navigation, route, routeCallBack }) => {
@@ -393,7 +394,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                 }}>
                 <View>
                   {!isFromPinManager ? (
-                    <TouchableOpacity onPress={handleLogout} zIndex={1}>
+                    <TouchableOpacity testID={ReusalbeComponentTestIds.usePassLogin1} onPress={handleLogout} zIndex={1}>
                       <Text>Use Password Login</Text>
                     </TouchableOpacity>
                   ) : (

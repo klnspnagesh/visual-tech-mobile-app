@@ -104,6 +104,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 import useWorkflowStore from './WorkflowStore/stores/workflowStore';
+import { WorkflowsTestIds } from '../../utils/AutomationTestId';
 
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
@@ -1154,6 +1155,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         <View style={{ flex: 1 }}>
           <View style={styles.subView}>
             <TouchableOpacity
+            testID={WorkflowsTestIds.addWorkflowsBackButton}
               disabled={spinnerSave}
               onPress={() => {
                 if (spinnerSave) {
@@ -1173,7 +1175,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <TouchableOpacity onPress={handleButtonClick} testID='WorkFlowAdd'>
+                  <TouchableOpacity testID='WorkFlowSaveClick' onPress={handleButtonClick}>
                     <SaveIcon width={26} height={26} />
                   </TouchableOpacity>
                 )}

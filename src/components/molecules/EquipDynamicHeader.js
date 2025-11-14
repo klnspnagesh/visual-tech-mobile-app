@@ -70,6 +70,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../MathTruncHandler';
+import { EquipmentTestIds } from '../../utils/AutomationTestId';
 
 const EquipDynamicHeader = ({
   route,
@@ -507,7 +508,7 @@ const EquipDynamicHeader = ({
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
-            <TouchableOpacity onPress={handleBackButton}   testID='EquipIcon'>
+            <TouchableOpacity testID='EquipIcon' onPress={handleBackButton}>
               <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
@@ -601,7 +602,7 @@ const EquipDynamicHeader = ({
               ) : (
                 route?.params?.status !== 'Completed' &&
                 scrName && (
-                  <TouchableOpacity testID='EqptEdit'
+                  <TouchableOpacity testID={EquipmentTestIds.equipmentEdit}
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
@@ -611,7 +612,7 @@ const EquipDynamicHeader = ({
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <TouchableOpacity onPress={handleAttachModal} testID='EqptLibrary'>
+                <TouchableOpacity testID={EquipmentTestIds.equipHeaderAttachAddIcon} onPress={handleAttachModal}>
                   <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               )}
@@ -621,6 +622,7 @@ const EquipDynamicHeader = ({
 
         <View style={styles.eqinfoDetails}>
           <TouchableOpacity
+            testId={EquipmentTestIds.equipHeaderCustName}
             onPress={() => {
               let params = route.params ? route?.params : route;
               // params = params.custNo ? params : params?.params;

@@ -373,7 +373,7 @@ const Notes = ({route, navigation}) => {
               <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity onPress={() => navigation.pop(1)} testID='notesPage'>
+            <TouchableOpacity testID='notesPage' onPress={() => navigation.pop(1)}>
               <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           )}
@@ -384,10 +384,11 @@ const Notes = ({route, navigation}) => {
           </View>
 
           <TouchableOpacity
+            testID='noteAdd'
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal
-            }} testID='noteAdd'>
+            }}>
             <View style={NotesStyles.iconViewTopMargin}>
               <AddIcon width={28} height={28} />
             </View>

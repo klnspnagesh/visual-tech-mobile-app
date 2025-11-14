@@ -22,6 +22,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import { ReusalbeComponentTestIds } from '../../../utils/AutomationTestId';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
@@ -96,7 +97,7 @@ const TagSearch = ({navigation, route}) => {
     <SafeAreaView style={Workorderstyles.mainView}>
       <View style={TagSearchStyles.searchHeaderView}>
         <View style={TagSearchStyles.imgView}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity testID={ReusalbeComponentTestIds.tagSearchBackButton} onPress={() => navigation.goBack()}>
             <Image
               source={require(BackArrow)}
               style={TagSearchStyles.img(iconSize)}

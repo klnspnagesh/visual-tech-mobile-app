@@ -107,6 +107,7 @@ import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import ViewFormIconButton from './WorkFlowUtils/ViewFormModals/ViewFormModal';
 import useWorkflowStore from './WorkflowStore/stores/workflowStore';
+import { WorkflowsTestIds } from '../../utils/AutomationTestId';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -1995,6 +1996,7 @@ const {
               <View style={WorkFlowStyles.cmpltBtnMainView}>
                 <View style={WorkFlowStyles.cmpltBtnSubView}>
                   <TouchableOpacity
+                    testID={WorkflowsTestIds.wfUpdateWoStatus}
                     onPress={() =>
                       setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
                     }
@@ -2221,9 +2223,10 @@ const {
                     <View style={styles.addequipmentimg}>
                       {section?.Equipments?.length > 0 ? (
                         <TouchableOpacity
+                          testID='WorkFlowEqptEdit'
                           onPress={() =>
                             addWorkflowEquipment(section)
-                          } testID='WorkFlowEqptEdit'>
+                          }>
                           <Image
                             source={require('../../assets/Images/EditEqptimg.png')}
                             style={WorkFlowStyles.usericon(iconSize)}
@@ -2259,7 +2262,8 @@ const {
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
-                      onPress={() => memoryBoardHandler(section)} testID='mBoard'>
+                      testID='mBoard'
+                      onPress={() => memoryBoardHandler(section)}>
                       <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -2283,7 +2287,8 @@ const {
                 style={WorkFlowStyles.addTagView}>
                 <View style={WorkFlowStyles.addTagsecondView}>
                   <TouchableOpacity
-                    onPress={()=>tagHandler(section?.work_order_workflow_id)} testID='tagWorkflow'>
+                    testID={WorkflowsTestIds.wfTagAddButton}
+                    onPress={()=>tagHandler(section?.work_order_workflow_id)}>
                     <View style={WorkFlowStyles.descTag}>
                       <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
 

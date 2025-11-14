@@ -45,6 +45,7 @@ import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Search from '../../workorder/search/Search';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
+import { ModalTestIds } from '../../../utils/AutomationTestId';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -274,7 +275,7 @@ const WoStatusUpdateModal = ({
 
           {/* Close Button */}
           <View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity testID={ModalTestIds.updateWoStatusModalClose} onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
             </TouchableOpacity>
           </View>
@@ -331,6 +332,7 @@ const WoStatusUpdateModal = ({
       <Animated.View style={styles.fixedBottomButtons}>
         {/* Cancel Button */}
         <TouchableOpacity
+          testID={ModalTestIds.updateWoStatusModalCancel}
           onPress={onCancel}
           disabled={loading}
           style={styles.actionButton}
@@ -345,6 +347,7 @@ const WoStatusUpdateModal = ({
 
         {/* Change Status Button */}
         <TouchableOpacity
+          testID={ModalTestIds.updateWoStatusModalSave}
           onPress={onChangeStatus}
           disabled={disabled}
           style={styles.actionButton}

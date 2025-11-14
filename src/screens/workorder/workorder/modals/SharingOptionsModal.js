@@ -29,6 +29,7 @@ import Workorderstyles from '../WorkorderStyles';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import { ModalTestIds } from '../../../../utils/AutomationTestId';
 
 const SharingOptionsModal = ({visible, close, url, item}) => {
   const [qrModal, setQRModal] = useState(false);
@@ -79,7 +80,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                     <Text style={styles.textStyleHeading(fontSize)}>Share</Text>
                   </View>
 
-                  <TouchableOpacity onPress={close}>
+                  <TouchableOpacity testID={ModalTestIds.shareModalClose} onPress={close}>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>

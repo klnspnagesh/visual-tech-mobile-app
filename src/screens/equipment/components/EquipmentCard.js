@@ -644,7 +644,7 @@ const [showDots, setShowDots] = useState(false);
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.equipment_type}
+                {eqItem?.name?.equipment_code || eqItem?.equipment_type}
                 {'  '}
                 {eqItem?.manufacturer_code}
               </Text>

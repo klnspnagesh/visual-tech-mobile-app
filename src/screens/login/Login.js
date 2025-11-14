@@ -71,6 +71,7 @@ import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
+import { LoginTestIds } from '../../utils/AutomationTestId';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -494,6 +495,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           <Text style={{textAlign: 'center'}}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
           <TouchableOpacity
+            testID={LoginTestIds.ninePackLogo}
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             onLongPress={() => setShowModal(true)}
             delayLongPress={2000} // 10 seconds

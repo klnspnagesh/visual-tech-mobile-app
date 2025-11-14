@@ -111,6 +111,7 @@ import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
+import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 
 
 let previousDate = new Date();
@@ -2002,8 +2003,8 @@ const handleBackButtonModal = () => {
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
               <TouchableOpacity
+                testID={WorkOrderTestIds.createWoSave}
                 onPress={woValidationFun}
-                testID='WoSave'
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
               </TouchableOpacity>
@@ -2080,6 +2081,7 @@ const handleBackButtonModal = () => {
                                   )}
                                 </View>
                                 <TouchableOpacity
+                                  tesID={WorkOrderTestIds.WoCustomer}
                                   onPress={handlePressAllCustomers}
                                   disabled={Boolean(activeDropdownId)}>
                                   <View
@@ -2093,13 +2095,13 @@ const handleBackButtonModal = () => {
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
+                                        testID='WoCustName'
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(
                                             fontSize,
                                           ),
                                           // { height: customerInputHeights },
                                         ]}
-                                        testID='WoCustName'
                                         multiline={true}
                                         editable={false}
                                         placeholder={
@@ -2191,6 +2193,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
+                                      testID={WorkOrderTestIds.WoNameInput}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
@@ -2922,7 +2925,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
-                                    testID='DescInputWo'
+                                    testID={WorkOrderTestIds.WoDescription}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
@@ -3007,6 +3010,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
+                                      testID={WorkOrderTestIds.WoWorkComment}
                                       multiline={true}
                                       // maxLength={20}
                                       editable={!Boolean(activeDropdownId)}
@@ -3087,6 +3091,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
+                                      testID={WorkOrderTestIds.WoBillComment}
                                       multiline={true}
                                       maxLength={100}
                                       editable={!Boolean(activeDropdownId)}
