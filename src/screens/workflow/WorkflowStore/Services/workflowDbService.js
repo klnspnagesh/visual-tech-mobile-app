@@ -175,7 +175,6 @@ if (step.series_number != null) {
         // ---- 3b. optional: auto-expand series on first load -----------------
         allStepIds.forEach((id) => {
           const s = stepsById[id];
-          if (s.childrenIds?.length) s._expanded = true;
         });
 
         // ---- 3c. top-level order (only parents) -----------------------------
@@ -421,12 +420,6 @@ export const fetchIncompleteNormalizedWorkflows = async (
           }
         });
 
-        allStepIds.forEach(id => {
-          if (stepsById[id].childrenIds.length > 0) {
-            stepsById[id]._expanded = true;
-          }
-        });
-
         stepsByWorkflowId[wfId] = allStepIds.filter(id =>
           stepsById[id].series_number == null || stepsById[id].type === "Create Series"
         );
@@ -600,12 +593,6 @@ export const fetchNonCompletedNormalizedWorkflows = async (
           }
         });
 
-        allStepIds.forEach(id => {
-          if (stepsById[id].childrenIds.length > 0) {
-            stepsById[id]._expanded = true;
-          }
-        });
-
         stepsByWorkflowId[wfId] = allStepIds.filter(id =>
           stepsById[id].series_number == null || stepsById[id].type === "Create Series"
         );
@@ -650,7 +637,8 @@ export const fetchSeriesChildrenNormalized = async (
   sono,
   workflowId,
   seriesNumber,
-  stepRequiredOnly = true
+  stepRequiredOnly = true,
+  parentStepId
 ) => {
   try {
     const workorderSteps = await getNonCompletedWorkflowStepLevel(
@@ -694,7 +682,9 @@ export const fetchSeriesChildrenNormalized = async (
         }));
 
         const stepId = step.work_order_workflow_step_id;
-
+if (stepId === parentStepId) {
+  return;
+}
         const normalizedStep = {
           workflow_step_id: attr.workflow_step_id,
           workflow_id: attr.workflow_id,
@@ -740,7 +730,6 @@ export const fetchSeriesChildrenNormalized = async (
           isWfStepsRemaining: [0, false, null, undefined].includes(step.step_complete),
           signature_attribute: attr.signature_attributes || {},
           childrenIds: [],
-          _expanded: true,
         };
 
         newSteps[stepId] = normalizedStep;

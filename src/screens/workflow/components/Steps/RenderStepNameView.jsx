@@ -9,15 +9,31 @@ import { ChildSerisStepsStyles } from '../../ChildSerisStepsStyles';
 import { ChildrenworkflowStyles } from '../../ChildrenworkflowStyles';
 import { ContentTypes } from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
+import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 
 const RenderStepNameView = ({item, isChildren=false}) => {
-    const orientation = HandleModeChange();
-    const { fontSize } = useFontSize();
-  const completedChildrenSteps =
-    (item?.children?.filter(
-      step => step?.step_complete === 1 || step?.step_complete === '1'
-    )?.length || 0) +
-    ((item?.step_complete == 1) ? 1 : 0);
+
+  const stepsById = useWorkflowStore(state => state.stepsById);
+
+  const orientation = HandleModeChange();
+  const { fontSize } = useFontSize();
+  function getCompletionStats(item, stepsById) {
+    const completedChildren =
+      item?.childrenIds
+        ?.map(id => stepsById[id])
+        ?.filter(step => step?.step_complete == 1)
+        ?.length || 0;
+
+    const parentDone = item?.step_complete == 1 ? 1 : 0;
+
+    return {
+      completed: completedChildren + parentDone,
+      total: (item?.childrenIds?.length || 0) + 1
+    };
+  }
+
+  const { completed, total } = getCompletionStats(item, stepsById);
+
     return (
       <View style={isChildren ? ChildSerisStepsStyles.nameTextView(orientation) : WorkflowLatestStyles.nameTextView(orientation)}>
         <View style={styles.flexRowAlignCenter}>
@@ -27,7 +43,7 @@ const RenderStepNameView = ({item, isChildren=false}) => {
               <Text style={isChildren ? ChildrenworkflowStyles.required(fontSize) : WorkFlowStyles.required(fontSize)}> *</Text>
             )}
             {item?.type === ContentTypes.CREATESERIES && 
-            (<Text style={{ color: Colors.gray10,fontSize:12}}>{' '}({completedChildrenSteps}/{item?.children?.length + 1})</Text>)
+            (<Text style={{ color: Colors.gray10,fontSize:12}}>{' '}({completed}/{total})</Text>)
             }
           </Text>
           {item?.resallowCustomerView && (

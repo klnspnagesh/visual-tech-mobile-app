@@ -111,25 +111,18 @@ const useWorkflowStore = create(
     // ────────────────────────────────
     // 🔁 Update a single step
     // ────────────────────────────────
-    updateStep: (stepId, updates) =>
-      set(
-        produce(draft => {
-          const step = draft.stepsById[stepId];
-          if (step) Object.assign(step, updates);
-        }),
-      ),
+  updateStep: (stepId, updates) => {
+
+    set(
+      produce(draft => {
+        const step = draft.stepsById[stepId];
+        if (step) Object.assign(step, updates);
+      }),
+    );
+  },
 
     // ✅ Mark step as complete
     completeStep: stepId => get().updateStep(stepId, {step_complete: 1}),
-
-    // ✅ Toggle expanded/collapsed state for series
-    toggleSeries: stepId =>
-      set(
-        produce(draft => {
-          const step = draft.stepsById[stepId];
-          if (step) step._expanded = !step._expanded;
-        }),
-      ),
     // ✅ Generic workflow updater (by workflow_id)
     updateWorkflow: (workflowId, updates) =>
       set(
@@ -217,7 +210,6 @@ const useWorkflowStore = create(
       }
     },
 
-    // In workflowStore.js
     loadSeriesChildren: async (
       sono,
       parentStepId,
@@ -226,40 +218,29 @@ const useWorkflowStore = create(
       requiredOnly = true,
     ) => {
       try {
-        const {newSteps, childIds} = await fetchSeriesChildrenNormalized(
+        const { newSteps, childIds } = await fetchSeriesChildrenNormalized(
           sono,
           workflowId,
           seriesNumber,
           requiredOnly,
+          parentStepId
         );
-
         if (Object.keys(newSteps).length === 0) return;
 
         set(
           produce(draft => {
-            // Add new steps
             Object.assign(draft.stepsById, newSteps);
 
-            // Attach to parent
             const parent = draft.stepsById[parentStepId];
             if (parent) {
               parent.childrenIds = childIds;
-              parent._expanded = true;
             }
-
-            // Update top-level list for this workflow
-            const wfSteps = draft.stepsByWorkflowId[workflowId] || [];
-            draft.stepsByWorkflowId[workflowId] = Array.from(
-              new Set([...wfSteps, ...childIds]),
-            ).filter(id => {
-              const s = draft.stepsById[id];
-              return s.series_number == null || s.type === 'Create Series';
-            });
           }),
         );
       } catch (error) {
+        console.error(error);
       } finally {
-        set({loading: false, initialLoading: false});
+        set({ loading: false, initialLoading: false });
       }
     },
 
