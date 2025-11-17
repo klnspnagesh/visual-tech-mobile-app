@@ -1972,60 +1972,80 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
   stepChoice,
   sono,
 ) => {
-  const {work_order_workflow_id, series_number} = step;
+  const { work_order_workflow_id, series_number } = step;
+
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
-        const baseQuery = `
+        const query = `
           SELECT *
           FROM work_order_workflow_step
           WHERE work_order_id = ?
             AND work_order_workflow_id = ?
             AND sponsor_id = ?
+            AND attribute NOT LIKE '%"step_type":"Create Series"%'
+          ORDER BY line_number ASC;
         `;
 
-        const params = [MathTruncHandler(sono), MathTruncHandler(work_order_workflow_id), loggedInSponsor];
+        const params = [
+          MathTruncHandler(sono),
+          MathTruncHandler(work_order_workflow_id),
+          loggedInSponsor,
+        ];
 
         tx.executeSql(
-          baseQuery,
+          query,
           params,
           (_tx, res) => {
-            const stepCompleteBool = !!stepChoice;
-            // const stepRequiredBool = !!steprequired;
-
-            const records = [];
+            const results = [];
 
             for (let i = 0; i < res.rows.length; i++) {
               const row = res.rows.item(i);
+
+              let attrArray;
               try {
-                const attrArray = JSON.parse(row.attribute);
-                if (Array.isArray(attrArray)) {
-                  // ✅ Filter by exact series_number if provided
-                  if (
-                    attrArray[0]?.series_number === series_number &&
-                    attrArray[0]?.step_type !== 'Create Series'
-                  ) {
-                    records.push(row);
-                  }
-                }
+                attrArray = JSON.parse(row.attribute);
               } catch {
-                // Ignore invalid JSON in attribute
+                continue;
               }
+
+              if (!Array.isArray(attrArray)) continue;
+
+              const attr = attrArray[0];
+              if (!attr) continue;
+
+              // final filter by series_number (JSON only)
+              if (attr.series_number !== series_number) continue;
+
+              const normalizedComplete =
+                row.step_complete === 1 || row.step_complete === "1"
+                  ? 1
+                  : 0;
+
+              results.push({
+                step_name: attr.step_name,
+                step_type: attr.step_type,
+                step_required: attr.step_required,
+                step_complete: normalizedComplete,
+              });
             }
 
-            resolve(records);
+            resolve(results);
           },
           (_tx, err) => reject(err),
         );
       });
     });
   } catch (error) {
-    console.error('Function error:', error);
+    console.error("Function error:", error);
     throw error;
   }
 };
+
+
+
 
 
 export const getResponseWorkflow = async (workflow_step_choice_id) => {
