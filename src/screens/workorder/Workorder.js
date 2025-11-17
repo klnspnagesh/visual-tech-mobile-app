@@ -502,7 +502,7 @@ const Workorder = ({navigation, route}) => {
     }
   };
   return (
-    <SafeAreaView style={{flex: 1,}}>
+    <SafeAreaView style={Workorderstyles.mainView} edges={['top']}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}

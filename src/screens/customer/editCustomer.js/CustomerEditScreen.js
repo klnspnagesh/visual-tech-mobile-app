@@ -110,24 +110,29 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
-  const onChangeTextHandler = (text, item) => {
-    setcustAdditionalFields(prevValues => {
-      const updatedFields = prevValues.map(field => {
-        if (field.field_id === item?.field_id) {
-          return {
-            ...field,
-            value: text,
-          };
-        }
-        return field;
-      });
-      setValidationErrors(prevValidationErrors => ({
-        ...prevValidationErrors,
-        [item.name]: false,
-      }));
-      return updatedFields;
+const onChangeTextHandler = (text, item) => {
+  // Remove ONLY leading spaces
+  const formattedText = text.replace(/^\s+/, "");
+
+  setcustAdditionalFields(prevValues => {
+    const updatedFields = prevValues.map(field => {
+      if (field.field_id === item?.field_id) {
+        return {
+          ...field,
+          value: formattedText,
+        };
+      }
+      return field;
     });
-  };
+
+    setValidationErrors(prevValidationErrors => ({
+      ...prevValidationErrors,
+      [item.name]: false,
+    }));
+
+    return updatedFields;
+  });
+};
 
   const handleAddDateConfirm = date => {
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
@@ -259,7 +264,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       item,
                       fontSize,
                     ),
-                    {paddingTop: 8},
+                    // {paddingTop: 8},
                     styles.fieldDisable(handleDisabledAdditionalField(item))
                   ]}
                   multiline={true}
@@ -640,6 +645,18 @@ const fetchFormattedPhone = async (contactList) => {
     return (!item?.edit && item?.view);
   }
 
+
+
+  const handleInputChange = (text,field) => {
+  const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+  validationErrors[field] = false;
+  setCustomerData(prev => ({
+    ...prev,
+    [field]: formattedText,
+  }));
+};
+
+
   return (
     
     <SafeAreaView
@@ -754,10 +771,9 @@ const fetchFormattedPhone = async (contactList) => {
                           placeholderTextColor={Colors.black}
                           editable={!Boolean(activeDropdownId)}
                           value={customerData?.name}
-                          onChangeText={text => {
-                            validationErrors.name = false;
-                            setCustomerData({...customerData, name: text});
-                          }}
+                            onChangeText={(text) =>
+                              handleInputChange(text, 'name')
+                            }
                           returnKeyType="done"
                         />
                       </View>
@@ -807,13 +823,9 @@ const fetchFormattedPhone = async (contactList) => {
                             keyboardType="number-pad"
                             value={customerData?.telephone}
                             editable={!Boolean(activeDropdownId)}
-                            onChangeText={text => {
-                              validationErrors.telephone = false;
-                              setCustomerData({
-                                ...customerData,
-                                telephone: text,
-                              });
-                            }}
+                            onChangeText={(text) =>
+                                handleInputChange(text, 'telephone')
+                            }
                           />
                         </View>
                       </View>
@@ -860,10 +872,9 @@ const fetchFormattedPhone = async (contactList) => {
                           placeholderTextColor={Colors.black}
                           value={customerData?.email}
                           editable={!Boolean(activeDropdownId)}
-                          onChangeText={text => {
-                            validationErrors.email = false;
-                            setCustomerData({...customerData, email: text});
-                          }}
+                          onChangeText={(text) =>
+                              handleInputChange(text,'email')
+                            }
                         />
                       </View>
                     </View>
@@ -912,12 +923,10 @@ const fetchFormattedPhone = async (contactList) => {
                           editable={!Boolean(activeDropdownId)}
                           value={addressValueHandler(
                             customerData?.address,
-                            customerData?.country,
                           )}
-                          onChangeText={text => {
-                            validationErrors.address = false;
-                            setCustomerData({...customerData, address: text});
-                          }}
+                            onChangeText={(text) =>
+                              handleInputChange(text,'address')
+                            }
                         />
                       </View>
                     </View>
@@ -963,11 +972,9 @@ const fetchFormattedPhone = async (contactList) => {
                             placeholderTextColor={Colors.black}
                             editable={!Boolean(activeDropdownId)}
                             value={customerData?.city || ''} // ensure non-null value
-                            onChangeText={text => {
-                              validationErrors.city = false;
-                              setCustomerData({ ...customerData, 
-                              city: text });
-                            }}
+                            onChangeText={(text) =>
+                              handleInputChange(text,'city')
+                            }
                           />
                         </View>
                       </View>
@@ -1015,10 +1022,9 @@ const fetchFormattedPhone = async (contactList) => {
                             placeholderTextColor={Colors.black}
                             editable={!Boolean(activeDropdownId)}
                             value={customerData?.state || ''} // ensure non-null value
-                            onChangeText={text => {
-                              validationErrors.state = false;
-                              setCustomerData({ ...customerData, state: text });
-                            }}
+                             onChangeText={(text) =>
+                              handleInputChange(text,'state')
+                            }
                           />
                         </View>
                       </View>
@@ -1065,10 +1071,10 @@ const fetchFormattedPhone = async (contactList) => {
                             placeholderTextColor={Colors.black}
                             editable={!Boolean(activeDropdownId)}
                             value={customerData?.country || ''} // ensure non-null value
-                            onChangeText={text => {
-                              validationErrors.country = false;
-                              setCustomerData({ ...customerData, country: text });
-                            }}
+                            onChangeText={(text) =>
+                              handleInputChange(text,'country')
+                            }
+
                           />
                         </View>
                       </View>
@@ -1117,11 +1123,10 @@ const fetchFormattedPhone = async (contactList) => {
                             placeholderTextColor={Colors.black}
                             editable={!Boolean(activeDropdownId)}
                             value={customerData?.zip_code || ''} // ensure non-null value
-                            onChangeText={text => {
-                              validationErrors.zip_code = false;
-                              setCustomerData({ ...customerData, 
-                              zip_code: text });
-                            }}
+                              onChangeText={(text) =>
+                              handleInputChange(text,'zip_code')
+                            }
+
                           />
                         </View>
                       </View>

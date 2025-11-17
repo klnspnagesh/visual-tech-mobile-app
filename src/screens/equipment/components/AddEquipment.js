@@ -591,6 +591,7 @@ const AddEquipment = ({route, navigation}) => {
       getWoWfEquipmentList={getWoWfEquipmentList}
       route={route}
       setBulkSave={setBulkSave}
+      bulkSave={bulkSave}
     />
   );
 
@@ -612,6 +613,7 @@ const AddEquipment = ({route, navigation}) => {
       getWoWfEquipmentList={getWoWfEquipmentList}
       route={route}
       setBulkSave={setBulkSave}
+      bulkSave={bulkSave}
     />
   );
 
@@ -634,7 +636,7 @@ const AddEquipment = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
         route={route}

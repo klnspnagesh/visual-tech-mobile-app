@@ -1504,6 +1504,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
         availableTypes: [],   // disable annotation editing
         availableTools: [],
       },
+      contentEditorConfig: {
+        availableTypes: [],
+        availableTools: [],
+      },
     })
     : ComPDFKit.getDefaultConfig({
       modeConfig: {

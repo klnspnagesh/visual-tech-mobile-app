@@ -90,6 +90,7 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       alignItems: 'center',
                       marginTop: 10,
                       paddingHorizontal: 10,
+                      gap: 20
                     }}>
                     <View style={styles.remainSteps}>
                         <TouchableOpacity
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
   }),
   confirmNoBlur: {
     height: 30,
-    width: '90%',
+    width: WINDOWWIDTH * 0.3,
     borderWidth: 1,
     borderRadius: 6,
     borderColor: Colors.gray4,
@@ -184,7 +185,6 @@ const styles = StyleSheet.create({
   }),
   confirmSub: {
     height: 30,
-    width: '50%',
     borderWidth: 1,
     borderRadius: 6,
     borderColor: Colors.gray4,
@@ -242,6 +242,7 @@ const styles = StyleSheet.create({
     //  width: (WINDOWWIDTH * 40) / 100,
     //  paddingHorizontal:20,
     borderWidth: 1,
+    width: WINDOWWIDTH * 0.25,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
     borderBottomColor: Colors.gray4,
