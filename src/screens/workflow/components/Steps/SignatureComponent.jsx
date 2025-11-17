@@ -16,7 +16,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 
 const SignatureComponent = ({ item, handleCheckbox,
   route, sono, navigation,
- completeStepLevel, replaceWorkflowStep, it
+ completeStepLevel, replaceWorkflowStep, it, completeworkflowLevel
 }) => {
   const { fontSize } = useFontSize();
   return (
@@ -66,6 +66,7 @@ const SignatureComponent = ({ item, handleCheckbox,
         completeStepLevel={completeStepLevel}
         replaceWorkflowStep={replaceWorkflowStep}
         isCompleteFormComponent={false}
+        completeworkflowLevel={completeworkflowLevel}
       />
 
       <RenderNoteComponent

@@ -23,7 +23,9 @@ const WorkFlowSteps = ({item,
   route,
   sono,
   completeStepLevel,
-  replaceWorkflowStep, }) => {
+  replaceWorkflowStep,
+  completeworkflowLevel,
+ }) => {
   const { CONTENT_TYPE, NUMERIC, COMPLETEFORM, TABLE, MULTIPLECHOICE, YESNO, CREATEEQUIPMENT, CHECKBOX, CREATESERIES, SIGNATURE } = ContentTypes
   switch (item.type) {
     case CONTENT_TYPE:
@@ -152,7 +154,7 @@ const WorkFlowSteps = ({item,
         completeStepLevel={completeStepLevel}
         it={selectedSection}
         replaceWorkflowStep={replaceWorkflowStep}
-
+        completeworkflowLevel={completeworkflowLevel}
 
       />
 

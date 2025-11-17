@@ -28,7 +28,7 @@ import { checkForIncompletedSteps } from '../../../../sqlDatabase/LocalDbCompone
 
 
 
-const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,replaceWorkflowStep, isCompleteFormComponent,interfacenumber}) => {
+const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,replaceWorkflowStep, isCompleteFormComponent,interfacenumber,completeworkflowLevel}) => {
     const [loading, setLoading] = useState(false);
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -151,6 +151,9 @@ const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,repl
       )
 
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
+        if(signature_attribute.workflow){
+          await completeworkflowLevel(item?.work_order_workflow_id, 1);
+        }
         return;
       }
 
@@ -232,11 +235,6 @@ const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,repl
 
     } catch (error) {
       console.error('Error saving signature:', error);
-      Alert.alert(
-        'Signature Saved Locally',
-        'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
-        [{ text: 'OK' }]
-      );
     } finally {
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);

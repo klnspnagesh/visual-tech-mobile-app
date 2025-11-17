@@ -1705,6 +1705,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     replaceWorkflowStep={replaceWorkflowStep}
     handleWoStatusFun={handleWoStatusFun}
     backwardworkflowfun={backwardworkflowfun}
+    completeworkflowLevel={completeworkflowLevel}
         />
       )}
         <>
@@ -1875,6 +1876,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     handleCheckbox,
     replaceWorkflowStep,
+    completeworkflowLevel,
   }) => {
       const {workflows}= useTabData()
       const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
@@ -2416,6 +2418,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
               route={route}
               sono={sono} 
               selectedSection={section}                  
+              completeworkflowLevel={completeworkflowLevel}                 
               />
                           <View style={WorkFlowStyles.labelGap} />
                         </View>
@@ -2443,6 +2446,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
               route={route}
               sono={sono} 
               selectedSection={section}                  
+              completeworkflowLevel={completeworkflowLevel}                  
               />
               </View>
         </TouchableOpacity>

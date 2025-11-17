@@ -24,6 +24,7 @@ import {
   JustifyContentProps,
   LettersSpacing,
   alignProps,
+  attachDeleteProp,
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
@@ -86,6 +87,7 @@ import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from 
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
 import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
+import AttachmentDeleteModal from '../../modals/wolistimagemodal/AttachmentDeleteModal';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -127,6 +129,7 @@ const CreateContactModal = ({
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [thumbnail, setThumbnail] = React.useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
+  const [contactDeleteModal, setContactDeleteModal] = React.useState(false);
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
   const phoneInputRef = useRef(null);
 
@@ -312,7 +315,7 @@ const CreateContactModal = ({
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
-      picture: `${thumbnail}`,
+      picture: thumbnail ? thumbnail : null,
       work_order_id: 0,
       customer_interface_number: String(custDetails?.interface_number),
     };
@@ -733,6 +736,18 @@ const handleLastNameChange = text => {
     .replace(/^([A-Za-z]+) (\w*).*$/, '$1 $2');
   handleLastName(filteredText);
 };
+  const handleProfileDelete = () => {
+    setThumbnail('');
+    setContactDeleteModal(false);
+  };
+
+  const handleContactDeleteModal = () => {
+    if (thumbnail) setContactDeleteModal(true);
+  };
+
+  const closeContactDeleteModal = () => {
+    setContactDeleteModal(false);
+  }
 
   return (
     <View>
@@ -786,6 +801,7 @@ const handleLastNameChange = text => {
                 <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                   <TouchableOpacity
                     onPress={handleAttachModal}
+                    onLongPress={handleContactDeleteModal}
                     style={{ position: 'relative' }}>
                     {thumbnail && thumbnail !== 'null' ? (
                       <Image
@@ -1253,6 +1269,13 @@ const handleLastNameChange = text => {
           </TouchableOpacity>
         </Modal>
       )}
+      {contactDeleteModal && (<AttachmentDeleteModal
+          AttachmentCloseModal={()=>closeContactDeleteModal()}
+          deleteModal={contactDeleteModal}
+          attachmentItem={thumbnail}
+          attachType={attachDeleteProp.contactProfile}
+          contactProfileDelete={()=>handleProfileDelete()}
+        />)}
     </View>
   );
 };
