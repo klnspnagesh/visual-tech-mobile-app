@@ -113,6 +113,7 @@ export default {
   CUSTOMERNAMEDETAILS: 'Customer Name :',
   DETAILSDATEANDTIME: 'Date and Time :',
   OPENPAGE: 'Open Page',
+  REGISTRY: "Registry",
 
   // settings......
   SETTINGS: 'Settings',

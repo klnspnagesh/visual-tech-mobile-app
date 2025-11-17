@@ -52,7 +52,6 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../screens/workflow/CameraModal';
@@ -73,25 +72,20 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
-
-const DynamicHeader = React.memo(({
+const DynamicHeader = ({
   route,
   navigation,
+
   title,
   handleWoStatusFun,
-  EsLintIssue,
-  attachmentPicker,
+  
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-
   const [isInSelection, setIsInSelection] = useState(false);
-  const [prevStatus, setPrevStatus] = useState(route?.jobStatus);
-  const [action, setAction] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
   const [custAttachmentsModal, setCustAttachmentsModal] = useState('');
-  const [filterIconVisable, setFilterIconVisable] = useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
   const [cameraModalVisible, setcameraModalVisible] = useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] = useState(false);
@@ -102,16 +96,12 @@ const DynamicHeader = React.memo(({
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
 
-  const {resetState} = useTabData();
-  
-
-
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
-    setPrevStatus(newStatus.data.status);
     handleWoStatusFun(newStatus);
+       saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
   };
 
   const getStatusData = newStatus => {
@@ -146,29 +136,14 @@ useEffect(() => {
     if (title === Strings.WODETAIL) {
       setDetailsHeaderModalVisable(true);
     }
-    if (title === Strings.WOWORKFLOW) {
+    else if (title === Strings.WORKFLOW) {
       setWorkFlowsHeaderModalVisable(true);
     }
-    if (title === Strings.MEDIACENTER2) {
+    else if (title === Strings.MEDIACENTER2 || title === Strings.REGISTRY  ) {
       setDetailsHeaderModalVisable(true);
     }
   };
 
-  useEffect(() => {
- 
-
-    if (title === Strings.WOWORKFLOW) {
-      setFilterIconVisable(true);
-      saveUserInLocalStorageAsync(route?.jobStatus, 'PrevS');
-    }
-    if (title === Strings.MEDIACENTER2) {
-      setFilterIconVisable(false);
-    }
-    if (title === Strings.WODETAIL) {
-      setFilterIconVisable(false);
-      setDetailsHeaderModalVisable(false);
-    }
-  }, [prevStatus, isFocused, title, route?.jobStatus]);
 
   const handleCloseDetailHeaderModal = () => {
     setDetailsHeaderModalVisable(false);
@@ -189,9 +164,6 @@ useEffect(() => {
     EventRegister.emit('EXPANDED_ALL_MEDIA', true);
   };
 
-useEffect(() => {
-    setCustAttachmentsModal(attachmentPicker);
-  }, [attachmentPicker]);
 
   const handleAttachModal = () => {
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
@@ -245,19 +217,21 @@ useEffect(() => {
         setRecVideo(true);
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: error => {
-            setRecVideo(false);
-          },
+          onRecordingError: stopRecordingHandler,
           onRecordingFinished: video => {
             handleMediaCaptured(video, 'video');
-            setRecVideo(false);
+            stopRecordingHandler()
           },
         });
       } catch (error) {
-        setRecVideo(false);
+        stopRecordingHandler()
       }
     }
   };
+
+  const stopRecordingHandler = () => {
+    setRecVideo(false)
+  }
 
   const handleMediaCaptured = async (video, type) => {
     if (type === 'video') {
@@ -270,7 +244,7 @@ useEffect(() => {
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress: () => setRecVideo(false)}],
+            [{text: 'OK', onPress:stopRecordingHandler}],
           );
           return;
         }
@@ -296,8 +270,8 @@ useEffect(() => {
   const stopRecording = async cameraRef => {
     if (cameraRef.current) {
       try {
-        await cameraRef.current.stopRecording();
-        setRecVideo(false);
+        await cameraRef.current.stopRecording();        
+        stopRecordingHandler()
       } catch (error) {}
     }
   };
@@ -452,7 +426,7 @@ const getTitleConfig = () => {
   let onPressHandler = null;
 
   switch (title) {
-    case Strings.WOWORKFLOW:
+    case Strings.WORKFLOW:
       onPressHandler = expandAllWorkflowsHandle;
       break;
     case Strings.WODETAIL:
@@ -460,6 +434,9 @@ const getTitleConfig = () => {
       break;
     case Strings.MEDIACENTER2:
       onPressHandler = expandAllMediaHandle;
+      break;
+    case Strings.REGISTRY:
+      onPressHandler = ()=>{};
       break;
     default:
       return null;
@@ -483,27 +460,43 @@ const getTitleConfig = () => {
 
 const config = getTitleConfig();
 
+const navigateToEditWorkOrderHandler = () => {
+              SubNavigation({
+                to: 'CreateWorkOrderUi',
+                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', },
+                navigation: navigation,
+              });
+  }
 
+const navigateToAddWorkflowScreen = () => {
+                  SubNavigation({
+                    to: ADD_WORKFLOW_PAGE,
+                    params: route,
+                    navigation: navigation,
+                  });
+   }
 
-  const renderTitleAction = () => {
-    const buttonContainerStyle = {   
-      flexDirection: 'row',
-      marginRight: 10,
-    };
+const navigateToCustomerScreen = () => {
+              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                screen: 'INFO_CUSTOMER',
+                custItem: route?.custNo || route?.custId,
+                wonum: route?.sono,
+                status: route?.jobStatus,
+                interfacenumber: route?.interfacenumber,
+                custName: route?.customerName,
+                woName: route?.woName ?? '' 
+              });
+}
+
+  const RenderTitleAction = () => {
 
     if (route?.jobStatus === Status.COMPLETED) return <View />;
 
     switch (title) {
       case Strings.WODETAIL:
         return (
-          <View style={buttonContainerStyle}>
-            <TouchableOpacity testID={WorkOrderTestIds.WoEdit} onPress={() => {
-              SubNavigation({
-                to: 'CreateWorkOrderUi',
-                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', },
-                navigation: navigation,
-              });
-            }}>
+          <View style={styles.buttonContainerStyle}>
+            <TouchableOpacity testID={WorkOrderTestIds.WoEdit} onPress={navigateToEditWorkOrderHandler}>
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 style={styles.ellipsStyle(iconSize)} />
             </TouchableOpacity>
@@ -512,12 +505,34 @@ const config = getTitleConfig();
 
       case Strings.MEDIACENTER2:
         return (
-          <View style={buttonContainerStyle}>
+          <View style={styles.buttonContainerStyle}>
             <TouchableOpacity testID={WorkOrderTestIds.woHeaderAttachmentAddIcon} onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
             </TouchableOpacity>
           </View>
         );
+      
+      case Strings.WORKFLOW:
+        return (
+           <View
+              pointerEvents={route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'}
+              style={{ opacity: route?.jobStatus === Status.COMPLETED ? 0.5 : 1 }}>
+              <TouchableOpacity
+                testID={WorkflowsTestIds.addWorkflowsButton}
+                onPress={navigateToAddWorkflowScreen}
+                style={{ paddingRight: 7 }}>
+                <AddIcon
+                  width={25}
+                  height={25}
+                  color={Colors.shadow}
+                  style={styles.filterMain(
+                    iconSize,
+                    route?.jobStatus === Status.COMPLETED
+                  )}
+                />
+              </TouchableOpacity>
+            </View>
+        )
 
       default:
         return <View />;
@@ -582,7 +597,7 @@ const config = getTitleConfig();
   }
   
   return (
-    <View style={{width: '100%'}}>
+    <>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity 
@@ -616,38 +631,11 @@ const config = getTitleConfig();
           </TouchableOpacity>
         )}
         </View>
-        <View style={styles.filterMainTop}>
-          
+        <View style={styles.filterMainTop}>   
 
-          {filterIconVisable && (
-            <View
-              pointerEvents={route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'}
-              style={{ opacity: route?.jobStatus === Status.COMPLETED ? 0.5 : 1 }}>
-              <TouchableOpacity
-                testID={WorkflowsTestIds.addWorkflowsButton}
-                onPress={() => {
-                  SubNavigation({
-                    to: ADD_WORKFLOW_PAGE,
-                    params: route,
-                    navigation: navigation,
-                  });
-                }}
-                style={{ paddingRight: 7 }}>
-                <AddIcon
-                  width={25}
-                  height={25}
-                  color={Colors.shadow}
-                  style={styles.filterMain(
-                    iconSize,
-                    route?.jobStatus === Status.COMPLETED
-                  )}
-                />
-              </TouchableOpacity>
-            </View>
-          )}
-        {renderTitleAction()}
+        <RenderTitleAction/>
    
-          <Pressable testID={WorkflowsTestIds.wfActionHeaderDots} onPress={() => getActionOnHeader()}>
+          <Pressable onPress={getActionOnHeader}  testID={WorkflowsTestIds.wfActionHeaderDots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -661,18 +649,7 @@ const config = getTitleConfig();
         <View style={styles.direction}>
           <TouchableOpacity
           testID={WorkOrderTestIds.woHeaderCustName}
-            onPress={() => {
-              // resetState();
-              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                screen: 'INFO_CUSTOMER',
-                custItem: route?.custNo || route?.custId,
-                wonum: route?.sono,
-                status: route?.jobStatus,
-                interfacenumber: route?.interfacenumber,
-                custName: route?.customerName,
-                woName: route?.woName ?? '' 
-              });
-            }}>
+            onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>
@@ -777,10 +754,10 @@ const config = getTitleConfig();
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />)}
-    </View>
+    </>
   );
-});
-export default DynamicHeader;
+}
+export default React.memo(DynamicHeader);
 
 const styles = StyleSheet.create({
   ellipsStyle: iconSize => ({
@@ -815,11 +792,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: iconSize => ({
-    marginTop: 3,
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-  }),
 
   threeViews: orientation => ({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
@@ -851,4 +823,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'center',
   },
+  buttonContainerStyle: {   
+      flexDirection: 'row',
+      marginRight: 10,
+    }
 });

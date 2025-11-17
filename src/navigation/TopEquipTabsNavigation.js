@@ -289,12 +289,8 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       <Tab.Navigator
         tabBar={props => (
           <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />
-        )}
-        initialRouteName={
-          route.params?.screenName
-            ? Strings.EQUIPMENT_WORKFLOWS
-            : Strings.EQUIPMENT_INFO
-        }>
+        )}   
+        >
         <Tab.Screen
           name={'Details'}
           component={EquipmentInfoComponent}
@@ -329,6 +325,7 @@ export default TopEquipTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
     flex: 1,
+    // width: '100%',
     backgroundColor: Colors.white,
   },
   tabContainer: isFocused => ({
