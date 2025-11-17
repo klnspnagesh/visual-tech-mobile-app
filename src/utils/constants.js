@@ -1018,3 +1018,156 @@ export const appLoginMode = {
   live: 'live',
   both: 'both',
 }
+
+
+
+export const yesornodummydata = createParentStep();
+
+/**
+ * Main parent step generator
+ */
+function createParentStep() {
+  return {
+    workflow_step_id: 13953,
+    workflow_id: 1772,
+    work_order_workflow_id: "46437",
+    workorder_step_id: "559083",
+    workorder_step_content_note: null,
+    name: "multi steps",
+    location: null,
+    type: "Yes/No Selection",
+    step_choice: getStepChoices(),
+    numeric_type: null,
+    numeric_unit: null,
+    equipment_required: null,
+    image_required: false,
+    note_required: false,
+    step_question: "",
+    step_instructions: "",
+    step_attachments: null,
+    share_customer: false,
+    share_knowledge_base: null,
+    read_data_plate: null,
+    transcribe_video: null,
+    allow_live_recording: null,
+    category: null,
+    integration_field: null,
+    notification_contacts: "",
+    attachment_list: [],
+    notes: { workorder_workflow_step_notes: [] },
+    content_note: null,
+    automation_work_flow_ids: [],
+    step_required: false,
+    resallowNote: false,
+    resallowAttachment: false,
+    resallowCustomerView: false,
+    step_complete: 0,
+    series_number: null,
+    line_number: 1,
+    isWfStepsRemaining: false,
+    signature_attribute: {
+      workflow: false,
+      work_order: false,
+      master_form: false,
+    },
+    children: generateChildren(4, 4),
+  };
+}
+
+/**
+ * Recursive generator that creates children
+ */
+function generateChildren(count, depth, startIndex = 1) {
+  if (depth === 0) return [];
+
+  const children = [];
+  for (let i = 0; i < count; i++) {
+    const name = `Child Step ${startIndex + i}`;
+    const step = {
+      workflow_step_id: 13953,
+      workflow_id: 1772,
+      work_order_workflow_id: "46437",
+      workorder_step_id: `559083-${startIndex + i}`,
+      workorder_step_content_note: null,
+      name,
+      location: null,
+      type: "Yes/No Selection",
+      step_choice: getStepChoices(),
+      numeric_type: null,
+      numeric_unit: null,
+      equipment_required: null,
+      image_required: false,
+      note_required: false,
+      step_question: "",
+      step_instructions: "",
+      step_attachments: null,
+      share_customer: false,
+      share_knowledge_base: null,
+      read_data_plate: null,
+      transcribe_video: null,
+      allow_live_recording: null,
+      category: null,
+      integration_field: null,
+      notification_contacts: "",
+      attachment_list: [],
+      notes: { workorder_workflow_step_notes: [] },
+      content_note: null,
+      automation_work_flow_ids: [],
+      step_required: false,
+      resallowNote: false,
+      resallowAttachment: false,
+      resallowCustomerView: false,
+      step_complete: 0,
+      series_number: null,
+      line_number: 1,
+      isWfStepsRemaining: false,
+      signature_attribute: {
+        workflow: false,
+        work_order: false,
+        master_form: false,
+      },
+      children: [],
+    };
+
+    // 👇 Only the FIRST item continues to next level
+    if (i === 0) {
+      step.children = generateChildren(count, depth - 1, startIndex + count);
+    }
+
+    children.push(step);
+  }
+
+  return children;
+}
+
+/**
+ * Shared choices array
+ */
+function getStepChoices() {
+  return [
+    {
+      choice_id: 9690,
+      step_id: 13953,
+      response_workflow_id: [],
+      response: "Yes",
+      created_by: 17674,
+      modified_by: 17674,
+      created_date: "2025-11-13T07:14:17.032Z",
+      modified_date: "2025-11-13T07:14:17.032Z",
+      image_required: false,
+      note_required: false,
+    },
+    {
+      choice_id: 9691,
+      step_id: 13953,
+      response_workflow_id: [],
+      response: "No",
+      created_by: 17674,
+      modified_by: 17674,
+      created_date: "2025-11-13T07:14:17.053Z",
+      modified_date: "2025-11-13T07:14:17.053Z",
+      image_required: false,
+      note_required: false,
+    },
+  ];
+}
