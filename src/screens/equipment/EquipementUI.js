@@ -109,7 +109,8 @@ const EquipementUI = ({
   equipAttachModal,
   setCameraVisible,
   openGallery,
-  setShowGalleryModal
+  setShowGalleryModal,
+  registerScrollToTop
 }) => {
   const { eqptScanLoader, eqptScanLoading } = useTabData();
   const ContextData = WorkOrderUseContext();
@@ -430,6 +431,12 @@ const EquipementUI = ({
     }
   };
 
+  useEffect(() => {
+    if (registerScrollToTop) {
+      registerScrollToTop(scrollToOriginal);
+    }
+  }, [registerScrollToTop]);
+  
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
       const { custNo } = paramsObj;
@@ -557,7 +564,7 @@ const EquipementUI = ({
         const matchedEquipType =
           equipement_type?.find(
             it =>
-              it?.equipment_type_name?.toLowerCase() ===
+              it?.equipment_code?.toLowerCase() ===
               equipmentTypeValue?.toLowerCase(),
           ) ?? {};
         const matchedManType =
@@ -1352,9 +1359,10 @@ const EquipementUI = ({
 
   // Inside your component
   const isSerialAlertShown = React.useRef(false);
-
   const handleModelNumberChange = text => {
-    if (text.length >= 50) {
+    const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+    if (formattedText.length >= 50) {
       if (!hasShownAlertRef.current) {
         hasShownAlertRef.current = true;
         Alert.alert(
@@ -1367,27 +1375,33 @@ const EquipementUI = ({
                 hasShownAlertRef.current = false; // Reset when user dismisses alert
               },
             },
-          ],
+          ]
         );
       }
       return;
     }
+
     hasShownAlertRef.current = false; // Reset if text is within limit
+
     const higlitField = highlightedFields.filter(
-      it => it !== equipementUI_keys.Model_Number,
+      it => it !== equipementUI_keys.Model_Number
     );
     setHasEdited(true);
     setHighlightedFields(higlitField);
-    setEquipModel(text);
-    setModel(text);
+    setEquipModel(formattedText);
+    setModel(formattedText);
   };
 
+
   const handleSerialNumberChange = text => {
-    if (text?.length >= 50) {
+    // Prevent leading spaces
+    const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+    if (formattedText?.length >= 50) {
       if (!hasShownAlertRef.current) {
         hasShownAlertRef.current = true;
         Alert.alert(
-          'Maximum Length Exceesded',
+          'Maximum Length Exceeded',
           'Serial Number cannot be longer than 50 characters.',
           [
             {
@@ -1396,21 +1410,23 @@ const EquipementUI = ({
                 hasShownAlertRef.current = false; // Reset when user dismisses alert
               },
             },
-          ],
+          ]
         );
       }
       return;
     }
 
     const updatedHighlightedFields = highlightedFields.filter(
-      it => it !== equipementUI_keys.Serial_Number,
+      it => it !== equipementUI_keys.Serial_Number
     );
+
     hasShownAlertRef.current = false; // Reset if text is within limit
     setHasEdited(true);
     setHighlightedFields(updatedHighlightedFields);
-    setEquipSeqNo(text);
-    setSerial(text);
+    setEquipSeqNo(formattedText);
+    setSerial(formattedText);
   };
+
 
   const isFieldVisible = fieldName => {
     return showHideFields?.some(
@@ -1468,6 +1484,23 @@ const EquipementUI = ({
     }, 300);
   };
 
+
+  const handleEquipmentLocationChange = (text) => {
+  // Remove leading spaces
+  const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+  // Mark as edited
+  setHasEdited(true);
+
+  // Remove 'Equipment_Location' from highlighted fields
+  const updatedHighlightFields = highlightedFields.filter(
+    item => item !== equipementUI_keys.Equipment_Loacation
+  );
+
+  // Update state
+  setHighlightedFields(updatedHighlightFields);
+  setEquipLoc(formattedText);
+};
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? "padding" : 'height'}
@@ -1626,16 +1659,7 @@ const EquipementUI = ({
                               }
                               placeholderTextColor={Colors.black}
                               value={equipLoc}
-                              onChangeText={text => {
-                                setHasEdited(true);
-                                const higlitField = highlightedFields.filter(
-                                  item =>
-                                    item !==
-                                    equipementUI_keys.Equipment_Loacation,
-                                );
-                                setHighlightedFields(higlitField);
-                                setEquipLoc(text);
-                              }}
+                              onChangeText={handleEquipmentLocationChange}
                               onContentSizeChange={e => {
                                 if (equipLoc?.length > 40) {
                                   setEquipmentLocationHeights(

@@ -26,6 +26,7 @@ import {
   ENTERPASSCODE,
   equipmentAssignArr,
   FORGET_PASSWORD,
+  inputErrors,
   loadingMessages,
   manufactureAssignArr,
   TOKEN,
@@ -244,7 +245,8 @@ const Login = ({ navigation, EsLintIssues }) => {
   const onlineLoginHandler = async (res) => {
     if (!res.success) {
       setisvalid(true);
-      seterrTxt(res.reason);
+      // seterrTxt(res.reason);
+      seterrTxt(inputErrors.loginError);
       return;
     }
 
@@ -337,7 +339,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       });
     } else {
       setisvalid(true);
-      seterrTxt('Invalid credentials');
+      seterrTxt(inputErrors.loginError);
     }
   };
 

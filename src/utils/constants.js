@@ -854,6 +854,7 @@ export const tableName = {
 export const inputErrors = {
   phoneNumberInput: 'Please enter a valid phone number',
   emailInput: 'Please enter a valid email',
+  loginError: 'Invalid login credentials',
 };
 
 export const daysOfWeek = [

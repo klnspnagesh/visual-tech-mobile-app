@@ -53,6 +53,7 @@ const AddEquipmentCard = ({
   getWoWfEquipmentList,
   route,
   setBulkSave,
+  bulkSave,
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const eqItem = CommonEquipObj(item);
@@ -201,7 +202,7 @@ const AddEquipmentCard = ({
  
 
   return (
-    <View style={{flex: 1, width: '100%'}}>
+    <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <TouchableOpacity
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
