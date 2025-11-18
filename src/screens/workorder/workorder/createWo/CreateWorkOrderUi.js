@@ -2018,7 +2018,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
             <TouchableOpacity
               onPress={() => expandAllWoSectionsHandle()}
               disabled={Boolean(activeDropdownId)}>
-              <Text style={CreateWoUiStyles.woText(fontSize)}>{title}</Text>
+              <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
             </TouchableOpacity>
           </View>
 

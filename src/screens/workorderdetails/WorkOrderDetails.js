@@ -217,7 +217,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
     const avatariconSizeValue = increaseIconSize(30, iconSize);
   const [dataArr, setDataArr] = useState([]);
-  const [techAvatar, setTechAvatar] = useState('');
   const [selComTypeModal, setSelComTypeModal] = useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
@@ -493,8 +492,6 @@ const [showDots, setShowDots] = useState(false);
   const getWorkOrdersDetails = useCallback(async () => {
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID)
-      const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
-      setTechAvatar(avatar);
 
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
       const parsed = JSON.parse(response[0].work_order_preferences);
@@ -1456,7 +1453,6 @@ useEffect(() => {
                             setTechId(item.id);
                           }}>
                           <View style={WoDetailsStyles.techsborderView}>
-                            {techAvatar ? (
                               <View style={styles.avatarMainView}>
                                 <View style={styles.avatarSubView}>
                                   <Avatar.Text
@@ -1467,9 +1463,7 @@ useEffect(() => {
                                   />
                                 </View>
                               </View>
-                            ) : (
-                              <PersonIcon />
-                            )}
+                         
 
                             <Text
                               numberOfLines={1}
