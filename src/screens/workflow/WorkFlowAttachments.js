@@ -256,7 +256,7 @@ const WorkFlowAttachments = ({
     <View style={styles.flexContainer}>
       {/* First Row */}
       <View style={styles.mainView}>
-        {firstRow?.map((it, index) => (
+        {media?.map((it, index) => (
           <TouchableOpacity
             key={parseInt(it.attachment_name) || index}
             onPress={() => NavigateToImage(it, index)}

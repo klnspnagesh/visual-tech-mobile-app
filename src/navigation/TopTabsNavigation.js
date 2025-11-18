@@ -39,11 +39,11 @@ const WorkFlowComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
   const jobStatus = params?.jobStatus;
 
-  const handleWoStatusFun = (res) => {
+  const handleWoStatusFun = React.useCallback((res) => {
     if (res?.data?.status) {
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
+      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
-  };
+  }, []);
 
   return (
     <WorkFlow
@@ -71,12 +71,20 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
-  const WoStatusFun = res => {
-    if (res?.data?.status) {
-      setParams({ ...params, jobStatus: res?.data?.status });
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
-    }
-  };
+  const WoStatusFun = React.useCallback(
+    (res) => {
+      if (res?.data?.status) {
+        setParams(prev => ({
+          ...prev,
+          jobStatus: res.data.status,
+        }));
+
+        saveUserInLocalStorageAsync(res.data.status, 'PrevS');
+      }
+    },
+    []
+  );
+
   return (
    <SafeAreaView style={styles.MainView} edges={['top']}>
     <DynamicHeader
