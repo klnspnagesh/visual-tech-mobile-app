@@ -453,9 +453,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           }
         />
       )} */}
-
       {woListforFilter?.length > 0 && (
-        <View style={{width: '100%', marginTop: 5}}>
+        <View style={{width: '100%'}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}

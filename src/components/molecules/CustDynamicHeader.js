@@ -1,10 +1,9 @@
-import React ,{useEffect}from 'react';
+import React, {useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
-  Dimensions,
   Alert,
   Platform,
 } from 'react-native';
@@ -12,7 +11,6 @@ import RNFS from 'react-native-fs';
 import {
   FontsValues,
   FontsFamily,
-  paddingValues,
   FlexProps,
   JustifyContentProps,
   IconSizes,
@@ -26,8 +24,6 @@ import {
   CREATEEQUIPMENT,
   TOP_TABS_NAVIGATION,
   notesTagsTypes,
-  Varaitions,
-  WINDOWWIDTH,
   DocumentPickerTabs,
   ADDEQUIPMENT,
 } from '../../utils/constants';
@@ -36,7 +32,6 @@ import Strings from '../../utils/Strings';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {EventRegister} from 'react-native-event-listeners';
 import {useIsFocused} from '@react-navigation/native';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
@@ -58,26 +53,28 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { CustomerTestIds } from '../../utils/AutomationTestId';
-const BackArrow = '../../assets/Images/backArroweimg.png';
+
 
 const CustDynamicHeader = ({route, navigation, title}) => {
-  const [customerTotalData, setcustomerTotalData] = React.useState([]);
-  const [RecVideo, setRecVideo] = React.useState(false);
-  const [videoSwitch, setVideoSwitch] = React.useState(false);
+  const [customerTotalData, setcustomerTotalData] = useState([]);
+  const [RecVideo, setRecVideo] = useState(false);
+  const [videoSwitch, setVideoSwitch] = useState(false);
 
-  const [collapsableValue, setcollapsableValue] = React.useState(true);
+  const [collapsableValue, setcollapsableValue] = useState(true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
-    React.useState(false);
-  const [attachmentPicker, setAttachmentPicker] = React.useState(false);
-  const [cameraLoading, setcameraLoading] = React.useState(false);
+    useState(false);
+  const [cameraLoading, setcameraLoading] = useState(false);
   const isFocused = useIsFocused();
-  const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
-  const [videoModalVisible, setvideoModalVisible] = React.useState(false);
+  const [cameraModalVisible, setcameraModalVisible] = useState(false);
+  const [videoModalVisible, setvideoModalVisible] = useState(false);
   const orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
-  const [cameraSwitch, setcameraSwitch] = React.useState(false);
-  const [custEquipCount, setCustEquipCount] = React.useState(0);
-  const [libraryExpanded, setLibraryExpanded] = React.useState(true);
+  const [cameraSwitch, setcameraSwitch] = useState(false);
+  const [custEquipCount, setCustEquipCount] = useState(0);
+  const [libraryExpanded, setLibraryExpanded] = useState(true);
+
+  const isConnected = useIsConnected();
+
 
   const handleIconPress = () => {
     SubNavigation({
@@ -87,7 +84,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     });
   };
 
-  const isConnected = useIsConnected();
+
   const handleStartRecording = async cameraRef => {
     if (cameraRef.current) {
       try {
@@ -108,7 +105,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       }
     }
   };
-  const iconSizeValue = increaseIconSize(24, iconSize);
+
+
   const handleMediaCaptured = async (video, type) => {
     if (type === 'video') {
       try {
@@ -148,7 +146,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) {}
+      } catch (error) { }
     }
   };
   const refreshnewEquipment = () => {
@@ -166,11 +164,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
               customerAllData.push(results.rows.item(i));
             }
             setcustomerTotalData(customerAllData);
-          } else {
-            /* empty */
-          }
+          } else {}
         },
-        (_, _error) => {},
+        (_, _error) => { },
       );
     });
   };
@@ -377,200 +373,212 @@ const expandAllCustomersHandle = () => {
     setVideoSwitch(!videoSwitch);
   };
 
-  const handleNewStatusPush = _newStatus => {};
+
+  const handleBackPress = () => {
+    const {
+      from_screen,
+      woName,
+      wonum,
+      interfacenumber,
+      custItem,
+      custName,
+      customerDesc,
+      status,
+      params
+    } = route || {};
+
+    const fromScreen = from_screen || params?.from_screen || '';
+
+    switch (fromScreen) {
+      case Strings.WORKORDERLIST:
+        navigation.navigate('BottomtabsNavigation', {
+          screen: 'work order',
+          params: { woName },
+        });
+        return;
+
+      case Strings.FILEROOM:
+        navigation.navigate('BottomtabsNavigation', {
+          screen: Strings.MEDIACENTER,
+        });
+        return;
+
+      case 'equipment':
+        navigation.goBack();
+        return;
+
+      default:
+        SubNavigation({
+          to: TOP_TABS_NAVIGATION,
+          screen: Strings.DETAILS,
+          params: {
+            sono: wonum,
+            interfacenumber,
+            custNo: custItem,
+            customerName: custName,
+            customerDesc,
+            jobStatus: status,
+            woObject: custItem,
+            woName: params?.woName || woName || '',
+          },
+          navigation,
+        });
+        return;
+    }
+  };
+
+
+
+
+  const handleItemPress = useCallback(() => {
+    if (title === 'Library') {
+      toggleLibraryExpand();
+    } else {
+      expandAllCustomersHandle();
+    }
+  }, [title, toggleLibraryExpand, expandAllCustomersHandle]);
+
+
+
+  const renderNameView = useCallback(
+    (item) => (
+      <View style={styles.nameView}>
+        <Text numberOfLines={1} style={styles.title1(fontSize)}>
+          {item?.name}
+        </Text>
+
+        {item?.interface_number ? (
+          <Text numberOfLines={1} style={styles.title2(fontSize)}>
+            ({item?.interface_number})
+          </Text>
+        ) : null}
+      </View>
+    ),
+    [orientation, fontSize]
+  );
+
+
+
+  const handleAddEquipmentPress = () => {
+    if (custEquipCount > 0) {
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {
+          sono: 0,
+          jobStatus: route?.status,
+          custNo: route?.custItem,
+          customerName: route?.custName,
+          interfacenumber: route?.interfacenumber,
+          customerDesc: route?.customerDesc,
+          work_order_workflow_id: 0,
+          workorder_step_id: 0,
+          pageName: 'Customer',
+          creation_type: 'Duplicate',
+          route: route,
+          from_screen: route?.from_screen,
+        },
+      });
+    } else {
+      SubNavigation({
+        to: CREATEEQUIPMENT,
+        navigation: navigation,
+        params: {
+          equipment_id: 0,
+          sono: 0,
+          jobStatus: route?.status,
+          custNo: route?.custItem,
+          customerName: route?.custName,
+          interfacenumber: route?.interfacenumber,
+          customerDesc: route?.customerDesc,
+          work_order_workflow_id: 0,
+          workorder_step_id: 0,
+          type: 'Add',
+          refreshnewEquipment: refreshnewEquipment,
+          pageName: 'Customer',
+          route: route,
+          from_screen: route?.from_screen,
+        },
+      });
+    }
+  };
+
+
+  const GetHeaderAction = ({
+    title,
+    routeStatus,
+  }) => {
+    if (routeStatus === 'COMPL') return null;
+
+    switch (title) {
+      case Strings.TITLECUSTINFO:
+        return (
+          <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
+            <Icon
+              name="pencil"
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              color={Colors.shadow}
+              style={{ height: 24, width: 24 }}
+            />
+          </Pressable>
+        );
+
+      case 'Library':
+        return (
+          <Pressable testID="CustLibAdd" onPress={getActionOnHeader}>
+            <GalleryAddIcon width={25} height={25} />
+          </Pressable>
+        );
+
+      case Strings.TITLECUSTEQUIPMENTS:
+        return (
+          <Pressable testID="CustEqptAdd" onPress={handleAddEquipmentPress}>
+            <AddIcon width={25} height={25} />
+          </Pressable>
+        );
+
+      default:
+        return null;
+    }
+  };
 
   return (
     <>
-      <View>
-        <View style={styles.subView}>
-          <View style={styles.backButtonView}>
-            <TouchableOpacity
-              testID={CustomerTestIds.custHeaderBackButton}
-              onPress={() => {
-                if (
-                  route?.from_screen === Strings.WORKORDERLIST ||
-                  route?.params?.from_screen === Strings.WORKORDERLIST
-                ) {
-                  navigation.navigate('BottomtabsNavigation', {
-                    screen: 'work order',
-                    params: {woName: route?.woName},
-                    navigation: navigation,
-                  });
-                } else if (
-                  route?.from_screen === Strings.FILEROOM ||
-                  route?.params?.from_screen === Strings.FILEROOM
-                ) {
-                  navigation.navigate('BottomtabsNavigation', {
-                    screen: Strings.MEDIACENTER,
-                    params: {},
-                    navigation: navigation,
-                  });
-                } else if (
-                  route?.from_screen === 'equipment' ||
-                  route?.params?.from_screen === 'equipment'
-                ) {
-                  navigation.goBack();
-                } else {
-                  SubNavigation({
-                    to: TOP_TABS_NAVIGATION,
-                    screen: Strings.DETAILS,
-                    params: {
-                      sono: route?.wonum,
-                      interfacenumber: route?.interfacenumber,
-                      custNo: route?.custItem,
-                      customerName: route?.custName,
-                      customerDesc: route?.customerDesc,
-                      jobStatus: route?.status,
-                      woObject: route?.custItem,
-                      woName: route?.params?.woName ?  route?.params?.woName : route?.woName || '',
-                    },
-                    navigation: navigation,
-                  });
-                  // saveFlagForTabRender(true);
-                }
-              }}>
-              <ArrowIcon width={26} height={26} />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.titileView}>
-            {customerTotalData?.map(item => (
-              <View
-                style={{
-                  // backgroundColor: 'red',
-                  flex: 1,
-                  flexDirection: FlexProps.DIRECTIONROW,
-                  justifyContent: 'space-between',
-                }}>
-                <View
-                  style={{
-                    // flex: 1,
-                    // flexDirection: FlexProps.DIRECTIONROW,
-                    // justifyContent: 'space-between',
-                    // backgroundColor: 'red',
-                    width: '70%',
-                  }}>
-                  <View style={styles.custTitleView(orientation)}>
-                    {(title === Strings.TITLECUSTEQUIPMENTS || title === Strings.TITLECUSTSETTINGS) ? (
-                      // Render without TouchableOpacity
-                      <View style={styles.nameView(orientation)}>
-                        <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                          {item?.name}
-                        </Text>
-                         {Boolean(item?.interface_number)
-                              && (
-                                <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                                  ({item.interface_number})
-                                </Text>
-                              )}
+      <View style={styles.subView}>
 
-                      </View>
-                    ) : (
-                      // Render with TouchableOpacity
-                      <TouchableOpacity
-                        onPress={() => {
-                          if (title === 'Library') {
-                            toggleLibraryExpand();
-                          } else {
-                            expandAllCustomersHandle();
-                          }
-                        }}>
-                        <View style={styles.nameView(orientation)}>
-                          <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                            {item?.name}
-                          </Text>
-                            {Boolean(item?.interface_number)
-                              && (
-                                <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                                  ({item.interface_number})
-                                </Text>
-                              )}
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                </View>
-                <View style={styles.rightSideView(orientation)}>
-                  {route?.status === 'COMPL' ? (
-                    ''
-                  ) : (
-                    <View
-                      style={
-                        {
-                          // backgroundColor: 'blue',
-                          // justifyContent: 'flex-end',
-                        }
-                      }>
-                      {title === Strings.TITLECUSTINFO ? (
-                        <TouchableOpacity testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-                          <Icon
-                            name={'pencil'}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            color={Colors.shadow}
-                            style={{height: 24, width: 24}}
-                          />
-                        </TouchableOpacity>
-                      ) : title === 'Library' ? (
-                        <TouchableOpacity testID='CustLibAdd' onPress={() => getActionOnHeader()}>
-                          <GalleryAddIcon width={26} height={26} />
-                        </TouchableOpacity>
-                      ) : title === Strings.TITLECUSTEQUIPMENTS ? (
-                        <TouchableOpacity testID='CustEqptAdd'
-                          onPress={() => {
-                            if (custEquipCount > 0) {
-                              SubNavigation({
-                                to: ADDEQUIPMENT,
-                                navigation: navigation,
-                                params: {
-                                  sono: 0,
-                                  jobStatus: route?.status,
-                                  custNo: route?.custItem,
-                                  customerName: route?.custName,
-                                  interfacenumber: route?.interfacenumber,
-                                  customerDesc: route?.customerDesc,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  pageName: 'Customer',
-                                  creation_type: 'Duplicate',
-                                  route: route,
-                                  from_screen: route?.from_screen,
-                                },
-                              });
-                            } else {
-                              SubNavigation({
-                                to: CREATEEQUIPMENT,
-                                navigation: navigation,
-                                params: {
-                                  equipment_id: 0,
-                                  sono: 0,
-                                  jobStatus: route?.status,
-                                  custNo: route?.custItem,
-                                  customerName: route?.custName,
-                                  interfacenumber: route?.interfacenumber,
-                                  customerDesc: route?.customerDesc,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  type: 'Add',
-                                  refreshnewEquipment: refreshnewEquipment,
-                                  pageName: 'Customer',
-                                  route: route,
-                                  from_screen: route?.from_screen,
-                                },
-                              });
-                            }
-                          }}>
-                          <AddIcon width={26} height={26} />
-                        </TouchableOpacity>
-                      ) : (
-                        ''
-                      )}
-                    </View>
-                  )}
-                </View>
-              </View>
-            ))}
-          </View>
+        <Pressable style={styles.backButtonView}
+          testID={CustomerTestIds.custHeaderBackButton}
+          onPress={handleBackPress}>
+          <ArrowIcon width={26} height={26} />
+        </Pressable>
+
+        {customerTotalData?.map((item, index) => {
+          const content = renderNameView(item);
+          const isEquipmentOrSettings =
+            title === Strings.TITLECUSTEQUIPMENTS || title === Strings.TITLECUSTSETTINGS;
+
+          return (
+            <View key={item?.id || index} style={styles.rowContainer}>
+              {isEquipmentOrSettings ? content : (
+                <Pressable onPress={() => handleItemPress(item)}>
+                  {content}
+                </Pressable>
+              )}
+            </View>
+          );
+        })}
+
+
+        <View style={styles.iconsView}>
+          <GetHeaderAction
+            title={title}
+            routeStatus={route?.status}
+          />
         </View>
-        <View style={styles.borderLine(orientation)} />
+
+      </View>
+
+        <View style={styles.borderLine} />
 
         {detailsHeaderModalVisable && (<AttachPickerModal
           handleAttachPickerModal={() => setDetailsHeaderModalVisable(false)}
@@ -579,7 +587,7 @@ const expandAllCustomersHandle = () => {
           route={{
             ...route,
             sono: route?.wonum,
-            wonum: undefined, // optionally remove wonum
+            wonum: undefined,
           }}
           selectedStep={''}
           handleimg={handleimgChange}
@@ -613,40 +621,20 @@ const expandAllCustomersHandle = () => {
           RecVideo={RecVideo}
           cameraFlip={videoSwitch}
         />
-      </View>
     </>
   );
 };
 export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
-  custTitleView: orientation => ({
-    // width: orientation === Varaitions.LANDSCAPE ? '90%' : '70.5%',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'red,',
-  }),
-
-  nameView: orientation => ({
-    flexDirection: 'row',
-     marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '10%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  }),
-  flexDir: {flexDirection: FlexProps.DIRECTIONROW},
-
-  image: {
-    marginTop: 2,
-    marginRight: 3,
-    resizeMode: 'contain',
-    width: 20,
-    height: 20,
+  nameView: {
+    flexDirection: FlexProps.DIRECTIONROW
   },
   title2: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 5,
+    marginTop: 6,
     marginLeft: 3,
   }),
   title1: fontSize => ({
@@ -658,42 +646,30 @@ const styles = StyleSheet.create({
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    width: '100%',
     height: 30,
-    // backgroundColor: 'orange',
-    alignItems: alignProps.ITEMSCENTER,
   },
-  borderLine: orientation => ({
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
-        : WINDOWWIDTH,
+  borderLine: {
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
-  }),
-  mainView: {marginTop: 20},
-
-
-  titileView: {
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   backButtonView: {
     height: 30,
-    alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal: 7,
-    // backgroundColor: 'red',
+    flex: 0.1,
   },
-  rightSideView: orientation => ({
+  rowContainer: {
     height: 30,
-    // width: orientation === Varaitions.LANDSCAPE ? '12%' : '8%',
-    alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    // backgroundColor: 'orange',
-    width: 30,
-  }),
-
-
+    alignItems: alignProps.ITEMSCENTER,
+    flex: 0.8,
+  },
+  iconsView: {
+    height: 30,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    flex: 0.1
+  }
 });
