@@ -15,7 +15,7 @@ import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 
 const MultipleChoiceComponent = ({item,handleCheckbox,completeStepLevel, it, sono,
-    route,navigation,replaceWorkflowStep
+    route,navigation
 }) => {
     const { fontSize } = useFontSize()
  return (
@@ -57,36 +57,29 @@ const MultipleChoiceComponent = ({item,handleCheckbox,completeStepLevel, it, son
               </View>
 
 
-              
-              <RadioFormComponent
-                isMultiForm={true}
-                item={item}
-                completeStepLevel={completeStepLevel}
-                it={it}
-                sono={sono}
 
-              />
-              
-            <RenderNoteComponent
-                        completeStepLevel={completeStepLevel}
-                it={it}
-                item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
-                route={route}
-                sono={sono}
-                        />
-        
-            
-              <RenderWorkFlowAttachments
-                       navigation={navigation}
-                                          route={route}
-                                          sono={sono}                                                                       
-                                          completeStepLevel={completeStepLevel}
-                                          it={it}
-                                          item={item}
-                                          replaceWorkflowStep={replaceWorkflowStep}
-             
-                         />
+     <RadioFormComponent
+       isMultiForm={true}
+       item={item}
+       completeStepLevel={completeStepLevel}
+       sono={sono}
+     />
+
+     <RenderNoteComponent
+       completeStepLevel={completeStepLevel}
+       item={item}
+       route={route}
+       sono={sono}
+     />
+
+
+     <RenderWorkFlowAttachments
+       navigation={navigation}
+       route={route}
+       sono={sono}
+       completeStepLevel={completeStepLevel}
+       item={item}
+     />
  
               
             </View>

@@ -66,7 +66,7 @@ export default function ViewFormIconButton({
         workorder_step_id: wostepid,
       } = item;
 
-      const dataFlag = checkStepRules({ item, flag: true, replaceWorkflowStep, it: formItem, autoCheck: item?.type !== ContentTypes.CHECKBOX, });
+      const dataFlag = checkStepRules({ item, autoCheck: item?.type !== ContentTypes.CHECKBOX });
 
       try {
         const masterFieldData = await getAllMasterfields();

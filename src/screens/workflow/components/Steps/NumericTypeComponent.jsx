@@ -28,7 +28,7 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 
 
 const NumericTypeComponent = ({item, handleCheckbox, route, sono , navigation,
-    completeStepLevel,replaceWorkflowStep, it
+    completeStepLevel,
 }) => {
   const orientation = HandleModeChange()
   const { fontSize } = useFontSize();
@@ -1601,25 +1601,21 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                 </View>
                
   
-                   <RenderNoteComponent
-                    completeStepLevel={completeStepLevel}
-                it={it}
-                item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
-                route={route}
-                sono={sono}
-                    />
-              
-                
-                   <RenderWorkFlowAttachments
-                        navigation={navigation}
-                                          route={route}
-                                          sono={sono}                                                                          
-                                          completeStepLevel={completeStepLevel}
-                                          it={it}
-                                          item={item}
-                                          replaceWorkflowStep={replaceWorkflowStep}
-                    />
+        <RenderNoteComponent
+            completeStepLevel={completeStepLevel}
+            item={item}
+            route={route}
+            sono={sono}
+        />
+
+
+        <RenderWorkFlowAttachments
+            navigation={navigation}
+            route={route}
+            sono={sono}
+            completeStepLevel={completeStepLevel}
+            item={item}
+        />
   
            
               </View>

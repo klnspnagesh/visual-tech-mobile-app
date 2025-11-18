@@ -18,11 +18,16 @@ import EquipmentCard from '../../../equipment/components/EquipmentCard'
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils'
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
+import useWorkflowStore from '../../WorkflowStore/stores/workflowStore'
 
 
-const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepLevel, replaceWorkflowStep,handleCheckbox, it,
+const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepLevel, handleCheckbox, 
     sono
 }) => {
+
+  const { workflowsById } = useWorkflowStore.getState();
+const EquipmentSection = workflowsById[item.work_order_workflow_id] || [];
+
       const { setworkflows, setWorkOrderList,} = useTabData();
     const { fontSize, iconSize } = useFontSize();
     const equipmentIconPressHandler = () => {
@@ -100,7 +105,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                        
                         <CheckMarakIconComponent
                             item={item}
-                            section={it}
+                            section={EquipmentSection}
                             handleCheckbox={handleCheckbox}
                             />
                     </View>
@@ -112,23 +117,21 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                 <View style={WorkFlowStyles.textInptStyle}>
                   <View style={WorkFlowStyles.searchandtextView} />
                 </View>
-                <RenderNoteComponent
-                                         completeStepLevel={completeStepLevel}
-                it={it}
-                item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
-                route={route}
-                sono={sono}
-                                        />
+        <RenderNoteComponent
+          completeStepLevel={completeStepLevel}
+          item={item}
+          route={route}
+          sono={sono}
+        />
   
                 <View style={WorkFlowStyles.scanView}>
                   <Text
                     style={[WorkflowLatestStyles.instructionStyle(fontSize)]}>
                     Content :
                   </Text>
-                  {it?.Equipments.length > 0 ? (
+                  {EquipmentSection?.Equipments.length > 0 ? (
                     <View style={WorkFlowStyles.addedEquipCard}>
-                      {it?.Equipments?.map((item, eindex) => (
+                      {EquipmentSection?.Equipments?.map((item, eindex) => (
                         <EquipmentCard
                           key={eindex}
                           item={item}
@@ -136,9 +139,8 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                           route={route}
                           equipmentUpdate={equipmentUpdate}
                           referencetype={'workflows'}
-                          work_order_workflow_id={it?.work_order_workflow_id}
+                          work_order_workflow_id={EquipmentSection?.work_order_workflow_id}
                           deleteProp={equipmentDeleteProp.workflow}
-                          section={it}
                         />
                       ))}
                     </View>
@@ -167,17 +169,14 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
                     </View>
                   )}
                 </View>
-            
-                  <RenderWorkFlowAttachments
-                                             navigation={navigation}
-                                          route={route}
-                                          sono={sono}                                                                     
-                                          completeStepLevel={completeStepLevel}
-                                          it={it}
-                                          item={item}
-                                          replaceWorkflowStep={replaceWorkflowStep}
-                              
-                                          />
+
+        <RenderWorkFlowAttachments
+          navigation={navigation}
+          route={route}
+          sono={sono}
+          completeStepLevel={completeStepLevel}
+          item={item}
+        />
   
             
               </View>

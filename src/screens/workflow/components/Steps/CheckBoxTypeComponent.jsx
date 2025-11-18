@@ -16,7 +16,7 @@ import { useFontSize } from '../../../../components/FontSizeContext'
 import Checkbox from '../../../../assets/Images/CheckboxStep.svg';
 
 const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
-  completeStepLevel, it, replaceWorkflowStep
+  completeStepLevel
 }) => {
   const { iconSize } = useFontSize();
   return (
@@ -44,22 +44,17 @@ const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
             <CheckMarakIconComponent
               item={item}
               handleCheckbox={handleCheckbox}
-
             />
           </View>
         </View>
       </View>
 
       <StepInstruction item={item} />
-
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
-        it={it}
         item={item}
-        replaceWorkflowStep={replaceWorkflowStep}
         route={route}
         sono={sono}
-
       />
 
 
@@ -68,12 +63,8 @@ const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
         route={route}
         sono={sono}
         completeStepLevel={completeStepLevel}
-        it={it}
         item={item}
-        replaceWorkflowStep={replaceWorkflowStep}
       />
-
-
 
     </View>
   )

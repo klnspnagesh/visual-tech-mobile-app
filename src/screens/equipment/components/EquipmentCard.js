@@ -72,7 +72,6 @@ const EquipmentCard = ({
   work_order_workflow_id,
   taglistupdate,
   deleteProp,
-  section,
 }) => {
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
@@ -185,7 +184,7 @@ const [showDots, setShowDots] = useState(false);
                getEquipmentTags();
       }
     }
-  }, [section]);
+  }, [getFlagForSocketRender]);
 
   useFocusEffect(useCallback(()=>{
      getEquipmentTags();
@@ -228,7 +227,7 @@ const [showDots, setShowDots] = useState(false);
   useEffect(() => {
     checkMemoryBoard();
     manualsCount();
-  }, [item, route?.params?.sono, checkMemoryBoard,section]);
+  }, [item, route?.params?.sono, checkMemoryBoard]);
 
       const checkMemoryBoard = async () => {
       const flag = await findByEquipmentRcentViewExists(

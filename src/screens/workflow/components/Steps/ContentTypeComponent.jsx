@@ -11,7 +11,7 @@ import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
-const ContentTypeComponent = ({ item, handleCheckbox, sono, route, navigation,completeStepLevel,replaceWorkflowStep, it
+const ContentTypeComponent = ({ item, handleCheckbox, sono, route, navigation,completeStepLevel,
 }) => {
     return (<View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
         <View style={WorkFlowStyles.mainItemView}>
@@ -49,28 +49,20 @@ const ContentTypeComponent = ({ item, handleCheckbox, sono, route, navigation,co
 
 
         <RenderNoteComponent
-             completeStepLevel={completeStepLevel}
-                it={it}
-                item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
-                route={route}
-                sono={sono}
+            completeStepLevel={completeStepLevel}
+            item={item}
+            route={route}
+            sono={sono}
         />
 
 
         <RenderWorkFlowAttachments
-             navigation={navigation}
-                                          route={route}
-                                          sono={sono}                                                                       
-                                          completeStepLevel={completeStepLevel}
-                                          it={it}
-                                          item={item}
-                                          replaceWorkflowStep={replaceWorkflowStep}
-
-
+            navigation={navigation}
+            route={route}
+            sono={sono}
+            completeStepLevel={completeStepLevel}
+            item={item}
         />
-
-
 
     </View>)
 }

@@ -14,8 +14,8 @@ import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import ViewFormButtonComponent from './ViewFormButtonComponent';
 
-const CompleteFormComponent = ({ item, handleCheckbox, replaceWorkflowStep, route, sono,
-    navigation, completeStepLevel, it
+const CompleteFormComponent = ({ item, handleCheckbox, route, sono,
+    navigation, completeStepLevel
 }) => {
     const { fontSize } = useFontSize();
 
@@ -51,37 +51,30 @@ const CompleteFormComponent = ({ item, handleCheckbox, replaceWorkflowStep, rout
             </View>
 
 
-             <ViewFormButtonComponent
-                    
-                    item={item}
-                    it={it}
-                    sono={sono}
-                    completeStepLevel={completeStepLevel}
-                    replaceWorkflowStep={replaceWorkflowStep}
-                    isCompleteFormComponent={true}
-                    interfacenumber={route?.params?.interfacenumber}
-                    navigation={navigation}
-                  />
-
-            <RenderNoteComponent
-                completeStepLevel={completeStepLevel}
-                it={it}
+            <ViewFormButtonComponent
                 item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
-                route={route}
                 sono={sono}
-            />
-
-
-            <RenderWorkFlowAttachments
+                completeStepLevel={completeStepLevel}
+                isCompleteFormComponent={true}
+                interfacenumber={route?.params?.interfacenumber}
                 navigation={navigation}
-                route={route}
-                sono={sono}
-                completeStepLevel={completeStepLevel}
-                it={it}
-                item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
             />
+
+        <RenderNoteComponent
+            completeStepLevel={completeStepLevel}
+            item={item}
+            route={route}
+            sono={sono}
+        />
+
+
+        <RenderWorkFlowAttachments
+            navigation={navigation}
+            route={route}
+            sono={sono}
+            completeStepLevel={completeStepLevel}
+            item={item}
+        />
 
         </View>
     )

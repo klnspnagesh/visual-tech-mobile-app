@@ -16,13 +16,11 @@ import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 const WorkFlowSteps = React.memo(
   ({
     stepId,
-    selectedSection,
     handleCheckbox,
     navigation,
     route,
     sono,
     completeStepLevel,
-    replaceWorkflowStep,
     completeworkflowLevel,
   }) => {
     // ✅ Subscribe only to this step
@@ -49,13 +47,11 @@ const WorkFlowSteps = React.memo(
           <ContentTypeComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -64,13 +60,11 @@ const WorkFlowSteps = React.memo(
           <NumericTypeComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -79,13 +73,11 @@ const WorkFlowSteps = React.memo(
           <CompleteFormComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -94,13 +86,11 @@ const WorkFlowSteps = React.memo(
           <TableComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -109,13 +99,11 @@ const WorkFlowSteps = React.memo(
           <MultipleChoiceComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -124,13 +112,11 @@ const WorkFlowSteps = React.memo(
           <YesNoSelectionComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -139,13 +125,11 @@ const WorkFlowSteps = React.memo(
           <WorkFlowCreateEquipmentComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -154,13 +138,11 @@ const WorkFlowSteps = React.memo(
           <CheckBoxTypeComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -169,13 +151,11 @@ const WorkFlowSteps = React.memo(
           <CreateSeriesComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
             }}
           />
         );
@@ -184,13 +164,11 @@ const WorkFlowSteps = React.memo(
           <SignatureComponent
             handleCheckbox={handleCheckbox}
             item={step}
-            it={selectedSection}
             {...{
               navigation,
               route,
               sono,
               completeStepLevel,
-              replaceWorkflowStep,
               completeworkflowLevel
             }}
           />

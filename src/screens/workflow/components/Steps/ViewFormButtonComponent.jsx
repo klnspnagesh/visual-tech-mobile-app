@@ -28,7 +28,7 @@ import { checkForIncompletedSteps } from '../../../../sqlDatabase/LocalDbCompone
 
 
 
-const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,replaceWorkflowStep, isCompleteFormComponent,interfacenumber,completeworkflowLevel}) => {
+const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber,completeworkflowLevel}) => {
     const [loading, setLoading] = useState(false);
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -108,9 +108,6 @@ const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,repl
       // Check and complete step if needed
       const dataFlag = checkStepRules({
         item: stepUpdate,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
         autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
       });
 
@@ -280,9 +277,6 @@ const closeSignatureModal = () => {
   const checkCommonStepRules = (woItem) => {
     const dataFlag = checkStepRules({
       item: woItem,
-      flag: true,
-      replaceWorkflowStep,
-      it,
       autoCheck: woItem?.type !== ContentTypes.CHECKBOX,
     });
     return dataFlag;
@@ -359,8 +353,7 @@ const closeSignatureModal = () => {
         calculationFields,
         remoteFields,
         navigation,
-        replaceWorkflowStep,
-        it,
+        // it
         setShowMessage,
         setMessageModalVisible,
       );

@@ -1252,7 +1252,7 @@ const completeStepLevel = async specificStep => {
 
       const isStepValid =
         !step.step_required ||
-        checkStepRules({ item: step, isConnected: internetConnection });
+        checkStepRules({ item: step });
 
       const areChildrenValid =
         step.childrenIds?.length > 0
@@ -1318,10 +1318,6 @@ const areAllNonRqudStepsCompleted = (parentStep) => {
   });
 };
 
-
-  const replaceWorkflowStep = (workflow) => {
-    const softRelaod = areAllRequiredStepsCompleted(workflow);
-  }
 
 
 const updateForcedSteps = (stepIds, WoWfSpId, updateStep) => {
@@ -1617,7 +1613,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           completeStepLevel={completeStepLevel}
           handleTagDeletePush={handleTagDeletePush}
     handleCheckbox={handleCheckbox}
-    replaceWorkflowStep={replaceWorkflowStep}
     handleWoStatusFun={handleWoStatusFun}
     backwardworkflowfun={backwardworkflowfun}
     completeworkflowLevel={completeworkflowLevel}
@@ -1790,7 +1785,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     //temp
 
     handleCheckbox,
-    replaceWorkflowStep,
     completeworkflowLevel,
   }) => {
 const {
@@ -2171,7 +2165,6 @@ const {
                   completeStepLevel={completeStepLevel}
                   interfacenumber={route?.params?.interfacenumber}
                   viewFormRequired={analyzedData?.viewFormRequired}
-                  replaceWorkflowStep={replaceWorkflowStep}
                 />
                   {createEqpenable === true && (
                     <View style={styles.addequipmentimg}>
@@ -2302,7 +2295,7 @@ const {
   //             handleCheckbox={handleCheckbox}
   //             item={childItem}
   //             navigation={navigation}
-  //             replaceWorkflowStep={replaceWorkflowStep}
+  //          
   //             route={route}
   //             sono={sono} 
   //             selectedSection={section}                  
@@ -2325,13 +2318,11 @@ const SectionRenderItems = React.memo(({ item: stepId, section }) => {
         <View pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
           <WorkFlowSteps
             stepId={stepId}
-            selectedSection={section.wf}
             handleCheckbox={handleCheckbox}
             navigation={navigation}
             route={route}
             sono={sono}
             completeStepLevel={completeStepLevel}
-            replaceWorkflowStep={replaceWorkflowStep}
             completeworkflowLevel={completeworkflowLevel}
           />
         </View>
@@ -2346,13 +2337,11 @@ const SectionRenderItems = React.memo(({ item: stepId, section }) => {
               <View style={styles.ChildrenStepsContainer}>
                 <WorkFlowSteps
                   stepId={childId}
-                  selectedSection={section.wf}
                   handleCheckbox={handleCheckbox}
                   navigation={navigation}
                   route={route}
                   sono={sono}
                   completeStepLevel={backwardworkflowfun}
-                  replaceWorkflowStep={replaceWorkflowStep}
                 />
                 <View style={WorkFlowStyles.labelGap} />
               </View>

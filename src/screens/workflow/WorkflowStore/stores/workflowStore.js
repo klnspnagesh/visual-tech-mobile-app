@@ -18,10 +18,14 @@ const useWorkflowStore = create(
     fetchWorkflows: async sono => {
       set({loading: true, initialLoading: true});
       try {
-        const {workflows, stepsById, stepsByWorkflowId} =
+        const {workflows, stepsById, stepsByWorkflowId, } =
           await fetchNormalizedWorkflows(sono);
 
-        set({workflows, stepsById, stepsByWorkflowId});
+        set({
+          workflows, stepsById, stepsByWorkflowId, workflowsById: Object.fromEntries(
+            workflows.map(w => [w.work_order_workflow_id, w])
+          )
+        });
       } catch (error) {
         console.error('Fetch error in fetchWorkflows:', error);
       } finally {
@@ -107,7 +111,7 @@ const useWorkflowStore = create(
         console.error('Error in batchUpdateWorkflows:>>>????', err);
       }
     },
-
+    getChildrenOf: (stepId) => { const step = get().stepsById[stepId]; return step?.childrenIds || []; },
     // ────────────────────────────────
     // 🔁 Update a single step
     // ────────────────────────────────

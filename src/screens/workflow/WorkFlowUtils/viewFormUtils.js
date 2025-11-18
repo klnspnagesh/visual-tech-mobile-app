@@ -415,8 +415,7 @@ export const getPdfmapping_fields = async(
     calculationFields,
     remoteFields,
     navigation,
-    replaceWorkflowStep,
-    it,
+    // it
   ) => {
     const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -947,8 +946,7 @@ export const getPdfmapping_fields = async(
             // mappingPdf: mappings.pdf,
             ////////////////
             workorder: workorderId,
-            replaceWorkflowStep: replaceWorkflowStep,
-            it: it,
+            // it: it,
             workflow_step_id: step,
             workorder_workflow: workorder_workflow_id,
             workflow_id: workflow_id,

@@ -77,16 +77,16 @@
 // };
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../utils/constants';
+import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 
 export const checkStepRules = ({
   item,
-  flag,
-  replaceWorkflowStep,
-  it,
   autoCheck,
-  isConnected,
 }) => {
-  
+const { workflowsById } = useWorkflowStore.getState();
+const Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
+
+
   const choiceId = item?.choice_result
   const matchedChoice = item?.step_choice.find(
   (item) => item.choice_id === choiceId)
@@ -119,7 +119,7 @@ export const checkStepRules = ({
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note) ||
     (item.type === ContentTypes.CREATEEQUIPMENT &&
-      it?.Equipments?.length > 0) ||
+      Equipments?.length > 0) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
     (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
@@ -143,15 +143,12 @@ export const checkStepRules = ({
   // Step is required and all validations pass
   if (stepRequired) {
     if (isNoteValid && isImageValid && isContentValid) {
-      if (flag) {
         if (
           item.type === ContentTypes.CREATESERIES &&
           item.children?.length > 0
         ) {
           return areChildrenValid(item.children);
         }
-        replaceWorkflowStep(it, item);
-      }
       return true;
     }
   }

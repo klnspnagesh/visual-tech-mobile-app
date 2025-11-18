@@ -125,7 +125,6 @@ const PdfComView = ({route, navigation}) => {
     step,
     workorder_workflow_id,
     workflow_id,
-    replaceWorkflowStep,
     it,
   ) => {
     try {
@@ -490,11 +489,7 @@ const PdfComView = ({route, navigation}) => {
                           workorder_workflow_step_notes: [],
                         },
                       },
-                      flag: true,
-                      replaceWorkflowStep: replaceWorkflowStep,
-                      it: it,
                       autoCheck: true,
-                      isConnected: isConnected,
                     });
                     if (!check && !checkBoxStep) {
                       try {
@@ -554,11 +549,7 @@ const PdfComView = ({route, navigation}) => {
 
               const check = checkStepRules({
                 item: matched_item,
-                flag: true,
-                replaceWorkflowStep: replaceWorkflowStep,
-                it: it,
                 autoCheck: true,
-                isConnected: isConnected,
               });
               if (fieldValue !== '') {
                 if (check) {
@@ -596,11 +587,7 @@ const PdfComView = ({route, navigation}) => {
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
               const check = checkStepRules({
                 item: matched_item,
-                flag: true,
-                replaceWorkflowStep: replaceWorkflowStep,
-                it: it,
                 autoCheck: true,
-                isConnected: isConnected,
               });
 
               let choices;
@@ -632,11 +619,7 @@ const PdfComView = ({route, navigation}) => {
                       ...matched_item,
                       choice_result: String(choices['workflow_step_choice_id']),
                     },
-                    flag: true,
-                    replaceWorkflowStep: replaceWorkflowStep,
-                    it: it,
                     autoCheck: true,
-                    isConnected: isConnected,
                   });
                   check === true
                     ? await updateStepComplete(
@@ -705,11 +688,7 @@ const PdfComView = ({route, navigation}) => {
                   if (allUnchecked) {
                     const check = checkStepRules({
                       item: {...matched_item, choice_result: null},
-                      flag: true,
-                      replaceWorkflowStep: replaceWorkflowStep,
-                      it: it,
                       autoCheck: true,
-                      isConnected: isConnected,
                     });
                     const updatedObject = {
                       ...woStep,
@@ -778,11 +757,7 @@ const PdfComView = ({route, navigation}) => {
                     ...matched_item,
                     choice_result: String(choices['workflow_step_choice_id']),
                   },
-                  flag: true,
-                  replaceWorkflowStep: replaceWorkflowStep,
-                  it: it,
                   autoCheck: true,
-                  isConnected: isConnected,
                 });
                 check === true
                   ? await updateStepComplete(
@@ -796,11 +771,7 @@ const PdfComView = ({route, navigation}) => {
               } else if (fieldValue?.length <= 0 || fieldValue === '') {
                 const check = checkStepRules({
                   item: {...matched_item, choice_result: null},
-                  flag: true,
-                  replaceWorkflowStep: replaceWorkflowStep,
-                  it: it,
                   autoCheck: true,
-                  isConnected: isConnected,
                 });
                 const updatedObject = {
                   ...woStep,
@@ -861,8 +832,6 @@ const PdfComView = ({route, navigation}) => {
         workflow_step_id,
         workorder_workflow,
         workflow_id,
-        route?.params?.replaceWorkflowStep,
-        route?.params?.it,
       );
 
       if (pdfMapping?.success === false) {

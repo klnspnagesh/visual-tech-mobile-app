@@ -15,7 +15,7 @@ import { ContentTypes } from '../../../../utils/constants';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 
 
-const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replaceWorkflowStep }) => {
+const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
   const [localdbnotes, setlocaldbnotes] = useState([])
   const { fontSize } = useFontSize();
   const isFocused = useIsFocused()
@@ -124,11 +124,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
     noteDataSetHandler(stepUpdate?.notes?.workorder_workflow_step_notes);
     const checkFlag = checkStepRules({
       item: stepUpdate,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
       autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
-      isConnected: isConnected,
     });
     if (checkFlag) {
       const { numeric_unit, content_note, workorder_step_id } = stepUpdate;

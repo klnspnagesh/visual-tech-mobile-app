@@ -22,7 +22,7 @@ import {Video} from 'react-native-compressor';
 import { EventRegister } from 'react-native-event-listeners';
 
 const RenderWorkFlowAttachments = ({route,
-   navigation, sono, item,replaceWorkflowStep,it,
+   navigation, sono, item,
   completeStepLevel,  }) => {
     const [attachPickerModal, setAttachPickerModal] = useState(false)
     const [workOrderAttachments, setWorkOrderAttachments] = useState([]);
@@ -89,9 +89,6 @@ const RenderWorkFlowAttachments = ({route,
         setWorkOrderAttachments(stepUpdate?.attachment_list);
         const dataFlag = checkStepRules({
           item: stepUpdate,
-          flag: true,
-          replaceWorkflowStep: replaceWorkflowStep,
-          it: it,
           autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
         });
     
@@ -261,11 +258,7 @@ const RenderWorkFlowAttachments = ({route,
       
           const checkFlag = checkStepRules({
             item: stepUpdate,
-            flag: true,
-            replaceWorkflowStep: replaceWorkflowStep,
-            it: it,
             autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-            isConnected: isConnected,
           });
           if (checkFlag) {
             const {numeric_unit, content_note, workorder_step_id} = item;

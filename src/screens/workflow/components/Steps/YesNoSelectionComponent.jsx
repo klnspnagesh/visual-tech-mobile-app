@@ -62,36 +62,28 @@ const YesNoSelectionComponent = ({ item, replaceWorkflowStep, handleCheckbox,
                 </Text>
               </View>
 
-            <RadioFormComponent
-                isMultiForm={false}
-                item={item}
-                completeStepLevel={completeStepLevel}
-                it={it}
-                sono={sono}
-            />
+      <RadioFormComponent
+        isMultiForm={false}
+        item={item}
+        completeStepLevel={completeStepLevel}
+        sono={sono}
+      />
 
-            <RenderNoteComponent
-            completeStepLevel={completeStepLevel}
-                it={it}
-                item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
-                route={route}
-                sono={sono}
-
-            />
-             
-            <RenderWorkFlowAttachments
-                navigation={navigation}
-                                          route={route}
-                                          sono={sono}                                                                    
-                                          completeStepLevel={completeStepLevel}
-                                          it={it}
-                                          item={item}
-                                          replaceWorkflowStep={replaceWorkflowStep}
+      <RenderNoteComponent
+        completeStepLevel={completeStepLevel}
+        item={item}
+        route={route}
+        sono={sono}
+      />
 
 
-            />
-
+      <RenderWorkFlowAttachments
+        navigation={navigation}
+        route={route}
+        sono={sono}
+        completeStepLevel={completeStepLevel}
+        item={item}
+      />
              
             </View>
             )
