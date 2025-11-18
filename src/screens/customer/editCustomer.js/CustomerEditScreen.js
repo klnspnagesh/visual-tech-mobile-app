@@ -41,7 +41,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {customerEditFunAsync} from '../../../services/CustomerService';
+import {customerEditFunAsync, updateCustomerPrimaryContact} from '../../../services/CustomerService';
 import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
@@ -65,6 +65,10 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { CustomerTestIds } from '../../../utils/AutomationTestId';
+import AddIcon from '../../../assets/Images/plus.svg'
+import { SubNavigation } from '../../../navigation/SubNavigation';
+import { updateCustomerContactId } from '../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -93,13 +97,14 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [custAdditionalFields, setcustAdditionalFields] = React.useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
-  const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
+  const [custPrimaryContact, setCustPrimaryContact] = useState({});
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const DimensionsHeight = useWindowDimensions().height;
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
+  const [createCnctenable, setCreateCnctenable] = useState(false);
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -107,7 +112,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   let orientation = HandleModeChange();
     const {saveFlagForTabRender} = useTabData();
 
-
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
 const onChangeTextHandler = (text, item) => {
@@ -415,6 +420,15 @@ const onChangeTextHandler = (text, item) => {
       customerData,
       custAdditionalFields,
     );
+    const inputObj = {
+      customer_id: customerData.customer_id,
+      contact_id: customerData.contact_id,
+    }
+    await updateCustomerPrimaryContact(inputObj);
+    await updateCustomerContactId(
+      MathTruncHandler(customerData.customer_id),
+      MathTruncHandler(customerData.contact_id),
+    );
 
     if (custRes.success) {
       navigation.goBack();
@@ -441,13 +455,16 @@ const onChangeTextHandler = (text, item) => {
   useEffect(() => {
     const getContactData = async () => {
       try {
+        const create_contact = await getUserFromStorageAsync('create_contact');
+        setCreateCnctenable(create_contact);
         const res = await getContactList(custNo);
         const updatedContacts = await fetchFormattedPhone(res);
-        setcustomerAllContactsList(updatedContacts);
+        const primaryContact = updatedContacts?.find(contact => contact?.contact_id == customerData?.contact_id);
+        setCustPrimaryContact(primaryContact || {});
       } catch (error) {}
     };
     getContactData();
-  }, [custNo]);
+  }, [custNo,customerData]);
 
 const fetchFormattedPhone = async (contactList) => {
   try {
@@ -479,7 +496,7 @@ const fetchFormattedPhone = async (contactList) => {
 };
 
   const setNewContact = item => {
-    setcustomerAllContactsList(contactList => [item, ...contactList]);
+    setCustPrimaryContact(item || {});
   };
 
   const handleEditDetails = data => {
@@ -656,6 +673,27 @@ const fetchFormattedPhone = async (contactList) => {
   }));
 };
 
+  const handleCustomerContacts = () => {
+    SubNavigation({
+      to: 'CustomerContacts',
+      navigation: navigation,
+      customerIdforContact: custNo,
+      params: {
+        handleCustPrimaryContact,
+        customerIdforContact: custNo,
+
+      },
+    });
+  };
+
+  const handleCustPrimaryContact = (item) => {
+    setCustPrimaryContact(item || {});
+    setCustomerData({...customerData, contact_id: item?.contact_id});
+  }
+
+  const contactSectionToggle = () => {
+   setContactsViewExpanded(!ContactsViewExpanded);
+  };
 
   return (
     
@@ -1142,37 +1180,41 @@ const fetchFormattedPhone = async (contactList) => {
 
           {isContactFieldVisible && (
             <>
-              <View style={styles.addViewStyle}>
-                <TouchableOpacity
-                  disabled={Boolean(activeDropdownId)}
-                  onPress={() =>
-                    setContactsViewExpanded(!ContactsViewExpanded)
-                  }>
-                  <View style={CreateWoUiStyles.contactSymb}>
-                    <PersonsIcon
-                      width={25}
-                      height={25}
-                      style={{color: 'black'}}
-                    />
+                <View style={styles.contactView}>
+                  <TouchableOpacity
+                    disabled={Boolean(activeDropdownId)}
+                    onPress={contactSectionToggle}
+                  >
+                    <View style={CreateWoUiStyles.contactSymb}>
+                      <PersonsIcon width={25} height={25} style={{ color: 'black' }} />
 
-                    <Text style={styles.addTextStyles(fontSize)}>
-                      Contacts:
-                    </Text>
-                    <View style={styles.MarginProp}>
-                      {isFieldRequired(
-                        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT,
-                      ) && <Text style={styles.StarMandate}> *</Text>}
+                      <Text style={styles.addTextStyles(fontSize)}>Contacts:</Text>
+
+                      <View style={styles.MarginProp}>
+                        {isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT) && (
+                          <Text style={styles.StarMandate}>*</Text>
+                        )}
+                      </View>
                     </View>
-                  </View>
-                </TouchableOpacity>
-              </View>
+                  </TouchableOpacity>
+                  {createCnctenable && (
+                    <TouchableOpacity
+                      onPress={handleCustomerContacts}
+                    >
+                      <View style={styles.singleIcon}>
+                        <AddIcon width={iconSizeValue} height={iconSizeValue} />
+                      </View>
+                    </TouchableOpacity>
+                  )}
 
-              {ContactsViewExpanded === true &&
-                customerAllContactsList.slice(0, 1).map((data, index) => {
-                  return (
+                </View>
+
+
+                {ContactsViewExpanded &&
+                (Object.keys(custPrimaryContact || {}).length > 0 ? (
                     <View
-                      key={data?.id || data?.contact_id || index}
-                      style={{marginTop: 2}}>
+                      key={custPrimaryContact?.id || custPrimaryContact?.contact_id || index}
+                      style={{ marginTop: 2 }}>
                       <View style={styles.contactsView}>
                         <View style={styles.contactsCard}>
                           <View>
@@ -1183,12 +1225,12 @@ const fetchFormattedPhone = async (contactList) => {
                                   disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT)}
                                   onPress={() => {
                                     setEditContactModal(!editContactModal);
-                                    handleEditDetails(data);
+                                    handleEditDetails(custPrimaryContact);
                                   }}>
-                                  {data?.picture ? (
+                                  {custPrimaryContact?.picture ? (
                                     <Image
                                       source={{
-                                        uri: getImageUri(data?.picture),
+                                        uri: getImageUri(custPrimaryContact?.picture),
                                       }}
                                       style={WoDetailsStyles.contactUserPic(
                                         iconSize,
@@ -1207,23 +1249,23 @@ const fetchFormattedPhone = async (contactList) => {
                                     style={CreateWoUiStyles.headingTextNAME(
                                       fontSize,
                                     )}>
-                                    {data?.name}
+                                    {custPrimaryContact?.name}
                                   </Text>
-                                  {data?.telephone && (
+                                  {custPrimaryContact?.telephone && (
                                     <Text
                                       style={CreateWoUiStyles.headingPhoneText(
                                         fontSize,
                                       )}>
-                                      {data?.telephone}
+                                      {custPrimaryContact?.telephone}
                                     </Text>
                                   )}
-                                  {data?.email && (
+                                  {custPrimaryContact?.email && (
                                     <Text
                                       numberOfLines={1}
                                       style={CreateWoUiStyles.headingEmailText(
                                         fontSize,
                                       )}>
-                                      {data?.email}
+                                      {custPrimaryContact?.email}
                                     </Text>
                                   )}
                                 </View>
@@ -1250,8 +1292,23 @@ const fetchFormattedPhone = async (contactList) => {
                         </View>
                       </View>
                     </View>
-                  );
-                })}
+                  ) :
+                  (
+                    <View
+                      style={[
+                        CreateWoUiStyles.custEquipNbrView,
+                        {alignItems: alignProps.ITEMSCENTER}
+                        ]}>
+                      <Text
+                        style={CreateWoUiStyles.headingText(
+                          fontSize,
+                        )}>
+                        No primary contact available.
+                      </Text>
+                    </View>
+                  )
+                  )}
+                
             </>
           )}
 
@@ -1446,4 +1503,14 @@ const styles = StyleSheet.create({
   fieldDisable: (value) => ({
     backgroundColor: value ? Colors.gray5 : '',
   }),
+  contactView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
+    marginBottom: 4,
+    width: '98%',
+    marginLeft: 2,
+    paddingHorizontal: 5,
+  },
 });

@@ -1538,7 +1538,7 @@ useEffect(() => {
             </CollapseHeader>
             <CollapseBody>
            
-              {Object?.keys(contactDisplayObj)?.length > 0 ? (
+              {Object?.keys(contactDisplayObj)?.length > 0 && contactDisplayObj?.name !== null ? (
                 <View>
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>

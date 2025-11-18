@@ -316,6 +316,29 @@ export const updateWoPrimaryContact= async (woId,contactId) => {
   }
 };
 
+export const updateCustomerPrimaryContact= async (data) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    const url = Environment.ninePackUrl + `/customer/primaryContactUpdate`;
+    const response = await fetch(url, 
+      {
+      method: APIMETHODS.POST,
+      headers: headers,
+      body: JSON.stringify(data),
+      }
+  );
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
 
 export const insertWorkoredrDataDuplicate = async data => {
   const utcTime = new Date().toISOString();
