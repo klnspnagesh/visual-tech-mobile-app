@@ -6,11 +6,12 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Image,
 } from 'react-native';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import {ModalPositions} from '../../../../utils/Values';
+import {alignProps, attachDeleteProp, ModalPositions} from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
@@ -22,6 +23,7 @@ import {
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import { getImageUri } from '../../workorder/workOrderUtils/WorkOrderUtils';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -30,6 +32,8 @@ const AttachmentDeleteModal = ({
   TotalAttachmentsFilter,
   specificStepItem,
   deleteAttachment,
+  attachType,
+  contactProfileDelete,
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
   const orientation = HandleModeChange();
@@ -118,6 +122,14 @@ const AttachmentDeleteModal = ({
     }
   };
 
+  const handleImageDelete = () => {
+    if (attachType === attachDeleteProp.contactProfile) {
+      contactProfileDelete();
+    } else {
+      attachmentsDelete();
+    }
+  };
+
   return (
     <View>
       <Modal
@@ -135,7 +147,7 @@ const AttachmentDeleteModal = ({
               <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
-                    {Strings.DELETEATTACH}
+                    {attachType === attachDeleteProp.contactProfile ? Strings.REMOVEATTACH : Strings.DELETEATTACH}
                   </Text>
                   {/* <View>
                     <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
@@ -148,6 +160,19 @@ const AttachmentDeleteModal = ({
                       </Text>
                     </Text>
                   </View> */}
+                  {attachType === attachDeleteProp.contactProfile &&
+                    attachmentItem && (
+                     <View style={{
+                      marginTop: 7,
+                      alignItems: alignProps.ITEMSCENTER
+                     }}>
+                      <Image
+                        source={{ uri: getImageUri(attachmentItem) }}
+                        style={ErrorModalStyles.ThumbView}
+                      />
+                     </View>
+                    )
+                  }
                 </View>
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
@@ -166,14 +191,16 @@ const AttachmentDeleteModal = ({
                         orientation,
                       )}
                       text={
-                        attachDeleteProgress === true
+                        attachDeleteProgress
                           ? Strings.DELETING
+                          : attachType === attachDeleteProp.contactProfile
+                          ? Strings.REMOVE
                           : Strings.DELETION
                       }
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
-                      onClick={attachmentsDelete}
+                      onClick={handleImageDelete}
                       imageUrl={
-                        attachDeleteProgress === true
+                        attachDeleteProgress
                           ? null
                           : require('../../../../assets/Images/trash.png')
                       }
@@ -204,4 +231,5 @@ const ErrorModalStyles = StyleSheet.create({
     resizeMode: 'contain',
     transform: [{rotate: '45deg'}],
   }),
+  ThumbView: { height: 65, width: 65, borderRadius: 35 },
 });

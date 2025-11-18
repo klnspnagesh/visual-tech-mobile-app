@@ -23,6 +23,7 @@ const WorkFlowSteps = React.memo(
     sono,
     completeStepLevel,
     replaceWorkflowStep,
+    completeworkflowLevel,
   }) => {
     // ✅ Subscribe only to this step
     const step = useWorkflowStore(state => state.stepsById[stepId]);
@@ -190,6 +191,7 @@ const WorkFlowSteps = React.memo(
               sono,
               completeStepLevel,
               replaceWorkflowStep,
+              completeworkflowLevel
             }}
           />
         );

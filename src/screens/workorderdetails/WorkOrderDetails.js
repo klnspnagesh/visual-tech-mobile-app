@@ -192,7 +192,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(false);
 
   const [additionalFields, setAdditionalFields] = useState(false);
   const [equipList, setEquipList] = useState(0);
@@ -727,7 +727,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     const tabFlag = await getFlagForTabRender();
     if (!WoData || tabFlag) {
       // if (!WoData) {
-      //   setInitialLoading(true);
+        setInitialLoading(true);
       // } else {
       //   setInitialLoading(false);
       // }
