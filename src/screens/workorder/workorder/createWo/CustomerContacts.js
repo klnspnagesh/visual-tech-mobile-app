@@ -163,6 +163,11 @@ try {
       if (route?.params?.getContactFromStorage != null) {
         route?.params?.getContactFromStorage(selectedItem);
       }
+
+      // update contact for the customer from customer edit screen
+      if (route?.params?.handleCustPrimaryContact != null) {
+        route?.params?.handleCustPrimaryContact(selectedItem);
+      }
       navigation.goBack();
     } catch (error) {
       console.error('Error handling contact press:', error);
