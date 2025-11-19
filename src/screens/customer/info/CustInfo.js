@@ -1055,7 +1055,7 @@ const fetchFormattedPhone = async (contactList) => {
                                 ? route?.params?.status
                                 : route?.params?.status,
                               custNo: route?.params?.custItem,
-
+                              interface_number: customerData[0]?.interface_number || '',
                               customerName: route?.params?.custItem?.Customer
                                 ?.name
                                 ? route?.params?.custItem?.Customer?.name
@@ -1064,6 +1064,7 @@ const fetchFormattedPhone = async (contactList) => {
                               navFalsey: true,
                               custnotes: true,
                               isCustomerNotes: true,
+                              on_Press: Strings.CUSTNOTES
                             },
                             navigation: navigation,
                           });

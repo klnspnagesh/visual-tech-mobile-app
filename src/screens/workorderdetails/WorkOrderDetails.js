@@ -1836,7 +1836,8 @@ useEffect(() => {
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               isDetailsNotes: true,
-                              interfaceNo: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
+                              interface_number: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
+                              on_Press: Strings.WONOTES,
                             },
                             navigation: navigation,
                           });
