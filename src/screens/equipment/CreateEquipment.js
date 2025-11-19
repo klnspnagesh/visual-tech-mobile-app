@@ -335,6 +335,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
+          navigation.pop(2);
           // --- Navigate to Equipment Info ---
           SubNavigation({
             to: Strings.TOP_EQUIP_TABS_NAVIGATION,

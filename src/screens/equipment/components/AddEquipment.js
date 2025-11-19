@@ -721,7 +721,7 @@ const AddEquipment = ({route, navigation}) => {
               justifyContent: 'center',
             }}>
               <FlatList
-                data={pageName === 'workorder' ? woEquipList : wfEquipment}
+                data={pageName === 'workflows' ? wfEquipment : woEquipList}
                 keyExtractor={item => {
                   Number(item.equipment_id);
                 }}
