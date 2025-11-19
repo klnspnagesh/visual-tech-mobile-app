@@ -187,6 +187,10 @@ const Header = ({
     EventRegister.emit('SHOW_OPEN_WORKORDERS', collapsableValue);
   };
 
+  const closeSettingsModal = () => {
+    setSettingsModalVisible(false);
+  };
+
   const iconSizeValue = increaseIconSize(24, iconSize);
   const avatariconSizeValue = increaseIconSize(26, iconSize);
 
@@ -368,8 +372,8 @@ const Header = ({
       <View style={styles.borderLine(orientation)} />
 
       {SettingsModalVisible && <SettingsModal
-        ModalVisible={() => setSettingsModalVisible(false)}
-        handleModal={SettingsModalVisible}
+        handleModal={closeSettingsModal} 
+        ModalVisible={SettingsModalVisible}
         navigation={navigation}
       />}
       {DataSyncModalVisible &&<DataSyncModal
