@@ -86,12 +86,12 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   };
 
   const transactionFun = () => {
-    ModalVisible();
+    handleModal();
     navigation.navigate(Strings.DBTRANSACTION);
   };
 
     const reportBugFun = () => {
-     ModalVisible();
+     handleModal();
     navigation.navigate(Strings.REPORTABUG);
   };
 
@@ -112,7 +112,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
 
     if (storedPassCode?.length > 0) {
-      ModalVisible();
+      handleModal();
 handlePinVerification(false)  
 handleIsFromPinManager(true)
       naviga.dispatch(
@@ -156,9 +156,9 @@ handleIsFromPinManager(true)
   animationType={Strings.FADE}
   supportedOrientations={['portrait', 'landscape']}
   transparent={true}
-  visible={handleModal}
-  onRequestClose={ModalVisible}
-  onDismiss={ModalVisible}
+  visible={ModalVisible}
+  onRequestClose={handleModal}
+  onDismiss={handleModal}
 >
   <TouchableWithoutFeedback>
     <View style={styles.modalOverlay}>
@@ -205,7 +205,7 @@ handleIsFromPinManager(true)
           {/* OPTIONS */}
           <TouchableOpacity
             onPress={() => {
-              ModalVisible();
+              handleModal();
               SubNavigation({
                 to: RESET_PASSWORD,
                 params: '',
@@ -303,7 +303,7 @@ handleIsFromPinManager(true)
           {/* VERSION */}
           <View style={styles.versionView}>
             <Text style={styles.profileInfo(fontSize)}>
-              App Version: 12-11-2025(0.0.92)
+              App Version: 17-11-2025(0.0.94)
             </Text>
           </View>
         </ScrollView>
@@ -331,7 +331,7 @@ handleIsFromPinManager(true)
     <LogoutModal
       navigation={navigation}
       handlePswdModal={() => setLogoutModal(false)}
-      ModalVisible={ModalVisible}
+      handleSettingsModal={handleModal}
       visible={logoutModal}
     />
   )}
