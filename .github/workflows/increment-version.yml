@@ -1,17 +1,9 @@
 name: Increment Version
 
 on:
-  workflow_dispatch:
-    inputs:
-      bump_type:
-        description: 'Version bump type'
-        required: true
-        default: 'patch'
-        type: choice
-        options:
-          - major
-          - minor
-          - patch
+  push:
+    branches:
+      - Release
 
 permissions:
   contents: write
@@ -25,7 +17,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.VERSIONING_SECRET }}
-          ref: ${{ github.ref }}
+          ref: Release
+          fetch-depth: 0
 
       - name: Read current version
         id: get_version
@@ -34,34 +27,12 @@ jobs:
           echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
           echo "Current version: $CURRENT_VERSION"
 
-      - name: Calculate new version
-        id: calc_version
+      - name: Update .env in Feature branch
         run: |
           VERSION=${{ steps.get_version.outputs.current_version }}
-          IFS='.' read -r major minor patch <<< "$VERSION"
-
-          case "${{ github.event.inputs.bump_type }}" in
-            major)
-              major=$((major + 1))
-              minor=0
-              patch=0
-              ;;
-            minor)
-              minor=$((minor + 1))
-              patch=0
-              ;;
-            patch)
-              patch=$((patch + 1))
-              ;;
-          esac
-
-          NEW_VERSION="$major.$minor.$patch"
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          echo "New version: $NEW_VERSION"
-
-      - name: Update .env file
-        run: |
-          sed -i "s/^VERSION=.*/VERSION=${{ steps.calc_version.outputs.new_version }}/" .env
+          git fetch origin Feature:Feature
+          git checkout Feature
+          sed -i "s/^VERSION=.*/VERSION=$VERSION/" .env
           cat .env
 
       - name: Commit and push changes
@@ -70,5 +41,5 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git remote set-url origin "https://x-access-token:${{ secrets.VERSIONING_SECRET }}@github.com/${{ github.repository }}.git"
           git add .env
-          git commit -m "chore: bump version to ${{ steps.calc_version.outputs.new_version }}" || echo "No changes to commit"
-          git push
+          git commit -m "chore: sync feature VERSION to ${{ steps.get_version.outputs.current_version }}" || echo "No changes to commit"
+          git push origin Feature
