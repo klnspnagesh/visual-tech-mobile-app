@@ -18,7 +18,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../../services/LocalStorage';
 import {useFontSize} from '../../../../components/FontSizeContext';
-const FilterMain = '../../../../assets/Images/FilterIcon.png';
+const FilterMain = '../../../../assets/Images/FilterNewIcon.png';
 
 const StatusOptionModal = ({
   Visible,

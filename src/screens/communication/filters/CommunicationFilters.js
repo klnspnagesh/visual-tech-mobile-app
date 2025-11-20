@@ -14,12 +14,12 @@ const CommunicationFilters = ({
   const {fontSize} = useFontSize();
   return (
     <View style={CommunicationFiltersStyle.container}>
-      {/* <CustomButton
+      <CustomButton
         btnStyle={CommunicationFiltersStyle.ctype_filterView}
         text={Strings.COMMUNICATION_TYPE}
         textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCTypefilter}
-        imageUrl={require('../../../assets/Images/FilterIcon.png')}
+        imageUrl={require('../../../assets/Images/FilterNewIcon.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle}
       />
       <CustomButton
@@ -37,7 +37,7 @@ const CommunicationFilters = ({
         onClick={handleCStatusFilter}
         imageUrl={require('../../../assets/Images/Status.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle2}
-      /> */}
+      />
     </View>
   );
 };
