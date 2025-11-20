@@ -27,10 +27,10 @@ const YesNoSelectionComponent = ({ item, replaceWorkflowStep, handleCheckbox,
   const [collapsed, setCollapsed] = useState(false);
   const {fontSize} = useFontSize();
 
-  if(!item?.name?.includes('Child Step')){
-    console.log('hiiiiiiiiiiiii')
-    item = yesornodummydata
-  }
+  // if(!item?.name?.includes('Child Step')){
+  //   console.log('hiiiiiiiiiiiii')
+  //   item = yesornodummydata
+  // }
 
   const hasChildren = Array.isArray(item?.children) && item.children.length > 0 && item?.name?.includes('Child Step');
 
