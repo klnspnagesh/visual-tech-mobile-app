@@ -194,11 +194,11 @@ const SupportChats = ({route, navigation}) => {
         navigation={navigation}
         hideSettings={true}
       />
-      <CommunicationFilters
+      {/* <CommunicationFilters
         handleCTypefilter={handleCTypeFilter}
         handleCDatefilter={handleCDatefilter}
         handleCStatusFilter={handleCStatusFilter}
-      />
+      /> */}
       <Search
         value={search}
         placeholder={Strings.SEARCH}
