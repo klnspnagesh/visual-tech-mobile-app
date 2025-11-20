@@ -47,6 +47,12 @@ jobs:
             echo "Using npm install"
             npm install --force
 
+      - name: Create Android keystore from secret
+        run: |
+          mkdir -p android/app
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/my-upload-key.keystore
+          ls -la android/app
+
       - name: Clean Android
         run: |
           cd android
