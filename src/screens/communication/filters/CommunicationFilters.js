@@ -19,7 +19,7 @@ const CommunicationFilters = ({
         text={Strings.COMMUNICATION_TYPE}
         textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCTypefilter}
-        imageUrl={require('../../../assets/Images/FilterIcon.png')}
+        imageUrl={require('../../../assets/Images/FilterNewIcon.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle}
       />
       <CustomButton
