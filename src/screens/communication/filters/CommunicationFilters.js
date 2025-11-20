@@ -14,7 +14,7 @@ const CommunicationFilters = ({
   const {fontSize} = useFontSize();
   return (
     <View style={CommunicationFiltersStyle.container}>
-      {/* <CustomButton
+      <CustomButton
         btnStyle={CommunicationFiltersStyle.ctype_filterView}
         text={Strings.COMMUNICATION_TYPE}
         textStyle={FilterStyles.commtxtStyle(fontSize)}
@@ -37,7 +37,7 @@ const CommunicationFilters = ({
         onClick={handleCStatusFilter}
         imageUrl={require('../../../assets/Images/Status.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle2}
-      /> */}
+      />
     </View>
   );
 };
