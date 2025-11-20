@@ -381,15 +381,15 @@ const fetchFormattedPhone = async (contactList) => {
     async (_fetchFlag, workOrderData) => {
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
-
         if (
           firstEntry?.operation === 'INSERT' &&
-          firstEntry?.tableName === 'note'
+          firstEntry?.tableName === 'note' 
+          && firstEntry?.objects[0]?.reference_type === notesTagsTypes.customer
         ) {
           handleCustomerSelectedNoteId(firstEntry?.objects[0], false, true);
         } else if (
           firstEntry?.operation === 'UPDATE' &&
-          firstEntry?.tableName === 'note'
+          firstEntry?.tableName === 'note' && firstEntry?.objects[0]?.reference_type === notesTagsTypes.customer
         ) {
           handleCustomerSelectedNoteId(firstEntry?.objects[0], true, true);
         }
@@ -1198,7 +1198,6 @@ const fetchFormattedPhone = async (contactList) => {
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
-
             {isNoteModalVisible && (<AddEditNoteNewModal
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
@@ -1215,6 +1214,7 @@ const fetchFormattedPhone = async (contactList) => {
               newFigmaScreens={true}
               isdetailsDel={true}
               handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
+              noteIdForUrl={route?.params?.custItem}
             />)}
 
             {Object.keys(memoryBoardNote).length > 0 && (
