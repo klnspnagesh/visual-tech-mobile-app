@@ -69,8 +69,7 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
-    const uuidNo1 = uuid;
-   addTransactionInUUID(inpObj, uuidNo1);
+   addTransactionInUUID(inpObj, uuid);
     const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
@@ -80,14 +79,14 @@ export const addWorkFlowNotesAsync = async (
         sono,
       )}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(
         referenceId,
-      )}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
+      )}&referenceType=${ReferenceType}&Uuid=${uuid}`;
 
      insertTransactionFun(
       'Notes',
       noteID_exit ? 'Edit' : 'Add',
       id, // Zero
       false,
-      uuidNo1, // Client-UUID
+      uuid, // Client-UUID
       requestUrl,
       inpObj,
       0,
@@ -95,31 +94,28 @@ export const addWorkFlowNotesAsync = async (
 
     // Check internet connection
     const network = await InternetConnectionCheck();
-    const transId = await getTransactionIdFun(uuidNo1);
+    const transId = await getTransactionIdFun(uuid);
     const obj = {
       device_local_db_id: transId[0]?.transaction_id, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
-      uuid: uuidNo1,
+      uuid: uuid,
       reference_type: refType ? refType : type,
       data: inpObj,
     };
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
-
-      const headers = {
+      const response = await fetch(requestUrl, {
+        method: 'POST',
+        headers:{
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
-      };
-      const url = requestUrl;
-      const response = await RNFetchBlob.config({
-        trusty: true,
-        disableCache: true,
-      }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
+      },
+        body: JSON.stringify(obj),
+      });
       const resJson = await response.json();
-      // Return the response immediately after a successful API call
       if (resJson.success && isConnected === true) {
         // Execute other methods in background
 
@@ -149,7 +145,7 @@ export const addWorkFlowNotesAsync = async (
           resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
             ? Number(resJson.data?.notesResponse?.note_id)
             : null, // zero
-          uuidNo1, // uuid, // Client-TransactionId
+          uuid, // uuid, // Client-TransactionId
           resJson.data?.notesResponse
             ? JSON.stringify(resJson.data?.notesResponse)
             : null,
@@ -158,7 +154,7 @@ export const addWorkFlowNotesAsync = async (
         await UpdateTransactionInUUID(
           resJson?.data,
           transId[0].transaction_id, // Client-TransactionId
-          uuidNo1, // uuid,
+          uuid, // uuid,
         );
       }
 
@@ -171,7 +167,7 @@ export const addWorkFlowNotesAsync = async (
         MathTruncHandler(transId[0].transaction_id),
         identifier,
         customerId,
-        uuidNo1,
+        uuid,
         MathTruncHandler(id),
         ReferenceType,
         MathTruncHandler(referenceId),
