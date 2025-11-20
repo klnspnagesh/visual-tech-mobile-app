@@ -3,13 +3,13 @@ import React, { useState, useCallback, useEffect, } from 'react'
 import Icon from 'react-native-vector-icons/Ionicons';
 import { equipmentDeleteProp, FlexProps, IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT, Status, Varaitions, WINDOWHEIGHT } from '../../../../utils/constants';
+import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT, notesTagsTypes, Status, Varaitions, WINDOWHEIGHT } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import ViewFormIconButton from '../../WorkFlowUtils/ViewFormModals/ViewFormModal';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
@@ -22,6 +22,11 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { useWorkflowContext } from '../../WorkflowContext';
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import { getCustomerEquipmentCount } from '../../../../services/EquipmentServices';
+import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
+import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
+import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
+import ColorModal from '../../../workorderdetails/ColorModal';
+import { useUuid } from '../../../../services/Uuid';
 
 
 const SectionHeaderItems = ({
@@ -31,54 +36,41 @@ const SectionHeaderItems = ({
     analyzedData,
     navigation,
     replaceWorkflowStep,
-    blueMemoryBoardHandler,
-    memoryBoardHandler,
-    tagHandler,
-    handlerLongClick,
     completeStepLevel,
     handleOpenRequiredStepsModal
 }) => {
+    const uuid = useUuid();
     const { fontSize, iconSize } = useFontSize();
-    const { isInMemoryBoard, setworkflows,
-        setWorkOrderList, } = useTabData();
+    const { workflows, isInMemoryBoard, setworkflows,
+        setWorkOrderList,handleIsInMemoryBoard, } = useTabData();
     const orientation = HandleModeChange();
     const iconSizeValue = increaseIconSize(22, iconSize);
-  const {
-    collapsedSections,
-    setCollapsedSections,
-  } = useWorkflowContext();
+    const {
+        collapsedSections,
+        setCollapsedSections,
+    } = useWorkflowContext();
 
     const [createEqpenable, setCreateEqpenable] = useState(false);
+    const [wfId, setWfId] = useState(null);
+    const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
+    const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [DeleteTag, SetDeleteTag] = useState({});
+    const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
+    const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
+    const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+    const [serviceId, setServiceId] = React.useState('');
 
-    const addWorkflowEquipment = (item) => {
-        SubNavigation({
-            to: ADDEQUIPMENT,
-            navigation: navigation,
-            params: {
-                sono: workflowHeaderRouteParams?.sono,
-                jobStatus: workflowHeaderRouteParams?.jobStatus,
-                custNo: workflowHeaderRouteParams?.custNo,
-                customerName: workflowHeaderRouteParams?.customerName,
-                work_order_workflow_id:
-                    item?.work_order_workflow_id,
-                workorder_step_id: 0,
-                pageName: 'workflows',
-                interfacenumber: workflowHeaderRouteParams?.interfacenumber,
-                customerDesc: workflowHeaderRouteParams?.customerDesc,
-                type: 'Add',
-            },
-        });
-    }
-
-    const getEnabledvalues = async () => {
-        const create_equipment = await getUserFromStorageAsync('create_equipment');
-        setCreateEqpenable(create_equipment);
-    };
-    useEffect(() => {
-        getEnabledvalues();
-    }, [])
-
-    const handleOpenCloseWorkFlows = async (id) => {
+useEffect(() => {
+    let mounted = true;
+    getUserFromStorageAsync('create_equipment').then(val => {
+      if (mounted) setCreateEqpenable(!!val);
+    });
+    return () => { mounted = false; };
+  }, []);
+    
+    /* <=== EXPANSION SECTION START ===================================>*/
+    const handleOpenCloseWorkFlows = useCallback(async (id) => {
         const savedState = await getUserFromStorageAsync(
             'WORKFLOW_SCROLL_POSITIONS',
         );
@@ -108,7 +100,7 @@ const SectionHeaderItems = ({
             handleHeaderData,
             'WORKFLOW_SCROLL_POSITIONS',
         );
-    }
+    }, [workflowHeaderRouteParams?.sono]);
 
     const headerExpandHandler = useCallback((id) => {
         handleOpenCloseWorkFlows(id)
@@ -119,10 +111,11 @@ const SectionHeaderItems = ({
             };
         });
 
-    }, [collapsedSections]);
+    }, [handleOpenCloseWorkFlows]);
+    /* <-------- EXPANSION SECTION END -------------------------->*/
 
-
-    const workflowEquipCreateHandler = async (item) => {
+    /* <=== EQUIP SECTION START ===================================>*/
+    const workflowEquipCreateHandler = useCallback(async (item) => {
         const custEquipCount = await getCustomerEquipmentCount(workflowHeaderRouteParams?.custNo) ?? 0
 
         if (custEquipCount <= 0) {
@@ -151,9 +144,9 @@ const SectionHeaderItems = ({
 
             addWorkflowEquipment(item);
         }
-    }
+    },[workflowHeaderRouteParams])
 
-    const refreshnewEquipment = equipment => {
+    const refreshnewEquipment = useCallback((equipment) => {
         setworkflows(prevWorkflows => {
             return prevWorkflows.map(workflow => {
                 const equipmentIndex = workflow.Equipments.findIndex(
@@ -175,19 +168,130 @@ const SectionHeaderItems = ({
                 return workflow;
             });
         });
-    };
+    },[])
 
-    const equipmentUpdate = (equipId, woWfId) => {
+    const equipmentUpdate = useCallback((equipId, woWfId) => {
         deleteWorkflowEquipFun(
             equipId,
             woWfId,
             setworkflows,
             setWorkOrderList,
         );
-    };
-    
+    },[])
 
+    const addWorkflowEquipment = useCallback((item) => {
+        SubNavigation({
+            to: ADDEQUIPMENT,
+            navigation: navigation,
+            params: {
+                sono: workflowHeaderRouteParams?.sono,
+                jobStatus: workflowHeaderRouteParams?.jobStatus,
+                custNo: workflowHeaderRouteParams?.custNo,
+                customerName: workflowHeaderRouteParams?.customerName,
+                work_order_workflow_id:
+                    item?.work_order_workflow_id,
+                workorder_step_id: 0,
+                pageName: 'workflows',
+                interfacenumber: workflowHeaderRouteParams?.interfacenumber,
+                customerDesc: workflowHeaderRouteParams?.customerDesc,
+                type: 'Add',
+            },
+        });
+    },[navigation, workflowHeaderRouteParams])
+    /* <-------- EQUIP SECTION END -------------------------->*/
 
+    /* <=== MEMORYBOARD SECTION START ===================================>*/
+    const memoryBoardHandler = useCallback((section) => {
+        setAddMemoryBoardModalVisible(true);
+        setWfId(section.work_order_workflow_id);
+    }, []);
+    const savePushInMemoryBoard = useCallback(workflowIdToUpdate => {
+        const updatedWorkflows = workflows.map(workflow => {
+            if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+
+                return {
+                    ...workflow,
+                    isInMemoryBoard: true,
+                };
+            } else {
+                return workflow;
+            }
+        });
+
+        setworkflows(updatedWorkflows);
+    },[])
+
+    const blueMemoryBoardHandler = useCallback((section) => {
+        setMemoryBoardPreview(prev => !prev);
+        setSelectedItem({ ...section, type: 'WORKFLOW' });
+}, []);
+
+    const removeInMemoryBoard = useCallback((workflowIdToUpdate) => {
+        const updatedWorkflows = workflows.map(workflow => {
+            if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+                return {
+                    ...workflow,
+                    isInMemoryBoard: false,
+                };
+            } else {
+                return workflow;
+            }
+        });
+
+        setworkflows(updatedWorkflows);
+    }, [])
+
+    /* <-------- MEMORYBOARD SECTION END -------------------------->*/
+
+    /* <=== TagModal SECTION START ===================================>*/
+    const tagHandler = useCallback((work_order_workflow_id) => {
+        setColorModalVisible(true);
+        setServiceId(sono);
+        setWorkorderworkflowId(work_order_workflow_id);
+    }, [sono])
+
+    const tagUpdated = useCallback((value) => {
+        const tagId = value?.id ? value?.id : value?.tag_id;
+        const updatedWorkflows = workflows.map(workflow => {
+            const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+            return { ...workflow, tags: updatedTags };
+        });
+        setworkflows(updatedWorkflows);
+        setWorkorderworkflowId('');
+    }, [workorderworkflowId])
+
+    const handleClearAction = useCallback(() => {
+        setServiceId('');
+        setWorkorderworkflowId('');
+  }, [])
+
+    const handleNewTagPush = useCallback((tag) => {
+        const updatedWorkflows = workflows?.map(workflow => {
+            if (workflow.work_order_workflow_id === workorderworkflowId) {
+                const updatedTags = [...workflow.tags, tag];
+                return { ...workflow, tags: updatedTags };
+            }
+            return workflow;
+        });
+        setworkflows(updatedWorkflows);
+        setWorkorderworkflowId('');
+    }, [workorderworkflowId])
+
+    const handlerLongClick = useCallback((tag) => {
+        setDeleteTagModalVisible(true);
+        SetDeleteTag(tag);
+    }, [DeleteTag])
+
+    const handleTagDeletePush = useCallback((tagId) => {
+        const updatedWorkflows = workflows.map(workflow => {
+            const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+            return { ...workflow, tags: updatedTags };
+        });
+        setworkflows(updatedWorkflows);
+        setWorkorderworkflowId('');
+    }, [workorderworkflowId])
+
+    /* <-------- TagModal SECTION END -------------------------->*/
     return (
         <View
             style={styles.sectionHeaderContainerStyles(
@@ -361,9 +465,9 @@ const SectionHeaderItems = ({
             <View style={styles.paddingH8}>
                 {section?.Equipments?.length > 0 && (
                     <EquipmentCard
+                        key={section?.Equipments[0]?.equipment_id}
                         item={section?.Equipments[0]}
                         section={section}
-                        key={section?.Equipments[0]}
                         navigation={navigation}
                         route={{params: workflowHeaderRouteParams, pageName: 'workflows' }}
                         equipmentUpdate={equipmentUpdate}
@@ -373,6 +477,63 @@ const SectionHeaderItems = ({
                     />
                 )}
             </View>
+
+            {AddMemoryBoardModalVisible && (
+                <AddMemoryBoardNote
+                    ModalVisible={() => setAddMemoryBoardModalVisible(false)}
+                    handleModal={AddMemoryBoardModalVisible}
+                    mBoardProps={{
+                        sono: workflowHeaderRouteParams.sono,
+                        workflowId: wfId,
+                        custNo: workflowHeaderRouteParams?.custNo,
+                        customerName: workflowHeaderRouteParams?.customerName,
+                        customerDesc: workflowHeaderRouteParams?.woObject?.description,
+                    }}
+                    workflow={true} 
+                    savePushInMemoryBoard={savePushInMemoryBoard}
+                />
+            )}
+
+
+            {MemoryBoardPreview && (
+                <MemoryBoardModalPreview
+                    ModalVisible={() => setMemoryBoardPreview(false)}
+                    handleModal={MemoryBoardPreview}
+                    navigation={navigation}
+                    preview={selectedItem}
+                    workflowpreview={true}
+                    removeInMemoryBoard={removeInMemoryBoard}
+                    mBoardProps={{
+                        sono: workflowHeaderRouteParams.sono,
+                        custNo: workflowHeaderRouteParams?.custNo,
+                        customerName: workflowHeaderRouteParams.customerName,
+                    }}
+                    setIsInMemoryBoardState={() => handleIsInMemoryBoard(false)}
+                />
+            )}
+            {DeleteTagModalVisible && (<DeleteTagModal
+                handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+                handleDeleteTagCloseModal={DeleteTagModalVisible}
+                tagname={DeleteTag}
+                onHandleTagDeletePush={handleTagDeletePush}
+                action={'workflow'}
+                tagupdate={tagUpdated}
+            />)}
+
+            {ColorModalVisible && (<ColorModal
+                handlecolorModal={() => setColorModalVisible(false)}
+                handleCloseModal={ColorModalVisible}
+                serviceId={serviceId}
+                equipmentId={''}
+                workflowId={workorderworkflowId}
+                onNewTagPush={handleNewTagPush}
+                workorderworkflowId={workorderworkflowId}
+                onNewTagPushWorkFlow={handleNewTagPush}
+                handleClearAction={handleClearAction}
+                uuid={uuid}
+                referenceType={notesTagsTypes.work_order_work_flow}
+                workflowTag={true}
+            />)}
         </View>
     )
 }
