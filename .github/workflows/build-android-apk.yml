@@ -69,11 +69,12 @@ jobs:
             echo "Detected dynamic require(FilterImg). Consider using a static import or literal require.";
           fi
 
-      - name: Build release APK
+      - name: Build release APK and AAB
         working-directory: android
         run: |
          ./gradlew --no-daemon --stacktrace --warning-mode all clean
          ./gradlew --no-daemon --stacktrace --warning-mode all assembleRelease
+         ./gradlew --no-daemon --stacktrace --warning-mode all bundleRelease
 
       - name: Upload release APK
         if: ${{ always() }}
@@ -82,4 +83,13 @@ jobs:
           name: android-apk-release
           path: |
             android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
+
+      - name: Upload release AAB
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aab-release
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: warn
