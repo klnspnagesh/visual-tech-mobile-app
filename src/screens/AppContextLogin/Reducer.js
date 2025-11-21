@@ -80,8 +80,8 @@ const Reducer = (state,action) =>{
           ...state,
           isFromPinManager:action.payload
         }
-        case 'SET_INITIAL_LOGIN':
-          return {...state, isInitialLogin: action.payload};
+        case 'TRAINING_ENABLED':
+          return {...state, isenabledTraining: action.payload};
         default:
             return state;
     }

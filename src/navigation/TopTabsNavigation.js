@@ -27,6 +27,7 @@ import { useFontSize } from '../components/FontSizeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
+import Environment from '../config/Environment';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation }) => {
@@ -151,7 +152,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
               )
             }}
           />
-          <Tab.Screen
+          {/* The Following Condtion is using for temp, will remove in future*/}
+          {Environment.ninePackUrl === "https://vtapi-dev.azurewebsites.net" && <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}
             component={Registry}
@@ -166,7 +168,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 />
               )
             }}
-          />
+          />}
         </Tab.Navigator>
   </SafeAreaView>
   );

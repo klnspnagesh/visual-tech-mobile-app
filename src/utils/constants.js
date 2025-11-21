@@ -329,6 +329,7 @@ export const BottomTabValues = {
   DeviceId: 'DeviceId',
   Document: 'document',
   Document_NotFocused: 'document-outline',
+  TrainingMode:'training'
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {

@@ -39,8 +39,6 @@ import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from 
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
-
-
   let loginData = {
     username: username,
     password: password,
@@ -120,7 +118,8 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
       const success = await findByUserName(username, password);
       return success;
     }
-  } catch (error) {}
+  } catch (error) {
+  }
 };
 
 export const middlewareloginAsync = async (clientCode, integrationCode) => {

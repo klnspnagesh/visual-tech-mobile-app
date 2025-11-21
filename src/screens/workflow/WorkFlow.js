@@ -60,6 +60,9 @@ import woresponse, {
 } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
   countByServiceOrderId,
+  deleteAttachmentsBasedOnWorkOrderWorkflowId,
+  deleteNotesBasedOnWorkOrderWorkflowId,
+  deleteWorkOrderStepsBasedOnWorkOrderWorkflowId,
   getRequiredCompletedWorkflowStepsCount,
   getRequiredNonCompletedWorkflowStepsCount,
   updateStepComplete,
@@ -106,6 +109,7 @@ import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import ViewFormIconButton from './WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
+import { deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -1537,15 +1541,44 @@ const forciblyCompletes = async (key) => {
       });
     };
 
+  const deleteWorkflowsOnRefresh = async (workFlowRes) => {
+    const workflowPayload = (workFlowRes?.data ?? []).find(
+      item => item?.tableName === 'work_order_workflow'
+    );
 
+    const serverWorkflowIds = new Set(
+      workflowPayload?.objects?.map(obj =>
+        String(obj?.work_order_workflow_id)
+      ) ?? []
+    );
+
+    const deletedWorkflows = (workflows ?? []).filter(w =>
+      !serverWorkflowIds.has(String(w?.work_order_workflow_id))
+    );
+
+    await Promise.all(
+      deletedWorkflows.map(w => {
+        const id = w?.work_order_workflow_id;
+        const equipment_id = w?.Equipments?.[0]?.equipment_id;
+
+        return Promise.all([
+          deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
+          deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
+          deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id),
+          deleteWorkorderWorkflowBasedOnId(id, Number(equipment_id), setWorkOrderList, sono),
+          deleteWorkorderWorkflowBasedOnIdTag(id),
+        ]);
+      })
+    ).catch(err => {});
+  }
 
 
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const workFlowRes = await workorderListAsync(sono);
-      await insertOrReplaceBulkObjects(workFlowRes);
-
+      const workFlowRes = await workorderListAsync();
+      await deleteWorkflowsOnRefresh(workFlowRes);
+      await insertOrReplaceBulkObjects(workFlowRes?.data);
       await getWoResponse();
     } catch (error) {
     } finally {

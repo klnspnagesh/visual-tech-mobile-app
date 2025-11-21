@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import Colors from './Colors';
 import { WINDOWHEIGHT } from './constants';
-import { FontsFamily, FontsValues, increaseFontSize } from './Values';
+import { FlexProps, FontsFamily, FontsValues, increaseFontSize } from './Values';
 
 
 const StepTableComponent = ({ tableData, fontSize = 14 }) => {
@@ -11,8 +11,9 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
       <FlatList
         data={tableData}
         keyExtractor={(_, index) => index.toString()}
+        stickyHeaderIndices={[0]}
         ListHeaderComponent={
-          <View style={styles.tableRow}>
+          <View style={styles.listHeaderRow}>
             <Text style={[styles.headerCell, styles.cellBorder, {color: Colors.black}]}>Name</Text>
             <Text style={[styles.headerCell, styles.cellBorder, {color: Colors.black}]}>
               Step Type
@@ -64,6 +65,12 @@ const styles = StyleSheet.create({
   },
   tableRow: {
     flexDirection: 'row',
+  },
+  listHeaderRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    backgroundColor: Colors.white,
+    zIndex: 10,
+    elevation: 4,
   },
   headerCell: {
     flex: 1,

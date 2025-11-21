@@ -183,7 +183,7 @@ handleIsFromPinManager(true)
               )}
             />
             <TouchableOpacity
-              onPress={ModalVisible}
+              onPress={handleModal}
               style={{marginTop: 2}}
             >
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -303,7 +303,7 @@ handleIsFromPinManager(true)
           {/* VERSION */}
           <View style={styles.versionView}>
             <Text style={styles.profileInfo(fontSize)}>
-              App Version: 17-11-2025(0.0.94)
+              App Version: 20-11-2025(0.0.94)
             </Text>
           </View>
         </ScrollView>

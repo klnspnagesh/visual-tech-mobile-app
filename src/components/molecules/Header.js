@@ -82,6 +82,7 @@ const Header = ({
   const getIsWriting = useSyncLoader();
 
   useEffect(() => {
+    
     setDetails(data);
   }, [isFocused, data]);
 
@@ -166,10 +167,10 @@ const Header = ({
       );
       setCreateWOEnable(workorderCreateEnable);
     };
-
     checkCreateEnable();
     fetchTechAvatar();
   }, []);
+
 
     const fetchTechAvatar = async () => {
       try {
@@ -390,7 +391,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 2,
+     marginTop: 2,
     height: 40,
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},
