@@ -315,8 +315,7 @@ const {
     const anyRequiredStepIncomplete = updatedSteps.some(step => {
       const childrenIncomplete =
         step.children?.some(child => child.step_complete !== 1) ?? false;
-
-      return step.step_required && (step.step_complete !== 1 || childrenIncomplete);
+      return step.step_required && (step.step_complete !== 1 );
     });
 
     if (anyRequiredStepIncomplete) return 0;
@@ -333,13 +332,11 @@ const {
     const allStepsCompleted = updatedSteps.every(step => {
       const childrenComplete =
         step.children?.every(child => child.step_complete === 1) ?? true;
-      return step.step_complete === 1 && childrenComplete;
+      return step.step_complete === 1;
     });
 
     const anyStepIncomplete = updatedSteps.some(step => {
-      const childrenIncomplete =
-        step.children?.some(child => child.step_complete !== 1) ?? false;
-      return step.step_complete !== 1 || childrenIncomplete;
+      return step.step_complete !== 1 ;
     });
 
     // 5️⃣ Use rqrdIncmpUpdt override
@@ -348,20 +345,19 @@ const {
 
     return 0;
   };
-
-    const evaluateStepCompletion = (parentStep, updatedSteps, rqrdIncmpUpdt, stepToUpdate) => {
+  const evaluateStepCompletion = (parentStep, updatedSteps, rqrdIncmpUpdt, stepToUpdate) => {
         try {
           if (!parentStep?.children?.length) {
             return parentStep.step_complete;
           }
 
-          if (!stepToUpdate?.step_required && stepToUpdate?.step_complete == 0) {
-            if (
-              stepToUpdate?.series_number !== null &
-              stepToUpdate?.children?.length === 0
-            ) {
-              return 0
-            }
+          if (
+            !stepToUpdate?.step_required &&
+            stepToUpdate?.step_complete === 0 &&
+            stepToUpdate?.series_number !== null &&
+            (stepToUpdate?.children?.length ?? 0) === 0
+          ) {
+            return 0;
           }
 
           const updatedChildren = parentStep.children.map(child => {
@@ -407,15 +403,23 @@ const {
     rqrdIncmpUpdt,
     workflowCompleteStatusFromSteps,
   ) => {
-    if (!stepToUpdate?.step_required && stepToUpdate?.step_complete == 0) {
-      if (
-        stepToUpdate?.type === 'Create Series' ||
-        (stepToUpdate?.series_number == null &&
-          stepToUpdate?.children?.length === 0)
-      ) {
-        return 0
-      }
+    const {
+      step_required,
+      step_complete,
+      type,
+      series_number,
+      children = [],
+      isWfStepsRemaining
+    } = stepToUpdate ?? {};
+
+    if (
+      !step_required &&
+      step_complete === 0 &&
+      (type === 'Create Series' || (series_number == null && children.length === 0))
+    ) {
+      return 0;
     }
+
     if (workflowCompleteStatusFromSteps) return workflowCompleteStatusFromSteps;
     if (stepToUpdate?.isWfStepsRemaining) {
       return forwardStatus && rqrdIncmpUpdt ? 1 : 0;
@@ -610,7 +614,6 @@ const checkWorkflowCompletion = async (sono, woWfId, forwardStatus) => {
       );
       return isParentStepValid;
     } catch (error) {
-      console.error('Error checking parent step completion:', error);
       return false;
     }
   };

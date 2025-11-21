@@ -200,6 +200,14 @@ const AddEquipmentCard = ({
     }
   };
  
+  const handleDeleteFun = async () => {
+    if (pageName !== 'workflows') {
+      removeFromCurrentEquipments(item);
+    } else {
+      await handlewfEqpt(item, 'delete');
+    }
+  }
+
 
   return (
     <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
@@ -243,14 +251,7 @@ const AddEquipmentCard = ({
             {/* Delete*/}
             {type === 'woEpmnt' && (
               <TouchableOpacity
-                onPress={async () => {
-                  if (pageName === 'workorder') {
-                    removeFromCurrentEquipments(item);
-                  } else {
-                    await handlewfEqpt(item, 'delete');
-                  }
-                }}
-
+                onPress={handleDeleteFun}
               >
                 <Icon
                   name="trash"

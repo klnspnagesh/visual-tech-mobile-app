@@ -685,7 +685,7 @@ export async function fetchDetails(
       name: woDetails[0]?.name || '',
       request_date: woDetails[0]?.work_order_date || '',
       problem_code: woDetails[0]?.reason || '',
-      status: assignmentStatus || '',
+      status: assignmentStatus || woDetails[0]?.status || '',
       branch: woDetails[0]?.customers?.city || '',
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,
@@ -737,3 +737,25 @@ export async function fetchDetails(
     throw error;
   }
 }
+
+export const getWoName = async id => {
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT name FROM work_order WHERE work_order_id = ? OR interface_number = ?',
+          [id, id],
+          (_, {rows}) => {
+            const data = rows.item(0);
+            resolve(data?.name);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};

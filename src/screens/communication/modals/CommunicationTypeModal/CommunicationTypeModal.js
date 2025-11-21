@@ -18,7 +18,7 @@ import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {useFontSize} from '../../../../components/FontSizeContext';
-const FilterImg = '../../../../assets/Images/FilterIcon.png';
+const FilterImg = '../../../../assets/Images/FilterNewIcon.png';
 
 const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
   const {fontSize, iconSize} = useFontSize();

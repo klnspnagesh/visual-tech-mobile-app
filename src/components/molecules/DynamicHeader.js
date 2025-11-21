@@ -72,6 +72,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 const DynamicHeader = ({
   route,
   navigation,
@@ -95,6 +96,7 @@ const DynamicHeader = ({
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
+  const [workOrderName, setWorkOrderName] = useState(route?.woName)
 
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
@@ -130,6 +132,7 @@ const DynamicHeader = ({
 
 useEffect(() => {
     getStatusData(route?.jobStatus);
+    fetchWoName(route?.interfacenumber || route?.sono);
   }, [route?.jobStatus]);
 
   const getActionOnHeader = () => {
@@ -420,7 +423,7 @@ useEffect(() => {
 
 const getTitleConfig = () => {
   const interfaceNumber = `${route?.interfacenumber ? route?.interfacenumber : route?.sono}`;
-  const woName = route?.woName ?? '';
+  const woName = workOrderName ?? '';
   const maxPrefixLength = 15; // Tweak as needed
 
   let onPressHandler = null;
@@ -456,6 +459,14 @@ const getTitleConfig = () => {
     labelSuffix: interfaceNumber,
   };
 };
+  const fetchWoName = async (interfaceNumber) => {
+    try {
+      const result = await getWoName(interfaceNumber);
+      if (result) {
+        setWorkOrderName(result);
+      }
+    } catch (error) {}
+  };
 
 
 const config = getTitleConfig();

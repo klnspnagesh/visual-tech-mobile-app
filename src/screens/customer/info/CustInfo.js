@@ -381,15 +381,15 @@ const fetchFormattedPhone = async (contactList) => {
     async (_fetchFlag, workOrderData) => {
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
-
         if (
           firstEntry?.operation === 'INSERT' &&
-          firstEntry?.tableName === 'note'
+          firstEntry?.tableName === 'note' 
+          && firstEntry?.objects[0]?.reference_type === notesTagsTypes.customer
         ) {
           handleCustomerSelectedNoteId(firstEntry?.objects[0], false, true);
         } else if (
           firstEntry?.operation === 'UPDATE' &&
-          firstEntry?.tableName === 'note'
+          firstEntry?.tableName === 'note' && firstEntry?.objects[0]?.reference_type === notesTagsTypes.customer
         ) {
           handleCustomerSelectedNoteId(firstEntry?.objects[0], true, true);
         }
@@ -1055,7 +1055,7 @@ const fetchFormattedPhone = async (contactList) => {
                                 ? route?.params?.status
                                 : route?.params?.status,
                               custNo: route?.params?.custItem,
-
+                              interface_number: customerData[0]?.interface_number || '',
                               customerName: route?.params?.custItem?.Customer
                                 ?.name
                                 ? route?.params?.custItem?.Customer?.name
@@ -1064,6 +1064,7 @@ const fetchFormattedPhone = async (contactList) => {
                               navFalsey: true,
                               custnotes: true,
                               isCustomerNotes: true,
+                              on_Press: Strings.CUSTNOTES
                             },
                             navigation: navigation,
                           });
@@ -1197,7 +1198,6 @@ const fetchFormattedPhone = async (contactList) => {
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
-
             {isNoteModalVisible && (<AddEditNoteNewModal
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
@@ -1214,6 +1214,7 @@ const fetchFormattedPhone = async (contactList) => {
               newFigmaScreens={true}
               isdetailsDel={true}
               handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
+              noteIdForUrl={route?.params?.custItem}
             />)}
 
             {Object.keys(memoryBoardNote).length > 0 && (

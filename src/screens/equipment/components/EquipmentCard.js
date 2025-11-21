@@ -532,6 +532,45 @@ const [showDots, setShowDots] = useState(false);
   }
 };
 
+const handleEquipNav = () => {
+           SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,             
+            params: {
+              equipmentName: item?.equipment_type,
+              equipmentId: item?.equipment_id,
+              id: uId,
+              route: newBuildRoute,
+              equipObj: item,
+              editable: false,
+              pageName:
+                route?.params?.pageName === 'equipment'
+                  ? route?.params?.pageName
+                  : pageName || route?.pageName,
+              // sono: woId,
+              from_screen: route?.params?.from_screen,
+              sono: woId || route?.params?.sono,
+              mBoardProps,
+              status: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : route?.params?.status,
+              custName: route?.params?.custName
+                ? route?.params?.custName
+                : route.params.customerName,
+              custNo: route?.params?.custNo
+                ? route?.params?.custNo
+                : route?.params?.custItem,
+              interfacenumber: route?.params?.interfacenumber
+                ? route?.params?.interfacenumber
+                : route?.params?.route?.params?.interfacenumber
+                  ? route?.params?.route?.params?.interfacenumber
+                  : route?.params?.interface_number
+                    ? route?.params?.interface_number
+                    : null,
+              work_order_workflow_id: workorderworkflowid,
+              screen: Strings.EQUIPMENT_INFO,
+            },
+            navigation: navigation,
+          });
+        }
   const handleManualPress = () => {
     SubNavigation({
       to: Strings.TOP_EQUIP_TABS_NAVIGATION,
@@ -588,44 +627,7 @@ const [showDots, setShowDots] = useState(false);
     <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity testID='EqprCard'
         style={{ width: '100%', alignSelf: 'center' }}
-        onPress={() => {
-          navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
-            screen: Strings.EQUIPMENT_INFO,
-            params: {
-              equipmentName: item?.equipment_type,
-              equipmentId: item?.equipment_id,
-              id: uId,
-              route: newBuildRoute,
-              equipObj: item,
-              editable: false,
-              pageName:
-                route?.params?.pageName === 'equipment'
-                  ? route?.params?.pageName
-                  : pageName || route?.pageName,
-              // sono: woId,
-              from_screen: route?.params?.from_screen,
-              sono: woId || route?.params?.sono,
-              mBoardProps,
-              status: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : route?.params?.status,
-              custName: route?.params?.custName
-                ? route?.params?.custName
-                : route.params.customerName,
-              custNo: route?.params?.custNo
-                ? route?.params?.custNo
-                : route?.params?.custItem,
-              interfacenumber: route?.params?.interfacenumber
-                ? route?.params?.interfacenumber
-                : route?.params?.route?.params?.interfacenumber
-                  ? route?.params?.route?.params?.interfacenumber
-                  : route?.params?.interface_number
-                    ? route?.params?.interface_number
-                    : null,
-              work_order_workflow_id: workorderworkflowid,
-            },
-          });
-        }}
+        onPress={handleEquipNav}
         onLongPress={() => {
           if (pageName !== 'Customer') {
             HandleEqpDelModal(item);

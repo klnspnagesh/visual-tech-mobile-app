@@ -26,6 +26,7 @@ import {
   notesTagsTypes,
   DocumentPickerTabs,
   ADDEQUIPMENT,
+  NOTES,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -406,7 +407,23 @@ const expandAllCustomersHandle = () => {
       case 'equipment':
         navigation.goBack();
         return;
-
+      case 'Notes':
+        SubNavigation({
+          to: NOTES,
+          params: {
+            sono: wonum,
+            jobStatus: status,
+            custNo: custItem,
+            customerName: custName,
+            action: Strings.WORKORDERNOTE,
+            navFalsey: true,
+            isDetailsNotes: true,
+            interface_number: interfacenumber || wonum,
+            on_Press: Strings.WONOTES,
+          },
+          navigation: navigation,
+        });
+        return;
       default:
         SubNavigation({
           to: TOP_TABS_NAVIGATION,

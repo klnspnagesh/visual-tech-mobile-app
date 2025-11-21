@@ -2029,16 +2029,12 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
               // final filter by series_number (JSON only)
               if (attr.series_number !== series_number) continue;
 
-              const normalizedComplete =
-                row.step_complete === 1 || row.step_complete === "1"
-                  ? 1
-                  : 0;
 
               results.push({
                 step_name: attr.step_name,
                 step_type: attr.step_type,
                 step_required: attr.step_required,
-                step_complete: normalizedComplete,
+                step_complete: row.step_complete == 1 ? 1 : 0,
               });
             }
 

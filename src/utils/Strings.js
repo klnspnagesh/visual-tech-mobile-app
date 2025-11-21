@@ -225,6 +225,8 @@ export default {
   NAME: 'Name',
   CHAT: 'Chat',
   EMAILS: 'Email',
+  WONOTES: 'woNotes',
+  CUSTNOTES: 'custNotes',
   //WrkFlows
   TAGEMPTY: 'Empty',
   INITIALWORKFLOW: 'Initial Workflow',
