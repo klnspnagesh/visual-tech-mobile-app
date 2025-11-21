@@ -33,9 +33,9 @@ const SectionHeaderItems = ({
     workflowHeaderRouteParams,
     sono,
     section,
+    sectionData,
     analyzedData,
     navigation,
-    replaceWorkflowStep,
     completeStepLevel,
     handleOpenRequiredStepsModal
 }) => {
@@ -341,7 +341,7 @@ useEffect(() => {
                             >
                                 {section.workflow_name} :
                                 <Text style={{ color: Colors.gray10, fontSize: 12 }}>
-                                    {` (${analyzedData?.completedStepsCount}/${section?.intial_Workflows_steps?.length})`}
+                                    {` (${analyzedData?.completedStepsCount}/${sectionData?.length})`}
                                 </Text>
                             </Text>
 
@@ -360,7 +360,6 @@ useEffect(() => {
                             completeStepLevel={completeStepLevel}
                             interfacenumber={workflowHeaderRouteParams?.interfacenumber}
                             viewFormRequired={analyzedData?.viewFormRequired}
-                            replaceWorkflowStep={replaceWorkflowStep}
                         />
                         {createEqpenable === true && (
                             <View style={styles.addequipmentimg}>
