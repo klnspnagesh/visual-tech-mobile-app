@@ -507,7 +507,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     });
   };
 
-export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
+export const updateStepComplete = async (work_order_step_id, flag) => {
   const uuidNo = await generateUuiduuidv4();
   const isConnected = await InternetConnectionCheck();
   if (isConnected) {

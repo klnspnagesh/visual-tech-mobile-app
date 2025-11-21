@@ -179,4 +179,4 @@ const WorkFlowSteps = React.memo(
   },
 );
 
-export default React.memo(WorkFlowSteps);
+export default WorkFlowSteps;

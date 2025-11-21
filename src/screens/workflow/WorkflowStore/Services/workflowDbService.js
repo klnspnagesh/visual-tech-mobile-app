@@ -142,47 +142,51 @@ export const fetchNormalizedWorkflows = async (sono) => {
         );
 
         // -----------------------------------------------------------------
-        // 3. Build hierarchy (childrenIds) and top-level order
+        // 3. Build hierarchy and convert to CLEAN NODE TREE
         // -----------------------------------------------------------------
-        const allStepIds = stepsByWorkflowId[wfId]; // every step ID in this workflow
+        const allStepIds = stepsByWorkflowId[wfId]; // every step ID
 
-        // ---- 3a. childrenIds ------------------------------------------------
+        // ---- 3a. Populate childrenIds (flat relationships) ----------------
         allStepIds.forEach((stepId) => {
           const step = stepsById[stepId];
 
-          // parent steps have series_number == null
-          // child steps have series_number == parent's line_number
-if (step.series_number != null) {
-  const parentId = allStepIds.find(
-    (id) =>
-      id !== stepId && // ✅ exclude self
-      stepsById[id].series_number === step.series_number &&
-      stepsById[id].type === "Create Series"
-  );
+          if (!step.childrenIds) step.childrenIds = [];
 
-  if (parentId) {
-    if (!stepsById[parentId].childrenIds) {
-      stepsById[parentId].childrenIds = [];
-    }
-    stepsById[parentId].childrenIds.push(stepId);
-  }
-} else {
-  if (!step.childrenIds) step.childrenIds = [];
-}
+          // parent rule
+          if (step.series_number != null) {
+            const parent = allStepIds.find(
+              (id) =>
+                id !== stepId &&
+                stepsById[id].series_number === step.series_number &&
+                stepsById[id].type === "Create Series"
+            );
 
+            if (parent) {
+              stepsById[parent].childrenIds.push(stepId);
+            }
+          }
         });
 
-        // ---- 3b. optional: auto-expand series on first load -----------------
-        allStepIds.forEach((id) => {
-          const s = stepsById[id];
-        });
+        // ---- 3b. Convert steps to a TREE NODE FORMAT ----------------------
+        const convertToNode = (stepId) => {
+          const step = stepsById[stepId];
 
-        // ---- 3c. top-level order (only parents) -----------------------------
-        stepsByWorkflowId[wfId] = allStepIds.filter(
-  (id) =>
-    stepsById[id].series_number == null ||
-    stepsById[id].type === "Create Series"
-)
+          return {
+            id: stepId,
+            children: step.childrenIds.map(convertToNode),
+          };
+        };
+
+        // ---- 3c. Collect TRUE TOP-LEVEL nodes only ------------------------
+        const topLevelIds = allStepIds.filter(
+          (id) =>
+            stepsById[id].series_number == null ||
+            stepsById[id].type === "Create Series"
+        );
+
+        // ---- 3d. Build final recursive tree -------------------------------
+        stepsByWorkflowId[wfId] = topLevelIds.map(convertToNode);
+
 
 
         // -----------------------------------------------------------------

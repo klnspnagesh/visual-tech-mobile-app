@@ -7,13 +7,10 @@ import {
   StyleSheet,
   RefreshControl,
   SectionList,
-  Platform,
-  FlatList,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
 import {
-  equipmentDeleteProp,
   FlexProps,
   increaseIconSize,
 } from '../../utils/Values';
@@ -25,14 +22,10 @@ import {
   workflowCompelteUpdate,
 } from '../../services/WorkFlowService';
 import {
-  ADDEQUIPMENT,
   ContentTypes,
-  CREATEEQUIPMENT,
   EquipmentWorkFlows_Values,
   notesTagsTypes,
   Status,
-  Varaitions,
-  WINDOWHEIGHT,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import { useFocusEffect } from '@react-navigation/native';
@@ -81,11 +74,11 @@ import { checkNonReqStepValidity } from './NonRequiredStepRules';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import ViewFormIconButton from './WorkFlowUtils/ViewFormModals/ViewFormModal';
 import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
 import SectionHeaderItems from './components/WorkFlowSection/SectionHeaderItems';
-import SectionStepRenderItems from './components/WorkFlowSection/SectionStepRenderItems';
+import RecursiveStep from './components/WorkFlowSection/SectionStepRenderItems';
+import { itemValidation } from './components/utils/workflowStepUtils';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -122,23 +115,20 @@ const WorkFlow = ({
     /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
   } = useTabData();
 
-const {
-    workflows,
-    stepsByWorkflowId,
-    loading,
-    initialLoading,
-    fetchWorkflows, // Action to fetch
-    completeStep, // Example action
-    stepsById,
-    updateStep,
-    updateWorkflow,
-    updateWorkflowArray,
-    updateStepField,
-    fetchIncompleteWorkflowsSteps,
-    fetchNonCompletedWorkflows,
-    loadSeriesChildren
-    // Add more as needed
-  } = useWorkflowStore();
+const workflows = useWorkflowStore(state => state.workflows);
+const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
+// const stepsById = useWorkflowStore(state => state.stepsById);
+const loading = useWorkflowStore(state => state.loading);
+const initialLoading = useWorkflowStore(state => state.initialLoading);
+
+// actions  
+const fetchWorkflows = useWorkflowStore(state => state.fetchWorkflows);
+const updateStep = useWorkflowStore(state => state.updateStep);
+const updateWorkflow = useWorkflowStore(state => state.updateWorkflow);
+const fetchIncompleteWorkflowsSteps = useWorkflowStore(state => state.fetchIncompleteWorkflowsSteps);
+const fetchNonCompletedWorkflows = useWorkflowStore(state => state.fetchNonCompletedWorkflows);
+const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
+
 
   // const [loading, setLoading] = React.useState(false);
   // const [initialLoading, setInitialLoading] = useState(true);
@@ -238,7 +228,7 @@ const {
   const completeNonRequiredwoStep = async (item, stepFlag) => {
     try {
       try {
-        await updateStepComplete(item?.workorder_step_id, stepFlag, '');
+        await updateStepComplete(item?.workorder_step_id, stepFlag);
       } catch (error) { }
     } catch (error) { }
   };
@@ -628,7 +618,7 @@ try{
 };
 
 
-    const handleCheckbox = async (item, specificflow) => {
+    const handleCheckbox = useCallback(async (item, specificflow) => {
       const AttachContentRules = [];
 
       const content = item?.content_note?.trim() ?? '';
@@ -701,76 +691,8 @@ try{
 
         await Promise.all(actions); // ✅ Run both in parallel
       }
-    };
+    },[])
 
-    const itemValidation = (item, specificflow, valid_email, valid_phoneNumber) => {
-      const errors = [];
-
-      // ✅ Update requirements based on choice
-      const choiceId = item?.choice_result;
-      const matchedChoice = item?.step_choice?.find(choice => choice.choice_id === choiceId);
-
-      if (matchedChoice && 
-          (item?.type === EquipmentWorkFlows_Values.YesNo_Selection || 
-          item?.type === EquipmentWorkFlows_Values.Create_Drop_Down)) {
-        item.image_required = matchedChoice.image_required ?? item.image_required;
-        item.note_required = matchedChoice.note_required ?? item.note_required;
-      }
-
-      // ✅ Validation rules
-      const rules = [
-        {
-          condition: item.note_required && item.notes.workorder_workflow_step_notes.length === 0,
-          message: EquipmentWorkFlows_Values.Note_Required
-        },
-        {
-          condition: item.image_required && item.attachment_list.length === 0,
-          message: EquipmentWorkFlows_Values.Attachment_Required
-        },
-        {
-          condition: item.type === EquipmentWorkFlows_Values.Add_Input_Field && 
-                    (!item.content_note || valid_email === false || valid_phoneNumber === false),
-          message: EquipmentWorkFlows_Values.Value_Required
-        },
-        {
-          condition: item.type === EquipmentWorkFlows_Values.Attach_Content && 
-                    item.attachment_list.length === 0,
-          message: EquipmentWorkFlows_Values.Attachment_Required
-        },
-        {
-          condition: item.type === EquipmentWorkFlows_Values.Create_Equipment && 
-                    specificflow?.Equipments.length === 0,
-          message: EquipmentWorkFlows_Values.Equipment_Required
-        },
-        {
-          condition: item.type === EquipmentWorkFlows_Values.Create_Drop_Down && 
-                    (!item.choice_result),
-          message: EquipmentWorkFlows_Values.Choice_Required
-        },
-        {
-          condition: item.type === EquipmentWorkFlows_Values.YesNo_Selection && 
-                    !item.choice_result,
-          message: EquipmentWorkFlows_Values.Choice_Required
-        },
-        {
-          condition: item.type === EquipmentWorkFlows_Values.Complete_Form && 
-                    (!item.attachment_list || item.attachment_list.length === 0),
-          message: EquipmentWorkFlows_Values.ViewForm_Required
-        },
-        {
-          condition: item.type === EquipmentWorkFlows_Values.Signature && 
-                    !item.attachment_list.some(att => att.file_type === 'Signature'),
-          message: EquipmentWorkFlows_Values.Signature_Required
-        }
-      ];
-
-      // ✅ Collect errors
-      for (const rule of rules) {
-        if (rule.condition) errors.push(rule.message);
-      }
-
-      return errors;
-    };
 
 
   // React.useEffect(() => {
@@ -1642,23 +1564,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     handleCheckbox,
     completeworkflowLevel,
   }) => {
-const {
-    workflows,
-    stepsByWorkflowId,
-    loading,
-    initialLoading,
-    fetchWorkflows, // Action to fetch
-    completeStep, // Example action
-    stepsById,
-    updateStep
-    // Add more as needed
-  } = useWorkflowStore();
+const workflows = useWorkflowStore(state => state.workflows);
+const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
+
+// const stepsById = useWorkflowStore(state => state.stepsById);
       const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
 
       const sono = route?.params?.sono;
     const internetConnection = useIsConnected();
     const { collapsedSections, setCollapsedSections} = useWorkflowContext();
-    const { setworkflows, setWorkOrderList, isInMemoryBoard, handleIsInMemoryBoard, expandedSteps,setExpandedSteps}  = useTabData();
 
     const {fontSize, iconSize} = useFontSize();
 
@@ -1677,10 +1591,10 @@ const {
 
 
 
-    // const keyExtractor = useCallback(
-    //   (item) => `${item?.workorder_step_id}`,
-    //   []
-    // );
+    const keyExtractor = useCallback(
+      (item) => item?.id?.toString() || Math.random().toString(),
+      []
+    );
 
     const SectionItemSeparator = () => {
     return <View style={styles.itemSeparator} />;
@@ -1771,77 +1685,78 @@ const {
     //      setWfId(section.work_order_workflow_id);
     // },[AddMemoryBoardModalVisible])
 
-    const analyzeWorkflows = (stepIds = [], stepsById) => {
-      let viewFormRequired = false;
-      let completedStepsCount = 0;
-      let equipRequired = false;
+    // const analyzeWorkflows = useCallback((stepIds = []) => {
+    //   console.log('callllllllllll')
+    //   let viewFormRequired = false;
+    //   let completedStepsCount = 0;
+    //   let equipRequired = false;
 
-      const checkStep = (stepId) => {
-        const item = stepsById[stepId];
-        if (!item) return;
+    //   const checkStep = (stepId) => {
+    //     const item = stepsById[stepId];
+    //     if (!item) return;
 
-        // Count step_complete
-        if (item.step_complete === 1) {
-          completedStepsCount++;
-        }
+    //     // Count step_complete
+    //     if (item.step_complete === 1) {
+    //       completedStepsCount++;
+    //     }
 
-        // REQUIRED: COMPLETEFORM with no attachments
-        if (
-          !viewFormRequired &&
-          item.type === ContentTypes.COMPLETEFORM &&
-          item.step_required &&
-          (!item.attachment_list || item.attachment_list.length === 0)
-        ) {
-          viewFormRequired = true;
-        }
+    //     // REQUIRED: COMPLETEFORM with no attachments
+    //     if (
+    //       !viewFormRequired &&
+    //       item.type === ContentTypes.COMPLETEFORM &&
+    //       item.step_required &&
+    //       (!item.attachment_list || item.attachment_list.length === 0)
+    //     ) {
+    //       viewFormRequired = true;
+    //     }
 
-        // REQUIRED: CREATEEQUIPMENT
-        if (
-          !equipRequired &&
-          item.type === ContentTypes.CREATEEQUIPMENT &&
-          item.step_required
-        ) {
-          equipRequired = true;
-        }
+    //     // REQUIRED: CREATEEQUIPMENT
+    //     if (
+    //       !equipRequired &&
+    //       item.type === ContentTypes.CREATEEQUIPMENT &&
+    //       item.step_required
+    //     ) {
+    //       equipRequired = true;
+    //     }
 
-        // Stop early if both found
-        if (viewFormRequired && equipRequired) return;
+    //     // Stop early if both found
+    //     if (viewFormRequired && equipRequired) return;
 
-        // Traverse childrenIds
-        if (Array.isArray(item.childrenIds)) {
-          for (const childId of item.childrenIds) {
-            checkStep(childId);
-            if (viewFormRequired && equipRequired) return; // early break
-          }
-        }
-      };
+    //     // Traverse childrenIds
+    //     if (Array.isArray(item.childrenIds)) {
+    //       for (const childId of item.childrenIds) {
+    //         checkStep(childId);
+    //         if (viewFormRequired && equipRequired) return; // early break
+    //       }
+    //     }
+    //   };
 
-      // MAIN LOOP
-      for (const stepId of stepIds) {
-        checkStep(stepId);
-        if (viewFormRequired && equipRequired) break;
-      }
+    //   // MAIN LOOP
+    //   for (const stepId of stepIds) {
+    //     checkStep(stepId);
+    //     if (viewFormRequired && equipRequired) break;
+    //   }
 
-      return {
-        viewFormRequired,
-        completedStepsCount,
-        equipRequired,
-      };
-    };
+    //   return {
+    //     viewFormRequired,
+    //     completedStepsCount,
+    //     equipRequired,
+    //   };
+    // }, []);
 
-        const processedWorkflows = useMemo(() => {
-      return workflows.map(wf => ({
-        title: wf.workflow_name || wf.work_order_label,
-        data: collapsedSections[wf.work_order_workflow_id]
-          ? stepsByWorkflowId[wf.work_order_workflow_id] || []
-          : [], // Array of step IDs
-        wf, // Pass full wf for header if needed
-        analyzed: analyzeWorkflows(
-          stepsByWorkflowId[wf.work_order_workflow_id] || [],
-          stepsById
-        ),
-      }));
-    }, [stepsByWorkflowId, collapsedSections]);
+    const processedWorkflows = useMemo(() => {
+      return workflows.map(wf => {
+        const tree = stepsByWorkflowId[wf.work_order_workflow_id] || [];
+
+        return {
+          title: wf.workflow_name || wf.work_order_label,
+          data: collapsedSections[wf.work_order_workflow_id] ? tree : [],
+          wf,
+          analyzed: null,
+        };
+      });
+    }, [workflows, collapsedSections]);
+
 
 
     const workflowHeaderRouteParams = useMemo(() => ({
@@ -1856,7 +1771,7 @@ const {
 
     const SectionRenderHeader = useCallback(({ section }) => {
       return (
-        <View key={section.work_order_workflow_id}>
+        <View key={section?.wf?.work_order_workflow_id}>
           <SectionHeaderItems
             section={section?.wf}
             sectionData={section?.data}
@@ -1873,27 +1788,21 @@ const {
 
 
 
-    const SectionRenderItems = React.memo(
-      ({ item: stepId }) => {
-        const childrenIds = useWorkflowStore(
-          React.useCallback(state => state.getChildrenOf(stepId), [stepId])
-        );
-        const hasChildren = childrenIds.length > 0;
-        return (
-          <SectionStepRenderItems
-            stepId={stepId}
-            hasChildren={hasChildren}
-            completeStepLevel={completeStepLevel}
-            handleCheckbox={handleCheckbox}
-            navigation={navigation}
-            route={route}
-            sono={sono}
-            completeworkflowLevel={completeworkflowLevel}
-            backwardworkflowfun={backwardworkflowfun}
-          />
-        );
-      });
-
+    const SectionRenderItems = React.memo(({ item }) => {
+      return (
+        <RecursiveStep
+          key={item?.id}
+          node={item}
+          completeStepLevel={completeStepLevel}
+          handleCheckbox={handleCheckbox}
+          navigation={navigation}
+          route={route}
+          sono={sono}
+          completeworkflowLevel={completeworkflowLevel}
+          backwardworkflowfun={backwardworkflowfun}
+        />
+      );
+    });
 
 
     return (
@@ -1904,11 +1813,11 @@ const {
             updateCellsBatchingPeriod={100}
             stickySectionHeadersEnabled={true}
             sections={processedWorkflows}
-            keyExtractor={item => item}
+            keyExtractor={keyExtractor}
             renderSectionHeader={SectionRenderHeader}
             SectionSeparatorComponent={SectionItemSeparator}
-            renderItem={({item, section}) => (
-              <SectionRenderItems item={item} section={section} />
+            renderItem={({item}) => (
+              <SectionRenderItems item={item}/>
             )}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={SectionEmptyItems}

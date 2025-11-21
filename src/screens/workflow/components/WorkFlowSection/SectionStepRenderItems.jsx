@@ -3,94 +3,92 @@ import React, { useCallback, useMemo } from 'react'
 import WorkFlowSteps from "../../WorkFlowSteps";
 import { saveUserInLocalStorageAsync } from "../../../../services/LocalStorage";
 import { useTabData } from "../../../../navigation/CreateTopTabContext/TabDataContext";
-import { ContentTypes } from "../../../../utils/constants";
-import ChildrenStepRenderItem from "./ChildrenStepRenderItem";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
 
-const SectionStepRenderItems = ({
-    stepId,
-    hasChildren,
+const RecursiveStep = React.memo(
+  ({
+    node,
     completeStepLevel,
     handleCheckbox,
     navigation,
     route,
     sono,
     completeworkflowLevel,
-    backwardworkflowfun
-}) => {
-
+    backwardworkflowfun,
+  }) => {
     const { expandedSteps, setExpandedSteps } = useTabData();
+    const hasChildren = node.children?.length > 0;
 
-
-    const toggleStep =  useCallback(async(workorder_step_id) => {
-    
-      const newSteps = {
+    const toggleStep = useCallback(async () => {
+      const newState = {
         ...expandedSteps,
-        [workorder_step_id]: !expandedSteps[workorder_step_id],
+        [node.id]: !expandedSteps[node.id],
       };
-      setExpandedSteps(newSteps);
-      await saveUserInLocalStorageAsync(newSteps, 'expandedSteps');
-    
-    },[expandedSteps]);
-
+      setExpandedSteps(newState);
+      await saveUserInLocalStorageAsync(newState, "expandedSteps");
+    }, [expandedSteps, setExpandedSteps]);
     return (
-<View style={styles.stepsContainer(hasChildren)}>
+      <View style={styles.stepsContainer(hasChildren)} key={node?.id}>
+        {/* Parent row */}
+        <TouchableOpacity onPress={toggleStep} disabled={!hasChildren}>
+          <View
+            pointerEvents={
+              route?.params?.jobStatus === "Completed" ? "none" : "auto"
+            }
+          >
+            <WorkFlowSteps
+              stepId={node.id}
+              handleCheckbox={handleCheckbox}
+              navigation={navigation}
+              route={route}
+              sono={sono}
+              completeStepLevel={completeStepLevel}
+              completeworkflowLevel={completeworkflowLevel}
+            />
+          </View>
+        </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => toggleStep(stepId)} disabled={!hasChildren}>
-        <View pointerEvents={route?.params?.jobStatus === 'Completed' ? 'none' : 'auto'}>
-          <WorkFlowSteps
-            stepId={stepId}
-            handleCheckbox={handleCheckbox}
-            navigation={navigation}
-            route={route}
-            sono={sono}
-            completeStepLevel={completeStepLevel}
-            completeworkflowLevel={completeworkflowLevel}
-          />
-        </View>
-      </TouchableOpacity>
-
-      {hasChildren && (
-        <View style={styles.flexContainer}>
-          <FlatList
-            data={childrenIds}
-            keyExtractor={id => id}
-            renderItem={({ item: childId }) => (
+        {/* Children */}
+        {hasChildren && expandedSteps[node.id] && (
+          <View style={styles.flexContainer}>
+            {node.children.map((child) => (
               <View style={styles.ChildrenStepsContainer}>
-                <WorkFlowSteps
-                  stepId={childId}
+                <RecursiveStep
+                  node={child}
+                  completeStepLevel={backwardworkflowfun}
                   handleCheckbox={handleCheckbox}
                   navigation={navigation}
                   route={route}
                   sono={sono}
-                  completeStepLevel={backwardworkflowfun}
+                  completeworkflowLevel={completeworkflowLevel}
+                  backwardworkflowfun={backwardworkflowfun}
                 />
                 <View style={WorkFlowStyles.labelGap} />
               </View>
-            )}
-            scrollEnabled={false}
-          />
-        </View>
-      )}
-        </View>
+            ))}
+          </View>
+        )}
+      </View>
     );
-}
+  }
+);
 
-export default React.memo(SectionStepRenderItems);
+
+export default RecursiveStep;
 
 
 const styles = StyleSheet.create({
-    flexContainer: { flex: 1 },
-    ChildrenStepsContainer: {
-        width: '100%',
-    },
-    stepsContainer: (hasChildren) => ({
-        flex: 1,
-        paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
-        borderWidth: hasChildren ? 3 : 0,
-        borderColor: hasChildren ? '#d9d9d9' : '',
-        borderRadius: 10,
-        marginVertical: 2,
-        marginHorizontal: 4,
-    }),
+  flexContainer: { flex: 1 },
+  ChildrenStepsContainer: {
+    width: '100%',
+  },
+  stepsContainer: (hasChildren) => ({
+    flex: 1,
+    paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
+    borderWidth: hasChildren ? 3 : 0,
+    borderColor: hasChildren ? '#d9d9d9' : '',
+    borderRadius: 10,
+    marginVertical: 2,
+    marginHorizontal: 4,
+  }),
 });

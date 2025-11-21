@@ -341,7 +341,7 @@ useEffect(() => {
                             >
                                 {section.workflow_name} :
                                 <Text style={{ color: Colors.gray10, fontSize: 12 }}>
-                                    {` (${analyzedData?.completedStepsCount}/${sectionData?.length})`}
+                                    {` (${analyzedData?.completedStepsCount || 0}/${sectionData?.length})`}
                                 </Text>
                             </Text>
 
