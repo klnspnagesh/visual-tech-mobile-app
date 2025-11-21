@@ -94,11 +94,6 @@ import {
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
 
-import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
-import EditPlusIcon from '../../assets/Images/EditPlus.svg';
-import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
-import EquipAddRed from '../../assets/Images/EquipAddRed.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { checkNonReqStepValidity } from './NonRequiredStepRules';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
@@ -107,6 +102,8 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import ViewFormIconButton from './WorkFlowUtils/ViewFormModals/ViewFormModal';
 import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
+import SectionHeaderItems from './components/WorkFlowSection/SectionHeaderItems';
+import SectionStepRenderItems from './components/WorkFlowSection/SectionStepRenderItems';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -121,7 +118,6 @@ const WorkFlow = ({
   const sono = route?.params?.sono;
   
 
-  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
   const {
@@ -222,7 +218,6 @@ const {
   } = WorkOrderUseContext();
 
   const [refreshing, setRefreshing] = useState(false);
-  const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [initialScroll, setInitialScroll] = useState(true);
   const internetConnection = useIsConnected();
@@ -258,9 +253,6 @@ const {
   }, [
     isLayoutReady
   ]);
-
-  const uuid = useUuid();
-
 
 
   useEffect(() => {
@@ -829,22 +821,13 @@ try{
     setWorkorderworkflowId('');
   };
 
+
   //code is required
   const handleNewTagPush = tag => {
     updateWorkflowArray(workorderworkflowId, 'tags', prev => [...prev, tag]);
     setWorkorderworkflowId('');
   };
 
-  const handleWorkflowData = (stepName, data, workorderstepId) => {
-    setWorkflowData(prevData => ({
-      ...prevData,
-
-      [stepName]: {
-        content_note: data,
-        work_order_step_id: workorderstepId,
-      },
-    }));
-  };
   const sectionCollapseExpandHandler = async () => {
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
@@ -919,8 +902,6 @@ try{
 
   const triggerApiIfNeeded = () => {
     checkMemoryBoard();
-    setServiceId('');
-    setEquipmentId('');
     getWoResponse();
   }
 
@@ -967,21 +948,9 @@ try{
     }
   }
 
-  const getEnabledvalues = async () => {
-    const create_equipment = await getUserFromStorageAsync('create_equipment');
-    setCreateEqpenable(create_equipment);
-  };
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     getEnabledvalues();
-  //     checkAndUpdateData();
-  //   }, [loading, checkAndUpdateData, route]),
-  // );
 
 useFocusEffect(
   useCallback(() => {
-    getEnabledvalues();
     checkAndUpdateData();
   }, [workflows?.length]) // 👈 safer & efficient
 );
@@ -1519,7 +1488,7 @@ const forciblyCompletes = async (key) => {
   //   handleScrollVerticalPostion(position);
   // },[]);
 
-const handleOpenRequiredStepsModal = async (workflowItem) => {
+const handleOpenRequiredStepsModal =  useCallback(async (workflowItem) => {
   try {
     if (jobStatus === Status.COMPLETED) return;
 
@@ -1570,19 +1539,14 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
   } catch (error) {
     console.error('❌ handleOpenRequiredStepsModal error:', error);
   }
-};
+}, []);
 
 
 const caputeScrollOnUnmount = (event) => {
     scrollPosition.current = event.nativeEvent.contentOffset.y;
   };
 
-const tagHandler = (work_order_workflow_id) => {
-  setColorModalVisible(true);
-  setServiceId(sono);
-  setWorkorderworkflowId(work_order_workflow_id);
 
-}
 
 
 
@@ -1608,9 +1572,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           jobStatus={jobStatus}
           navigation={memoizedNavigation}
           route={memoizedRoute}
-          tagHandler={tagHandler}
-          tagUpdated={tagUpdated}
-          createEqpenable={createEqpenable}
           handleOpenRequiredStepsModal={handleOpenRequiredStepsModal}
           showInstructions={showInstructions}
           completeStepLevel={completeStepLevel}
@@ -1625,21 +1586,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       {removeWorkflowModalData.isOpen && (<RemoveYesNoWorkFlows/>)}
       {yesOrNoModalData.isOpen &&  (<YesOrNoModal />)}
 
-      {ColorModalVisible && (<ColorModal
-        handlecolorModal={() => setColorModalVisible(false)}
-        handleCloseModal={ColorModalVisible}
-        navigation={navigation}
-        serviceId={serviceId}
-        equipmentId={equipmentId}
-        workflowId={workorderworkflowId}
-        onNewTagPush={handleNewTagPush}
-        workorderworkflowId={workorderworkflowId}
-        onNewTagPushWorkFlow={handleNewTagPush}
-        handleClearAction={handleClearAction}
-        uuid={uuid}
-        referenceType={notesTagsTypes.work_order_work_flow}
-        workflowTag={true}
-      />)}
 
 
 
@@ -1774,15 +1720,11 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     navigation,
 
     //methods
-    tagHandler,
-    tagUpdated,
     handleOpenRequiredStepsModal,
     completeStepLevel,
-    handleTagDeletePush,
     handleWoStatusFun,
     backwardworkflowfun,
     //state
-    createEqpenable,
     showInstructions,
 
     //temp
@@ -1810,9 +1752,8 @@ const {
       const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
 
       const sono = route?.params?.sono;
-    const internetConnection = useIsConnected();
-    const { collapsedSections, setCollapsedSections} = useWorkflowContext();
-    const { setworkflows, setWorkOrderList, isInMemoryBoard, handleIsInMemoryBoard, expandedSteps,setExpandedSteps}  = useTabData();
+    const { collapsedSections} = useWorkflowContext();
+    const { workflows, expandedSteps}  = useTabData();
 
     const {fontSize, iconSize} = useFontSize();
     const orientation = HandleModeChange();
@@ -2458,24 +2399,13 @@ export default WorkFlow;
 
 const styles = StyleSheet.create({
   flexContainer:{flex:1},
-  flexGrowContainer:{flexGrow:1},
   UnFilledDoc: iconSize => ({
     height: increaseIconSize(17, iconSize),
     width: increaseIconSize(13, iconSize),
     marginRight: 5,
     resizeMode: 'contain',
   }),
-  addequipmentimg: { paddingRight: 10 },
-  addquipment: { marginTop: 2, flexDirection: 'row', alignItems: 'center', right: 9 },
   checkbox: { backgroundColor: 'red' },
-  scrollBar: {
-    position: 'absolute',
-    top: 0,
-    right: 2,
-    bottom: 0,
-    width: 5,
-    backgroundColor: 'transparent',
-  },
   indicator: {
     width: 5,
     backgroundColor: Colors.blue7, // Customize the color here
@@ -2539,22 +2469,9 @@ orientationBasedWidth:(orientation)=>({
                   flexDirection: FlexProps.COLUMN
 }),
 editPlusIcon:{color: 'black', marginLeft: 3},
-flexRowWrap:{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                padding: 3,
-},
-// paddingH8:{paddingHorizontal: 8},
-  paddingWidth: {
-    width: '100%',
-    paddingHorizontal: 4,
-  },
 itemSeparator:{height: 1, width: '100%', backgroundColor: '#fff'},
-flexRow:{flexDirection: FlexProps.DIRECTIONROW},
 flexIconRow:{flexDirection: FlexProps.DIRECTIONROW,padding:5,justifyContent:'center',alignItems:'center'},
 sectionEmptyItem:{flex: 1, justifyContent: 'center', alignItems: 'center'}
-
-
 
 
 });
