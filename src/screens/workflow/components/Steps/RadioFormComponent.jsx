@@ -429,7 +429,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       formHorizontal={false}
       animation={true}
       style={WorkFlowStyles.topview}>
-      {item.step_choice.map((obj, i) => (
+      {item?.step_choice.map((obj, i) => (
         <TouchableOpacity
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
           onPress={() => {
@@ -475,9 +475,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       formHorizontal={true}
       animation={true}
       style={WorkFlowStyles.topradio}>
-      {item.step_choice
-        .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
-        .map((obj, i) => (
+      {item?.step_choice?.sort((a, b) => (a.response === 'Yes' ? -1 : 1))
+        ?.map((obj, i) => (
           <TouchableOpacity
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
             onPress={() => {

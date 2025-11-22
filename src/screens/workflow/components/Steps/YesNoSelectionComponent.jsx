@@ -33,9 +33,8 @@ const YesNoSelectionComponent = ({ item,
     message: []
   });
 
-  const {
-    updateStep
-  } = useWorkflowStore();
+const updateStep = useWorkflowStore(state => state.updateStep);
+
 
 
   const getReadableRandomColor = () => {
