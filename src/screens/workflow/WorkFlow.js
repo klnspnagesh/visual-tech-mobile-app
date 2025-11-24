@@ -123,8 +123,8 @@ const initialLoading = useWorkflowStore(state => state.initialLoading);
 
 // actions  
 const fetchWorkflows = useWorkflowStore(state => state.fetchWorkflows);
-const updateStep = useWorkflowStore(state => state.updateStep);
-const updateWorkflow = useWorkflowStore(state => state.updateWorkflow);
+// const updateStep = useWorkflowStore(state => state.updateStep);
+// const updateWorkflow = useWorkflowStore(state => state.updateWorkflow);
 const fetchIncompleteWorkflowsSteps = useWorkflowStore(state => state.fetchIncompleteWorkflowsSteps);
 const fetchNonCompletedWorkflows = useWorkflowStore(state => state.fetchNonCompletedWorkflows);
 const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
@@ -360,7 +360,7 @@ const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
     }
 
     if (workflowCompleteStatusFromSteps) return workflowCompleteStatusFromSteps;
-    if (stepToUpdate?.isWfStepsRemaining) {
+    if (isWfStepsRemaining) {
       return forwardStatus && rqrdIncmpUpdt ? 1 : 0;
     }
     return forwardStatus ? 1 : 0;
@@ -1384,9 +1384,6 @@ const caputeScrollOnUnmount = (event) => {
 
 
 
-
-
-
 const memoizedRoute = useMemo(() => route, [route]);
 const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
@@ -1571,7 +1568,7 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
       const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
 
       const sono = route?.params?.sono;
-    const internetConnection = useIsConnected();
+    // const internetConnection = useIsConnected();
     const { collapsedSections, setCollapsedSections} = useWorkflowContext();
 
     const {fontSize, iconSize} = useFontSize();

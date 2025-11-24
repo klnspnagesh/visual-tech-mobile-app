@@ -229,6 +229,7 @@ const useWorkflowStore = create(
           requiredOnly,
           parentStepId
         );
+        console.log(newSteps, 'ogneg>>>>>>')
         if (Object.keys(newSteps).length === 0) return;
 
         set(

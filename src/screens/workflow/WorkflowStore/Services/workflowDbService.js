@@ -660,15 +660,23 @@ export const fetchSeriesChildrenNormalized = async (
     const newSteps = {};
     const childIds = [];
 
+    // -------------------------------------------------------------
+    // 1. Normalize like fetchNormalizedWorkflows()
+    // -------------------------------------------------------------
     await Promise.all(
       workorderSteps.map(async (step) => {
         const attr = safeParse(step.attribute, [{}])[0] || {};
         const choiceRes = safeParse(step.choice_attribute, []);
         const choiceResult = safeParse(step.choice_result, {});
 
+        const stepId = step.work_order_workflow_step_id;
+
+        // ❌ Important: skip self-parent
+        if (stepId === parentStepId) return;
+
         const [notesDetails, attachmentDetails] = await Promise.all([
-          getnotesDetails(sono, workflowId, step.work_order_workflow_step_id),
-          getAttachmentDetails(sono, workflowId, step.work_order_workflow_step_id),
+          getnotesDetails(sono, workflowId, stepId),
+          getAttachmentDetails(sono, workflowId, stepId)
         ]);
 
         const step_choice = choiceRes.map(c => ({
@@ -685,31 +693,44 @@ export const fetchSeriesChildrenNormalized = async (
           note_required: c.note_required,
         }));
 
-        const stepId = step.work_order_workflow_step_id;
-if (stepId === parentStepId) {
-  return;
-}
+        // -------------------------------------------------------------
+        // 2. CREATE NORMALIZED STEP (exactly same shape as main fetch)
+        // -------------------------------------------------------------
         const normalizedStep = {
           workflow_step_id: attr.workflow_step_id,
           workflow_id: attr.workflow_id,
           work_order_workflow_id: workflowId,
           workorder_step_id: stepId,
+
+          // meta
           workorder_step_content_note: step.content_note,
           name: attr.step_name,
           location: attr.step_location,
           type: attr.step_type,
+
+          // choices
           step_choice,
+
+          // numeric fields
           numeric_type: attr.numeric_type,
           numeric_unit: attr.numeric_unit,
+
+          // requirements
           equipment_required: attr.equipment_required,
           image_required: attr.image_required,
           note_required: attr.note_required,
           transcript_required: attr.transcript_required,
+
+          // text / instructions
           step_question: attr.step_question,
           step_instructions: attr.step_instructions,
           step_attachments: attr.step_attachments,
+
+          // sharing
           share_customer: attr.share_customer,
           share_knowledge_base: attr.share_knowledge_base,
+
+          // extra workflow fields
           read_data_plate: attr.read_data_plate,
           transcribe_video: attr.transcribe_video,
           allow_live_recording: attr.allow_live_recording,
@@ -717,22 +738,36 @@ if (stepId === parentStepId) {
           group_number: attr.group_number,
           group_sub_number: attr.group_sub_number,
           integration_field: attr.integration_field,
+
           notification_contacts: attr.notification_contacts,
+
+          // attachments + notes
           attachment_list: attachmentDetails,
           notes: notesDetails,
           content_note: step.content_note,
+
+          // automation
           choice_result: choiceResult?.choice_result,
           automation_work_flow_ids: choiceResult?.work_order_workflow_ids || [],
           automation_workflows_name: choiceResult?.workflows_name,
+
+          // flags
           step_required: attr.step_required,
           resallowNote: notesDetails.workorder_workflow_step_notes?.length > 0,
           resallowAttachment: attachmentDetails?.length > 0,
           resallowCustomerView: attr.share_customer,
           step_complete: step.step_complete || 0,
+
+          // ordering
           series_number: attr.series_number,
           line_number: attr.line_number,
+
+          // new flag same as main fetch
           isWfStepsRemaining: [0, false, null, undefined].includes(step.step_complete),
+
           signature_attribute: attr.signature_attributes || {},
+
+          // 🚀 children containers (consistent with main)
           childrenIds: [],
         };
 
@@ -741,11 +776,20 @@ if (stepId === parentStepId) {
       })
     );
 
-    return { newSteps, childIds: childIds.sort((a, b) => {
+    // -------------------------------------------------------------
+    // 3. SORT children by line_number exactly like main fetch
+    // -------------------------------------------------------------
+    const sortedChildIds = childIds.sort((a, b) => {
       const la = newSteps[a]?.line_number || 0;
       const lb = newSteps[b]?.line_number || 0;
       return la - lb;
-    })};
+    });
+
+    return {
+      newSteps,
+      childIds: sortedChildIds
+    };
+
   } catch (error) {
     console.error("fetchSeriesChildrenNormalized error:", error);
     return { newSteps: {}, childIds: [] };

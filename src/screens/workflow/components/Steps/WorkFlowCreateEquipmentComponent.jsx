@@ -25,7 +25,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route, completeStepL
     sono
 }) => {
 
-  const { workflowsById } = useWorkflowStore.getState();
+ const workflowsById = useWorkflowStore(state => state.workflowsById);
 const EquipmentSection = workflowsById[item.work_order_workflow_id] || [];
 
       const { setworkflows, setWorkOrderList,} = useTabData();
@@ -129,7 +129,7 @@ const EquipmentSection = workflowsById[item.work_order_workflow_id] || [];
                     style={[WorkflowLatestStyles.instructionStyle(fontSize)]}>
                     Content :
                   </Text>
-                  {EquipmentSection?.Equipments.length > 0 ? (
+                  {EquipmentSection?.Equipments?.length > 0 ? (
                     <View style={WorkFlowStyles.addedEquipCard}>
                       {EquipmentSection?.Equipments?.map((item, eindex) => (
                         <EquipmentCard

@@ -111,6 +111,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         } else {
           stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
         }
+        await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
         // item.step_complete = stepComplete;
         if (isDropdown && !isSyncApi) {
           stepUpdate = {...stepUpdate, step_complete: stepComplete};
@@ -120,7 +121,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             step_complete: stepComplete,
           });
         }
-        await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
   
   
         const allowStepContent =
@@ -475,14 +475,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       formHorizontal={true}
       animation={true}
       style={WorkFlowStyles.topradio}>
-      {item?.step_choice?.sort((a, b) => (a.response === 'Yes' ? -1 : 1))
-        ?.map((obj, i) => (
+      {[...(item?.step_choice || [])]
+        .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
+        .map((obj, i) => (
           <TouchableOpacity
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
-            onPress={() => {
-               handleChangeRadioEventsInAutomation(obj, item);
-            }}
-            >
+            onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+          >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
               <RadioButton labelVertical={true} >
                 <RadioButtonInput

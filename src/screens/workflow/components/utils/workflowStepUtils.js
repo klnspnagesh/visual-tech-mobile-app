@@ -1,6 +1,13 @@
 import { EquipmentWorkFlows_Values } from "../../../../utils/constants";
 
-    export const itemValidation = (item, specificflow, valid_email, valid_phoneNumber) => {
+export const areAllStepsCompleted = (workflow) => {
+  return workflow?.every(step => step?.step_complete === 1) || false;
+};
+
+
+  
+
+export const itemValidation = (item, specificflow, valid_email, valid_phoneNumber) => {
       const errors = [];
 
       // ✅ Update requirements based on choice
