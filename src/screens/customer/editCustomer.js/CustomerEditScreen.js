@@ -116,8 +116,10 @@ const CustomerEditScreen = ({route, navigation}) => {
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
 const onChangeTextHandler = (text, item) => {
-  // Remove ONLY leading spaces
-  const formattedText = text.replace(/^\s+/, "");
+
+  let formattedText = text.replace(/^\s+/, "");
+  
+  formattedText = formattedText.replace(/\s{2,}$/, ' ');
 
   setcustAdditionalFields(prevValues => {
     const updatedFields = prevValues.map(field => {
@@ -665,7 +667,13 @@ const fetchFormattedPhone = async (contactList) => {
 
 
   const handleInputChange = (text,field) => {
-  const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+  // const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+  let formattedText = text.replace(/^\s+/, '');
+  
+  formattedText = formattedText.replace(/\s{2,}$/, ' ');
+
+
   validationErrors[field] = false;
   setCustomerData(prev => ({
     ...prev,

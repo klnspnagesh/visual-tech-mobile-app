@@ -918,7 +918,7 @@ const isFieldVisible = fieldName =>
     .join(", ");
 
   const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
- const iconColor = mapUrl ? Colors.black : '#f0eeed';
+  const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
     const [orientationKey, setOrientationKey] = useState(0);
 
@@ -1239,39 +1239,7 @@ useEffect(() => {
                     </View>
                   )}
 
-                  {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
-                  {isDescriptionVisible && (
-                    <View
-                      ref={descViewRef}
-                      style={[
-                        WoDetailsStyles.descriptionViewText(orientation),
-                        {
-                          width:
-                            descStartY <= rightEndY - 1
-                              ? orientation !== Varaitions.LANDSCAPE
-                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                                : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
-                              : orientation !== Varaitions.LANDSCAPE
-                                ? WINDOWWIDTH - 2
-                                : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
-                                paddingHorizontal:1
-                        },
-                      ]}>
-                      <View>
-                        <Text style={WoDetailsStyles.descView(fontSize)}>
-                          Description :
-                        </Text>
-                      </View>
-                      <View style={{ marginTop: 1,}}>
-                        <Text style={WoDetailsStyles.servicetypeReasonText(
-                              fontSize,
-                            )}>
-                          {' '}
-                          {WoData?.WorkOrderDetails?.description}
-                        </Text>
-                      </View>
-                    </View>
-                  )}
+
                 </View>
                 <View
                   style={{
@@ -1337,6 +1305,31 @@ useEffect(() => {
                   </TouchableOpacity>
                 </View>
               </View>
+
+
+                {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
+                {isDescriptionVisible && (
+                  <View
+                    ref={descViewRef}
+                    style={
+                      WoDetailsStyles.descriptionText
+                    }>
+                    <View>
+                      <Text style={WoDetailsStyles.descriptionMainView(fontSize)}>
+                        Description :
+                      </Text>
+                    </View>
+                    <View style={{ marginTop: 1, }}>
+                      <Text style={WoDetailsStyles.servicetypeReasonText(
+                        fontSize,
+                      )}>
+                        {' '}
+                        {WoData?.WorkOrderDetails?.description}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+
               {isWoCommentVisible && (
                 <View style={styles.wocomment}>
                   <View>
@@ -1430,6 +1423,9 @@ useEffect(() => {
                     )}
                   </View>
                 )}
+
+
+              
 
               {isTechnicianVisible && (
                 <>
