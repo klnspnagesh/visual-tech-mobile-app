@@ -215,7 +215,7 @@ const AddEquipmentCard = ({
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
-            if (pageName === 'workorder') {
+            if (pageName === 'workorder' || pageName === 'equipment') {
               if (type === 'custEpmnt') {
                 addToCurrentEquipments(item);
               }
