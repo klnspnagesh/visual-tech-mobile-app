@@ -18,6 +18,7 @@ import ChatIcon from '../assets/Images/chat.svg';
 import ChatOutlineIcon from '../assets/Images/ChatOutline.svg';
 
 import {
+  BOTTOM_TAB_NAVIGATION,
   BottomTabValues,
   COMMUNICATION,
   MEDIA_FILE,
@@ -192,8 +193,10 @@ const BottomtabsNavigation = ({navigation, _route}) => {
               {...props}
               onPress={() => {
                 SubNavigation({
-                  to: Strings.WORKORDERS,
-                  params: {},
+                  to: BOTTOM_TAB_NAVIGATION,
+                  params: {
+                    screen: Strings.WORKORDERS,
+                  },
                   navigation: navigation,
                 });
                 handleIconStatusHide();
@@ -216,8 +219,10 @@ const BottomtabsNavigation = ({navigation, _route}) => {
                   {...props}
                   onPress={() => {
                     SubNavigation({
-                      to: COMMUNICATION,
-                      params: {},
+                      to: BOTTOM_TAB_NAVIGATION,
+                      params: {
+                        screen: COMMUNICATION,
+                      },
                       navigation: navigation,
                     });
                     handleIconStatusHide();
@@ -239,8 +244,10 @@ const BottomtabsNavigation = ({navigation, _route}) => {
                 {...props}
                 onPress={() => {
                   SubNavigation({
-                    to: Strings.MEDIACENTER,
-                    params: {},
+                    to: BOTTOM_TAB_NAVIGATION,
+                    params: {
+                      screen: Strings.MEDIACENTER,
+                    },
                     navigation: navigation,
                   });
                   handleIconStatusHide();

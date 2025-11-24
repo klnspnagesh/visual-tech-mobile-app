@@ -80,8 +80,8 @@ const Header = ({
   const [syncData, setSyncData] = useState(false);
   const [techAvatar, setTechAvatar] = useState('');
   const getIsWriting = useSyncLoader();
-
   useEffect(() => {
+    
     setDetails(data);
   }, [isFocused, data]);
 
@@ -166,10 +166,10 @@ const Header = ({
       );
       setCreateWOEnable(workorderCreateEnable);
     };
-
     checkCreateEnable();
     fetchTechAvatar();
   }, []);
+
 
     const fetchTechAvatar = async () => {
       try {
@@ -239,12 +239,6 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {isSyncing && (
-          <View style={styles.indicatorStyle}>
-            <ActivityIndicator size={SMALL} />
-          </View>
-        )}
-
         {createWOEnable === true && (
           <TouchableOpacity testID = 'woCreation' onPress={handlePress}>
             <View style={styles.addWoImg}>
@@ -283,6 +277,7 @@ const Header = ({
       return nameArray[0].substring(0, 2);
     }
   };
+
 
   return (
     <View>
@@ -345,13 +340,11 @@ const Header = ({
                   />
                 </TouchableOpacity>
               )}
-              {!getIsWriting ? (
-                <View></View>
-              ) : (
-                <View>
-                  <ActivityIndicator size={SMALL} />
-                </View>
-              )}
+              {(isSyncing || getIsWriting) && (
+  <View>
+    <ActivityIndicator size={SMALL} />
+  </View>
+)}
             </View>
           )}
         </View>
@@ -390,7 +383,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 2,
+     marginTop: 2,
     height: 40,
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},

@@ -329,6 +329,7 @@ export const BottomTabValues = {
   DeviceId: 'DeviceId',
   Document: 'document',
   Document_NotFocused: 'document-outline',
+  TrainingMode:'training'
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {
@@ -378,6 +379,7 @@ export const equipementUI_keys = {
   EquipID_Placeholder: 'Please enter ID.',
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Equipment Type',
+  Equipment_Type_Description: 'equipment_description',
   EquipType: 'Type',
   EquipType_Placeholder: 'Please select type.',
   EquipDropdownlabel: 'equipment_type_name',
@@ -938,7 +940,8 @@ export const ORIGINALWOMASTERFIELDS = {
   CUSTOMERCOUNTRY:'country',
   CUSTOMERSTATE:'state',
   CUSTOMERCITY:'city',
-  CUSTOMERZIPCODE:'zip_code'
+  CUSTOMERZIPCODE:'zip_code',
+  CONTACT:'contact_id',
   //billcomment
 };
 

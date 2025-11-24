@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -995,7 +995,10 @@ const fetchFormattedPhone = async (contactList) => {
 
 
 const handleChangeText = (value, item) => {
-  const formattedValue = value.startsWith(' ') ? value.trimStart() : value;
+
+  let formattedValue = value.replace(/^\s+/, '');
+  
+  formattedValue = formattedValue.replace(/\s{2,}$/, ' ');
 
   setgetAddFields(prevValues => {
     const updatedFields = prevValues.map(field => {
@@ -1914,6 +1917,9 @@ const handleBackButtonModal = () => {
   const isTechniciansFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
+  const isContactFieldVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.CONTACT,
+  );
   //WorkorderComment
   const isworkCommentFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOCOMMENT
@@ -1967,30 +1973,40 @@ const handleBackButtonModal = () => {
   const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
 
 
-
-// Generic function to handle text changes
 const handleFieldChange = (field, text, resetErrorField = null) => {
-  // Prevent leading spaces
-  const formattedText = text.startsWith(' ') ? text.trimStart() : text;
-
-  // Update the corresponding field in WorkOrderData
+  let formattedText = text;
+  formattedText = formattedText.replace(/^\s+/, '');
+  formattedText = formattedText.replace(/\s{2,}$/, ' ');
   setWorkOrderData(prev => ({
     ...prev,
     [field]: formattedText,
   }));
-
-  // Reset validation error if provided
   if (resetErrorField) {
     setvalidationErrors(prev => ({
       ...prev,
       [resetErrorField]: false,
     }));
   }
-
-  // Mark data as changed
   setdataChanged(true);
 };
 
+  const filteredWoTypes = useMemo(() => {
+    return getWoType.filter(
+      it => it?.work_order_type_id !== WorkOrderTypeObj?.work_order_type_id
+    );
+  }, [WorkOrderTypeObj]);
+
+  const filteredStatusTypes = useMemo(() => {
+    return statusType.filter(
+      it => it?.status_id !== StatusTypeObj?.status_id
+    );
+  }, [StatusTypeObj]);
+
+  const filteredCallTypes = useMemo(() => {
+    return woCallType.filter(
+      it => it?.call_type_id !== CallTypeObj?.call_type_id
+    );
+  }, [CallTypeObj]);
 
 
   return (
@@ -2608,7 +2624,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.workOrderType}
-                                  data={getWoType}
+                                  data={filteredWoTypes}
                                   dropDownLabel={getFieldLabel(
                                     ORIGINALWOMASTERFIELDS.WOTYPE,
                                     createworkorderUI_keys.WorkOrder_Type,
@@ -2682,7 +2698,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.status}
-                                  data={statusType}
+                                  data={filteredStatusTypes}
                                   dropDownLabel={getFieldLabel(
                                     ORIGINALWOMASTERFIELDS.WOSTATUS,
                                     createworkorderUI_keys.WorkOrder_Status,
@@ -2757,7 +2773,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.callType}
-                                  data={woCallType}
+                                  data={filteredCallTypes}
                                   dropDownLabel={getFieldLabel(
                                     ORIGINALWOMASTERFIELDS.CALLTYPECODE,
                                     createworkorderUI_keys.WorkOrder_CallTypes,
@@ -3190,6 +3206,8 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                           </View>
                         )}
 
+                       {isContactFieldVisible && (
+                        <>
                         <View
                           onLayout={event => {
                             fieldRefs.current[workorderErrorModal.CONTACT] =
@@ -3421,6 +3439,8 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                             </View>
                           </View>
                         )}
+                       </>
+                      )}
 
                         {filteredAdditionalFields?.length > 0 && (
                           <TouchableOpacity

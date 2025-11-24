@@ -171,6 +171,7 @@ export default {
   SEARCHEQPT: 'Search Equipment',
   SEARCHCUSTOMER: 'Type a name',
   SEARCHCONTACT: 'Type a name, phone number, or email',
+  SEARCHDYNAMICCUST: 'Type name/address/phone/email.',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',

@@ -124,7 +124,6 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    // marginTop: 3,
   }),
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -240,6 +239,12 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.black2,
     paddingHorizontal: 4,
+  }),
+    descriptionMainView: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    color: Colors.black2,
+     paddingHorizontal: 1,
   }),
   WOtypeTxttech: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -371,6 +376,11 @@ export const WoDetailsStyles = StyleSheet.create({
     width: WINDOWWIDTH,
     //
   }),
+descriptionText: {
+  flexDirection: FlexProps.DIRECTIONROW,
+  flexWrap: JustifyContentProps.WRAP,
+  paddingHorizontal: 13,
+},
   descriptiontechview: {
     flex: 1,
     marginTop: 4,

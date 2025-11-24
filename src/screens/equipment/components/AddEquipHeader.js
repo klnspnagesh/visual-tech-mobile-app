@@ -60,13 +60,13 @@ const AddEquipHeader = ({
               : 'Add Equipment'}
           </Text>
         </View>
-        {(pageName === 'workorder' || pageName === 'workflows') && creation_type !== 'Duplicate' ? (
+        {(pageName === 'workorder' || pageName === 'workflows' || pageName === 'equipment') && creation_type !== 'Duplicate' ? (
           <View style={pageName === 'workflows' ? {width: 15} : styles.saveView}>
             {bulkSave === true ? (
               <View style={styles.preogressINdicator}>
                 <ActivityIndicator size="small" color={Colors.blue7} />
               </View>
-            ) : (pageName === 'workorder' &&
+            ) : ((pageName === 'workorder' || pageName === 'equipment') &&
               <TouchableOpacity
                 testID='saveEqptIcon'
                 onPress={() => {
@@ -108,13 +108,13 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   leftView: pageName => ({
-    width: pageName === 'workorder' ? '20%' : '5%',
+    width: (pageName === 'workorder' || pageName === 'equipment') ? '20%' : '5%',
     alignItems: 'flex-start',
   }),
 
   titleView: pageName => ({
     width:
-    pageName === 'workorder'
+    (pageName === 'workorder' || pageName === 'equipment')
       ? '60%'
       : pageName === 'workflows'
       ? '90%'

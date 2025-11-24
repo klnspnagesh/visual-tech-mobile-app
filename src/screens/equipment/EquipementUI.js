@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import FileViewer from 'react-native-file-viewer';
@@ -730,17 +730,24 @@ const EquipementUI = ({
   }, [getEquipTypeandManufacture, getWoEquipmentAttachments]);
 
   const onChangeTextHandler = (text, item) => {
+
+  let formattedText = text.replace(/^\s+/, "");
+  
+  formattedText = formattedText.replace(/\s{2,}$/, ' ');
+
     setHasEdited(true);
     setAdditionalFields(prevValues => {
       const updatedFields = prevValues.map(field => {
         if (field.field_id === item?.field_id) {
           return {
             ...field,
-            value: text,
+            value: formattedText,
           };
         }
         return field;
       });
+
+    // Remove field from emptyRequiredFields if user typed something
       if (emptyRequiredFields.length > 0) {
         const higlitField = emptyRequiredFields.filter(
           it => it !== item?.field_id,
@@ -1360,7 +1367,10 @@ const EquipementUI = ({
   // Inside your component
   const isSerialAlertShown = React.useRef(false);
   const handleModelNumberChange = text => {
-    const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+  let formattedText = text.replace(/^\s+/, "");
+  
+  formattedText = formattedText.replace(/\s{2,}$/, ' ');
 
     if (formattedText.length >= 50) {
       if (!hasShownAlertRef.current) {
@@ -1394,8 +1404,10 @@ const EquipementUI = ({
 
 
   const handleSerialNumberChange = text => {
-    // Prevent leading spaces
-    const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+   let formattedText = text.replace(/^\s+/, "");
+  
+   formattedText = formattedText.replace(/\s{2,}$/, ' ');
 
     if (formattedText?.length >= 50) {
       if (!hasShownAlertRef.current) {
@@ -1426,6 +1438,33 @@ const EquipementUI = ({
     setEquipSeqNo(formattedText);
     setSerial(formattedText);
   };
+
+
+const handleNoteChange = (text) => {
+
+  let formattedText = text.replace(/^\s+/, "");
+  
+  formattedText = formattedText.replace(/\s{2,}$/, ' ');
+
+
+  if (formattedText.length > 480) {
+    Alert.alert(
+      'Character Limit Exceeded',
+      'You can only enter up to 500 characters.',
+    );
+    return;
+  }
+
+  const higlitField = highlightedFields.filter(
+    it => it !== equipementUI_keys.Note,
+  );
+
+  setHasEdited(true);
+  setHighlightedFields(higlitField);
+  setEquipNote(formattedText);
+};
+
+
 
 
   const isFieldVisible = fieldName => {
@@ -1486,10 +1525,11 @@ const EquipementUI = ({
 
 
   const handleEquipmentLocationChange = (text) => {
-  // Remove leading spaces
-  const formattedText = text.startsWith(' ') ? text.trimStart() : text;
 
-  // Mark as edited
+  let formattedText = text.replace(/^\s+/, "");
+  
+  formattedText = formattedText.replace(/\s{2,}$/, ' ');
+
   setHasEdited(true);
 
   // Remove 'Equipment_Location' from highlighted fields
@@ -1501,6 +1541,17 @@ const EquipementUI = ({
   setHighlightedFields(updatedHighlightFields);
   setEquipLoc(formattedText);
 };
+  const filteredEquipTypes = useMemo(() => {
+    return equipTypeArr.filter(
+      it => it?.equipment_type_id !== equipType?.equipment_type_id
+    );
+  }, [equipType,equipTypeArr]);
+
+  const filteredManfacturers = useMemo(() => {
+    return manfArr.filter(
+      it => it?.manufacturer_id !== manufactureID?.manufacturer_id
+    );
+  }, [manufactureID,manfArr]);
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? "padding" : 'height'}
@@ -1549,11 +1600,12 @@ const EquipementUI = ({
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.equipmentType}
-                      data={equipTypeArr}
+                      data={filteredEquipTypes}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                         equipementUI_keys.Equipment_Type,
                       )}
+                      dropDownDescription={equipementUI_keys.Equipment_Type_Description}
                       dropdownIdLabel={'equipment_type_id'}
                       dropdownNameLabel={'equipment_code'}
                       isHighlight={
@@ -1698,7 +1750,7 @@ const EquipementUI = ({
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.manufacturer}
-                      data={manfArr}
+                      data={filteredManfacturers}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                         equipementUI_keys.Equipment_Manufacturer,
@@ -1979,21 +2031,7 @@ const EquipementUI = ({
                                   setInputHeight(36);
                                 }
                               }}
-                              onChangeText={text => {
-                                if (text.length > 480) {
-                                  Alert.alert(
-                                    'Character Limit Exceeded',
-                                    'You can only enter up to 500 characters.',
-                                  );
-                                } else {
-                                  const higlitField = highlightedFields.filter(
-                                    it => it !== equipementUI_keys.Note,
-                                  );
-                                  setHasEdited(true);
-                                  setHighlightedFields(higlitField);
-                                  setEquipNote(text);
-                                }
-                              }}
+                              onChangeText={handleNoteChange}
                               maxLength={480}
                             />
                           </View>

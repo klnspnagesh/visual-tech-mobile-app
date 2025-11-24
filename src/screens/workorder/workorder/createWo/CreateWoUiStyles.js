@@ -89,7 +89,6 @@ const CreateWoUiStyles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     paddingHorizontal: 6,
-    // backgroundColor: 'red',
   },
   custEditmainView: {
     flexDirection: 'row',
