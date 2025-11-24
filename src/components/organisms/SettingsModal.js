@@ -9,7 +9,7 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-
+import { VERSION } from '@env';
 import {
   ENTERPASSCODE,
   RESET_PASSWORD,
@@ -303,7 +303,7 @@ handleIsFromPinManager(true)
           {/* VERSION */}
           <View style={styles.versionView}>
             <Text style={styles.profileInfo(fontSize)}>
-              App Version: 20-11-2025(0.0.94)
+              App Version: 17-11-2025(v{VERSION})
             </Text>
           </View>
         </ScrollView>

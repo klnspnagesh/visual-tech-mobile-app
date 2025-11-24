@@ -7,6 +7,7 @@ import {
   Platform,
   Linking,
 } from 'react-native';
+import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -516,15 +517,14 @@ const Login = ({ navigation, EsLintIssues }) => {
               resizeMode="contain"
             />
           </View>
-                  <View style={{padding: 10}}>
+          <View style={{padding: 10, alignItems: alignProps.ITEMSCENTER,}}>
           <Text
             style={{
               textAlign: alignProps.ITEMSCENTER,
-              alignItems: alignProps.ITEMSCENTER,
               fontFamily: FontsFamily.SOFIAPROREGULAR,
               color: Colors.grey12,
             }}>
-            App Version {currentMode} : 0.0.94
+            App Version {currentMode} v{VERSION}
           </Text>
         </View>
 
