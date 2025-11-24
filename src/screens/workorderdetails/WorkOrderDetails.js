@@ -884,6 +884,9 @@ const isFieldVisible = fieldName =>
   const isTechnicianVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
+  const isContactVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.CONTACT,
+  );
   const isWoCommentVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
   const isBillCommentVisible = isFieldVisible(
@@ -1479,7 +1482,8 @@ useEffect(() => {
               )}
             </CollapseBody>
           </Collapse>
-          <Collapse
+          {isContactVisible && 
+          (<Collapse
             isExpanded={!ContactsExpanded}
             onToggle={isExpanded => setContactsExpanded(isExpanded)}>
             <CollapseHeader>
@@ -1681,6 +1685,7 @@ useEffect(() => {
               )}
             </CollapseBody>
           </Collapse>
+           )}
           <AdditionalFields
             additionalFields={additionalFields}
             setAdditionalFields={() => setAdditionalFields(!additionalFields)}

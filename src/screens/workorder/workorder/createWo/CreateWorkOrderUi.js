@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -1914,6 +1914,9 @@ const handleBackButtonModal = () => {
   const isTechniciansFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
+  const isContactFieldVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.CONTACT,
+  );
   //WorkorderComment
   const isworkCommentFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOCOMMENT
@@ -1991,6 +1994,23 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
   setdataChanged(true);
 };
 
+  const filteredWoTypes = useMemo(() => {
+    return getWoType.filter(
+      it => it?.work_order_type_id !== WorkOrderTypeObj?.work_order_type_id
+    );
+  }, [WorkOrderTypeObj]);
+
+  const filteredStatusTypes = useMemo(() => {
+    return statusType.filter(
+      it => it?.status_id !== StatusTypeObj?.status_id
+    );
+  }, [StatusTypeObj]);
+
+  const filteredCallTypes = useMemo(() => {
+    return woCallType.filter(
+      it => it?.call_type_id !== CallTypeObj?.call_type_id
+    );
+  }, [CallTypeObj]);
 
 
   return (
@@ -2608,7 +2628,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.workOrderType}
-                                  data={getWoType}
+                                  data={filteredWoTypes}
                                   dropDownLabel={getFieldLabel(
                                     ORIGINALWOMASTERFIELDS.WOTYPE,
                                     createworkorderUI_keys.WorkOrder_Type,
@@ -2682,7 +2702,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.status}
-                                  data={statusType}
+                                  data={filteredStatusTypes}
                                   dropDownLabel={getFieldLabel(
                                     ORIGINALWOMASTERFIELDS.WOSTATUS,
                                     createworkorderUI_keys.WorkOrder_Status,
@@ -2757,7 +2777,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.callType}
-                                  data={woCallType}
+                                  data={filteredCallTypes}
                                   dropDownLabel={getFieldLabel(
                                     ORIGINALWOMASTERFIELDS.CALLTYPECODE,
                                     createworkorderUI_keys.WorkOrder_CallTypes,
@@ -3190,6 +3210,8 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                           </View>
                         )}
 
+                       {isContactFieldVisible && (
+                        <>
                         <View
                           onLayout={event => {
                             fieldRefs.current[workorderErrorModal.CONTACT] =
@@ -3421,6 +3443,8 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                             </View>
                           </View>
                         )}
+                       </>
+                      )}
 
                         {filteredAdditionalFields?.length > 0 && (
                           <TouchableOpacity

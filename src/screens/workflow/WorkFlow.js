@@ -1556,6 +1556,14 @@ const forciblyCompletes = async (key) => {
       !serverWorkflowIds.has(String(w?.work_order_workflow_id))
     );
 
+    const deletedIds = new Set(
+      deletedWorkflows?.map(d => String(d.work_order_workflow_id)) ?? []
+    );
+
+    setworkflows(prev =>
+      prev.filter(w => !deletedIds.has(String(w.work_order_workflow_id)))
+    );
+
     await Promise.all(
       deletedWorkflows.map(w => {
         const id = w?.work_order_workflow_id;

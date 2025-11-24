@@ -313,7 +313,7 @@ useEffect(() => {
       <View style={styles.searchView}>
         <Search
           onChangeText={handleSearchChange}
-          placeholder={Strings.SEARCHCUSTOMER}
+          placeholder={Strings.SEARCHDYNAMICCUST}
           width={'83%'}
           height={SearchDimensions.HEIGHT}
           inputStyle={styles.searchInputStyle}

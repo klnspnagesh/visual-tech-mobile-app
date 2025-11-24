@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import FileViewer from 'react-native-file-viewer';
@@ -1501,6 +1501,17 @@ const EquipementUI = ({
   setHighlightedFields(updatedHighlightFields);
   setEquipLoc(formattedText);
 };
+  const filteredEquipTypes = useMemo(() => {
+    return equipTypeArr.filter(
+      it => it?.equipment_type_id !== equipType?.equipment_type_id
+    );
+  }, [equipType,equipTypeArr]);
+
+  const filteredManfacturers = useMemo(() => {
+    return manfArr.filter(
+      it => it?.manufacturer_id !== manufactureID?.manufacturer_id
+    );
+  }, [manufactureID,manfArr]);
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? "padding" : 'height'}
@@ -1549,11 +1560,12 @@ const EquipementUI = ({
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.equipmentType}
-                      data={equipTypeArr}
+                      data={filteredEquipTypes}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                         equipementUI_keys.Equipment_Type,
                       )}
+                      dropDownDescription={equipementUI_keys.Equipment_Type_Description}
                       dropdownIdLabel={'equipment_type_id'}
                       dropdownNameLabel={'equipment_code'}
                       isHighlight={
@@ -1698,7 +1710,7 @@ const EquipementUI = ({
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.manufacturer}
-                      data={manfArr}
+                      data={filteredManfacturers}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                         equipementUI_keys.Equipment_Manufacturer,
