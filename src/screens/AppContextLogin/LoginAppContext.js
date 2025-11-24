@@ -12,6 +12,7 @@ const initialState = {
   isPinVerified:false,
   isFromPinManager:false,
   isInitialLogin: false,
+  isenabledTraining: false,
 };
 
 const AppProvider = ({children}) => {
@@ -72,7 +73,12 @@ const AppProvider = ({children}) => {
       type: "IS_FROM_PIN_MANAGER",
       payload:value
     })
-  }
+  };
+    const handleEnabledTraining = (value) => {
+    dispatch({type: 'TRAINING_ENABLED',
+         payload:value
+    });
+  };
 
   return (
     <AppContext.Provider
@@ -90,7 +96,8 @@ const AppProvider = ({children}) => {
         handleIconStatusHide,
         handlePinVerification,
         handleIsFromPinManager,
-        handleSetInitialLogin 
+        handleSetInitialLogin,
+        handleEnabledTraining
       }}>
       {children}
     </AppContext.Provider>

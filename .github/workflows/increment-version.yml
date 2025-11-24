@@ -1,12 +1,15 @@
 name: Increment Version
 
 on:
+  push:
+    branches:
+      - Release
   workflow_dispatch:
     inputs:
       bump_type:
         description: 'Version bump type'
         required: true
-        default: 'patch'
+        default: 'minor'
         type: choice
         options:
           - major
@@ -19,12 +22,15 @@ permissions:
 jobs:
   increment-version:
     runs-on: ubuntu-latest
+    if: github.event.head_commit.author.name != 'github-actions[bot]'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.VERSIONING_SECRET }}
+          ref: Release
+          fetch-depth: 0
 
       - name: Read current version
         id: get_version
@@ -39,7 +45,14 @@ jobs:
           VERSION=${{ steps.get_version.outputs.current_version }}
           IFS='.' read -r major minor patch <<< "$VERSION"
 
-          case "${{ github.event.inputs.bump_type }}" in
+          # Determine bump type: from input when manually dispatched, otherwise default to minor on push
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            BUMP_TYPE="${{ github.event.inputs.bump_type }}"
+          else
+            BUMP_TYPE="minor"
+          fi
+
+          case "$BUMP_TYPE" in
             major)
               major=$((major + 1))
               minor=0
@@ -56,9 +69,10 @@ jobs:
 
           NEW_VERSION="$major.$minor.$patch"
           echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          echo "New version: $NEW_VERSION"
+          echo "bump_type=$BUMP_TYPE" >> $GITHUB_OUTPUT
+          echo "New $BUMP_TYPE version: $NEW_VERSION"
 
-      - name: Update .env file
+      - name: Update .env in Release branch
         run: |
           sed -i "s/^VERSION=.*/VERSION=${{ steps.calc_version.outputs.new_version }}/" .env
           cat .env
@@ -67,6 +81,17 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
+          git remote set-url origin "https://x-access-token:${{ secrets.VERSIONING_SECRET }}@github.com/${{ github.repository }}.git"
+
+          # Commit and push version bump on Release
           git add .env
-          git commit -m "chore: bump version to ${{ steps.calc_version.outputs.new_version }}"
-          git push
+          git commit -m "chore: bump ${{ steps.calc_version.outputs.bump_type }} version to ${{ steps.calc_version.outputs.new_version }}" || echo "No changes to commit on Release"
+          git push origin Release || echo "No changes to push on Release"
+
+          # Sync VERSION in Feature branch
+          git fetch origin Feature:Feature
+          git checkout Feature
+          sed -i "s/^VERSION=.*/VERSION=${{ steps.calc_version.outputs.new_version }}/" .env
+          git add .env
+          git commit -m "chore: sync feature VERSION to ${{ steps.calc_version.outputs.new_version }}" || echo "No changes to commit on Feature"
+          git push origin Feature || echo "No changes to push on Feature"

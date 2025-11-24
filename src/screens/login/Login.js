@@ -7,6 +7,7 @@ import {
   Platform,
   Linking,
 } from 'react-native';
+import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -26,6 +27,7 @@ import {
   ENTERPASSCODE,
   equipmentAssignArr,
   FORGET_PASSWORD,
+  inputErrors,
   loadingMessages,
   manufactureAssignArr,
   TOKEN,
@@ -71,6 +73,7 @@ import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
+import { LoginTestIds } from '../../utils/AutomationTestId';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -92,7 +95,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const state = UseAppContext();
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin } =
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining } =
     state;
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -243,22 +246,24 @@ const Login = ({ navigation, EsLintIssues }) => {
   const onlineLoginHandler = async (res) => {
     if (!res.success) {
       setisvalid(true);
-      seterrTxt(res.reason);
+      // seterrTxt(res.reason);
+      seterrTxt(inputErrors.loginError);
       return;
     }
 
     const responseData = res?.data;
-    // detect first login → for example, no stored user yet
   const isFirstLogin = true;  
 
   // 🔹 update context
   handleSetInitialLogin(isFirstLogin);
+  handleEnabledTraining(responseData?.enabled_training === '1');
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
       create_contact: responseData?.create_contact === '1',
       communication_enable: responseData?.communication_enable === '1',
       enabled_ai: responseData?.enabled_ai === '1',
+      enabled_training:  responseData?.enabled_training === '1',
       [Strings.TECHEMAIL]: responseData?.email,
       [Strings.VIEWLIMIT]: responseData?.viewLimit,
       [Strings.SPONSOR]: responseData?.sponsor,
@@ -315,7 +320,6 @@ const Login = ({ navigation, EsLintIssues }) => {
         uuidNo,
         traningCheck
       );
-
       if (internetConnection) {
         await onlineLoginHandler(res);
       } else {
@@ -336,7 +340,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       });
     } else {
       setisvalid(true);
-      seterrTxt('Invalid credentials');
+      seterrTxt(inputErrors.loginError);
     }
   };
 
@@ -357,7 +361,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1}} edges={['left', 'right',]}>
+    <SafeAreaView style={{flex: 1,}} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
           style={{flex: 1}}
@@ -494,6 +498,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           <Text style={{textAlign: 'center'}}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
           <TouchableOpacity
+            testID={LoginTestIds.ninePackLogo}
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             onLongPress={() => setShowModal(true)}
             delayLongPress={2000} // 10 seconds
@@ -512,15 +517,14 @@ const Login = ({ navigation, EsLintIssues }) => {
               resizeMode="contain"
             />
           </View>
-                  <View style={{padding: 10}}>
+          <View style={{padding: 10, alignItems: alignProps.ITEMSCENTER,}}>
           <Text
             style={{
               textAlign: alignProps.ITEMSCENTER,
-              alignItems: alignProps.ITEMSCENTER,
               fontFamily: FontsFamily.SOFIAPROREGULAR,
               color: Colors.grey12,
             }}>
-            App Version {currentMode} : 0.0.92
+            App Version {currentMode} v{VERSION}
           </Text>
         </View>
 

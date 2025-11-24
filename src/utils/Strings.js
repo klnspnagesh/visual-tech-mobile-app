@@ -113,6 +113,7 @@ export default {
   CUSTOMERNAMEDETAILS: 'Customer Name :',
   DETAILSDATEANDTIME: 'Date and Time :',
   OPENPAGE: 'Open Page',
+  REGISTRY: "Registry",
 
   // settings......
   SETTINGS: 'Settings',
@@ -224,6 +225,8 @@ export default {
   NAME: 'Name',
   CHAT: 'Chat',
   EMAILS: 'Email',
+  WONOTES: 'woNotes',
+  CUSTNOTES: 'custNotes',
   //WrkFlows
   TAGEMPTY: 'Empty',
   INITIALWORKFLOW: 'Initial Workflow',
@@ -306,6 +309,7 @@ export default {
   DELETEDESC: 'Are you sure you want to remove',
   DELETEDESC1: 'Are you sure you want to delete',
   DELETEATTACH: 'Are you sure you want to delete the Attachment ?',
+  REMOVEATTACH: 'Are you sure you want to remove?',
   DELETESUCCESS: 'Deleted Successfully',
   ADDEDSUCCESS: 'Added Successfully',
   NOINTERNET: 'you are currently offline',

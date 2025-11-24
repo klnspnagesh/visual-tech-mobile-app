@@ -45,6 +45,7 @@ import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
+import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
 const Header = ({
   IconWidth,
@@ -81,6 +82,7 @@ const Header = ({
   const getIsWriting = useSyncLoader();
 
   useEffect(() => {
+    
     setDetails(data);
   }, [isFocused, data]);
 
@@ -165,10 +167,10 @@ const Header = ({
       );
       setCreateWOEnable(workorderCreateEnable);
     };
-
     checkCreateEnable();
     fetchTechAvatar();
   }, []);
+
 
     const fetchTechAvatar = async () => {
       try {
@@ -184,6 +186,10 @@ const Header = ({
   const expandAllWorkOrdersHandle = async () => {
     setcollapsableValue(!collapsableValue);
     EventRegister.emit('SHOW_OPEN_WORKORDERS', collapsableValue);
+  };
+
+  const closeSettingsModal = () => {
+    setSettingsModalVisible(false);
   };
 
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -309,7 +315,7 @@ const Header = ({
             </TouchableOpacity>
           ) : (
             <View style={styles.mainView}>
-              <TouchableOpacity onPress={() => setSettingsModalVisible(true)} testID='List'>
+              <TouchableOpacity testID={ReusalbeComponentTestIds.homeTechnIcon} onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
                     <Avatar.Text
                       size={30}
@@ -367,8 +373,8 @@ const Header = ({
       <View style={styles.borderLine(orientation)} />
 
       {SettingsModalVisible && <SettingsModal
-        ModalVisible={() => setSettingsModalVisible(false)}
-        handleModal={SettingsModalVisible}
+        handleModal={closeSettingsModal} 
+        ModalVisible={SettingsModalVisible}
         navigation={navigation}
       />}
       {DataSyncModalVisible &&<DataSyncModal
@@ -385,7 +391,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 2,
+     marginTop: 2,
     height: 40,
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},

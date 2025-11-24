@@ -96,6 +96,7 @@ const AuthStack = ({route, routeCallBack}) => {
   const {hasPin, usePasswordLogin} = state;
 
   const [storedPassCode, setstoredPassCode] = React.useState('');
+ 
 
   React.useEffect(() => {
     PassCodeChecking();
@@ -147,7 +148,7 @@ const AuthStack = ({route, routeCallBack}) => {
 };
 
 const HomepageStack = () => (
-  <Stack.Navigator initialRouteName={BOTTOM_TAB_NAVIGATION}>
+  <Stack.Navigator initialRouteName={BOTTOM_TAB_NAVIGATION}  >
     <Stack.Screen
       name={NOTES}
       component={Notes}
@@ -492,6 +493,7 @@ const Navigation = ({navData}) => {
   const [user, setUser] = React.useState('');
   const [initialState, setInitialState] = React.useState(undefined);
   const [isReady, setIsReady] = React.useState(false);
+    const [trainingValue, setTrainingValue] = React.useState(false);
 
   const {isPinVerified, handlePinVerification} = UseAppContext();
 
@@ -527,7 +529,6 @@ const Navigation = ({navData}) => {
       let checked = await getUserFromStorageAsync('isChecked');
       let id = await getUserFromStorageAsync('EmpID');
       setUser(checked === true ? id : undefined);
-
       setIsReady(true);
     };
     deleteNavigationDataHandler();
@@ -560,7 +561,9 @@ const Navigation = ({navData}) => {
           onStateChange={async state => {
             // await saveUserInLocalStorageAsync(state, Strings.PERSISTENCE_KEY);
           }}>
-          <Stack.Navigator>
+          <Stack.Navigator    screenOptions={{
+          headerShown: false,
+        }}>
             <Stack.Screen
               name={'Homepage'}
               component={HomepageStack}

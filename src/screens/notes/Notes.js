@@ -26,13 +26,14 @@ import {
   alignProps,
   increaseIconSize,
   increaseFontSize,
+  FlexProps,
 } from '../../utils/Values';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {NOTES, TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -42,6 +43,7 @@ import AddEditNoteNewModal from './AddEditNoteNewModal';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
+import { SubNavigation } from '../../navigation/SubNavigation';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -72,10 +74,8 @@ const Notes = ({route, navigation}) => {
   const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
-  const [noteList, setNoteList] = React.useState(serviceOrderNotes || []);
-  const [noteListforFilter, setNoteListforFilter] = React.useState(
-    serviceOrderNotes || [],
-  );
+  const [noteList, setNoteList] = React.useState([]);
+  const [noteListforFilter, setNoteListforFilter] = React.useState([]);
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
@@ -361,9 +361,46 @@ const Notes = ({route, navigation}) => {
     ]),
   );
   React.useEffect(() => {
-    setNoteList(serviceOrderNotes);
+    if (custnotes) {
+      getcustomerpageNotes();
+    } else {
+      setNoteList(serviceOrderNotes);
+      setNoteListforFilter(serviceOrderNotes);
+    }
   }, [serviceOrderNotes]);
 
+  const navigateToCustomerScreen = () => {
+    navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+      screen: 'INFO_CUSTOMER',
+      custItem: route?.params?.custNo,
+      wonum: route?.params?.sono,
+      status: route?.params?.jobStatus,
+      interfacenumber: route?.params?.interface_number,
+      custName: route?.params?.customerName,
+      woName: route?.woName ?? '',
+      from_screen: NOTES,
+      on_Press: route?.params?.on_Press,
+    });
+  }
+  const handleBackNavigation = () => {
+    const params = route?.params || '';
+    if(params?.on_Press === Strings.WONOTES){
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        screen: Strings.DETAILS,
+        params: {
+          sono: params?.sono,
+          interfacenumber: params?.interface_number,
+          custNo: params?.custNo,
+          customerName: params?.customerName,
+          jobStatus: params?.jobStatus,
+        },
+        navigation,
+      });
+    }else{
+      navigation.goBack();
+    }
+  };
   return (
     <SafeAreaView style={NotesStyles.mainView}>
       <View>
@@ -373,21 +410,22 @@ const Notes = ({route, navigation}) => {
               <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity onPress={() => navigation.pop(1)} testID='notesPage'>
+            <TouchableOpacity testID='notesPage' onPress={handleBackNavigation}>
               <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText(fontSize)}>
-              Notes ({serviceOrderNotes?.length})
+              Notes ({noteList?.length})
             </Text>
           </View>
 
           <TouchableOpacity
+            testID='noteAdd'
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal
-            }} testID='noteAdd'>
+            }}>
             <View style={NotesStyles.iconViewTopMargin}>
               <AddIcon width={28} height={28} />
             </View>
@@ -396,25 +434,27 @@ const Notes = ({route, navigation}) => {
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
-            {isCustomerNotes === true ? (
-              <View style={{flexDirection: 'row'}}>
-                <Text
-                  numberOfLines={1}
-                  style={styles.custname(fontSize)}>{`${customerName} `}</Text>
-                <Text
-                  style={styles.workOrderText(
-                    fontSize,
-                  )}>{`#${route?.params?.custNo}`}</Text>
-              </View>
-            ) : (
+            {/* {isCustomerNotes === true ? ( */}
               <View>
-                <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
-                  {`${Strings.WORKORDER3}${route?.params?.interfaceNo}`}
-                </Text>
+              <TouchableOpacity
+              onPress={navigateToCustomerScreen}
+              disabled={isCustomerNotes}
+              >
+                <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                  <Text
+                    numberOfLines={1}
+                    style={styles.custname(fontSize, isCustomerNotes)}>{`${customerName} `}</Text>
+
+                  {isCustomerNotes && (<Text
+                    style={styles.workOrderText(
+                      fontSize,
+                    )}>{`#${route?.params?.interface_number || route?.params?.custNo}`}</Text>
+                  )}
+                </View>
+              </TouchableOpacity>
               </View>
-            )}
           </View>
-          <View>
+          {!isCustomerNotes && (<View>
             <Text
               style={{
                 alignSelf: alignProps.FLEXEND,
@@ -424,7 +464,7 @@ const Notes = ({route, navigation}) => {
               }}>
               {prevStatus}
             </Text>
-          </View>
+          </View>)}
         </View>
         <View
           style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
@@ -525,7 +565,7 @@ export default Notes;
 
 const styles = StyleSheet.create({
   workOrderText: fontSize => ({
-    width: (WINDOWWIDTH * 80) / 100,
+    // width: (WINDOWWIDTH * 80) / 100,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,
@@ -536,12 +576,12 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
   }),
-  custname: fontSize => ({
-    width: (WINDOWWIDTH * 60) / 100,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+  custname: (fontSize, isCustomerNotes) => ({
+    // width: (WINDOWWIDTH * 50) / 100,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
-    color: Colors.INBLACK,
+    fontWeight: isCustomerNotes ? FontWeight.WEIGHT_800 : '',
+    color: isCustomerNotes ? Colors.INBLACK : Colors.LibText,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     display: 'flex',
     flex: 0,

@@ -369,6 +369,9 @@ export const equipmentDeleteProp = {
   workflow: 'workflow',
   workorder: 'workorder',
 }
+export const attachDeleteProp = {
+  contactProfile: 'contactProfile',
+}
 
 export const getPersistentDeviceId = async () => {
   try {

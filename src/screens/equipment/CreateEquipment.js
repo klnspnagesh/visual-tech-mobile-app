@@ -59,7 +59,11 @@ const CreateEquipment = ({ route, navigation }) => {
   const isConnected = useIsConnected();
   const { setworkflows, setWorkOrderList } = useTabData();
   const hasEditedRef = useRef(false);
-
+const [scrollToTop, setScrollToTop] = useState(null);
+ 
+  const handleScrollToTop = () => {
+    if (scrollToTop) scrollToTop(); // Calls child's scroll function
+  };
   useEffect(() => {
     setCusNo(route?.params?.custNo);
     setInterFaceNo(route?.params?.interfacenumber);
@@ -330,6 +334,8 @@ const CreateEquipment = ({ route, navigation }) => {
             await PostAttachMediaAsync(EqImageInpObj);
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
+          handleScrollToTop();
+          navigation.pop(2);
           // --- Navigate to Equipment Info ---
           SubNavigation({
             to: Strings.TOP_EQUIP_TABS_NAVIGATION,
@@ -482,6 +488,7 @@ const CreateEquipment = ({ route, navigation }) => {
             setCameraVisible={setCameraVisible}
             openGallery={showGalleryModal}
             setShowGalleryModal={setShowGalleryModal}
+            registerScrollToTop={setScrollToTop}
           />
           <EquipmentCannotBeSavedModal
             isVisible={isVisible}

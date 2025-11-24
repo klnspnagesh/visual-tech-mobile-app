@@ -86,6 +86,7 @@ import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { launchImageLibrary } from 'react-native-image-picker';
+import { EquipmentTestIds } from '../../utils/AutomationTestId';
 
 const EquipementUI = ({
   data,
@@ -108,7 +109,8 @@ const EquipementUI = ({
   equipAttachModal,
   setCameraVisible,
   openGallery,
-  setShowGalleryModal
+  setShowGalleryModal,
+  registerScrollToTop
 }) => {
   const { eqptScanLoader, eqptScanLoading } = useTabData();
   const ContextData = WorkOrderUseContext();
@@ -429,6 +431,12 @@ const EquipementUI = ({
     }
   };
 
+  useEffect(() => {
+    if (registerScrollToTop) {
+      registerScrollToTop(scrollToOriginal);
+    }
+  }, [registerScrollToTop]);
+  
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
       const { custNo } = paramsObj;
@@ -556,7 +564,7 @@ const EquipementUI = ({
         const matchedEquipType =
           equipement_type?.find(
             it =>
-              it?.equipment_type_name?.toLowerCase() ===
+              it?.equipment_code?.toLowerCase() ===
               equipmentTypeValue?.toLowerCase(),
           ) ?? {};
         const matchedManType =
@@ -651,9 +659,9 @@ const EquipementUI = ({
 
         Promise.all([equipTypesPromise, manufacturersPromise])
           .then(() => {
-            equipTypes = equipTypes?.filter(it => it?.equipment_type_name?.trim() !== '')
+            equipTypes = equipTypes?.filter(it => it?.equipment_code?.trim() !== '')
               ?.sort((a, b) =>
-                a?.equipment_type_name?.trim().localeCompare(b?.equipment_type_name?.trim()),
+                a?.equipment_code?.trim().localeCompare(b?.equipment_code?.trim()),
               )
             manufacturers = manufacturers?.filter(it => it?.manufacturer_code?.trim() !== '')
               ?.sort((a, b) =>
@@ -1351,9 +1359,10 @@ const EquipementUI = ({
 
   // Inside your component
   const isSerialAlertShown = React.useRef(false);
-
   const handleModelNumberChange = text => {
-    if (text.length >= 50) {
+    const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+    if (formattedText.length >= 50) {
       if (!hasShownAlertRef.current) {
         hasShownAlertRef.current = true;
         Alert.alert(
@@ -1366,27 +1375,33 @@ const EquipementUI = ({
                 hasShownAlertRef.current = false; // Reset when user dismisses alert
               },
             },
-          ],
+          ]
         );
       }
       return;
     }
+
     hasShownAlertRef.current = false; // Reset if text is within limit
+
     const higlitField = highlightedFields.filter(
-      it => it !== equipementUI_keys.Model_Number,
+      it => it !== equipementUI_keys.Model_Number
     );
     setHasEdited(true);
     setHighlightedFields(higlitField);
-    setEquipModel(text);
-    setModel(text);
+    setEquipModel(formattedText);
+    setModel(formattedText);
   };
 
+
   const handleSerialNumberChange = text => {
-    if (text?.length >= 50) {
+    // Prevent leading spaces
+    const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+    if (formattedText?.length >= 50) {
       if (!hasShownAlertRef.current) {
         hasShownAlertRef.current = true;
         Alert.alert(
-          'Maximum Length Exceesded',
+          'Maximum Length Exceeded',
           'Serial Number cannot be longer than 50 characters.',
           [
             {
@@ -1395,21 +1410,23 @@ const EquipementUI = ({
                 hasShownAlertRef.current = false; // Reset when user dismisses alert
               },
             },
-          ],
+          ]
         );
       }
       return;
     }
 
     const updatedHighlightedFields = highlightedFields.filter(
-      it => it !== equipementUI_keys.Serial_Number,
+      it => it !== equipementUI_keys.Serial_Number
     );
+
     hasShownAlertRef.current = false; // Reset if text is within limit
     setHasEdited(true);
     setHighlightedFields(updatedHighlightedFields);
-    setEquipSeqNo(text);
-    setSerial(text);
+    setEquipSeqNo(formattedText);
+    setSerial(formattedText);
   };
+
 
   const isFieldVisible = fieldName => {
     return showHideFields?.some(
@@ -1467,6 +1484,23 @@ const EquipementUI = ({
     }, 300);
   };
 
+
+  const handleEquipmentLocationChange = (text) => {
+  // Remove leading spaces
+  const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+  // Mark as edited
+  setHasEdited(true);
+
+  // Remove 'Equipment_Location' from highlighted fields
+  const updatedHighlightFields = highlightedFields.filter(
+    item => item !== equipementUI_keys.Equipment_Loacation
+  );
+
+  // Update state
+  setHighlightedFields(updatedHighlightFields);
+  setEquipLoc(formattedText);
+};
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? "padding" : 'height'}
@@ -1521,7 +1555,7 @@ const EquipementUI = ({
                         equipementUI_keys.Equipment_Type,
                       )}
                       dropdownIdLabel={'equipment_type_id'}
-                      dropdownNameLabel={'equipment_type_name'}
+                      dropdownNameLabel={'equipment_code'}
                       isHighlight={
                         (highlightedFields.includes(
                           equipementUI_keys.Equipment_Type,
@@ -1529,12 +1563,12 @@ const EquipementUI = ({
                           highlightedFields.includes(
                             equipementUI_keys.EquipType,
                           )) &&
-                        !equipType?.['equipment_type_name']
+                        !equipType?.['equipment_code']
                       }
                       isRequired={isFieldRequired(
                         ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                       )}
-                      value={equipType?.['equipment_type_name']}
+                      value={equipType?.['equipment_code']}
                       placeholder={equipementUI_keys.EquipType_Placeholder}
                       openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                       onDropDownActive={label => {
@@ -1605,6 +1639,7 @@ const EquipementUI = ({
                         >
                           <View style={EquipmentUiStyles.textinputIcon}>
                             <TextInput
+                              testID={EquipmentTestIds.equipLocation}
                               style={[
                                 EquipmentUiStyles.eqptIdView(fontSize),
                                 {
@@ -1616,8 +1651,7 @@ const EquipementUI = ({
                                   color: Colors.black,
                                   // paddingVertical: 0,
                                 },
-                              ]}
-                              testID='location'
+                              ]}  
                               multiline={true}
                               editable={!Boolean(activeDropdownId)}
                               placeholder={
@@ -1625,16 +1659,7 @@ const EquipementUI = ({
                               }
                               placeholderTextColor={Colors.black}
                               value={equipLoc}
-                              onChangeText={text => {
-                                setHasEdited(true);
-                                const higlitField = highlightedFields.filter(
-                                  item =>
-                                    item !==
-                                    equipementUI_keys.Equipment_Loacation,
-                                );
-                                setHighlightedFields(higlitField);
-                                setEquipLoc(text);
-                              }}
+                              onChangeText={handleEquipmentLocationChange}
                               onContentSizeChange={e => {
                                 if (equipLoc?.length > 40) {
                                   setEquipmentLocationHeights(
@@ -1765,7 +1790,7 @@ const EquipementUI = ({
                         ]}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
-                          textAlign='EqptModal'
+                          testID={EquipmentTestIds.equipModal}
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
@@ -1846,7 +1871,7 @@ const EquipementUI = ({
                         ]}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
-                          testID='EqptSerial'
+                          testID={EquipmentTestIds.equipSerial}
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
@@ -1927,7 +1952,7 @@ const EquipementUI = ({
                           ]}>
                           <View style={EquipmentUiStyles.textinputIcon}>
                             <TextInput
-                            testID='eqptNOte'
+                            testID={EquipmentTestIds.equipNotes}
                               editable={!Boolean(activeDropdownId)}
                               style={[
                                 EquipmentUiStyles.eqptIdView(fontSize),
@@ -2025,11 +2050,11 @@ const EquipementUI = ({
                           pointerEvents="none"
                           style={{ ...EquipmentUiStyles.textinputIcon }}>
                           <TextInput
+                           testID='InstallDate'
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
                               { paddingVertical: 0 },
                             ]}
-                            testID='InstallDate'
                             editable={false}
                             placeholder={'Select Install Date'}
                             placeholderTextColor={Colors.black}
@@ -2105,11 +2130,11 @@ const EquipementUI = ({
                           pointerEvents="none"
                           style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
+                            testID='WarrentyDate'
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
                               { paddingVertical: 0 },
                             ]}
-                            testID='WarrentyDate'
                             editable={false}
                             placeholder={'Select Warranty Date'}
                             placeholderTextColor={Colors.black}

@@ -10,6 +10,7 @@ import {
 } from '../../utils/Values';
 import {useFontSize} from '../../components/FontSizeContext';
 import { StackActions } from '@react-navigation/native';
+import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
 const EnterPinLeftComponent = ({
   handleClearPassword,
@@ -48,6 +49,7 @@ const EnterPinLeftComponent = ({
     </TouchableOpacity>
   ) : (
     <TouchableOpacity
+      testID={ReusalbeComponentTestIds.usePassLogin2}
       onPress={() => {
         handleUsePasswordLogin();
         handleClearPassword();

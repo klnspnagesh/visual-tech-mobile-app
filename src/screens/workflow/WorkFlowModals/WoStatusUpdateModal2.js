@@ -49,6 +49,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { ModalTestIds } from '../../../utils/AutomationTestId';
 
 
 const WoStatusUpdateModal2 = ({
@@ -261,7 +262,7 @@ const WoStatusUpdateModal2 = ({
 
           {/* Close Button */}
           <View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity testID={ModalTestIds.updateWo2StatusModalClose} onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
             </TouchableOpacity>
           </View>
@@ -277,6 +278,7 @@ const WoStatusUpdateModal2 = ({
       <Animated.View style={styles.fixedBottomButtons}>
         {/* Cancel Button */}
         <TouchableOpacity
+          testId={ModalTestIds.updateWo2StatusModalCancel}
           onPress={onCancel}
           disabled={loading}
           style={styles.actionButton}
@@ -291,6 +293,7 @@ const WoStatusUpdateModal2 = ({
 
         {/* Change Status Button */}
         <TouchableOpacity
+          testID={ModalTestIds.updateWo2StatusModalSave}
           onPress={onChangeStatus}
           disabled={disabled}
           style={styles.actionButton}

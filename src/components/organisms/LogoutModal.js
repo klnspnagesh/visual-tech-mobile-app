@@ -49,11 +49,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const LogoutModal = ({
   handlePswdModal,
-  handleModal,
   navigation,
   when,
   visible,
-  ModalVisible,
+  handleSettingsModal,
 }) => {
   const naviga = useNavigation();
   const {fontSize, iconSize} = useFontSize();
@@ -66,6 +65,7 @@ const LogoutModal = ({
     handleShowResetPin,
     handleClearPassword,
     handlePinVerification,
+    handleEnabledTraining
   } = state;
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -86,6 +86,7 @@ const LogoutModal = ({
 
       handleCloseLogoutModal();
       handleHideResetPin();
+      handleEnabledTraining(false)
       // if (hasPin && usePasswordLogin) {
 
       //   // SubNavigation({
@@ -182,6 +183,7 @@ const LogoutModal = ({
                     <TouchableOpacity
                       style={styles.cancelView}
                       onPress={() => {
+                        handleSettingsModal?.();
                         logoutFun();
                         handleShowResetPin();
                       }}>

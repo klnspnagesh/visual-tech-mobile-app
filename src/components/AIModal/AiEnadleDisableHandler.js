@@ -3,6 +3,7 @@ import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import Colors from '../../utils/Colors';
+import { ModalTestIds } from '../../utils/AutomationTestId';
 
 const AiEnableDisableHandler = ({
   isConnected,
@@ -21,14 +22,14 @@ const AiEnableDisableHandler = ({
           {aiLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} />
           ) : (
-            <TouchableOpacity onPress={aiHandler} testID="aiMemory" disabled={disabled}>
+            <TouchableOpacity testID={ModalTestIds.multiModalAiIcon} onPress={aiHandler} disabled={disabled}>
               <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
             </TouchableOpacity>
           )}
         </View>
       )}
       {showCloseButton && (
-        <TouchableOpacity onPress={handleCancelButton} testID="memoryCancel" >
+        <TouchableOpacity testID={ModalTestIds.multiModalCloseIcon} onPress={handleCancelButton}>
           <CloseIcon width={iconSizeValue} height={iconSizeValue} />
         </TouchableOpacity>
       )}

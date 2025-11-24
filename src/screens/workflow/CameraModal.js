@@ -143,7 +143,7 @@ const device = cameraFlip ? frontCamera : backCamera;
   </TouchableOpacity>
  
 
-  <TouchableOpacity style={styles.captureButton} onPress={capturePhoto} testID='Capture'>
+  <TouchableOpacity testID='Capture' style={styles.captureButton} onPress={capturePhoto}>
     <View style={styles.innerCircle} />
   </TouchableOpacity>
  

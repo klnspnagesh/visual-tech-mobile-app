@@ -112,6 +112,7 @@ import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-j
 import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
 import { mapsNavigation } from '../../config/Environment';
+import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -191,7 +192,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(false);
 
   const [additionalFields, setAdditionalFields] = useState(false);
   const [equipList, setEquipList] = useState(0);
@@ -216,7 +217,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
     const avatariconSizeValue = increaseIconSize(30, iconSize);
   const [dataArr, setDataArr] = useState([]);
-  const [techAvatar, setTechAvatar] = useState('');
   const [selComTypeModal, setSelComTypeModal] = useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
@@ -492,8 +492,6 @@ const [showDots, setShowDots] = useState(false);
   const getWorkOrdersDetails = useCallback(async () => {
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID)
-      const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
-      setTechAvatar(avatar);
 
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
       const parsed = JSON.parse(response[0].work_order_preferences);
@@ -726,7 +724,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     const tabFlag = await getFlagForTabRender();
     if (!WoData || tabFlag) {
       // if (!WoData) {
-      //   setInitialLoading(true);
+        setInitialLoading(true);
       // } else {
       //   setInitialLoading(false);
       // }
@@ -1097,6 +1095,7 @@ useEffect(() => {
 
                       {isInMemoryBoard ? (
                         <TouchableOpacity
+                          testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
                           onPress={() => {
                             setMemoryBoardPreview(!MemoryBoardPreview);
                             setSelectedItem({
@@ -1104,7 +1103,7 @@ useEffect(() => {
                               type: 'WORKORDER',
                             });
                           }}
-                          style={{ marginRight: 5 }} testID='BlueMemoryBoard'>
+                          style={{ marginRight: 5 }}>
                           <BlueMemoryBoardIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1112,9 +1111,10 @@ useEffect(() => {
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
+                          testID={WorkOrderTestIds.WoDetailsMemBoard}
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
-                          }} testID='mboardDetails'> 
+                          }}> 
                           <MemoryBoardIcon
                             style={{ marginRight: 5 }}
                             width={iconSizeValue}
@@ -1312,11 +1312,12 @@ useEffect(() => {
                     </View>
                   )}
                   <TouchableOpacity
+                    testID={WorkOrderTestIds.woTagAddButton}
                     onPress={() => {
                       setColorModalVisible(true);
                       setServiceId(sono);
                     }}
-                    testID='ColorTag'>
+                    >
                     <View
                       ref={rightViewRef}
                       style={WoDetailsStyles.DetailsRighttagView}>
@@ -1452,7 +1453,6 @@ useEffect(() => {
                             setTechId(item.id);
                           }}>
                           <View style={WoDetailsStyles.techsborderView}>
-                            {techAvatar ? (
                               <View style={styles.avatarMainView}>
                                 <View style={styles.avatarSubView}>
                                   <Avatar.Text
@@ -1463,9 +1463,7 @@ useEffect(() => {
                                   />
                                 </View>
                               </View>
-                            ) : (
-                              <PersonIcon />
-                            )}
+                         
 
                             <Text
                               numberOfLines={1}
@@ -1534,7 +1532,7 @@ useEffect(() => {
             </CollapseHeader>
             <CollapseBody>
            
-              {Object?.keys(contactDisplayObj)?.length > 0 ? (
+              {Object?.keys(contactDisplayObj)?.length > 0 && contactDisplayObj?.name !== null ? (
                 <View>
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>
@@ -1701,6 +1699,7 @@ useEffect(() => {
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <TouchableOpacity
+                      testID='EqptList'
                       onPress={() => {
                         const newRoute = { ...route };
                         delete newRoute?.params?.attachment;
@@ -1724,7 +1723,7 @@ useEffect(() => {
                           },
                           navigation: navigation,
                         });
-                      }} testID='EqptList'>
+                      }}>
                       <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                         <EquipIcon
                           width={iconSizeValue}
@@ -1746,7 +1745,7 @@ useEffect(() => {
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
                       {createEqpenable === true && (
-                        <TouchableOpacity testID='DetailsEqpt'
+                        <TouchableOpacity testID={EquipmentTestIds.woEquipmentPlus}
                           onPress={() => {
                             handleEquipmentNavigation();
                           }}>
@@ -1825,6 +1824,7 @@ useEffect(() => {
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>
                       <TouchableOpacity 
+                        testID='woDetailsNotes'
                         onPress={() => {
                           SubNavigation({
                             to: NOTES,
@@ -1836,11 +1836,12 @@ useEffect(() => {
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               isDetailsNotes: true,
-                              interfaceNo: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
+                              interface_number: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
+                              on_Press: Strings.WONOTES,
                             },
                             navigation: navigation,
                           });
-                        }} testID='woDetailsNotes'>
+                        }}>
                         <View
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                           <BlackIcon
@@ -1864,7 +1865,7 @@ useEffect(() => {
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          <TouchableOpacity testID='DetailsNote'
+                          <TouchableOpacity testID={WorkOrderTestIds.woNotesAddIcon}
                             onPress={() => {
                               setNoteModalVisible(!isNoteModalVisible);
                             }}>

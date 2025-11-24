@@ -45,6 +45,7 @@ import {Avatar} from 'react-native-paper';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
+import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 
 
 const AllCustomers = ({ route, navigation }) => {
@@ -323,9 +324,10 @@ useEffect(() => {
           backgroundColor={Colors.white}
           borderColor={Colors.gray4}
           iconColor={Colors.iconColor}
+          automationTestId={WorkOrderTestIds.allCustSearchInput}
         />
 
-        <TouchableOpacity onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad} testID='saveCust'>
+        <TouchableOpacity testID={WorkOrderTestIds.allCustSearchButton} onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad}>
           {!custSearchLoad ? (
             <View style={styles.searchButton}>
               <Text style={styles.searchButtonText}>Search</Text>

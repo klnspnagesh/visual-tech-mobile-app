@@ -70,6 +70,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../MathTruncHandler';
+import { EquipmentTestIds } from '../../utils/AutomationTestId';
 
 const EquipDynamicHeader = ({
   route,
@@ -241,98 +242,7 @@ const EquipDynamicHeader = ({
   };
 
   const handleBackButton = () => {
-    const params = route?.route?.params || route?.params;
-    let pageName = params?.pageName;
-
-    if (route?.from_screen === 'workorder details') {
-      pageName = 'workorder';
-    }
-    if (route?.params?.from_screen === 'File Room') {
-      pageName = '';
-    }
-    if (!pageName) {
-      navigation.goBack();
-      return;
-    }
-    const nestedParams = route?.params?.route || route?.params || route || {};
-    const custItem =
-      route?.params?.custItem || route?.params?.custNo || route?.custNo;
-
-    switch (pageName) {
-      case 'workorder':
-        if (Object.keys(nestedParams).length > 0) {
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            screen: Strings.DETAILS,
-            params: {
-              ...nestedParams,
-              woObject: custItem,
-              custNo:
-                route?.params?.custItem ||
-                route?.params?.custNo ||
-                route?.custNo,
-              customerName:
-                route?.params?.customerName ||
-                route?.params?.custName ||
-                route?.customerName ||
-                route?.custName
-            },
-            navigation,
-          });
-          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
-        } else {
-          navigation.goBack();
-          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
-        }
-        break;
-
-      case 'workflows':
-        SubNavigation({
-          to: TOP_TABS_NAVIGATION,
-          params: {
-            ...nestedParams,
-            screen: WORK_FLOW,
-          },
-          navigation,
-        });
-        break;
-
-      case 'Customer':
-        navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-          screen: Strings.TITLECUSTEQUIPMENTS,
-          custItem: params?.custNo || params?.custItem,
-          wonum: params?.route?.wonum || nestedParams?.sono,
-          status: params?.route?.status || nestedParams?.jobStatus,
-          interfacenumber:
-            params?.route?.interfacenumber || nestedParams?.interfacenumber,
-          custName: params?.route?.custName || nestedParams?.customerName,
-          pageName: 'Customer',
-          from_screen: route?.params?.from_screen,
-        });
-        break;
-
-      case 'equipment':
-        SubNavigation({
-          to: EQUIPMENT,
-          params: {
-            woId: route?.params?.sono,
-            custId: route?.params?.custNo || route?.params?.custItem,
-            sono: route?.params?.sono,
-            interfacenumber: route?.params?.interfacenumber,
-            jobStatus: route?.params?.status || route?.params?.jobStatus,
-            custNo: route?.params?.custNo || route?.params?.custItem,
-            customerName: route?.params?.custName,
-            equipmentId: '',
-            pageName: 'equipment',
-            from_screen: route?.params?.from_screen,
-          },
-          navigation: navigation,
-        });
-        break;
-
-      default:
-        navigation.goBack();
-    }
+    navigation.goBack();
   };
 
   const handleAttachModal = () => {
@@ -507,7 +417,7 @@ const EquipDynamicHeader = ({
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
-            <TouchableOpacity onPress={handleBackButton}   testID='EquipIcon'>
+            <TouchableOpacity testID='EquipIcon' onPress={handleBackButton}>
               <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
@@ -601,7 +511,7 @@ const EquipDynamicHeader = ({
               ) : (
                 route?.params?.status !== 'Completed' &&
                 scrName && (
-                  <TouchableOpacity testID='EqptEdit'
+                  <TouchableOpacity testID={EquipmentTestIds.equipmentEdit}
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
@@ -611,7 +521,7 @@ const EquipDynamicHeader = ({
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <TouchableOpacity onPress={handleAttachModal} testID='EqptLibrary'>
+                <TouchableOpacity testID={EquipmentTestIds.equipHeaderAttachAddIcon} onPress={handleAttachModal}>
                   <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               )}
@@ -621,6 +531,7 @@ const EquipDynamicHeader = ({
 
         <View style={styles.eqinfoDetails}>
           <TouchableOpacity
+            testId={EquipmentTestIds.equipHeaderCustName}
             onPress={() => {
               let params = route.params ? route?.params : route;
               // params = params.custNo ? params : params?.params;

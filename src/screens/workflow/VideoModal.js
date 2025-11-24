@@ -78,10 +78,11 @@ const VideoModal = ({
           </TouchableOpacity>
           {/* Record Button */}
           <TouchableOpacity
+            testID='Record'
             style={styles.recordButton}
             onPress={() =>
               RecVideo ? stopRecording(cameraRef) : takeVideo(cameraRef)
-            } testID='Record'>
+            }>
             <View
               style={[
                 styles.innerCircle,

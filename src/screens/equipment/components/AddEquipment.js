@@ -37,6 +37,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { postTagsAsync } from '../../../services/TagService';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -590,6 +591,7 @@ const AddEquipment = ({route, navigation}) => {
       getWoWfEquipmentList={getWoWfEquipmentList}
       route={route}
       setBulkSave={setBulkSave}
+      bulkSave={bulkSave}
     />
   );
 
@@ -611,6 +613,7 @@ const AddEquipment = ({route, navigation}) => {
       getWoWfEquipmentList={getWoWfEquipmentList}
       route={route}
       setBulkSave={setBulkSave}
+      bulkSave={bulkSave}
     />
   );
 
@@ -633,7 +636,7 @@ const AddEquipment = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
         route={route}
@@ -644,6 +647,7 @@ const AddEquipment = ({route, navigation}) => {
       />
       <View style={{height: 37, marginTop: 10}}>
         <TouchableOpacity
+          testID={EquipmentTestIds.createNewEquipButton}
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>
@@ -717,7 +721,7 @@ const AddEquipment = ({route, navigation}) => {
               justifyContent: 'center',
             }}>
               <FlatList
-                data={pageName === 'workorder' ? woEquipList : wfEquipment}
+                data={pageName === 'workflows' ? wfEquipment : woEquipList}
                 keyExtractor={item => {
                   Number(item.equipment_id);
                 }}

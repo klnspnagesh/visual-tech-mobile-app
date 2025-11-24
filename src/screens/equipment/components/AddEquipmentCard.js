@@ -53,6 +53,7 @@ const AddEquipmentCard = ({
   getWoWfEquipmentList,
   route,
   setBulkSave,
+  bulkSave,
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const eqItem = CommonEquipObj(item);
@@ -199,9 +200,17 @@ const AddEquipmentCard = ({
     }
   };
  
+  const handleDeleteFun = async () => {
+    if (pageName !== 'workflows') {
+      removeFromCurrentEquipments(item);
+    } else {
+      await handlewfEqpt(item, 'delete');
+    }
+  }
+
 
   return (
-    <View style={{flex: 1, width: '100%'}}>
+    <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <TouchableOpacity
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
@@ -221,7 +230,7 @@ const AddEquipmentCard = ({
             justifyContent: 'space-between',
           }}>
           <Text style={styles.equipName(fontSize)}>
-            {eqItem?.equipment_type} {'  '}
+            {eqItem?.name?.equipment_code || eqItem?.equipment_type} {'  '}
             {eqItem?.manufacturer_code}
           </Text>
 
@@ -242,14 +251,7 @@ const AddEquipmentCard = ({
             {/* Delete*/}
             {type === 'woEpmnt' && (
               <TouchableOpacity
-                onPress={async () => {
-                  if (pageName === 'workorder') {
-                    removeFromCurrentEquipments(item);
-                  } else {
-                    await handlewfEqpt(item, 'delete');
-                  }
-                }}
-
+                onPress={handleDeleteFun}
               >
                 <Icon
                   name="trash"

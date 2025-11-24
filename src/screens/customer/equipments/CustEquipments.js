@@ -45,6 +45,6 @@ const CustEquipments = ({route, navigation, data}) => {
   );
 };
 const styles = StyleSheet.create({
-  header: {flex: 1, backgroundColor: Colors.white},
+  header: {flex: 1,marginTop:-20, backgroundColor: Colors.white},
 });
 export default CustEquipments;

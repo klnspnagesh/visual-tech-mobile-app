@@ -111,6 +111,7 @@ import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
+import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 
 
 let previousDate = new Date();
@@ -283,7 +284,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const title =
     (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
       ? 'Create Work Order'
-      : ` ${route?.params?.woName ? route?.params?.woName : `Work Order #`} #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
+      : ` ${route?.params?.woName ? route?.params?.woName : `Work Order`} #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
 
 const roundUpToNextHalfHour = timeString => {
   // Parse the given time (e.g., "2:35 PM")
@@ -993,25 +994,30 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
 
-  const handleChangeText = (value, item) => {
-    setgetAddFields(prevValues => {
-      const updatedFields = prevValues.map(field => {
-        if (field.field_id === item?.field_id) {
-          return {
-            ...field,
-            value: value,
-          };
-        }
-        return field;
-      });
-      return updatedFields;
+const handleChangeText = (value, item) => {
+  const formattedValue = value.startsWith(' ') ? value.trimStart() : value;
+
+  setgetAddFields(prevValues => {
+    const updatedFields = prevValues.map(field => {
+      if (field.field_id === item?.field_id) {
+        return {
+          ...field,
+          value: formattedValue,
+        };
+      }
+      return field;
     });
-    setDynamicFieldErrors(prevState => ({
-      ...prevState,
-      [item.field_id]: false,
-    }));
-    setdataChanged(true);
-  };
+    return updatedFields;
+  });
+
+  setDynamicFieldErrors(prevState => ({
+    ...prevState,
+    [item.field_id]: false,
+  }));
+
+  setdataChanged(true);
+};
+
 
   const handleModalSave = (responseLabel, responseValue) => {
 
@@ -1959,6 +1965,34 @@ const handleBackButtonModal = () => {
 
   const iconSizeValue = increaseIconSize(22, iconSize);
   const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
+
+
+
+// Generic function to handle text changes
+const handleFieldChange = (field, text, resetErrorField = null) => {
+  // Prevent leading spaces
+  const formattedText = text.startsWith(' ') ? text.trimStart() : text;
+
+  // Update the corresponding field in WorkOrderData
+  setWorkOrderData(prev => ({
+    ...prev,
+    [field]: formattedText,
+  }));
+
+  // Reset validation error if provided
+  if (resetErrorField) {
+    setvalidationErrors(prev => ({
+      ...prev,
+      [resetErrorField]: false,
+    }));
+  }
+
+  // Mark data as changed
+  setdataChanged(true);
+};
+
+
+
   return (
     <>
       <SafeAreaView
@@ -1984,7 +2018,7 @@ const handleBackButtonModal = () => {
             <TouchableOpacity
               onPress={() => expandAllWoSectionsHandle()}
               disabled={Boolean(activeDropdownId)}>
-              <Text style={CreateWoUiStyles.woText(fontSize)}>{title}</Text>
+              <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
             </TouchableOpacity>
           </View>
 
@@ -2002,8 +2036,8 @@ const handleBackButtonModal = () => {
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
               <TouchableOpacity
+                testID={WorkOrderTestIds.createWoSave}
                 onPress={woValidationFun}
-                testID='WoSave'
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
               </TouchableOpacity>
@@ -2080,6 +2114,7 @@ const handleBackButtonModal = () => {
                                   )}
                                 </View>
                                 <TouchableOpacity
+                                  tesID={WorkOrderTestIds.WoCustomer}
                                   onPress={handlePressAllCustomers}
                                   disabled={Boolean(activeDropdownId)}>
                                   <View
@@ -2093,13 +2128,13 @@ const handleBackButtonModal = () => {
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
+                                        testID='WoCustName'
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(
                                             fontSize,
                                           ),
                                           // { height: customerInputHeights },
                                         ]}
-                                        testID='WoCustName'
                                         multiline={true}
                                         editable={false}
                                         placeholder={
@@ -2191,6 +2226,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
+                                      testID={WorkOrderTestIds.WoNameInput}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
@@ -2207,18 +2243,7 @@ const handleBackButtonModal = () => {
                                       // value={workOrderData?.name}
                                       value={workOrderData?.name}
                                       maxLength={500}
-                                      onChangeText={text => {
-                                        setvalidationErrors(prevState => ({
-                                          ...prevState,
-                                          name_Err: false,
-                                        }));
-
-                                        setWorkOrderData(prev => ({
-                                          ...prev,
-                                          name: text,
-                                        }));
-                                        setdataChanged(true);
-                                      }}
+                                      onChangeText={text => handleFieldChange('name', text, 'name_Err')}
                                       onContentSizeChange={e => {
                                         if (workOrderData.name?.length > 0) {
                                           setInputnameHeights(
@@ -2300,18 +2325,8 @@ const handleBackButtonModal = () => {
                                             const newHeight = e.nativeEvent.contentSize.height;
                                             setInputHeights(Math.max(36, newHeight)); // minimum height 40
                                       }}
-                                      onChangeText={text => {
-                                        setvalidationErrors(prevState => ({
-                                          ...prevState,
-                                          address_Err: false,
-                                        }));
 
-                                        setWorkOrderData(prev => ({
-                                          ...prev,
-                                          address: text,
-                                        }));
-                                        setdataChanged(true);
-                                      }}
+                                     onChangeText={text => handleFieldChange('address', text, 'address_Err')}
                                       returnKeyType="done"
                                       submitBehavior="blurAndSubmit"
                                       onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
@@ -2347,7 +2362,7 @@ const handleBackButtonModal = () => {
                                 labelKey="city_Err"
                                 placeholder="City"
                                 value={workOrderData?.city}
-                                onChangeText={text => setWorkOrderData({ ...workOrderData, city: text })}
+                                onChangeText={text => handleFieldChange('city', text, 'city_Err')}
                                 fontSize={fontSize}
                                 orientation={orientation}
                                 validationErrors={validationErrors}
@@ -2363,7 +2378,7 @@ const handleBackButtonModal = () => {
                                 labelKey="state_Err"
                                 placeholder="State"
                                 value={workOrderData?.state}
-                                onChangeText={text => setWorkOrderData({ ...workOrderData, state: text })}
+                                onChangeText={text => handleFieldChange('state', text, 'state_Err')}
                                 fontSize={fontSize}
                                 orientation={orientation}
                                 validationErrors={validationErrors}
@@ -2379,7 +2394,7 @@ const handleBackButtonModal = () => {
                                 labelKey="country_Err"
                                 placeholder="Country"
                                 value={workOrderData?.country}
-                                onChangeText={text => setWorkOrderData({ ...workOrderData, country: text })}
+                                onChangeText={text => handleFieldChange('country', text, 'country_Err')}
                                 fontSize={fontSize}
                                 orientation={orientation}
                                 validationErrors={validationErrors}
@@ -2395,7 +2410,7 @@ const handleBackButtonModal = () => {
                                 labelKey="zip_code_Err"
                                 placeholder="Zip"
                                 value={workOrderData?.zip_code}
-                                onChangeText={text => setWorkOrderData({ ...workOrderData, zip_code: text })}
+                                onChangeText={text => handleFieldChange('zip_code', text, 'zip_code_Err')}
                                 fontSize={fontSize}
                                 orientation={orientation}
                                 validationErrors={validationErrors}
@@ -2922,7 +2937,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
-                                    testID='DescInputWo'
+                                    testID={WorkOrderTestIds.WoDescription}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
@@ -2937,17 +2952,7 @@ const handleBackButtonModal = () => {
                                       }
                                       placeholderTextColor={Colors.black}
                                       value={String(workOrderData?.description)}
-                                      onChangeText={text => {
-                                        setWorkOrderData(prev => ({
-                                          ...prev,
-                                          description: text,
-                                        }));
-                                        setvalidationErrors(prevState => ({
-                                          ...prevState,
-                                          note_Err: false,
-                                        }));
-                                        setdataChanged(true);
-                                      }}
+                                      onChangeText={text => handleFieldChange('description', text, 'note_Err')}
                                       onContentSizeChange={e => {
                                         const newHeight = e.nativeEvent.contentSize.height;
                                         setInputHeights(Math.max(36, newHeight)); // minimum height 40
@@ -3007,6 +3012,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
+                                      testID={WorkOrderTestIds.WoWorkComment}
                                       multiline={true}
                                       // maxLength={20}
                                       editable={!Boolean(activeDropdownId)}
@@ -3022,17 +3028,7 @@ const handleBackButtonModal = () => {
                                       value={String(
                                         workOrderData?.work_comment,
                                       )}
-                                      onChangeText={text => {
-                                        setWorkOrderData(prev => ({
-                                          ...prev,
-                                          work_comment: text,
-                                        }));
-                                        setvalidationErrors(prevState => ({
-                                          ...prevState,
-                                          woComment_Err: false,
-                                        }));
-                                        setdataChanged(true);
-                                      }}
+                                        onChangeText={text => handleFieldChange('work_comment', text, 'woComment_Err')}
                                       returnKeyType="done"
                                       submitBehavior="blurAndSubmit"
                                       onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
@@ -3087,6 +3083,7 @@ const handleBackButtonModal = () => {
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
+                                      testID={WorkOrderTestIds.WoBillComment}
                                       multiline={true}
                                       maxLength={100}
                                       editable={!Boolean(activeDropdownId)}
@@ -3102,17 +3099,7 @@ const handleBackButtonModal = () => {
                                       value={String(
                                         workOrderData?.bill_comment,
                                       )}
-                                      onChangeText={text => {
-                                        setWorkOrderData(prev => ({
-                                          ...prev,
-                                          bill_comment: text,
-                                        }));
-                                        setvalidationErrors(prevState => ({
-                                          ...prevState,
-                                          billComment_Err: false,
-                                        }));
-                                        setdataChanged(true);
-                                      }}
+                                        onChangeText={text => handleFieldChange('bill_comment', text, 'billComment_Err')}
                                       returnKeyType="done"
                                       submitBehavior="blurAndSubmit"
                                       onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard

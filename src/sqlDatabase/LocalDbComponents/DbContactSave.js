@@ -111,3 +111,41 @@ export const updateWorkOrderContactId = (workOrderId, contactId) => {
     );
   });
 };
+
+export const updateCustomerContactId = (custId, contactId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE customer SET contact_id = ? WHERE customer_id = ?',
+          [contactId, custId],
+          (_, result) => {
+            if (result?.rowsAffected > 0) {
+              tx.executeSql(
+                'SELECT * FROM contact WHERE contact_id = ?',
+                [contactId],
+                (_, contactResult) => {
+                  // return the selected contact info
+                  const data =
+                    contactResult.rows.length > 0
+                      ? contactResult.rows.item(0)
+                      : null;
+                  resolve({ success: true, data });
+                },
+              );
+            } else {
+              resolve({ success: false, message: 'No rows updated' });
+            }
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          },
+        );
+      },
+      error => {
+        reject(error);
+      },
+    );
+  });
+};

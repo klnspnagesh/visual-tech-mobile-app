@@ -65,7 +65,7 @@ const CreateEQHeader = ({
               pointerEvents={spinnerSave ? 'none' : 'auto'}
               style={{ opacity: spinnerSave ? 0.5 : 1 }} 
             >
-              <TouchableOpacity onPress={handleBackFun} testID='createEqpt' disabled={eqptScanLoading}>
+              <TouchableOpacity testID='createEqpt' onPress={handleBackFun} disabled={eqptScanLoading}>
                 <ArrowIcon width={28} height={28} />
               </TouchableOpacity>
             </View>
@@ -110,7 +110,7 @@ const CreateEQHeader = ({
             </View>
             <View style={styles.rightSideButton}>
               { !spinnerSave ? (
-                <TouchableOpacity onPress={handleSaveFun}   testID='EquipSave' disabled={eqptScanLoading}>
+                <TouchableOpacity testID='EquipSave' onPress={handleSaveFun} disabled={eqptScanLoading}>
                   <SaveIcon
                     width={26}
                     height={26}

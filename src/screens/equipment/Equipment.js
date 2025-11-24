@@ -368,7 +368,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                               route?.route?.params?.work_order_workflow_id || 0,
                             workorder_step_id: 0,
                             pageName: route?.pageName,
-                            creation_type: 'Duplicate',
+                            // creation_type: 'Duplicate',
                             // route: route,
                             // from_screen: route?.from_screen,
                           },
@@ -453,9 +453,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           }
         />
       )} */}
-
       {woListforFilter?.length > 0 && (
-        <View style={{width: '100%', marginTop: 5}}>
+        <View style={{width: '100%'}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}

@@ -19,9 +19,9 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {YEARMONTHDATE} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-const USER_ICON = require('../../../assets/Images/UserCircle.png');
-const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
-const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
+// const USER_ICON = require('../../../assets/Images/UserCircle.png');
+// const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
+// const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
 const CommunicationRenderItem = ({navigation, item, page}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -98,11 +98,11 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
               <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>
-                <Image
+                {/* <Image
                   source={USER_ICON}
                   style={CommunicationRenderItemStyle.userIconStyle(iconSize)}
                   resizeMode={CommunicationRenderItem_Values.Resize_Mode}
-                />
+                /> */}
               </View>
               <View style={CommunicationRenderItemStyle.covJustCon}>
                 <View style={CommunicationRenderItemStyle.rowViewWithSpace}>
@@ -116,13 +116,13 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                     </Text>
                   </View>
                   <View style={CommunicationRenderItemStyle.secRowAlign}>
-                    <Image
+                    {/* <Image
                       source={EMAIL_ICON}
                       style={CommunicationRenderItemStyle.smallIconStyle(
                         iconSize,
                       )}
                       resizeMode={CommunicationRenderItem_Values.Resize_Mode}
-                    />
+                    /> */}
                     <Text
                       numberOfLines={1}
                       style={CommunicationRenderItemStyle.authorText(
@@ -151,11 +151,11 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
               <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>
-                <Image
+                {/* <Image
                   source={USER_ICON}
                   style={CommunicationRenderItemStyle.userIconStyle(iconSize)}
                   resizeMode={CommunicationRenderItem_Values.Resize_Mode}
-                />
+                /> */}
               </View>
               <View style={CommunicationRenderItemStyle.covJustCon}>
                 <View style={CommunicationRenderItemStyle.rowViewWithSpace}>
@@ -171,13 +171,13 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
 
                   <View style={CommunicationRenderItemStyle.lastMessageStyle}>
                     <View>
-                      <Image
+                      {/* <Image
                         source={CHAT_ICON}
                         style={CommunicationRenderItemStyle.smallIconStyle(
                           iconSize,
                         )}
                         resizeMode={CommunicationRenderItem_Values.Resize_Mode}
-                      />
+                      /> */}
                     </View>
                     <View>
                       <Text

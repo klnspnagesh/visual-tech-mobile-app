@@ -8,7 +8,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 const FilterImg = '../../../assets/Images/sortimg.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
-const FilterMain = '../../../assets/Images/FilterIcon.png';
+const FilterMain = '../../../assets/Images/FilterNewIcon.png';
 
 const Filters = ({
   handleWOnumberfilter,
