@@ -50,7 +50,6 @@ import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
-import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import useWorkflowStore from '../workflow/WorkflowStore/stores/workflowStore';
@@ -58,7 +57,7 @@ import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
-  const { clearWorkflows } = useWorkflowStore();
+  const clearWorkflows = useWorkflowStore(state => state.clearWorkflows);
   const {width} = useWindowDimensions();
   const {fontSize, iconSize} = useFontSize();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -73,7 +72,6 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
-  const isConnected = useIsConnected();
   const state = UseAppContext();
   const { isInitialLogin ,handleSetInitialLogin} = state;
   const backgroundFetchHeadlessTask = async event => {
@@ -100,7 +98,8 @@ const Workorder = ({navigation, route}) => {
     selectUUID();
     generateRandomString();
     generateUuid();
-  }, [route]);
+    getWorkOrdersList();
+  }, [ getWorkOrdersList]);
 
   const generateUuid = async () => {
     let id = await DeviceInfo.getUniqueId();
@@ -212,7 +211,8 @@ const Workorder = ({navigation, route}) => {
     setSearch(text);
   };
 
-  const getWorkOrdersList = async () => {
+  const getWorkOrdersList = useCallback(async () => {
+    console.log('getWorkOrdersList>>>>>>')
     // Call immediately
     filterWorkOrdersByDateRange();
     const unsyncedTrans = await getUnsyncTransactions();
@@ -227,18 +227,22 @@ const Workorder = ({navigation, route}) => {
         clearInterval(timer);
       }
     }, 10000);
-  };
+  }, []);
 
   useFocusEffect(
-    React.useCallback(() => {
-      setSearch('');
-      getWorkOrdersList();
-      resetState();
+    useCallback(() => {
+      setSearch('');  
       clearWorkflows()
-      const {fetchFlag, workOrderData} = getFlagForSocketRender();
-      setSocketUpdate(fetchFlag, workOrderData);
-    }, [getFlagForSocketRender, isConnected]),
-  );
+      resetState();
+      // getWorkOrdersList();
+    },[]))
+
+
+    // React.useEffect(() => {
+    //   console.log(getFlagForSocketRender(), 'WebSocket Flag in Workorder Screen>>>>');
+    //   const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    //   setSocketUpdate(fetchFlag, workOrderData);
+    // }, [getFlagForSocketRender])
 
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);

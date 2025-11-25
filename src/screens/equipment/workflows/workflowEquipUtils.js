@@ -5,6 +5,7 @@ import {
   workflowCmpltStatus,
 } from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../../utils/constants';
+import useWorkflowStore from '../../workflow/WorkflowStore/stores/workflowStore';
 
 const completeNonRequiredwoStep = async (item, stepFlag) => {
   try {
@@ -15,66 +16,19 @@ const completeNonRequiredwoStep = async (item, stepFlag) => {
 };
 
 export const createWorkflowEquipFun = async (
-  setworkflows,
   setWorkOrderList,
   work_order_workflow_id,
   item,
-  sono,
-  internetConnection,
 ) => {
-  let forwardStatus = false;
-  setworkflows &&
-    setworkflows(prevWorkflows =>
-      prevWorkflows.map(workflow => {
-        if (
-          MathTruncHandler(workflow.work_order_workflow_id).toString() ===
-          MathTruncHandler(work_order_workflow_id).toString()
-        ) {
-          const updatedEquipments = [item];
+    const { updateWorkflowArray } = useWorkflowStore.getState();
+    
+  const woWfId = Number(work_order_workflow_id);
+  updateWorkflowArray(
+    woWfId,
+    "Equipments",
+    list => [...list, item]
+  );
 
-          const updateStepsWithChildren = steps => {
-            return steps.map(step => {
-              if (step.children && step.children.length > 0) {
-                const updatedChildren = updateStepsWithChildren(step.children);
-                const allChildrenComplete = updatedChildren.every(
-                  child => child.step_complete === 1,
-                );
-                return {
-                  ...step,
-                  step_complete: allChildrenComplete ? 1 : 0,
-                  children: updatedChildren,
-                };
-              }
-              if (step.type === ContentTypes.CREATEEQUIPMENT) {
-                const isNoteValid =
-                  step.note_required === true
-                    ? step.notes?.workorder_workflow_step_notes?.length > 0
-                    : true;
-                const isImageValid =
-                  step.image_required === true
-                    ? step.attachment_list?.length > 0
-                    : true;
-                const finalStepComplete = isNoteValid && isImageValid ? 1 : 0;
-                completeNonRequiredwoStep(step, finalStepComplete !== 1);
-                return {...step, step_complete: finalStepComplete};
-              }
-              return step;
-            });
-          };
-
-          const updatedWorkflow = {
-            ...workflow,
-            Equipments: updatedEquipments,
-            Workflows_steps: updateStepsWithChildren(workflow.Workflows_steps),
-          };
-
-          forwardStatus = areAllStepsCompleted(updatedWorkflow);
-          return {...updatedWorkflow, workflow_complete: forwardStatus ? 1 : 0};
-        }
-        return workflow;
-      }),
-    );
-  await workflowCmpltStatus(work_order_workflow_id, forwardStatus ? 1 : 0);
 
   if (setWorkOrderList) {
     setWorkOrderList(prevList => {

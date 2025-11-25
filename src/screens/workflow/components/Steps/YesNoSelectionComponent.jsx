@@ -19,6 +19,7 @@ import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
+import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 
 const YesNoSelectionComponent = ({ item, 
     navigation,
@@ -50,48 +51,61 @@ const updateStep = useWorkflowStore(state => state.updateStep);
   };
 
 
-  const handleCheckbox = useCallback(async (item, specificflow) => {  
+  const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
 
-      // ✅ Validate email and phone number if applicable
-      let valid_email = true;
-      let valid_phoneNumber = true;
+    // 1. Validation
+    let valid_email = true;
+    let valid_phoneNumber = true;
 
-      const validationErrors = itemValidation(
-        item,
-        specificflow,
-        valid_email,
-        valid_phoneNumber,
-      );
-      AttachContentRules.push(...validationErrors);
+    const validationErrors = itemValidation(
+      item,
+      valid_email,
+      valid_phoneNumber,
+    );
 
-      // ✅ Update UI once
-      if (validationErrors.length > 0) {
-        setErrorModal({
-          visible: true,
-          message: AttachContentRules
-        });
-      }
-    // ✅ Workflow step handling
-    if (!AttachContentRules.length) {
-      const newStepComplete =  item.step_complete == 1 ? 0 : 1 ;
-       updateStep(item?.workorder_step_id, { step_complete: newStepComplete });
-       updateStepComplete(item?.workorder_step_id, !newStepComplete);
+    AttachContentRules.push(...validationErrors);
+
+    if (validationErrors.length > 0) {
+      setErrorModal({
+        visible: true,
+        message: AttachContentRules,
+      });
+      return;
     }
-  }, [item, sono,])
 
-  const completeStepLevel = async specificStep => {
-  try {
+    // 2. Update clicked step
+    const newStatus = item.step_complete == 1 ? 0 : 1;
 
-    const workflowId = Number(specificStep.work_order_workflow_id);
-    const stepId = Number(specificStep.workorder_step_id);
+    updateStep(item.workorder_step_id, { step_complete: newStatus });
+    await updateStepComplete(item.workorder_step_id, !newStatus);
 
-    updateStep(stepId, specificStep);
+    const specificStep = {
+      ...item,
+      step_complete: newStatus
+    };
 
-  } catch (error) {
-    console.error('Error in completeStepLevel:', error);
-  }
-}
+    // 3. Use the shared helper
+    await processWorkflowCompletion({
+      specificStep,
+      sono,
+    });
+
+  }, []);
+
+  const completeStepLevel = useCallback(async specificStep => {
+    try {
+      updateStep(specificStep.workorder_step_id, specificStep);
+
+      await processWorkflowCompletion({
+        specificStep,
+        sono,
+      });
+
+    } catch (error) {
+      console.error("Error in completeStepLevel:", error);
+    }
+  }, []);
 
         
   return (

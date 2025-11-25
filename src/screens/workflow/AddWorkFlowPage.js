@@ -113,7 +113,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     setWorkOrderList,
   } = useTabData();
 
-  const {batchUpdateWorkflows} = useWorkflowStore.getState();
+  const batchUpdateWorkflows = useWorkflowStore(state => state.batchUpdateWorkflows);
   const {fontSize, iconSize} = useFontSize();
   
   const {sono} = route?.params;

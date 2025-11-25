@@ -252,12 +252,9 @@ const [scrollToTop, setScrollToTop] = useState(null);
 
           // --- Create Equipment Workflow ---
           await createWorkflowEquipFun(
-            setworkflows,
             setWorkOrderList,
             work_order_workflow_id,
             item,
-            sono,
-            internetConnection,
           );
 
           // --- Handle Duplicate Equipment Tags ---

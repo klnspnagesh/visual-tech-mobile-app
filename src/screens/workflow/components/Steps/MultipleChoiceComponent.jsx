@@ -18,6 +18,7 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { updateStepComplete, workflowCmpltStatus } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 
 const MultipleChoiceComponent = ({item, sono,
     route,navigation
@@ -28,110 +29,65 @@ const MultipleChoiceComponent = ({item, sono,
     message: []
   });
   const updateStep = useWorkflowStore(state => state.updateStep);
-  const updateWorkflow = useWorkflowStore(state => state.updateWorkflow);
-
-  const handleCheckbox = useCallback(async (item, specificflow) => {
-    const AttachContentRules = [];
-
-    // ✅ Validate email and phone number if applicable
-    let valid_email = true;
-    let valid_phoneNumber = true;
-    const workflowId = Number(item.work_order_workflow_id);
-
-    const validationErrors = itemValidation(
-      item,
-      specificflow,
-      valid_email,
-      valid_phoneNumber,
-    );
-    AttachContentRules.push(...validationErrors);
-
-    // ✅ Update UI once
-    if (validationErrors.length > 0) {
-      setErrorModal({
-        visible: true,
-        message: AttachContentRules
-      });
-    }
-    // ✅ Workflow step handling
-    if (!AttachContentRules.length) {
-      const newStepComplete = item.step_complete == 1 ? 0 : 1;
-      updateStep(item?.workorder_step_id, { step_complete: newStepComplete });
-      await updateStepComplete(item?.workorder_step_id, !newStepComplete);
-
-      if (newStepComplete === 0) {
-        return
-      }
-
-      let WFStepData = await getWoFlowStepAndType(sono, workflowId);
 
 
-      for (const series of WFStepData) {
-        const parentComplete = areAllStepsCompleted(series.children);
-        if (series.step_complete !== parentComplete) {
-          const newCompleteValue = parentComplete ? 1 : 0;
-          series.step_complete = newCompleteValue; // Update in-memory too!
 
-          updateStep(series.workorder_step_id, {
-            step_complete: newCompleteValue,
-          });
-          updateStepComplete(series.workorder_step_id, parentComplete);
-        }
-      }
-      const workflowCompleteStatus = areAllStepsCompleted(WFStepData);
+const handleCheckbox = useCallback(async (item) => {
+  const AttachContentRules = [];
 
+  // 1. Validation
+  let valid_email = true;
+  let valid_phoneNumber = true;
 
-      updateWorkflow(workflowId, {
-        workflow_complete: workflowCompleteStatus,
-      });
+  const validationErrors = itemValidation(
+    item,
+    valid_email,
+    valid_phoneNumber,
+  );
 
-      workflowCmpltStatus(workflowId, workflowCompleteStatus);
-    }
-  }, [item])
+  AttachContentRules.push(...validationErrors);
 
-  const completeStepLevel = async specificStep => {
-    try {
-      const workflowId = Number(specificStep.work_order_workflow_id);
-      const stepId = Number(specificStep.workorder_step_id);
+  if (validationErrors.length > 0) {
+    setErrorModal({
+      visible: true,
+      message: AttachContentRules,
+    });
+    return;
+  }
 
-      // Update the individual step that was just completed
-      updateStep(stepId, specificStep);
+  // 2. Update clicked step
+  const newStatus = item.step_complete == 1 ? 0 : 1;
 
-      if(specificStep.step_complete === 0){
-        return;
-      }
+  updateStep(item.workorder_step_id, { step_complete: newStatus });
+  await updateStepComplete(item.workorder_step_id, !newStatus);
 
-      let WFStepData = await getWoFlowStepAndType(sono, workflowId);
-
-
-      // 1. Update all parent (series) steps based on their children
-      for (const series of WFStepData) {
-        const parentComplete = areAllStepsCompleted(series.children);
-        if (series.step_complete !== parentComplete) {
-          const newCompleteValue = parentComplete ? 1 : 0;
-          series.step_complete = newCompleteValue; // Update in-memory too!
-
-          await updateStep(series.workorder_step_id, {
-            step_complete: newCompleteValue,
-          });
-          await updateStepComplete(series.workorder_step_id, parentComplete);
-        }
-      }
-
-      const workflowCompleteStatus = areAllStepsCompleted(WFStepData);
-
-      await updateWorkflow(workflowId, {
-        workflow_complete: workflowCompleteStatus,
-      });
-
-      await workflowCmpltStatus(workflowId, workflowCompleteStatus);
-
-    } catch (error) {
-      console.error('Error in completeStepLevel:', error);
-      throw error; // Consider rethrowing or proper handling
-    }
+  const specificStep = {
+    ...item,
+    step_complete: newStatus
   };
 
+  // 3. Use the shared helper
+  await processWorkflowCompletion({
+    specificStep,
+    sono,
+  });
+
+}, []);
+
+
+  const completeStepLevel = useCallback(async specificStep => {
+    try {
+      updateStep(specificStep.workorder_step_id, specificStep);
+
+      await processWorkflowCompletion({
+        specificStep,
+        sono,
+      });
+
+    } catch (error) {
+      console.error("Error in completeStepLevel:", error);
+    }
+  }, []);
 
 
  return (

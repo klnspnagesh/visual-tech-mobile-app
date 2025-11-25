@@ -123,7 +123,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <FileOutlineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -140,7 +141,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <WrenchOutLineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -157,7 +159,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <MediaIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
           {/* The Following Condtion is using for temp, will remove in future*/}

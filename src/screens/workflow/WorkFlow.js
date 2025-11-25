@@ -28,7 +28,7 @@ import {
   Status,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
 import {wostatusasync} from '../../services/WorkOrderService';
@@ -95,7 +95,7 @@ const WorkFlow = ({
 }) => {
  
   const sono = route?.params?.sono;
-  
+  const isFocused = useIsFocused();
 
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
@@ -199,28 +199,28 @@ const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
 
 
 
-  useEffect(() => {
-    if (isLayoutReady && scrollViewRef.current && initialScroll) {
-      setTimeout(() => {
-        scrollViewRef.current
-          ?.getScrollResponder()
-          ?.scrollTo({ x: 0, y: scrollVertical, animated: true });
-        setIsLayoutReady(false);
-        setInitialScroll(false);
-        handleScrollStorage(0)
-      }, 1);
-    }
-  }, [
-    isLayoutReady
-  ]);
+  // useEffect(() => {
+  //   if (isLayoutReady && scrollViewRef.current && initialScroll) {
+  //     setTimeout(() => {
+  //       scrollViewRef.current
+  //         ?.getScrollResponder()
+  //         ?.scrollTo({ x: 0, y: scrollVertical, animated: true });
+  //       setIsLayoutReady(false);
+  //       setInitialScroll(false);
+  //       handleScrollStorage(0)
+  //     }, 1);
+  //   }
+  // }, [
+  //   isLayoutReady
+  // ]);
 
 
-  useEffect(() => {
-    if (workFlowModal === true) {
-      setCompleteWoFun();
-      handleWorkFlowModalClose();
-    }
-  }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
+  // useEffect(() => {
+  //   if (workFlowModal === true) {
+  //     setCompleteWoFun();
+  //     handleWorkFlowModalClose();
+  //   }
+  // }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
 
 // Keep the ref always synced with the latest state
@@ -709,21 +709,21 @@ try{
   //   }
   // }, [scrollPosition.current]);
 
-      const getWoResponse = async () => {
-        try {
-          const ifExist = await countByServiceOrderId(sono);
-          if (ifExist > 0) {
-            await fetchWorkflows(sono);
-            // const response = await woresponse(sono);
-          }
-          // setLoading(false);
-          // setInitialLoading(false);
-        } catch (error) {
-          // setLoading(false);
-          //  setInitialLoading(false);
-          // setworkflows([]);
-        }
-      };
+  const getWoResponse = async () => {
+    try {
+      const ifExist = await countByServiceOrderId(sono);
+      if (ifExist > 0) {
+        await fetchWorkflows(sono);
+        // const response = await woresponse(sono);
+      }
+      // setLoading(false);
+      // setInitialLoading(false);
+    } catch (error) {
+      // setLoading(false);
+      //  setInitialLoading(false);
+      // setworkflows([]);
+    }
+  };
 
   const expandedStepsHandler = async (response) => {
     const expSteps = await getUserFromStorageAsync('expandedSteps');
@@ -796,7 +796,7 @@ try{
     //   setworkodrDetailsTags
     // });
     if (workflows?.length === 0 || parsedTabFlag) {
-      triggerApiIfNeeded();
+      getWoResponse();
     }
 
     if (parsedTabFlag) {
@@ -806,11 +806,14 @@ try{
   }
 
 
-useFocusEffect(
-  useCallback(() => {
-    checkAndUpdateData();
-  }, [workflows?.length]) // 👈 safer & efficient
-);
+
+  useEffect(() => {
+    if (!isFocused) return;
+        if (workflows?.length === 0) {
+      getWoResponse();
+    }
+  }, [workflows?.length]) 
+
   
 
   const checkMemoryBoard = async () => {

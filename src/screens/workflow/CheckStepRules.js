@@ -83,8 +83,13 @@ export const checkStepRules = ({
   item,
   autoCheck,
 }) => {
-const { workflowsById } = useWorkflowStore.getState();
-const Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
+  let Equipments = [];
+
+  // ⚡ Lazy-load store ONLY if needed
+  if (item.type === ContentTypes.CREATEEQUIPMENT) {
+    const workflowsById = useWorkflowStore.getState().workflowsById;
+    Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
+  }
 
 
   const choiceId = item?.choice_result

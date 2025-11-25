@@ -304,8 +304,8 @@ export const updateLocalDbWorkOrderStep = async (
   wostepId,
   contentNote,
   choiceResult,
-  isConnected,
 ) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   if (!isConnected) {
     choiceResult = {
       choice_result: Number(choiceResult),

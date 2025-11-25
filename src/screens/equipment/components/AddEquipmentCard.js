@@ -137,12 +137,9 @@ const AddEquipmentCard = ({
       }
   
       await createWorkflowEquipFun(
-        setworkflows,
         setWorkOrderList,
         woWfId,
         item,
-        sono,
-        isConnected,
       );
   
       // Update workflow and insert into work_order_equipment if needed

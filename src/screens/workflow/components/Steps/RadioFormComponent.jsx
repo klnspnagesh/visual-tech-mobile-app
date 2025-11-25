@@ -139,7 +139,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             stepUpdate?.workorder_step_id,
             contentNote,
             choiceResult,
-            isConnected,
           );
         }
         if (
@@ -160,7 +159,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             stepUpdate?.workorder_step_id,
             '',
             choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
-            isConnected,
           );
         }
         const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
@@ -376,7 +374,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
-            isConnected,
           );
           await bulkUpdateUsers(response?.updated_workflows);
           // item.automation_work_flow_ids =

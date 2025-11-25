@@ -20,7 +20,6 @@ const useWorkflowStore = create(
       try {
         const {workflows, stepsById, stepsByWorkflowId, } =
           await fetchNormalizedWorkflows(sono);
-
         set({
           workflows, stepsById, stepsByWorkflowId, workflowsById: Object.fromEntries(
             workflows.map(w => [w.work_order_workflow_id, w])
@@ -142,13 +141,27 @@ const useWorkflowStore = create(
     updateWorkflowArray: (workflowId, key, updaterFn) =>
       set(
         produce(draft => {
+          const id = Number(workflowId);
+
           const wf = draft.workflows.find(
-            w => Number(w.work_order_workflow_id) === Number(workflowId),
+            w => Number(w.work_order_workflow_id) === id
           );
-          if (wf && Array.isArray(wf[key])) {
-            wf[key] = updaterFn([...wf[key]]);
+          if (!wf) return;
+
+          // Always convert to array before updating
+          const currentList = Array.isArray(wf[key]) ? [...wf[key]] : [];
+
+          // Let user mutate using updaterFn
+          const updatedList = updaterFn(currentList);
+
+          // Save back into main workflows
+          wf[key] = updatedList;
+
+          // Also sync workflowsById if exists
+          if (draft.workflowsById[id]) {
+            draft.workflowsById[id][key] = updatedList;
           }
-        }),
+        })
       ),
 
     // ✅ Step-level updates (for Workflows_steps or children)
