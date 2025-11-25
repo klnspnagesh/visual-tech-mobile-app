@@ -126,6 +126,10 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
     }
   };
 
+  const handleCartNavigation = () => {
+     navigation.goBack();
+  }
+
   return (
     
     <View style={styles.header}>
@@ -154,7 +158,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
         <View style={{ flexDirection: 'row' }}>
 
 
-            <Pressable style={styles.padding8}>
+            <Pressable style={styles.padding8} onPress={handleCartNavigation}>
               {totalPartsCount > 0 && (
                 <Badge
                   visible={totalPartsCount}

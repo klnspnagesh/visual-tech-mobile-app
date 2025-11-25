@@ -106,7 +106,6 @@ export default {
   MEDIA: 'Media',
   WOWORKFLOWS: 'workflows',
   MEDIACENTER2: 'Media Center',
-  REGISTRY: 'Registry',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
   CALL: 'Call',
@@ -556,5 +555,6 @@ export default {
   ADDPARTS:'Add Parts',
   CatalogSearch : 'Search on catalog',
   WAREHOUSECODE:'warehouse_code',
-  USERINTERFACENUMBER:'user_interface_number'
+  USERINTERFACENUMBER:'user_interface_number',
+  APPMODE:'APP_MODE'
 };

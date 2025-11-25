@@ -246,22 +246,19 @@ const prepopulateCart = (apiData) => {
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
+          {productData?.length > 0 && 
           <Pressable 
           onPress={handleSave}
             >
             <Icon name="save" size={22} color={Colors.black} style={{marginTop:3,marginRight:5}} />
           </Pressable>
+          }
           <Pressable
             onPress={toggleAddCartModal}>
             <Icon name="add" size={26} color={Colors.black} />
           </Pressable>
         </View>
       </Pressable>
-
-  
-
-
-      
           <FlatList
             data={productData}
             renderItem={({ item }) => <PartsCatalogCard product={item} 
@@ -290,9 +287,6 @@ const prepopulateCart = (apiData) => {
             }}
           />
       
-
-
-
       {addCartModal && (
         <AddCartItemModal
           addCartModal={addCartModal}

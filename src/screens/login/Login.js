@@ -289,7 +289,6 @@ const Login = ({ navigation, EsLintIssues }) => {
 
     // Run DB and inserts safely
     await createTable();
-
     // Navigation
     if (!hasPin) {
       SubNavigation({ to: 'PinLogin', params: username, navigation });
@@ -527,7 +526,7 @@ const Login = ({ navigation, EsLintIssues }) => {
               fontFamily: FontsFamily.SOFIAPROREGULAR,
               color: Colors.grey12,
             }}>
-            App Version {currentMode} v{VERSION}
+               V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
           </Text>
         </View>
 
