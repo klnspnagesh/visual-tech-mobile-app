@@ -28,6 +28,7 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
+  const [scannedBarcode, setScannedBarcode] = useState(null);
 
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
@@ -159,11 +160,31 @@ const handleDelete = useCallback(async(item) => {
     }
   },[]);
 
+  const handleBarcodeScanned = useCallback((barcode) => {
+    setScannedBarcode(barcode);
+    // Optionally, you can also use the barcode to filter/search
+    // setSearch(barcode);
+    // getPartsList(barcode);
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
-      <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}   onBackPress={() => {
-    navigation.goBack();
-  }} />
+      <DynamicScreenHeader 
+        navigation={navigation} 
+        headerTitle={'Parts Catalog'} 
+        onBackPress={() => {
+          navigation.goBack();
+        }}
+        onBarcodeScanned={handleBarcodeScanned}
+      />
+
+      {/* Display scanned barcode label */}
+      {scannedBarcode && (
+        <View style={styles.barcodeContainer}>
+          <Text style={styles.barcodeLabel}>Scanned Barcode:</Text>
+          <Text style={styles.barcodeValue}>{scannedBarcode}</Text>
+        </View>
+      )}
 
       <View style={styles.searchView}>
         <Search
@@ -287,5 +308,28 @@ const styles = StyleSheet.create({
     height: 42,
     marginTop: 2,
   },
-  searchIcon:{justifyContent:'center',alignItems:'center'}
+  searchIcon:{justifyContent:'center',alignItems:'center'},
+  barcodeContainer: {
+    padding: 12,
+    backgroundColor: Colors.blue7,
+    marginHorizontal: 10,
+    borderRadius: 8,
+    marginTop: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  barcodeLabel: {
+    color: Colors.white,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 14,
+    marginBottom: 4,
+  },
+  barcodeValue: {
+    color: Colors.white,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 16,
+  },
 });

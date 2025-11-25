@@ -15,10 +15,11 @@ import { getUserFromStorageAsync } from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import { notesTagsTypes } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
+import BarcodeScannerModal from '../screens/Parts/modal/BarcodeScannerModal';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress, onBarcodeScanned }) => {
   const route = useRoute()
   console.log(route,"Fsdfgdfgfdgsdfgfsdgf")
   const { iconSize } = useFontSize();
@@ -28,6 +29,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
 
      const { cartCounter} = useTabData()
       const [loading, setLoading] = React.useState(false);
+      const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
   
 
 
@@ -130,8 +132,23 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
      navigation.goBack();
   }
 
+  const handleBarcodeScan = () => {
+    setBarcodeScannerVisible(true);
+  };
+
+  const handleBarcodeScanned = (barcode) => {
+    setBarcodeScannerVisible(false);
+    if (onBarcodeScanned) {
+      onBarcodeScanned(barcode);
+    }
+  };
+
+  const handleCloseScanner = () => {
+    setBarcodeScannerVisible(false);
+  };
+
   return (
-    
+    <>
     <View style={styles.header}>
       <TouchableOpacity onPress={handleBackPress} style={styles.padding8}>
         <ArrowIcon
@@ -144,7 +161,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
       </Text>
 
       <View style={styles.rightsideView}>
-        {headerTitle === 'Parts Catalog' ? <Pressable style={styles.padding8}>
+        {headerTitle === 'Parts Catalog' ? <Pressable style={styles.padding8} onPress={handleBarcodeScan}>
           <BarCodeIcon
             width={iconSizeValue}
             height={iconSizeValue}
@@ -188,7 +205,15 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
         </View>
       </View> 
     </View>
-    
+
+    {headerTitle === 'Parts Catalog' && (
+      <BarcodeScannerModal
+        visible={barcodeScannerVisible}
+        onClose={handleCloseScanner}
+        onBarcodeScanned={handleBarcodeScanned}
+      />
+    )}
+    </>
   )
 }
 
