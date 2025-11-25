@@ -41,6 +41,10 @@ import {
   PDFCOMVIEW,
   DYNAMICTABLEINFO,
   REPORTABUG,
+  PARTSDETAILS,
+  LABORDETAILS,
+  PARTSSCREEN,
+  LABORSCREEN,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -88,6 +92,10 @@ import PdfComView from '../services/PdfComView';
 import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReportBug from '../utils/ReportBug';
+import PartsDetails from '../screens/Parts/PartsDetails';
+import LaborDetails from '../screens/Labors/LaborDetails';
+import PartsScreen from '../screens/Parts/PartsScreen';
+import LaborScreen from '../screens/Labors/LaborScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -303,10 +311,7 @@ const HomepageStack = () => (
       name={DBTRANSACTION}
       component={DbTransaction}
       options={{
-        headerShown: false,
-        headerStyle: {backgroundColor: Colors.blue_6},
-        headerTitleStyle: {color: Colors.white},
-        headerTintColor: Colors.white,
+        headerShown: false
       }}
     />
 
@@ -314,10 +319,7 @@ const HomepageStack = () => (
       name={Strings.REPORTABUG}
       component={ReportBug}
       options={{
-        headerShown: false,
-        headerStyle: {backgroundColor: Colors.blue_6},
-        headerTitleStyle: {color: Colors.white},
-        headerTintColor: Colors.white,
+        headerShown: false
       }}
     />
 
@@ -325,12 +327,38 @@ const HomepageStack = () => (
       name={DYNAMICTABLEINFO}
       component={DynamicTableInfo}
       options={{
-        headerShown: false,
-        headerStyle: {backgroundColor: Colors.blue_6},
-        headerTitleStyle: {color: Colors.white},
-        headerTintColor: Colors.white,
+        headerShown: false
       }}
     />
+    <Stack.Screen
+      name={PARTSDETAILS}
+      component={PartsDetails}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={LABORDETAILS}
+      component={LaborDetails}
+      options={{
+        headerShown: false
+      }}
+    />
+     <Stack.Screen
+      name={PARTSSCREEN}
+      component={PartsScreen}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={LABORSCREEN}
+      component={LaborScreen}
+      options={{
+        headerShown: false
+      }}
+    />
+    
     <Stack.Screen
       name={Strings.EQUIPMENT_INFO}
       component={EquipmentInfo}

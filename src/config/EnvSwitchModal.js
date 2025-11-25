@@ -85,7 +85,7 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
                     >
                       <Text style={styles.modeTitle}>{env.title}</Text>
                       <Text style={styles.modeDesc}>{env.desc}</Text>
-                      <Text style={styles.versionText}>App Version 1.2</Text>
+                      <Text style={styles.versionText}>App Version 0.0.95</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
