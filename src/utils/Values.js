@@ -338,6 +338,12 @@ export const LibraryCategories = {
   MANUALS: 'manuals',
 };
 
+
+export const RegistryCategories = {
+  CART: 'Cart',
+  PROPOSALS: 'Proposals',
+};
+
 export const MimeTypeEnum = {
   JPEG: 'image/jpeg',
   PNG: 'image/png',

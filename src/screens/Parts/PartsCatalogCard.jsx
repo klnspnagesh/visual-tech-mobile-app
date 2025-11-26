@@ -1,14 +1,183 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useCallback, memo, useMemo} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Dimensions,
+  TouchableOpacity,
+  Image,
+} from 'react-native';
+import Colors from '../../utils/Colors';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import {
+  alignProps,
+  FlexProps,
+  FontsFamily,
+  JustifyContentProps,
+} from '../../utils/Values';
+import CartItemCounter from '../../components/CartItemCounter';
+import { PARTSDETAILS } from '../../utils/constants';
+import { useNavigation } from '@react-navigation/native';
 
-const PartsCatalogCard = () => {
+
+const { width } = Dimensions.get('window');
+
+const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value }) => {
+
+
+  const navigation = useNavigation()
+
+  const isSmallScreen = width < 375;
+
+
+  const sizes = useMemo(
+    () => ({
+      font: isSmallScreen ? 14 : 15,
+      title: isSmallScreen ? 18 : 18,
+    }),
+    [isSmallScreen]
+  );
+
+  const itemNo = product?.description ;
+  const  itemType= product?.part_number ;
+  const category = product?.description;
+  const price = product?.unit_price;
+  const stock =  product?.quantity_on_hand;
+   const manufactureCode = product?.manufacturer_code ?? "Code";
+   const manufactureDescription =  product?.manufacturer_description ?? "Description";
+
+  const handlePartsDetails = useCallback(() => {
+    SubNavigation({
+      to: PARTSDETAILS,
+      params: product,
+      navigation,
+    });
+  }, [navigation, product]);
+
+
+
   return (
-    <View>
-      <Text>PartsCatalogCard</Text>
-    </View>
-  )
-}
+    <TouchableOpacity
+      onPress={handlePartsDetails}
+      activeOpacity={0.9}
+      style={styles.touchContainer}
+    >
+      <View style={styles.card}>
+        <View style={styles.imageContainer}>
+          <Image
+            source={require('../../assets/Images/nlogo.png')}
+            size={10}
+            style={{ height: 80, width: 100 }}
+            resizeMode="contain"
+          />
 
-export default PartsCatalogCard
+        </View>
 
-const styles = StyleSheet.create({})
+        <View style={styles.content}>
+          <Text style={[styles.title, { fontSize: sizes.title }]}>
+            {itemNo}
+          </Text>
+
+          <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+            {itemType}
+          </Text>
+
+          <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+            {manufactureCode}
+          </Text>
+          <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+            {manufactureDescription}
+          </Text>
+
+               <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+            Category: {category}
+          </Text>
+
+
+          <View style={styles.priceContainer}>
+            <Text style={[styles.usd, { fontSize: sizes.title - 3 }]}>US$</Text>
+            <Text style={[styles.price, { fontSize: sizes.title }]}>{price}</Text>
+          </View>
+
+          <Text style={[styles.stock, { fontSize: sizes.font }]}>
+            {stock} in Stock
+          </Text>
+
+            <View style={styles.floatingContainer}>
+              <CartItemCounter 
+              handleAddPress={handleAddPress}
+              handleDecrement={handleDecrement}
+              handleDelete={handleDelete}
+              handleIncrement={handleIncrement}
+              handleManualChange={handleManualChange}
+              item={product}
+              value={value}
+              />
+            </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+export default memo(PartsCatalogCard, (prev, next) =>
+  prev.value === next.value
+);
+
+const styles = StyleSheet.create({
+  touchContainer: {
+    marginVertical: 5,
+  },
+  card: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    borderRadius: 10,
+    padding: 5,
+    borderWidth: 1.5,
+    borderColor: Colors.tochableColor,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.white,
+    position: 'relative',
+  },
+  imageContainer: {
+    width: 90,
+    borderRadius: 8,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginRight: 16,
+  },
+  content: {
+    flex: 1,
+    paddingRight: 40,
+  },
+  title: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+  },
+  subtitle: {
+    color: '#666',
+  },
+  priceContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  usd: {
+    color: Colors.black,
+    marginRight: 4,
+    marginTop: 4,
+  },
+  price: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+  },
+  stock: {
+    color: Colors.DEFAULTGREEN,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginTop: 4,
+  },
+  floatingContainer: {
+    position: 'absolute',
+    bottom: 5,
+    right: 5,
+  },
+});

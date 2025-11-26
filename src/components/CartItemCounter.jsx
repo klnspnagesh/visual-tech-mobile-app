@@ -1,14 +1,113 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React from 'react';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  Pressable,
+} from 'react-native';
+import { FontsFamily, JustifyContentProps } from '../utils/Values';
+import Colors from '../utils/Colors';
+import Icon from 'react-native-vector-icons/Ionicons';
 
-const CartItemCounter = () => {
+const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item   }) => {
+
   return (
-    <View>
-      <Text>CartItemCounter</Text>
+    <View style={styles.container}>
+      <View style={styles.floatingContainer}>
+
+          {value === 0 ? (
+            <Pressable
+                onPress={()=>handleAddPress(item)}
+                style={styles.animatedWrapper}>
+              <Icon name="add" size={35} color={Colors.white}  />
+            </Pressable>
+          ) : (
+          <View
+            style={styles.qtyInner}
+          >
+            <Pressable
+          onPress={()=>handleDelete(item)}
+              style={styles.qtyButtonFull}
+            >
+              <Icon name="trash-outline" size={18} color={Colors.blue7}  />
+            </Pressable>
+            <Pressable
+              onPress={()=>handleDecrement(item)}
+              style={styles.qtyButtonFull}
+            >
+              <Icon name="remove" size={22} color={Colors.blue7} />
+            </Pressable>
+            <TextInput
+              style={styles.qtyInput}
+              value={value?.toString()}
+              onChangeText={(text)=>handleManualChange(item, text)}
+              keyboardType="number-pad"
+              maxLength={3}
+              
+            />
+            <Pressable
+              onPress={()=>handleIncrement(item)}
+              style={styles.qtyButtonFull}
+            >
+              <Icon name="add" size={22} color={Colors.blue7} />
+            </Pressable>
+          </View>
+
+          )}
+      </View>
     </View>
-  )
-}
+  );
+};
 
-export default CartItemCounter
+export default React.memo(CartItemCounter);
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  floatingContainer: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+  },
+  animatedWrapper: {
+    overflow: 'hidden',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: 'center',
+    width: 42,
+    height: 42,
+    borderRadius: 24,
+    backgroundColor: Colors.blue7,
+    borderColor: "transparent",
+    borderWidth: 1.5,
+  },
+  qtyInner: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: Colors.white,
+    borderRadius:10,
+    borderColor: Colors.blue7,
+    borderWidth: 1.5,
+  },
+  qtyInput: {
+    width: 48,
+    textAlign: 'center',
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 16,
+    justifyContent:'center',
+    paddingVertical: 5,
+    flex: 1
+  },
+  qtyButtonFull: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    paddingVertical: 8,
+    paddingHorizontal:2,
+  },
+
+});

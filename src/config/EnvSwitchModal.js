@@ -10,9 +10,10 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setEnvironmentMode } from '../config/Environment';
 import Colors from '../utils/Colors';
-import { FontsFamily } from '../utils/Values';
+import { FlexProps, FontsFamily, JustifyContentProps } from '../utils/Values';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import Strings from '../utils/Strings';
+import { VERSION } from '@env';
 
 const MODES = [
   {
@@ -63,19 +64,6 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
                   <CloseIcon width={20} height={20} style={{ color: Colors.black }} />
                 </TouchableOpacity>
               </View>
-              {!showEnvOptions ? (
-                <View style={styles.traingRow}>
-                <TouchableOpacity
-                  style={styles.trainingCard}
-                  onPress={() => setShowEnvOptions(true)}
-                >
-                  <Text style={styles.modeTitle}>Enable Training Mode</Text>
-                  <Text style={styles.modeDesc}>
-                    Assisting users in navigating the app and getting acquainted with its interface and functionalities.
-                  </Text>
-                </TouchableOpacity>
-                </View>
-              ) : (
                 <View style={styles.envRow}>
                   {availableModes.map(env => (
                     <TouchableOpacity
@@ -85,12 +73,11 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
                     >
                       <Text style={styles.modeTitle}>{env.title}</Text>
                       <Text style={styles.modeDesc}>{env.desc}</Text>
-                      <Text style={styles.versionText}>App Version 1.2</Text>
+                      <Text style={styles.versionText}>V{VERSION}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
-              )}
-              <View style={{padding:5}}><Text style={{textAlign:'center',fontSize:13,fontFamily:FontsFamily.SOFIAPROREGULAR}}>{Strings.COPYRIGHT}</Text></View>
+              <View style={{padding:5}}><Text style={styles.copyRight}>{Strings.COPYRIGHT}</Text></View>
             </View>
           </View>
       </TouchableWithoutFeedback>
@@ -106,33 +93,32 @@ const styles = StyleSheet.create({
  
   },
   bottomSheet: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.white,
     padding: 10,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     elevation: 10,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    //  marginBottom: 15,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     padding:15
   },
   title: {
     fontSize: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: 'black',
+    color:Colors.black,
   },
   trainingCard: {
     padding: 15,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,
-    backgroundColor: '#ffff',
+    backgroundColor:Colors.white,
   },
   envRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     backgroundColor: '#f2f2f2',
     padding: 10,
     borderRadius: 8,
@@ -148,7 +134,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,
-    backgroundColor: '#ffff',
+    backgroundColor: Colors.white,
   },
   modeTitle: {
     fontSize: 17,
@@ -170,6 +156,11 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontFamily:FontsFamily.SOFIAPROREGULAR
   },
+  copyRight:{
+    textAlign:'center',
+    fontSize:13,
+    fontFamily:FontsFamily.SOFIAPROREGULAR
+  }
 });
 
 export default ModeSwitchModal;

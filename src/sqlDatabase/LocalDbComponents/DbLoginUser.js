@@ -3,7 +3,7 @@ import db from '../SqliteMainDb';
 const insertUser = (userData, onSuccess, onError) => {
   db.transaction(tx => {
     tx.executeSql(
-      'INSERT INTO user(user_id,first_name, last_name, email, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role , technician_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)',
+      'INSERT INTO user(user_id,first_name, last_name, email, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role , technician_code,interface_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?,?)',
       [
         userData?.user_id,
         userData?.first_name,
@@ -19,6 +19,7 @@ const insertUser = (userData, onSuccess, onError) => {
         userData?.user_name,
         userData?.role,
         userData?.technician_code,
+        userData?.interface_number
       ],
       (_, {rowsAffected}) => {
         if (rowsAffected > 0) {

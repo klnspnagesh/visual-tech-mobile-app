@@ -1,14 +1,256 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
 
-const LaborDetails = () => {
+import React from 'react';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  Dimensions,
+  TouchableOpacity,
+  FlatList,
+} from 'react-native';
+import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../utils/Values';
+import Colors from '../../utils/Colors';
+import DynamicScreenHeader from '../../components/DynamicScreenHeader';
+import Strings from '../../utils/Strings';
+import LaborIcon from '../../assets/Images/Technician.svg';
+import MiscIcon from '../../assets/Images/miscoutline.svg';
+import { useFontSize } from '../../components/FontSizeContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import DynamicButton from '../../components/DynamicButton';
+
+const { width } = Dimensions.get('window');
+
+const LaborDetails = ({ navigation }) => {
+  const { iconSize } = useFontSize();
+  const isSmallScreen = width < 375;
+  const fontSize = isSmallScreen ? 14 : 16;
+  const sectionTitleSize = isSmallScreen ? 16 : 18;
+  const btnSizeValue = increaseIconSize(20, iconSize);
+
+  const labor = {
+    serviceCategory: 'Hot Side Labor',
+    serviceName: 'Input Value',
+    serviceCategoryField: 'Security',
+    serviceStatus: 'Active',
+    code: 'TSGKR',
+    description: 'Upfront payment made to secure services or products, ensuring commitment and facilitating order processing',
+    equipmentItem: 'No',
+    type: '-',
+    totalHours: 'n/a',
+    cost: 250.00,
+    mediaUrl: 'labor.com/mediaurl',
+    createdAt: '01/09/2025 01:18 PM',
+    updatedAt: '01/09/2025 01:18 PM',
+    manual: {
+      fileName: 'file_name',
+      date: 'today_date',
+      size: 'file_size',
+    },
+  };
+
+
+  const renderHeader = () => (
+    <>
+      <View style={{ flexDirection: 'row' }}>
+        <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
+          Service category
+        </Text>
+        {/* <Text style={[styles.value, { fontSize: fontSize }]}>
+          {labor.serviceCategory}
+        </Text> */}
+      </View>
+
+      {/* Service Information */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
+          Service Information
+        </Text>
+        {[
+          { label: 'Service Name', value: labor.serviceName },
+          { label: 'Service Category', value: labor.serviceCategoryField },
+          { label: 'Service Status', value: labor.serviceStatus, color: '#00C853' },
+          { label: 'Code', value: labor.code },
+          { label: 'Description', value: labor.description },
+        ].map((field, index) => (
+          <View key={index} style={styles.fieldRow}>
+            <Text style={[styles.label, { fontSize: fontSize - 2 }]}>
+              {field.label}:
+            </Text>
+            <Text
+              style={[
+                styles.value,
+                { fontSize: fontSize - 2 }
+              ]}
+            >
+              {field.value}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Equipment Item */}
+      <View style={styles.section}>
+        {[{ label: 'Equipment Item', value: labor.equipmentItem },
+        { label: 'Type', value: labor.type },
+        { label: 'Total Hours', value: labor.totalHours },
+        { label: 'Cost', value: `US$${labor.cost.toFixed(2)}` },
+        { label: 'Media URL', value: labor.mediaUrl, color: '#007AFF' },
+        { label: 'Created At', value: labor.createdAt },
+        { label: 'Updated At', value: labor.updatedAt },
+        ].map((field, index) => (
+          <View key={index} style={styles.fieldRow}>
+            <Text style={[styles.label, { fontSize: fontSize - 2 }]}>
+              {field.label}:
+            </Text>
+            <Text
+              style={[
+                styles.value, { fontSize: fontSize - 2 }
+
+              ]}
+            >
+              {field.value}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Labor Manual */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
+          Labor Manual
+        </Text>
+      </View>
+
+      {/* Need Parts? */}
+      <View style={styles.footer}>
+        <Text style={[styles.footerText, { fontSize: fontSize }]}>
+          Need other items?
+        </Text>
+       <View style={styles.buttons}>
+  <DynamicButton
+    title={Strings.ADDPARTS}
+    Icon={LaborIcon}  // or PartIcon if you have a specific icon
+    btnSizeValue={btnSizeValue}
+    onPress={() => console.log('Add Parts pressed')}
+    style={{
+      container: styles.cancelButton,
+      text: styles.buttonText2,
+      icon: { marginLeft: 8 },
+    }}
+  />
+
+  <DynamicButton
+    title={Strings.MISCELLANEOUS}
+    Icon={MiscIcon}
+    btnSizeValue={btnSizeValue}
+    onPress={() => console.log('Misc pressed')}
+    style={{
+      container: styles.cancelButton,
+      text: styles.buttonText2,
+      icon: { marginLeft: 8 },
+    }}
+  />
+</View>
+      </View>
+    </>
+  );
+
   return (
-    <View>
-      <Text>LaborDetails</Text>
-    </View>
-  )
-}
+    <SafeAreaView style={styles.container}>
 
-export default LaborDetails
+      <DynamicScreenHeader navigation={navigation} headerTitle={'Labor Details'} />
 
-const styles = StyleSheet.create({})
+      <FlatList
+        data={[]}
+        keyExtractor={() => 'empty'}
+        ListHeaderComponent={renderHeader}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 16 }}
+        ListEmptyComponent={<View />}
+      />
+    </SafeAreaView>
+  );
+};
+
+export default LaborDetails;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  header: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
+    backgroundColor: '#f9f9f9',
+  },
+  headerTitle: {
+    fontWeight: '600',
+    color: '#000',
+  },
+  section: {
+    marginTop: 8
+  },
+  sectionTitle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+  },
+  fieldRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  label: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.black,
+    width: 160,
+  },
+  value: {
+    flex: 1,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPRO
+  },
+  footer: {
+    marginTop: 16,
+  },
+  footerText: {
+    fontWeight: '600',
+    color: Colors.black,
+  },
+  footerLink: {
+    fontWeight: '600',
+    color:Colors.blue7,
+  },
+  buttons: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 10,
+  },
+  cancelButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 37,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+  },
+  cancelViewBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText2: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }
+});
