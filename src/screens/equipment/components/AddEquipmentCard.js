@@ -22,7 +22,6 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {equipmentDelete, updateWoWfEquipment} from '../../../services/EquipmentServices';
-import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {createWorkflowEquipFun} from '../workflows/workflowEquipUtils';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {generateUuiduuidv4} from '../../../services/Uuid';
@@ -42,11 +41,10 @@ const AddEquipmentCard = ({
   sono,
   globalProcessing,
   setGlobalProcessing,
-  backWardItem,
-  backwardworkflowfun,
   type,
   addToCurrentEquipments,
   removeFromCurrentEquipments,
+  workorder_step_id,
   creation_type,
   custNo,
   getCustomerEquipmentList,
@@ -59,7 +57,7 @@ const AddEquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
   let orientation = HandleModeChange();
-  const {setworkflows, setWorkOrderList} = useTabData();
+  const { setWorkOrderList} = useTabData();
 
    
   const handlewfEqpt = async (item, type) => {
@@ -98,7 +96,6 @@ const AddEquipmentCard = ({
           }
         });        
       }
-  
       // If deleting only
       if (type === 'delete') {
         await equipmentDelete(
@@ -116,7 +113,6 @@ const AddEquipmentCard = ({
       const uuidNo = await generateUuiduuidv4();
       const transId = await getTransactionIdFun(uuidNo);
       const userId = await getUserFromStorageAsync(Strings.TECH_ID);
-      const isConnected = await InternetConnectionCheck();
   
       const request_body = {
         device_local_db_id: 0,
@@ -131,17 +127,7 @@ const AddEquipmentCard = ({
   
       await updateWoWfEquipment(request_body);
   
-      if (backWardItem && 'step_complete' in backWardItem) {
-        const updatedBackWardItem = { ...backWardItem, step_complete: 1 };
-        await backwardworkflowfun(updatedBackWardItem, false);
-      }
-  
-      await createWorkflowEquipFun(
-        setWorkOrderList,
-        woWfId,
-        item,
-      );
-  
+
       // Update workflow and insert into work_order_equipment if needed
       await new Promise((resolve, reject) => {
         db.transaction(tx => {
@@ -149,13 +135,13 @@ const AddEquipmentCard = ({
             `UPDATE work_order_workflow
              SET equipment_id = ?
              WHERE work_order_workflow_id = ?`,
-            [item?.equipment_id, woWfId],
+            [Number(item?.equipment_id), Number(woWfId)],
             (tx, updateResults) => {
               if (updateResults.rowsAffected > 0) {
                 tx.executeSql(
                   `SELECT * FROM work_order_equipment
                    WHERE equipment_id = ? AND work_order_id = ?`,
-                  [item?.equipment_id, sono],
+                  [Number(item?.equipment_id), Number(sono)],
                   (tx, selectResults) => {
                     if (selectResults.rows.length <= 0) {
                       tx.executeSql(
@@ -183,6 +169,13 @@ const AddEquipmentCard = ({
           );
         });
       });
+
+      await createWorkflowEquipFun(
+        setWorkOrderList,
+        Number(woWfId),
+        item,
+        Number(workorder_step_id)
+      );
   
       navigation.goBack();
       return { success: true, message: 'Workflow updated' };

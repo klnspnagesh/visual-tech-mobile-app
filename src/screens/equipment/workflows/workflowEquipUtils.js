@@ -1,3 +1,4 @@
+import { use } from 'react';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {UpdateWorkorderstep} from '../../../services/WorkFlowService';
 import {
@@ -6,40 +7,46 @@ import {
 } from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../../utils/constants';
 import useWorkflowStore from '../../workflow/WorkflowStore/stores/workflowStore';
+import { processWorkflowCompletion } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const completeNonRequiredwoStep = async (item, stepFlag) => {
   try {
     try {
-      await updateStepComplete(item?.workorder_step_id, stepFlag, '');
+      await updateStepComplete(item?.workorder_step_id, stepFlag);
     } catch (error) {}
   } catch (error) {}
 };
 
 export const createWorkflowEquipFun = async (
   setWorkOrderList,
-  work_order_workflow_id,
+  woWfId,
   item,
+  workorder_step_id
 ) => {
-    const { updateWorkflowArray } = useWorkflowStore.getState();
-    
-  const woWfId = Number(work_order_workflow_id);
+  try{
+  const { updateWorkflowArray, completeStep, stepsById } = useWorkflowStore.getState();
   updateWorkflowArray(
     woWfId,
     "Equipments",
     list => [...list, item]
   );
-
+  completeStep(workorder_step_id);
+  await updateStepComplete(workorder_step_id, false);
+  const specificStep = stepsById[workorder_step_id];
+  await processWorkflowCompletion(specificStep, woWfId);
 
   if (setWorkOrderList) {
     setWorkOrderList(prevList => {
       const index = prevList.findIndex(
-        obj => obj.equipment_id === item.equipment_id,
+        obj => Number(obj.equipment_id) === Number(item.equipment_id),
       );
       return index !== -1
-        ? prevList.map((obj, i) => (i === index ? {...obj, ...item} : obj))
+        ? prevList.map((obj, i) => (i === index ? { ...obj, ...item } : obj))
         : [...prevList, item];
     });
   }
+} catch (error) { 
+}
 };
 
 export const deleteWorkflowEquipFun = async (

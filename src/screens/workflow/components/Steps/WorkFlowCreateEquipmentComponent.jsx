@@ -123,7 +123,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
   const completeStepLevel = useCallback(async specificStep => {
     try {
       updateStep(specificStep.workorder_step_id, specificStep);
-
+      await updateStepComplete(specificStep?.workorder_step_id, true);
       await processWorkflowCompletion({
         specificStep,
         sono,
@@ -134,7 +134,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
     }
   }, []);
 
-  const equipmentUpdate = (equipId, woWfId) => {
+  const equipmentUpdate = useCallback(async (equipId, woWfId) => {
     const updateWorkflowArray = useWorkflowStore.getState().updateWorkflowArray;
 
     updateWorkflowArray(
@@ -153,7 +153,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
         prevList.filter(equip => Number(equip.equipment_id) !== Number(equipId)),
       );
     }
-  };
+  }, []);
 
     return (
               <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>

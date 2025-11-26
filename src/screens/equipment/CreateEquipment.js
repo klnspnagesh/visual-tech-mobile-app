@@ -255,6 +255,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
             setWorkOrderList,
             work_order_workflow_id,
             item,
+            route?.params?.workorder_step_id
           );
 
           // --- Handle Duplicate Equipment Tags ---

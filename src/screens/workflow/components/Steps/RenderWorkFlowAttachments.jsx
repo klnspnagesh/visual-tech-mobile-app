@@ -111,8 +111,8 @@ const RenderWorkFlowAttachments = ({route,
               ...stepUpdate, // Spread the updated step
               step_complete: 1,
             };
-            await completeStepLevel(updatedItem);
             await updateStepComplete(workorder_step_id, false);
+            await completeStepLevel(updatedItem);
           }
         } else {
           await completeStepLevel(stepUpdate);
@@ -279,8 +279,8 @@ const RenderWorkFlowAttachments = ({route,
                 ...stepUpdate, // ✅ Spread the updated step
                 step_complete: 1,
               };
-              await completeStepLevel(updatedItem);
               await updateStepComplete(workorder_step_id, false);
+              await completeStepLevel(updatedItem);
             }
           } else {
             await completeStepLevel(stepUpdate);
@@ -438,8 +438,8 @@ const RenderWorkFlowAttachments = ({route,
                 matchedChoice?.image_required ?? item?.image_required,
             }),
           };
-          await completeStepLevel(updatedItem);
           await updateStepComplete(item?.workorder_step_id, true);
+          await completeStepLevel(updatedItem);
         } else {
           await completeStepLevel(stepUpdate);
         }

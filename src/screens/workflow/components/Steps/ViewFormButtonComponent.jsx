@@ -24,7 +24,8 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import { Buffer } from 'buffer';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { checkForIncompletedSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 
 
 
@@ -114,11 +115,11 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 
       if (dataFlag) {
         // selectedSignatureStep.step_complete = 1;
+        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
         await completeStepLevel({
           ...stepUpdate,
           step_complete: 1,
         });
-        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
       } else{
         await completeStepLevel(stepUpdate);
       }
@@ -138,15 +139,15 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
-
-      matchedWorkflowSteps = Array.from(
+      const WFStepData = await getWoFlowStepAndType(sono, stepUpdate?.work_order_workflow_id);
+      const matchedItem = Array.from(
         new Map(
-          [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+          WFStepData
             .filter(step => step?.type === 'Complete Form')
             .map(step => [step?.workorder_step_id, step])
         ).values(),
       )
-
+       matchedWorkflowSteps = useWorkflowStore.getState().stepsById[matchedItem?.workorder_step_id];
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
         if(signature_attribute.workflow){
           await completeworkflowLevel(item?.work_order_workflow_id, 1);
@@ -285,22 +286,27 @@ const closeSignatureModal = () => {
   const onFormSubmit = async (formSteps) => {
     Keyboard.dismiss();
     setLoading(true);
-
     try {
-      const matchedWorkflowStep = (() => {
+      let WFStepData = [];
+      if(formSteps?.length == 0){
+       WFStepData = await getWoFlowStepAndType(sono, item?.work_order_workflow_id);
+      }
+      const matchedItem = (() => {
         if (formSteps?.length > 0) {
           return [...formSteps].sort((a, b) =>
             a?.name?.trim().localeCompare(b?.name?.trim())
           )[0];
         } else if (item?.type === ContentTypes.SIGNATURE) {
-          const forms = [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
-            .filter(step => step?.type === ContentTypes.COMPLETEFORM);
+          const forms = WFStepData
+            .filter(step => step?.step_type === ContentTypes.COMPLETEFORM);
           return forms?.sort((a, b) => a?.name?.localeCompare(b?.name))[0];
         } else {
-          return [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+          return WFStepData
             .find(step => step?.workorder_step_id === item?.workorder_step_id && item?.type === ContentTypes.COMPLETEFORM);
         }
       })();
+
+      const matchedWorkflowStep = useWorkflowStore.getState().stepsById[matchedItem?.workorder_step_id];
 
       if (!matchedWorkflowStep) {
         setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
@@ -368,15 +374,15 @@ const closeSignatureModal = () => {
         for (const woItem of formSteps) {
           const dataFlag = checkCommonStepRules(woItem);
           if (dataFlag && woItem.step_complete === 0) {
-            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
             await updateStepComplete(woItem?.workorder_step_id, false);
+            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
           }
         }
       } else {
         const dataFlag = checkCommonStepRules(woItem);
         if (dataFlag && woItem.step_complete === 0) {
-          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
           await updateStepComplete(woItem?.workorder_step_id, false);
+          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
         }
       } 
 

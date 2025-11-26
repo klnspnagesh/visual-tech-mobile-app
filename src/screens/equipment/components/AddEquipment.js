@@ -528,7 +528,7 @@ const AddEquipment = ({route, navigation}) => {
         interfacenumber: route?.params?.interfacenumber,
         customerDesc: route?.params?.customerDesc,
         work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-        workorder_step_id: 0,
+        workorder_step_id: route?.params?.workorder_step_id || 0,
         type: 'Add',
         refreshnewEquipment: refreshnewEquipment,
         pageName: pageName,
@@ -554,7 +554,7 @@ const AddEquipment = ({route, navigation}) => {
         interfacenumber: route?.params?.interfacenumber,
         customerDesc: route?.params?.customerDesc,
         work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-        workorder_step_id: 0,
+        workorder_step_id: route?.params?.workorder_step_id || 0,
         equipObj: {...item, serial_number: ''},
         type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
@@ -583,9 +583,8 @@ const AddEquipment = ({route, navigation}) => {
       setGlobalProcessing={setGlobalProcessing}
       type={'custEpmnt'}
       addToCurrentEquipments={addToCurrentEquipments}
-      backWardItem={route?.params?.backWardItem}
-      backwardworkflowfun={route?.params?.backwardworkflowfun}
       creation_type={route?.params.creation_type}
+      workorder_step_id={route?.params?.workorder_step_id}
       custNo={route?.params?.custNo}
       getCustomerEquipmentList={getCustomerEquipmentList}
       getWoWfEquipmentList={getWoWfEquipmentList}
@@ -754,7 +753,7 @@ const AddEquipment = ({route, navigation}) => {
           <FlatList
             data={filteredEquipments}
             keyExtractor={item => {
-              Number(item.equipment_id);
+              Number(item.equipment_id) ?? Math.random().toString();
             }}
             renderItem={renderEquipItem}
             contentContainerStyle={{paddingBottom: 180}}

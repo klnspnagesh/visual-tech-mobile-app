@@ -28,13 +28,14 @@ const RecursiveStep = React.memo(
       await saveUserInLocalStorageAsync(newState, "expandedSteps");
     }, [expandedSteps, setExpandedSteps]);
     return (
-      <View style={styles.stepsContainer(hasChildren)} key={node?.id}>
+      <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
         <TouchableOpacity onPress={toggleStep} disabled={!hasChildren}>
           <View
             pointerEvents={
               route?.params?.jobStatus === "Completed" ? "none" : "auto"
             }
+            key={node?.id}
           >
             <WorkFlowSteps
               stepId={node.id}

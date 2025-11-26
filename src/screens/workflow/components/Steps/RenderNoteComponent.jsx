@@ -95,8 +95,8 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
         step_complete: 0,
         note_required: matchedChoice?.note_required ?? stepUpdate?.note_required,
       };
-      await completeStepLevel(updatedItem);
       await updateStepComplete(updatedItem?.workorder_step_id, true);
+      await completeStepLevel(updatedItem);
     } else {
       await completeStepLevel(stepUpdate);
     }

@@ -106,8 +106,8 @@ export default function ViewFormIconButton({
           const pdfContent = pdfData.pdf || '';
 
           if (dataFlag && item.step_complete === 0) {
-            await completeStepLevel({ ...item, step_complete: 1 });
             await updateStepComplete(wostepid, false);
+            await completeStepLevel({ ...item, step_complete: 1 });
           }
 
           const uuid = await generateUuiduuidv4();
