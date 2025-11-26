@@ -345,6 +345,18 @@ const EquipmentUiStyles = StyleSheet.create({
       : Colors.TXTINPT,
     borderRadius: 7,
   }),
+  fieldInputView: (highlightedFields, field) => ({
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingLeft: 5,
+    // height: (windowHeight * 4.3) / 100,
+    width: 'auto',
+    borderWidth: 1,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+    borderRadius: 7,
+  }),
   installDateErrorView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,

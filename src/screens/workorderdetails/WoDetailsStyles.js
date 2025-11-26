@@ -125,6 +125,13 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
   }),
+  subHeaderTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_10,
+    margin: 1,
+  }),
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SMALL,

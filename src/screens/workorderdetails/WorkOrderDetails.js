@@ -113,6 +113,8 @@ import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
 import { mapsNavigation } from '../../config/Environment';
 import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { getContactList } from '../../services/CreateWoService';
+import ContactCard from '../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -176,6 +178,8 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setAdditionalFieldsRes,
     contactDisplayObj,
     setcontactDisplayObj,
+    additionalContacts,
+    setAdditionalContacts,
     woScheduledDate,
     setwoScheduledDate,
     workodrDetailsTags,
@@ -511,6 +515,10 @@ const [showDots, setShowDots] = useState(false);
           new Map(workordertechs.map(tech => [tech.technician_id, tech])).values(),
         );
         setWoTechinicians(uniqueArray);
+        const contacts = await getContactList(custNo);
+        setAdditionalContacts(
+         contacts?.filter(contact => contact?.contact_id != res?.WorkOrderDetails?.contact?.contact_id)
+        )
         await Promise.all([
           setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields),
           setId(user),
@@ -1001,6 +1009,21 @@ useEffect(() => {
       return nameArray[0].substring(0, 2);
     }
   };
+
+  const RenderContactItem = ({ item, size }) => {
+    return (
+      <View style={{paddingHorizontal: 4}}>
+      <ContactCard
+        item={item}
+        size={size}
+        communicationEnable={communicationEnable}
+        navigation={navigation}
+        disabled={true}
+      />
+      </View>
+    );
+  };
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -1530,156 +1553,52 @@ useEffect(() => {
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
-            <CollapseBody>
-           
-              {Object?.keys(contactDisplayObj)?.length > 0 && contactDisplayObj?.name !== null ? (
-                <View>
-                  <View style={WoDetailsStyles.contactsMainView}>
-                    <View style={WoDetailsStyles.contactsSubView}>
-                      <View style={WoDetailsStyles.iconTxtView}>
-                        <View style={WoDetailsStyles.iconTxtView}>
-                          <View>
-                            {contactDisplayObj?.picture ? (
-                              <Image
-                                source={{
-                                  uri: getImageUri(contactDisplayObj?.picture),
-                                }}
-                                style={WoDetailsStyles.contactUserPic(iconSize)}
-                              />
-                            ) : (
-                              <View style={styles.avatarMainView}>
-                                    <View style={styles.avatarSubView}>
-                                      <Avatar.Text
-                                        size={avatariconSizeValue}
-                                        label={getAvatarInitials(contactDisplayObj)}
-                                        style={styles.avatar}
-                                        labelStyle={styles.labelStyles}
-                                      />
-                                    </View>
-                              </View>
-                            )}
-                          </View>
-                          <View style={WoDetailsStyles.custText}>
-                            <Text
-                              style={CreateWoUiStyles.ContactText(fontSize)}>
-                              {' '}
-                              {WoData?.WorkOrderDetails &&
-                                contactDisplayObj?.first_name !== null &&
-                                contactDisplayObj?.last_name !== null
-                                ? `${contactDisplayObj?.first_name || ''} ${contactDisplayObj?.last_name || ''
-                                  }`.trim()
-                                : contactDisplayObj?.name &&
-                                  !contactDisplayObj.name
-                                    .toLowerCase()
-                                    .includes('null')
-                                  ? contactDisplayObj.name
-                                  : ''}
-                            </Text>
+              <CollapseBody>
+                <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
+                  Primary Contact:
+                </Text>
 
-                            {WoData?.WorkOrderDetails &&
-                              contactDisplayObj?.telephone && (
-                                <Text
-                                  style={CreateWoUiStyles.PhoneText(fontSize)}>
-                                  {contactDisplayObj.telephone}
-                                </Text>
-                              )}
-
-                            {WoData?.WorkOrderDetails &&
-                              contactDisplayObj?.email && (
-                                <Text
-                                  style={CreateWoUiStyles.EmailText(fontSize)}>
-                                  {' '}
-                                  {WoData?.WorkOrderDetails
-                                    ? contactDisplayObj?.email
-                                    : ''}
-                                </Text>
-                              )}
-
-
-                              {WoData?.WorkOrderDetails &&
-                                contactDisplayObj?.note && (
-                                  <Text
-                                    style={CreateWoUiStyles.EmailText(fontSize)}>
-                                    {' '}
-                                    {WoData?.WorkOrderDetails
-                                      ? contactDisplayObj?.note
-                                      : ''}
-                                  </Text>
-                                )}
-
-
-                          </View>
-                        </View>
-                        <View style={WoDetailsStyles.callUser}>
-                                {contactDisplayObj?.telephone?.length !== 0 ? (
-                              <TouchableOpacity
-                                onPress={() => {
-                                  Linking.openURL(
-                                    `tel:${contactDisplayObj?.telephone}`,
-                                  );
-                                }}>
-                                <PhoneIcon
-                                  width={iconSizeValue}
-                                  height={iconSizeValue}
-                                  style={{ color: Colors.black, marginRight: 10 }}
-                                />
-                              </TouchableOpacity>
-                            ) : (
-                              <View>
-                                <PhoneIcon
-                                  style={{ color: '#F0F0F0' }}
-                                  width={iconSizeValue}
-                                  height={iconSizeValue}
-                                />
-                              </View>
-                            )}
-
-                        </View>
-
-                        
-                        {communicationEnable === true && (
-                          <View style={WoDetailsStyles.callUser}>
-                            <TouchableOpacity
-                              onPress={() =>
-                                navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                                  screen: Strings.COMMUNICATION,
-                                  params: {
-                                    ConArr: dataArr,
-                                    sono: sono,
-                                  },
-                                })
-                              }>
-                              <ChatIcon
-                                width={iconSizeValue}
-                                height={iconSizeValue}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        )}
-
-
-                      </View>
-                    </View>
+                {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 ? (
+                  <View style={{paddingHorizontal: 4}}>
+                  <ContactCard
+                    item={contactDisplayObj}
+                    size={{avatar: 30,icon: 22}}
+                    communicationEnable={communicationEnable}
+                    navigation={navigation}
+                    disabled={true}
+                  />
                   </View>
-                </View>
-              ) : (
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}>
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      fontWeight: 'bold',
-                      color: 'black',
-                    }}>
-                    Please add contact
-                  </Text>
-                </View>
-              )}
-            </CollapseBody>
+                ) : (
+                  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
+                      No primary contact available 
+                    </Text>
+                  </View>
+                )}
+
+                <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize),{marginTop: 5}]}>
+                  {`Additional Contacts(${additionalContacts?.length})`}:
+                </Text>
+
+                <FlatList
+                  data={additionalContacts.slice(0,3)}
+                  renderItem={({ item }) =>
+                    RenderContactItem({
+                      item,
+                      size: {
+                        avatar: 30,
+                        icon: 22,
+                      }
+                    })
+                  }
+                  keyExtractor={item => item.contact_id}
+                  ListEmptyComponent={() => (
+                    <View style={styles.noContactsView}>
+                      <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
+                    </View>
+                  )}
+                />
+              </CollapseBody>
           </Collapse>
            )}
           <AdditionalFields
@@ -2136,5 +2055,24 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.tochableColor,// customize color
     height: 30, width: 30,
     justifyContent: 'center', alignItems: 'center'
+  },
+  iconView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  mainView: {
+    flex: 1,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 4,
+    marginTop: 7,
+    width: '96%',
+  },
+  mainSubView: { flexDirection: 'row', paddingHorizontal: 3 },
+  contactView: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });

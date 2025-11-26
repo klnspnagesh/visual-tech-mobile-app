@@ -70,6 +70,8 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import { updateCustomerContactId } from '../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
+import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
+import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -105,6 +107,8 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const [createCnctenable, setCreateCnctenable] = useState(false);
+  const [communicationEnable, setCommunicationenable] = useState(false);
+  const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -459,6 +463,10 @@ const onChangeTextHandler = (text, item) => {
       try {
         const create_contact = await getUserFromStorageAsync('create_contact');
         setCreateCnctenable(create_contact);
+        const communication_enable = await getUserFromStorageAsync(
+          'communication_enable',
+        );
+        setCommunicationenable(communication_enable);
         const res = await getContactList(custNo);
         const updatedContacts = await fetchFormattedPhone(res);
         const primaryContact = updatedContacts?.find(contact => contact?.contact_id == customerData?.contact_id);
@@ -689,7 +697,6 @@ const fetchFormattedPhone = async (contactList) => {
       params: {
         handleCustPrimaryContact,
         customerIdforContact: custNo,
-
       },
     });
   };
@@ -699,9 +706,28 @@ const fetchFormattedPhone = async (contactList) => {
     setCustomerData({...customerData, contact_id: item?.contact_id});
   }
 
+  const deletePrimaryContact = () => {
+    setCustPrimaryContact({});
+    setCustomerData({ ...customerData, contact_id: null });
+    closeContactDeleteModal();
+  }
+
+  const openContactDeleteModal = () => {
+    setContactDeleteModal(true);
+  }
+
+  const closeContactDeleteModal = () => {
+    setContactDeleteModal(false);
+  }
+
   const contactSectionToggle = () => {
    setContactsViewExpanded(!ContactsViewExpanded);
   };
+
+  const handleContactEdit = () => {
+    setEditContactModal(!editContactModal);
+    handleEditDetails(custPrimaryContact);
+  }
 
   return (
     
@@ -1219,103 +1245,29 @@ const fetchFormattedPhone = async (contactList) => {
 
 
                 {ContactsViewExpanded &&
-                (Object.keys(custPrimaryContact || {}).length > 0 ? (
-                    <View
-                      key={custPrimaryContact?.id || custPrimaryContact?.contact_id || index}
-                      style={{ marginTop: 2 }}>
-                      <View style={styles.contactsView}>
-                        <View style={styles.contactsCard}>
-                          <View>
-                            <View style={styles.cardInnerView}>
-                              <View style={styles.cardFlexRow}>
-                                <TouchableOpacity
-                                  style={styles.UserIconView}
-                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT)}
-                                  onPress={() => {
-                                    setEditContactModal(!editContactModal);
-                                    handleEditDetails(custPrimaryContact);
-                                  }}>
-                                  {custPrimaryContact?.picture ? (
-                                    <Image
-                                      source={{
-                                        uri: getImageUri(custPrimaryContact?.picture),
-                                      }}
-                                      style={WoDetailsStyles.contactUserPic(
-                                        iconSize,
-                                      )}
-                                    />
-                                  ) : (
-                                    <UserCircleIcon
-                                      width={25}
-                                      height={25}
-                                      style={{color: 'black'}}
-                                    />
-                                  )}
-                                </TouchableOpacity>
-                                <View style={styles.textsView}>
-                                  <Text
-                                    style={CreateWoUiStyles.headingTextNAME(
-                                      fontSize,
-                                    )}>
-                                    {custPrimaryContact?.name}
-                                  </Text>
-                                  {custPrimaryContact?.telephone && (
-                                    <Text
-                                      style={CreateWoUiStyles.headingPhoneText(
-                                        fontSize,
-                                      )}>
-                                      {custPrimaryContact?.telephone}
-                                    </Text>
-                                  )}
-                                  {custPrimaryContact?.email && (
-                                    <Text
-                                      numberOfLines={1}
-                                      style={CreateWoUiStyles.headingEmailText(
-                                        fontSize,
-                                      )}>
-                                      {custPrimaryContact?.email}
-                                    </Text>
-                                  )}
-                                </View>
-                              </View>
-                              <View
-                                style={{
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  flexDirection: 'row',
-                                }}>
-                                <Image
-                                  resizeMode="contain"
-                                  source={require('../../../assets/Images/Callimg.png')}
-                                  style={styles.callimageStyle(iconSize)}
-                                />
-                                <Image
-                                  resizeMode="contain"
-                                  source={require('../../../assets/Images/Chatbubbleimg.png')}
-                                  style={styles.chatbubbleImageStyle(iconSize)}
-                                />
-                              </View>
-                            </View>
-                          </View>
-                        </View>
-                      </View>
-                    </View>
-                  ) :
-                  (
-                    <View
-                      style={[
-                        CreateWoUiStyles.custEquipNbrView,
-                        {alignItems: alignProps.ITEMSCENTER}
-                        ]}>
-                      <Text
-                        style={CreateWoUiStyles.headingText(
-                          fontSize,
-                        )}>
-                        No primary contact available.
+                  (custPrimaryContact && Object.keys(custPrimaryContact).length > 0 ? (
+                  <View style={{paddingHorizontal: 5}}>
+                  <ContactCard
+                    item={custPrimaryContact}
+                    size={{
+                      avatar: 30,
+                      icon: 22,
+                    }}
+                    communicationEnable={communicationEnable}
+                    onPressEdit={handleContactEdit}
+                    onLongPressDelete={openContactDeleteModal}
+                    navigation={navigation}
+                    disabled={false}
+                  />
+                  </View>
+                  ) : (
+                    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                      <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
+                        No primary contact available
                       </Text>
                     </View>
-                  )
-                  )}
+                  ))
+                  }
                 
             </>
           )}
@@ -1375,6 +1327,14 @@ const fetchFormattedPhone = async (contactList) => {
         // }} // Your reset function
         clearTextIOS="Reset" // Optionally customize the button text
       />
+      {contactDeleteModal && (<ContactDeleteModal
+        isDeleteModal={contactDeleteModal}
+        closeModal={closeContactDeleteModal}
+        handleDeleteItem={deletePrimaryContact}
+        fontSize={fontSize}
+        orientation={orientation}
+        deleteText={'Are you sure you want to remove the contact?'}
+      />)}
     </KeyboardAvoidingView>
     </SafeAreaView>
   );

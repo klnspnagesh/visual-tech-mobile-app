@@ -472,7 +472,8 @@ const name = JsonAttribute[0].step_name
                 </TouchableOpacity>
               </View>
             ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ||
-                activeObject?.file_type?.includes(PICK_MEDIA.SIGNATURE) ? (
+                activeObject?.file_type?.includes(PICK_MEDIA.SIGNATURE) ||
+                activeObject?.file_type?.includes(PICK_MEDIA.ONLYPNG) ? (
               <View
                 style={[
                   styles.imageContainer,

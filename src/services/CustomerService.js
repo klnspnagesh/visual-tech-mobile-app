@@ -1505,3 +1505,51 @@ export const customerCommonDataDownload = async (item) => {
     throw error;
   }
 };
+
+export const customerContactDelete = async (custId,contactId) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    const url =
+      Environment.ninePackUrl + `/customer/delete/customer/${custId}/contact/${contactId}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.DELETE,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error('error create Wo');
+    }
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const customerContactDeleteInLocalDb = async (custId, contactId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM contact WHERE customer_id = ? AND contact_id = ?`,
+        [custId, contactId],
+        (_tx, result) => {
+
+          if (result.rowsAffected > 0) {
+            resolve(true);   // delete success
+          } else {
+            resolve(false);  // record not found
+          }
+        },
+        error => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+

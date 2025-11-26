@@ -1681,7 +1681,7 @@ const handleNoteChange = (text) => {
                       </View>
                       <TouchableOpacity>
                         <View
-                          style={[EquipmentUiStyles.custnameInputView(
+                          style={[EquipmentUiStyles.fieldInputView(
                             highlightedFields,
                             equipementUI_keys.Equipment_Loacation,
                             orientation,
@@ -1995,7 +1995,7 @@ const handleNoteChange = (text) => {
                       </View>
                       <TouchableOpacity>
                         <View
-                          style={[EquipmentUiStyles.custnameInputView(
+                          style={[EquipmentUiStyles.fieldInputView(
                             highlightedFields,
                             equipementUI_keys.Note,
                             // orientation,

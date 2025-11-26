@@ -10,6 +10,7 @@ export const initialState = {
   workOrderList: [],
   additionalFieldsRes: [],
   contactDisplayObj: {},
+  additionalContacts: [],
   woScheduledDate: [],
   workodrDetailsTags: [],
   memoryBoardNote: [],
@@ -73,6 +74,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, additionalFieldsRes: action.payload};
     case 'SET_CONTACT_DISPLAY_OBJ':
       return {...state, contactDisplayObj: action.payload};
+    case 'SET_ADDITIONAL_CONTACTS':
+      return {...state, additionalContacts: action.payload};
     case 'SET_MEMORY_BOARD_NOTE':
       return {...state, memoryBoardNote: action.payload};
     case 'SET_SHOW_HIDE_FIELDS':
