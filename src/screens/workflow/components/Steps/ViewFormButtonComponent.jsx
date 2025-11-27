@@ -37,8 +37,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
       const isConnected = useIsConnected();
- const handleSignatureSave = async (signatureData) => {
-  let matchedWorkflowSteps;
+  const handleSignatureSave = async (signatureData) => {
+    let matchedWorkflowSteps;
     try {
       setIsSignatureSaving(true);
       let selectedSignatureStep = item;
@@ -120,10 +120,10 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
           ...stepUpdate,
           step_complete: 1,
         });
-      } else{
+      } else {
         await completeStepLevel(stepUpdate);
       }
-            // Save to API
+      // Save to API
       let apiResult = null;
       try {
         apiResult = await PostAttachMediaAsync(signatureAttachment);
@@ -135,7 +135,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       // Mark step as allowing attachments and complete level
       // selectedSignatureStep.resallowAttachment = true;
 
-      item= {...stepUpdate};
+      item = { ...stepUpdate };
 
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
@@ -147,9 +147,9 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
             .map(step => [step?.workorder_step_id, step])
         ).values(),
       )
-       matchedWorkflowSteps = useWorkflowStore.getState().stepsById[matchedItem?.workorder_step_id];
+      matchedWorkflowSteps = useWorkflowStore.getState().stepsById[matchedItem?.workorder_step_id];
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
-        if(signature_attribute.workflow){
+        if (signature_attribute.workflow) {
           await completeworkflowLevel(item?.work_order_workflow_id, 1);
         }
         return;
@@ -412,9 +412,29 @@ const closeSignatureModal = () => {
       };
 
 
-      await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload }).catch(err =>
-        console.error('Error posting media attachment:', err)
-      );
+      const attachResponse = await PostAttachMediaAsync({
+        ...attachmentPayload,
+        ...mediaPayload,
+      }).catch(err => console.error("Error posting media attachment:", err));
+
+    const resp = attachResponse?.data?.attachment?.attachResponses;
+
+    if (resp && attachResponse.success) {
+      const { updateStep, stepsById } = useWorkflowStore.getState();
+
+      const existing = stepsById[wostepid]?.attachment_list || [];
+
+      // resp is SINGLE OBJECT → merge it with mediaPayload
+      const mergedAttachment = {
+        ...resp,
+        ...mediaPayload,
+      };
+
+      updateStep(wostepid, {
+        attachment_list: [...existing, mergedAttachment],
+      });
+    }
+
 
 
       // if (dataFlag && woItem.step_complete === 0 && woItem?.series_number) {

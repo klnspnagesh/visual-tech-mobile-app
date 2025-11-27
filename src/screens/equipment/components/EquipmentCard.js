@@ -60,6 +60,7 @@ import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderS
 import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 
 const EquipmentCard = ({ 
   item,
@@ -434,6 +435,7 @@ const [showDots, setShowDots] = useState(false);
         eqpDeleteItem?.work_order_id || route?.params?.sono,
         wowfId,
       );
+      const workflowSteps = await getWorkflowStepsForEquipment(eqpDeleteItem?.equipment_id, wowfId, eqpDeleteItem?.work_order_id || route?.params?.sono,);
       const woWfIds = await getWoWfIdsByEquipmentId(
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
@@ -448,6 +450,7 @@ const [showDots, setShowDots] = useState(false);
       equipmentUpdate(
         String(eqpDeleteItem?.equipment_id),
         wowfId,
+        workflowSteps
       );
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),

@@ -142,7 +142,6 @@ const useWorkflowStore = create(
       set(
         produce(draft => {
           const id = Number(workflowId);
-
           const wf = draft.workflows.find(
             w => Number(w.work_order_workflow_id) === id
           );
@@ -154,15 +153,25 @@ const useWorkflowStore = create(
           // Let user mutate using updaterFn
           const updatedList = updaterFn(currentList);
 
-          // Save back into main workflows
           wf[key] = updatedList;
-
-          // Also sync workflowsById if exists
-          if (draft.workflowsById[id]) {
-            draft.workflowsById[id][key] = updatedList;
-          }
         })
       ),
+
+    updateWorkflowByIdArray: (workflowId, key, updaterFn) =>
+      set(produce(draft => {
+        const id = Number(workflowId);
+        const wf = draft.workflowsById[id];
+        if (!wf) return;
+
+        // Safe copy of array
+        const currentList = Array.isArray(wf[key]) ? [...wf[key]] : [];
+
+        // User logic update
+        const updatedList = updaterFn(currentList);
+        console.log(workflowId, key, updatedList, 'updatedList>>>>>>');
+        wf[key] = updatedList;
+      })),
+
 
     // ✅ Step-level updates (for Workflows_steps or children)
     updateStepField: (workflowId, stepId, updates) =>

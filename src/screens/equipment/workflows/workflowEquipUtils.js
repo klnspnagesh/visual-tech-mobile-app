@@ -24,8 +24,8 @@ export const createWorkflowEquipFun = async (
   workorder_step_id
 ) => {
   try{
-  const { updateWorkflowArray, completeStep, stepsById } = useWorkflowStore.getState();
-  updateWorkflowArray(
+  const { updateWorkflowByIdArray, completeStep, stepsById } = useWorkflowStore.getState();
+  updateWorkflowByIdArray(
     woWfId,
     "Equipments",
     list => [...list, item]
@@ -52,78 +52,19 @@ export const createWorkflowEquipFun = async (
 export const deleteWorkflowEquipFun = async (
   equipId,
   woWfId,
-  setworkflows,
   setWorkOrderList,
 ) => {
-  const equipIdStr = parseInt(equipId);
-  let forwardStatus = false;
-  setworkflows &&
-    setworkflows(prevWorkflows =>
-      prevWorkflows.map(workflow => {
-        const isTargetWorkflow =
-          parseInt(woWfId) === 0 ||
-          parseInt(workflow.work_order_workflow_id) === parseInt(woWfId);
-        if (isTargetWorkflow) {
-          const equipments = workflow?.Equipments || [];
-          const filteredEquipments = equipments.filter(
-            equip => parseInt(equip?.equipment_id) !== equipIdStr,
-          );
-
-          const equipmentDeleted =
-            equipments.length > 0 &&
-            filteredEquipments.length < equipments.length;
-
-          const updateStepsWithChildren = steps => {
-            return steps.map(step => {
-              if (step.children && step.children.length > 0) {
-                const updatedChildren = updateStepsWithChildren(step.children);
-                const allChildrenComplete = updatedChildren.every(
-                  child => child.step_complete === 1,
-                );
-                return {
-                  ...step,
-                  step_complete: allChildrenComplete ? 1 : 0,
-                  children: updatedChildren,
-                };
-              }
-
-              if (
-                equipmentDeleted &&
-                step?.type === ContentTypes.CREATEEQUIPMENT
-              ) {
-                completeNonRequiredwoStep(step, true);
-                return {...step, step_complete: 0};
-              }
-
-              return step;
-            });
-          };
-
-          const updatedWorkflow = {
-            ...workflow,
-            Equipments: filteredEquipments,
-            Workflows_steps: updateStepsWithChildren(workflow.Workflows_steps),
-          };
-
-          forwardStatus = areAllStepsCompleted(updatedWorkflow);
-          workflowCmpltStatus(
-            updatedWorkflow?.work_order_workflow_id,
-            forwardStatus ? 1 : 0,
-          );
-
-          return {
-            ...updatedWorkflow,
-            workflow_complete: forwardStatus ? 1 : 0,
-          };
-        }
-
-        return workflow;
-      }),
-    );
+  const equip_Id = Number(equipId);
+  const updateWorkflowByIdArray = useWorkflowStore.getState().updateWorkflowByIdArray;
+  updateWorkflowByIdArray(
+    woWfId,
+    "Equipments",
+    list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
+  );
 
   if (typeof setWorkOrderList === 'function') {
     setWorkOrderList(prevList =>
-      prevList.filter(equip => parseInt(equip.equipment_id) !== equipIdStr),
+      prevList.filter(equip => Number(equip.equipment_id) !== equip_Id),
     );
   }
 

@@ -128,31 +128,20 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
         specificStep,
         sono,
       });
-
     } catch (error) {
       console.error("Error in completeStepLevel:", error);
     }
   }, []);
 
   const equipmentUpdate = useCallback(async (equipId, woWfId) => {
-    const updateWorkflowArray = useWorkflowStore.getState().updateWorkflowArray;
-
-    updateWorkflowArray(
+    const workflowSteps = { ...item, step_complete: 0 };
+    completeStepLevel(workflowSteps);
+    deleteWorkflowEquipFun(
+      equipId,
       woWfId,
-      "Equipments",
-      list => list.filter(eq => Number(eq.equipment_id) !== Number(equipId))
+      setWorkOrderList,
     );
 
-    completeStepLevel({
-      ...item,
-      step_complete: 0,
-    });
-
-    if (typeof setWorkOrderList === 'function') {
-      setWorkOrderList(prevList =>
-        prevList.filter(equip => Number(equip.equipment_id) !== Number(equipId)),
-      );
-    }
   }, []);
 
     return (

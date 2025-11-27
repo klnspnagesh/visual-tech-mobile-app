@@ -57,7 +57,7 @@ const CreateEquipment = ({ route, navigation }) => {
   const [showGalleryModal, setShowGalleryModal] = useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
-  const { setworkflows, setWorkOrderList } = useTabData();
+  const { setWorkOrderList } = useTabData();
   const hasEditedRef = useRef(false);
 const [scrollToTop, setScrollToTop] = useState(null);
  

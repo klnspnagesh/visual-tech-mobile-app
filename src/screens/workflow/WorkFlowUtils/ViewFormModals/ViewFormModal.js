@@ -107,7 +107,7 @@ export default function ViewFormIconButton({
 
           if (dataFlag && item.step_complete === 0) {
             await updateStepComplete(wostepid, false);
-            await completeStepLevel({ ...item, step_complete: 1 });
+            await completeStepLevel({ ...item, step_complete: 1 }, false);
           }
 
           const uuid = await generateUuiduuidv4();

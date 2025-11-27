@@ -129,9 +129,9 @@ const initialLoading = useWorkflowStore(state => state.initialLoading);
 const fetchWorkflows = useWorkflowStore(state => state.fetchWorkflows);
 // const updateStep = useWorkflowStore(state => state.updateStep);
 // const updateWorkflow = useWorkflowStore(state => state.updateWorkflow);
-const fetchIncompleteWorkflowsSteps = useWorkflowStore(state => state.fetchIncompleteWorkflowsSteps);
-const fetchNonCompletedWorkflows = useWorkflowStore(state => state.fetchNonCompletedWorkflows);
-const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
+// const fetchIncompleteWorkflowsSteps = useWorkflowStore(state => state.fetchIncompleteWorkflowsSteps);
+// const fetchNonCompletedWorkflows = useWorkflowStore(state => state.fetchNonCompletedWorkflows);
+// const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
 
 
   // const [loading, setLoading] = React.useState(false);
@@ -1797,7 +1797,7 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
           analyzed: null,
         };
       });
-    }, [workflows, collapsedSections]);
+    }, [collapsedSections, stepsByWorkflowId]);
 
 
 
@@ -1815,8 +1815,7 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
       return (
         <View key={section?.wf?.work_order_workflow_id}>
           <SectionHeaderItems
-            section={section?.wf}
-            sectionData={section?.data}
+            sectionWfId={section?.wf?.work_order_workflow_id}
             analyzedData={section.analyzed}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
             sono={sono}
