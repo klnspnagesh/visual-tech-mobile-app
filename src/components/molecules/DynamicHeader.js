@@ -71,6 +71,7 @@ import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 const DynamicHeader = ({
   route,
   navigation,
@@ -81,6 +82,7 @@ const DynamicHeader = ({
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
+  const {woDetails} = useTabData();
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
@@ -115,7 +117,8 @@ const DynamicHeader = ({
             for (let i = 0; i < results.rows.length; i++) {
               statusData.push(results.rows.item(i));
             }
-            setStatusData(statusData[0]?.color);
+            console.log(statusData,'uefyggefghefgfe')
+            setStatusData(statusData[0]);
           } else {
             setStatusData('');
           }
@@ -128,10 +131,19 @@ const DynamicHeader = ({
     });
   };
 
-useEffect(() => {
-    getStatusData(route?.jobStatus);
+  useEffect(() => {
+    getStatusData(woDetails?.status);
     fetchWoName(route?.interfacenumber || route?.sono);
-  }, [route?.jobStatus]);
+    const listener = EventRegister.addEventListener(
+      'Wo status change',
+      (updatedStatus) => {
+        getStatusData(updatedStatus);
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, [route]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -605,7 +617,7 @@ const navigateToCustomerScreen = () => {
               }
   }
   
-  return (
+  return (console.log(woDetails,statusData,'yfdgyefyegygyefyge'),
     <>
     <View>
       <View style={styles.threeViews(orientation)}>
@@ -674,9 +686,9 @@ const navigateToCustomerScreen = () => {
               marginRight: 1,
               marginTop: 3,
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: !statusData ? Colors.blue7 : statusData,
+              color: !statusData?.color ? Colors.blue7 : statusData?.color,
             }}>
-            {route?.jobStatus}
+            {woDetails?.status || statusData?.status}
           </Text>
         </View>
       </View>
@@ -700,12 +712,13 @@ const navigateToCustomerScreen = () => {
 
 
         />)}
+        {console.log(woDetails,'woDetails')}
       <WorkFlowHeaderModal
         handleWorkFlowHeaderModal={handleCloseWorkflowModal}
         handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
         navigation={navigation}
         route={route}
-        status={route?.jobStatus}
+        status={woDetails?.status}
         sono={route?.sono}
         title={title}
         handleNewStatusPush={handleNewStatusPush}
@@ -721,6 +734,7 @@ const navigateToCustomerScreen = () => {
         title={title}
         reference_type={notesTagsTypes.work_order}
         reference_id={route?.sono}
+        status={woDetails?.status || statusData?.status}
       />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal

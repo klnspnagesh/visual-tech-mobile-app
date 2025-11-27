@@ -34,6 +34,7 @@ import {
   CREATEEQUIPMENT,
   EquipmentWorkFlows_Values,
   notesTagsTypes,
+  ORIGINALWOMASTERFIELDS,
   Status,
   Varaitions,
   WINDOWHEIGHT,
@@ -1894,7 +1895,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     replaceWorkflowStep,
     completeworkflowLevel,
   }) => {
-      const {workflows}= useTabData()
+      const {workflows,showHideFields}= useTabData()
       const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
       const [DeleteTag, SetDeleteTag] = useState({});
       const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
@@ -1902,7 +1903,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
       const [selectedItem, setSelectedItem] = useState(null);
       const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
-
+    const statusPreference =
+      showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
+      
       const sono = route?.params?.sono;
     const internetConnection = useIsConnected();
     const { collapsedSections, setCollapsedSections} = useWorkflowContext();
@@ -2078,11 +2081,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
               <View style={WorkFlowStyles.cmpltBtnMainView}>
                 <View style={WorkFlowStyles.cmpltBtnSubView}>
                   <TouchableOpacity
+                    disabled={!statusPreference?.view}
                     testID={WorkflowsTestIds.wfUpdateWoStatus}
                     onPress={() =>
                       setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
                     }
-                    style={styles.flexIconRow}>
+                    style={[
+                      styles.flexIconRow,
+                      {opacity: !statusPreference?.view ? 0.5 : 1}
+                      ]}>
                     <Image
                       source={require('../../assets/Images/UnFilledDoc.png')}
                       style={styles.UnFilledDoc(iconSize)}

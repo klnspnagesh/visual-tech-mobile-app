@@ -118,7 +118,7 @@ const ContactCard = ({
             </View>
 
             {/* ICONS */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginRight: 7 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'flex-end', marginRight: 7 }}>
               {item?.telephone?.length !== 0 ? (
                 <TouchableOpacity
                   onPress={() => {

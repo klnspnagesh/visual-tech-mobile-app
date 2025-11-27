@@ -23,7 +23,7 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { TAGSEARCH, Status, DocumentPickerTabs } from '../../../utils/constants';
+import { TAGSEARCH, Status, DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
@@ -57,6 +57,7 @@ import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
 import AddIcons from '../../../assets/Images/plus.svg';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -71,9 +72,11 @@ const DetailHeaderModal = ({
   reference_type,
   wonum,
   attachmentPicker,
+  status,
 }) => {
   let orientation = HandleModeChange();
   const { handleAttachmentTable } = WorkOrderUseContext();
+  const {showHideFields}= useTabData();
   const { fontSize, iconSize } = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -101,7 +104,8 @@ const DetailHeaderModal = ({
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
   );
-
+  const statusPreference =
+        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
 
@@ -420,7 +424,7 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                {route?.jobStatus === Status.COMPLETED ? (
+                {(status === Status.COMPLETED  || !statusPreference?.view) ? (
                   <View style={DetailModalStyles.headerModal}>
                     <GreytatusIcon
                       width={iconSizeValue}
@@ -579,7 +583,7 @@ const DetailHeaderModal = ({
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
-        status={route?.jobStatus}
+        status={status}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
