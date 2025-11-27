@@ -20,6 +20,9 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import RemoveYesNoWorkFlows from '../../WorkFlowModals/RemoveYesNoWorkFlows';
+import YesOrNoModal from '../../WorkFlowModals/YesOrNoModal';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 
 const YesNoSelectionComponent = ({ item, 
     navigation,
@@ -33,6 +36,8 @@ const YesNoSelectionComponent = ({ item,
     visible: false,
     message: []
   });
+
+  const { removeWorkflowModalData, yesOrNoModalData } = useTabData();
 
 const updateStep = useWorkflowStore(state => state.updateStep);
 
@@ -174,6 +179,8 @@ const updateStep = useWorkflowStore(state => state.updateStep);
         completeStepLevel={completeStepLevel}
         item={item}
       />
+      {removeWorkflowModalData.isOpen && (<RemoveYesNoWorkFlows />)}
+      {yesOrNoModalData.isOpen && (<YesOrNoModal />)}
 
       {errorModal.visible && (
         <ErrorMsgModal

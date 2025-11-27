@@ -53,7 +53,7 @@ const RecursiveStep = React.memo(
         {hasChildren && expandedSteps[node.id] && (
           <View style={styles.flexContainer}>
             {node.children.map((child) => (
-              <View style={styles.ChildrenStepsContainer}>
+              <View style={styles.ChildrenStepsContainer} key={child.id}>
                 <RecursiveStep
                   node={child}
                   completeStepLevel={backwardworkflowfun}

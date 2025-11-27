@@ -1,75 +1,56 @@
 import { View, Text, StyleSheet, Platform, Image, TouchableOpacity } from 'react-native'
 import React, { useState, useCallback, useEffect, use, } from 'react'
-import Icon from 'react-native-vector-icons/Ionicons';
-import { equipmentDeleteProp, FlexProps, IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values';
-import Colors from '../../../../utils/Colors';
-import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT, notesTagsTypes, Status, Varaitions, WINDOWHEIGHT } from '../../../../utils/constants';
+import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
+import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { useFontSize } from '../../../../components/FontSizeContext';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
-import ViewFormIconButton from '../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
-import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
-import EquipmentAddIcon from '../../../../assets/Images/EquipAdd.svg';
-import EquipAddRed from '../../../../assets/Images/EquipAddRed.svg';
 import { WorkflowsTestIds } from '../../../../utils/AutomationTestId';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { useWorkflowContext } from '../../WorkflowContext';
 import TagItems from '../../../workorder/workorder/tags/TagItems';
-import { getCustomerEquipmentCount } from '../../../../services/EquipmentServices';
-import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
-import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
 import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
-import { getWorkflowStepsForEquipment } from '../utils/WFDbUtils/woFlowDbUtils';
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
 
 
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
     sono,
     sectionWfId,
+    sectionData,
     analyzedData,
     navigation,
-    handleOpenRequiredStepsModal
 }) => {
     const workflowsById = useWorkflowStore(state => state.workflowsById);
     const section = workflowsById ? workflowsById[sectionWfId] : null;
-    const sectionData = null;
-    const { fontSize, iconSize } = useFontSize();
-    const { setWorkOrderList, isInMemoryBoard, setworkflows, handleIsInMemoryBoard, } = useTabData();
-    const orientation = HandleModeChange();
-    const iconSizeValue = increaseIconSize(22, iconSize);
+    const { fontSize } = useFontSize();
+    const { setWorkOrderList } = useTabData();
     const {
         collapsedSections,
         setCollapsedSections,
     } = useWorkflowContext();
 
     const [createEqpenable, setCreateEqpenable] = useState(false);
-    const [wfId, setWfId] = useState(null);
-    const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
-    const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
-    const [selectedItem, setSelectedItem] = useState(null);
     const [DeleteTag, SetDeleteTag] = useState({});
     const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
     const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
     const [ColorModalVisible, setColorModalVisible] = React.useState(false);
     const [serviceId, setServiceId] = React.useState('');
 
-useEffect(() => {
-    let mounted = true;
-    getUserFromStorageAsync('create_equipment').then(val => {
-      if (mounted) setCreateEqpenable(!!val);
-    });
-    return () => { mounted = false; };
-  }, [workflowsById]);
+    useEffect(() => {
+        let mounted = true;
+        getUserFromStorageAsync('create_equipment').then(val => {
+            if (mounted) setCreateEqpenable(!!val);
+        });
+        return () => { mounted = false; };
+    }, [workflowsById]);
     
     /* <=== EXPANSION SECTION START ===================================>*/
     const handleOpenCloseWorkFlows = useCallback(async (id) => {
@@ -117,60 +98,6 @@ useEffect(() => {
     /* <-------- EXPANSION SECTION END -------------------------->*/
 
     /* <=== EQUIP SECTION START ===================================>*/
-    const workflowEquipCreateHandler = useCallback(async (item) => {
-        const custEquipCount = await getCustomerEquipmentCount(workflowHeaderRouteParams?.custNo) ?? 0
-
-        if (custEquipCount <= 0) {
-            SubNavigation({
-                to: CREATEEQUIPMENT,
-                navigation: navigation,
-                params: {
-                    equipment_id: 0,
-                    sono: workflowHeaderRouteParams?.sono,
-                    jobStatus: workflowHeaderRouteParams?.jobStatus,
-                    custNo: workflowHeaderRouteParams?.custNo,
-                    customerName: workflowHeaderRouteParams?.customerName,
-                    interfacenumber: workflowHeaderRouteParams?.interfacenumber,
-                    customerDesc: workflowHeaderRouteParams?.customerDesc,
-                    work_order_workflow_id:
-                        item?.work_order_workflow_id,
-                    workorder_step_id: 0,
-                    type: 'Add',
-                    refreshnewEquipment: refreshnewEquipment,
-                    pageName: 'workflows',
-                    // route: workflowHeaderRouteParams?.route,
-                    // from_screen: workflowHeaderRouteParams?.from_screen ? workflowHeaderRouteParams?.from_screen : '',
-                },
-            });
-        } else {
-
-            addWorkflowEquipment(item);
-        }
-    },[workflowHeaderRouteParams])
-
-    const refreshnewEquipment = useCallback((equipment) => {
-        setworkflows(prevWorkflows => {
-            return prevWorkflows.map(workflow => {
-                const equipmentIndex = workflow.Equipments.findIndex(
-                    eq => eq.equipment_id === equipment?.data?.equipment_id,
-                );
-                // If the equipment is found, replace it with the new equipment
-                if (equipmentIndex !== -1) {
-                    const updatedWorkflow = {
-                        ...workflow,
-                        Equipments: [
-                            ...workflow.Equipments.slice(0, equipmentIndex),
-                            equipment,
-                            ...workflow.Equipments.slice(equipmentIndex + 1),
-                        ],
-                    };
-                    return updatedWorkflow;
-                }
-                // If equipment not found, return the original workflow
-                return workflow;
-            });
-        });
-    },[])
 
     const completeStepLevel = useCallback(async (specificStep, flag) => {
         try {
@@ -211,54 +138,9 @@ useEffect(() => {
         [setWorkOrderList, completeStepLevel]
     );
 
-
-    const addWorkflowEquipment = useCallback((item) => {
-        SubNavigation({
-            to: ADDEQUIPMENT,
-            navigation: navigation,
-            params: {
-                sono: workflowHeaderRouteParams?.sono,
-                jobStatus: workflowHeaderRouteParams?.jobStatus,
-                custNo: workflowHeaderRouteParams?.custNo,
-                customerName: workflowHeaderRouteParams?.customerName,
-                work_order_workflow_id:
-                    item?.work_order_workflow_id,
-                workorder_step_id: 0,
-                pageName: 'workflows',
-                interfacenumber: workflowHeaderRouteParams?.interfacenumber,
-                customerDesc: workflowHeaderRouteParams?.customerDesc,
-                type: 'Add',
-            },
-        });
-    },[navigation, workflowHeaderRouteParams])
     /* <-------- EQUIP SECTION END -------------------------->*/
 
-    /* <=== MEMORYBOARD SECTION START ===================================>*/
-    const memoryBoardHandler = useCallback((section) => {
-        setAddMemoryBoardModalVisible(true);
-        setWfId(section.work_order_workflow_id);
-    }, []);
-    const savePushInMemoryBoard = useCallback(workflowIdToUpdate => {
-        const { updateWorkflowByIdArray } = useWorkflowStore.getState();
-        updateWorkflowByIdArray(workflowIdToUpdate, "isInMemoryBoard", () =>
-            true
-        );  
-    },[])
 
-    const blueMemoryBoardHandler = useCallback((section) => {
-        setMemoryBoardPreview(prev => !prev);
-        setSelectedItem({ ...section, type: 'WORKFLOW' });
-}, []);
-
-    const removeInMemoryBoard = useCallback((workflowIdToUpdate) => {
-        const { updateWorkflowByIdArray } = useWorkflowStore.getState();
-
-        updateWorkflowByIdArray(workflowIdToUpdate, "isInMemoryBoard", () =>
-            false
-        );
-    }, [])
-
-    /* <-------- MEMORYBOARD SECTION END -------------------------->*/
 
     /* <=== TagModal SECTION START ===================================>*/
     const tagHandler = useCallback((work_order_workflow_id) => {
@@ -304,125 +186,18 @@ useEffect(() => {
             style={styles.sectionHeaderContainerStyles(
                 collapsedSections[section?.work_order_workflow_id],
             )}>
-            <TouchableOpacity testID='woFlow' onPress={() => headerExpandHandler(section?.work_order_workflow_id)}>
-                <View style={WorkFlowStyles.wfnameStyle}>
-                    <View style={styles.flexRow}>
-                        <View
-                            style={styles.justifyAlignCenter}>
-                            <TouchableOpacity
-                                onPress={() => handleOpenRequiredStepsModal(section)}
-                                // disabled={
-                                //   it?.workflow_complete === 1
-                                // }
-                                activeOpacity={0.8}>
-                                <View style={WorkFlowStyles.checkmarkView}>
-                                    {section?.workflow_complete ? (
-                                        <Icon
-                                            name={IconNames.CHECKMARK}
-                                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                                            style={WorkFlowStyles.checkMark}
-                                        />
-                                    ) : (
-                                        <Icon
-                                            name={IconNames.STOP}
-                                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                                            color={Colors.white}
-                                            style={WorkFlowStyles.checkMark}
-                                        />
-                                    )}
-                                </View>
-                            </TouchableOpacity>
-                        </View>
+            <SectionHeaderMainRow
+                section={section}
+                analyzedData={analyzedData}
+                sectionData={sectionData}
+                workflowHeaderRouteParams={workflowHeaderRouteParams}
+                createEqpenable={createEqpenable}
+                headerExpandHandler={headerExpandHandler}
+                completeStepLevel={completeStepLevel}
+                navigation={navigation}
+                sono={sono}
+            />
 
-                        <View
-                            style={[
-                                styles.orientationBasedWidth(orientation),
-                                { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },
-                            ]}>
-                            <Text
-                                // numberOfLines={2}
-                                style={[
-                                    WorkFlowStyles.workflownameView(fontSize),
-                                    { flexShrink: 1, marginRight: 4 },
-                                ]}
-                            >
-                                {section.workflow_name} :
-                                <Text style={{ color: Colors.gray10, fontSize: 12 }}>
-                                    {` (${analyzedData?.completedStepsCount || 0}/${sectionData?.length})`}
-                                </Text>
-                            </Text>
-
-
-                        </View>
-                    </View>
-                    <View
-                        pointerEvents={
-                            workflowHeaderRouteParams?.jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
-                        }
-                        style={[styles.addquipment]}>
-                        <ViewFormIconButton
-                            formItem={section}
-                            navigation={navigation}
-                            sono={sono}
-                            completeStepLevel={completeStepLevel}
-                            interfacenumber={workflowHeaderRouteParams?.interfacenumber}
-                            viewFormRequired={analyzedData?.viewFormRequired}
-                        />
-                        {createEqpenable === true && (
-                            <View style={styles.addequipmentimg}>
-                                {section?.Equipments?.length > 0 ? (
-                                    <TouchableOpacity
-                                        testID='WorkFlowEqptEdit'
-                                        onPress={() =>
-                                            addWorkflowEquipment(section)
-                                        }>
-                                        <Image
-                                            source={require('../../../../assets/Images/EditEqptimg.png')}
-                                            style={WorkFlowStyles.usericon(iconSize)}
-                                        />
-                                    </TouchableOpacity>
-                                ) : (
-                                    <TouchableOpacity
-                                        testID='wflEqptCreation'
-                                        onPress={() => workflowEquipCreateHandler(section)}>
-                                        {!analyzedData?.equipRequired
-                                            ? (<EquipmentAddIcon
-                                                width={iconSizeValue}
-                                                height={iconSizeValue}
-                                                style={WorkFlowStyles.usericon(iconSize)}
-                                            />) : (<EquipAddRed
-                                                width={iconSizeValue}
-                                                height={iconSizeValue}
-                                                style={WorkFlowStyles.usericon(iconSize)}
-                                            />)
-                                        }
-                                    </TouchableOpacity>
-                                )}
-                            </View>
-                        )}
-                        {section.isInMemoryBoard || isInMemoryBoard ? (
-                            <TouchableOpacity testID='mBoardBlue'
-                                onPress={() => blueMemoryBoardHandler(section)}>
-                                <BlueMemoryBoardIcon
-                                    width={iconSizeValue}
-                                    height={iconSizeValue}
-                                    style={WorkFlowStyles.usericon(iconSize)}
-                                />
-                            </TouchableOpacity>
-                        ) : (
-                            <TouchableOpacity
-                                testID='mBoard'
-                                onPress={() => memoryBoardHandler(section)}>
-                                <MemoryBoardIcon
-                                    width={iconSizeValue}
-                                    height={iconSizeValue}
-                                    style={WorkFlowStyles.usericon(iconSize)}
-                                />
-                            </TouchableOpacity>
-                        )}
-                    </View>
-                </View>
-            </TouchableOpacity>
             <View style={WorkFlowStyles.workorderLabelView}>
                 <View>
                     <Text style={WorkFlowStyles.labelText(fontSize)}>
@@ -484,39 +259,7 @@ useEffect(() => {
                 )}
             </View>
 
-            {AddMemoryBoardModalVisible && (
-                <AddMemoryBoardNote
-                    ModalVisible={() => setAddMemoryBoardModalVisible(false)}
-                    handleModal={AddMemoryBoardModalVisible}
-                    mBoardProps={{
-                        sono: workflowHeaderRouteParams.sono,
-                        workflowId: wfId,
-                        custNo: workflowHeaderRouteParams?.custNo,
-                        customerName: workflowHeaderRouteParams?.customerName,
-                        customerDesc: workflowHeaderRouteParams?.woObject?.description,
-                    }}
-                    workflow={true} 
-                    savePushInMemoryBoard={savePushInMemoryBoard}
-                />
-            )}
 
-
-            {MemoryBoardPreview && (
-                <MemoryBoardModalPreview
-                    ModalVisible={() => setMemoryBoardPreview(false)}
-                    handleModal={MemoryBoardPreview}
-                    navigation={navigation}
-                    preview={selectedItem}
-                    workflowpreview={true}
-                    removeInMemoryBoard={removeInMemoryBoard}
-                    mBoardProps={{
-                        sono: workflowHeaderRouteParams.sono,
-                        custNo: workflowHeaderRouteParams?.custNo,
-                        customerName: workflowHeaderRouteParams.customerName,
-                    }}
-                    setIsInMemoryBoardState={() => handleIsInMemoryBoard(false)}
-                />
-            )}
             {DeleteTagModalVisible && (<DeleteTagModal
                 handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
                 handleDeleteTagCloseModal={DeleteTagModalVisible}

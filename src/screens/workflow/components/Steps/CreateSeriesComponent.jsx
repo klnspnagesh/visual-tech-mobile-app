@@ -64,7 +64,7 @@ const CreateSeriesComponent = ({item, route, sono,navigation,completeStepLevel,
 
 
   const viewRemainingOpenSteps = React.useCallback(
-    async (val, id, type, val2) => {
+    async (val, id, type) => {
       if (type === 'children') {
         loadSeriesChildren(
           sono,

@@ -56,7 +56,7 @@ const DeleteTagModal = ({
 
     if (res.success && action === 'workflow') {
       await handleDeleteTagModal();
-      await onHandleTagDeletePush(tagId, tagname?.id ? tagname?.workorder_workflow_id : tagname?.referenceId);
+      await onHandleTagDeletePush(tagId, tagname?.workorder_workflow_id ?? tagname?.referenceId);
       // await tagupdate(tagname);
       await deleteTagByIdLocal(tagId);
     } else {

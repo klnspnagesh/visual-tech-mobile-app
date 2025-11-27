@@ -192,47 +192,53 @@ const useWorkflowStore = create(
       stepCompleted,
       stepRequired,
     ) => {
-      set({loading: true, initialLoading: true});
+      set({ loading: true, initialLoading: true });
       try {
-        const {workflows, stepsById, stepsByWorkflowId} =
+        const { workflows, stepsById, stepsByWorkflowId } =
           await fetchIncompleteNormalizedWorkflows(
             sono,
             workflowItemID,
             stepCompleted,
             stepRequired,
           );
+
         set({
           workflows,
           stepsById,
           stepsByWorkflowId,
+          workflowsById: Object.fromEntries(
+            workflows.map(w => [w.work_order_workflow_id, w])
+          ),
         });
-      } catch (error) {
       } finally {
-        set({loading: false, initialLoading: false});
+        set({ loading: false, initialLoading: false });
       }
     },
+
 
     fetchNonCompletedWorkflows: async (
       sono,
       stepRequired = false,
       openFlag,
     ) => {
-      set({loading: true, initialLoading: true});
+      set({ loading: true, initialLoading: true });
       try {
         const data = await fetchNonCompletedNormalizedWorkflows(
           sono,
           stepRequired,
           openFlag,
         );
+
         set({
           workflows: data.workflows,
           stepsById: data.stepsById,
           stepsByWorkflowId: data.stepsByWorkflowId,
+          workflowsById: Object.fromEntries(
+            data.workflows.map(w => [w.work_order_workflow_id, w])
+          ),
         });
-      } catch (error) {
-        console.error('Error loading non-completed workflows:', error);
       } finally {
-        set({loading: false, initialLoading: false});
+        set({ loading: false, initialLoading: false });
       }
     },
 
@@ -251,23 +257,34 @@ const useWorkflowStore = create(
           requiredOnly,
           parentStepId
         );
-        console.log(newSteps, 'ogneg>>>>>>')
-        if (Object.keys(newSteps).length === 0) return;
 
-        set(
-          produce(draft => {
-            Object.assign(draft.stepsById, newSteps);
+        if (!childIds.length) return;
 
-            const parent = draft.stepsById[parentStepId];
-            if (parent) {
-              parent.childrenIds = childIds;
-            }
-          }),
-        );
+
+        set(produce(draft => {
+          const parent = draft.stepsById[parentStepId];
+          if (!parent) return;
+
+          const prevChildIds = parent.childrenIds || [];
+          const nextChildIds = childIds;
+          // Find removed children
+          const removed = prevChildIds.filter(id => !nextChildIds.includes(id));
+
+          // Update parent childrenIds
+          parent.childrenIds = nextChildIds;
+
+          // Add new steps
+          Object.assign(draft.stepsById, newSteps);
+
+          // Delete removed children
+          removed.forEach(id => {
+            delete draft.stepsById[id];
+          });
+        }));
+
+
       } catch (error) {
         console.error(error);
-      } finally {
-        set({ loading: false, initialLoading: false });
       }
     },
 

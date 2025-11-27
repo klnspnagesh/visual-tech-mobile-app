@@ -99,30 +99,10 @@ const WorkFlow = ({
 
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
-  const {
-    // workflows,
-    resetFlagForTabRender,
-    setExpandedSteps,
-    handleIsInMemoryBoard,
-
-    /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
- 
-
-    removeWorkflowModalData,
-    yesOrNoModalData,
-    /////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
-
-
-    /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-    workflowChildrenNoteModal,
-    handleWorkFlowChildrenNoteModal,
-    /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
-  } = useTabData();
 
 const workflows = useWorkflowStore(state => state.workflows);
 const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
 // const stepsById = useWorkflowStore(state => state.stepsById);
-const loading = useWorkflowStore(state => state.loading);
 const initialLoading = useWorkflowStore(state => state.initialLoading);
 
 // actions  
@@ -725,35 +705,6 @@ try{
     }
   };
 
-  const expandedStepsHandler = async (response) => {
-    const expSteps = await getUserFromStorageAsync('expandedSteps');
-    const initialExpandedSteps = { ...expSteps };
-    if (Object.keys(initialExpandedSteps).length > 0) {
-      response?.forEach((workflow, index) => {
-        workflow?.Workflows_steps?.forEach(step => {
-          if (step?.children?.length > 0) {
-            if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
-              initialExpandedSteps[step.workorder_step_id] =
-                expSteps[step.workorder_step_id];
-            } else {
-              initialExpandedSteps[step.workorder_step_id] = true;
-            }
-          }
-        });
-      });
-      setExpandedSteps(initialExpandedSteps);
-    } else {
-      response?.forEach((workflow, index) => {
-        workflow?.Workflows_steps?.forEach(step => {
-          if (step?.children?.length > 0) {
-            initialExpandedSteps[step.workorder_step_id] = true;
-          }
-        });
-      });
-      setExpandedSteps(initialExpandedSteps);
-    }
-  }
-
 
 
 
@@ -762,8 +713,8 @@ try{
     getWoResponse();
   }
 
-  const checkAndUpdateData = async () => {
-    if (loading) return;
+  // const checkAndUpdateData = async () => {
+  //   if (loading) return;
     // const parsedTabFlag = await getFlagForTabRender();
     // const { fetchFlag, workOrderData } = getFlagForSocketRender();
     // let reference_id = null;
@@ -795,15 +746,15 @@ try{
     //   setServiceOrderNotes,
     //   setworkodrDetailsTags
     // });
-    if (workflows?.length === 0 || parsedTabFlag) {
-      getWoResponse();
-    }
+    // if (workflows?.length === 0 || parsedTabFlag) {
+    //   getWoResponse();
+    // }
 
-    if (parsedTabFlag) {
+    // if (parsedTabFlag) {
       // setLoading(true);
-      resetFlagForTabRender();
-    }
-  }
+      // resetFlagForTabRender();
+    // }
+  // }
 
 
 
@@ -812,28 +763,7 @@ try{
         if (workflows?.length === 0) {
       getWoResponse();
     }
-  }, [workflows?.length]) 
-
-  
-
-  const checkMemoryBoard = async () => {
-  for (const it of workflows) {
-    const flag = await findByRecordeRcentViewExists(
-      10,
-      it.work_order_workflow_id,
-      notesTagsTypes.work_order_work_flow,
-      sono
-    );
-
-    if (flag) {
-      handleIsInMemoryBoard(true);
-      return;
-    }
-  }
-
-  handleIsInMemoryBoard(false);
-};
-
+  }, [workflows?.length, isFocused]); 
 
 
   const setCompleteWoFun = React.useCallback(async () => {
@@ -1458,10 +1388,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         />
       )}
         <>
-      {removeWorkflowModalData.isOpen && (<RemoveYesNoWorkFlows/>)}
-      {yesOrNoModalData.isOpen &&  (<YesOrNoModal />)}
-
-
 
 
       {CompleteWoModalVisible && (<CompleteWoModal
@@ -1531,18 +1457,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
       
 
-
-
-          {workflowChildrenNoteModal.isOpen && (
-            <AddEditNoteNewModal
-              NoteModalVisible={workflowChildrenNoteModal.isOpen}
-              {...workflowChildrenNoteModal.AddEditModalDataState}
-              handleNoteModal={()=>{
-                // Keyboard.dismiss();
-                handleWorkFlowChildrenNoteModal({isOpen:false, AddEditModalDataState:{}})
-              }}
-            />
-          )}
           </>
     </View>
   );
@@ -1817,6 +1731,7 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
           <SectionHeaderItems
             sectionWfId={section?.wf?.work_order_workflow_id}
             analyzedData={section.analyzed}
+            sectionData={section?.data}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
             sono={sono}
             navigation={navigation}
