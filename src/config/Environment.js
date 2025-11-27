@@ -45,16 +45,8 @@ locationUrl:`https://www.google.com/maps/dir/?api=1&destination=`
 let currentMode = 'production'; // default
 
 export const initEnvironment = async () => {
-    // Check MY_ENV first (from npm script or environment variable)
-    if (process.env.MY_ENV && ['dev', 'staging', 'production'].includes(process.env.MY_ENV)) {
-      currentMode = process.env.MY_ENV;
-      // Save to AsyncStorage so it persists
-      await AsyncStorage.setItem('APP_MODE', process.env.MY_ENV);
-    } else {
-      // Fall back to AsyncStorage if MY_ENV is not set
-      const mode = await AsyncStorage.getItem('APP_MODE');
-      currentMode = mode || 'production';
-    }
+   const mode = await AsyncStorage.getItem('APP_MODE');
+  currentMode = mode || 'production';
 };
 
 export const setEnvironmentMode = async (mode) => {
