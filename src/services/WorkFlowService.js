@@ -769,11 +769,11 @@ export const workflowApiCall = async (
         JSON.stringify(request_body),
       )
       .then(resp => resp.json())
-      .then(async resJson => {
+      .then( resJson => {
         if (resJson.success) {
           const res = resJson?.workflow?.workflowData?.map(
-            async (data, index) => {
-              await UpdateTransactionFun(
+            (data, index) => {
+               UpdateTransactionFun(
                 isConnected,
                 data?.WoWorkflow != null &&
                   data?.WoWorkflow?.work_order_workflow_id != null
@@ -783,7 +783,7 @@ export const workflowApiCall = async (
                 data ? JSON.stringify(data) : null,
               );
 
-              await UpdateTransactionInUUID(
+               UpdateTransactionInUUID(
                 data,
                 transId[0].transaction_id, // Client-TransactionId
                 uuid_id

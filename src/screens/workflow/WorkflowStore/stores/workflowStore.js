@@ -59,7 +59,6 @@ const useWorkflowStore = create(
           produce(draft => {
             // 1️⃣ Remove workflows
             if (removeIds.length > 0) {
-              // normalize removeIds to numbers
               const removeSet = new Set(removeIds.map(id => Number(id)));
 
               draft.workflows = draft.workflows.filter(
@@ -83,7 +82,8 @@ const useWorkflowStore = create(
               }
             });
 
-            draft.stepsById = {...draft.stepsById, ...mergedStepsById};
+            // Merge steps
+            draft.stepsById = { ...draft.stepsById, ...mergedStepsById };
             draft.stepsByWorkflowId = {
               ...draft.stepsByWorkflowId,
               ...mergedStepsByWorkflowId,
@@ -104,8 +104,15 @@ const useWorkflowStore = create(
               );
               if (match) wf.line_number = match.line_number;
             });
+
+            // 5️⃣ 🔥 VERY IMPORTANT → Rebuild workflowsById
+            draft.workflowsById = {};
+            draft.workflows.forEach(wf => {
+              draft.workflowsById[wf.work_order_workflow_id] = wf;
+            });
           }),
         );
+
       } catch (err) {
         console.error('Error in batchUpdateWorkflows:>>>????', err);
       }
@@ -168,7 +175,6 @@ const useWorkflowStore = create(
 
         // User logic update
         const updatedList = updaterFn(currentList);
-        console.log(workflowId, key, updatedList, 'updatedList>>>>>>');
         wf[key] = updatedList;
       })),
 

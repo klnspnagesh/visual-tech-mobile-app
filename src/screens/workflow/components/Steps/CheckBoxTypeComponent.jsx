@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import React from 'react'
+import React, { useCallback, useState } from 'react'
 import { ContentTypes } from '../../../../utils/constants'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
 import { WorkFlowStyles } from '../../WorkFlowStyles'
@@ -14,11 +14,71 @@ import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import { useFontSize } from '../../../../components/FontSizeContext'
 import Checkbox from '../../../../assets/Images/CheckboxStep.svg';
+import { itemValidation } from '../utils/workflowStepUtils'
+import useWorkflowStore from '../../WorkflowStore/stores/workflowStore'
+import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
+import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
+import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 
-const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
-  completeStepLevel
+const CheckBoxTypeComponent = ({ item, route, sono, navigation
 }) => {
-  const { iconSize } = useFontSize();
+  const updateStep = useWorkflowStore(state => state.updateStep);
+    const [errorModal, setErrorModal] = useState({
+      visible: false,
+      message: []
+    });
+
+    const handleCheckbox = useCallback(async (item) => {
+      const AttachContentRules = [];
+  
+      // 1. Validation
+      let valid_email = true;
+      let valid_phoneNumber = true;
+  
+      const validationErrors = itemValidation(
+        item,
+        valid_email,
+        valid_phoneNumber,
+      );
+  
+      AttachContentRules.push(...validationErrors);
+  
+      if (validationErrors.length > 0) {
+        setErrorModal({
+          visible: true,
+          message: AttachContentRules,
+        });
+        return;
+      }
+  
+      // 2. Update clicked step
+      const newStatus = item.step_complete == 1 ? 0 : 1;
+  
+      updateStep(item.workorder_step_id, { step_complete: newStatus });
+      await updateStepComplete(item.workorder_step_id, !newStatus);
+  
+      const specificStep = {
+        ...item,
+        step_complete: newStatus
+      };
+  
+      // 3. Use the shared helper
+      await processWorkflowCompletion({
+        specificStep,
+        sono,
+      });
+  
+    }, []);
+
+      const completeStepLevel = useCallback(async specificStep => {
+        try {
+          updateStep(specificStep.workorder_step_id, specificStep);
+  
+        } catch (error) {
+          console.error("Error in completeStepLevel:", error);
+        }
+      }, []);
+
   return (
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
       <View style={WorkFlowStyles.mainItemView}>
@@ -65,6 +125,14 @@ const CheckBoxTypeComponent = ({ item, handleCheckbox, route, sono, navigation,
         completeStepLevel={completeStepLevel}
         item={item}
       />
+            {errorModal.visible && (
+        <ErrorMsgModal
+          props={() => setErrorModal({ visible: false, message: [] })}
+          props3={errorModal.visible}
+          message={errorModal.message}
+          woId={sono}
+        />
+      )}
 
     </View>
   )

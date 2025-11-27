@@ -386,7 +386,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
       await handleScrollStorage(0);
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const Today = new Date();
 
       // 1️⃣ Collect workflow IDs to remove
       const removeIds = willBeRemovedWorkflows?.map(
@@ -394,30 +393,29 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       );
 
       // 2️⃣ Handle removal operations (DB cleanup / sync)
-      const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      // const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const removalPromises = willBeRemovedWorkflows.map(async (workflow, index) => {
-        await delay(index * 1000);
         const uuidNO = await generateUuidGlobal();
-        await forEachRemoveWorkflows(workflow, uuidNO);
+         forEachRemoveWorkflows(workflow, uuidNO);
       });
       await Promise.all(removalPromises);
 
       // 3️⃣ Prepare selected workflows for posting
-      const workFlowArr = selectedWorkflows.map((option) => ({
-        workflow: option.workflow_id,
-        note: option.workflow_name,
-        label: option.workflow_name,
-      }));
+      // const workFlowArr = selectedWorkflows.map((option) => ({
+      //   workflow: option.workflow_id,
+      //   note: option.workflow_name,
+      //   label: option.workflow_name,
+      // }));
 
       // 4️⃣ Post workflows (online/offline logic)
   try {
     // 4️⃣ Post workflows
     let newWorkflowIds = [];
     if (isConnected) {
-      const result = await insertData(selectedWorkflows, sono, user, Today);
+      const result = await insertData(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
     } else {
-      const result = await insertDataOffline(selectedWorkflows, sono, user, Today);
+      const result = await insertDataOffline(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
     }
 
@@ -441,7 +439,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     selOptions,
     wono,
     _user,
-    _Today,
   ) => {
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
 
@@ -490,8 +487,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         }
 
         if (request_body?.data?.workflows.length > 0) {
-          await addTransactionInUUID(request_body, request_body?.uuid);
-          await insertTransactionFun(
+           addTransactionInUUID(request_body, request_body?.uuid);
+           insertTransactionFun(
             'work_order_workflow',
             'Add',
             0,
@@ -503,12 +500,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           );
 
           const transId = await getTransactionIdFun(request_body?.uuid);
-          request_body.device_local_db_id = transId[0].transaction_id;
-          await UpdateTransactionIdInUUID(
+          request_body.device_local_db_id = transId[0]?.transaction_id;
+           UpdateTransactionIdInUUID(
             transId[0].transaction_id, // Client-TransactionId
             request_body?.uuid,
           );
-          await UpdateReqBodyInTransaction(
+           UpdateReqBodyInTransaction(
             transId[0].transaction_id,
             JSON.stringify(request_body),
           );
@@ -521,16 +518,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               isConnected,
               transId,
             );
-
+            newWorkflowIds = response?.workflow?.workflowData.map(
+              wf => wf.WoWorkflow?.work_order_workflow_id,
+            );
+            resolve({ newWorkflowIds });
             if (response?.success) {
                 const result = await insertWorkflowData(
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
-                newWorkflowIds = response?.workflow?.workflowData.map(
-                  wf => wf.WoWorkflow?.work_order_workflow_id,
-                );
-                resolve({ result, newWorkflowIds });
+                // resolve({ result, newWorkflowIds });
               } else {
               reject('Workflow API failed');
             }
@@ -566,7 +563,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     selOptions,
     wono,
     _user,
-    _Today,
   ) => {
     try{
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
@@ -719,7 +715,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         const workflow_id = MathTruncHandler(rawWorkflowId);
         const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
 
-        await deleteWorkFlowAsync(
+        deleteWorkFlowAsync(
           workflow_id,
           work_order_workflow_id,
           sono,
@@ -727,13 +723,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           isConnected,
         );
 
-        await DeleteOfflineCreatedWorkflow(
+         DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
           work_order_workflow_id,
         );
 
-        await DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
+         DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
 
         Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
