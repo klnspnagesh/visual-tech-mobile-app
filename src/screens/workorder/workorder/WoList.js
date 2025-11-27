@@ -431,7 +431,7 @@ const [showDots, setShowDots] = React.useState(false);
                   <CustomText
                     txtStyle={Workorderstyles.customerText(fontSize)}
                     text={item?.Customer?.name}
-                    numberOfLines={1}
+                    numberOfLines={2}
                   />
                 </View>
               )}

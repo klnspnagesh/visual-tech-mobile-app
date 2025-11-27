@@ -527,7 +527,7 @@ const Workorder = ({navigation, route}) => {
           woListLenth={workOrderList?.length}
         />
         {woListforFilter?.length > 0 && (
-          <View style={{marginTop: 6}}>
+          <View style={{marginTop: 6,marginHorizontal:12}}>
             <Search
               onChangeText={text => searchFilterFunction(text)}
               placeholder={Strings.SEARCH}
@@ -535,7 +535,7 @@ const Workorder = ({navigation, route}) => {
               borderWidth={1}
               borderColor={Colors.gray4}
               elevation={5}
-              width={SearchDimensions.WIDTH98}
+              width={SearchDimensions.WIDTH100}
               height={SearchDimensions.HEIGHT}
               backgroundColor={Colors.white}
               inputStyle={{

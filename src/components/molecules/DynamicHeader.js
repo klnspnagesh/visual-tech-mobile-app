@@ -18,7 +18,6 @@ import {
   IconSizes,
   IconNames,
   AttachmentDimensions,
-  SearchDimensions,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -30,7 +29,6 @@ import {
   DYNAMICHEADER,
   WINDOWWIDTH,
   Status,
-  Varaitions,
   notesTagsTypes,
   TOP_CUST_TABS_NAVIGATION,
   DocumentPickerTabs,
@@ -609,6 +607,7 @@ const navigateToCustomerScreen = () => {
   
   return (
     <>
+    <View>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity 
@@ -682,6 +681,7 @@ const navigateToCustomerScreen = () => {
         </View>
       </View>
       <View style={[styles.bottomLine(orientation)]} />
+      </View>
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
@@ -787,10 +787,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? SearchDimensions.WIDTHAUTO
-        : (WINDOWWIDTH * 65) / 100,
   }),
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -805,14 +801,12 @@ const styles = StyleSheet.create({
   direction: {flexDirection: FlexProps.DIRECTIONROW},
 
   threeViews: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     marginTop: 2,
   }),
   filterMain: (iconSize, flag) => ({
-    // marginTop: 4,
     marginRight: 3,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
@@ -829,7 +823,6 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 5) / 100,
   },
   titileView: {
-    width: (WINDOWWIDTH * 75) / 100,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

@@ -112,6 +112,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
 import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
+import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
+import ContactCard from './CustomCreateUIComponents/ContactCard';
 
 
 let previousDate = new Date();
@@ -156,6 +158,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
   const [aiEnable, setAienable] = useState(false);
+  const [communicationEnable, setCommunicationenable] = useState(false);
+  const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const ContextData = WorkOrderUseContext();
 
  
@@ -1439,6 +1443,10 @@ scrollToOriginal();
     const fetchData = async () => {
       const create_contact = await getUserFromStorageAsync('create_contact');
       setCreateCnctenable(create_contact);
+      const communication_enable = await getUserFromStorageAsync(
+        'communication_enable',
+      );
+      setCommunicationenable(communication_enable);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
         if (cusID) {
@@ -2008,6 +2016,15 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
     );
   }, [CallTypeObj]);
 
+  const handleContactDeleteModal = () => {
+    setContactDeleteModal(!contactDeleteModal);
+  }
+
+  const deletePrimaryContact = () => {
+    setcustomerContact('');
+    setWorkOrderData({...workOrderData, contact_id: 0});
+    handleContactDeleteModal();
+  }
 
   return (
     <>
@@ -3283,8 +3300,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       style={CreateWoUiStyles.headingText(
                                         fontSize,
                                       )}>
-                                      Please input a customer in order to pull
-                                      up any data or input a new contact.
+                                      No Primary Contact Available.
                                     </Text>
                                   </View>
                                 )}
@@ -3292,147 +3308,16 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                             </View>
 
                             <View style={CreateWoUiStyles.marginView}>
-                              {customerContact ? (
-                                <View style={CreateWoUiStyles.custContact}>
-                                  <View
-                                    style={CreateWoUiStyles.custContactBorderView(
-                                      orientation
-                                    )}>
-                                    <View>
-                                      <View style={CreateWoUiStyles.contactRow}>
-                                        <View style={CreateWoUiStyles.rowView}>
-                                          <TouchableOpacity
-                                            onPress={handleAllContactModal}
-                                            disabled={Boolean(
-                                              activeDropdownId,
-                                            )}>
-                                            <View
-                                              style={CreateWoUiStyles.iconImg}>
-                                              {(customerContact?.picture && customerContact?.picture !== "null") ? (
-                                                <Image
-                                                  source={{
-                                                    uri: getImageUri(
-                                                      customerContact?.picture,
-                                                    ),
-                                                  }}
-                                                  style={WoDetailsStyles.contactUserPic(
-                                                    iconSize,
-                                                  )}
-                                                />
-                                              ) : (
-                                                <View
-                                                  style={{
-                                                    height: 40,
-                                                    width: 40,
-                                                    justifyContent: 'center',
-                                                    alignItems: 'center',
-                                                  }}>
-                                                  <View
-                                                    style={{
-                                                      flexDirection: 'row',
-                                                      alignItems: 'center',
-                                                    }}>
-                                                    <UserAvatar
-                                                      size={30}
-                                                      name={getAvatarInitials(
-                                                        customerContact,
-                                                      )}
-                                                      bgColor="#dddddd"
-                                                      textColor="black"
-                                                      style={{marginRight: 8}}
-                                                    />
-                                                  </View>
-                                                </View>
-                                              )}
-                                            </View>
-                                          </TouchableOpacity>
-                                          <View
-                                            style={
-                                              CreateWoUiStyles.customerNameView
-                                            }>
-                                            <View style={{width: '60%'}}>
-                                              <Text
-                                                style={CreateWoUiStyles.headingTextNAME(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.name
-                                                  ? customerContact?.name
-                                                  : `${customerContact.first_name} ${customerContact.last_name}`}
-                                              </Text>
-                                            </View>
-                                            {customerContact?.telephone && (
-                                              <Text
-                                                style={CreateWoUiStyles.headingPhoneText(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.telephone}
-                                              </Text>
-                                            )}
-
-                                            {customerContact?.email && (
-                                              <Text
-                                                numberOfLines={1}
-                                                style={CreateWoUiStyles.headingEmailText(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.email}
-                                              </Text>
-                                            )}
-                                            {customerContact?.note && (
-                                              <Text
-                                                numberOfLines={1}
-                                                style={CreateWoUiStyles.headingEmailText(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.note}
-                                              </Text>
-                                            )}
-                                          </View>
-                                        </View>
-                                        <View
-                                          style={
-                                            CreateWoUiStyles.mainContactView
-                                          }>
-                                          {customerContact?.telephone ? (
-                                            <TouchableOpacity onPress={handleCall}>
-                                            <PhoneIcon
-                                              width={iconSizeValue}
-                                              height={iconSizeValue}
-                                              style={{marginRight:
-                                                10}}
-                                            />
-                                            </TouchableOpacity>
-                                          ) : (
-                                            // <Image
-                                            //   resizeMode="contain"
-                                            //   source={require('../../../../assets/Images/Callimg.png')}
-                                            //   style={CreateWoUiStyles.callImg(
-                                            //     iconSize,
-                                            //   )}
-                                            // />
-                                            <View>
-                                              <Icon
-                                                name={'call'}
-                                                size={increaseIconSize(
-                                                  IconSizes.SMALL,
-                                                  iconSize,
-                                                )}
-                                                color={Colors.shadow}
-                                                style={WoDetailsStyles.callusericonImg(
-                                                  iconSize,
-                                                )}
-                                              />
-                                            </View>
-                                          )}
-                                          <ChatIcon
-                                            width={iconSizeValue}
-                                            height={iconSizeValue}
-                                          />
-                                        </View>
-                                      </View>
-                                    </View>
-                                  </View>
-                                </View>
+                        {customerContact ? (
+                          <ContactCard
+                            item={customerContact}
+                            size={{ avatar: 30, icon: 22, }}
+                            communicationEnable={communicationEnable}
+                            onPressEdit={handleAllContactModal}
+                            onLongPressDelete={handleContactDeleteModal}
+                            navigation={navigation}
+                            disabled={Boolean(activeDropdownId)}
+                          />
                               ) : (
                                 ''
                               )}
@@ -3774,6 +3659,14 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
           editData={contactObj}
         />
       )}
+      {contactDeleteModal && (<ContactDeleteModal
+        isDeleteModal={contactDeleteModal}
+        closeModal={handleContactDeleteModal}
+        handleDeleteItem={deletePrimaryContact}
+        fontSize={fontSize}
+        orientation={orientation}
+        deleteText={'Are you sure you want to remove the contact?'}
+      />)}
     </>
   );
 };

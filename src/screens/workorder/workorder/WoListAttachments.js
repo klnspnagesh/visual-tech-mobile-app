@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import { PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
@@ -169,13 +170,16 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         console.error('⚠️ Error fetching or transforming image:', error);
       }
     } else {
-      const image = [PICK_MEDIA.IMAGE, PICK_MEDIA.VIDEO, PICK_MEDIA.SIGNATURE]
+      const image = [PICK_MEDIA.IMAGE, PICK_MEDIA.VIDEO, PICK_MEDIA.SIGNATURE, PICK_MEDIA.ONLYPNG]
         .some(type => (AttachObj?.file_type || '').includes(type));
+
+      const pdf = [PICK_MEDIA.APPLICATION,PICK_MEDIA.PDF]
+        .some(type => (AttachObj?.file_type || AttachObj?.attachment_type || '').includes(type));
       if (image) {
         setImageModalVisible(true);
         setImageindex(index);
         SetWoImage(attachmentsFromDB[index]);
-      } else {
+      } else if(pdf){
         try {
           SubNavigation({
             to: PDFCOMVIEW,
@@ -188,6 +192,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
             },
           });
         } catch (err) {}
+      }else{
+        FileViewer.open(AttachObj.original_file_path || attachmentsFromDB[index]?.original_file_path).catch(error => {});
       }
     }
   };
@@ -276,6 +282,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const fileTypeMapping = {
     [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
     [PICK_MEDIA.SIGNATURE]: styles.pdfwordIcon,
+    [PICK_MEDIA.ONLYPNG]: styles.pdfwordIcon,
     [PICK_MEDIA.PDF]: require('../../../assets/Images/pdfimg.jpg'),
     [PICK_MEDIA.MSWORD]: require('../../../assets/Images/word.png'),
     [PICK_MEDIA.EXCEL]: require('../../../assets/Images/excel.png'),
@@ -299,7 +306,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         style={{ width: baseIconWidth, height: baseIconWidth }}>
         <Image
           source={
-            (fileType === PICK_MEDIA.IMAGE || fileType === PICK_MEDIA.SIGNATURE)
+            (fileType === PICK_MEDIA.IMAGE || fileType === PICK_MEDIA.SIGNATURE || fileType === PICK_MEDIA.ONLYPNG)
               ? {
                 uri: it?.thumbnail_content
                   ? `data:${it?.file_type};base64,${it?.thumbnail_content}`

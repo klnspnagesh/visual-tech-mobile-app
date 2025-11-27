@@ -118,14 +118,14 @@ const Workorderstyles = StyleSheet.create({
 
   listPageMainView: {
     flex: 1,
-    width: '98%',
-    alignSelf: alignProps.SELFCENTER,
+    // width: '98%',
+    // alignSelf: alignProps.SELFCENTER,
     backgroundColor: Colors.white,
     borderWidth: 1.5,
     borderColor: '#CCCCCC',
     marginTop: 6,
     borderRadius: 5,
-    overflow: 'hidden',
+    marginHorizontal:12
   },
   woCustNameMainView: {
     paddingHorizontal: 5,
@@ -137,6 +137,7 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 2,
+    flexWrap: 'wrap',
   },
   iconandWoNameView: {flexDirection: FlexProps.DIRECTIONROW},
   textView: {
@@ -145,16 +146,11 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.red,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  woView: orientation => ({
-    alignSelf: alignProps.SELFCENTER,
-    width:
-      orientation === Strings.LANDSCAPE
-        ? '100%'
-        : WINDOWWIDTH,
+  woView:  {
     paddingVertical: 5,
     borderRadius: 10,
     paddingRight: 5,
-  }),
+  },
   woViewcreate: orientation => ({
     width:
       orientation === Strings.LANDSCAPE
@@ -380,13 +376,9 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 6,
   }),
   personIconFigma: iconSize => ({
-    // width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    // height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginRight: 8,
   }),
   personIconFigmablur: iconSize => ({
-    // width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    // height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginRight: 12,
     tintColor: Colors.gray7,
   }),
@@ -523,7 +515,6 @@ const Workorderstyles = StyleSheet.create({
   },
   custNameView: {
     marginLeft: 3,
-    width: (WINDOWWIDTH * 60) / 100,
   },
   wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},

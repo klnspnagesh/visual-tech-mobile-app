@@ -78,6 +78,7 @@ export const PICK_MEDIA = {
   AUDIO: 'audio/',
   TEXT: 'text/',
   AUDIOMP3: 'audio/',
+  ONLYPNG: '.png',
 };
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
