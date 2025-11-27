@@ -85,7 +85,7 @@ jobs:
 
           # Commit and push version bump on Release
           git add .env
-          git commit -m "chore: bump ${{ steps.calc_version.outputs.bump_type }} version to ${{ steps.calc_version.outputs.new_version }}" || echo "No changes to commit on Release"
+          git commit -m "chore: bump ${{ steps.calc_version.outputs.bump_type }} Version to ${{ steps.calc_version.outputs.new_version }}" || echo "No changes to commit on Release"
           git push origin Release || echo "No changes to push on Release"
 
           # Sync VERSION in Feature branch
@@ -95,3 +95,27 @@ jobs:
           git add .env
           git commit -m "chore: sync feature VERSION to ${{ steps.calc_version.outputs.new_version }}" || echo "No changes to commit on Feature"
           git push origin Feature || echo "No changes to push on Feature"
+
+      - name: Create and push GitHub tag
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git remote set-url origin "https://x-access-token:${{ secrets.VERSIONING_SECRET }}@github.com/${{ github.repository }}.git"
+          
+          # Checkout Release branch to tag from the correct commit
+          git checkout Release
+          git fetch origin Release
+          
+          # Create tag with Version number
+          TAG_NAME="v${{ steps.calc_version.outputs.new_version }}"
+          
+          # Check if tag already exists
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists, skipping tag creation"
+          else
+            # Create annotated tag
+            git tag -a "$TAG_NAME" -m "Release Version ${{ steps.calc_version.outputs.new_version }}"
+            # Push tag to remote
+            git push origin "$TAG_NAME"
+            echo "Created and pushed tag: $TAG_NAME"
+          fi
