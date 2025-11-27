@@ -107,7 +107,7 @@ jobs:
           git fetch origin Release
           
           # Create tag with Version number
-          TAG_NAME="v${{ steps.calc_version.outputs.new_version }}"
+          TAG_NAME="V${{ steps.calc_version.outputs.new_version }}"
           
           # Check if tag already exists
           if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
