@@ -103,7 +103,6 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
-
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(requestUrl, {

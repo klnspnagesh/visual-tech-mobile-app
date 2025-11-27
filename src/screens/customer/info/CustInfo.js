@@ -79,6 +79,9 @@ import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { CustomerTestIds } from '../../../utils/AutomationTestId';
+import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
+import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../services/CustomerService';
+import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 
 const CustInfo = ({ route, navigation, data }) => {
   const sono = route?.params?.wonum;
@@ -102,6 +105,9 @@ const CustInfo = ({ route, navigation, data }) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
+  const [custPrimaryContact, setCustPrimaryContact] = React.useState({});
+  const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [serviceId, setServiceId] = React.useState('');
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [equipTags, setEquipTags] = React.useState(data?.tags || []);
@@ -213,13 +219,13 @@ const CustInfo = ({ route, navigation, data }) => {
 
   const getCustomerInfo = React.useCallback(async () => {
     setLoading(true);
+    const customerData = [];
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
         [Number(route?.params?.custItem)],
         async (_, results) => {
           if (results.rows.length > 0) {
-            const customerData = [];
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
@@ -246,8 +252,8 @@ const CustInfo = ({ route, navigation, data }) => {
     try {
       const res = await getContactList(Number(route?.params?.custItem));
       const updatedContacts = await fetchFormattedPhone(res);
-
-      setcustomerAllContactsList(updatedContacts);
+      setCustPrimaryContact(updatedContacts?.find(i => i?.contact_id == customerData[0]?.contact_id));
+      setcustomerAllContactsList(updatedContacts?.filter((contact => contact?.contact_id != customerData[0]?.contact_id)));
     } catch (error) { }
 
     const customerNotesRes = await findByCustomerId(
@@ -563,12 +569,62 @@ const fetchFormattedPhone = async (contactList) => {
   
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
-
-  const getAvatarInitials = (item) => {
-    return item?.name?.trim()
-      ? item.name
-      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+  const RenderContactItem = ({ item, size, primaryContact }) => {
+    return (
+      <View style={{paddingHorizontal: 4}}>
+      <ContactCard
+        item={item}
+        size={size}
+        communicationEnable={communicationEnable}
+        onPressEdit={() => handleContactEdit(item)}
+        // onLongPressDelete={() => itemToBeDeleted(item, primaryContact)}
+        navigation={navigation}
+        disabled={false}
+      />
+      </View>
+    );
   };
+
+  const handleContactEdit = (item) => {
+    setEditContactModal(!editContactModal);
+    handleEditDetails(item);
+  };
+
+  const itemToBeDeleted = (item,primaryContact) => {
+    setContactDeleteItem({
+      item: item,
+      isPrimary: primaryContact,
+    })
+    openContactDeleteModal();
+  };
+
+  const openContactDeleteModal = () => {
+    setContactDeleteModal(true);
+  }
+
+  const closeContactDeleteModal = () => {
+    setContactDeleteModal(false);
+    setContactDeleteItem({});
+  }
+
+  const handleDeleteCustomerContact = async () => {
+    await customerContactDelete(
+      contactDeleteItem?.item?.customer_id,
+      contactDeleteItem?.item?.contact_id,
+    );
+    await customerContactDeleteInLocalDb(
+      contactDeleteItem?.item?.customer_id,
+      contactDeleteItem?.item?.contact_id,
+    );
+    if(contactDeleteItem?.isPrimary){
+      setCustPrimaryContact({});
+    }else{
+     setcustomerAllContactsList(prev=>
+      prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
+     );
+    }
+    setContactDeleteModal(false);
+  }
 
   return (
     <ScrollView
@@ -836,7 +892,7 @@ const fetchFormattedPhone = async (contactList) => {
                           </View>
                         </TouchableOpacity>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                          Contacts ({customerAllContactsList?.length})
+                          Contacts
                         </Text>
                       </View>
                       {createCnctenable === true && (
@@ -861,168 +917,53 @@ const fetchFormattedPhone = async (contactList) => {
                 </TouchableOpacity>
                 {ContactExpanded === true && (
                   <View>
-                    {Array.isArray(customerAllContactsList) &&
-                      customerAllContactsList
-                        .sort((a, b) => b.contact_id - a.contact_id)
-                        .slice(0, 3)
-                        .map((it, index) => {
-                          return (
-                            <View
-                              style={WoDetailsStyles.flexAdddetails}
-                              key={index}>
-                              <View
-                                style={{ width: '100%', alignSelf: 'center' }}>
-                                <View
-                                  style={{
-                                    marginTop: 4,
-                                    width: '100%',
-                                    alignSelf: 'center',
-                                  }}>
-                                  <View
-                                    style={{
-                                      flex: 1,
-                                      width: '100%',
-                                      alignSelf: 'center',
-                                    }}>
-                                    <View
-                                      style={{
-                                        flex: 1,
-                                        padding: 2,
-                                        height: 'auto',
-                                        width:
-                                          orientation === Varaitions.LANDSCAPE
-                                            ? '98%'
-                                            : (WINDOWWIDTH * 97) / 100,
-                                        borderWidth: 1,
-                                        borderColor: Colors.TXTINPT,
-                                        borderRadius: 8,
-                                        alignSelf: 'center',
-                                      }}>
-                                      <View
-                                        style={{
-                                          flexDirection: 'row',
-                                          justifyContent: 'space-between',
-                                        }}>
-                                        <View style={{ flexDirection: 'row', }}>
-                                          <TouchableOpacity
-                                            onPress={() => {
-                                              setEditContactModal(
-                                                !editContactModal,
-                                              );
-                                              handleEditDetails(it);
-                                            }}>
-                                     
-                                            {it?.picture && it?.picture !== 'null' ? (
-                                              <Image
-                                                source={{
-                                                  uri: getImageUri(it?.picture),
-                                                }}
-                                                style={styles.chatUserImageStylePic(
-                                                  iconSize,
-                                                )}
-                                              />
-                                            ) : (
-                                              <View
-                                                style={{
-                                                  height: 40,
-                                                  width: 40,
-                                                  justifyContent: 'center',
-                                                  alignItems: 'center',
-                                                }}>
-                                                <View
-                                                  style={{
-                                                    flexDirection: 'row',
-                                                    alignItems: 'center',
-                                                  }}>
-                                                  <UserAvatar
-                                                    size={30}
-                                                    name={getAvatarInitials(it)}
-                                                    bgColor="#dddddd"
-                                                    textColor="black"
-                                                  />
-                                                </View>
-                                              </View>
-                                            )}
-                                          </TouchableOpacity>
+                      <Text style={[styles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
+                        Primary contact:
+                      </Text>
 
-                                          <View style={{ padding: 5 }}>
-                                            <View>
-                                              <View>
-                                                <Text
-                                                  style={CreateWoUiStyles.headingTextNAME(
-                                                    fontSize,
-                                                  )}>
-                                                  {it?.name
-                                                    ? it?.name
-                                                    : `${it.first_name} ${it.last_name}`}
-                                                </Text>
-                                              </View>
-                                            </View>
-                                            {it?.telephone && (
-                                              <View style={{marginTop:3}}>
-                                                <Text
-                                                  style={CreateWoUiStyles.headingPhoneText(
-                                                    fontSize,
-                                                  )}>
-                                                  {it?.telephone}
-                                                </Text>
-                                              </View>
-                                            )}
-                                            {it?.email && (
-                                              <View style={{marginTop:3}}>
-                                                <Text
-                                                  style={CreateWoUiStyles.headingEmailText(
-                                                    fontSize,
-                                                  )}>
-                                                  {it?.email}
-                                                </Text>
-                                              </View>
-                                            )}
-                                          </View>
-                                        </View>
-                                     
-                                        <View
-                                          style={{
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            flexDirection: 'row',
-                                          }}>
-                                          {communicationEnable === true && (
-                                            <>
-                                              <TouchableOpacity
-                                                onPress={() =>
-                                                  Linking.openURL(
-                                                    `tel:${it?.telephone}`,
-                                                  )
-                                                }>
-                                                <PhoneIcon
-                                                  width={iconSizeValue}
-                                                  height={iconSizeValue}
-                                                  style={{ marginRight: 12 }}
-                                                />
-                                              </TouchableOpacity>
+                      {custPrimaryContact && Object.keys(custPrimaryContact).length > 0 ? (
+                        <View style={{paddingHorizontal: 4}}>
+                        <ContactCard
+                          item={custPrimaryContact}
+                          size={{avatar: 30,icon: 22}}
+                          communicationEnable={communicationEnable}
+                          onPressEdit={() => handleContactEdit(custPrimaryContact)}
+                          // onLongPressDelete={() => itemToBeDeleted(item, primaryContact)}
+                          navigation={navigation}
+                          disabled={false}
+                        />
+                        </View>
+                      ) : (
+                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                          <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
+                            No primary contact available
+                          </Text>
+                        </View>
+                      )}
 
-                                              <ChatIcon
-                                                width={iconSizeValue}
-                                                height={iconSizeValue}
-                                              />
-                                            </>
-                                          )}
-                                        </View>
-                                      </View>
-                                      {it?.note &&
-                                      <View style={{ marginLeft: 46 }}>
-                                        <Text style={{color:'gray'}}>
-                                          {it?.note}
-                                        </Text>
-                                      </View>}
-                                    </View>
-                                  </View>
-                                </View>
-                              </View>
-                            </View>
-                          );
-                        })}
+                      <Text style={[styles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
+                        {`Additional Contacts(${customerAllContactsList?.length})`}:
+                      </Text>
+                    
+                      <FlatList
+                        data={customerAllContactsList.slice(0, 3)}
+                        renderItem={({ item }) =>
+                          RenderContactItem({
+                            item,
+                            size: {
+                              avatar: 30,
+                              icon: 22,
+                            },
+                            primaryContact: false,
+                          })
+                        }
+                        keyExtractor={item => item.contact_id}
+                        ListEmptyComponent={() => (
+                          <View style={styles.noContactsView}>
+                            <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
+                          </View>
+                        )}
+                      />
                   </View>
                 )}
               </View>
@@ -1233,6 +1174,14 @@ const fetchFormattedPhone = async (contactList) => {
                 setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
               />
             )}
+              {contactDeleteModal && (<ContactDeleteModal
+                isDeleteModal={contactDeleteModal}
+                closeModal={closeContactDeleteModal}
+                handleDeleteItem={handleDeleteCustomerContact}
+                fontSize={fontSize}
+                orientation={orientation}
+                deleteText={'Are you sure you want to delete the contact?'}
+              />)}
           </View>
         )}
         <View style={{ marginBottom: 50 }}></View>
@@ -1320,4 +1269,11 @@ const styles = StyleSheet.create({
   }),
   imageicons: { marginRight: 3 },
   singleIcon: { marginRight: 5, marginTop: 2 },
+  subHeaderTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_10,
+    margin: 1,
+  }),
 });

@@ -48,6 +48,7 @@ import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCust
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -61,6 +62,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [transData, setTransData] = useState([]);
   const [techData, setTechData] = useState({});
   const [progress, setProgress] = useState(0);
+  const [currentMode, setCurrentMode] = useState('production');
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
@@ -69,15 +71,17 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
   const orientation = HandleModeChange();
 
-  const getUserFromStorage = React.useCallback(async () => {
+  const getUserFromStorage = async () => {
+   const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     const resp = await getSpecificUserDetails(techId);
     setTechData(resp);
-  }, []);
+    setCurrentMode(appMode);
+  };
 
   React.useEffect(() => {
     getUserFromStorage();
-  }, [getUserFromStorage]);
+  }, []);
 
   const handleLogoutModal = () => {
     setLogoutModal(true);
@@ -301,11 +305,11 @@ handleIsFromPinManager(true)
           </TouchableOpacity>
 
           {/* VERSION */}
-          <View style={styles.versionView}>
-            <Text style={styles.profileInfo(fontSize)}>
-              App Version: 17-11-2025(v{VERSION})
-            </Text>
-          </View>
+                <View style={styles.versionView}>
+                  <Text style={styles.profileInfo(fontSize)}>
+                    V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
+                  </Text>
+                </View>
         </ScrollView>
       </View>
     </View>

@@ -78,6 +78,7 @@ export const PICK_MEDIA = {
   AUDIO: 'audio/',
   TEXT: 'text/',
   AUDIOMP3: 'audio/',
+  ONLYPNG: '.png',
 };
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
@@ -201,10 +202,15 @@ export const WORK_ORDER_DETAILS = 'Details';
 export const WORK_FLOW = 'Workflows';
 export const LIBRARYs = 'Library';
 export const MEDIA_CENTER = 'Media Center';
+export const REGISTRY = 'Registry';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
+export const PARTSDETAILS = 'PartsDetails';
+export const LABORDETAILS= 'Labor Details';
+export const PARTSSCREEN = 'Parts Screen';
+export const LABORSCREEN = 'Labor Screen';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
@@ -379,6 +385,7 @@ export const equipementUI_keys = {
   EquipID_Placeholder: 'Please enter ID.',
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Equipment Type',
+  Equipment_Type_Description: 'equipment_description',
   EquipType: 'Type',
   EquipType_Placeholder: 'Please select type.',
   EquipDropdownlabel: 'equipment_type_name',
@@ -939,7 +946,8 @@ export const ORIGINALWOMASTERFIELDS = {
   CUSTOMERCOUNTRY:'country',
   CUSTOMERSTATE:'state',
   CUSTOMERCITY:'city',
-  CUSTOMERZIPCODE:'zip_code'
+  CUSTOMERZIPCODE:'zip_code',
+  CONTACT:'contact_id',
   //billcomment
 };
 

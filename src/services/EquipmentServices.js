@@ -111,7 +111,6 @@ export const addEquipmentFun = async (
           body: JSON.stringify(obj),
         });
         const resJson = await response.json();
-
         const isSuccess = resJson?.data?.success;
 
         if (isSuccess) {

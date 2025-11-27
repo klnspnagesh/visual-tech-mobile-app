@@ -10,6 +10,7 @@ export const initialState = {
   workOrderList: [],
   additionalFieldsRes: [],
   contactDisplayObj: {},
+  additionalContacts: [],
   woScheduledDate: [],
   workodrDetailsTags: [],
   memoryBoardNote: [],
@@ -35,8 +36,15 @@ export const initialState = {
   workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
   eqptWoAttachments: [],
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-eqptScanLoading:false
+eqptScanLoading:false,
+cartCounter:{},
 };
+
+
+
+
+
+
 
 export const tabDataReducer = (state, action) => {
   switch (action.type) {
@@ -66,6 +74,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, additionalFieldsRes: action.payload};
     case 'SET_CONTACT_DISPLAY_OBJ':
       return {...state, contactDisplayObj: action.payload};
+    case 'SET_ADDITIONAL_CONTACTS':
+      return {...state, additionalContacts: action.payload};
     case 'SET_MEMORY_BOARD_NOTE':
       return {...state, memoryBoardNote: action.payload};
     case 'SET_SHOW_HIDE_FIELDS':
@@ -105,6 +115,64 @@ export const tabDataReducer = (state, action) => {
     /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
      case 'SET_FETCH_EQLOAD':
       return {...state, eqptScanLoading: action.payload};
+
+    
+
+    case "SET_CART_COUNTER": {
+      const { part_number, description, operation, quantity, isChange } = action.payload;
+
+      // If part does not exist, create structure
+      const currentItem = state.cartCounter[part_number] || { count: 0, description };
+      const currentQty = currentItem.count;
+
+      let newQty = currentQty;
+
+      if (operation === "ADD") {
+        newQty = 1;
+      } else if (operation === "INC") {
+        newQty = currentQty + 1;
+      } else if (operation === "DEC") {
+        newQty = Math.max(0, currentQty - 1);
+      } else if (operation === "INPUT") {
+        newQty = Math.max(0, quantity);
+      } else if (operation === "REMOVE") {
+        const { [part_number]: _, ...rest } = state.cartCounter;
+        return { ...state, cartCounter: rest };
+      }
+
+      return {
+        ...state,
+        cartCounter: {
+          ...state.cartCounter,
+          [part_number]: {
+            count: newQty,
+            description: description ?? currentItem.description, // keep old if not provided
+            isChange: isChange ?? currentItem.isChange ?? false
+          },
+        },
+      };
+    }
+
+    case "SET_CART_COUNTER_BATCH":
+      if(action.payload?.type === "RESET_CART") {
+
+        return {
+          ...state,
+          cartCounter: {}
+        };
+      } 
+      else if(action.payload?.type === "BULK_DATA") {
+        return {
+          ...state,
+          cartCounter: {
+            ...state.cartCounter,
+            ...action.payload?.data
+          }
+        };
+      }
+      break;
+
+
     default:
       return state;
   }

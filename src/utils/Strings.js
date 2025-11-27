@@ -1,3 +1,5 @@
+import { LANDSCAPE } from "react-native-orientation-locker";
+
 export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
@@ -171,6 +173,7 @@ export default {
   SEARCHEQPT: 'Search Equipment',
   SEARCHCUSTOMER: 'Type a name',
   SEARCHCONTACT: 'Type a name, phone number, or email',
+  SEARCHDYNAMICCUST: 'Type name/address/phone/email.',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',
@@ -545,5 +548,13 @@ export default {
   HASCREATED:' has been created.',
   PASSWORD_WEAK: 'Password must be at least 8 characters long, include uppercase, lowercase, a number, a special character, and contain no spaces.',
   PASSWORD_TOO_COMMON:'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".',
-  AINOTE:"Type something in the description to see AI features."
+  AINOTE:"Type something in the description to see AI features.",
+  //Parts and labor
+  MISCELLANEOUS: 'Add Miscellaneous',
+  ADDLABOUR: 'Add Labors',
+  ADDPARTS:'Add Parts',
+  CatalogSearch : 'Search on catalog',
+  WAREHOUSECODE:'warehouse_code',
+  USERINTERFACENUMBER:'user_interface_number',
+  APPMODE:'APP_MODE'
 };

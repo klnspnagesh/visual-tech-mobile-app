@@ -276,6 +276,9 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.TECH_AVATAR]: responseData?.technician_avatar,
       [Strings.TECH_NAME]: responseData?.technician_name,
       [Strings.USER_ID]: responseData?.user_id,
+      [Strings.WAREHOUSECODE]: responseData?.warehouse_code,
+      [Strings.USERINTERFACENUMBER]: responseData?.user_interface_number,
+
     };
 
     for (const [key, value] of Object.entries(storageData)) {
@@ -286,7 +289,6 @@ const Login = ({ navigation, EsLintIssues }) => {
 
     // Run DB and inserts safely
     await createTable();
-
     // Navigation
     if (!hasPin) {
       SubNavigation({ to: 'PinLogin', params: username, navigation });
@@ -524,7 +526,7 @@ const Login = ({ navigation, EsLintIssues }) => {
               fontFamily: FontsFamily.SOFIAPROREGULAR,
               color: Colors.grey12,
             }}>
-            App Version {currentMode} v{VERSION}
+               V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
           </Text>
         </View>
 

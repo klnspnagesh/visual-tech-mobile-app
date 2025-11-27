@@ -100,6 +100,8 @@ export default {
   E9EBEC: '#E9EBEC',
   Placeholder: '#6e6e6e',
   PLACEHOLDERGRAY: '#6e6e6e',
+  DEFAULTGREEN:'#00C853'
+  
 };
 
 export const hexToRgb = hex => {

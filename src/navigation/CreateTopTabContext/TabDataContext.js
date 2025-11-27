@@ -106,6 +106,9 @@ const setcontactDisplayObj = contactDisplayObj => {
   }
 };
 
+  const setAdditionalContacts = contacts => {
+    dispatch({type: 'SET_ADDITIONAL_CONTACTS', payload: contacts});
+  };
   const setmemoryBoardNote = memoryBoardNote => {
     dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
   };
@@ -200,6 +203,14 @@ const runModalCancelCallback = () => {
     dispatch({type: 'SET_FETCH_EQLOAD', payload: value});
   };
 
+  const setCartCounter = (count) => {
+    dispatch({type:"SET_CART_COUNTER", payload:count})
+  }
+
+  const handleBulkDataCartCounter = (data) => {
+    dispatch({type:"SET_CART_COUNTER_BATCH", payload: data})
+  }
+
 const contextValue = {
       ...state,
       setworkflows,
@@ -212,6 +223,7 @@ const contextValue = {
       setWorkOrderList,
       setAdditionalFieldsRes,
       setcontactDisplayObj,
+      setAdditionalContacts,
       setmemoryBoardNote,
       setShowHideFields,
       setwoScheduledDate,
@@ -233,7 +245,9 @@ const contextValue = {
       /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
       handleWorkFlowChildrenNoteModal,
       /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
-      eqptScanLoader
+      eqptScanLoader,
+      setCartCounter,
+      handleBulkDataCartCounter,
 
 }
   return (
