@@ -87,7 +87,7 @@ const RenderWorkFlowAttachments = ({route,
           attachment_list: [...(item.attachment_list || []), img],
         };
         setWorkOrderAttachments(stepUpdate?.attachment_list);
-        const dataFlag = checkStepRules({
+        const dataFlag = await checkStepRules({
           item: stepUpdate,
           autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
         });
@@ -256,7 +256,7 @@ const RenderWorkFlowAttachments = ({route,
           };
           setWorkOrderAttachments(stepUpdate?.attachment_list);
       
-          const checkFlag = checkStepRules({
+          const checkFlag = await checkStepRules({
             item: stepUpdate,
             autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
           });
@@ -468,6 +468,7 @@ const RenderWorkFlowAttachments = ({route,
         <View style={WorkFlowStyles.attachmentView}>
          
             {workOrderAttachments.length > 0  && (<WorkFlowAttachments
+              key={workOrderAttachments?.filename || workOrderAttachments?.attachment_name}
               showwoListModal={showwoListModal}
               media={workOrderAttachments}
               route={route}

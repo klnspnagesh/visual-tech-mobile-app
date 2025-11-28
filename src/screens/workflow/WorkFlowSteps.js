@@ -45,131 +45,110 @@ const WorkFlowSteps = React.memo(
       case CONTENT_TYPE:
         return (
           <ContentTypeComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case NUMERIC:
         return (
           <NumericTypeComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case COMPLETEFORM:
         return (
           <CompleteFormComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case TABLE:
         return (
           <TableComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case MULTIPLECHOICE:
         return (
           <MultipleChoiceComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case YESNO:
         return (
           <YesNoSelectionComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case CREATEEQUIPMENT:
         return (
           <WorkFlowCreateEquipmentComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case CHECKBOX:
         return (
           <CheckBoxTypeComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case CREATESERIES:
         return (
           <CreateSeriesComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
-              sono,
-              completeStepLevel,
+              sono
             }}
           />
         );
       case SIGNATURE:
         return (
           <SignatureComponent
-            handleCheckbox={handleCheckbox}
             item={step}
             {...{
               navigation,
               route,
               sono,
-              completeStepLevel,
-              completeworkflowLevel
             }}
           />
         );

@@ -11,15 +11,14 @@ import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
-import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
-import { itemValidation } from '../utils/workflowStepUtils'
-import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
+import { updateStepComplete, workflowCmpltStatus } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
 import useWorkflowStore from '../../WorkflowStore/stores/workflowStore'
-import { getNonCompletedWorkflowStepLevelForCheck } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes'
+import { checkWorkflowCompletion, getNonCompletedWorkflowStepLevelForCheck, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes'
 import RequiredStepsExistModal from '../../WorkFlowModals/RequiredStepsExistModal'
+import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
+import { areAllStepsCompleted } from '../utils/workflowStepUtils'
 
-const CreateSeriesComponent = ({item, route, sono,navigation,completeStepLevel,
-                                               }) => {
+const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
   const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] =
     React.useState(false);
@@ -32,7 +31,7 @@ const CreateSeriesComponent = ({item, route, sono,navigation,completeStepLevel,
     React.useState(false);
 
   const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
-
+  const updateStep = useWorkflowStore.getState().updateStep;
 
   const checkIfAllChildCompleteDone = async (step) => {
     try {
@@ -79,6 +78,39 @@ const CreateSeriesComponent = ({item, route, sono,navigation,completeStepLevel,
     []
   );
 
+  const forciblyCompletes = useCallback(async (key) => {
+    try {
+      const updateWorkflow = useWorkflowStore.getState().updateWorkflow;
+      const updateStep = useWorkflowStore.getState().updateStep;
+      const WoWfId = typeof key === "object"
+        ? key.work_order_workflow_id
+        : key;
+
+      const WoWfSpId = typeof key === "object"
+        ? key.workorder_step_id
+        : null;
+      updateStep(WoWfSpId, { step_complete: 1 });
+      await updateStepComplete(WoWfSpId, false);
+      const wfStepData = await getWoFlowStepAndType(sono, WoWfId);
+      const allStepsCompleted = await areAllStepsCompleted(wfStepData);
+      if (!allStepsCompleted) {
+        return
+      }
+      updateWorkflow(WoWfId, {
+          workflow_complete: 1,
+      });
+
+      await workflowCmpltStatus(WoWfId, 1);
+
+    } catch (error) {
+      console.error("Error in forciblyCompletes:", error);
+    } finally{
+      setIsAllRequiredStepsAreDone(false);
+      setIsAllNonRequiredStepsAreDone(false);
+      setRequiredStepExistModalVisible(false);
+    }
+  }, []);
+
 
   const handleCheckbox = useCallback(async (item) => {
 
@@ -89,10 +121,39 @@ const CreateSeriesComponent = ({item, route, sono,navigation,completeStepLevel,
         !(await checkIfAllChildCompleteDone(item))
         : false
     ) {
-
       await checkForRemainingSteps(item);
     }
+    else{
+    const newStatus = item.step_complete == 1 ? 0 : 1;
+    updateStep(item.workorder_step_id, { step_complete: newStatus });
+    await updateStepComplete(item.workorder_step_id, !newStatus);
+
+    const specificStep = {
+      ...item,
+      step_complete: newStatus
+    };
+
+    await processWorkflowCompletion({
+      specificStep,
+      sono,
+    });
+    }
   }, [])
+
+  const completeStepLevel = useCallback(async specificStep => {
+    try {
+      updateStep(specificStep.workorder_step_id, specificStep);
+
+      await processWorkflowCompletion({
+        specificStep,
+        sono,
+      });
+
+    } catch (error) {
+      console.error("Error in completeStepLevel:", error);
+    }
+  }, []);
+
 
   const checkForRemainingSteps = async (item) => {
     try {
@@ -183,7 +244,7 @@ const CreateSeriesComponent = ({item, route, sono,navigation,completeStepLevel,
              onClose={resetReqStepModal}
              onVisible={RequiredStepExistModalVisible}
              viewRemaingOpenStepsFun={viewRemainingOpenSteps}
-            //  forciblyCompletes={forciblyCompletes}
+             forciblyCompletes={forciblyCompletes}
              isAllRequiredStepsAreDone={isAllRequiredStepsAreDone}
              isAllNonRequiredStepsAreDone={isAllNonRequiredStepsAreDone}
              getIsReqWWID={getIsReqWWID}

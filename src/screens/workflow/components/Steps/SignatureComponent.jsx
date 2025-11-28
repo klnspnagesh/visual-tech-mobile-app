@@ -20,7 +20,7 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 
 const SignatureComponent = ({ item,
-  route, sono, navigation, completeworkflowLevel
+  route, sono, navigation
 }) => {
   const { fontSize } = useFontSize();
 
@@ -134,7 +134,6 @@ const SignatureComponent = ({ item,
         sono={sono}
         completeStepLevel={completeStepLevel}
         isCompleteFormComponent={false}
-        completeworkflowLevel={completeworkflowLevel}
       />
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}

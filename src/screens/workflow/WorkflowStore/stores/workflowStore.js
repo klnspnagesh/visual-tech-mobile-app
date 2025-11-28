@@ -137,12 +137,19 @@ const useWorkflowStore = create(
     updateWorkflow: (workflowId, updates) =>
       set(
         produce(draft => {
-          const wf = draft.workflows.find(
-            w => Number(w.work_order_workflow_id) === Number(workflowId),
-          );
-          if (wf) Object.assign(wf, updates);
-        }),
+          const id = Number(workflowId);
+
+          // Ensure map exists
+          if (!draft.workflowsById) return;
+
+          const wf = draft.workflowsById[id];
+
+          if (wf) {
+            Object.assign(wf, updates);
+          }
+        })
       ),
+
 
     // ✅ Generic updater for nested arrays (tags, notes, attachments, Equipments, etc.)
     updateWorkflowArray: (workflowId, key, updaterFn) =>

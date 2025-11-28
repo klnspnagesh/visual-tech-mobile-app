@@ -145,8 +145,8 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
           ...stepUpdate, // ✅ Spread the updated step
           step_complete: 1,
         };
-        await completeStepLevel(updatedItem);
         await updateStepComplete(workorder_step_id, false);
+        await completeStepLevel(updatedItem);
       }
     } else {
       await completeStepLevel(stepUpdate);

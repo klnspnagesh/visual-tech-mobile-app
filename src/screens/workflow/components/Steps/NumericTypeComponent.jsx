@@ -104,16 +104,13 @@ const NumericTypeComponent = ({item, route, sono , navigation,
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
     try {
-      const isDropdown = inputFrom === 'dropdown';
-      const contentNote = isDropdown ? '' : addInput;
-      const choiceResult = isDropdown ? addInput : null;
+
 
       // if (isDropdown) {
       //   inputitem.choice_result = addInput;
       // }
       let stepUpdate = {
         ...inputitem,
-        ...(isDropdown && { choice_result: addInput }),
         content_note: addInput,
       };
       let stepComplete;
@@ -164,56 +161,27 @@ const NumericTypeComponent = ({item, route, sono , navigation,
         stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
       }
       // item.step_complete = stepComplete;
-      if (isDropdown && !isSyncApi) {
-        stepUpdate = { ...stepUpdate, step_complete: stepComplete };
-      } else {
         await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
         completeStepLevel({
           ...stepUpdate,
           step_complete: stepComplete,
         });
-      }
 
 
-      const allowStepContent =
-        stepUpdate?.type == ContentTypes.YESNO ||
-        stepUpdate?.type == ContentTypes.MULTIPLECHOICE;
-      if (!allowStepContent) {
         UpdateWorkorderstep({
           workorder_step_id: stepUpdate.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: stepUpdate.work_order_workflow_id,
-          content_note: contentNote,
-          choice_result: choiceResult,
+          content_note: addInput,
+          choice_result: 0,
           uuid_id: uuidNO,
         });
         await updateLocalDbWorkOrderStep(
           stepUpdate?.workorder_step_id,
-          contentNote,
-          choiceResult,
+          addInput,
+          null,
         );
-      }
-      if (
-        allowStepContent &&
-        isSyncApi &&
-        (stepUpdate?.automation_work_flow_ids == null ||
-          stepUpdate.automation_work_flow_ids.length === 0)
-      ) {
-        const choiceObj = await UpdateWorkorderstep({
-          workorder_step_id: stepUpdate.workorder_step_id,
-          workorder_id: sono,
-          workorder_workflow_id: stepUpdate.work_order_workflow_id,
-          content_note: contentNote,
-          choice_result: choiceResult,
-          uuid_id: uuidNO,
-        });
-        await updateLocalDbWorkOrderStep(
-          stepUpdate?.workorder_step_id,
-          '',
-          choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
-        );
-      }
-      const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
+
       return stepUpdate;
     } catch (error) { }
   };

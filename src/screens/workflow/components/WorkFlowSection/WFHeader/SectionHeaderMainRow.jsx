@@ -23,6 +23,7 @@ import { checkStepRules } from '../../../CheckStepRules';
 import { workflowCompelteUpdate } from '../../../../../services/WorkFlowService';
 import { countByServiceOrderId, workflowCmpltStatus } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { EventRegister } from 'react-native-event-listeners';
+import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEvaluation';
 
 const SectionHeaderMainRow = ({
     section,
@@ -210,18 +211,6 @@ const SectionHeaderMainRow = ({
         }
     }
 
-    const completeworkflowLevel = async (WoWfId, type) => {
-        const updateWorkflow = useWorkflowStore.getState().updateWorkflow;
-
-        updateWorkflow(WoWfId, { workflow_complete: type });
-
-        if (internetConnection) {
-            workflowCompelteUpdate(WoWfId, type);
-            await workflowCmpltStatus(WoWfId, type);
-        } else {
-            await workflowCmpltStatus(WoWfId, type);
-        }
-    };
 
     const areAllNonRequiredStepsCompleted = (
         workflowId,
@@ -285,75 +274,18 @@ const SectionHeaderMainRow = ({
         setWorkflowStepType([]);
     };
 
-    const updateForcedSteps = (stepIds, WoWfSpId, updateStep) => {
-        for (const id of stepIds) {
-            const step = useWorkflowStore.getState().stepsById[id];
-            if (!step) continue;
-
-            const isTargetStep = WoWfSpId
-                ? MathTruncHandler(step.workorder_step_id) === MathTruncHandler(WoWfSpId)
-                : true;
-
-            if (!isTargetStep) continue;
-
-            const newStepComplete = isForceStepValid(step) ? 1 : step.step_complete;
-
-            if (newStepComplete !== step.step_complete) {
-                completeNonRequiredwoStep(step, false);
-                updateStep(id, { step_complete: newStepComplete });
-            }
-        }
-    };
-
     const forciblyCompletes = useCallback(async (key) => {
         try {
-            const stepsById = useWorkflowStore.getState().stepsById;
-            const stepsByWorkflowId = useWorkflowStore.getState().stepsByWorkflowId;
-            const updateWorkflow = useWorkflowStore.getState().updateWorkflow;
-            const updateStep = useWorkflowStore.getState().updateStep;
             const WoWfId = typeof key === "object"
                 ? key.work_order_workflow_id
                 : key;
 
-            const WoWfSpId = typeof key === "object"
-                ? key.workorder_step_id
-                : null;
-
-            const stepIds = stepsByWorkflowId[WoWfId];
-            if (!stepIds) return;
-
-            // 1️⃣ Update required forced steps
-            updateForcedSteps(stepIds, WoWfSpId, updateStep);
-
-            // 2️⃣ Collect updated steps
-            const updatedSteps = stepIds.map(id => stepsById[id]);
-
-            // 3️⃣ Evaluate workflow status
-            const forwardStatus = areAllStepsCompleted(updatedSteps);
-
-            const rqrdIncmpUpdt = await checkWorkflowCompletion(
-                sono,
-                WoWfId,
-                forwardStatus
-            );
-
-            const workflowCompleteValue = rqrdIncmpUpdt?.workflowComplete ?? 0;
-
-            // 4️⃣ Persist workflow status
-            updateWorkflow(WoWfId, {
-                workflow_complete: workflowCompleteValue
-            });
-
-            await workflowCmpltStatus(WoWfId, workflowCompleteValue);
-
-            // 5️⃣ Local UI flags (unchanged)
-            setIsforciblyCompletesPrevious(prev => ({ ...prev, [key]: true }));
-            setIsAllRequiredStepsAreDone(false);
-            setIsAllNonRequiredStepsAreDone(false);
-            setRequiredStepExistModalVisible(false);
+            await completeworkflowLevel(WoWfId, 1);
 
         } catch (error) {
             console.error("Error in forciblyCompletes:", error);
+        } finally {
+            resetReqStepModal();
         }
     }, []);
 

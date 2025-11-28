@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     //  width: (WINDOWWIDTH * 40) / 100,
     //  paddingHorizontal:20,
     borderWidth: 1,
-    width: WINDOWWIDTH * 0.25,
+    // width: WINDOWWIDTH * 0.25,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
     borderBottomColor: Colors.gray4,

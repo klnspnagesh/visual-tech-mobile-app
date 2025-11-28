@@ -26,10 +26,11 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
+import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 
 
 
-const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber,completeworkflowLevel}) => {
+const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber}) => {
     const [loading, setLoading] = useState(false);
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);

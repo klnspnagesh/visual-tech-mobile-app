@@ -17,6 +17,7 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
+import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 const CompleteFormComponent = ({ item, route, sono,
     navigation

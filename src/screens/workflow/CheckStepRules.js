@@ -77,6 +77,7 @@
 // };
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../utils/constants';
+import { getChildrenStepCompletionList } from './components/utils/WFDbUtils/woFlowDbUtils';
 import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 
 export const checkStepRules = ({
@@ -102,14 +103,12 @@ export const checkStepRules = ({
     (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item.image_required === true || item.image_required === 1;
 
   // Helper function to recursively check children
-  const areChildrenValid = children => {
-    const childrenStepCheck = children.every(
+  const areChildrenValid = async childrenIds => {
+
+    const allChildValid = await getChildrenStepCompletionList(childrenIds);
+    const childrenStepCheck = allChildValid.every(
       child => child.step_complete === 1,
     );
-
-    // updateStepComplete(item?.workorder_step_id, !childrenStepCheck);
-    // item.step_complete = childrenStepCheck ? 1 : 0;
-
     return childrenStepCheck;
   };
 
@@ -150,9 +149,9 @@ export const checkStepRules = ({
     if (isNoteValid && isImageValid && isContentValid) {
         if (
           item.type === ContentTypes.CREATESERIES &&
-          item.children?.length > 0
+          item.childrenIds.length > 0
         ) {
-          return areChildrenValid(item.children);
+          return areChildrenValid(item.childrenIds);
         }
       return true;
     }
@@ -165,8 +164,8 @@ export const checkStepRules = ({
 
   // Step not required, but notes or images are required and valid
   if (!stepRequired && isNoteValid && isImageValid  && isContentValid) {
-    if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
-      return areChildrenValid(item.children);
+    if (item?.type === ContentTypes.CREATESERIES && item?.childrenIds.length > 0) {
+      return areChildrenValid(item.childrenIds);
     }
     if (autoCheck) {
       return true;

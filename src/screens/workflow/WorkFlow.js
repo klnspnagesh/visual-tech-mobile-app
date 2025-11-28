@@ -983,18 +983,6 @@ const completeStepLevel = async specificStep => {
 };
 
 
-    const completeworkflowLevel = async (WoWfId, type) => {
-      updateWorkflow(WoWfId, { workflow_complete: type });
-
-      if (internetConnection) {
-        workflowCompelteUpdate(WoWfId, type);
-        await workflowCmpltStatus(WoWfId, type);
-      } else {
-        await workflowCmpltStatus(WoWfId, type);
-      }
-    };
-
-
 
   const areAllRequiredStepsCompleted = (
     workflowId,
@@ -1299,57 +1287,6 @@ const forciblyCompletes = useCallback(async (key) => {
   //   handleScrollVerticalPostion(position);
   // },[]);
 
-const handleOpenRequiredStepsModal =  useCallback(async (workflowItem) => {
-  try {
-    if (jobStatus === Status.COMPLETED) return;
-
-    const { workflow_complete, work_order_workflow_id } = workflowItem;
-    const isIncomplete = workflow_complete === 0 || workflow_complete === null;
-
-
-    if (!isIncomplete) {
-      return completeworkflowLevel(
-        work_order_workflow_id,
-        workflow_complete === 1 ? 0 : 1
-      );
-    }
-
-  // const isIncomplete =  !(await getWoFlowResponseFlag(
-  //                         it?.work_order_workflow_id,
-  //                       ))
-    setRequiredStepExistModalVisible(true);
-    setWorkflowsCounts(work_order_workflow_id);
-    setIsReqWWID(work_order_workflow_id);
-      const allRequiredDone = areAllRequiredStepsCompleted(
-        work_order_workflow_id,
-        stepsById,
-        stepsByWorkflowId,
-      );
-
-      const allNonRequiredDone = areAllNonRequiredStepsCompleted(
-        work_order_workflow_id,
-        stepsById,
-        stepsByWorkflowId
-      );
-
-      setIsAllRequiredStepsAreDone(allRequiredDone);
-      setIsAllNonRequiredStepsAreDone(allNonRequiredDone);
-
-
-    const wfStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
-
-    const requiredIncomplete = await setWorkflowsCounts(wfStepData);
-
-    if (!requiredIncomplete?.length) {
-      await completeworkflowLevel(
-        work_order_workflow_id,
-        workflow_complete === 1 ? 0 : 1
-      );
-    }
-  } catch (error) {
-    console.error('❌ handleOpenRequiredStepsModal error:', error);
-  }
-}, []);
 
 
 const caputeScrollOnUnmount = (event) => {
@@ -1379,12 +1316,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           jobStatus={jobStatus}
           navigation={memoizedNavigation}
           route={memoizedRoute}
-          handleOpenRequiredStepsModal={handleOpenRequiredStepsModal}
           completeStepLevel={completeStepLevel}
           handleCheckbox={handleCheckbox}
           handleWoStatusFun={handleWoStatusFun}
           backwardworkflowfun={backwardworkflowfun}
-          completeworkflowLevel={completeworkflowLevel}
         />
       )}
         <>
@@ -1509,7 +1444,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     navigation,
 
     //methods
-    handleOpenRequiredStepsModal,
     completeStepLevel,
     handleWoStatusFun,
     backwardworkflowfun,
@@ -1518,7 +1452,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     //temp
 
     handleCheckbox,
-    completeworkflowLevel,
   }) => {
 const workflows = useWorkflowStore(state => state.workflows);
 const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
@@ -1736,7 +1669,6 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
             sono={sono}
             navigation={navigation}
             completeStepLevel={completeStepLevel}
-            handleOpenRequiredStepsModal={handleOpenRequiredStepsModal}
           />
         </View>
       )
@@ -1754,7 +1686,6 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
           navigation={navigation}
           route={route}
           sono={sono}
-          completeworkflowLevel={completeworkflowLevel}
           backwardworkflowfun={backwardworkflowfun}
         />
       );

@@ -159,7 +159,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         initializeSocket(token);
       }
     };
-    setupSocket();
+    // setupSocket();
   }, []);
 
   return (

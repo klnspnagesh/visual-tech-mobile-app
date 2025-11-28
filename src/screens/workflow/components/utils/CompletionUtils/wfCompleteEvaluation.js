@@ -1,5 +1,8 @@
+import useIsConnected from "../../../../../components/atoms/useIsConnected";
+import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService";
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
+import { checkStepRules } from "../../../CheckStepRules";
 import useWorkflowStore from "../../../WorkflowStore/stores/workflowStore";
 import { areAllStepsCompleted } from "../workflowStepUtils";
 
@@ -20,16 +23,23 @@ export const processWorkflowCompletion = async ({
   let parentChanged = false;
 
   // ----------------------------
-  // 1. HANDLE PARENT SERIES
+  // DETECT DIRECT PARENT
+  // ----------------------------
+  const isDirectParent = specificStep.type === "Create Series";
+
+  // ----------------------------
+// 1. HANDLE PARENT SERIES
   // ----------------------------
   const clickedSeries = specificStep.series_number;
-  if (clickedSeries && clickedSeries !== 0) {
+
+  if (!isDirectParent && clickedSeries && clickedSeries !== 0) {
     const parentSeries = WFStepData.find(
       step =>
         step.series_number === clickedSeries &&
         step.step_type === "Create Series"
     );
-    if (parentSeries) {
+    const seriesValid = checkStepRules({ item: useWorkflowStore.getState().stepsById[parentSeries.workorder_step_id], autoCheck: true});
+    if (parentSeries && seriesValid) {
       const parentComplete = areAllStepsCompleted(parentSeries.children);
       if (!!parentSeries.step_complete !== parentComplete) {
         parentChanged = true;
@@ -46,12 +56,13 @@ export const processWorkflowCompletion = async ({
         );
       }
     }
+  } else if(isDirectParent ? true : !!specificStep?.childrenIds) {
+     parentChanged = true;
   }
 
   // ---------------------------------
   // 2. SMART WORKFLOW COMPLETION
   // ---------------------------------
-
   if (!parentChanged) {
     console.log("Skipping workflow completion calculation. >>>>>>>");
     return;
@@ -70,10 +81,23 @@ export const processWorkflowCompletion = async ({
 
   // update DB
   await updateWorkflow(workflowId, {
-    workflow_complete: workflowCompleteStatus,
+    workflow_complete: workflowCompleteStatus ? 1 : 0,
   });
 
-  await workflowCmpltStatus(workflowId, workflowCompleteStatus);
+  await workflowCmpltStatus(workflowId, workflowCompleteStatus ? 1 : 0);
 
-  console.log("Workflow completion updated:", workflowCompleteStatus);
+};
+
+
+
+export const completeworkflowLevel = async (WoWfId, type) => {
+  const internetConnection = useIsConnected();
+  updateWorkflow(WoWfId, { workflow_complete: type });
+
+  if (internetConnection) {
+    workflowCompelteUpdate(WoWfId, type);
+    await workflowCmpltStatus(WoWfId, type);
+  } else {
+    await workflowCmpltStatus(WoWfId, type);
+  }
 };

@@ -243,7 +243,7 @@ const selectUUID = async () => {
 
 export const UpdateWorkorderstep = async inpObj => {
   try {
-    await addTransactionInUUID('', inpObj?.uuid_id);
+     addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
@@ -259,7 +259,7 @@ export const UpdateWorkorderstep = async inpObj => {
       action: APIMETHODS.POST,
       uuid: inpObj?.uuid_id
     };
-    await insertTransactionFun(
+     insertTransactionFun(
       'step complete',
       'Add',
       inpObj.workorder_step_id, // Zero
@@ -297,7 +297,9 @@ export const UpdateWorkorderstep = async inpObj => {
         return resJson;
       });
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.error(error, 'Error in UpdateWorkorderstep>>>>>>');
+  }
 };
 
 export const updateLocalDbWorkOrderStep = async (
