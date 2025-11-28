@@ -5,10 +5,10 @@ import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatab
 import { checkStepRules } from "../../../CheckStepRules";
 import useWorkflowStore from "../../../WorkflowStore/stores/workflowStore";
 import { areAllStepsCompleted } from "../workflowStepUtils";
+import NetInfo from '@react-native-community/netinfo';
 
 const updateWorkflow = useWorkflowStore.getState().updateWorkflow;
 const updateStep = useWorkflowStore.getState().updateStep;
-
 
 export const processWorkflowCompletion = async ({
   specificStep,
@@ -91,10 +91,10 @@ export const processWorkflowCompletion = async ({
 
 
 export const completeworkflowLevel = async (WoWfId, type) => {
-  const internetConnection = useIsConnected();
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   updateWorkflow(WoWfId, { workflow_complete: type });
 
-  if (internetConnection) {
+  if (isConnected) {
     workflowCompelteUpdate(WoWfId, type);
     await workflowCmpltStatus(WoWfId, type);
   } else {

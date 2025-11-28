@@ -122,7 +122,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
       },
     };
     noteDataSetHandler(stepUpdate?.notes?.workorder_workflow_step_notes);
-    const checkFlag = checkStepRules({
+    const checkFlag = await checkStepRules({
       item: stepUpdate,
       autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
     });

@@ -16,12 +16,9 @@ import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 const WorkFlowSteps = React.memo(
   ({
     stepId,
-    handleCheckbox,
     navigation,
     route,
     sono,
-    completeStepLevel,
-    completeworkflowLevel,
   }) => {
     // ✅ Subscribe only to this step
     const step = useWorkflowStore(state => state.stepsById[stepId]);
