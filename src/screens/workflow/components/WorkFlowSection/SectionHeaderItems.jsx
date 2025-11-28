@@ -32,10 +32,8 @@ const SectionHeaderItems = ({
     const section = workflowsById ? workflowsById[sectionWfId] : null;
     const { fontSize } = useFontSize();
     const { setWorkOrderList } = useTabData();
-    const {
-        collapsedSections,
-        setCollapsedSections,
-    } = useWorkflowContext();
+    const collapsedSections = useWorkflowStore((s) => s.collapsedSections);
+    const toggleSection = useWorkflowStore((s) => s.toggleSection);
 
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const [DeleteTag, SetDeleteTag] = useState({});
@@ -86,15 +84,9 @@ const SectionHeaderItems = ({
     }, [workflowHeaderRouteParams?.sono]);
 
     const headerExpandHandler = useCallback((id) => {
-        handleOpenCloseWorkFlows(id)
-        setCollapsedSections(prev => {
-            return {
-                ...prev,
-                [id]: !prev[id],
-            };
-        });
+        toggleSection(id);
+    }, [toggleSection]);
 
-    }, [handleOpenCloseWorkFlows]);
     /* <-------- EXPANSION SECTION END -------------------------->*/
 
     /* <=== EQUIP SECTION START ===================================>*/

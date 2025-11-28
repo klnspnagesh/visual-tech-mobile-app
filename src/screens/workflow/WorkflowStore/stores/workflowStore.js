@@ -11,6 +11,8 @@ const useWorkflowStore = create(
     stepsByWorkflowId: {},
     loading: false,
     initialLoading: false,
+    expandedSteps: {},
+    collapsedSections: {},
 
     // ────────────────────────────────
     // 🧩 Fetch workflows
@@ -31,6 +33,25 @@ const useWorkflowStore = create(
         set({loading: false, initialLoading: false});
       }
     },
+
+    toggleSection: (wfId) =>
+      set((state) => ({
+        collapsedSections: {
+          ...state.collapsedSections,
+          [wfId]: !state.collapsedSections[wfId],
+        },
+      })),
+
+    setCollapsedSections: (obj) =>
+      set({ collapsedSections: obj }),
+
+
+    toggleStep: (id) => set((state) => ({
+      expandedSteps: {
+        ...state.expandedSteps,
+        [id]: !state.expandedSteps[id],
+      }
+    })),
 
     batchUpdateWorkflows: async ({
       sono,
@@ -311,6 +332,8 @@ const useWorkflowStore = create(
         stepsByWorkflowId: {},
         loading: false,
         initialLoading: false,
+        expandedSteps: {},
+        collapsedSections: {},
       }),
   })),
 );

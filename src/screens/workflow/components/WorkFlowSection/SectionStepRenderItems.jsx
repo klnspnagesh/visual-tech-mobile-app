@@ -1,9 +1,8 @@
 import { View, TouchableOpacity, FlatList, Platform, StyleSheet } from "react-native";
 import React, { useCallback, useMemo } from 'react'
 import WorkFlowSteps from "../../WorkFlowSteps";
-import { saveUserInLocalStorageAsync } from "../../../../services/LocalStorage";
-import { useTabData } from "../../../../navigation/CreateTopTabContext/TabDataContext";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
+import useWorkflowStore from "../../WorkflowStore/stores/workflowStore";
 
 const RecursiveStep = React.memo(
   ({
@@ -16,26 +15,18 @@ const RecursiveStep = React.memo(
     completeworkflowLevel,
     backwardworkflowfun,
   }) => {
-    const { expandedSteps, setExpandedSteps } = useTabData();
     const hasChildren = node.children?.length > 0;
+    const expanded = useWorkflowStore(state => state.expandedSteps[node.id]);
+    const toggleStep = useWorkflowStore(state => state.toggleStep);
 
-    const toggleStep = useCallback(async () => {
-      const newState = {
-        ...expandedSteps,
-        [node.id]: !expandedSteps[node.id],
-      };
-      setExpandedSteps(newState);
-      await saveUserInLocalStorageAsync(newState, "expandedSteps");
-    }, [expandedSteps, setExpandedSteps]);
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
-        <TouchableOpacity onPress={toggleStep} disabled={!hasChildren}>
+        <TouchableOpacity onPress={() => toggleStep(node.id)} disabled={!hasChildren}>
           <View
             pointerEvents={
               route?.params?.jobStatus === "Completed" ? "none" : "auto"
             }
-            key={node?.id}
           >
             <WorkFlowSteps
               stepId={node.id}
@@ -50,7 +41,7 @@ const RecursiveStep = React.memo(
         </TouchableOpacity>
 
         {/* Children */}
-        {hasChildren && expandedSteps[node.id] && (
+        {hasChildren && expanded && (
           <View style={styles.flexContainer}>
             {node.children.map((child) => (
               <View style={styles.ChildrenStepsContainer} key={child.id}>

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+import { shallow } from 'zustand/shallow';
 import {ContentTypes} from '../../utils/constants';
 import YesNoSelectionComponent from './components/Steps/YesNoSelectionComponent';
 import ContentTypeComponent from './components/Steps/ContentTypeComponent';
@@ -20,8 +21,14 @@ const WorkFlowSteps = React.memo(
     route,
     sono,
   }) => {
-    // ✅ Subscribe only to this step
-    const step = useWorkflowStore(state => state.stepsById[stepId]);
+    const step = useWorkflowStore(
+      useCallback(
+        (state) => state.stepsById[stepId] || null,
+        [stepId]
+      ),
+      shallow
+    );
+
 
     if (!step) return null;
 

@@ -86,8 +86,6 @@ const [workflowData, setWorkflowData] = React.useState({steps: []});
 
 
   const {
-    collapsedSections,
-    setCollapsedSections,
     handleScrollVerticalPostion,
     scrollVertical,
   } = useWorkflowContext();
@@ -517,14 +515,13 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     handleCheckbox,
   }) => {
-const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
+    const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
+    const collapsedSections = useWorkflowStore((s) => s.collapsedSections);
 
-      const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
+    const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
+    const sono = route?.params?.sono;
 
-      const sono = route?.params?.sono;
-    const { collapsedSections} = useWorkflowContext();
-
-    const {fontSize, iconSize} = useFontSize();
+    const { fontSize, iconSize } = useFontSize();
 
 
 
@@ -694,10 +691,10 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
     //   };
     // }, []);
 
-    const processedWorkflows = useMemo(() => {
-      return workflows.map(wf => {
-        const tree = stepsByWorkflowId[wf.work_order_workflow_id] || [];
 
+    const processedWorkflows = useMemo(() => {
+      return workflows.map((wf) => {
+        const tree = stepsByWorkflowId[wf.work_order_workflow_id] || [];
         return {
           title: wf.workflow_name || wf.work_order_label,
           data: collapsedSections[wf.work_order_workflow_id] ? tree : [],
@@ -705,7 +702,8 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
           analyzed: null,
         };
       });
-    }, [collapsedSections, stepsByWorkflowId]);
+    }, [stepsByWorkflowId, collapsedSections]);
+
 
 
 
@@ -739,7 +737,7 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
     const SectionRenderItems = React.memo(({ item }) => {
       return (
         <RecursiveStep
-          key={item?.id}
+          key={item.id}  
           node={item}
           handleCheckbox={handleCheckbox}
           navigation={navigation}
@@ -748,37 +746,30 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
           backwardworkflowfun={backwardworkflowfun}
         />
       );
-    });
+    }, (prev, next) => prev.item.id === next.item.id); 
 
 
     return (
       <>
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
-            // getItemLayout={getItemLayout}
+            sections={processedWorkflows}
+            keyExtractor={(item) => item.id}
+            renderSectionHeader={SectionRenderHeader}
+            renderItem={({ item }) => <SectionRenderItems item={item} />}
+            initialNumToRender={8}
+            maxToRenderPerBatch={4}
+            windowSize={5}                   
+            removeClippedSubviews={true} 
             updateCellsBatchingPeriod={100}
             stickySectionHeadersEnabled={true}
-            sections={processedWorkflows}
-            keyExtractor={keyExtractor}
-            renderSectionHeader={SectionRenderHeader}
-            SectionSeparatorComponent={SectionItemSeparator}
-            renderItem={({item}) => (
-              <SectionRenderItems item={item}/>
-            )}
             showsVerticalScrollIndicator={false}
-            ListEmptyComponent={SectionEmptyItems}
-            ListFooterComponent={SectionFooterItems}
-            automaticallyAdjustKeyboardInsets={true}
-            style={WorkFlowStyles.mainView}
-            contentContainerStyle={{flexGrow: workflows.length === 0 ? 1 : 0}}
-            onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-            }
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             scrollEventThrottle={16}
-            keyboardShouldPersistTaps={'handled'}
-            initialNumToRender={20} // adjust based on screen
-            maxToRenderPerBatch={10}
+            keyboardShouldPersistTaps="handled"
+            style={WorkFlowStyles.mainView}
+            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0 }}
+            onScrollToIndexFailed={() => { }}
           />
         </View>
 
@@ -801,7 +792,7 @@ const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
 export default WorkFlow;
 
 const styles = StyleSheet.create({
-  flexContainer:{flex:1},
+  flexContainer:{flex:1, overflow:'hidden'},
   UnFilledDoc: iconSize => ({
     height: increaseIconSize(17, iconSize),
     width: increaseIconSize(13, iconSize),
