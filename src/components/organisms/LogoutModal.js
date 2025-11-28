@@ -65,7 +65,7 @@ const LogoutModal = ({
     handleShowResetPin,
     handleClearPassword,
     handlePinVerification,
-    handleEnabledTraining
+    // handleEnabledTraining
   } = state;
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -86,7 +86,7 @@ const LogoutModal = ({
 
       handleCloseLogoutModal();
       handleHideResetPin();
-      handleEnabledTraining(false)
+      // handleEnabledTraining(false)
       // if (hasPin && usePasswordLogin) {
 
       //   // SubNavigation({
