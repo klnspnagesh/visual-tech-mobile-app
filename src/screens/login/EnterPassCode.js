@@ -53,6 +53,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     isFromPinManager,
     handleIsFromPinManager,
     isPinVerified,
+    handleEnabledTraining,
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -96,6 +97,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
         .then(data => { });
     handleUsePasswordLoginHide();
     await routeCallBack(false, undefined);
+    await handleEnabledTraining(false);
     await handleIsFromPinManager(false);
   };
   useEffect(() => {
@@ -311,6 +313,15 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     } catch (error) { }
   };
 
+  const loginViaPasscode = () => {
+    handleEnabledTraining(false);
+    LogoutNavigation({
+      to: Strings.AUTHPAGE,
+      params: '',
+      navigation: navigation,
+    })
+  };
+
   return (
     <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
     <ScrollView contentContainerStyle={{flexGrow:1}}>
@@ -330,13 +341,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                 {suberrText}
               </Text>
               <TouchableOpacity
-                onPress={() =>
-                  LogoutNavigation({
-                    to: Strings.AUTHPAGE,
-                    params: '',
-                    navigation: navigation,
-                  })
-                }>
+                onPress={loginViaPasscode}>
                 <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
                   Login via password
                 </Text>
