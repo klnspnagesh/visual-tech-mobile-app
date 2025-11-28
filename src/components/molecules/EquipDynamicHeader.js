@@ -80,7 +80,7 @@ const EquipDynamicHeader = ({
   libraryProp,
   navigateToDuplicateScreen,
 }) => {
-  const {saveFlagForTabRender} = useTabData();
+  const {statusData} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
@@ -509,7 +509,7 @@ const EquipDynamicHeader = ({
                   </TouchableOpacity>
                 </View>
               ) : (
-                route?.params?.status !== 'Completed' &&
+                statusData?.complete_status != 1 &&
                 scrName && (
                   <TouchableOpacity testID={EquipmentTestIds.equipmentEdit}
                     onPress={handleCreateButton}

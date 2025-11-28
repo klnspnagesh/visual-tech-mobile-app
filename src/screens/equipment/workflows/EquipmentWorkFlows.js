@@ -63,7 +63,7 @@ const EquipmentWorkFlows = ({
   handleWoStatusFun,
   jobStatus,
 }) => {
-  const {saveFlagForTabRender} = useTabData();
+  const {saveFlagForTabRender,statusData} = useTabData();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
@@ -538,7 +538,7 @@ const EquipmentWorkFlows = ({
               ))}
               <View
                 pointerEvents={
-                  jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                  statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
                 }>
                 <View style={WorkFlowStyles.bottomView} />
               </View>

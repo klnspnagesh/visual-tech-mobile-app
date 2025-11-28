@@ -73,10 +73,10 @@ const DetailHeaderModal = ({
   wonum,
   attachmentPicker,
   status,
+  showHideFields,
 }) => {
   let orientation = HandleModeChange();
   const { handleAttachmentTable } = WorkOrderUseContext();
-  const {showHideFields}= useTabData();
   const { fontSize, iconSize } = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -424,7 +424,7 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                {(status === Status.COMPLETED  || !statusPreference?.view) ? (
+                {(status?.complete_status == 1  || !statusPreference?.view) ? (
                   <View style={DetailModalStyles.headerModal}>
                     <GreytatusIcon
                       width={iconSizeValue}
@@ -583,7 +583,7 @@ const DetailHeaderModal = ({
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
-        status={status}
+        status={status?.status}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}

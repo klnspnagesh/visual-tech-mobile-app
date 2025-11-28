@@ -50,6 +50,7 @@ const WorkFlowHeaderModal = ({
   handleNewStatusPush,
   EsLintIssues,
   title,
+  showHideFields,
 }) => {
   let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
@@ -59,7 +60,6 @@ const WorkFlowHeaderModal = ({
     id: route?.sono,
     Customer: {id: route?.custNo},
   };
-  const {showHideFields}= useTabData();
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
   const [enableInstructions, setenableInstructions] = useState(true);
   const [showOpenSteps, setShowOpenSteps] = useState(false);
@@ -158,10 +158,10 @@ const WorkFlowHeaderModal = ({
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
                 <View
                   pointerEvents={
-                    (JobStatusValue === Status.COMPLETED || !statusPreference?.view) ? 'none' : 'auto'
+                    (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
                   }>
                   <TouchableOpacity onPress={handleUpdateStatus}
-                  style={{opacity: (JobStatusValue === Status.COMPLETED || !statusPreference?.view) ? 0.5 : 1}}
+                  style={{opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1}}
                   >
                     <View style={ToggleSwitchStyles.headerModal}>
                       <View>
@@ -181,7 +181,7 @@ const WorkFlowHeaderModal = ({
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={
-                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
+                    JobStatusValue?.complete_status == 1 ? 'none' : 'auto'
                   }>
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
@@ -201,7 +201,7 @@ const WorkFlowHeaderModal = ({
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
-                  pointerEvents={JobStatusValue === Status.COMPLETED ? 'none' : 'auto'}>
+                  pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
@@ -287,7 +287,7 @@ const WorkFlowHeaderModal = ({
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
-        status={status}
+        status={status?.status}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}

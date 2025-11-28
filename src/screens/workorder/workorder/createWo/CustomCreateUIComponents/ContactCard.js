@@ -147,10 +147,6 @@ const ContactCard = ({
                     onPress={() =>
                       navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                         screen: Strings.COMMUNICATION,
-                        params: {
-                          ConArr: dataArr,
-                          sono: sono,
-                        },
                       })
                     }>
                     <ChatIcon

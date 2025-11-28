@@ -139,6 +139,7 @@ const WorkFlow = ({
     setServiceOrderNotes,
     setworkodrDetailsTags,
     handleIsInMemoryBoard,
+    statusData,
 
     /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
  
@@ -191,6 +192,7 @@ const WorkFlow = ({
     RequiredStepExistAllModalVisible,
     setRequiredStepExistAllModalVisible,
   ] = React.useState(false);
+  const [completedStatus, setCompletedStatus] = useState('');
   const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
   const [allStepsChecked, setAllStepsChecked] = React.useState(false);
   const [nonRequiredCount, setNonRequiredCount] = React.useState(null);
@@ -1127,6 +1129,7 @@ async function setWorkflowsCounts(wfStepData) {
     const zoneWoStatusListener = EventRegister.addEventListener(
       EquipmentWorkFlows_Values.eventListener,
       _newStatus => {
+        setCompletedStatus(_newStatus);
         setCompleteWoFun();
       },
     );
@@ -1643,7 +1646,7 @@ const forciblyCompletes = async (key) => {
 
 const handleOpenRequiredStepsModal = async (workflowItem) => {
   try {
-    if (jobStatus === Status.COMPLETED) return;
+    if (statusData?.complete_status == 1) return;
 
     const { workflow_complete, work_order_workflow_id } = workflowItem;
     const isIncomplete = workflow_complete === 0 || workflow_complete === null;
@@ -1808,7 +1811,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           forciblyCompletesAll={forciblyCompletesAll}
           wflows={workflowsRef.current}
           work_order_id={sono}
-          status={Status.COMPLETED}
+          status={completedStatus}
         />
       )}
 
@@ -1895,7 +1898,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     replaceWorkflowStep,
     completeworkflowLevel,
   }) => {
-      const {workflows,showHideFields}= useTabData()
+      const {workflows,showHideFields,statusData}= useTabData();
       const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
       const [DeleteTag, SetDeleteTag] = useState({});
       const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
@@ -2076,7 +2079,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           {workflows.length > 0 && (
             <View
               pointerEvents={
-                jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
               }>
               <View style={WorkFlowStyles.cmpltBtnMainView}>
                 <View style={WorkFlowStyles.cmpltBtnSubView}>
@@ -2088,7 +2091,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                     }
                     style={[
                       styles.flexIconRow,
-                      {opacity: !statusPreference?.view ? 0.5 : 1}
+                      {opacity: (!statusPreference?.view || statusData?.complete_status == 1) ? 0.5 : 1}
                       ]}>
                     <Image
                       source={require('../../assets/Images/UnFilledDoc.png')}
@@ -2296,7 +2299,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                 </View>
                 <View
                   pointerEvents={
-                    jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                    statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
                   }
                   style={[styles.addquipment]}>
                 <ViewFormIconButton
@@ -2371,7 +2374,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
               </View>
               <View
                 pointerEvents={
-                  jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                  statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
                 }
                 style={WorkFlowStyles.addTagView}>
                 <View style={WorkFlowStyles.addTagsecondView}>
@@ -2393,7 +2396,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             </View>
             <View
               pointerEvents={
-                jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
               }>
               <View style={WorkFlowStyles.tagsView}>
                 <View
@@ -2430,7 +2433,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
   const ChildrenRenderItem = useCallback(({childItem,section}) => {
     return (
                   <View
-                        pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}   
+                        pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}   
                           style={styles.ChildrenStepsContainer}>
                              <WorkFlowSteps
               completeStepLevel={backwardworkflowfun}
@@ -2459,7 +2462,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           disabled={!hasChildren}>
                 <View
                   style={styles.flexContainer}
-                  pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
+                  pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
               <WorkFlowSteps
               completeStepLevel={completeStepLevel}
               handleCheckbox={handleCheckbox}
