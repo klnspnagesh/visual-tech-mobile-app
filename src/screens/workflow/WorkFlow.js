@@ -2109,7 +2109,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         ...wf,
         data: collapsedSections[wf.work_order_workflow_id]
           ? wf.Workflows_steps ?? []
-          : [], // 👈 Hide items completely when collapsed
+          :  [{}] , // 👈 Hide items completely when collapsed
       }));
   }
   return [];
@@ -2231,11 +2231,13 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     const SectionHeaderItems = ({section}) => {
       const analyzedData = analyzeWorkflows(section?.Workflows_steps);
+      const isExpanded = collapsedSections[section?.work_order_workflow_id];
         return (
           <View
-            style={styles.sectionHeaderContainerStyles(
-              collapsedSections[section?.work_order_workflow_id],
-            )}>
+               style={[
+      styles.sectionHeaderContainerStyles(isExpanded),
+      isExpanded && { overflow: 'hidden' }
+    ]}>
             <TouchableOpacity testID='woFlow' onPress={()=>headerExpandHandler(section?.work_order_workflow_id)}>
               <View style={WorkFlowStyles.wfnameStyle}>
                 <View style={styles.flexRow}>
@@ -2401,7 +2403,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
                 </View>
               </View>
             </View>
-            <View style={styles.paddingH8}>
+            <View>
               {section?.Equipments?.length > 0 &&  (
                 <EquipmentCard
                   item={section?.Equipments[0]}
@@ -2487,14 +2489,20 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       <>
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
-            // getItemLayout={getItemLayout}
+            getItemLayout={getItemLayout}
             updateCellsBatchingPeriod={100}
             stickySectionHeadersEnabled={true}
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
             renderSectionHeader={SectionHeaderItems}
             SectionSeparatorComponent={SectionItemSeparator}
-            renderItem={SectionRenderItems}
+            renderItem={({ item, section }) => {
+  if (!collapsedSections[section.work_order_workflow_id] && Object.keys(item).length === 0) {
+    return null;  // hide placeholder row
+  }
+
+  return SectionRenderItems({ item, section });
+}}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
@@ -2640,6 +2648,8 @@ const styles = StyleSheet.create({
         shadowRadius: 3.84,
       },
     }),
+    overflow: flag ? 'hidden' : 'visible',
+  zIndex: flag ? 999 : 0,
   }),
   ChildrenStepsContainer:{
     width: '100%',
