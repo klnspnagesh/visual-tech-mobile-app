@@ -1,15 +1,12 @@
-import React from 'react';
-import {View, StyleSheet} from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
 import Equipment from '../../equipment/Equipment';
-import Colors from '../../../utils/Colors';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {useWebSocket} from '../../WebSocket/WebSocketContext';
 
-const CustEquipments = ({route, navigation, data}) => {
-  const [eqptData, seteqptData] = React.useState([]);
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
-  const getCustomerEquipmentList = React.useCallback(async () => {
+const CustEquipments = ({route, navigation}) => {
+  const [eqptData, seteqptData] = useState([]);
+
+  const getCustomerEquipmentList = useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM equipment WHERE customer_id=?',
@@ -29,11 +26,10 @@ const CustEquipments = ({route, navigation, data}) => {
     });
   }, [route?.params?.custItem]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
   return (
-    <View style={styles.header}>
       <Equipment
         route={route}
         navigation={navigation}
@@ -41,10 +37,6 @@ const CustEquipments = ({route, navigation, data}) => {
         eqptData={eqptData}
         pageName={'Customer'}
       />
-    </View>
   );
 };
-const styles = StyleSheet.create({
-  header: {flex: 1,marginTop:-20, backgroundColor: Colors.white},
-});
 export default CustEquipments;
