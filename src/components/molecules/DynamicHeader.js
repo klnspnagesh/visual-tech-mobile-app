@@ -792,13 +792,14 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    width:'100%'
   },
   titleColor: (fontSize, _orientation) => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  direction: {flexDirection: FlexProps.DIRECTIONROW},
+  direction: {flexDirection: FlexProps.DIRECTIONROW,width:'78%'},
 
   threeViews: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
