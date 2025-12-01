@@ -84,6 +84,7 @@ const ContactCard = ({
                 size={30}
                 label={getAvatarInitials(item)}
                 style={styles.avatar}
+                labelStyle={styles.labelStyles}
               />
             )}
 
@@ -147,10 +148,6 @@ const ContactCard = ({
                     onPress={() =>
                       navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                         screen: Strings.COMMUNICATION,
-                        params: {
-                          ConArr: dataArr,
-                          sono: sono,
-                        },
                       })
                     }>
                     <ChatIcon
@@ -176,7 +173,7 @@ const styles = StyleSheet.create({
     },
     mainView: {
         flex: 1,
-        padding: 3,
+        padding: 4,
         borderWidth: 1,
         borderColor: Colors.gray4,
         borderRadius: 4,
@@ -187,8 +184,9 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.tochableColor,// customize color
         height: 30, width: 30,
         justifyContent: 'center',
-        alignItems: 'center'
+        alignItems: 'center',
     },
+    labelStyles:{color:Colors.black},
     eachDetailView: fontSize => ({
      fontSize: fontSize,
     }),
