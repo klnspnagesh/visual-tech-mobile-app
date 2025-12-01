@@ -2234,10 +2234,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       const isExpanded = collapsedSections[section?.work_order_workflow_id];
         return (
           <View
-               style={[
-      styles.sectionHeaderContainerStyles(isExpanded),
-      isExpanded && { overflow: 'hidden' }
-    ]}>
+               style={styles.sectionHeaderContainerStyles(isExpanded)}>
             <TouchableOpacity testID='woFlow' onPress={()=>headerExpandHandler(section?.work_order_workflow_id)}>
               <View style={WorkFlowStyles.wfnameStyle}>
                 <View style={styles.flexRow}>
@@ -2489,7 +2486,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       <>
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
-            getItemLayout={getItemLayout}
             updateCellsBatchingPeriod={100}
             stickySectionHeadersEnabled={true}
             sections={processedWorkflows}
@@ -2648,8 +2644,6 @@ const styles = StyleSheet.create({
         shadowRadius: 3.84,
       },
     }),
-    overflow: flag ? 'hidden' : 'visible',
-  zIndex: flag ? 999 : 0,
   }),
   ChildrenStepsContainer:{
     width: '100%',

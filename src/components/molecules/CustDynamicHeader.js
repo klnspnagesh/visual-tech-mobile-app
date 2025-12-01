@@ -27,6 +27,7 @@ import {
   DocumentPickerTabs,
   ADDEQUIPMENT,
   NOTES,
+  Varaitions,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -459,7 +460,7 @@ const expandAllCustomersHandle = () => {
 
   const renderNameView = useCallback(
     (item) => (
-      <View style={styles.nameView}>
+     <View style={[styles.nameView,{width:orientation === Varaitions.LANDSCAPE ? 'auto' : '80%'}]}>
         <Text numberOfLines={1} style={styles.title1(fontSize)}>
           {item?.name}
         </Text>
