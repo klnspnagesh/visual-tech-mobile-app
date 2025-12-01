@@ -664,6 +664,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     height: 30,
+    width:'100%'
   },
   borderLine: {
     width: '100%',
@@ -675,7 +676,7 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    flex: 0.1,
+     width:'8%',
   },
   rowContainer: {
     height: 30,
@@ -687,6 +688,6 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    flex: 0.1
+     width:'8%',
   }
 });
