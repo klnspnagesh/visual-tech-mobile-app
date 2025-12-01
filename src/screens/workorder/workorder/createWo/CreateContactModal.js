@@ -1179,7 +1179,7 @@ const handleLastNameChange = text => {
           deleteModal={contactDeleteModal}
           attachmentItem={thumbnail}
           attachType={attachDeleteProp.contactProfile}
-          contactProfileDelete={()=>handleProfileDelete()}
+          contactProfileDelete={handleProfileDelete}
         />)}
       </Modal>
 
