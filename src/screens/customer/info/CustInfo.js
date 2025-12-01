@@ -921,7 +921,8 @@ const fetchFormattedPhone = async (contactList) => {
                         Primary contact:
                       </Text>
 
-                      {custPrimaryContact && Object.keys(custPrimaryContact).length > 0 ? (
+                      {custPrimaryContact && Object.keys(custPrimaryContact).length > 0 &&
+                      (custPrimaryContact?.name || custPrimaryContact?.first_name) ? (
                         <View style={{paddingHorizontal: 4}}>
                         <ContactCard
                           item={custPrimaryContact}
@@ -946,7 +947,9 @@ const fetchFormattedPhone = async (contactList) => {
                       </Text>
                     
                       <FlatList
-                        data={customerAllContactsList.slice(0, 3)}
+                        data={customerAllContactsList
+                          ?.filter(item => item?.name || item?.first_name)
+                          .slice(0, 3)}
                         renderItem={({ item }) =>
                           RenderContactItem({
                             item,

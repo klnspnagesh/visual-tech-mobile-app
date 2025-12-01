@@ -1321,7 +1321,7 @@ const handleChangeText = (value, item) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (workOrderData.contact_id === 0) {
+    if (workOrderData.contact_id === 0 && woShowHideValidation(ORIGINALWOMASTERFIELDS.CONTACT)) {
       setiscontactEmpty(true);
       setModalErrors(prevState => [...prevState, 'Contact']);
       Errormsg = Errormsg + 1;
@@ -2646,6 +2646,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     ORIGINALWOMASTERFIELDS.WOTYPE,
                                     createworkorderUI_keys.WorkOrder_Type,
                                   )}
+                                  dropDownDescription={ORIGINALWOMASTERFIELDS.WOTYPEDESCRIPTION}
                                   dropdownIdLabel={'work_order_type_id'}
                                   dropdownNameLabel={'work_order_type_code'}
                                   isHighlight={
@@ -2795,6 +2796,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     ORIGINALWOMASTERFIELDS.CALLTYPECODE,
                                     createworkorderUI_keys.WorkOrder_CallTypes,
                                   )}
+                                  dropDownDescription={ORIGINALWOMASTERFIELDS.CALLTYPENAME}
                                   dropdownIdLabel={'call_type_id'}
                                   dropdownNameLabel={
                                     ORIGINALWOMASTERFIELDS.CALLTYPECODE
@@ -2869,6 +2871,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     ORIGINALWOMASTERFIELDS.WOREASON,
                                     createworkorderUI_keys.Reason,
                                   )}
+                                  dropDownDescription={ORIGINALWOMASTERFIELDS.WOREASON}
                                   dropdownIdLabel={'request_code'}
                                   dropdownNameLabel={
                                     'request_code'
