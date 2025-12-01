@@ -1175,7 +1175,7 @@ const handleLastNameChange = text => {
           />
         )}
         {contactDeleteModal && (<AttachmentDeleteModal
-          AttachmentCloseModal={()=>closeContactDeleteModal()}
+          AttachmentCloseModal={closeContactDeleteModal}
           deleteModal={contactDeleteModal}
           attachmentItem={thumbnail}
           attachType={attachDeleteProp.contactProfile}
