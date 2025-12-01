@@ -40,6 +40,7 @@ const MultiSelectDropDown = forwardRef(
       placeholder,
       dropdownNameLabel,
       dropdownIdLabel,
+      dropDownDescription,
       isHighlight,
       onItemSelect,
       onDropDownActive,
@@ -264,11 +265,7 @@ const MultiSelectDropDown = forwardRef(
                       <Text style={styles.labelDrpDown}>
                         {item[dropdownNameLabel]}
                       </Text>
-                      {item?.manufacturer_description && (
-                        <Text style={{ color: '#555' }}>
-                          {item?.manufacturer_description}
-                        </Text>
-                      )}
+                      {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                     </View>
                   </TouchableOpacity>
                 );

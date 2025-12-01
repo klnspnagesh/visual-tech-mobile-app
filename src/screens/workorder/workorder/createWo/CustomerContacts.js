@@ -346,7 +346,7 @@ try {
         />
       </View>
       <FlatList
-        data={filteredData}
+        data={filteredData?.filter(item => item?.name || item?.first_name)}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ListEmptyComponent={() => (
