@@ -20,7 +20,6 @@ const { width } = Dimensions.get('window');
 
 const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   const route = useRoute()
-  console.log(route,"Fsdfgdfgfdgsdfgfsdgf")
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const isSmallScreen = width < 375;

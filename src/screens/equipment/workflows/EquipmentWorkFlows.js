@@ -424,7 +424,7 @@ const EquipmentWorkFlows = ({
           <Loader />
         </View>
       ) : (
-        <View>
+        <View style={{marginTop:5}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -439,7 +439,7 @@ const EquipmentWorkFlows = ({
             isIconVisible={true}
           />
           {workflows?.length > 0 ? (
-            <View style={{marginTop: 5, flex: 1}}>
+            <View style={{flex: 1}}>
               {workflows.map((it, index) => (
                 <TouchableOpacity
                   style={{width: '100%'}}
@@ -617,33 +617,6 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
   },
-
-  woNameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
-    marginLeft: 5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    width: (WINDOWWIDTH * 30) / 100,
-  }),
-  woNameTextmain: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
-    marginLeft: 5,
-    width: '100%',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    backgroundColor: 'orange',
-  }),
-  woNameTextsubmain: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
-    marginLeft: 5,
-    width: '100%',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    backgroundColor: 'orange',
-  }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,

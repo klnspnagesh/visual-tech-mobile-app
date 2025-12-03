@@ -313,7 +313,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   }, []);
 
   return (
-    <SafeAreaView style={EquipmentStyles.mainView}>
+    <SafeAreaView style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
         <View>
           <View style={styles.threeViews}>
@@ -442,19 +442,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
         </View>
       )}
 
-      {/* {!dynamicHeader && (
-        <EquipDynamicHeader
-          title={'Equipment Info'}
-          route={route.params}
-          navigation={navigation}
-          reload={''}
-          navigateToDuplicateScreen={
-            workOrderList?.length > 0 || custEquipCount > 0 ? true : false
-          }
-        />
-      )} */}
       {woListforFilter?.length > 0 && (
-        <View style={{width: '100%'}}>
+        <View style={{width: '100%',marginTop:8}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -474,6 +463,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
+
           />
         </View>
       )}

@@ -1559,7 +1559,8 @@ useEffect(() => {
                   Primary Contact:
                 </Text>
 
-                {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 ? (
+                {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 &&
+                (contactDisplayObj?.name || contactDisplayObj?.first_name) ? (
                   <View style={{paddingHorizontal: 4}}>
                   <ContactCard
                     item={contactDisplayObj}
@@ -1582,7 +1583,9 @@ useEffect(() => {
                 </Text>
 
                 <FlatList
-                  data={additionalContacts.slice(0,3)}
+                  data={additionalContacts
+                    ?.filter(item => item?.name || item?.first_name)
+                    .slice(0,3)}
                   renderItem={({ item }) =>
                     RenderContactItem({
                       item,
