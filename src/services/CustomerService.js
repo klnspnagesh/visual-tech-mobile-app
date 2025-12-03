@@ -1521,9 +1521,6 @@ export const customerContactDelete = async (custId,contactId) => {
       headers: headers,
     });
 
-    if (!response.ok) {
-      throw new Error('error create Wo');
-    }
     const responseData = await response.json();
     return responseData;
   } catch (error) {
