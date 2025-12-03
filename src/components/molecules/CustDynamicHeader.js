@@ -666,7 +666,6 @@ nameView: {
   justifyContent: 'center',
   alignItems: 'center',
   height: 30,
-   backgroundColor:'red'
 },
 title1: fontSize => ({
   color: Colors.black3,
@@ -699,7 +698,6 @@ title2: fontSize => ({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
      width:'8%',
-     backgroundColor:'orange'
   },
 rowContainer: {
   height: 30,
@@ -713,7 +711,6 @@ rowContainer: {
     //  alignSelf:'center',
      alignItems: alignProps.ITEMSCENTER,
      width:'8%',
-    backgroundColor:'orange',
     
   },
   centerContainer: {
