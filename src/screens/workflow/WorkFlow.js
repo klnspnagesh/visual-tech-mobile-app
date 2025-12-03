@@ -40,11 +40,13 @@ import { updateOfflineStatus } from '../../sqlDatabase/LocalDbComponents/WorkOrd
 import { workorderListAsync } from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { useWorkflowContext } from './WorkflowContext';
-import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
 import SectionHeaderItems from './components/WorkFlowSection/SectionHeaderItems';
 import RecursiveStep from './components/WorkFlowSection/SectionStepRenderItems';
 import { deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import useWorkflowUIStore from './WorkflowStore/stores/WorkflowUIStore';
+import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -62,10 +64,10 @@ const WorkFlow = ({
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
 
-const workflows = useWorkflowStore(state => state.workflows);
-const initialLoading = useWorkflowStore(state => state.initialLoading);
+const workflows = useWorkflowDataStore(state => state.workflows);
+const initialLoading = useWorkflowUIStore(state => state.initialLoading);
 // actions  
-const fetchWorkflows = useWorkflowStore(state => state.fetchWorkflows);
+const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 const [workflowData, setWorkflowData] = React.useState({steps: []});
   const [
@@ -515,8 +517,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     handleCheckbox,
   }) => {
-    const stepsByWorkflowId = useWorkflowStore(state => state.stepsByWorkflowId);
-    const collapsedSections = useWorkflowStore((s) => s.collapsedSections);
+    const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
 
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
     const sono = route?.params?.sono;
@@ -633,7 +635,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     // },[AddMemoryBoardModalVisible])
 
     // const analyzeWorkflows = useCallback((stepIds = []) => {
-    //   console.log('callllllllllll')
     //   let viewFormRequired = false;
     //   let completedStepsCount = 0;
     //   let equipRequired = false;

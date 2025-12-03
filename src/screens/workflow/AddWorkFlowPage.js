@@ -99,21 +99,18 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import Search from '../workorder/search/Search';
 import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
-
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
-import useWorkflowStore from './WorkflowStore/stores/workflowStore';
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
+import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
-    setExpandedSteps,
-    expandedSteps,
     setWorkOrderList,
   } = useTabData();
 
-  const batchUpdateWorkflows = useWorkflowStore(state => state.batchUpdateWorkflows);
+  const batchUpdateWorkflows = useWorkflowAsyncStore(state => state.batchUpdateWorkflows);
   const {fontSize, iconSize} = useFontSize();
   
   const {sono} = route?.params;
@@ -389,7 +386,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
       // 1️⃣ Collect workflow IDs to remove
       const removeIds = willBeRemovedWorkflows?.map(
-        (w) => w.work_order_workflow_id
+        (w) => MathTruncHandler(w.work_order_workflow_id)
       );
 
       // 2️⃣ Handle removal operations (DB cleanup / sync)
@@ -523,7 +520,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             );
             resolve({ newWorkflowIds });
             if (response?.success) {
-                const result = await insertWorkflowData(
+                const result = await insertWorkflowData( 
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );

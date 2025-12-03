@@ -12,7 +12,7 @@ import CreateSeriesComponent from './components/Steps/CreateSeriesComponent';
 import SignatureComponent from './components/Steps/SignatureComponent';
 import NoRelatedSteps from './components/Steps/NoRelatedSteps';
 import NumericTypeComponent from './components/Steps/NumericTypeComponent';
-import useWorkflowStore from './WorkflowStore/stores/workflowStore';
+import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 
 const WorkFlowSteps = React.memo(
   ({
@@ -21,7 +21,7 @@ const WorkFlowSteps = React.memo(
     route,
     sono,
   }) => {
-    const step = useWorkflowStore(
+    const step = useWorkflowDataStore(
       useCallback(
         (state) => state.stepsById[stepId] || null,
         [stepId]

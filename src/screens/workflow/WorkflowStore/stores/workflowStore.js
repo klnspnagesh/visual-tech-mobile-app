@@ -142,15 +142,15 @@ const useWorkflowStore = create(
     // ────────────────────────────────
     // 🔁 Update a single step
     // ────────────────────────────────
-  updateStep: (stepId, updates) => {
+    updateStep: (stepId, updates) => {
 
-    set(
-      produce(draft => {
-        const step = draft.stepsById[stepId];
-        if (step) Object.assign(step, updates);
-      }),
-    );
-  },
+      set(
+        produce(draft => {
+          const step = draft.stepsById[stepId];
+          if (step) Object.assign(step, updates);
+        }),
+      );
+    },
 
     // ✅ Mark step as complete
     completeStep: stepId => get().updateStep(stepId, {step_complete: 1}),
@@ -170,7 +170,6 @@ const useWorkflowStore = create(
           }
         })
       ),
-
 
     // ✅ Generic updater for nested arrays (tags, notes, attachments, Equipments, etc.)
     updateWorkflowArray: (workflowId, key, updaterFn) =>
@@ -315,7 +314,6 @@ const useWorkflowStore = create(
             delete draft.stepsById[id];
           });
         }));
-
 
       } catch (error) {
         console.error(error);

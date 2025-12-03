@@ -14,10 +14,10 @@ import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import ViewFormButtonComponent from './ViewFormButtonComponent';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { itemValidation } from '../utils/workflowStepUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const SignatureComponent = ({ item,
   route, sono, navigation
@@ -28,7 +28,7 @@ const SignatureComponent = ({ item,
     visible: false,
     message: []
   });
-  const updateStep = useWorkflowStore(state => state.updateStep);
+  const updateStep = useWorkflowDataStore(state => state.updateStep);
 
   
   const handleCheckbox = useCallback(async (item) => {

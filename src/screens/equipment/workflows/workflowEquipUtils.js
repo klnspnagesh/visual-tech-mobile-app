@@ -1,13 +1,9 @@
 import { use } from 'react';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
-import {UpdateWorkorderstep} from '../../../services/WorkFlowService';
 import {
   updateStepComplete,
-  workflowCmpltStatus,
 } from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import {ContentTypes} from '../../../utils/constants';
-import useWorkflowStore from '../../workflow/WorkflowStore/stores/workflowStore';
 import { processWorkflowCompletion } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
 
 const completeNonRequiredwoStep = async (item, stepFlag) => {
   try {
@@ -24,8 +20,8 @@ export const createWorkflowEquipFun = async (
   workorder_step_id
 ) => {
   try{
-  const { updateWorkflowByIdArray, completeStep, stepsById } = useWorkflowStore.getState();
-  updateWorkflowByIdArray(
+  const { updateWorkflowArray, completeStep, stepsById } = useWorkflowDataStore.getState();
+  updateWorkflowArray(
     woWfId,
     "Equipments",
     list => [...list, item]
@@ -55,8 +51,8 @@ export const deleteWorkflowEquipFun = async (
   setWorkOrderList,
 ) => {
   const equip_Id = Number(equipId);
-  const updateWorkflowByIdArray = useWorkflowStore.getState().updateWorkflowByIdArray;
-  updateWorkflowByIdArray(
+  const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
+  updateWorkflowArray(
     woWfId,
     "Equipments",
     list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)

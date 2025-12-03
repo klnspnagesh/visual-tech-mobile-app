@@ -15,14 +15,14 @@ import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import { useFontSize } from '../../../../components/FontSizeContext'
 import Checkbox from '../../../../assets/Images/CheckboxStep.svg';
 import { itemValidation } from '../utils/workflowStepUtils'
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 
 const CheckBoxTypeComponent = ({ item, route, sono, navigation
 }) => {
-  const updateStep = useWorkflowStore(state => state.updateStep);
+  const updateStep = useWorkflowDataStore(state => state.updateStep);
     const [errorModal, setErrorModal] = useState({
       visible: false,
       message: []

@@ -26,9 +26,8 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import { updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { itemValidation } from '../utils/workflowStepUtils';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
-import { add } from '@shopify/react-native-skia';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -39,7 +38,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
     visible: false,
     message: []
   });
-  const updateStep = useWorkflowStore(state => state.updateStep);  
+  const updateStep = useWorkflowDataStore(state => state.updateStep);  
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
   const [localDateAndTime, setLocalDateAndTime] = useState(() => {
         const isValid =

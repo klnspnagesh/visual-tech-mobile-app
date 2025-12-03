@@ -12,11 +12,12 @@ import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import { updateStepComplete, workflowCmpltStatus } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore'
 import { checkWorkflowCompletion, getNonCompletedWorkflowStepLevelForCheck, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes'
 import RequiredStepsExistModal from '../../WorkFlowModals/RequiredStepsExistModal'
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import { areAllStepsCompleted } from '../utils/workflowStepUtils'
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
+import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore'
 
 const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
@@ -30,8 +31,8 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] =
     React.useState(false);
 
-  const loadSeriesChildren = useWorkflowStore(state => state.loadSeriesChildren);
-  const updateStep = useWorkflowStore.getState().updateStep;
+  const loadSeriesChildren = useWorkflowAsyncStore(state => state.loadSeriesChildren);
+  const updateStep = useWorkflowDataStore.getState().updateStep;
 
   const checkIfAllChildCompleteDone = async (step) => {
     try {
@@ -80,8 +81,8 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
 
   const forciblyCompletes = useCallback(async (key) => {
     try {
-      const updateWorkflow = useWorkflowStore.getState().updateWorkflow;
-      const updateStep = useWorkflowStore.getState().updateStep;
+      const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
+      const updateStep = useWorkflowDataStore.getState().updateStep;
       const WoWfId = typeof key === "object"
         ? key.work_order_workflow_id
         : key;

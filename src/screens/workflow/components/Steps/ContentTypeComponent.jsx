@@ -12,14 +12,16 @@ import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import { itemValidation } from '../utils/workflowStepUtils'
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
+
+
 const ContentTypeComponent = ({ item, sono, route, navigation,
 }) => {
 
-    const updateStep = useWorkflowStore(state => state.updateStep);
+    const updateStep = useWorkflowDataStore(state => state.updateStep);
     const [errorModal, setErrorModal] = useState({
         visible: false,
         message: []

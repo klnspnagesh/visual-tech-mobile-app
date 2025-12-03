@@ -52,15 +52,14 @@ import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerSer
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import useWorkflowStore from '../workflow/WorkflowStore/stores/workflowStore';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
+import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
-  const clearWorkflows = useWorkflowStore(state => state.clearWorkflows);
-  const {width} = useWindowDimensions();
+  const clearZustData = useWorkflowDataStore.getState().clearZustData;
   const {fontSize, iconSize} = useFontSize();
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+  const { resetFlagForSocketRender} = useWebSocket();
 
   const [selectedStatus, setSelectedStatus] = useState([]);
 
@@ -212,7 +211,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const getWorkOrdersList = useCallback(async () => {
-    console.log('getWorkOrdersList>>>>>>')
     // Call immediately
     filterWorkOrdersByDateRange();
     const unsyncedTrans = await getUnsyncTransactions();
@@ -232,14 +230,12 @@ const Workorder = ({navigation, route}) => {
   useFocusEffect(
     useCallback(() => {
       setSearch('');  
-      clearWorkflows()
+      clearZustData()
       resetState();
-      // getWorkOrdersList();
     },[]))
 
 
     // React.useEffect(() => {
-    //   console.log(getFlagForSocketRender(), 'WebSocket Flag in Workorder Screen>>>>');
     //   const {fetchFlag, workOrderData} = getFlagForSocketRender();
     //   setSocketUpdate(fetchFlag, workOrderData);
     // }, [getFlagForSocketRender])

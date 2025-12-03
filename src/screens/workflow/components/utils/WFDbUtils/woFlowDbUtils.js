@@ -1,6 +1,7 @@
 import SQLite from 'react-native-sqlite-storage';
 import { getUserFromStorageAsync } from '../../../../../services/LocalStorage';
 import Strings from '../../../../../utils/Strings';
+import { MathTruncStringHandler } from '../../../../../components/MathTruncHandler';
 
 // SQLite.DEBUG(true);
 
@@ -42,12 +43,12 @@ export const getWorkflowStepsForEquipment = async (equipmentId, workflowId, sono
           )
         `,
         [
-          Number(sono),          // wos.work_order_id
-          Number(workflowId),    // wos.work_order_workflow_id
+          MathTruncStringHandler(sono),          // wos.work_order_id
+          MathTruncStringHandler(workflowId),    // wos.work_order_workflow_id
           Number(sponsorId),     // wos.sponsor_id
 
-          Number(sono),          // wow.work_order_id
-          Number(workflowId),    // wow.work_order_workflow_id
+          MathTruncStringHandler(sono),          // wow.work_order_id
+          MathTruncStringHandler(workflowId),    // wow.work_order_workflow_id
           Number(equipmentId),   // wow.equipment_id
           Number(sponsorId),     // wow.sponsor_id
         ],

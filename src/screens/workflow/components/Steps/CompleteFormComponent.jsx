@@ -14,17 +14,17 @@ import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import ViewFormButtonComponent from './ViewFormButtonComponent';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const CompleteFormComponent = ({ item, route, sono,
     navigation
 }) => {
     const { fontSize } = useFontSize();
 
-    const updateStep = useWorkflowStore(state => state.updateStep);
+    const updateStep = useWorkflowDataStore(state => state.updateStep);
     const [errorModal, setErrorModal] = useState({
         visible: false,
         message: []

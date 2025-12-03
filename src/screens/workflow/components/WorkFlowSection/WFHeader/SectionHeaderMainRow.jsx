@@ -15,7 +15,6 @@ import MemoryBoardModalPreview from '../../../../memoryBoard/MemoryBoardModalPre
 import { getCustomerEquipmentCount } from '../../../../../services/EquipmentServices';
 import { SubNavigation } from '../../../../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../../../../memoryBoard/AddMemoryBoardNote';
-import useWorkflowStore from '../../../WorkflowStore/stores/workflowStore';
 import ViewFormIconButton from '../../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import RequiredStepsExistModal from '../../../WorkFlowModals/RequiredStepsExistModal';
 import { checkWorkflowCompletion, getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
@@ -24,6 +23,8 @@ import { workflowCompelteUpdate } from '../../../../../services/WorkFlowService'
 import { countByServiceOrderId, workflowCmpltStatus } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { EventRegister } from 'react-native-event-listeners';
 import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEvaluation';
+import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
 
 const SectionHeaderMainRow = ({
     section,
@@ -53,9 +54,9 @@ const SectionHeaderMainRow = ({
     const [isAllRequiredStepsAreDone, setIsAllRequiredStepsAreDone] = useState(false);
     const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] = useState(false);
     const [allStepsChecked, setAllStepsChecked] = useState(false);
-    const fetchIncompleteWorkflowsSteps = useWorkflowStore(state => state.fetchIncompleteWorkflowsSteps);
-    const fetchNonCompletedWorkflows = useWorkflowStore(state => state.fetchNonCompletedWorkflows);
-    const fetchWorkflows = useWorkflowStore(state => state.fetchWorkflows);
+    const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore(state => state.fetchIncompleteWorkflowsSteps);
+    const fetchNonCompletedWorkflows = useWorkflowAsyncStore(state => state.fetchNonCompletedWorkflows);
+    const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
     const viewRemainingOpenSteps = useCallback(
         async (val, id, type, val2) => {
@@ -136,8 +137,8 @@ const SectionHeaderMainRow = ({
 
     const handleOpenRequiredStepsModal = useCallback(async (workflowItem) => {
         try {
-            const stepsById = useWorkflowStore.getState().stepsById;
-            const stepsByWorkflowId = useWorkflowStore.getState().stepsByWorkflowId;
+            const stepsById = useWorkflowDataStore.getState().stepsById;
+            const stepsByWorkflowId = useWorkflowDataStore.getState().stepsByWorkflowId;
             if (workflowHeaderRouteParams?.jobStatus === Status.COMPLETED) return;
 
             const { workflow_complete, work_order_workflow_id } = workflowItem;
@@ -296,8 +297,8 @@ const SectionHeaderMainRow = ({
         setWfId(section?.work_order_workflow_id);
     }, []);
     const savePushInMemoryBoard = useCallback(workflowIdToUpdate => {
-        const { updateWorkflowByIdArray } = useWorkflowStore.getState();
-        updateWorkflowByIdArray(workflowIdToUpdate, "isInMemoryBoard", () =>
+        const { updateWorkflowArray } = useWorkflowDataStore.getState();
+        updateWorkflowArray(workflowIdToUpdate, "isInMemoryBoard", () =>
             true
         );
     }, [])
@@ -308,9 +309,9 @@ const SectionHeaderMainRow = ({
     }, []);
 
     const removeInMemoryBoard = useCallback((workflowIdToUpdate) => {
-        const { updateWorkflowByIdArray } = useWorkflowStore.getState();
+        const { updateWorkflowArray } = useWorkflowDataStore.getState();
 
-        updateWorkflowByIdArray(workflowIdToUpdate, "isInMemoryBoard", () =>
+        updateWorkflowArray(workflowIdToUpdate, "isInMemoryBoard", () =>
             false
         );
     }, [])

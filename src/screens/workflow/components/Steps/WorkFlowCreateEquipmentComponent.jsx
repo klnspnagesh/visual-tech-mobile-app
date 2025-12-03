@@ -18,7 +18,7 @@ import EquipmentCard from '../../../equipment/components/EquipmentCard'
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils'
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore'
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import { itemValidation } from '../utils/workflowStepUtils'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
@@ -29,9 +29,9 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
     sono
 }) => {
 
-  const workflowsById = useWorkflowStore(state => state.workflowsById);
+  const workflowsById = useWorkflowDataStore(state => state.workflowsById);
   const EquipmentSection = workflowsById[item.work_order_workflow_id] || [];
-  const updateStep = useWorkflowStore(state => state.updateStep);
+  const updateStep = useWorkflowDataStore(state => state.updateStep);
   const [errorModal, setErrorModal] = useState({
     visible: false,
     message: []

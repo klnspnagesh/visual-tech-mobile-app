@@ -9,11 +9,11 @@ import { ChildSerisStepsStyles } from '../../ChildSerisStepsStyles';
 import { ChildrenworkflowStyles } from '../../ChildrenworkflowStyles';
 import { ContentTypes } from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const RenderStepNameView = ({item, isChildren=false}) => {
 
-  const stepsById = useWorkflowStore(state => state.stepsById);
+  const stepsById = useWorkflowDataStore(state => state.stepsById);
 
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();

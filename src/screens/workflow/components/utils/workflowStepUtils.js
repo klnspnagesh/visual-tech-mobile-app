@@ -1,5 +1,5 @@
 import { EquipmentWorkFlows_Values } from "../../../../utils/constants";
-import useWorkflowStore from "../../WorkflowStore/stores/workflowStore";
+import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
 
 export const areAllStepsCompleted = (workflow) => {
   return workflow?.every(step => step?.step_complete === 1) || false;
@@ -13,7 +13,7 @@ export const itemValidation = (item, valid_email, valid_phoneNumber) => {
       let Equipments = [];
 
       if(item.type === EquipmentWorkFlows_Values.Create_Equipment){
-        const workflowsById = useWorkflowStore.getState().workflowsById;
+        const workflowsById = useWorkflowDataStore.getState().workflowsById;
         Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
       }
       // ✅ Update requirements based on choice

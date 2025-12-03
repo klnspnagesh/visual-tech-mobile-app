@@ -15,10 +15,10 @@ import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { areAllStepsCompleted, itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { updateStepComplete, workflowCmpltStatus } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const MultipleChoiceComponent = ({item, sono,
     route,navigation
@@ -28,7 +28,7 @@ const MultipleChoiceComponent = ({item, sono,
     visible: false,
     message: []
   });
-  const updateStep = useWorkflowStore(state => state.updateStep);
+  const updateStep = useWorkflowDataStore(state => state.updateStep);
 
 
 

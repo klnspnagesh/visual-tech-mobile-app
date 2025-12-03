@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View, Text, FlatList, SectionList, TouchableOpacity, } from 'react-native';
+import { View, Text,  TouchableOpacity, } from 'react-native';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import RenderStepNameView from './RenderStepNameView';
@@ -13,16 +13,14 @@ import StepInstruction from './StepInstruction';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import RadioFormComponent from './RadioFormComponent';
 import RenderNoteComponent from './RenderNoteComponent';
-import WorkFlowSteps from '../../WorkFlowSteps';
-import Colors from '../../../../utils/Colors';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import RemoveYesNoWorkFlows from '../../WorkFlowModals/RemoveYesNoWorkFlows';
 import YesOrNoModal from '../../WorkFlowModals/YesOrNoModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const YesNoSelectionComponent = ({ item, 
     navigation,
@@ -39,7 +37,7 @@ const YesNoSelectionComponent = ({ item,
 
   const { removeWorkflowModalData, yesOrNoModalData } = useTabData();
 
-const updateStep = useWorkflowStore(state => state.updateStep);
+const updateStep = useWorkflowDataStore(state => state.updateStep);
 
 
 

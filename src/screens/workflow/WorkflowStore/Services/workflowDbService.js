@@ -28,20 +28,21 @@ const safeParse = (str, fallback) => {
 export const fetchNormalizedWorkflows = async (sono) => {
   try {
     const workordworkflowarray = (await getWoWorkFlow(sono).catch(() => [])) || [];
-
     const workflows = [];
     const stepsById = {};
     const stepsByWorkflowId = {};
 
     await Promise.all(
       workordworkflowarray.map(async (woworkflowitem) => {
-        const [workorderstep, woEquipment] = await Promise.all([
-          getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id),
-          fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id),
-        ]);
 
+        const wfId = MathTruncHandler(woworkflowitem.work_order_workflow_id);
+
+        const [workorderstep, woEquipment] = await Promise.all([
+          getwoworkflowstep(sono, wfId),
+          fetchWOEquipmentDetails(wfId),
+        ]);
         const workflow_parse = safeParse(woworkflowitem.attribute, [{}])[0] || {};
-        const wfId = woworkflowitem.work_order_workflow_id;
+        
 
         // -----------------------------------------------------------------
         // 1. Initialise the workflow entry
@@ -85,7 +86,7 @@ export const fetchNormalizedWorkflows = async (sono) => {
               note_required: choice.note_required,
             }));
 
-            const stepId = wostepitem.work_order_workflow_step_id;
+            const stepId = MathTruncHandler(wostepitem.work_order_workflow_step_id);
 
             const step = {
               workflow_step_id: workflowstepsres[0]?.workflow_step_id,
@@ -245,51 +246,220 @@ export const fetchNormalizedWorkflows = async (sono) => {
 // workflowDbService.js
 export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
   try {
-    const { workflows, stepsById, stepsByWorkflowId } =
-      await fetchNormalizedWorkflows(sono);
+    const wfId = MathTruncHandler(workflowId);
 
-    const wfIdStr = String(workflowId);
-    const wfIdNum = Number(workflowId);
+    // -----------------------------------------------------------------------
+    // STEP 1: Fetch base workflow entry
+    // -----------------------------------------------------------------------
+    const workordworkflowarray = await getWoWorkFlowbasedonId(
+      sono,
+      wfId
+    ).catch(() => []);
 
-    // Select workflow
-    const workflow =
-      workflows.find((w) => String(w.work_order_workflow_id) === wfIdStr) ||
-      workflows.find((w) => Number(w.work_order_workflow_id) === wfIdNum);
+    if (!workordworkflowarray.length) {
+      throw new Error("Workflow not found");
+    }
 
-    if (!workflow) throw new Error("Workflow not found");
+    const woworkflowitem = workordworkflowarray[0];
 
-    // Extract correct step ID list
-    const stepIds =
-      stepsByWorkflowId[wfIdNum] ||
-      stepsByWorkflowId[wfIdStr] ||
-      [];
+    // Parse workflow attributes
+    const workflowParse = safeParse(woworkflowitem?.attribute, [{}])[0] || {};
 
-    // Only keep steps for this workflow
-    const filteredStepsById = {};
-    for (const [id, step] of Object.entries(stepsById)) {
-      if (
-        Number(step.work_order_workflow_id) === wfIdNum ||
-        String(step.work_order_workflow_id) === wfIdStr
-      ) {
-        filteredStepsById[id] = { ...step };
+    // -----------------------------------------------------------------------
+    // STEP 2: Fetch steps + equipment for THIS workflow only
+    // -----------------------------------------------------------------------
+    const [workorderstep, woEquipment] = await Promise.all([
+      getwoworkflowstep(sono, wfId),
+      fetchWOEquipmentDetails(wfId),
+    ]);
+
+    const stepsById = {};
+    const childrenMap = {}; // temp for parent/child resolution
+
+    // Pre-register children list
+    workorderstep.forEach((step) => {
+      const stepId = step.work_order_workflow_step_id;
+      childrenMap[stepId] = [];
+    });
+
+    // -----------------------------------------------------------------------
+    // STEP 3: Fetch sub-data for each step (notes, attachments, choices)
+    // -----------------------------------------------------------------------
+    await Promise.all(
+      workorderstep.map(async (wostepitem) => {
+        const attributeParse = safeParse(wostepitem?.attribute, []);
+        const stepMeta = attributeParse?.[0] || {};
+
+        const choiceRes = safeParse(wostepitem?.choice_attribute, []);
+        const choiceResdata = safeParse(wostepitem?.choice_result, {});
+
+        const [notesDetails, attachmentDetails] = await Promise.all([
+          getnotesDetails(
+            sono,
+            wostepitem.work_order_workflow_id,
+            wostepitem.work_order_workflow_step_id
+          ),
+          getAttachmentDetails(
+            sono,
+            wostepitem.work_order_workflow_id,
+            wostepitem.work_order_workflow_step_id
+          ),
+        ]);
+
+        const step_choice = choiceRes.map((choice) => ({
+          choice_id: choice?.workflow_step_choice_id,
+          step_id: choice?.workflow_step_id,
+          response_workflow_id: choice?.response_workflow_id,
+          response: choice?.response,
+          contact_list: choice?.contact_list,
+          created_by: choice?.created_by,
+          modified_by: choice?.modified_by,
+          created_date: choice?.created_date,
+          modified_date: choice?.modified_date,
+          image_required: choice?.image_required,
+          note_required: choice?.note_required,
+        }));
+
+        const stepId = wostepitem.work_order_workflow_step_id;
+
+        stepsById[stepId] = {
+          workflow_step_id: stepMeta?.workflow_step_id,
+          workflow_id: stepMeta?.workflow_id,
+          work_order_workflow_id: wostepitem.work_order_workflow_id,
+          workorder_step_id: stepId,
+          workorder_step_content_note: wostepitem?.content_note,
+          name: stepMeta?.step_name,
+          location: stepMeta?.step_location,
+          type: stepMeta?.step_type,
+          step_choice,
+          numeric_type: stepMeta?.numeric_type,
+          numeric_unit: stepMeta?.numeric_unit,
+          equipment_required: stepMeta?.equipment_required,
+          image_required: stepMeta?.image_required,
+          note_required: stepMeta?.note_required,
+          transcript_required: stepMeta?.transcript_required,
+          step_question: stepMeta?.step_question,
+          step_instructions: stepMeta?.step_instructions,
+          step_attachments: stepMeta?.step_attachments,
+          share_customer: stepMeta?.share_customer,
+          share_knowledge_base: stepMeta?.share_knowledge_base,
+          read_data_plate: stepMeta?.read_data_plate,
+          transcribe_video: stepMeta?.transcribe_video,
+          allow_live_recording: stepMeta?.allow_live_recording,
+          category: stepMeta?.category,
+          group_number: stepMeta?.group_number,
+          group_sub_number: stepMeta?.group_sub_number,
+          integration_field: stepMeta?.integration_field,
+          notification_contacts: stepMeta?.notification_contacts,
+          attachment_list: attachmentDetails,
+          notes: notesDetails,
+          content_note: wostepitem.content_note,
+          choice_result: choiceResdata?.choice_result,
+          automation_work_flow_ids: choiceResdata?.work_order_workflow_ids || [],
+          automation_workflows_name: choiceResdata?.workflows_name,
+          step_required: stepMeta?.step_required,
+          resallowNote: notesDetails?.workorder_workflow_step_notes?.length > 0,
+          resallowAttachment: attachmentDetails?.length > 0,
+          resallowCustomerView: stepMeta?.share_customer,
+          step_complete: wostepitem?.step_complete || 0,
+          series_number: stepMeta?.series_number,
+          line_number: stepMeta?.line_number,
+          isWfStepsRemaining: false,
+          signature_attribute: stepMeta?.signature_attributes || {},
+          childrenIds: childrenMap[stepId],
+        };
+      })
+    );
+
+    // -----------------------------------------------------------------------
+    // STEP 4: Build parent-child relationships
+    // -----------------------------------------------------------------------
+    const stepIds = Object.keys(stepsById).map(Number);
+
+    stepIds.forEach((stepId) => {
+      const step = stepsById[stepId];
+      const { series_number, type } = step;
+
+      if (series_number != null) {
+        const parent = stepIds.find(
+          (id) =>
+            id !== stepId &&
+            stepsById[id].series_number === series_number &&
+            stepsById[id].type === "Create Series"
+        );
+
+        if (parent) {
+          stepsById[parent].childrenIds.push(stepId);
+        }
       }
-    }
+    });
 
-    // 🧽 CLEAN CHILDREN IDS
-    const validIds = new Set(stepIds.map(String));
-    for (const step of Object.values(filteredStepsById)) {
-      step.childrenIds = step.childrenIds
-        .map(String)
-        .filter((cid) => validIds.has(cid));
-    }
+    // -----------------------------------------------------------------------
+    // STEP 5: Build tree format (recursive)
+    // -----------------------------------------------------------------------
+    const convertToNode = (id) => ({
+      id,
+      children: stepsById[id].childrenIds.map(convertToNode),
+    });
+
+    // top-level = steps with no parent OR type === "Create Series"
+    const topLevelIds = stepIds.filter(
+      (id) =>
+        stepsById[id].series_number == null ||
+        stepsById[id].type === "Create Series"
+    );
+
+    const stepsByWorkflowId = {
+      [wfId]: topLevelIds.map(convertToNode),
+    };
+
+    // -----------------------------------------------------------------------
+    // STEP 6: Tags + memory board
+    // -----------------------------------------------------------------------
+    const [workflowtagdetails, flag] = await Promise.all([
+      gettagDetails(sono, wfId),
+      findByRecordeRcentViewExists(
+        10,
+        wfId,
+        notesTagsTypes.work_order_work_flow,
+        sono
+      ),
+    ]);
+
+    const workflowObj = {
+      workflow_id: workflowParse?.workflow_id,
+      sponsor_id: workflowParse?.sponsor_id,
+      work_order_workflow_id: wfId,
+      workflow_name:
+        workflowParse?.name || workflowParse?.workflow_name || "",
+      workflow_notification_email_list:
+        workflowParse?.notification_email_list || [],
+      workflow_team_id_list: workflowParse?.team_id_list || [],
+      workflow_category: workflowParse?.category || 0,
+      work_order_label: woworkflowitem?.label_workflow,
+      workflow_note: woworkflowitem?.note,
+      isInMemoryBoard: flag,
+      line_number: woworkflowitem?.line_number,
+      tags: workflowtagdetails.map((tagdetail) => ({
+        id: tagdetail?.tag_id || "",
+        workorder_id: sono || "",
+        workflow_id: workflowParse?.workflow_id || "",
+        workorder_workflow_id: tagdetail?.reference_id || "",
+        workorder_step_id: tagdetail?.workorder_step_id || "",
+        name: tagdetail?.tag_data || "",
+        color: tagdetail?.color || "",
+      })),
+      Equipments: woEquipment,
+      workflow_complete: woworkflowitem?.workflow_complete,
+    };
 
     return {
-      workflows: [workflow],
-      stepsById: filteredStepsById,
-      stepsByWorkflowId: { [wfIdNum]: stepIds },
+      workflows: [workflowObj],
+      stepsById,
+      stepsByWorkflowId,
     };
-  } catch (e) {
-    console.error("fetchSingleNormalizedWorkflow error:", e);
+  } catch (err) {
+    console.error("fetchSingleNormalizedWorkflow error:", err);
     return {
       workflows: [],
       stepsById: {},
@@ -297,8 +467,6 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
     };
   }
 };
-
-
 
 
 
@@ -320,7 +488,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
 
     await Promise.all(
       workordworkflowarray.map(async (woworkflowitem) => {
-        const wfId = woworkflowitem.work_order_workflow_id;
+        const wfId = MathTruncHandler(woworkflowitem.work_order_workflow_id);
 
         const incompleteSteps = await getRequiredNonCompletedSeriesSteps(
           workOrderID,
@@ -516,7 +684,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
 
     await Promise.all(
       workflowArray.map(async (wfItem) => {
-        const wfId = wfItem.work_order_workflow_id;
+        const wfId = MathTruncHandler(wfItem.work_order_workflow_id);
 
         // STEP SOURCE (your original logic — unchanged)
         const stepsRaw = stepRequired

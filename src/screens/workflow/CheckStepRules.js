@@ -78,7 +78,7 @@
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../utils/constants';
 import { getChildrenStepCompletionList } from './components/utils/WFDbUtils/woFlowDbUtils';
-import useWorkflowStore from './WorkflowStore/stores/workflowStore';
+import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 
 export const checkStepRules = ({
   item,
@@ -88,7 +88,7 @@ export const checkStepRules = ({
 
   // ⚡ Lazy-load store ONLY if needed
   if (item.type === ContentTypes.CREATEEQUIPMENT) {
-    const workflowsById = useWorkflowStore.getState().workflowsById;
+    const workflowsById = useWorkflowDataStore.getState().workflowsById;
     Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
   }
 

@@ -25,8 +25,8 @@ import { Buffer } from 'buffer';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 
 
@@ -148,7 +148,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
             .map(step => [step?.workorder_step_id, step])
         ).values(),
       )
-      matchedWorkflowSteps = useWorkflowStore.getState().stepsById[matchedItem?.workorder_step_id];
+      matchedWorkflowSteps = useWorkflowDataStore.getState().stepsById[matchedItem?.workorder_step_id];
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
         if (signature_attribute.workflow) {
           await completeworkflowLevel(item?.work_order_workflow_id, 1);
@@ -307,7 +307,7 @@ const closeSignatureModal = () => {
         }
       })();
 
-      const matchedWorkflowStep = useWorkflowStore.getState().stepsById[matchedItem?.workorder_step_id];
+      const matchedWorkflowStep = useWorkflowDataStore.getState().stepsById[matchedItem?.workorder_step_id];
 
       if (!matchedWorkflowStep) {
         setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
@@ -421,7 +421,7 @@ const closeSignatureModal = () => {
     const resp = attachResponse?.data?.attachment?.attachResponses;
 
     if (resp && attachResponse.success) {
-      const { updateStep, stepsById } = useWorkflowStore.getState();
+      const { updateStep, stepsById } = useWorkflowDataStore.getState();
 
       const existing = stepsById[wostepid]?.attachment_list || [];
 

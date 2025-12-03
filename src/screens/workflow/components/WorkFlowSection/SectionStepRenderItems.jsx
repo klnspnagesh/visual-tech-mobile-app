@@ -2,7 +2,8 @@ import { View, TouchableOpacity, FlatList, Platform, StyleSheet } from "react-na
 import React, { useCallback, useMemo } from 'react'
 import WorkFlowSteps from "../../WorkFlowSteps";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
-import useWorkflowStore from "../../WorkflowStore/stores/workflowStore";
+import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
+
 
 const RecursiveStep = React.memo(
   ({
@@ -16,8 +17,8 @@ const RecursiveStep = React.memo(
     backwardworkflowfun,
   }) => {
     const hasChildren = node.children?.length > 0;
-    const expanded = useWorkflowStore(state => state.expandedSteps[node.id]);
-    const toggleStep = useWorkflowStore(state => state.toggleStep);
+    const expanded = useWorkflowUIStore(state => state.expandedSteps[node.id]);
+    const toggleStep = useWorkflowUIStore(state => state.toggleStep);
 
     return (
       <View style={styles.stepsContainer(hasChildren)}>

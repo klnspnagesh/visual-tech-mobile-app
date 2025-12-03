@@ -3,12 +3,12 @@ import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService"
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { checkStepRules } from "../../../CheckStepRules";
-import useWorkflowStore from "../../../WorkflowStore/stores/workflowStore";
+import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { areAllStepsCompleted } from "../workflowStepUtils";
 import NetInfo from '@react-native-community/netinfo';
 
-const updateWorkflow = useWorkflowStore.getState().updateWorkflow;
-const updateStep = useWorkflowStore.getState().updateStep;
+const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
+const updateStep = useWorkflowDataStore.getState().updateStep;
 
 export const processWorkflowCompletion = async ({
   specificStep,
@@ -38,7 +38,7 @@ export const processWorkflowCompletion = async ({
         step.series_number === clickedSeries &&
         step.step_type === "Create Series"
     );
-    const seriesValid = checkStepRules({ item: useWorkflowStore.getState().stepsById[parentSeries.workorder_step_id], autoCheck: true});
+    const seriesValid = checkStepRules({ item: useWorkflowDataStore.getState().stepsById[parentSeries.workorder_step_id], autoCheck: true});
     if (parentSeries && seriesValid) {
       const parentComplete = areAllStepsCompleted(parentSeries.children);
       if (!!parentSeries.step_complete !== parentComplete) {
@@ -70,7 +70,7 @@ export const processWorkflowCompletion = async ({
 
   const workflowCompleteStatus = areAllStepsCompleted(WFStepData);
 
-  const existing = useWorkflowStore
+  const existing = useWorkflowDataStore
     .getState()
     .workflowsById[workflowId]?.workflow_complete;
 

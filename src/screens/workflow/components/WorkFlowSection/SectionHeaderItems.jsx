@@ -13,11 +13,12 @@ import { useWorkflowContext } from '../../WorkflowContext';
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
-import useWorkflowStore from '../../WorkflowStore/stores/workflowStore';
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 
 const SectionHeaderItems = ({
@@ -28,12 +29,12 @@ const SectionHeaderItems = ({
     analyzedData,
     navigation,
 }) => {
-    const workflowsById = useWorkflowStore(state => state.workflowsById);
+    const workflowsById = useWorkflowDataStore(state => state.workflowsById);
     const section = workflowsById ? workflowsById[sectionWfId] : null;
     const { fontSize } = useFontSize();
     const { setWorkOrderList } = useTabData();
-    const collapsedSections = useWorkflowStore((s) => s.collapsedSections);
-    const toggleSection = useWorkflowStore((s) => s.toggleSection);
+    const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
+    const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
 
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const [DeleteTag, SetDeleteTag] = useState({});
@@ -93,7 +94,7 @@ const SectionHeaderItems = ({
 
     const completeStepLevel = useCallback(async (specificStep, flag) => {
         try {
-            const { updateStep } = useWorkflowStore.getState();
+            const { updateStep } = useWorkflowDataStore.getState();
             updateStep(specificStep.workorder_step_id, specificStep);
             await updateStepComplete(specificStep.workorder_step_id, flag);
             await processWorkflowCompletion({
@@ -107,7 +108,7 @@ const SectionHeaderItems = ({
 
     const equipmentUpdate = useCallback(
         async (equipId, woWfId, workflowSteps) => {
-            const { stepsById } = useWorkflowStore.getState();
+            const { stepsById } = useWorkflowDataStore.getState();
             const steps = Array.isArray(workflowSteps) ? workflowSteps : [];
 
             if (!steps.length) {
@@ -148,8 +149,8 @@ const SectionHeaderItems = ({
   }, [])
 
     const handleNewTagPush = useCallback((tag) => {
-        const { updateWorkflowByIdArray } = useWorkflowStore.getState();
-        updateWorkflowByIdArray(Number(workorderworkflowId), "tags", (tags) => [
+        const { updateWorkflowArray } = useWorkflowDataStore.getState();
+        updateWorkflowArray(Number(workorderworkflowId), "tags", (tags) => [
             ...(Array.isArray(tags) ? tags : []),
             tag
         ]);
@@ -164,9 +165,9 @@ const SectionHeaderItems = ({
     }, [DeleteTag])
 
     const handleTagDeletePush = useCallback((tagId, woWfId) => {
-        const { updateWorkflowByIdArray } = useWorkflowStore.getState();
+        const { updateWorkflowArray } = useWorkflowDataStore.getState();
 
-        updateWorkflowByIdArray(woWfId, "tags", (tags) =>
+        updateWorkflowArray(woWfId, "tags", (tags) =>
             tags.filter(tag => Number(tag.id) !== Number(tagId))
         );
     }, []);
