@@ -174,10 +174,7 @@ handleIsFromPinManager(true)
             : styles.modalContainerPortrait,
         ]}
       >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
+
           {/* HEADER */}
           <View style={styles.settingstxtView}>
             <CustomText
@@ -205,7 +202,10 @@ handleIsFromPinManager(true)
               </Text>
             </View>
           )}
-
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           {/* OPTIONS */}
           <TouchableOpacity
             onPress={() => {

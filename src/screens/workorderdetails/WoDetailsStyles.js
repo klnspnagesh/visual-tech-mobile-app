@@ -80,7 +80,7 @@ export const WoDetailsStyles = StyleSheet.create({
   iconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    // alignItems: 'center',
+     alignItems: 'center',
   },
   calluserImg: iconSize => ({
     marginTop: 3,
@@ -145,7 +145,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 5,
-    marginTop: 5,
+     marginTop: 2,
     alignSelf: 'center',
   }),
   lineView: {
@@ -886,7 +886,7 @@ descriptionTxt: fontSize => ({
     resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
-    marginTop: 5,
+    // marginTop: 5,
     marginLeft: 8,
     // marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),

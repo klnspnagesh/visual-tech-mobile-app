@@ -62,6 +62,16 @@ const ContactCard = ({
     return initials.toUpperCase();
   };
 
+  const handlePhoneIcon = () => {
+    Linking.openURL(`tel:${item?.telephone}`);
+  };
+
+  const handleChatIcon = () => {
+    navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+      screen: Strings.COMMUNICATION,
+    })
+  };
+
   return (
       <TouchableOpacity
         onPress={handleEdit}
@@ -70,7 +80,8 @@ const ContactCard = ({
         <View style={styles.mainView}>
 
           {/* TOP ROW */}
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={styles.contactTopView}>
+          <View style={styles.contactNameView}>
             {item?.picture && item?.picture !== 'null' ? (
               <Image
                 source={{ uri: processedPicture }}
@@ -97,8 +108,39 @@ const ContactCard = ({
               {item?.name ? item?.name : `${item.first_name} ${item.last_name}`}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%' }}>
-            <View style={{ flex: 1, paddingLeft: 35 }}>
+
+          {/* RIGHT: ICONS */}
+          <View style={styles.contactIconsView}>
+
+            {item?.telephone?.length ? (
+              <TouchableOpacity
+                onPress={handlePhoneIcon}
+              >
+                <PhoneIcon
+                  width={iconSizeValue}
+                  height={iconSizeValue}
+                  style={{ color: Colors.black, marginRight: 10 }}
+                />
+              </TouchableOpacity>
+            ) : (
+              <PhoneIcon
+                style={{ color: '#F0F0F0', marginRight: 10 }}
+                width={iconSizeValue}
+                height={iconSizeValue}
+              />
+            )}
+
+            {communicationEnable === true && (
+              <TouchableOpacity
+                onPress={handleChatIcon}
+              >
+                <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+          <View style={styles.contactDetailsView}>
+            <View style={styles.contactDetailsSubView}>
               {item?.telephone && (
                 <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
                   {item?.formattedPhone || item?.telephone}
@@ -106,56 +148,15 @@ const ContactCard = ({
               )}
 
               {item?.email && (
-                <Text style={{ fontSize: 13, marginTop: 2 }}>
+                <Text style={styles.contactEmail}>
                   {item.email}
                 </Text>
               )}
 
               {item?.note && (
-                <Text style={{ fontSize: 13, marginTop: 4 }}>
+                <Text style={styles.contactNote}>
                   {item.note}
                 </Text>
-              )}
-            </View>
-
-            {/* ICONS */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginRight: 7 }}>
-              {item?.telephone?.length !== 0 ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    Linking.openURL(
-                      `tel:${item?.telephone}`,
-                    );
-                  }}>
-                  <PhoneIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
-                    style={{ color: Colors.black, marginRight: 10 }}
-                  />
-                </TouchableOpacity>
-              ) : (
-                <View>
-                  <PhoneIcon
-                    style={{ color: '#F0F0F0' }}
-                    width={iconSizeValue}
-                    height={iconSizeValue}
-                  />
-                </View>
-              )}
-              {communicationEnable === true && (
-                <View style={WoDetailsStyles.callUser}>
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                        screen: Strings.COMMUNICATION,
-                      })
-                    }>
-                    <ChatIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
-                  </TouchableOpacity>
-                </View>
               )}
             </View>
           </View>
@@ -190,4 +191,35 @@ const styles = StyleSheet.create({
     eachDetailView: fontSize => ({
      fontSize: fontSize,
     }),
+  contactTopView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  contactNameView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  contactIconsView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 5,
+  },
+  contactDetailsView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  contactDetailsSubView:{
+    flex: 1,
+    paddingLeft: 35,
+  },
+  contactEmail: {
+    fontSize: 13,
+    marginTop: 2
+  },
+  contactNote:{
+    fontSize: 13,
+    marginTop: 4 }
 })

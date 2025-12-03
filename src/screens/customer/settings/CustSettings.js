@@ -137,6 +137,7 @@ const CustSettings = ({route, navigation, data}) => {
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       {woListforFilter?.length > 0 && (
+        <View style={{marginTop:8}}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={'Search'}
@@ -157,8 +158,9 @@ const CustSettings = ({route, navigation, data}) => {
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
         />
+        </View>
       )}
-      <ScrollView style={{flex: 1, marginTop: 10}}>
+      <ScrollView style={{flex: 1, marginTop: 2}}>
         <View>
           <View>
             {loading ? (
