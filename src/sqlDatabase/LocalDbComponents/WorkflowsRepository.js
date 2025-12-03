@@ -41,7 +41,7 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT content_note FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [id],
+          [MathTruncStringHandler(id)],
           (tx2, results) => {
             let contentNoteRes = false;
             for (let i = 0; i < results.rows.length; i++) {
@@ -69,7 +69,7 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT choice_result FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [id],
+          [MathTruncStringHandler(id)],
           (tx2, results) => {
             let choiceResult = false;
             for (let i = 0; i < results.rows.length; i++) {
@@ -96,7 +96,7 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE step_complete = ? AND work_order_workflow_id = ?',
-          [step_complete_value, id],
+          [step_complete_value, MathTruncStringHandler(id)],
           (tx2, results) => {
             let stepCompleteResult = false;
             if (results.rows.length > 0) {
@@ -164,7 +164,7 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
         db.transaction(tx => {
           tx.executeSql(
             'SELECT equipment_id FROM work_order_workflow WHERE work_order_workflow_id = ?',
-            [workOrderWorkflowId],
+            [MathTruncStringHandler(workOrderWorkflowId)],
             (tx2, results) => {
               if (results.rows.length > 0) {
                 const equipmentId = results.rows.item(0)?.equipment_id;
