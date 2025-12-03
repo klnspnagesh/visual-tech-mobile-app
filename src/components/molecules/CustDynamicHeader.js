@@ -53,6 +53,7 @@ import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
+import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { CustomerTestIds } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
@@ -548,12 +549,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <Icon
-              name="pencil"
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
-              color={Colors.shadow}
-              style={{ height: 24, width: 24,marginRight:10 }}
-            />
+            <EditPencilIcon width={24} height={24}/>
           </Pressable>
         );
 
@@ -671,14 +667,12 @@ title1: fontSize => ({
   color: Colors.black3,
   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   fontFamily: FontsFamily.SOFIAPROBOLD,
-  // textAlign: 'center',
 }),
 
 title2: fontSize => ({
   fontFamily: FontsFamily.SOFIAPROBOLD,
   fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
   marginTop: 2,
-  // textAlign: 'center',
 }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -695,30 +689,20 @@ title2: fontSize => ({
   },
   backButtonView: {
     height: 30,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+     paddingHorizontal:5,
      width:'8%',
   },
 rowContainer: {
   height: 30,
   flex: 1,
-  // justifyContent: 'center',
-  // alignItems: 'center',
 },
-  iconsView: {
-    height: 30,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    //  alignSelf:'center',
-     alignItems: alignProps.ITEMSCENTER,
-     width:'8%',
-    
-  },
-  centerContainer: {
-  // position: 'absolute',
-  // left: 0,
-  // right: 0,
+iconsView: {
   height: 30,
-  // justifyContent: 'center',
-  // alignItems: 'center',
+  justifyContent: 'center',
+  alignItems: 'center',
+  paddingHorizontal: 8,
+},
+  centerContainer: {
+  height: 30,
 },
 });
