@@ -27,6 +27,7 @@ import {
   DocumentPickerTabs,
   ADDEQUIPMENT,
   NOTES,
+  Varaitions,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -54,6 +55,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { CustomerTestIds } from '../../utils/AutomationTestId';
+import { useWindowDimensions } from 'react-native';
 
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -75,6 +77,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [libraryExpanded, setLibraryExpanded] = useState(true);
 
   const isConnected = useIsConnected();
+
+  const { width, height } = useWindowDimensions();
+  const isTablet = Math.min(width, height) >= 600;   // 7" and above
+
 
 
   const handleIconPress = () => {
@@ -456,23 +462,34 @@ const expandAllCustomersHandle = () => {
   }, [title, toggleLibraryExpand, expandAllCustomersHandle]);
 
 
+const renderNameView = useCallback(
+  (item) => (
+    <View
+      style={[
+        styles.nameView,
+        { 
+          width: isTablet
+            ? '100%'                       // FULL WIDTH for tablets
+            : orientation === Varaitions.LANDSCAPE
+              ? 'auto'
+              : '60%'
+        }
+      ]}
+    >
+      <Text numberOfLines={1} style={styles.title1(fontSize)}>
+        {item?.name}
+      </Text>
 
-  const renderNameView = useCallback(
-    (item) => (
-      <View style={styles.nameView}>
-        <Text numberOfLines={1} style={styles.title1(fontSize)}>
-          {item?.name}
+      {item?.interface_number ? (
+        <Text numberOfLines={1} style={styles.title2(fontSize)}>
+          ({item?.interface_number})
         </Text>
+      ) : null}
+    </View>
+  ),
+  [orientation, fontSize, isTablet]
+);
 
-        {item?.interface_number ? (
-          <Text numberOfLines={1} style={styles.title2(fontSize)}>
-            ({item?.interface_number})
-          </Text>
-        ) : null}
-      </View>
-    ),
-    [orientation, fontSize]
-  );
 
 
 
@@ -535,7 +552,7 @@ const expandAllCustomersHandle = () => {
               name="pencil"
               size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={Colors.shadow}
-              style={{ height: 24, width: 24 }}
+              style={{ height: 24, width: 24,marginRight:10 }}
             />
           </Pressable>
         );
@@ -543,14 +560,14 @@ const expandAllCustomersHandle = () => {
       case 'Library':
         return (
           <Pressable testID="CustLibAdd" onPress={getActionOnHeader}>
-            <GalleryAddIcon width={25} height={25} />
+            <GalleryAddIcon width={24} height={24} style={{marginRight:10}}/>
           </Pressable>
         );
 
       case Strings.TITLECUSTEQUIPMENTS:
         return (
           <Pressable testID="CustEqptAdd" onPress={handleAddEquipmentPress}>
-            <AddIcon width={25} height={25} />
+            <AddIcon width={24} height={24} style={{marginRight:10}} />
           </Pressable>
         );
 
@@ -563,37 +580,37 @@ const expandAllCustomersHandle = () => {
     <>
       <View style={styles.subView}>
 
-        <Pressable style={styles.backButtonView}
-          testID={CustomerTestIds.custHeaderBackButton}
-          onPress={handleBackPress}>
-          <ArrowIcon width={26} height={26} />
-        </Pressable>
+        <Pressable style={styles.backButtonView} onPress={handleBackPress}>
+    <ArrowIcon width={26} height={26} />
+  </Pressable>
 
+  {/* FIXED CENTERED TITLE */}
+    <View style={styles.centerContainer}>
         {customerTotalData?.map((item, index) => {
           const content = renderNameView(item);
           const isEquipmentOrSettings =
-            title === Strings.TITLECUSTEQUIPMENTS || title === Strings.TITLECUSTSETTINGS;
+            title === Strings.TITLECUSTEQUIPMENTS ||
+             title === Strings.TITLECUSTSETTINGS;
 
           return (
-            <View key={item?.id || index} style={styles.rowContainer}>
-              {isEquipmentOrSettings ? content : (
-                <Pressable onPress={() => handleItemPress(item)}>
-                  {content}
-                </Pressable>
-              )}
-            </View>
-          );
-        })}
-
+        <Pressable
+          key={index}
+          disabled={isEquipmentOrSettings}
+          style={{ alignItems: 'center', justifyContent: 'center' }}
+          onPress={() => handleItemPress(item)}>
+          {content}
+        </Pressable>
+      );
+    })}
+  </View>
 
         <View style={styles.iconsView}>
-          <GetHeaderAction
-            title={title}
-            routeStatus={route?.status}
-          />
-        </View>
+    <GetHeaderAction 
+    title={title} 
+    routeStatus={route?.status} />
+  </View>
 
-      </View>
+</View>
 
         <View style={styles.borderLine} />
 
@@ -644,28 +661,33 @@ const expandAllCustomersHandle = () => {
 export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
-  nameView: {
-    flexDirection: FlexProps.DIRECTIONROW
-  },
-  title2: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 6,
-    marginLeft: 3,
-  }),
-  title1: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: 0.4,
-  }),
+nameView: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+  height: 30,
+   backgroundColor:'red'
+},
+title1: fontSize => ({
+  color: Colors.black3,
+  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+  fontFamily: FontsFamily.SOFIAPROBOLD,
+  // textAlign: 'center',
+}),
+
+title2: fontSize => ({
+  fontFamily: FontsFamily.SOFIAPROBOLD,
+  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+  marginTop: 2,
+  // textAlign: 'center',
+}),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     height: 30,
-    width:'100%'
+    width:'100%',
   },
+
   borderLine: {
     width: '100%',
     height: 2,
@@ -677,17 +699,29 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
      width:'8%',
+     backgroundColor:'orange'
   },
-  rowContainer: {
-    height: 30,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    flex: 0.8,
-  },
+rowContainer: {
+  height: 30,
+  flex: 1,
+  // justifyContent: 'center',
+  // alignItems: 'center',
+},
   iconsView: {
     height: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    //  alignSelf:'center',
+     alignItems: alignProps.ITEMSCENTER,
      width:'8%',
-  }
+    backgroundColor:'orange',
+    
+  },
+  centerContainer: {
+  // position: 'absolute',
+  // left: 0,
+  // right: 0,
+  height: 30,
+  // justifyContent: 'center',
+  // alignItems: 'center',
+},
 });
