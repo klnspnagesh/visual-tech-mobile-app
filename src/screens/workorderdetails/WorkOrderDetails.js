@@ -115,6 +115,9 @@ import { mapsNavigation } from '../../config/Environment';
 import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getContactList } from '../../services/CreateWoService';
 import ContactCard from '../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
+import ContactDeleteModal from './modals/ContactDeleteModal';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -227,6 +230,13 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [addEquipmentModal, setAddEquipmentModal] = useState(false);
+  const [contactDeleteItem, setContactDeleteItem] = useState({});
+  const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const [contactDelete, setContactDelete] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [editContactModal, setEditContactModal] = useState(false);
+  const [editContactData, setEditContactData] = useState({});
   const scrollRef = useRef(null);
   const rightViewRef = useRef(null);
   const tagsViewRef = useRef(null);
@@ -1017,11 +1027,81 @@ useEffect(() => {
         item={item}
         size={size}
         communicationEnable={communicationEnable}
+        onPressEdit={() => handleContactEdit(item)}
+        onLongPressDelete={() => itemToBeDeleted(item, false)}
         navigation={navigation}
-        disabled={true}
+        disabled={false}
       />
       </View>
     );
+  };
+
+  const itemToBeDeleted = (item,primaryContact) => {
+    setContactDeleteItem({
+      item: item,
+      isPrimary: primaryContact,
+    })
+    openContactDeleteModal();
+  };
+
+  const handleContactEdit = (item) => {
+    setEditContactModal(!editContactModal);
+    setEditContactData(item);
+  };
+
+  const openContactDeleteModal = () => {
+    setContactDeleteModal(true);
+  }
+
+  const closeContactDeleteModal = () => {
+    setContactDeleteModal(false);
+    setContactDeleteItem({});
+  }
+
+  const handleDeleteCustomerContact = async () => {
+    setContactDelete(true);
+    const deleteResponse = await customerContactDelete(
+      contactDeleteItem?.item?.customer_id,
+      contactDeleteItem?.item?.contact_id,
+    );
+    if (!deleteResponse?.success) {
+      setContactDeleteModal(false);
+      setContactDelete(true);
+      setMessageModalVisible(true);
+      setShowMessage(deleteResponse?.reason);
+      return;
+    }
+    await customerContactDeleteInLocalDb(
+      contactDeleteItem?.item?.customer_id,
+      contactDeleteItem?.item?.contact_id,
+    );
+    if (contactDeleteItem?.isPrimary) {
+      setcontactDisplayObj({});
+    } else {
+      setAdditionalContacts(prev =>
+        prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
+      );
+    }
+    setContactDelete(true);
+    setContactDeleteModal(false);
+  }
+
+  const closeShowMessageModalhandler = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    setContactDelete(false);
+  }
+
+  const handleEditedContact = item => {
+    if (item?.contact_id == contactDisplayObj?.contact_id) {
+      setcontactDisplayObj(item);
+    } else {
+      setAdditionalContacts(
+        additionalContacts.map(contact =>
+          contact.contact_id === item.contact_id ? item : contact
+        )
+      );
+    }
   };
 
   return (
@@ -1565,8 +1645,10 @@ useEffect(() => {
                     item={contactDisplayObj}
                     size={{avatar: 30,icon: 22}}
                     communicationEnable={communicationEnable}
+                    onPressEdit={() => handleContactEdit(contactDisplayObj)}
+                    onLongPressDelete={() => itemToBeDeleted(contactDisplayObj, true)}
                     navigation={navigation}
-                    disabled={true}
+                    disabled={false}
                   />
                   </View>
                 ) : (
@@ -1904,18 +1986,16 @@ useEffect(() => {
           )}
           <View style={WoDetailsStyles.spacingView} />
           {/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
-          {/* {(createContactModal || editContactModal) && (<CreateContactModal
+          {(editContactModal) && (<CreateContactModal
             handleModalContact={() => {
-              setCreateContactModal(false);
               setEditContactModal(false);
             }}
-            handleModal={createContactModal || editContactModal}
+            handleModal={editContactModal}
             cidNo={route?.params?.custNo}
-            contactObj={contactObj}
-            editData={contactObj}
-            setNewContact={setNewContact}
+            editData={editContactData}
+            setNewContact={handleEditedContact}
             editContactModal={editContactModal}
-          /> */}
+          />)}
 
           {ColorModalVisible && (<ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
@@ -2021,6 +2101,20 @@ useEffect(() => {
             refreshnewEquipment={refreshnewEquipment}
             selectedWfId={0}
           />)}
+            {contactDeleteModal && (<ContactDeleteModal
+              isDeleteModal={contactDeleteModal}
+              closeModal={closeContactDeleteModal}
+              handleDeleteItem={handleDeleteCustomerContact}
+              deleteText={'Are you sure you want to delete the contact?'}
+              deleteProgress={contactDelete}
+              deleteButtonText={Strings.DELETE}
+              deleteProgressButtonText={Strings.DELETING}
+            />)}
+            {messageModalVisible && (<ShowMessageModal
+              handleMessageModal={closeShowMessageModalhandler}
+              messageModalVisible={messageModalVisible}
+              showMessage={showMessage}
+            />)}
         </View>
       )}
     </ScrollView>

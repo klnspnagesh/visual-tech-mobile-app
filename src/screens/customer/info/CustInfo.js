@@ -82,6 +82,7 @@ import { CustomerTestIds } from '../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const CustInfo = ({ route, navigation, data }) => {
   const sono = route?.params?.wonum;
@@ -124,11 +125,13 @@ const CustInfo = ({ route, navigation, data }) => {
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [editData, setEditData] = useState();
+  const [editData, setEditData] = useState({});
   const [showHideFields, setShowHideFields] = React.useState([]);
   const uuid = useUuid();
   const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
-
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [contactDelete, setContactDelete] = useState(false);
   const orientation = HandleModeChange();
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
@@ -577,7 +580,7 @@ const fetchFormattedPhone = async (contactList) => {
         size={size}
         communicationEnable={communicationEnable}
         onPressEdit={() => handleContactEdit(item)}
-        // onLongPressDelete={() => itemToBeDeleted(item, primaryContact)}
+        onLongPressDelete={() => itemToBeDeleted(item, primaryContact)}
         navigation={navigation}
         disabled={false}
       />
@@ -608,10 +611,18 @@ const fetchFormattedPhone = async (contactList) => {
   }
 
   const handleDeleteCustomerContact = async () => {
-    await customerContactDelete(
+    setContactDelete(true);
+    const deleteResponse = await customerContactDelete(
       contactDeleteItem?.item?.customer_id,
       contactDeleteItem?.item?.contact_id,
     );
+    if(!deleteResponse?.success){
+      setContactDeleteModal(false);
+      setContactDelete(true);
+      setMessageModalVisible(true);
+      setShowMessage(deleteResponse?.reason);
+      return;
+    }
     await customerContactDeleteInLocalDb(
       contactDeleteItem?.item?.customer_id,
       contactDeleteItem?.item?.contact_id,
@@ -623,8 +634,32 @@ const fetchFormattedPhone = async (contactList) => {
       prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
      );
     }
+    setContactDelete(true);
     setContactDeleteModal(false);
   }
+
+  const closeShowMessageModalhandler = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    setContactDelete(false);
+  }
+
+  const handleCustPrimaryContact = async (item) => {
+    setCustPrimaryContact(item || {});
+  }
+
+  const navigateToCustomerContacts = () => {
+    SubNavigation({
+      to: 'CustomerContacts',
+      navigation: navigation,
+      customerIdforContact: route?.params?.custItem,
+      params: {
+        handleCustPrimaryContact,
+        customerIdforContact: route?.params?.custItem,
+        screen: 'custInfo'
+      },
+    });
+  };
 
   return (
     <ScrollView
@@ -871,19 +906,7 @@ const fetchFormattedPhone = async (contactList) => {
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.contactView}>
                       <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            SubNavigation({
-                              to: 'CustomerContacts',
-                              navigation: navigation,
-                              customerIdforContact: route?.params?.custItem,
-                              params: {
-                                getContactFromStorage,
-                                customerIdforContact: route?.params?.custItem,
-                                custinfoParam: true,
-                              },
-                            });
-                          }}>
+                        <TouchableOpacity>
                           <View style={{ marginTop: 2 }}>
                             <PersonsIcon
                               width={iconSizeValue}
@@ -897,9 +920,8 @@ const fetchFormattedPhone = async (contactList) => {
                       </View>
                       {createCnctenable === true && (
                         <TouchableOpacity
-                          onPress={() => {
-                            setCreateContactModal(!createContactModal);
-                          }}>
+                            onPress={navigateToCustomerContacts}
+                          >
                           <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                             <View style={WoDetailsStyles.servicedateView}>
                               <View style={styles.singleIcon}>
@@ -929,7 +951,7 @@ const fetchFormattedPhone = async (contactList) => {
                           size={{avatar: 30,icon: 22}}
                           communicationEnable={communicationEnable}
                           onPressEdit={() => handleContactEdit(custPrimaryContact)}
-                          // onLongPressDelete={() => itemToBeDeleted(item, primaryContact)}
+                          onLongPressDelete={() => itemToBeDeleted(custPrimaryContact, true)}
                           navigation={navigation}
                           disabled={false}
                         />
@@ -1181,9 +1203,15 @@ const fetchFormattedPhone = async (contactList) => {
                 isDeleteModal={contactDeleteModal}
                 closeModal={closeContactDeleteModal}
                 handleDeleteItem={handleDeleteCustomerContact}
-                fontSize={fontSize}
-                orientation={orientation}
                 deleteText={'Are you sure you want to delete the contact?'}
+                deleteProgress={contactDelete}
+                deleteButtonText={Strings.DELETE}
+                deleteProgressButtonText={Strings.DELETING}
+              />)}
+              {messageModalVisible && (<ShowMessageModal
+                handleMessageModal={closeShowMessageModalhandler}
+                messageModalVisible={messageModalVisible}
+                showMessage={showMessage}
               />)}
           </View>
         )}
