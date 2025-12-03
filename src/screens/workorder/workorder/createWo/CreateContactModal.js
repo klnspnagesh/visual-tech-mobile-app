@@ -1174,6 +1174,13 @@ const handleLastNameChange = text => {
             setloading={setcameraLoading}
           />
         )}
+        {contactDeleteModal && (<AttachmentDeleteModal
+          AttachmentCloseModal={closeContactDeleteModal}
+          deleteModal={contactDeleteModal}
+          attachmentItem={thumbnail}
+          attachType={attachDeleteProp.contactProfile}
+          contactProfileDelete={handleProfileDelete}
+        />)}
       </Modal>
 
       {mediaStatus && (
@@ -1269,13 +1276,6 @@ const handleLastNameChange = text => {
           </TouchableOpacity>
         </Modal>
       )}
-      {contactDeleteModal && (<AttachmentDeleteModal
-          AttachmentCloseModal={()=>closeContactDeleteModal()}
-          deleteModal={contactDeleteModal}
-          attachmentItem={thumbnail}
-          attachType={attachDeleteProp.contactProfile}
-          contactProfileDelete={()=>handleProfileDelete()}
-        />)}
     </View>
   );
 };

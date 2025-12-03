@@ -45,7 +45,14 @@ function MyTabBar({
   iconSize,
 }) {
   const translateX = useRef(new Animated.Value(0)).current;
-  const tabWidth = Dimensions.get('window').width / state.routes.length;
+
+    const [tabWidth, setTabWidth] = React.useState(Dimensions.get('window').width / state.routes.length);
+
+  const onLayout = (event) => {
+    const width = event.nativeEvent.layout.width;
+    setTabWidth(width / state.routes.length);
+  };
+
   useEffect(() => {
     Animated.spring(translateX, {
       toValue: state.index * tabWidth,
@@ -120,7 +127,9 @@ function MyTabBar({
   };
 
   return (
-    <View style={{flexDirection: 'row', position: 'relative'}}>
+    <View 
+     onLayout={onLayout}
+    style={{flexDirection: 'row', position: 'relative'}}>
       <Animated.View
         style={{
           position: 'absolute',
@@ -332,7 +341,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: 8,
     paddingBottom: 2,
-    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   }),

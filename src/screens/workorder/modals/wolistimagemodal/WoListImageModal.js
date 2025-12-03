@@ -110,7 +110,6 @@ const getReferenceTypeNameofAttach = () => {
         async (_, results) => {
           if (results.rows.length > 0) {
             const name = results.rows.item(0).name;
-            console.log('Work Order Name:', name);
             // You can use or set the name here
             setReferenceTypeName(name);
           } else {
@@ -134,7 +133,6 @@ const getReferenceTypeNameofAttach = () => {
             const Attribute = results.rows.item(0).attribute;
             const JsonAttribute = JSON.parse(Attribute)
 const name = JsonAttribute[0].step_name
-            console.log('Work Order Name:', name);
             // You can use or set the name here
              setReferenceTypeName(name);
           } else {
@@ -157,7 +155,6 @@ const name = JsonAttribute[0].step_name
         async (_, results) => {
           if (results.rows.length > 0) {
             const name = results.rows.item(0).equipment_type;
-            console.log('Work Order Name:', name);
             // You can use or set the name here
             setReferenceTypeName(name);
           } else {

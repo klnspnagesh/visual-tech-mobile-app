@@ -104,7 +104,7 @@ const CustInfo = ({ route, navigation, data }) => {
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
-    React.useState('');
+    React.useState([]);
   const [custPrimaryContact, setCustPrimaryContact] = React.useState({});
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [contactDeleteItem, setContactDeleteItem] = useState({});
@@ -758,18 +758,18 @@ const fetchFormattedPhone = async (contactList) => {
                       {customerData?.map((item, _index) => (
                         <View>
                           <View>
-                            <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:5}}>
-                            {isNameVisible && item?.name?.trim() !== '' ? (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item.name}
-                                </Text>
-                              </View>
-                            ) : null}
 
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%' }}>
+                              {isNameVisible && item?.name?.trim() !== '' && (
+                                <View style={{ width: '80%'}}>
+                                  <Text style={styles.addressView(fontSize)}>
+                                    {item?.name}
+                                  </Text>
+                                </View>
+                              )}
 
-                            <View>   
-                                <TouchableOpacity
+                               <View>
+                              <TouchableOpacity
                                   testID={CustomerTestIds.custTagAddButton}
                                   onPress={() => {
                                     setColorModalVisible(true);
@@ -790,8 +790,8 @@ const fetchFormattedPhone = async (contactList) => {
                                     />
                                   </View>
                                 </TouchableOpacity>
+                               </View>
                             </View>
-                              </View>
                                 {isPhoneVisible && item?.name && item?.telephone?.trim() !== '' && (
                               <View>
                                 <Text style={styles.addressView(fontSize)}>
@@ -921,7 +921,8 @@ const fetchFormattedPhone = async (contactList) => {
                         Primary contact:
                       </Text>
 
-                      {custPrimaryContact && Object.keys(custPrimaryContact).length > 0 ? (
+                      {custPrimaryContact && Object.keys(custPrimaryContact).length > 0 &&
+                      (custPrimaryContact?.name || custPrimaryContact?.first_name) ? (
                         <View style={{paddingHorizontal: 4}}>
                         <ContactCard
                           item={custPrimaryContact}
@@ -946,7 +947,9 @@ const fetchFormattedPhone = async (contactList) => {
                       </Text>
                     
                       <FlatList
-                        data={customerAllContactsList.slice(0, 3)}
+                        data={customerAllContactsList
+                          ?.filter(item => item?.name || item?.first_name)
+                          .slice(0, 3)}
                         renderItem={({ item }) =>
                           RenderContactItem({
                             item,
@@ -1256,9 +1259,9 @@ const styles = StyleSheet.create({
   addressView: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // letterSpacing: 0.5,
     color: Colors.black2,
     marginLeft: 5,
+    width:'90%'
     // marginTop: 1,
   }),
   grayImg: iconSize => ({
@@ -1276,4 +1279,5 @@ const styles = StyleSheet.create({
     paddingLeft: paddingValues.PADDING_10,
     margin: 1,
   }),
+  
 });
