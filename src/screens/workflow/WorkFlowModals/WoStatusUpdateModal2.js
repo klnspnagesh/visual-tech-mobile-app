@@ -50,6 +50,7 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 
 const WoStatusUpdateModal2 = ({
@@ -74,7 +75,7 @@ const WoStatusUpdateModal2 = ({
   const [search, setSearch] = useState('');
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
-
+  const {woDetails,setWoDetails} = useTabData();
   const {width: screenWidth} = useWindowDimensions();
   const ITEM_WIDTH = 120;
   const ITEM_MARGIN = 10;
@@ -131,6 +132,11 @@ const WoStatusUpdateModal2 = ({
           }
 
           if (res?.success) {
+            EventRegister.emit(
+              'Wo status change',
+              newstatus,
+            );
+            setWoDetails({...woDetails,status: newstatus});
             setPrvS(res?.data?.status);
             handleWoStatusFun(res);
             saveUserInLocalStorageAsync(true, 'GOBACKHOME');

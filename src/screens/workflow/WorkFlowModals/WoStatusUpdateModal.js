@@ -46,6 +46,7 @@ import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows'
 import Search from '../../workorder/search/Search';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -58,7 +59,7 @@ const WoStatusUpdateModal = ({
   route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-
+  const {woDetails,setWoDetails} = useTabData();
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -177,6 +178,11 @@ const WoStatusUpdateModal = ({
         }
 
         if (res?.success) {
+          EventRegister.emit(
+            'Wo status change',
+            newstatus,
+          );
+          setWoDetails({...woDetails, status: newstatus});
           handleNewStatusPush(res);
           handleModal(!modalVisible);
           handleWorkFlowHeaderModal();

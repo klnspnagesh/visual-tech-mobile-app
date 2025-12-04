@@ -90,6 +90,7 @@ export const Status = {
   NONE: 'none',
   AUTO: 'auto',
 };
+export const completedStatus = ['Completed','COMPL'];
 export const BASE64 = 'base64';
 export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',

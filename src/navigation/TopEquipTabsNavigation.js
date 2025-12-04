@@ -33,6 +33,7 @@ import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -52,6 +53,7 @@ function MyTabBar({
     const width = event.nativeEvent.layout.width;
     setTabWidth(width / state.routes.length);
   };
+    const Orientation = HandleModeChange();
 
   useEffect(() => {
     Animated.spring(translateX, {
@@ -176,7 +178,7 @@ function MyTabBar({
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={styles.tabContainer(isFocused)}>
+            style={[styles.tabContainer,{flexDirection:Orientation === Varaitions.LANDSCAPE ? 'row' : 'column'}]}>
             {getLabelIcon(label, isFocused)}
 
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
@@ -337,13 +339,13 @@ const styles = StyleSheet.create({
     // width: '100%',
     backgroundColor: Colors.white,
   },
-  tabContainer: isFocused => ({
+  tabContainer: {
     flex: 1,
     marginTop: 8,
     paddingBottom: 2,
     justifyContent: 'center',
     alignItems: 'center',
-  }),
+  },
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),

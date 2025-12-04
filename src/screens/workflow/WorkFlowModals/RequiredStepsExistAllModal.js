@@ -29,11 +29,26 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 const Close = '../../../assets/Images/CloseOverlay.png';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import { EventRegister } from 'react-native-event-listeners';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const RequiredStepsExistAllModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
+  const {woDetails,setWoDetails} = useTabData();
+  const forciblyCompletesAll = async () => {
+    await props?.forciblyCompletesAll(
+      props?.wflows,
+      props?.work_order_id,
+      props?.status,
+    );
+    EventRegister.emit(
+      'Wo status change',
+      props?.status,
+    );
+    setWoDetails({...woDetails, status: props?.status});
+  };
   return (
     <View>
       <Modal
@@ -116,13 +131,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       </TouchableOpacity>
                       {props?.requiredCount === 0 ? (
                         <TouchableOpacity
-                          onPress={async () => {
-                            await props?.forciblyCompletesAll(
-                              props?.wflows,
-                              props?.work_order_id,
-                              props?.status,
-                            );
-                          }}>
+                          onPress={forciblyCompletesAll}>
                           <View style={styles.confirmNoBlur}>
                             <Text style={styles.cancelTxt(fontSize)}>
                               Confirm

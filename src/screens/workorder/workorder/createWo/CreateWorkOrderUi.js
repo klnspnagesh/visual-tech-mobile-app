@@ -3666,9 +3666,9 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         isDeleteModal={contactDeleteModal}
         closeModal={handleContactDeleteModal}
         handleDeleteItem={deletePrimaryContact}
-        fontSize={fontSize}
-        orientation={orientation}
         deleteText={'Are you sure you want to remove the contact?'}
+        deleteButtonText={Strings.REMOVE}
+        deleteProgressButtonText={Strings.REMOVE1}
       />)}
     </>
   );

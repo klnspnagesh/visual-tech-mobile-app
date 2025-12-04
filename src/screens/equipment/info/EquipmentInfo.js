@@ -56,10 +56,12 @@ import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
+  const { statusData } = useTabData();
   const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
   const [eqptAdditionalFields, seteqptAdditionalFields] = useState(true);
@@ -402,7 +404,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 </View>
                 <View
                   pointerEvents={
-                    route?.params?.status === 'Completed' ? 'none' : 'auto'
+                    statusData?.complete_status == 1 ? 'none' : 'auto'
                   }>
                   {isInMemoryBoard ? (
                     <TouchableOpacity
@@ -533,7 +535,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     <View
                       style={{ alignItems: 'flex-end' }}
                       pointerEvents={
-                        route?.params?.status === 'Completed' ? 'none' : 'auto'
+                        statusData?.complete_status == 1 ? 'none' : 'auto'
                       }>
                       <TouchableOpacity
                         testID={EquipmentTestIds.equipInfoTagAdd}

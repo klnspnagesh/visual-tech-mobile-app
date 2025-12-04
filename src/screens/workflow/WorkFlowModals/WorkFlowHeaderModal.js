@@ -17,7 +17,7 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
-import {Status, TAGSEARCH} from '../../../utils/constants';
+import {ORIGINALWOMASTERFIELDS, Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
@@ -38,6 +38,7 @@ import RequiredIcon from '../../../assets/Images/Required.svg';
 import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -49,6 +50,7 @@ const WorkFlowHeaderModal = ({
   handleNewStatusPush,
   EsLintIssues,
   title,
+  showHideFields,
 }) => {
   let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
@@ -64,6 +66,8 @@ const WorkFlowHeaderModal = ({
   const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = useState('');
   const [sharingModal, setSharingModal] = useState(false);
+  const statusPreference =
+          showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   EsLintIssues && handleClick;
   const handleClick = () => {
     handleWorkFlowHeaderModal();
@@ -152,42 +156,36 @@ const WorkFlowHeaderModal = ({
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
-                <View
-                  pointerEvents={
-                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
-                  }>
-                  <TouchableOpacity onPress={handleUpdateStatus}>
-                    <View style={ToggleSwitchStyles.headerModal}>
-                      <View>
-                        {JobStatusValue === Status.COMPLETED ? (
-                          <GreytatusIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        ) : (
-                          <StatusIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        )}
-                      </View>
+                {statusPreference?.view &&
+                  (
+                    <View
+                      pointerEvents={
+                        (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
+                      }>
+                      <TouchableOpacity onPress={handleUpdateStatus}
+                        style={{ opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1 }}
+                      >
+                        <View style={ToggleSwitchStyles.headerModal}>
+                          <View>
+                            <StatusIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                            />
+                          </View>
 
-                      <Text
-                        style={
-                          JobStatusValue === Status.COMPLETED
-                            ? ToggleSwitchStyles.sharetxtNext(fontSize)
-                            : styles.shareText(fontSize)
-                        }>
-                        Update Status
-                      </Text>
+                          <Text style={styles.shareText(fontSize)}>
+                            Update Status
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
                     </View>
-                  </TouchableOpacity>
-                </View>
+                  )
+                }
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={
-                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
+                    JobStatusValue?.complete_status == 1 ? 'none' : 'auto'
                   }>
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
@@ -207,7 +205,7 @@ const WorkFlowHeaderModal = ({
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
-                  pointerEvents={JobStatusValue === Status.COMPLETED ? 'none' : 'auto'}>
+                  pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
@@ -293,7 +291,7 @@ const WorkFlowHeaderModal = ({
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
-        status={route?.jobStatus}
+        status={status?.status}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}

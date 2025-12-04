@@ -25,6 +25,7 @@ import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import Strings from '../../../../utils/Strings';
 
 
 const NumericTypeComponent = ({item, handleCheckbox, route, sono , navigation,
@@ -1750,6 +1751,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           }}
                           messageModalVisible={messageModalVisible}
                           showMessage={showMessage}
+                          multipleActions={false}
+                          primaryResponseButton={Strings.BTNPOSITIVE}
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
           isVisible={seperateTimeModalIsVisible}

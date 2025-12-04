@@ -71,6 +71,7 @@ import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 const DynamicHeader = ({
   route,
   navigation,
@@ -81,6 +82,7 @@ const DynamicHeader = ({
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
+  const {woDetails,statusData,setStatusData,showHideFields} = useTabData();
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
@@ -88,7 +90,6 @@ const DynamicHeader = ({
   const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
   const [cameraModalVisible, setcameraModalVisible] = useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] = useState(false);
-  const [statusData, setStatusData] = useState('');
   const [cameraLoading, setcameraLoading] = useState(false);
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [RecVideo, setRecVideo] = useState(false);
@@ -115,9 +116,9 @@ const DynamicHeader = ({
             for (let i = 0; i < results.rows.length; i++) {
               statusData.push(results.rows.item(i));
             }
-            setStatusData(statusData[0]?.color);
+            setStatusData(statusData[0]);
           } else {
-            setStatusData('');
+            setStatusData({});
           }
         },
         (_, error) => {
@@ -128,10 +129,19 @@ const DynamicHeader = ({
     });
   };
 
-useEffect(() => {
-    getStatusData(route?.jobStatus);
+  useEffect(() => {
+    getStatusData(woDetails?.status || route?.jobStatus);
     fetchWoName(route?.interfacenumber || route?.sono);
-  }, [route?.jobStatus]);
+    const listener = EventRegister.addEventListener(
+      'Wo status change',
+      (updatedStatus) => {
+        getStatusData(updatedStatus);
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, [route,woDetails?.status]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -499,7 +509,7 @@ const navigateToCustomerScreen = () => {
 
   const RenderTitleAction = () => {
 
-    if (route?.jobStatus === Status.COMPLETED) return <View />;
+    if (statusData?.complete_status == 1) return <View />;
 
     switch (title) {
       case Strings.WODETAIL:
@@ -524,8 +534,8 @@ const navigateToCustomerScreen = () => {
       case Strings.WORKFLOW:
         return (
            <View
-              pointerEvents={route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'}
-              style={{ opacity: route?.jobStatus === Status.COMPLETED ? 0.5 : 1 }}>
+              pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}
+              style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
               <TouchableOpacity
                 testID={WorkflowsTestIds.addWorkflowsButton}
                 onPress={navigateToAddWorkflowScreen}
@@ -536,7 +546,7 @@ const navigateToCustomerScreen = () => {
                   color={Colors.shadow}
                   style={styles.filterMain(
                     iconSize,
-                    route?.jobStatus === Status.COMPLETED
+                    statusData?.complete_status == 1
                   )}
                 />
               </TouchableOpacity>
@@ -674,9 +684,9 @@ const navigateToCustomerScreen = () => {
               marginRight: 1,
               marginTop: 3,
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: !statusData ? Colors.blue7 : statusData,
+              color: !statusData?.color ? Colors.blue7 : statusData?.color,
             }}>
-            {route?.jobStatus}
+            {woDetails?.status || statusData?.status}
           </Text>
         </View>
       </View>
@@ -705,10 +715,11 @@ const navigateToCustomerScreen = () => {
         handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
         navigation={navigation}
         route={route}
-        status={route?.jobStatus}
+        status={statusData}
         sono={route?.sono}
         title={title}
         handleNewStatusPush={handleNewStatusPush}
+        showHideFields={showHideFields}
       />
       <DetailHeaderModal
         handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
@@ -721,6 +732,8 @@ const navigateToCustomerScreen = () => {
         title={title}
         reference_type={notesTagsTypes.work_order}
         reference_id={route?.sono}
+        status={statusData}
+        showHideFields={showHideFields}
       />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal

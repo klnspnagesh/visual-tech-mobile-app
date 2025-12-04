@@ -48,6 +48,10 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'SET_WO_TECHNICIANS', payload: WoTechinicians});
   };
 
+  const setStatusData = data => {
+    dispatch({type: 'SET_STATUS_DATA', payload: data});
+  };
+
   const setWorkOrderList = workOrderList => {
     if (typeof workOrderList === 'function') {
       dispatch({
@@ -220,6 +224,7 @@ const contextValue = {
       setWoDetails,
       setWoData,
       setWoTechinicians,
+      setStatusData,
       setWorkOrderList,
       setAdditionalFieldsRes,
       setcontactDisplayObj,
