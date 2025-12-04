@@ -52,6 +52,7 @@ const PdfComView = ({route, navigation}) => {
   const [isInitialized, setIsInitialized] = useState(false);
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [messageModalActions, setMessageModalActions] = useState({});
 
   useEffect(() => {
     getVersionCode();
@@ -336,6 +337,11 @@ const PdfComView = ({route, navigation}) => {
                 {stepsList}
               </Text>
             );
+            setMessageModalActions({
+              multipleActions: false,
+              primaryResponseButton: Strings.BTNPOSITIVE,
+              secondaryResponseButton: null,
+            })
             setMessageModalVisible(true);
             return {
               success: false,
@@ -388,6 +394,11 @@ const PdfComView = ({route, navigation}) => {
                 {stepsList}
               </Text>
             );
+            setMessageModalActions({
+              multipleActions: false,
+              primaryResponseButton: Strings.BTNPOSITIVE,
+              secondaryResponseButton: null,
+            })
             setMessageModalVisible(true);
             return {
               success: false,
@@ -1543,6 +1554,41 @@ MathTruncHandler(inputitem?.workorder_step_id),
       },
     })
 
+  const checkIfPdfModified = async () => {
+    try {
+      const changed = await readerRef.current?.hasChange();
+      return changed;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const handleBackButton = async () => {
+    const changed = await checkIfPdfModified();
+    if(changed){
+      setShowMessage('There are unsaved changes within the PDF. Would you like to discard them?');
+      setMessageModalActions({
+        multipleActions: true,
+        primaryResponseButton: Strings.DISCARD,
+        secondaryResponseButton: Strings.BTNNEGITIVE,
+      })
+      setMessageModalVisible(true);
+    }else{
+      handleBackNavigation();
+    }
+  };
+
+  const handleBackNavigation = () => {
+    navigation.goBack();
+    saveFlagForTabRender(true);
+  };
+
+  const closeMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    setMessageModalActions({});
+  }
+
   if (!isInitialized || !filedPath) {
     return (
       <SafeAreaView
@@ -1559,10 +1605,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           ? route?.params?.fileName
           : 'Pdf Screen'
         }
-        onBackPress={() => {
-          navigation.goBack();
-          saveFlagForTabRender(true);
-        }}
+        onBackPress={handleBackButton}
       />
       <CPDFReaderView
         ref={readerRef}
@@ -1574,12 +1617,13 @@ MathTruncHandler(inputitem?.workorder_step_id),
         onError={error => console.error('Error loading PDF:', error)}
       />
       <ShowMessageModal
-        handleMessageModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-        }}
+        handleMessageModal={handleBackNavigation}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
+        multipleActions={messageModalActions?.multipleActions}
+        primaryResponseButton={messageModalActions?.primaryResponseButton}
+        secondaryResponseButton={messageModalActions?.secondaryResponseButton}
+        closeModal={closeMessageModal}
       />
     </SafeAreaView>
   );

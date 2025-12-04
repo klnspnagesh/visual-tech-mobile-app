@@ -780,6 +780,9 @@ const AddEquipment = ({route, navigation}) => {
           getWoEquipmentList();
           getCustomerEquipmentList(route);
         }}
+        multipleActions={true}
+        primaryResponseButton={Strings.REMOVE}
+        secondaryResponseButton={Strings.BTNNEGITIVE}
       />)}
     </SafeAreaView>
   );

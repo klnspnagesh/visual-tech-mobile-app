@@ -371,6 +371,7 @@ export default {
   ENTERINPTTITLE: 'Enter Title',
   ENTERINPDESC: 'Enter Description.',
   FIELDSNOTEMPTY: 'Fields Should Not Be Empty',
+  CONTINUEEDITING: 'continue editing',
 
   //Library
   RECENTLYVIEWD: 'Recently Viewed Items',

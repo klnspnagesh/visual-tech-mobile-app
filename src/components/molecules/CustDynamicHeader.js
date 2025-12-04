@@ -473,7 +473,7 @@ const renderNameView = useCallback(
             ? '100%'                       // FULL WIDTH for tablets
             : orientation === Varaitions.LANDSCAPE
               ? 'auto'
-              : '60%'
+              : '70%'
         }
       ]}
     >
@@ -549,7 +549,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24}/>
+            <EditPencilIcon width={24} height={24} style={styles.titleView}/>
           </Pressable>
         );
 
@@ -565,6 +565,11 @@ const renderNameView = useCallback(
           <Pressable testID="CustEqptAdd" onPress={handleAddEquipmentPress}>
             <AddIcon width={24} height={24} style={{marginRight:10}} />
           </Pressable>
+        );
+
+      case Strings.TITLECUSTSETTINGS:
+        return (
+        <View style={styles.custSettingsView}></View>
         );
 
       default:
@@ -700,9 +705,17 @@ iconsView: {
   height: 30,
   justifyContent: 'center',
   alignItems: 'center',
-  paddingHorizontal: 8,
+  paddingHorizontal: 4,
 },
   centerContainer: {
   height: 30,
 },
+  custSettingsView: {
+    height: 24,
+    width: 24,
+    marginRight: 10,
+  },
+  titleView:{
+    marginRight: 10,
+  }
 });

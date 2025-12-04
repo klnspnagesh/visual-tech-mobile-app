@@ -17,6 +17,9 @@ const ShowMessageModal = ({
     showMessage,
     type,
     closeModal,
+    multipleActions,
+    primaryResponseButton,
+    secondaryResponseButton,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -41,11 +44,11 @@ const ShowMessageModal = ({
                     </Text>
                   </ScrollView>
                   <View style={{flexDirection: 'row',justifyContent: JustifyContentProps.CONTENTCENTER}}>
-                  {type === 'equipmentDelete' &&
+                  {multipleActions &&
                     <View style={styles.customButtonView}>
                     <CustomButton
                       btnStyle={styles.cancelButton}
-                      text={Strings.BTNNEGITIVE}
+                      text={secondaryResponseButton}
                       onClick={closeModal}
                       textStyle={styles.buttonText2(fontSize)}
                     />
@@ -54,7 +57,7 @@ const ShowMessageModal = ({
                   <View style={styles.customButtonView}>
                     <CustomButton
                       btnStyle={styles.cancelButton}
-                      text={type === 'equipmentDelete' ? Strings.REMOVE : Strings.BTNPOSITIVE}
+                      text={primaryResponseButton}
                       onClick={handleMessageModal}
                       textStyle={styles.buttonText2(fontSize)}
                     />

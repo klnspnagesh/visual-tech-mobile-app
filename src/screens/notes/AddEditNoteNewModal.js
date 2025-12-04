@@ -709,6 +709,8 @@ const getEnablevalues = async () => {
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
         />
       )}
     </Modal>

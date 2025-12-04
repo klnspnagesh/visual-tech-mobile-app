@@ -2115,6 +2115,8 @@ useEffect(() => {
               handleMessageModal={closeShowMessageModalhandler}
               messageModalVisible={messageModalVisible}
               showMessage={showMessage}
+              multipleActions={false}
+              primaryResponseButton={Strings.BTNPOSITIVE}
             />)}
         </View>
       )}
