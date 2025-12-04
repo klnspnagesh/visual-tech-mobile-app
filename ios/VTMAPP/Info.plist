@@ -103,6 +103,11 @@
 	</array>
 	<!-- <key>UIRequiresFullScreen</key>
 	<true/> -->
+	<key>LSApplicationQueriesSchemes</key>
+<array>
+    <string>tel</string>
+    <string>telprompt</string>
+</array>
 	<key>UIStatusBarStyle</key>
 	<string></string>
 	<key>UISupportedInterfaceOrientations</key>
