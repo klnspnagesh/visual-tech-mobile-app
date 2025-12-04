@@ -2076,7 +2076,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     const SectionFooterItems = () => {
       return (
         <>
-          {workflows.length > 0 && (
+          {(workflows.length > 0 && statusPreference?.view) && (
             <View
               pointerEvents={
                 statusData?.complete_status == 1 ? Status.NONE : Status.AUTO

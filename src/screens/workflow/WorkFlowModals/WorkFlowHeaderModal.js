@@ -156,27 +156,31 @@ const WorkFlowHeaderModal = ({
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
-                <View
-                  pointerEvents={
-                    (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
-                  }>
-                  <TouchableOpacity onPress={handleUpdateStatus}
-                  style={{opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1}}
-                  >
-                    <View style={ToggleSwitchStyles.headerModal}>
-                      <View>
-                          <StatusIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                      </View>
+                {statusPreference?.view &&
+                  (
+                    <View
+                      pointerEvents={
+                        (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
+                      }>
+                      <TouchableOpacity onPress={handleUpdateStatus}
+                        style={{ opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1 }}
+                      >
+                        <View style={ToggleSwitchStyles.headerModal}>
+                          <View>
+                            <StatusIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                            />
+                          </View>
 
-                      <Text style={styles.shareText(fontSize)}>
-                        Update Status
-                      </Text>
+                          <Text style={styles.shareText(fontSize)}>
+                            Update Status
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
                     </View>
-                  </TouchableOpacity>
-                </View>
+                  )
+                }
 
                 <View
                   style={ToggleSwitchStyles.headerModal}

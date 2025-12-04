@@ -424,29 +424,30 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                {(status?.complete_status == 1  || !statusPreference?.view) ? (
-                  <View style={DetailModalStyles.headerModal}>
-                    <GreytatusIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
-
-                    <Text style={DetailModalStyles.sharetxtcomplete(fontSize)}>
-                      Update Status
-                    </Text>
-                  </View>
-                ) : (
-                  <TouchableOpacity onPress={handleUpdateStatus}>
+                {statusPreference?.view && (
+                  status?.complete_status == 1 ? (
                     <View style={DetailModalStyles.headerModal}>
-                      <StatusIcon
+                      <GreytatusIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                      <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      <Text style={DetailModalStyles.sharetxtcomplete(fontSize)}>
                         Update Status
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity onPress={handleUpdateStatus}>
+                      <View style={DetailModalStyles.headerModal}>
+                        <StatusIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                        <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                          Update Status
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  )
                 )}
 
                 <View style={DetailModalStyles.headerModal}>
