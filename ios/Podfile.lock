@@ -1432,7 +1432,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-compressor (1.12.0):
+  - react-native-compressor (1.13.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3008,7 +3008,7 @@ SPEC CHECKSUMS:
   react-native-background-downloader: 7a76696349e775fabe8e140cd4e9eff46bbce0c5
   react-native-cameraroll: d4bf8b5779bd092f657b6ff4ee7b5594a7b9ac8c
   react-native-compdfkit-pdf: 23e63c8ef04a463f73695592ca751b8b8d40ceb0
-  react-native-compressor: ba0d17435ea5afa142e9593fec98d189fb775244
+  react-native-compressor: e5d28c8962d4d32e1739d5ded307822127eb611f
   react-native-document-picker: 83d9d2da9f2708162da3b92b87421182425e4487
   react-native-document-scanner-plugin: a852d8a2591da259a5610055c1f0fb58e3f40693
   react-native-exif: 920a3f36bff72631a5ce8f416b657e12f67e42c8
