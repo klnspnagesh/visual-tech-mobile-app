@@ -169,12 +169,17 @@ export const fetchNormalizedWorkflows = async (sono) => {
         });
 
         // ---- 3b. Convert steps to a TREE NODE FORMAT ----------------------
-        const convertToNode = (stepId) => {
-          const step = stepsById[stepId];
+        const convertToNode = (id) => {
+          // NEW: Sort childrenIds by line_number before recursing
+          const sortedChildrenIds = stepsById[id].childrenIds.sort((a, b) => {
+            const lineA = stepsById[a]?.line_number ?? Infinity;
+            const lineB = stepsById[b]?.line_number ?? Infinity;
+            return lineA - lineB;
+          });
 
           return {
-            id: stepId,
-            children: step.childrenIds.map(convertToNode),
+            id,
+            children: sortedChildrenIds.map(convertToNode),
           };
         };
 
@@ -186,7 +191,15 @@ export const fetchNormalizedWorkflows = async (sono) => {
         );
 
         // ---- 3d. Build final recursive tree -------------------------------
-        stepsByWorkflowId[wfId] = topLevelIds.map(convertToNode);
+
+        // NEW: Sort topLevelIds by line_number
+        const sortedTopLevelIds = topLevelIds.sort((a, b) => {
+          const lineA = stepsById[a]?.line_number ?? Infinity;
+          const lineB = stepsById[b]?.line_number ?? Infinity;
+          return lineA - lineB;
+        });
+
+       stepsByWorkflowId[wfId] =  sortedTopLevelIds.map(convertToNode);
 
 
 
@@ -397,10 +410,19 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
     // -----------------------------------------------------------------------
     // STEP 5: Build tree format (recursive)
     // -----------------------------------------------------------------------
-    const convertToNode = (id) => ({
-      id,
-      children: stepsById[id].childrenIds.map(convertToNode),
-    });
+    const convertToNode = (id) => {
+      // NEW: Sort childrenIds by line_number before recursing
+      const sortedChildrenIds = stepsById[id].childrenIds.sort((a, b) => {
+        const lineA = stepsById[a]?.line_number ?? Infinity;
+        const lineB = stepsById[b]?.line_number ?? Infinity;
+        return lineA - lineB;
+      });
+
+      return {
+        id,
+        children: sortedChildrenIds.map(convertToNode),
+      };
+    };
 
     // top-level = steps with no parent OR type === "Create Series"
     const topLevelIds = stepIds.filter(
@@ -409,8 +431,15 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
         stepsById[id].type === "Create Series"
     );
 
+    // NEW: Sort topLevelIds by line_number
+    const sortedTopLevelIds = topLevelIds.sort((a, b) => {
+      const lineA = stepsById[a]?.line_number ?? Infinity;
+      const lineB = stepsById[b]?.line_number ?? Infinity;
+      return lineA - lineB;
+    });
+
     const stepsByWorkflowId = {
-      [wfId]: topLevelIds.map(convertToNode),
+      [wfId]: sortedTopLevelIds.map(convertToNode),
     };
 
     // -----------------------------------------------------------------------
@@ -613,11 +642,17 @@ export const fetchIncompleteNormalizedWorkflows = async (
         });
 
         // 2) convert to tree nodes like fetchNormalizedWorkflows
-        const convertToNode = (stepId) => {
-          const step = stepsById[stepId];
+        const convertToNode = (id) => {
+          // NEW: Sort childrenIds by line_number before recursing
+          const sortedChildrenIds = stepsById[id].childrenIds.sort((a, b) => {
+            const lineA = stepsById[a]?.line_number ?? Infinity;
+            const lineB = stepsById[b]?.line_number ?? Infinity;
+            return lineA - lineB;
+          });
+
           return {
-            id: stepId,
-            children: (step.childrenIds || []).map(convertToNode),
+            id,
+            children: sortedChildrenIds.map(convertToNode),
           };
         };
 
@@ -625,7 +660,14 @@ export const fetchIncompleteNormalizedWorkflows = async (
           stepsById[id].series_number == null || stepsById[id].type === "Create Series"
         );
 
-        stepsByWorkflowId[wfId] = topLevelIds.map(convertToNode);
+        // NEW: Sort topLevelIds by line_number
+        const sortedTopLevelIds = topLevelIds.sort((a, b) => {
+          const lineA = stepsById[a]?.line_number ?? Infinity;
+          const lineB = stepsById[b]?.line_number ?? Infinity;
+          return lineA - lineB;
+        });
+
+       stepsByWorkflowId[wfId] =  sortedTopLevelIds.map(convertToNode);
 
         // Push workflow (identical structure)
         workflows.push({
@@ -823,11 +865,17 @@ export const fetchNonCompletedNormalizedWorkflows = async (
 
         // Keep only top-level nodes
        // 2) convert to tree nodes like fetchNormalizedWorkflows
-        const convertToNode = (stepId) => {
-          const step = stepsById[stepId];
+        const convertToNode = (id) => {
+          // NEW: Sort childrenIds by line_number before recursing
+          const sortedChildrenIds = stepsById[id].childrenIds.sort((a, b) => {
+            const lineA = stepsById[a]?.line_number ?? Infinity;
+            const lineB = stepsById[b]?.line_number ?? Infinity;
+            return lineA - lineB;
+          });
+
           return {
-            id: stepId,
-            children: (step.childrenIds || []).map(convertToNode),
+            id,
+            children: sortedChildrenIds.map(convertToNode),
           };
         };
 
@@ -835,7 +883,14 @@ export const fetchNonCompletedNormalizedWorkflows = async (
           stepsById[id].series_number == null || stepsById[id].type === "Create Series"
         );
 
-        stepsByWorkflowId[wfId] = topLevelIds.map(convertToNode);
+        // NEW: Sort topLevelIds by line_number
+        const sortedTopLevelIds = topLevelIds.sort((a, b) => {
+          const lineA = stepsById[a]?.line_number ?? Infinity;
+          const lineB = stepsById[b]?.line_number ?? Infinity;
+          return lineA - lineB;
+        });
+
+       stepsByWorkflowId[wfId] =  sortedTopLevelIds.map(convertToNode);
 
         // PUSH WORKFLOW
         workflows.push({

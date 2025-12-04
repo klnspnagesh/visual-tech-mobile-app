@@ -755,7 +755,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
             sections={processedWorkflows}
-            keyExtractor={(item) => item.id}
+            keyExtractor={keyExtractor}
             renderSectionHeader={SectionRenderHeader}
             renderItem={({ item }) => <SectionRenderItems item={item} />}
             initialNumToRender={8}
@@ -771,6 +771,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             style={WorkFlowStyles.mainView}
             contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0 }}
             onScrollToIndexFailed={() => { }}
+            ListEmptyComponent={SectionEmptyItems}
+            ListFooterComponent={SectionFooterItems}
+            automaticallyAdjustKeyboardInsets={true}
           />
         </View>
 

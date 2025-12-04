@@ -29,7 +29,7 @@ import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/Common
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { checkNumberOrString } from '../../../services/WorkOrderService';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const AddEquipmentCard = ({
@@ -44,7 +44,6 @@ const AddEquipmentCard = ({
   type,
   addToCurrentEquipments,
   removeFromCurrentEquipments,
-  workorder_step_id,
   creation_type,
   custNo,
   getCustomerEquipmentList,
@@ -77,7 +76,7 @@ const AddEquipmentCard = ({
               `UPDATE work_order_workflow
                    SET equipment_id = ?
                    WHERE work_order_workflow_id = ?`,
-              ['', MathTruncHandler(woWfIds[i])],
+              ['', MathTruncStringHandler(woWfIds[i])],
               () => {
                 resolve({
                   success: true,
@@ -135,13 +134,13 @@ const AddEquipmentCard = ({
             `UPDATE work_order_workflow
              SET equipment_id = ?
              WHERE work_order_workflow_id = ?`,
-            [Number(item?.equipment_id), Number(woWfId)],
+            [Number(item?.equipment_id), MathTruncStringHandler(woWfId)],
             (tx, updateResults) => {
               if (updateResults.rowsAffected > 0) {
                 tx.executeSql(
                   `SELECT * FROM work_order_equipment
                    WHERE equipment_id = ? AND work_order_id = ?`,
-                  [Number(item?.equipment_id), Number(sono)],
+                  [Number(item?.equipment_id), MathTruncStringHandler(sono)],
                   (tx, selectResults) => {
                     if (selectResults.rows.length <= 0) {
                       tx.executeSql(
@@ -150,7 +149,7 @@ const AddEquipmentCard = ({
                          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
                         [
                           item?.equipment_id,
-                          sono,
+                          MathTruncStringHandler(sono),
                           item?.sponsor_id,
                           item?.created_date || 'not available',
                           '',
@@ -174,7 +173,7 @@ const AddEquipmentCard = ({
         setWorkOrderList,
         Number(woWfId),
         item,
-        Number(workorder_step_id)
+        sono,
       );
   
       navigation.goBack();

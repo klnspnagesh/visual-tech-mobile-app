@@ -584,7 +584,6 @@ const AddEquipment = ({route, navigation}) => {
       type={'custEpmnt'}
       addToCurrentEquipments={addToCurrentEquipments}
       creation_type={route?.params.creation_type}
-      workorder_step_id={route?.params?.workorder_step_id}
       custNo={route?.params?.custNo}
       getCustomerEquipmentList={getCustomerEquipmentList}
       getWoWfEquipmentList={getWoWfEquipmentList}

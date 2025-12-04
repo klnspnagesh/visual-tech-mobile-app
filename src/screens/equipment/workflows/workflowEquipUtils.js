@@ -4,6 +4,7 @@ import {
 } from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
+import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 
 const completeNonRequiredwoStep = async (item, stepFlag) => {
   try {
@@ -17,19 +18,29 @@ export const createWorkflowEquipFun = async (
   setWorkOrderList,
   woWfId,
   item,
-  workorder_step_id
+  sono
 ) => {
   try{
-  const { updateWorkflowArray, completeStep, stepsById } = useWorkflowDataStore.getState();
-  updateWorkflowArray(
-    woWfId,
-    "Equipments",
-    list => [...list, item]
-  );
-  completeStep(workorder_step_id);
-  await updateStepComplete(workorder_step_id, false);
-  const specificStep = stepsById[workorder_step_id];
-  await processWorkflowCompletion(specificStep, woWfId);
+  const { updateWorkflowArray, updateStep, stepsById } = useWorkflowDataStore.getState();
+  const workflowSteps = await getWorkflowStepsForEquipment(item?.equipment_id, woWfId, sono);
+    if (!workflowSteps.length) {
+      updateWorkflowArray(
+        woWfId,
+        "Equipments",
+        list => [...list, item]
+      );
+      return;
+    }
+    const workorder_step_id = workflowSteps?.[0]?.work_order_workflow_step_id;
+    updateWorkflowArray(
+      woWfId,
+      "Equipments",
+      list => [...list, item]
+    );
+    updateStep(workorder_step_id, { step_complete: 1 });
+    await updateStepComplete(workorder_step_id, false);
+    const specificStep = stepsById[workorder_step_id];
+    await processWorkflowCompletion(specificStep, woWfId);
 
   if (setWorkOrderList) {
     setWorkOrderList(prevList => {

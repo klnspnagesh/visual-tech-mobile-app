@@ -14,7 +14,7 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
           VALUES (?, ?, ?, ?, ?, ?, ? , ?)`,
         [
           dataObj?.equipment_id,
-          workorder,
+          MathTruncStringHandler(workorder),
           sponcer_id,
           dataObj?.created_date || 'not available',
           '',
@@ -95,7 +95,7 @@ export const updateWorkFlowEquipment = async (
       db.transaction(tx => {
         tx.executeSql(
           'UPDATE work_order_workflow SET equipment_id=? WHERE work_order_workflow_id=? AND work_order_id=?',
-          [equipmentId, woWorkflowId, workOrder],
+          [equipmentId, MathTruncStringHandler(woWorkflowId), MathTruncStringHandler(workOrder)],
           async (_, results) => {
             resolve(); // Resolve the Promise when the transaction is successful
           },
@@ -589,9 +589,9 @@ export const updateWorkorderEquipmentOffline = async (
               userId,
               dataObj?.modified_by, // modified_by
               transID,
-              workorder,
+              MathTruncStringHandler(workorder),
               dataObj?.equipment_id,
-              workorder,
+              MathTruncStringHandler(workorder),
             ],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
@@ -766,7 +766,7 @@ export const deleteEquipmentByIdLocal = (
 
       tx.executeSql(
         'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
-        [equipmentId, workOrderId],
+        [equipmentId, MathTruncStringHandler(workOrderId)],
         (tx, deleteResults) => {
             resolve({
               success: true,
