@@ -1331,9 +1331,9 @@ const fetchFormattedPhone = async (contactList) => {
         isDeleteModal={contactDeleteModal}
         closeModal={closeContactDeleteModal}
         handleDeleteItem={deletePrimaryContact}
-        fontSize={fontSize}
-        orientation={orientation}
         deleteText={'Are you sure you want to remove the contact?'}
+        deleteButtonText={Strings.REMOVE}
+        deleteProgressButtonText={Strings.REMOVE1}
       />)}
     </KeyboardAvoidingView>
     </SafeAreaView>

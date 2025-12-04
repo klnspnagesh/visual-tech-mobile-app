@@ -36,8 +36,8 @@ import PhoneIcon from '../../../../assets/Images/phone.svg';
 import { getSponsorCountry } from '../../../../services/LocalStorage';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getCountryCodeFromName } from '../../../../utils/constants';
-import { updateWoPrimaryContact } from '../../../../services/CustomerService';
-import { updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
+import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
@@ -166,6 +166,17 @@ try {
 
       // update contact for the customer from customer edit screen
       if (route?.params?.handleCustPrimaryContact != null) {
+        if (route?.params?.screen == 'custInfo') {
+          const inputObj = {
+            customer_id: selectedItem.customer_id,
+            contact_id: selectedItem.contact_id,
+          }
+          await updateCustomerPrimaryContact(inputObj);
+          await updateCustomerContactId(
+            MathTruncHandler(selectedItem.customer_id),
+            MathTruncHandler(selectedItem.contact_id),
+          );
+        }
         route?.params?.handleCustPrimaryContact(selectedItem);
       }
       navigation.goBack();

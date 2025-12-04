@@ -13,15 +13,20 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import { ModalPositions } from '../../../utils/Values';
 import { WorkFlowModalStyles } from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import { useFontSize } from '../../../components/FontSizeContext';
 
 const ContactDeleteModal = ({
     isDeleteModal,
     closeModal,
     handleDeleteItem,
     deleteText,
-    fontSize,
-    orientation
+    deleteProgress,
+    deleteButtonText,
+    deleteProgressButtonText,
 }) => {
+    const orientation = HandleModeChange();
+    const { fontSize } = useFontSize();
     return (
         <Modal
             animationType={ModalPositions.FADE}
@@ -60,10 +65,10 @@ const ContactDeleteModal = ({
                                         btnStyle={WorkFlowModalStyles.customButtonEqpt(
                                             orientation,
                                         )}
-                                        text={Strings.DELETE}
+                                        text={deleteProgress ? deleteProgressButtonText : deleteButtonText}
                                         textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                                         onClick={handleDeleteItem}
-                                        imageUrl={require('../../../assets/Images/trash.png')}
+                                        imageUrl={deleteProgress ? '' : require('../../../assets/Images/trash.png')}
                                         imageStyle={ErrorModalStyles.deleteimageStyle(20)}
                                     />
                                 </View>
