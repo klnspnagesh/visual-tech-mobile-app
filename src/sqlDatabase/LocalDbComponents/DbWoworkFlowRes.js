@@ -1722,17 +1722,29 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
         wows.work_order_workflow_id,
         wows.work_order_id,
         wows.sponsor_id,
-        wows.line_number,
+
+        -- Prefer line_number coming from attribute JSON; fallback to physical column
+        COALESCE(
+          NULLIF(json_extract(wows.attribute, '$.line_number'), ''),
+          NULLIF(json_extract(wows.attribute, '$.series_line_number'), ''),
+          wows.line_number
+        ) AS raw_line_number,
+
         wows.step_complete,
+
         ws.workflow_step_id,
         ws.step_name AS base_step_name,
         ws.step_type AS base_step_type,
         ws.step_required AS base_step_required,
         ws.series_number AS base_series_number,
+
+        -- Extract overrides from attribute JSON
         json_extract(je.value, '$.step_name') AS json_step_name,
         json_extract(je.value, '$.step_type') AS json_step_type,
         json_extract(je.value, '$.step_required') AS json_step_required,
-        json_extract(je.value, '$.series_number') AS json_series_number
+        json_extract(je.value, '$.series_number') AS json_series_number,
+        json_extract(je.value, '$.line_number') AS json_line_number
+
       FROM work_order_workflow_step wows
       LEFT JOIN workflow_step ws
         ON ws.workflow_step_id = json_extract(wows.attribute, '$.workflow_step_id')
@@ -1744,19 +1756,36 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
     normalized AS (
       SELECT
         work_order_workflow_step_id,
-        line_number,
-        step_complete,
-        COALESCE(json_step_name, base_step_name) AS step_name,
-        COALESCE(json_step_type, base_step_type) AS step_type,
+        -- Final normalized line number preference: json_each override -> attribute root -> column -> 0
         COALESCE(
-          CASE WHEN json_step_required IN ('true','1',1) THEN 1
-              WHEN json_step_required IN ('false','0',0) THEN 0
-              ELSE base_step_required END,
+          NULLIF(json_line_number, ''),
+          raw_line_number,
+          0
+        ) AS line_number,
+
+        step_complete,
+
+        -- Normalize step_info
+        COALESCE(json_step_name, base_step_name, '') AS step_name,
+        COALESCE(json_step_type, base_step_type, '') AS step_type,
+
+        COALESCE(
+          CASE
+            WHEN json_step_required IN ('true','1',1) THEN 1
+            WHEN json_step_required IN ('false','0',0) THEN 0
+            ELSE base_step_required
+          END,
           0
         ) AS step_required,
-        COALESCE(json_series_number, base_series_number, 0) AS series_number
+
+        COALESCE(
+          NULLIF(json_series_number, ''),
+          base_series_number,
+          0
+        ) AS series_number
       FROM parsed
     ),
+
     parent_map AS (
       SELECT
         child.work_order_workflow_step_id AS child_id,
@@ -1764,10 +1793,11 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
       FROM normalized child
       INNER JOIN normalized parent
         ON child.series_number = parent.series_number
-      AND parent.step_type = 'Create Series'
-      AND child.step_type != 'Create Series'
-      AND child.line_number > parent.line_number
+       AND parent.step_type = 'Create Series'
+       AND child.step_type != 'Create Series'
+       AND CAST(child.line_number AS INTEGER) > CAST(parent.line_number AS INTEGER)
     ),
+
     children_agg AS (
       SELECT
         parent_id,
@@ -1793,12 +1823,13 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
       n.step_required,
       n.series_number,
       n.step_complete,
+      n.line_number,
       COALESCE(ca.children_json, '[]') AS children_json
     FROM normalized n
     LEFT JOIN children_agg ca ON n.work_order_workflow_step_id = ca.parent_id
     WHERE n.step_type = 'Create Series'
        OR n.series_number = 0
-    ORDER BY n.line_number ASC;
+    ORDER BY CAST(n.line_number AS INTEGER) ASC;
   `;
 
   const params = [
@@ -1824,7 +1855,7 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
                 const rawArray = JSON.parse(row.children_json || '[]');
                 children = rawArray.map(item =>
                   typeof item === 'string' ? JSON.parse(item) : item
-                );
+                ).sort((a, b) => Number(a.line_number ?? 0) - Number(b.line_number ?? 0)); // ensure children ordered too
               } catch (e) {
                 console.warn('children_json parse error', e, row.children_json);
               }
@@ -1843,7 +1874,7 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
             resolve(result);
           },
           (tx, error) => {
-            // This is the REAL error logging that will show you what’s wrong
+
             console.error('SQL ERROR in getWoFlowStepAndType →', {
               message: error?.message || String(error),
               code: error?.code,

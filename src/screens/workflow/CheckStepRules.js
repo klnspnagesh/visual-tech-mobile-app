@@ -117,8 +117,12 @@ export const checkStepRules = ({
     ? item.notes?.workorder_workflow_step_notes?.length > 0
     : true;
 
-  const isImageValid = imageRequired ? item.attachment_list?.length > 0 : true;
+  const isFormValid = item.attachment_list?.some(att =>
+    att?.attachment_name?.toLowerCase().endsWith('.pdf') ||
+    att?.filename?.toLowerCase().endsWith('.pdf')
+  );
 
+  const isImageValid = imageRequired ? item.attachment_list?.length > 0 : true;
   // Content validity check based on item type
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note) ||
@@ -126,7 +130,7 @@ export const checkStepRules = ({
       Equipments?.length > 0) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
-    (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
+    (item.type === ContentTypes.COMPLETEFORM && isFormValid ) ||
     (item.type === ContentTypes.CREATESERIES && isImageValid && isNoteValid) ||
     (item.type === ContentTypes.TABLE &&
       item.attachment_list?.length > 0 &&

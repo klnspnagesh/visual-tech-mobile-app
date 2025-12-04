@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Platform } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../utils/Colors';
@@ -28,11 +28,8 @@ import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncSt
 
 const SectionHeaderMainRow = ({
     section,
-    analyzedData,
-    sectionData,
     workflowHeaderRouteParams,
     createEqpenable,
-
     // handlers
     headerExpandHandler,
     completeStepLevel,
@@ -57,6 +54,67 @@ const SectionHeaderMainRow = ({
     const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore(state => state.fetchIncompleteWorkflowsSteps);
     const fetchNonCompletedWorkflows = useWorkflowAsyncStore(state => state.fetchNonCompletedWorkflows);
     const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
+    const stepsById = useWorkflowDataStore(state => state.stepsById);
+    const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    
+    const { analyzedData, pendingFormSteps } = useMemo(() => {
+        const tree = stepsByWorkflowId?.[section?.work_order_workflow_id] || [];
+        if (!tree || tree.length === 0) {
+            return {
+                analyzedData: { completedStepsCount: 0, viewFormRequired: false, equipRequired: false },
+                pendingFormSteps: [],
+            };
+        }
+
+        let completedCount = 0;
+        let needsForm = false;
+        let needsEquip = false;
+        const pendingForms = [];
+
+        const traverse = (node) => {
+            const step = stepsById[node.id];
+            if (!step) return;
+            if (step.step_complete === 1) {
+                completedCount++;
+            }
+
+            const isForm = step.type === 'Complete Form';
+            const isEquip = step.type === 'Equipment';
+            if (isForm) {
+            const isRequiredAndIncomplete = step.step_required && checkStepRules({ item: step, autoCheck: true });
+
+                if (isRequiredAndIncomplete) {
+                    needsForm = true;
+                }
+                pendingForms.push({
+                    id: String(step.workorder_step_id || node.id),
+                    label: step.name || 'Untitled Form',
+                    step,
+                    step_required: true,
+                });
+            }
+
+            if (isEquip ) {
+            const isRequiredAndIncomplete = step.step_required && checkStepRules({ item: step, autoCheck: true });
+                if( isRequiredAndIncomplete ){
+                needsEquip = true;
+                }
+            }
+
+            node.children?.forEach(traverse);
+        };
+
+        tree.forEach(traverse);
+
+        return {
+            analyzedData: {
+                completedStepsCount: completedCount,
+                viewFormRequired: needsForm,
+                equipRequired: needsEquip,
+            },
+            pendingFormSteps: pendingForms,
+        };
+    }, [stepsById, checkStepRules]);
 
     const viewRemainingOpenSteps = useCallback(
         async (val, id, type, val2) => {
@@ -108,16 +166,16 @@ const SectionHeaderMainRow = ({
         [],
     );
 
-  const getWoResponse = async () => {
-    try {
-      const ifExist = await countByServiceOrderId(sono);
-      if (ifExist > 0) {
-        await fetchWorkflows(sono);
-      }
-    } catch (error) {
-        console.error('❌ getWoResponse error:', error);
-    }
-  };
+    const getWoResponse = async () => {
+        try {
+            const ifExist = await countByServiceOrderId(sono);
+            if (ifExist > 0) {
+                await fetchWorkflows(sono);
+            }
+        } catch (error) {
+            console.error('❌ getWoResponse error:', error);
+        }
+    };
 
     useEffect(() => {
         const showInst = EventRegister.addEventListener('SHOW_STEP_MODE', mode => {
@@ -428,7 +486,7 @@ const SectionHeaderMainRow = ({
                             >
                                 {section?.workflow_name} :
                                 <Text style={{ color: Colors.gray10, fontSize: 12 }}>
-                                    {` (${analyzedData?.completedStepsCount || 0}/${sectionData?.length})`}
+                                    {` (${analyzedData?.completedStepsCount || 0}/${stepsByWorkflowId?.[section?.work_order_workflow_id]?.length || 0})`}
                                 </Text>
                             </Text>
                         </View>
@@ -441,15 +499,15 @@ const SectionHeaderMainRow = ({
                                 ? Status.NONE
                                 : Status.AUTO
                         }
-                        style={{ marginTop: 2, flexDirection: 'row', alignItems: 'center', right: 9 }}
+                        style={styles.headerSideActionsView}
                     >
                         <ViewFormIconButton
-                            formItem={section}
+                            formItem={pendingFormSteps}
                             navigation={navigation}
                             sono={sono}
                             completeStepLevel={completeStepLevel}
                             interfacenumber={workflowHeaderRouteParams?.interfacenumber}
-                            viewFormRequired={analyzedData?.viewFormRequired}
+                            viewFormRequired={analyzedData.viewFormRequired} 
                         />
 
                         {/* EQUIPMENT ICONS */}
@@ -470,7 +528,7 @@ const SectionHeaderMainRow = ({
                                         testID="wflEqptCreation"
                                         onPress={() => workflowEquipCreateHandler(section)}
                                     >
-                                        {!analyzedData?.equipRequired ? (
+                                        {analyzedData?.equipRequired ? (
                                             <EquipmentAddIcon
                                                 width={iconSizeValue}
                                                 height={iconSizeValue}
@@ -571,3 +629,9 @@ const SectionHeaderMainRow = ({
 };
 
 export default React.memo(SectionHeaderMainRow);
+
+const styles = StyleSheet.create({
+    headerSideActionsView: {
+        marginTop: 2, flexDirection: 'row', alignItems: 'center', right: Platform.OS === 'android' ? 10 : 30,
+    },
+});

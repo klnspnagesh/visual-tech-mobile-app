@@ -25,8 +25,6 @@ const SectionHeaderItems = ({
     workflowHeaderRouteParams,
     sono,
     sectionWfId,
-    sectionData,
-    analyzedData,
     navigation,
 }) => {
     const workflowsById = useWorkflowDataStore(state => state.workflowsById);
@@ -93,6 +91,7 @@ const SectionHeaderItems = ({
     /* <=== EQUIP SECTION START ===================================>*/
 
     const completeStepLevel = useCallback(async (specificStep, flag) => {
+        console.log("Completing step:specificStepspecificStep", specificStep, "with flag:", flag);
         try {
             const { updateStep } = useWorkflowDataStore.getState();
             updateStep(specificStep.workorder_step_id, specificStep);
@@ -181,8 +180,7 @@ const SectionHeaderItems = ({
             )}>
             <SectionHeaderMainRow
                 section={section}
-                analyzedData={analyzedData}
-                sectionData={sectionData}
+                sectionWfId={sectionWfId}
                 workflowHeaderRouteParams={workflowHeaderRouteParams}
                 createEqpenable={createEqpenable}
                 headerExpandHandler={headerExpandHandler}

@@ -23,6 +23,7 @@ import {
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import NetInfo from '@react-native-community/netinfo';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {
   getUserFromStorageAsync,
@@ -33,6 +34,7 @@ import {
   deleteAttachmentsBasedOnWorkOrderWorkflowId,
   deleteNotesBasedOnWorkOrderWorkflowId,
   deleteWorkOrderStepsBasedOnWorkOrderWorkflowId,
+  getRequiredCompletedWorkflowStepsCount,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { useFontSize } from '../../components/FontSizeContext';
 import WoStatusUpdateModal2 from './WorkFlowModals/WoStatusUpdateModal2';
@@ -47,6 +49,8 @@ import { deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag }
 import useWorkflowUIStore from './WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
+import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { completeworkflowLevel } from './components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -68,13 +72,14 @@ const workflows = useWorkflowDataStore(state => state.workflows);
 const initialLoading = useWorkflowUIStore(state => state.initialLoading);
 // actions  
 const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
-
+  const [requiredCount, setRequiredCount] = React.useState(null);
+const [nonRequiredCount, setNonRequiredCount] = React.useState(null);
 const [workflowData, setWorkflowData] = React.useState({steps: []});
   const [
     RequiredStepExistAllModalVisible,
     setRequiredStepExistAllModalVisible,
   ] = React.useState(false);
-
+const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
@@ -84,7 +89,10 @@ const [workflowData, setWorkflowData] = React.useState({steps: []});
   // const workflowsRef = useRef(workflows);
   
    const scrollPosition = useRef(0);
-
+  const {
+    workFlowModal,
+    handleWorkFlowModalClose,
+  } = WorkOrderUseContext();
 
 
   const {
@@ -111,12 +119,12 @@ const [workflowData, setWorkflowData] = React.useState({steps: []});
   // ]);
 
 
-  // useEffect(() => {
-  //   if (workFlowModal === true) {
-  //     setCompleteWoFun();
-  //     handleWorkFlowModalClose();
-  //   }
-  // }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
+  useEffect(() => {
+    if (workFlowModal === true) {
+      setCompleteWoFun();
+      handleWorkFlowModalClose();
+    }
+  }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
 
 
@@ -250,6 +258,7 @@ const [workflowData, setWorkflowData] = React.useState({steps: []});
 
 
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
+     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!Array.isArray(wflows)) {
       console.error('Invalid workflow input:', wflows);
       return;
@@ -262,11 +271,11 @@ const [workflowData, setWorkflowData] = React.useState({steps: []});
     }
 
     try {
-      if (internetConnection) {
+      if (isConnected) {
         res = await wostatusasync(work_order_id, status);
-        await updateOfflineStatus(work_order_id, status);
+         updateOfflineStatus(work_order_id, status);
       } else {
-        await updateOfflineStatus(work_order_id, status);
+         updateOfflineStatus(work_order_id, status);
         res = {
           success: true,
           data: { wrk_ord_nbr: work_order_id, status: status },
@@ -284,7 +293,41 @@ const [workflowData, setWorkflowData] = React.useState({steps: []});
     }
   };
 
+    const setCompleteWoFun = React.useCallback(async () => {
+    const getRequiredCount = await getRequiredCompletedWorkflowStepsCount(
+      sono,
+      false,
+      true,
+    );
+    setRequiredCount(getRequiredCount);
+    if (getRequiredCount === 0) {
+      const getNonRequiredCount = await getRequiredCompletedWorkflowStepsCount(
+        sono,
+        false,
+        false,
+      );
 
+      setNonRequiredCount(getNonRequiredCount);
+    }
+    setIsAllStepsChecked(getRequiredCount === 0);
+    setRequiredStepExistAllModalVisible(true);
+  }, [sono]);
+
+
+  const viewRemainingOpenSteps = useCallback(async (val, id, type) => {
+    if (type === 'all') {
+      const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore.getState().fetchIncompleteWorkflowsSteps;
+
+      workflows.map(workflow =>
+        fetchIncompleteWorkflowsSteps(
+          sono,
+          workflow.work_order_workflow_id,
+          false,
+          val,
+        ),
+      );
+    }
+  }, []);
 
   const deleteWorkflowsOnRefresh = async (workFlowRes) => {
     const workflowPayload = (workFlowRes?.data ?? []).find(
@@ -699,8 +742,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         return {
           title: wf.workflow_name || wf.work_order_label,
           data: collapsedSections[wf.work_order_workflow_id] ? tree : [],
-          wf,
-          analyzed: null,
+          wf
         };
       });
     }, [stepsByWorkflowId, collapsedSections]);
@@ -723,8 +765,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         <View key={section?.wf?.work_order_workflow_id}>
           <SectionHeaderItems
             sectionWfId={section?.wf?.work_order_workflow_id}
-            analyzedData={section.analyzed}
-            sectionData={section?.data}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
             sono={sono}
             navigation={navigation}

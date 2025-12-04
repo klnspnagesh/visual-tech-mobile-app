@@ -74,8 +74,8 @@ const CompleteFormComponent = ({ item, route, sono,
 
     const completeStepLevel = useCallback(async specificStep => {
         try {
+            
             updateStep(specificStep.workorder_step_id, specificStep);
-
             await processWorkflowCompletion({
                 specificStep,
                 sono,

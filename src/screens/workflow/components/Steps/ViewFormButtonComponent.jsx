@@ -371,22 +371,6 @@ const closeSignatureModal = () => {
       const pdfData = pdfResponse.data?.[0];
       const { name: fileName, path: filedPath, pdf: pdfContent = '' } = pdfData || {};
 
-      if (formSteps?.length > 0) {
-        for (const woItem of formSteps) {
-          const dataFlag = checkCommonStepRules(woItem);
-          if (dataFlag && woItem.step_complete === 0) {
-            await updateStepComplete(woItem?.workorder_step_id, false);
-            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
-          }
-        }
-      } else {
-        const dataFlag = checkCommonStepRules(woItem);
-        if (dataFlag && woItem.step_complete === 0) {
-          await updateStepComplete(woItem?.workorder_step_id, false);
-          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
-        }
-      } 
-
 
       const uuid = await generateUuiduuidv4();
       const pdfExists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_path?.includes(filedPath));
@@ -421,21 +405,26 @@ const closeSignatureModal = () => {
     const resp = attachResponse?.data?.attachment?.attachResponses;
 
     if (resp && attachResponse.success) {
-      const { updateStep, stepsById } = useWorkflowDataStore.getState();
-
-      const existing = stepsById[wostepid]?.attachment_list || [];
-
       // resp is SINGLE OBJECT → merge it with mediaPayload
       const mergedAttachment = {
         ...resp,
         ...mediaPayload,
       };
 
-      updateStep(wostepid, {
-        attachment_list: [...existing, mergedAttachment],
-      });
+      if (formSteps?.length > 0) {
+        for (const woItem of formSteps) {
+          if (woItem.step_complete === 0) {
+            await updateStepComplete(woItem?.workorder_step_id, false);
+            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
+          }
+        }
+      } else {
+        if (woItem.step_complete === 0) {
+          await updateStepComplete(woItem?.workorder_step_id, false);
+          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
+        }
+      } 
     }
-
 
 
       // if (dataFlag && woItem.step_complete === 0 && woItem?.series_number) {

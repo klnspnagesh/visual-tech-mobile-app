@@ -1,7 +1,8 @@
 
 import React, { useMemo, useState, useCallback } from 'react';
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
-import { Menu, Divider, TouchableRipple } from 'react-native-paper';
+import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Modal, Platform } from 'react-native';
+import { Menu, Divider } from 'react-native-paper';
+import NetInfo from '@react-native-community/netinfo';
 import ViewFormIcon from '../../../../assets/Images/View_Form_Icon.svg';
 import ViewFormIconRed from '../../../../assets/Images/ViewFormIconRed.svg';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
@@ -14,24 +15,9 @@ import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
-import useIsConnected from '../../../../components/atoms/useIsConnected';
 import Colors from '../../../../utils/Colors';
 
-const collectCompleteForms = (steps = [], result = []) => {
-  for (const step of steps) {
-    if (step.type === 'Complete Form') {
-      result.push({
-        ...step,
-        id: String(step.workorder_step_id),
-        label: step.name,
-      });
-    }
-    if (Array.isArray(step.children) && step.children.length) {
-      collectCompleteForms(step.children, result);
-    }
-  }
-  return result;
-};
+
 
 export default function ViewFormIconButton({
   formItem = [],
@@ -40,22 +26,18 @@ export default function ViewFormIconButton({
   completeStepLevel,
   interfacenumber,
   viewFormRequired,
-  replaceWorkflowStep,
 }) {
   const [visible, setVisible] = useState(false);
-  const [loading, setLoading] = useState(false); // NEW: loading state
-  const isConnected = useIsConnected();
+  const [loading, setLoading] = useState(false); 
   const iconSize = 24;
 
-  const FORM_ITEMS = useMemo(() => {
-    return collectCompleteForms(formItem?.Workflows_steps || []);
-  }, [formItem]);
 
   // -----------------------------------------------------------------
   // Core: Submit PDF Form (with loading)
   // -----------------------------------------------------------------
   const onFormSubmit = useCallback(
     async (item) => {
+      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
       if (!item || loading) return;
       setLoading(true);
 
@@ -65,8 +47,6 @@ export default function ViewFormIconButton({
         workflow_id: workFlowId,
         workorder_step_id: wostepid,
       } = item;
-
-      const dataFlag = checkStepRules({ item, autoCheck: item?.type !== ContentTypes.CHECKBOX });
 
       try {
         const masterFieldData = await getAllMasterfields();
@@ -95,8 +75,7 @@ export default function ViewFormIconButton({
           calculationFields,
           remoteFields,
           navigation,
-          '',
-          formItem
+          ''
         );
 
         if (response?.success && response?.data?.[0]) {
@@ -104,11 +83,6 @@ export default function ViewFormIconButton({
           const fileName = pdfData.name;
           const filedPath = pdfData.path;
           const pdfContent = pdfData.pdf || '';
-
-          if (dataFlag && item.step_complete === 0) {
-            await updateStepComplete(wostepid, false);
-            await completeStepLevel({ ...item, step_complete: 1 }, false);
-          }
 
           const uuid = await generateUuiduuidv4();
           const hasExistingPdf = item.attachment_list?.some((att) =>
@@ -138,7 +112,21 @@ export default function ViewFormIconButton({
             file_type: attachmentPayload.file_type,
           };
 
-          await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
+          const attachResponse = await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
+          const resp = attachResponse?.data?.attachment?.attachResponses;
+
+          if (resp && attachResponse.success) {
+            // resp is SINGLE OBJECT → merge it with mediaPayload
+            const mergedAttachment = {
+              ...resp,
+              ...mediaPayload,
+            };
+            if (item.step_complete === 0) {
+              await completeStepLevel({ ...item, step_complete: 1, attachment_list: [...item.attachment_list, mergedAttachment] }, false);
+            }
+          }
+
+
         }
       } catch (err) {
         console.error('Form submission failed:', err);
@@ -146,16 +134,16 @@ export default function ViewFormIconButton({
         setLoading(false);
       }
     },
-    [isConnected, interfacenumber, sono, navigation, formItem, completeStepLevel]
+    [interfacenumber, sono, navigation, completeStepLevel]
   );
 
   // -----------------------------------------------------------------
   // Handlers
   // -----------------------------------------------------------------
   const openMenu = () => {
-    if (FORM_ITEMS.length === 1) {
-      onFormSubmit(FORM_ITEMS[0]);
-    } else if (FORM_ITEMS.length > 1) {
+    if (formItem.length === 1) {
+      onFormSubmit(formItem[0]?.step);
+    } else if (formItem.length > 1) {
       setVisible(true);
     }
   };
@@ -163,14 +151,13 @@ export default function ViewFormIconButton({
   const closeMenu = () => setVisible(false);
 
   const handleItemPress = (item) => {
-    onFormSubmit(item);
+    onFormSubmit(item?.step);
     closeMenu();
   };
-
   // -----------------------------------------------------------------
   // Render
   // -----------------------------------------------------------------
-  if (FORM_ITEMS.length === 0) return null;
+  if (formItem.length === 0) return null;
 
   return (
     <View style={styles.addquipment}>
@@ -186,7 +173,7 @@ export default function ViewFormIconButton({
             {loading ? (
               <ActivityIndicator size={iconSize} color={Colors.blue7} />
             ) : (
-              !viewFormRequired
+              viewFormRequired
                 ? (<ViewFormIcon
                   width={27}
                   height={27}
@@ -201,14 +188,14 @@ export default function ViewFormIconButton({
           </TouchableOpacity>
         }
         contentStyle={styles.menuContent}>
-        {FORM_ITEMS.map((item, idx) => (
+        {formItem.map((item, idx) => (
           <React.Fragment key={item.id}>
             <Menu.Item
               onPress={() => handleItemPress(item)}
               title={item.label}
               titleStyle={styles.menuTitle}
             />
-            {idx < FORM_ITEMS.length - 1 && <Divider />}
+            {idx < formItem.length - 1 && <Divider />}
           </React.Fragment>
         ))}
       </Menu>
@@ -227,7 +214,7 @@ export default function ViewFormIconButton({
 // -------------------------------------------------------------------
 const styles = StyleSheet.create({
   addquipment: {
-    right: 10,
+    right: Platform.OS === 'android' ? 10 : 7,
   },
   iconButton: {
     backgroundColor: 'rgba(255,255,255,0.9)',
