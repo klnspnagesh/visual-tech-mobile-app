@@ -73,9 +73,11 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
+  const {statusData,setStatusData} = useTabData();
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -98,7 +100,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [statusData, setStatusData] = React.useState('');
   const [attachCount, setAttachCount] = React.useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
@@ -184,9 +185,9 @@ const [showDots, setShowDots] = React.useState(false);
             for (let i = 0; i < results.rows.length; i++) {
               statusData.push(results.rows.item(i));
             }
-            setStatusData(statusData[0]?.color);
+            setStatusData(statusData[0]);
           } else {
-            setStatusData('');
+            setStatusData({});
           }
         },
         (_, error) => {
@@ -315,7 +316,7 @@ const [showDots, setShowDots] = React.useState(false);
     : item?.Technician?.scheduled || '';
 
   const bgColor =
-    item?.status_data?.color || statusData || Colors.todostatusbgColor;
+    item?.status_data?.color || statusData?.color || Colors.todostatusbgColor;
 
   const textColor = getContrastTextColor(bgColor);
 
@@ -396,7 +397,7 @@ const [showDots, setShowDots] = React.useState(false);
 
               <View
                 style={Workorderstyles.mBordView}
-                pointerEvents={item.status === 'Completed' ? 'none' : 'auto'}>
+                pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
                     testID='woMBoard'

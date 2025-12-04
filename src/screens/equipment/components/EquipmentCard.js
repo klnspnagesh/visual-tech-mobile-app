@@ -81,7 +81,7 @@ const EquipmentCard = ({
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
-
+  const { statusData } = useTabData();
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(23, iconSize);
   const navigation = useNavigation();
@@ -369,7 +369,6 @@ const [showDots, setShowDots] = useState(false);
       });
     });
   };
-  // const { saveFlagForTabRender } = useTabData();
   const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
@@ -663,7 +662,7 @@ const handleEquipNav = () => {
             <View
               style={EquipmentStyles.srNoView}
               pointerEvents={
-                route?.params?.jobStatus === 'Completed' ? 'none' : 'auto'
+                statusData?.complete_status == 1 ? 'none' : 'auto'
               }>
               {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>

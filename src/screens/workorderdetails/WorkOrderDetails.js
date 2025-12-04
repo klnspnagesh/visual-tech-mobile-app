@@ -181,6 +181,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setAdditionalFieldsRes,
     contactDisplayObj,
     setcontactDisplayObj,
+    statusData,
     additionalContacts,
     setAdditionalContacts,
     woScheduledDate,
@@ -1123,7 +1124,7 @@ useEffect(() => {
       ) : (
         <View
           pointerEvents={
-            jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+            statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
           {/* {loading && <OverlayLoader visible={true} />} */}
 
@@ -1745,7 +1746,7 @@ useEffect(() => {
                       </Text>
                     </View>
                   </View>
-                  {jobStatus === Status.COMPLETED ? (
+                  {statusData?.complete_status == 1 ? (
                     ''
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
@@ -1865,7 +1866,7 @@ useEffect(() => {
                         </Text>
                       </View>
                     </View>
-                    {jobStatus === Status.COMPLETED ? (
+                    {statusData?.complete_status == 1 ? (
                       ''
                     ) : (
                       <View>
@@ -1962,7 +1963,7 @@ useEffect(() => {
                         </Text>
                       </View>
                     </View>
-                    {jobStatus === Status.COMPLETED ? (
+                    {statusData?.complete_status == 1 ? (
                       ''
                     ) : (
                       <View style={WoDetailsStyles.communicationadd}>
