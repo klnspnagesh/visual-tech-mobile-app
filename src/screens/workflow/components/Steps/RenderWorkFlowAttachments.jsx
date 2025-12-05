@@ -19,11 +19,12 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
 import {Video} from 'react-native-compressor';
-import { EventRegister } from 'react-native-event-listeners';
+import { useAttachNoteUI } from '../ModalContextHandling/AttachNoteModalContext';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,replaceWorkflowStep,it,
   completeStepLevel,  }) => {
+const { activeModal, setActiveModal } = useAttachNoteUI();
     const [attachPickerModal, setAttachPickerModal] = useState(false)
     const [workOrderAttachments, setWorkOrderAttachments] = useState([]);
       const [cameraModalVisible, setcameraModalVisible] = useState(false);
@@ -43,19 +44,18 @@ const RenderWorkFlowAttachments = ({route,
       setWorkOrderAttachments(attachments);
   }, [item?.attachment_list]);
 
-      useEffect(() => {
-     const showInst = EventRegister.addEventListener(
-       'AttachmentModalHandler',
-       newStatus => {
-        if(item.workorder_step_id === newStatus.woStepId){
-         setAttachPickerModal(newStatus.visible);
-        }
-       },
-     );
-     return () => {
-       EventRegister.removeEventListener(showInst);
-     };
-   }, []);
+
+  useEffect(() => {
+    const isMine =
+      activeModal?.type === "attachment" &&
+      activeModal?.stepId === item.workorder_step_id;
+
+    if (isMine) {
+      setAttachPickerModal(true);
+    }
+    return () => { setActiveModal(null) }
+  }, [activeModal]);
+
     const handleCloseModal = ()=> {
       setAttachPickerModal(false)
     }

@@ -28,6 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
+import { AttachNoteUIProvider } from '../screens/workflow/components/ModalContextHandling/AttachNoteModalContext';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation }) => {
@@ -47,12 +48,14 @@ const WorkFlowComponent = ({ route, navigation }) => {
   };
 
   return (
+    <AttachNoteUIProvider>
     <WorkFlow
       route={params}
       navigation={navigation}
       handleWoStatusFun={handleWoStatusFun}
       jobStatus={jobStatus}
     />
+    </AttachNoteUIProvider>
   );
 };
 
