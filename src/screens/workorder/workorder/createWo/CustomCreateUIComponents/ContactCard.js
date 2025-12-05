@@ -13,12 +13,14 @@ import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
 import { alignProps, increaseIconSize, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
-import { BOTTOM_TAB_NAVIGATION } from '../../../../../utils/constants';
+import { BOTTOM_TAB_NAVIGATION, getCountryCodeFromName } from '../../../../../utils/constants';
 import Strings from '../../../../../utils/Strings';
 import { WoDetailsStyles } from '../../../../workorderdetails/WoDetailsStyles';
 import CreateWoUiStyles from '../CreateWoUiStyles';
 import { getImageUri } from '../../workOrderUtils/WorkOrderUtils';
 import { useFontSize } from '../../../../../components/FontSizeContext';
+import { getSponsorCountry } from '../../../../../services/LocalStorage';
+import parsePhoneNumberFromString from 'libphonenumber-js';
 
 const ContactCard = ({
   item,
@@ -62,9 +64,31 @@ const ContactCard = ({
     return initials.toUpperCase();
   };
 
-  const handlePhoneIcon = () => {
+const handlePhoneIcon = async () => {
+  try {
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || ""; // e.g., "1"
+    const rawPhone = item?.telephone;
+
+    if (!rawPhone) {
+      console.warn("No phone number available");
+      return;
+    }
+
+    // Remove spaces, dashes, parentheses
+    const cleaned = rawPhone.replace(/\D/g, "");
+
+    // Build full number → +1XXXXXXXXXX
+    const fullNumber = `+${callingCode}${cleaned}`;
+    Linking.openURL(`tel:${fullNumber}`);
+
+  } catch (error) {
+    console.error("Phone icon error:", error);
     Linking.openURL(`tel:${item?.telephone}`);
-  };
+  }
+};
+
+
 
   const handleChatIcon = () => {
     navigation.navigate(BOTTOM_TAB_NAVIGATION, {

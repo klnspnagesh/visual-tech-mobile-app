@@ -217,6 +217,12 @@ try {
     const processedPicture = item?.picture
       ? getImageUri(item?.picture)
       : CONTACT_USER;
+const makeDialNumber = (rawPhone, callingCode) => {
+  if (!rawPhone) return null;
+
+  const cleaned = rawPhone.replace(/\D/g, ""); // remove spaces, -, ()
+  return `+${callingCode}${cleaned}`; // e.g., +18474432001
+};
 
 
     return (
@@ -293,11 +299,27 @@ try {
                  alignItems: 'center',
               }}>
 
-              <TouchableOpacity onPress={() => {
-                Linking.openURL(`tel:${item?.telephone}`);
-              }}>
-                <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
-              </TouchableOpacity>
+             <TouchableOpacity 
+  onPress={async () => {
+    try {
+      const sponsorCountry = await getSponsorCountry();
+      const callingCode = sponsorCountry?.callingCode || "";
+
+      const fullNumber = makeDialNumber(item?.telephone, callingCode);
+      if (fullNumber) {
+        Linking.openURL(`tel:${fullNumber}`);
+      } else {
+        Linking.openURL(`tel:${item?.telephone}`); // fallback
+      }
+
+    } catch (error) {
+      Linking.openURL(`tel:${item?.telephone}`);
+    }
+  }}
+>
+  <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
+</TouchableOpacity>
+
               {/* <ChatIcon width={iconSizeValue} height={iconSizeValue} /> */}
             </View>
           </View>
