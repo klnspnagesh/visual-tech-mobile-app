@@ -49,10 +49,14 @@ function MyTabBar({
 
     const [tabWidth, setTabWidth] = React.useState(Dimensions.get('window').width / state.routes.length);
 
-  const onLayout = (event) => {
-    const width = event.nativeEvent.layout.width;
-    setTabWidth(width / state.routes.length);
-  };
+ const onLayout = (event) => {
+  const width = event.nativeEvent.layout.width;
+  const newWidth = width / state.routes.length;
+ 
+  if (newWidth !== tabWidth) {
+    setTabWidth(newWidth);
+  }
+};
     const Orientation = HandleModeChange();
 
   useEffect(() => {
@@ -60,7 +64,7 @@ function MyTabBar({
       toValue: state.index * tabWidth,
       useNativeDriver: true,
     }).start();
-  }, [state.index]);
+  }, [state.index,tabWidth]);
 
   const iconSizeValue = increaseIconSize(24, iconSize);
 
