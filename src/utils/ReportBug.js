@@ -20,6 +20,7 @@ import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from './Value
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Workorderstyles from '../screens/workorder/workorder/WorkorderStyles';
+import Strings from './Strings';
 
 const ReportBug = ({ navigation }) => {
   const orientation = HandleModeChange();
@@ -321,6 +322,8 @@ const handleImageUpload = async () => {
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
         />
       </ScrollView>
     </SafeAreaView>

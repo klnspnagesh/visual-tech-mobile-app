@@ -164,7 +164,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
             }}
           />
           {/* The Following Condtion is using for temp, will remove in future*/}
-          {Environment.ninePackUrl === "https://vtapi-dev.azurewebsites.net" && <Tab.Screen
+          {Environment.ninePackUrl !== "https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net" && <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}
             component={Registry}

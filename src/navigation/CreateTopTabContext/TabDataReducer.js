@@ -9,6 +9,7 @@ export const initialState = {
   WoTechinicians: [],
   workOrderList: [],
   additionalFieldsRes: [],
+  statusData: {},
   contactDisplayObj: {},
   additionalContacts: [],
   woScheduledDate: [],
@@ -61,7 +62,8 @@ export const tabDataReducer = (state, action) => {
 
     case 'SET_SELECTED_ITEM':
       return {...state, selectedItem: action.payload};
-
+    case 'SET_STATUS_DATA':
+      return {...state, statusData: action.payload};
     case 'SET_WO_TECHNICIANS':
       return {...state, WoTechinicians: action.payload};
     case 'SET_WORK_ORDER_LIST':

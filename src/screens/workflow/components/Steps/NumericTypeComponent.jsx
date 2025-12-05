@@ -28,6 +28,7 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import Strings from '../../../../utils/Strings';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -1798,6 +1799,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           }}
                           messageModalVisible={messageModalVisible}
                           showMessage={showMessage}
+                          multipleActions={false}
+                          primaryResponseButton={Strings.BTNPOSITIVE}
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
           isVisible={seperateTimeModalIsVisible}

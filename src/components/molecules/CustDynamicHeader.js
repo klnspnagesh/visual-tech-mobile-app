@@ -57,13 +57,13 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { CustomerTestIds } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
-
-
+ 
+ 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const [customerTotalData, setcustomerTotalData] = useState([]);
   const [RecVideo, setRecVideo] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
-
+ 
   const [collapsableValue, setcollapsableValue] = useState(true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     useState(false);
@@ -76,14 +76,14 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [custEquipCount, setCustEquipCount] = useState(0);
   const [libraryExpanded, setLibraryExpanded] = useState(true);
-
+ 
   const isConnected = useIsConnected();
-
+ 
   const { width, height } = useWindowDimensions();
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
-
-
-
+ 
+ 
+ 
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
@@ -91,8 +91,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       navigation: navigation,
     });
   };
-
-
+ 
+ 
   const handleStartRecording = async cameraRef => {
     if (cameraRef.current) {
       try {
@@ -113,15 +113,15 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       }
     }
   };
-
-
+ 
+ 
   const handleMediaCaptured = async (video, type) => {
     if (type === 'video') {
       try {
         const uri = video.path;
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
-
+ 
         const maxFileSize = 20 * 1024 * 1024;
         if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
@@ -131,7 +131,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           );
           return;
         }
-
+ 
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
@@ -143,12 +143,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           base64: base64Original,
           uri: uri,
         };
-
+ 
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
       } catch (error) {}
     }
   };
-
+ 
   const stopRecording = async cameraRef => {
     if (cameraRef.current) {
       try {
@@ -186,11 +186,11 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     custData();
     getCustomerEquipmentList();
   }, [route]);
-
+ 
   useEffect(() => {
     setDetailsHeaderModalVisable(false);
   }, [isFocused]);
-
+ 
   const handlenoteImageFun = async (
     img,
     localfileattachmentscompressed,
@@ -205,7 +205,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       conpanyId,
     );
   };
-
+ 
   const executeInBackground = async (
     {},
     inpObj,
@@ -220,9 +220,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       setcameraLoading(false);
       setVideoSwitch(false);
       EventRegister.emit('EventListener for Customer Library add', inpObj);
-
+ 
       const res = await PostAttachMediaAsync(inpObj);
-
+ 
       if (res.success) {
         return true;
       } else {
@@ -232,12 +232,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       return false;
     }
   };
-
+ 
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
       return;
     }
-
+ 
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -247,7 +247,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-
+ 
     const inpObj = {
       file_type: imageObj.fileType,
       filename: route?.custItem + '_' + imageObj.fileName,
@@ -260,7 +260,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       id: uuid_id,
       created_date:`${new Date()}`
     };
-
+ 
     const ifFileExists = await checkWorkOrderAttachmentExists(
       inpObj.reference_id,
       inpObj.filename,
@@ -277,7 +277,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         inpObj.filename,
         data.base64Compressed,
       );
-
+ 
       const attachmentData = {
         ...inpObj,
         thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
@@ -288,7 +288,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         original_file_path: localfileattachmentsoriginal,
         attachment_type: inpObj?.file_type,
       };
-
+ 
       handlenoteImageFun(
         attachmentData,
         localfileattachmentscompressed,
@@ -297,7 +297,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       );
     }
   };
-
+ 
   const takePicture = async photo => {
     if (photo) {
       try {
@@ -311,12 +311,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           uri: photo.path,
         };
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-
+ 
         setcameraModalVisible(false);
       } catch (error) {}
     }
   };
-
+ 
   const handleimgChange = async (
     img,
     inpObj,
@@ -328,7 +328,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     setDetailsHeaderModalVisable(false);
     await PostAttachMediaAsync({...inpObj, work_order_id: 0});
   };
-
+ 
   const handleTakeaPhoto = () => {
     if(Platform.OS === "ios") {
         setTimeout(()=>{
@@ -339,7 +339,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     }
     setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
   };
-
+ 
   const handleTakeaVideo = () => {
     if(Platform.OS === "ios") {
         setTimeout(()=>{
@@ -364,24 +364,24 @@ const expandAllCustomersHandle = () => {
     return newValue;
   });
 };
-
-
+ 
+ 
   const getActionOnHeader = async () => {
     if (title === 'Library') {
       setDetailsHeaderModalVisable(true);
       // setAttachmentPicker(!attachmentPicker);
     }
   };
-
+ 
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
   };
-
+ 
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
-
-
+ 
+ 
   const handleBackPress = () => {
     const {
       from_screen,
@@ -394,9 +394,9 @@ const expandAllCustomersHandle = () => {
       status,
       params
     } = route || {};
-
+ 
     const fromScreen = from_screen || params?.from_screen || '';
-
+ 
     switch (fromScreen) {
       case Strings.WORKORDERLIST:
         navigation.navigate('BottomtabsNavigation', {
@@ -404,13 +404,13 @@ const expandAllCustomersHandle = () => {
           params: { woName },
         });
         return;
-
+ 
       case Strings.FILEROOM:
         navigation.navigate('BottomtabsNavigation', {
           screen: Strings.MEDIACENTER,
         });
         return;
-
+ 
       case 'equipment':
         navigation.goBack();
         return;
@@ -450,10 +450,10 @@ const expandAllCustomersHandle = () => {
         return;
     }
   };
-
-
-
-
+ 
+ 
+ 
+ 
   const handleItemPress = useCallback(() => {
     if (title === 'Library') {
       toggleLibraryExpand();
@@ -461,26 +461,26 @@ const expandAllCustomersHandle = () => {
       expandAllCustomersHandle();
     }
   }, [title, toggleLibraryExpand, expandAllCustomersHandle]);
-
-
+ 
+ 
 const renderNameView = useCallback(
   (item) => (
     <View
       style={[
         styles.nameView,
-        { 
+        {
           width: isTablet
             ? '100%'                       // FULL WIDTH for tablets
             : orientation === Varaitions.LANDSCAPE
               ? 'auto'
-              : '60%'
+              : '70%'
         }
       ]}
     >
       <Text numberOfLines={1} style={styles.title1(fontSize)}>
         {item?.name}
       </Text>
-
+ 
       {item?.interface_number ? (
         <Text numberOfLines={1} style={styles.title2(fontSize)}>
           ({item?.interface_number})
@@ -490,10 +490,10 @@ const renderNameView = useCallback(
   ),
   [orientation, fontSize, isTablet]
 );
-
-
-
-
+ 
+ 
+ 
+ 
   const handleAddEquipmentPress = () => {
     if (custEquipCount > 0) {
       SubNavigation({
@@ -537,49 +537,54 @@ const renderNameView = useCallback(
       });
     }
   };
-
-
+ 
+ 
   const GetHeaderAction = ({
     title,
     routeStatus,
   }) => {
     if (routeStatus === 'COMPL') return null;
-
+ 
     switch (title) {
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24}/>
+            <EditPencilIcon width={24} height={24} style={styles.titleView}/>
           </Pressable>
         );
-
+ 
       case 'Library':
         return (
           <Pressable testID="CustLibAdd" onPress={getActionOnHeader}>
             <GalleryAddIcon width={24} height={24} style={{marginRight:10}}/>
           </Pressable>
         );
-
+ 
+      case Strings.TITLECUSTSETTINGS:
+        return (
+        <View style={styles.custSettingsView}></View>
+        );
+ 
       case Strings.TITLECUSTEQUIPMENTS:
         return (
           <Pressable testID="CustEqptAdd" onPress={handleAddEquipmentPress}>
             <AddIcon width={24} height={24} style={{marginRight:10}} />
           </Pressable>
         );
-
+ 
       default:
         return null;
     }
   };
-
+ 
   return (
     <>
       <View style={styles.subView}>
-
+ 
         <Pressable style={styles.backButtonView} onPress={handleBackPress}>
     <ArrowIcon width={26} height={26} />
   </Pressable>
-
+ 
   {/* FIXED CENTERED TITLE */}
     <View style={styles.centerContainer}>
         {customerTotalData?.map((item, index) => {
@@ -587,7 +592,7 @@ const renderNameView = useCallback(
           const isEquipmentOrSettings =
             title === Strings.TITLECUSTEQUIPMENTS ||
              title === Strings.TITLECUSTSETTINGS;
-
+ 
           return (
         <Pressable
           key={index}
@@ -599,17 +604,17 @@ const renderNameView = useCallback(
       );
     })}
   </View>
-
+ 
         <View style={styles.iconsView}>
-    <GetHeaderAction 
-    title={title} 
+    <GetHeaderAction
+    title={title}
     routeStatus={route?.status} />
   </View>
-
+ 
 </View>
-
+ 
         <View style={styles.borderLine} />
-
+ 
         {detailsHeaderModalVisable && (<AttachPickerModal
           handleAttachPickerModal={() => setDetailsHeaderModalVisable(false)}
           handleAttachPickerCloseModal={detailsHeaderModalVisable}
@@ -626,7 +631,7 @@ const renderNameView = useCallback(
           reference_id={route?.custItem}
           reference_type={notesTagsTypes.customer}
         />)}
-
+ 
         <CameraModal
           handleCameraModal={() => setcameraModalVisible(false)}
           handleCameraCloseModal={cameraModalVisible}
@@ -655,7 +660,7 @@ const renderNameView = useCallback(
   );
 };
 export default CustDynamicHeader;
-
+ 
 const styles = StyleSheet.create({
 nameView: {
   flexDirection: 'row',
@@ -668,7 +673,7 @@ title1: fontSize => ({
   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   fontFamily: FontsFamily.SOFIAPROBOLD,
 }),
-
+ 
 title2: fontSize => ({
   fontFamily: FontsFamily.SOFIAPROBOLD,
   fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
@@ -680,7 +685,7 @@ title2: fontSize => ({
     height: 30,
     width:'100%',
   },
-
+ 
   borderLine: {
     width: '100%',
     height: 2,
@@ -700,9 +705,19 @@ iconsView: {
   height: 30,
   justifyContent: 'center',
   alignItems: 'center',
-  paddingHorizontal: 8,
+    paddingHorizontal: 4,
 },
   centerContainer: {
   height: 30,
 },
+custSettingsView: {
+    height: 24,
+    width: 24,
+    marginRight: 10,
+  },
+  titleView:{
+    marginRight: 10,
+  }
 });
+ 
+ 

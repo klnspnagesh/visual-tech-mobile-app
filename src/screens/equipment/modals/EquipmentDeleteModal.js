@@ -99,6 +99,9 @@ const EquipmentDeleteModal = ({
           showMessage={showMessage}
           type={type}
           closeModal={closeModal}
+          multipleActions={true}
+          primaryResponseButton={Strings.REMOVE}
+          secondaryResponseButton={Strings.BTNNEGITIVE}
         />
       </Modal>
     </View>

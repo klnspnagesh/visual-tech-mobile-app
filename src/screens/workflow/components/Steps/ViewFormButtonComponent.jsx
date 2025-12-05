@@ -599,6 +599,8 @@ const closeSignatureModal = () => {
           handleMessageModal={closeShowMessageModalhandler}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
         />)}
         {signatureModalVisible && (<SignatureScreen
           isVisible={signatureModalVisible}

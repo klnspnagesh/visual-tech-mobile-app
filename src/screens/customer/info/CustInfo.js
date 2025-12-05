@@ -1212,6 +1212,8 @@ const fetchFormattedPhone = async (contactList) => {
                 handleMessageModal={closeShowMessageModalhandler}
                 messageModalVisible={messageModalVisible}
                 showMessage={showMessage}
+                multipleActions={false}
+                primaryResponseButton={Strings.BTNPOSITIVE}
               />)}
           </View>
         )}
