@@ -3,10 +3,17 @@ import { create } from 'zustand';
 
 const useWorkflowUIStore = create(set => ({
   loading: false,
-  initialLoading: false,
+  initialLoading: true,
+
 
   expandedSteps: {},
   collapsedSections: {},
+  attachNoteModal: {
+    visible: false,
+    type: null,
+    woStepId: null,
+  },
+
 
   setLoading: (loading) => set({ loading }),
   setInitialLoading: (x) => set({ initialLoading: x }),
@@ -29,12 +36,36 @@ const useWorkflowUIStore = create(set => ({
 
   setCollapsedSections: (obj) => set({ collapsedSections: obj }),
 
+  openAttachNoteModal: (type, woStepId) =>
+    set({
+      attachNoteModal: {
+        visible: true,
+        type,
+        woStepId,
+      },
+    }),
+
+  closeAttachNoteModal: () =>
+    set({
+      attachNoteModal: {
+        visible: false,
+        type: null,
+        woStepId: null,
+      },
+    }),
+
+
   clearUI: () =>
     set({
       loading: false,
       initialLoading: false,
       expandedSteps: {},
-      collapsedSections: {}
+      collapsedSections: {},
+      attachNoteModal: {
+        visible: false,
+        type: null,
+        woStepId: null,
+      },
     })
 }));
 

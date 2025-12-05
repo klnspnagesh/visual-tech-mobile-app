@@ -1,5 +1,5 @@
 import { View, Text, Alert } from 'react-native'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, use, useCallback } from 'react'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { useIsFocused } from '@react-navigation/native';
 import WorkflowNoteItem from '../../WorkflowNoteItem';
@@ -13,6 +13,7 @@ import { checkStepRules } from '../../CheckStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { ContentTypes } from '../../../../utils/constants';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
 const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
@@ -21,6 +22,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
   const isFocused = useIsFocused()
   const isConnected = useIsConnected();
   const [noteModal, setNoteModal] = useState(false)
+  const { attachNoteModal, closeAttachNoteModal } = useWorkflowUIStore();
   // const { setnoteModal, noteModal } = useTabData();
   const noteDataSetHandler = (notes) => {
     setlocaldbnotes(notes);
@@ -34,19 +36,12 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
 
   }, [item?.notes?.workorder_workflow_step_notes]);
 
-     useEffect(() => {
-     const showInst = EventRegister.addEventListener(
-       'NoteModalHandler',
-       newStatus => {
-        if(item.workorder_step_id === newStatus.woStepId){
-         setNoteModal(newStatus.visible);
-        }
-       },
-     );
-     return () => {
-       EventRegister.removeEventListener(showInst);
-     };
-   }, []);
+
+  useEffect(() => {
+    if (attachNoteModal.type === "note" && attachNoteModal.woStepId === item.workorder_step_id) {
+      setNoteModal(attachNoteModal.visible);
+    }
+  }, [attachNoteModal]);
 
   const removeNoteForStep = async (
     noteId,
@@ -104,9 +99,10 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
     // forwardworkflowfun(it);
   };
 
-  const closeNoteModal = () => {
+  const closeNoteModal = useCallback(() => {
+    closeAttachNoteModal()
     setNoteModal(false)
-  }
+  }, []);
 
   const addNoteForStepSoftReload = async res => {
 
