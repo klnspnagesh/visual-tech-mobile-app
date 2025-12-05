@@ -173,7 +173,7 @@ export default function ViewFormIconButton({
             {loading ? (
               <ActivityIndicator size={iconSize} color={Colors.blue7} />
             ) : (
-              viewFormRequired
+              !viewFormRequired
                 ? (<ViewFormIcon
                   width={27}
                   height={27}

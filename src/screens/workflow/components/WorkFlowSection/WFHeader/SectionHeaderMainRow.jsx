@@ -7,7 +7,7 @@ import EquipmentAddIcon from '../../../../../assets/Images/EquipAdd.svg';
 import EquipAddRed from '../../../../../assets/Images/EquipAddRed.svg';
 import BlueMemoryBoardIcon from '../../../../../assets/Images/BlueMemoryBoard.svg';
 import MemoryBoardIcon from '../../../../../assets/Images/MemoryBoard.svg';
-import { ADDEQUIPMENT, CREATEEQUIPMENT, Status, Varaitions } from '../../../../../utils/constants';
+import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT, Status, Varaitions } from '../../../../../utils/constants';
 import { WorkFlowStyles } from '../../../WorkFlowStyles';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../../../utils/OrientationChange';
@@ -78,11 +78,10 @@ const SectionHeaderMainRow = ({
                 completedCount++;
             }
 
-            const isForm = step.type === 'Complete Form';
-            const isEquip = step.type === 'Equipment';
+            const isForm = step.type === ContentTypes.COMPLETEFORM;
+            const isEquip = step.type === ContentTypes.CREATEEQUIPMENT;
             if (isForm) {
-            const isRequiredAndIncomplete = step.step_required && checkStepRules({ item: step, autoCheck: true });
-
+            const isRequiredAndIncomplete = step.step_required && !checkStepRules({ item: step, autoCheck: true });
                 if (isRequiredAndIncomplete) {
                     needsForm = true;
                 }
@@ -95,8 +94,8 @@ const SectionHeaderMainRow = ({
             }
 
             if (isEquip ) {
-            const isRequiredAndIncomplete = step.step_required && checkStepRules({ item: step, autoCheck: true });
-                if( isRequiredAndIncomplete ){
+            const isRequiredAndIncomplete = step.step_required && !checkStepRules({ item: step, autoCheck: true });
+                if(isRequiredAndIncomplete){
                 needsEquip = true;
                 }
             }
@@ -528,7 +527,7 @@ const SectionHeaderMainRow = ({
                                         testID="wflEqptCreation"
                                         onPress={() => workflowEquipCreateHandler(section)}
                                     >
-                                        {analyzedData?.equipRequired ? (
+                                        {!analyzedData?.equipRequired ? (
                                             <EquipmentAddIcon
                                                 width={iconSizeValue}
                                                 height={iconSizeValue}

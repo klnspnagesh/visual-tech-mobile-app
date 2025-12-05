@@ -11,6 +11,6 @@ export const MathTruncStringHandler = value => {
   const num = Number(value);
   if (Number.isNaN(num) || !Number.isFinite(num)) return value;
 
-  return Platform.OS === "ios" ? Math.trunc(num).toString() : value;
+  return Platform.OS === "ios" ? Math.trunc(num) : value;
 };
 
