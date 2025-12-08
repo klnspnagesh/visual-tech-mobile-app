@@ -356,7 +356,7 @@ const HandleUpdateFields = async (
         textObj.setText(updatedText);
     } else {
         const notes_item = noteSummary?.find(
-            it => it?.reference_id === wowfstepId,
+            it => it?.reference_id == wowfstepId,
         );
         if (notes_item) {
             textObj.setText(notes_item?.note);
