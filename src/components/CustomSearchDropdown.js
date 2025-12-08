@@ -210,7 +210,7 @@ const CustomSearchDropdown = forwardRef(
               maxToRenderPerBatch={20}
               keyboardShouldPersistTaps={'handled'}
               ListEmptyComponent={() =>
-                EmptyListComponent(filteredData, textInput)
+                EmptyListComponent(filteredData, textInput,data)
               }
             />
           </View>
