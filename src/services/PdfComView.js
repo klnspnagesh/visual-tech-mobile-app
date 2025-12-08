@@ -1598,7 +1598,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
     );
   }
   return (
-    <SafeAreaView style={{flex: 1}}>
+    <SafeAreaView style={{flex: 1}} pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title={route?.params?.action === 'view'
