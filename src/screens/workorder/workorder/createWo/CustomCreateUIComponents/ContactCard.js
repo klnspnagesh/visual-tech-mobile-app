@@ -106,9 +106,9 @@ const handlePhoneIcon = async () => {
       if (!rawPhone) return;
   
       const cleaned = rawPhone.replace(/\D/g, "");
-      const fullNumber = `+${callingCode}${cleaned}`;
+      const fullNumber = `tel:+${callingCode}${cleaned}`;
   
-      Linking.openURL(`tel:${fullNumber}`);
+      Linking.openURL(fullNumber);
     } catch (error) {
       Linking.openURL(`tel:${rawPhone}`);
     }
@@ -160,7 +160,7 @@ const handlePhoneIcon = async () => {
 
             {item?.telephone?.length ? (
               <TouchableOpacity
-                onPress={dialNumberWithCountryCode}
+                onPress={handlePhoneIcon}
               >
                 <PhoneIcon
                   width={iconSizeValue}
