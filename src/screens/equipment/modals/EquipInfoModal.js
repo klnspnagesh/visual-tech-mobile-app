@@ -10,9 +10,8 @@ import {
   Pressable,
   ScrollView,
   Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
-import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
+import { FontsFamily, increaseIconSize } from '../../../utils/Values';
 import { WorkFlowModalStyles } from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
@@ -44,6 +43,7 @@ const [user, setUser] = useState("");
   const loadUser = async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
      setUser(user);  
+ 
   };
  
   loadUser();
@@ -128,7 +128,7 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
                 ))}
              
               </ScrollView>
-              <View style={{ width: '100%', alignItems: 'flex-end', paddingHorizontal: 10 }}>
+              <View style={styles.createdByStyle}>
                  <Text style={styles.value}>
                      Created by {user}  at {formattedTime} on {formattedDate}
                    </Text>
@@ -140,7 +140,7 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
                 <DynamicButton
                   title={'Cancel'}
                   btnSizeValue={btnSizeValue}
-                  onPress={handlecloseModal} // close modal on cancel
+                  onPress={handlecloseModal}
                   style={{
                     container: styles.cancelButton,
                     text: styles.buttonText2,
@@ -173,17 +173,14 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: '#fff',
     borderRadius: 12,
-    // remove fixed maxHeight; we manage via props
     overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderRadius: 8,
-    // backgroundColor: Colors.blue7,
     alignItems: 'center',
     paddingHorizontal: 10,
-    // height moved to constant
     borderBottomEndRadius: 0,
     borderBottomLeftRadius: 0
   },
@@ -194,7 +191,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   content: {
-    // paddingVertical: 12,
     paddingHorizontal: 15,
   },
   row: {
@@ -222,7 +218,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
-    // paddingBottom: 12,
     columnGap: 12,
     flexWrap: 'wrap',
     marginBottom:15
@@ -258,9 +253,13 @@ const styles = StyleSheet.create({
   },
  
   buttonText2: {
-    // example text style
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 14,
     color: '#000',
   },
+  createdByStyle:{ 
+    width: '100%',
+    alignItems: 'flex-end',
+    paddingHorizontal: 10 
+}
 });
