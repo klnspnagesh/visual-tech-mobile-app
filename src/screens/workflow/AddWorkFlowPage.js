@@ -1464,7 +1464,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   }),
   optionworkflowName: fontSize => ({
-    width: (WINDOWHEIGHT * 41.5) / 100,
+    width: '95%',
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
