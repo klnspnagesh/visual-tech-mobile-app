@@ -1644,6 +1644,7 @@ const handleBackButtonModal = () => {
 };
 
   const handleDiscardButton = () => {
+    setVisible(false);
     if (route?.params?.from_screen === WORK_ORDER_DETAILS) {
       navigateToWoDetails();
     } else {

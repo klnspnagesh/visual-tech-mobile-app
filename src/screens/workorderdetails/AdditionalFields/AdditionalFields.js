@@ -57,7 +57,7 @@ const AdditionalFields = ({
                   <AddFieldsIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
-                    style={{marginTop: 1}}
+                    // style={{marginTop: 1}}
                   />
                   {/* <Image
                     source={require('../../../assets/Images/Left_Icon.png')}
@@ -105,6 +105,8 @@ const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
+    height:25,
+    alignItems:'center'
     // justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
 });

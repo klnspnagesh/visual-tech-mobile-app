@@ -31,6 +31,7 @@ import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
+import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -53,6 +54,7 @@ const PdfComView = ({route, navigation}) => {
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [messageModalActions, setMessageModalActions] = useState({});
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
 
   useEffect(() => {
     getVersionCode();
@@ -1566,19 +1568,14 @@ MathTruncHandler(inputitem?.workorder_step_id),
   const handleBackButton = async () => {
     const changed = await checkIfPdfModified();
     if(changed){
-      setShowMessage('There are unsaved changes within the PDF. Would you like to discard them?');
-      setMessageModalActions({
-        multipleActions: true,
-        primaryResponseButton: Strings.DISCARD,
-        secondaryResponseButton: Strings.BTNNEGITIVE,
-      })
-      setMessageModalVisible(true);
+      setDiscardModalVisible(true);
     }else{
       handleBackNavigation();
     }
   };
 
   const handleBackNavigation = () => {
+    setDiscardModalVisible(false);
     navigation.goBack();
     saveFlagForTabRender(true);
   };
@@ -1588,6 +1585,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     setShowMessage('');
     setMessageModalActions({});
   }
+
+  const closeDiscardModal = () => {
+    setDiscardModalVisible(false);
+  };
 
   if (!isInitialized || !filedPath) {
     return (
@@ -1625,6 +1626,16 @@ MathTruncHandler(inputitem?.workorder_step_id),
         secondaryResponseButton={messageModalActions?.secondaryResponseButton}
         closeModal={closeMessageModal}
       />
+      {discardModalVisible && (
+        <CreateWoSaveDiscardModal
+          isVisible={discardModalVisible}
+          onClose={closeDiscardModal}
+          route={route}
+          navigation={navigation}
+          handleDiscardButton={handleBackNavigation}
+          discardText={'There are unsaved changes within the PDF. Would you like to discard them?'}
+        />
+      )}
     </SafeAreaView>
   );
 };
