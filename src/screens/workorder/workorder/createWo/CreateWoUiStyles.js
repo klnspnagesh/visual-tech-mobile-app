@@ -560,7 +560,6 @@ const CreateWoUiStyles = StyleSheet.create({
   },
 
   InfoView1: {
-    display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
     // marginTop: 10,
