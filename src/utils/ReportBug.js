@@ -140,7 +140,8 @@ const handleImageUpload = async () => {
       setDescriptionError(false);
     }
     if (hasError) {
-      Alert.alert('Validation Error', 'Please fill in all required fields.');
+      setShowMessage('Please fill all required fields.');
+      setMessageModalVisible(true);
       return;
     }
     try {

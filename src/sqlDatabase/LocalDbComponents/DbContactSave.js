@@ -8,35 +8,8 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
     try {
       db.transaction(
         tx => {
-          if (Type !== 'Add') {
             tx.executeSql(
-              'UPDATE contact SET sponsor_id=?, name=?,modified_date=?, modified_by=?, telephone=?, email=?, note=?, telephone_2=?, active=?, picture=?, customer_id=?,first_name=?,last_name=? WHERE contact_id=?',
-              [
-                sponsor_id,
-                custContact?.name || '',
-                custContact?.modified_date || '',
-                custContact?.modified_by || 0,
-                custContact?.telephone || '',
-                custContact?.email || '',
-                custContact?.note || '',
-                custContact?.telephone_2,
-                custContact?.active || '',
-                custContact?.picture || '',
-                custContact?.customer_id || 0,
-                custContact?.first_name || '',
-                custContact?.last_name || '',
-                custContact?.contact_id || 0,
-              ],
-              (_, results) => {
-                resolve(results);
-              },
-              (_, error) => {
-                reject(error);
-              },
-            );
-          } else {
-            tx.executeSql(
-              'INSERT INTO contact(sponsor_id, contact_id, name,created_date, modified_date, created_by, modified_by, telephone, email, note, telephone_2, active, picture, customer_id,first_name,last_name) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+              'INSERT OR REPLACE INTO contact(sponsor_id, contact_id, name,created_date, modified_date, created_by, modified_by, telephone, email, note, telephone_2, active, picture, customer_id,first_name,last_name) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
               [
                 custContact?.sponsor_id || sponsor_id,
                 onlineContact_id,
@@ -62,7 +35,6 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
                 reject(error);
               },
             );
-          }
         },
         error => {
           reject(error);

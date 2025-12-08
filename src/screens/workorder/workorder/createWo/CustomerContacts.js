@@ -29,18 +29,15 @@ import {
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import { getContactList } from '../../../../services/CreateWoService';
-import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
-import PhoneIcon from '../../../../assets/Images/phone.svg';
-import { getSponsorCountry } from '../../../../services/LocalStorage';
+import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getCountryCodeFromName } from '../../../../utils/constants';
 import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
 import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-
-const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
+import ContactCard from './CustomCreateUIComponents/ContactCard';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -51,6 +48,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
+  const [communicationEnable, setCommunicationenable] = useState(false);
   useEffect(() => {
   let sortedData = [];
   if (searchQuery.trim() === '') {
@@ -118,6 +116,10 @@ try {
     try {
       const res = await getContactList(route?.params?.customerIdforContact);
       const reverse = res.reverse();
+      const communication_enable = await getUserFromStorageAsync(
+        'communication_enable',
+      );
+      setCommunicationenable(communication_enable);
       setcustomerAllContactsList(reverse);
     } catch (error) { }
   }, [route?.params?.customerIdforContact]);
@@ -212,128 +214,24 @@ try {
   }
 };
 
+  const handleContactImagePress = (item) => {
+    setEditContactModal(
+      !editContactModal,
+    );
+    handleEditDetails(item);
+  };
 
   const renderItem = ({ item }) => {
-    const processedPicture = item?.picture
-      ? getImageUri(item?.picture)
-      : CONTACT_USER;
-const makeDialNumber = (rawPhone, callingCode) => {
-  if (!rawPhone) return null;
-
-  const cleaned = rawPhone.replace(/\D/g, ""); // remove spaces, -, ()
-  return `+${callingCode}${cleaned}`; // e.g., +18474432001
-};
-
-const dialNumberWithCountryCode = async (rawPhone) => {
-  try {
-    const sponsorCountry = await getSponsorCountry();
-    const callingCode = sponsorCountry?.callingCode || "";
-
-    if (!rawPhone) return;
-
-    const cleaned = rawPhone.replace(/\D/g, "");
-    const fullNumber = `+${callingCode}${cleaned}`;
-
-    Linking.openURL(`tel:${fullNumber}`);
-  } catch (error) {
-    Linking.openURL(`tel:${rawPhone}`);
-  }
-};
-
     return (
-      <TouchableOpacity
-        onPress={() => !route.params.custinfoParam && handleContactPress(item)}
-        disabled={!!route.params.custinfoParam}
-        style={styles.iconView}>
-        <View
-          style={styles.mainView}>
-          <View style={styles.mainSubView}>
-            <View
-              style={styles.contactView}>
-              <View style={{ flexDirection: 'row' }}>
-                <TouchableOpacity onPress={() => {
-                  setEditContactModal(
-                    !editContactModal,
-                  );
-                  handleEditDetails(item);
-                }}>
-                <View>
-                  {item?.picture && item?.picture !== 'null' ?  (
-                    <Image
-                      source={{
-                        uri: processedPicture,
-                      }}
-                      style={styles.contactUserPic(iconSize)}
-                    />
-                  ) : (
-                    <View style={styles.avatarMainView}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
-                              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <Avatar.Text
-                                  size={30}
-                                  label={getAvatarInitials(item)}
-                                  style={styles.avatar}
-                                  labelStyle={{
-                                    color: Colors.black
-                                  }}
-                                />
-                              </View>
-                            </View>
-                      </View>
-                    </View>)}
-                </View>
-                </TouchableOpacity>
-                <View style={{ marginLeft: 3}}>
-                  <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
-                    {item?.name
-                      ? item?.name
-                      : `${item.first_name} ${item.last_name}`}
-                  </Text>
-                  {item?.telephone && (
-                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                      {item?.formattedPhone}
-                    </Text>
-                  )}
-                  {item?.email && (
-                    <Text style={{fontSize:13,fontFamily:FontsFamily.SOFIAPRO,marginTop:2}}>
-                      {item.email}
-                    </Text>
-                  )}
-                </View>
-              </View>
-               
-            </View>
-            
-            
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-                marginTop:5,
-                 alignItems: 'center',
-              }}>
-
-              <TouchableOpacity onPress={() => dialNumberWithCountryCode(item?.telephone)}>
-                <PhoneIcon
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                  style={{ marginRight: 12 }}
-                />
-              </TouchableOpacity>
-
-              {/* <ChatIcon width={iconSizeValue} height={iconSizeValue} /> */}
-            </View>
-          </View>
-          <View style={{ width: '90%',marginLeft:47 }}>
-            {item?.note && (
-              <Text style={{ fontSize: 13, fontFamily: FontsFamily.SOFIAPRO, marginTop: 2 }}>
-                {item.note}
-              </Text>
-            )}
-          </View>
-        </View>
-      </TouchableOpacity>
+        <ContactCard
+          item={item}
+          size={{ avatar: 30, icon: 22, }}
+          communicationEnable={communicationEnable}
+          onPressEdit={() => !route.params.custinfoParam && handleContactPress(item)}
+          onContactImagePress={() => handleContactImagePress(item)}
+          navigation={navigation}
+          disabled={!!route.params.custinfoParam}
+        />
     );
   };
 

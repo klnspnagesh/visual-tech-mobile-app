@@ -29,6 +29,7 @@ const ContactCard = ({
   // callbacks
   onPressEdit,
   onLongPressDelete,
+  onContactImagePress,
   navigation,
   disabled,
 }) => {
@@ -43,6 +44,10 @@ const ContactCard = ({
 
   const handleEdit = () => {
     if (!disabled && onPressEdit) onPressEdit();
+  };
+
+  const handleContactEdit = () => {
+    if (!disabled && onContactImagePress) onContactImagePress();
   };
 
   const handleDelete = () => {
@@ -93,6 +98,22 @@ const handlePhoneIcon = async () => {
     })
   };
 
+  const dialNumberWithCountryCode = async (rawPhone) => {
+    try {
+      const sponsorCountry = await getSponsorCountry();
+      const callingCode = sponsorCountry?.callingCode || "";
+  
+      if (!rawPhone) return;
+  
+      const cleaned = rawPhone.replace(/\D/g, "");
+      const fullNumber = `+${callingCode}${cleaned}`;
+  
+      Linking.openURL(`tel:${fullNumber}`);
+    } catch (error) {
+      Linking.openURL(`tel:${rawPhone}`);
+    }
+  };
+
   return (
       <TouchableOpacity
         onPress={handleEdit}
@@ -103,6 +124,9 @@ const handlePhoneIcon = async () => {
           {/* TOP ROW */}
         <View style={styles.contactTopView}>
           <View style={styles.contactNameView}>
+            <TouchableOpacity
+            onPress={handleContactEdit}
+            >
             {item?.picture && item?.picture !== 'null' ? (
               <Image
                 source={{ uri: processedPicture }}
@@ -119,6 +143,7 @@ const handlePhoneIcon = async () => {
                 labelStyle={styles.labelStyles}
               />
             )}
+            </TouchableOpacity>
 
             <Text
               style={[
@@ -135,7 +160,7 @@ const handlePhoneIcon = async () => {
 
             {item?.telephone?.length ? (
               <TouchableOpacity
-                onPress={handlePhoneIcon}
+                onPress={dialNumberWithCountryCode}
               >
                 <PhoneIcon
                   width={iconSizeValue}

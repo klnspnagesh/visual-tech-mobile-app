@@ -324,7 +324,7 @@ const CreateContactModal = ({
     const Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
     setLoading(true);
-
+    let responseData;
     try {
       // Step 1: Insert into UUID tracking
       await addTransactionInUUID(custdata, uuidNo);
@@ -346,7 +346,7 @@ const CreateContactModal = ({
 
       if (network) {
               try {
-     const responseData = await CustomerContactAsyn(custdata);
+        responseData = await CustomerContactAsyn(custdata);
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
          custdata.name = responseData?.data?.name;
@@ -364,12 +364,6 @@ const CreateContactModal = ({
             transId[0].transaction_id,
             uuidNo
         );
-        if (handlenewPrimaryContact) {
-        handlenewPrimaryContact(responseData);
-   navigation.goBack();
-      } else {
-        closeModalAndNavigateBack();
-      }
         } else {
           throw new Error('Failed to save contact on the server.');
         }
@@ -382,6 +376,10 @@ const CreateContactModal = ({
           const getmaxContactId = await getContactId();
         custdata.contact_id =
  custdata.contact_id || getmaxContactId?.data || 0;
+          responseData = {
+            success: true,
+            data: custdata
+          }
         } catch (offlineError) {
           console.error('⚠️ Offline ID Fetch Error:', offlineError);
         }
@@ -404,7 +402,12 @@ const CreateContactModal = ({
         telephone: phNum, // keep formatted number for UI
       });
       resetFields();
-      closeModalAndNavigateBack();
+      if (handlenewPrimaryContact) {
+        handlenewPrimaryContact(responseData);
+        navigation.goBack();
+      } else {
+        closeModalAndNavigateBack();
+      }
     } catch (innerError) {
       console.error('🚨 Transaction or DB Error:', innerError);
     } finally {
