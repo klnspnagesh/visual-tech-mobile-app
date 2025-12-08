@@ -627,7 +627,7 @@ const handleEquipNav = () => {
     setShowMessage('');
     HandleEquipdelete();
   }
-  const handleEquipInfoPress = (item) => {
+  const handleEquipInfoPress = () => {
   setSelectedEquipInfo(item);
   setEqptinfoModalVisible(true);
 };
@@ -703,8 +703,7 @@ const handleEquipNav = () => {
                 </TouchableOpacity>
               )}
                 <View style={EquipmentStyles.memoView}>
-                 <TouchableOpacity onPress={() => handleEquipInfoPress(item)}>
- 
+                 <TouchableOpacity onPress={handleEquipInfoPress}>
                     <EquipinfoIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
