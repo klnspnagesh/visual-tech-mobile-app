@@ -74,7 +74,7 @@ export const getAllCustomersList = async (custName) => {
       city: "",
       contact: "",
       page_no: 1,
-      count: 2000,
+      count: 100,
     }
 
     const response = await fetch(

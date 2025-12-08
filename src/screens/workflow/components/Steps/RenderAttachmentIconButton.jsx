@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { View, TouchableOpacity, StyleSheet } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
 import { increaseIconSize } from "../../../../utils/Values";
@@ -7,10 +7,11 @@ import GalleryAddIcon from '../../../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../../../assets/Images/ReqGallery.svg';
 import Colors from "../../../../utils/Colors";
 import { useFontSize } from "../../../../components/FontSizeContext";
-import { EventRegister } from "react-native-event-listeners";
+import { useAttachNoteUI } from "../ModalContextHandling/AttachNoteModalContext";
 
 const RenderAttachmentIconButton = ({ item }) => {
     const { iconSize } = useFontSize();
+    const {setActiveModal} = useAttachNoteUI()
     const hasAttachments = item?.attachment_list?.length > 0;
     const choiceId = item?.choice_result
     const matchedChoice = item?.step_choice.find((item) => item.choice_id === choiceId)
@@ -19,9 +20,11 @@ const RenderAttachmentIconButton = ({ item }) => {
 
     const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     const iconSizeValue = increaseIconSize(24, iconSize);
-    const handleAttachments = ()=>{
-      EventRegister.emit('AttachmentModalHandler', { visible: true, woStepId: item.workorder_step_id });
-    }
+
+    const handleAttachments = useCallback(() => {
+  setActiveModal({ type: "attachment", stepId: item.workorder_step_id });
+}, [item.workorder_step_id]);
+
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>
             <TouchableOpacity onPress={handleAttachments}>

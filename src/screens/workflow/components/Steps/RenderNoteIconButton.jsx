@@ -7,11 +7,11 @@ import AnchorIcon from "../../../../assets/Images/RedPencil.svg";
 import BlackIcon from "../../../../assets/Images/BlackPencil.svg";
 import EditPencilIcon from "../../../../assets/Images/EditPencil.svg";
 import { useFontSize } from "../../../../components/FontSizeContext";
-import { EventRegister } from "react-native-event-listeners";
+import { useAttachNoteUI } from "../ModalContextHandling/AttachNoteModalContext";
 
 const RenderNoteIconButton = ({ item }) => {
   const { iconSize } = useFontSize();
-
+  const {setActiveModal} = useAttachNoteUI()
   // ✅ Memoize derived values so they only recompute when `item` changes
   const { hasNotes, isRequired, Icon, iconStyle, iconSizeValue } = useMemo(() => {
     const choiceId = item?.choice_result;
@@ -50,12 +50,9 @@ const RenderNoteIconButton = ({ item }) => {
   }, [item, iconSize]);
 
   // ✅ Stable handler
-  const handleNote = useCallback(() => {
-    EventRegister.emit("NoteModalHandler", {
-      visible: true,
-      woStepId: item?.workorder_step_id,
-    });
-  }, [item?.workorder_step_id]);
+const handleNote = useCallback(() => {
+  setActiveModal({ type: "note", stepId: item.workorder_step_id });
+}, [item.workorder_step_id]);
 
   return (
     <View
