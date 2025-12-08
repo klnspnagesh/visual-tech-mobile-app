@@ -23,8 +23,11 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import { WINDOWHEIGHT } from '../utils/constants';
 
-const EmptyListComponent = (filteredData, textInput) => {
-  if (filteredData?.length === 0 && textInput?.length > 0) {
+const EmptyListComponent = (filteredData, textInput,originalData) => {
+   if (originalData.length === 0) {
+    return <Text style={{ textAlign: 'center' }}>No Data Available</Text>;
+  }
+  else if (filteredData?.length === 0 && textInput?.length > 0) {
     return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
   }
 };
