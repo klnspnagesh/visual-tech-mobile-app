@@ -1103,7 +1103,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         />
       </View>
       <View style={WorkFlowModalStyles.nameandcheckBoxView}>
-        <Text numberOfLines={3} style={styles.optionworkflowName(fontSize)}>
+        <Text style={styles.optionworkflowName(fontSize)}>
           {item?.workflow_name}
         </Text>
       </View>
@@ -1163,9 +1163,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               style={trashIconStyle}
             />
           </TouchableOpacity>
+          <View style={{marginBottom: 10}}>
           <Text key={labelText} style={labelStyle}>
             {labelText}
           </Text>
+          </View>
         </View>
         <View style={inputNoteStyle}>
           <TextInput
@@ -1436,7 +1438,7 @@ const styles = StyleSheet.create({
   previousSelecetedInputBlur: {width: '50%'},
   inputNoteNoblur: {width: '50%'},
   findByIdView: {flexDirection: 'row', paddingHorizontal: 5, width: '50%'},
-  mapSelectedworkflows: {flexDirection: 'row', width: '100%'},
+  mapSelectedworkflows: {flexDirection: 'row', width: '100%',marginBottom:10},
   labeltxt: (isAttachContent, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -1444,6 +1446,7 @@ const styles = StyleSheet.create({
     color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
     marginTop: 8,
     marginLeft: 5,
+    marginBottom: 10,
   }),
   trashblur: {marginTop: 8},
   selectedopts: fontSize => ({
