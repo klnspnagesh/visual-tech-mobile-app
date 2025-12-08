@@ -224,6 +224,21 @@ const makeDialNumber = (rawPhone, callingCode) => {
   return `+${callingCode}${cleaned}`; // e.g., +18474432001
 };
 
+const dialNumberWithCountryCode = async (rawPhone) => {
+  try {
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+
+    if (!rawPhone) return;
+
+    const cleaned = rawPhone.replace(/\D/g, "");
+    const fullNumber = `+${callingCode}${cleaned}`;
+
+    Linking.openURL(`tel:${fullNumber}`);
+  } catch (error) {
+    Linking.openURL(`tel:${rawPhone}`);
+  }
+};
 
     return (
       <TouchableOpacity
@@ -299,26 +314,13 @@ const makeDialNumber = (rawPhone, callingCode) => {
                  alignItems: 'center',
               }}>
 
-             <TouchableOpacity 
-  onPress={async () => {
-    try {
-      const sponsorCountry = await getSponsorCountry();
-      const callingCode = sponsorCountry?.callingCode || "";
-
-      const fullNumber = makeDialNumber(item?.telephone, callingCode);
-      if (fullNumber) {
-        Linking.openURL(`tel:${fullNumber}`);
-      } else {
-        Linking.openURL(`tel:${item?.telephone}`); // fallback
-      }
-
-    } catch (error) {
-      Linking.openURL(`tel:${item?.telephone}`);
-    }
-  }}
->
-  <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
-</TouchableOpacity>
+              <TouchableOpacity onPress={() => dialNumberWithCountryCode(item?.telephone)}>
+                <PhoneIcon
+                  width={iconSizeValue}
+                  height={iconSizeValue}
+                  style={{ marginRight: 12 }}
+                />
+              </TouchableOpacity>
 
               {/* <ChatIcon width={iconSizeValue} height={iconSizeValue} /> */}
             </View>
