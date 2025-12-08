@@ -68,7 +68,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 8,
     alignItems: 'center',
   },
-  collapseHeaderView: { marginTop: 5 },
+  collapseHeaderView: { marginTop: 5, alignItems: 'center',},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -545,7 +545,7 @@ descriptionTxt: fontSize => ({
   modalView: { flexDirection: FlexProps.DIRECTIONROW },
   modalRightView: { flexDirection: FlexProps.DIRECTIONROW },
   upicon: { marginTop: 28, marginLeft: 5 },
-  spacingView: { marginTop: 10 },
+  spacingView: { marginTop: 10,marginBottom:20 },
   pencil: {
     paddingHorizontal: 3,
     marginTop: 2,
