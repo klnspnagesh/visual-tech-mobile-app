@@ -478,7 +478,7 @@ const renderNameView = useCallback(
       ]}
     >
       <Text numberOfLines={1} style={styles.title1(fontSize)}>
-        {item?.name}bghjgfhjgkhfjkhkgjggkh jbhgjhgjfgjhkgkjgikhikjhgl
+        {item?.name}
       </Text>
  
       {item?.interface_number ? (
