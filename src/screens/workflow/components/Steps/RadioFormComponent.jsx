@@ -20,6 +20,7 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -28,13 +29,12 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const { fontSize } = useFontSize()
   const isConnected = useIsConnected();
   const {
-    setworkflows,
-    workflows,
     handleRemovedWorkflowData,
     handleYesOrNoModalData,
     setExpandedSteps,
     expandedSteps,
   } = useTabData();
+  const fetchSingleNormalizedWorkflow = useWorkflowAsyncStore(state => state.fetchSingleNormalizedWorkflow);
   
   useEffect(() => {
     if(item?.step_choice?.length > 0) {
@@ -47,7 +47,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     }
   }, [
     item?.choice_result
-
   ]);
 
     const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
@@ -254,25 +253,17 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             automation_workflows_name:
               updateReqStatus?.data?.choice_result?.workflows_name,
           };
-          allWfls = await completeStepLevel(stepToUpdate);
+            await completeStepLevel(stepToUpdate);
           // item.image_required = matchedChoice?.image_required ?? item?.image_required;
           // item.note_required = matchedChoice?.note_required ?? item?.note_required;
         }
-        let updatedWorkflows =
-          Array.isArray(allWfls) && allWfls.length > 0
-            ? allWfls
-            : [...workflows];
+
         if (
           item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
             // const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
-            updatedWorkflows = updatedWorkflows.filter(
-              wf =>
-                MathTruncHandler(wf.work_order_workflow_id).toString() !==
-                MathTruncHandler(id).toString(),
-            );
             const resdel = await deleteWorkFlowAsync(
               0,
               id,
@@ -289,41 +280,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           updateReqStatus,
           item,
         );
-        const mergedWorkflows = [
-          ...updatedWorkflows,
-          ...(insertWorkFlowForYesData?.result?.updatedWorkflows || []),
-        ];
+
         const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
 
-        // Build a lookup map for faster access (O(1))
-        const updatedMap = new Map(
-          updated.map(MapItem => [
-            Number(MapItem.work_order_workflow_id),
-            MapItem.line_number,
-          ]),
+
+        const addedWorkflow = await fetchSingleNormalizedWorkflow(
+          sono,
+          workflowData?.work_order_workflow_id,
         );
 
-        const finalWorkflows = mergedWorkflows.map(workflowItem => ({
-          ...workflowItem,
-          line_number:
-            updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
-            workflowItem.line_number,
-        }));
 
-        let initialExpandedSteps = { ...expandedSteps };
-        finalWorkflows?.forEach(workflow => {
-          workflow?.Workflows_steps?.forEach(step => {
-            if (step?.children?.length > 0) {
-              initialExpandedSteps[step.workorder_step_id] = true;
-            }
-          });
-        });
-        await saveUserInLocalStorageAsync(
-          initialExpandedSteps,
-          'expandedSteps',
-        );
-        setExpandedSteps(initialExpandedSteps);
-        setworkflows(finalWorkflows);
         handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
       } else {
@@ -384,7 +350,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
           );
-          return { result, updatedWorkflows: response?.updated_workflows };
+          return { updatedWorkflows: response?.updated_workflows , newWFData: result?.results};
         }
       } else {
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -403,13 +369,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         await Promise.all(
           result?.workflowData.map(async workflowData => {
             try {
-              const addedWorkflow = await woFlowResponse(
+              const addedWorkflow = await fetchSingleNormalizedWorkflow(
                 sono,
                 workflowData?.work_order_workflow_id,
               );
-              if (addedWorkflow?.length > 0) {
-                updatedWorkflows.push(addedWorkflow[0]);
-              }
             } catch (err) {
               console.error('Offline workflow error:', err);
             }

@@ -249,7 +249,7 @@ export const UpdateWorkorderstep = async inpObj => {
       workorder_id: inpObj?.workorder_id,
       workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
-      choice_result: inpObj?.choice_result || null,
+      choice_result: inpObj?.choice_result ?? null,
       reference_type: notesTagsTypes.work_order_workflow_step,
       device_local_db_id: 2,
       action: APIMETHODS.POST,
@@ -295,6 +295,66 @@ export const UpdateWorkorderstep = async inpObj => {
     return res;
   } catch (error) {
     console.error(error, 'Error in UpdateWorkorderstep>>>>>>');
+  }
+};
+
+export const UpdateWorkorderstepsInput = async inpObj => {
+  try {
+     addTransactionInUUID('', inpObj?.uuid_id);
+    const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl =
+      Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
+
+    const UpdatedObject = {
+      workorder_step_id: MathTruncHandler(inpObj.workorder_step_id),
+      workorder_id: inpObj?.workorder_id,
+      workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
+      content_note: inpObj?.content_note,
+      choice_result: inpObj?.choice_result ?? null,
+      reference_type: notesTagsTypes.work_order_workflow_step,
+      device_local_db_id: 2,
+      action: APIMETHODS.POST,
+      uuid: inpObj?.uuid_id
+    };
+     insertTransactionFun(
+      'step complete',
+      'Add',
+      inpObj.workorder_step_id, // Zero
+      false,
+      inpObj?.uuid_id, // Client-UUID
+      requestUrl,
+      UpdatedObject,
+      0,
+    );
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        requestUrl,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(UpdatedObject),
+      )
+      .then(resp => resp.json())
+      .then(async resJson => {
+        if (resJson.success === true) {
+          await UpdateTransactionFun(
+            resJson?.data !== null ? true : false,
+            inpObj?.workorder_step_id,
+            inpObj?.uuid_id, // Client-TransactionId
+            JSON.stringify(resJson?.data),
+          );
+        } else {
+        }
+        return resJson;
+      });
+    return res;
+  } catch (error) {
+    throw error;
   }
 };
 
