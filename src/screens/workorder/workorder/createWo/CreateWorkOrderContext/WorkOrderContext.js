@@ -15,8 +15,6 @@ const initialState = {
   mediaStatus: false,
   duplicateModalStatus: false,
   workFlowModal: false,
-  workFlowStatus: false,
-  WfConformClick: false,
   transactionProcess: false,
   attachmentTableUpdate: false,
 };
