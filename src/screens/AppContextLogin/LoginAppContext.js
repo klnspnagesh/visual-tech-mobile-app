@@ -13,6 +13,7 @@ const initialState = {
   isFromPinManager:false,
   isInitialLogin: false,
   isenabledTraining: false,
+  userDetails:{},
 };
 
 const AppProvider = ({children}) => {
@@ -80,6 +81,12 @@ const AppProvider = ({children}) => {
     });
   };
 
+  const setUserDetails = (value) => {
+    dispatch({type: 'SET_USER_DETAILS',
+         payload:value
+    });
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -97,7 +104,8 @@ const AppProvider = ({children}) => {
         handlePinVerification,
         handleIsFromPinManager,
         handleSetInitialLogin,
-        handleEnabledTraining
+        handleEnabledTraining,
+        setUserDetails,
       }}>
       {children}
     </AppContext.Provider>
