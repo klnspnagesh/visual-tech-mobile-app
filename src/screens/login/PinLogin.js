@@ -179,7 +179,7 @@ const getSponsercontryDetails = async () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, }} edges={["bottom,left,right"]} >
+    <View style={{ flex: 1, }} edges={["bottom,left,right"]} >
       <ScrollView
         scrollEnabled={isLandscape}
         contentContainerStyle={[
@@ -231,7 +231,7 @@ const getSponsercontryDetails = async () => {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

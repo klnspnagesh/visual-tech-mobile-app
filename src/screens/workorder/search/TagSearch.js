@@ -94,7 +94,7 @@ const TagSearch = ({navigation, route}) => {
     setLoading(false);
   }, []);
   return (
-    <SafeAreaView style={Workorderstyles.mainView}>
+    <View style={Workorderstyles.mainView}>
       <View style={TagSearchStyles.searchHeaderView}>
         <View style={TagSearchStyles.imgView}>
           <TouchableOpacity testID={ReusalbeComponentTestIds.tagSearchBackButton} onPress={() => navigation.goBack()}>
@@ -193,7 +193,7 @@ const TagSearch = ({navigation, route}) => {
           />
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -163,7 +163,7 @@ const dataToRender =
     : uniqueTechnicians(technicianList);
 
 return (
-  <SafeAreaView style={styles.safeView}>
+  <View style={styles.safeView}>
 
     <View>
       <View style={styles.secondView(orientation)}>
@@ -234,7 +234,7 @@ return (
       }
       contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
     />
-  </SafeAreaView>
+  </View>
 );
 
 };

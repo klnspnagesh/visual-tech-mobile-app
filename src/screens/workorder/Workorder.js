@@ -499,7 +499,7 @@ const Workorder = ({navigation, route}) => {
     }
   };
   return (
-    <SafeAreaView style={Workorderstyles.mainView} edges={['top']}>
+    <View style={Workorderstyles.mainView}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
@@ -557,7 +557,7 @@ const Workorder = ({navigation, route}) => {
           <WorkOrderSkeleton />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

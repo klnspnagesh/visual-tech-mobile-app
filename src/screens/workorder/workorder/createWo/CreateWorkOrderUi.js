@@ -2029,7 +2029,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
 
   return (
     <>
-      <SafeAreaView
+      <View
         style={{
           flex: 1,
           backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
@@ -3581,7 +3581,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                     </TouchableWithoutFeedback>
 
         </KeyboardAwareScrollView>
-      </SafeAreaView>
+      </View>
 
       {isVisible && (
         <CreateWoSaveDiscardModal

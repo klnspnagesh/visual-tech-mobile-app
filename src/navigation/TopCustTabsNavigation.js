@@ -196,7 +196,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   });
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <View style={styles.MainView}>
       <CustDynamicHeader title={_title} route={route.params} navigation={navigation} reload={''} />
       <Tab.Navigator
         
@@ -222,7 +222,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           listeners={() => setTitle(Strings.TITLELIBRARY)}
         />
       </Tab.Navigator>
-    </SafeAreaView>
+    </View>
   );
 };
 

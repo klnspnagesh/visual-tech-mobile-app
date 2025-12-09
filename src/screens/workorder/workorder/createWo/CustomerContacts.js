@@ -239,7 +239,7 @@ try {
   const headericonSizeValue = increaseIconSize(28, iconSize);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <View style={{ flex: 1,backgroundColor:'white' }}>
       <View style={styles.secondView}>
         <TouchableOpacity
           style={styles.iconView}
@@ -305,7 +305,7 @@ try {
          woNo={route?.params?.woNo}
       />
       <View style={{ marginTop: 10 }}></View>
-    </SafeAreaView>
+    </View>
   );
 };
 

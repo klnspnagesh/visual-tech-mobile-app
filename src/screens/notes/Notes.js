@@ -402,7 +402,7 @@ const Notes = ({route, navigation}) => {
     }
   };
   return (
-    <SafeAreaView style={NotesStyles.mainView}>
+    <View style={NotesStyles.mainView}>
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
@@ -557,7 +557,7 @@ const Notes = ({route, navigation}) => {
         isDetailsNotes={isDetailsNotes}
         handleCustomerSelectedNoteId={handleCustSelectedNoteId}
       />)}
-    </SafeAreaView>
+    </View>
   );
 };
 

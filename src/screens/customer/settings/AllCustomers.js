@@ -296,7 +296,7 @@ useEffect(() => {
   );
 
   return (
-    <SafeAreaView style={styles.safeView} pointerEvents={custSearchLoad ? 'none' : 'auto'}>
+    <View style={styles.safeView} pointerEvents={custSearchLoad ? 'none' : 'auto'}>
       <View style={styles.secondView}>
         <TouchableOpacity onPress={goBackFun}>
           <View style={styles.iconView}>
@@ -358,7 +358,7 @@ useEffect(() => {
           initialNumToRender={20}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

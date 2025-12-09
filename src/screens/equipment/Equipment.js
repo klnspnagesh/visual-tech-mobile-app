@@ -313,7 +313,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   }, []);
 
   return (
-    <SafeAreaView style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
+    <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
         <View>
           <View style={styles.threeViews}>
@@ -609,7 +609,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           SetActiveObject={SetWoImage}
         />}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -105,7 +105,7 @@ useEffect(() => {
   };
 
   return (
-    <SafeAreaView style={{flex:1,}}>
+    <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
         <View style={styles.backButtonView}>
           <TouchableOpacity
@@ -241,7 +241,7 @@ useEffect(() => {
           totalItem={selectedObj}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

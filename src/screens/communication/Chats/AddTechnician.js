@@ -282,7 +282,7 @@ const AddTechnician = ({navigation, route}) => {
     }
   };
   return (
-    <SafeAreaView style={AddTechnicianStyles.container}>
+    <View style={AddTechnicianStyles.container}>
       <TopTabs
         addMemembers={addMemembers}
         recentCalls={recentCalls}
@@ -340,7 +340,7 @@ const AddTechnician = ({navigation, route}) => {
         typeOfCommunication={route.params.type}
         Participant_Count={selectedCallList.length}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

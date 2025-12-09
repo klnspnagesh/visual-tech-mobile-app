@@ -55,7 +55,7 @@ const CustomerContact = ({route, navigation}) => {
     getCustomersList();
   }, [getCustomersList]);
   return (
-    <SafeAreaView style={styles.safeView}>
+    <View style={styles.safeView}>
       <View>
         <View style={styles.secondView}>
           <TouchableOpacity
@@ -115,7 +115,7 @@ const CustomerContact = ({route, navigation}) => {
             )}
         </ScrollView>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 export default CustomerContact;

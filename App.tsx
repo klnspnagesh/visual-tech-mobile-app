@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, LogBox, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Navigation from './src/navigation/Navigation';
 import { FontSizeProvider } from './src/components/FontSizeContext';
 import { WorkOrderProvider } from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -58,7 +58,7 @@ function AppContent() {
  {isenabledTraining && ( 
   <View
     style={{
-      top: insets.top,
+      // top: insets.top,
       backgroundColor: 'transparent',
       paddingHorizontal: 8,
       zIndex: 1,
@@ -94,9 +94,12 @@ function AppContent() {
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <AppContent />
-    </SafeAreaProvider>
+<SafeAreaProvider>
+  <SafeAreaView style={{flex:1}}edges={['top', 'left', 'right']}>
+    <AppContent />
+  </SafeAreaView>
+</SafeAreaProvider>
+
   );
 }
 const styles = StyleSheet.create({

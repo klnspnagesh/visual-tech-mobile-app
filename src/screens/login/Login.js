@@ -363,7 +363,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1,}} edges={['left', 'right',]}>
+    <View style={{flex: 1,}} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
           style={{flex: 1}}
@@ -578,7 +578,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         onSelectMode={handleSelectMode}
       />
     )}
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -160,7 +160,7 @@ const handleDelete = useCallback(async(item) => {
   },[]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}   onBackPress={() => {
     navigation.goBack();
   }} />
@@ -234,7 +234,7 @@ const handleDelete = useCallback(async(item) => {
           setfilterModal={setfilterModal}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

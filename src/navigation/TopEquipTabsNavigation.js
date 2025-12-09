@@ -290,7 +290,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   );
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <View style={styles.MainView}>
       <EquipDynamicHeader
         title={_title}
         // route={route.params}
@@ -333,7 +333,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           }}
         />
       </Tab.Navigator>
-    </SafeAreaView>
+    </View>
   );
 };
 export default TopEquipTabsNavigation;

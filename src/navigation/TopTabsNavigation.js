@@ -9,6 +9,7 @@ import {
 } from '../utils/Values';
 import {
   StyleSheet,
+  View,
 } from 'react-native';
 import { WORK_ORDER_DETAILS, MEDIA_CENTER } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
@@ -82,7 +83,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     }
   };
   return (
-   <SafeAreaView style={styles.MainView} edges={['top']}>
+   <View style={styles.MainView}>
     <DynamicHeader
         title={_title}
         route={params}
@@ -173,7 +174,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
             }}
           />}
         </Tab.Navigator>
-  </SafeAreaView>
+  </View>
   );
 };
 

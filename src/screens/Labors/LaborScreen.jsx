@@ -11,7 +11,7 @@ import LaborsCatalogCard from './LaborsCatalogCard'
 
 const LaborScreen = ({ navigation }) => {
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <DynamicScreenHeader navigation={navigation} headerTitle={'Labor Catalog'} />
       <View style={{ marginTop: 6 }}>
         <Search
@@ -41,7 +41,7 @@ const LaborScreen = ({ navigation }) => {
         <LaborsCatalogCard navigation={navigation} />
         <LaborsCatalogCard navigation={navigation} />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   )
 }
 

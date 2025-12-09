@@ -601,7 +601,7 @@ const AddEditNote = ({navigation, route}) => {
   }
 
   return (
-    <SafeAreaView style={NotesStyles.mainView}>
+    <View style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
         <View style={NotesStyles.arrowMargin3}>
           <TouchableOpacity
@@ -960,7 +960,7 @@ const AddEditNote = ({navigation, route}) => {
         navigation={navigation}
         navBack={true}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

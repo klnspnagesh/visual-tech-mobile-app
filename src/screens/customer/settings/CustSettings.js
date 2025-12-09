@@ -135,7 +135,7 @@ const CustSettings = ({route, navigation, data}) => {
   }, [getCustomerWoInfo]);
 
   return (
-    <SafeAreaView style={Workorderstyles.mainView}>
+    <View style={Workorderstyles.mainView}>
       {woListforFilter?.length > 0 && (
         <View style={{marginTop:8}}>
         <Search
@@ -233,7 +233,7 @@ const CustSettings = ({route, navigation, data}) => {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

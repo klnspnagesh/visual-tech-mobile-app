@@ -443,7 +443,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
   };
   return (
 
-    <SafeAreaView
+    <View
       style={[
         EquipmentInfoStyles.topMainView,
         { backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff' },
@@ -502,7 +502,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
           />
         </>
       </TouchableWithoutFeedback>
-    </SafeAreaView>
+    </View>
 
   );
 };

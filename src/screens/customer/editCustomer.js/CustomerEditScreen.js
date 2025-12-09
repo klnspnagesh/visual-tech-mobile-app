@@ -731,7 +731,7 @@ const fetchFormattedPhone = async (contactList) => {
 
   return (
     
-    <SafeAreaView
+    <View
       style={{
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
@@ -1336,7 +1336,7 @@ const fetchFormattedPhone = async (contactList) => {
         deleteProgressButtonText={Strings.REMOVE1}
       />)}
     </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 
