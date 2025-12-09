@@ -36,10 +36,6 @@ import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import LocationService from '../../services/LocationService';
-import {
-  CustomisedBGActions,
-  scheduleUploadTransactions,
-} from '../../services/CustomisedBGActions.android';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
@@ -125,23 +121,9 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                   Strings.PERSISTENCE_KEY,
                 );
                 refreshTokenFunction();
-                // just replace to Homepage
                 routeCallBack(true, state);
                 handleIsFromPinManager(false);
-                //  navigation.reset({
-                //   index: 0,
-                //   routes: [{name: 'Homepage'}],
-                // });
-                // SubNavigation({
-                //   to: 'Homepage',
-                //   params: storedUser,
-                //   navigation: navigation,
-                // });
                 setValue('');
-                if (Platform.OS === 'android') {
-                  CustomisedBGActions();
-                  scheduleUploadTransactions();
-                }
               } catch (error) { }
             } else {
               if (attempts === 2) {

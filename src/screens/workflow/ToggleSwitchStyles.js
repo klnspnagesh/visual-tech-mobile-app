@@ -12,6 +12,7 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import { isTablet } from 'react-native-device-info';
 
 export const ToggleSwitchStyles = StyleSheet.create({
   modalfirst: {
