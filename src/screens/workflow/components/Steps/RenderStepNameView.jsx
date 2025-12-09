@@ -7,16 +7,23 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ChildSerisStepsStyles } from '../../ChildSerisStepsStyles';
 import { ChildrenworkflowStyles } from '../../ChildrenworkflowStyles';
-import { ContentTypes } from '../../../../utils/constants';
+import { ContentTypes, Varaitions } from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
+import { Dimensions } from "react-native";
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
+const {width, height} = Dimensions.get("window");
+
 const RenderStepNameView = ({item, isChildren=false}) => {
+  const RIGHT_ICONS_WIDTH = 100;
+const LEFT_ICON_WIDTH = 30;
+const BUFFER = 20;
 
-  const stepsById = useWorkflowDataStore(state => state.stepsById);
+    const orientation = HandleModeChange();
+    const maxStepNameWidth = orientation === Varaitions.LANDSCAPE ? height - RIGHT_ICONS_WIDTH - LEFT_ICON_WIDTH - BUFFER : width - RIGHT_ICONS_WIDTH - LEFT_ICON_WIDTH - BUFFER;
+    const { fontSize } = useFontSize();
+    const stepsById = useWorkflowDataStore(state => state.stepsById);
 
-  const orientation = HandleModeChange();
-  const { fontSize } = useFontSize();
   function getCompletionStats(item, stepsById) {
     const completedChildren =
       item?.childrenIds
@@ -33,9 +40,15 @@ const RenderStepNameView = ({item, isChildren=false}) => {
   }
 
   const { completed, total } = getCompletionStats(item, stepsById);
-
     return (
-      <View style={isChildren ? ChildSerisStepsStyles.nameTextView(orientation) : WorkflowLatestStyles.nameTextView(orientation)}>
+       <View
+      style={[
+        isChildren
+          ? ChildSerisStepsStyles.nameTextView(orientation)
+          : WorkflowLatestStyles.nameTextView(orientation),
+        { maxWidth: maxStepNameWidth }
+      ]}
+    >
         <View style={styles.flexRowAlignCenter}>
           <Text style={isChildren ? ChildSerisStepsStyles.StepName(fontSize) : WorkflowLatestStyles.StepName(fontSize)}>
             {item?.name}: 

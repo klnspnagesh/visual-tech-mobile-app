@@ -7,7 +7,6 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
-import { EventRegister } from 'react-native-event-listeners';
 import { newFigmaScreens } from '../../../../utils/Values';
 import { checkStepRules } from '../../CheckStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';

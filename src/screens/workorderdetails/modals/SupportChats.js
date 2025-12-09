@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {SafeAreaView, View} from 'react-native';
+import {View} from 'react-native';
 import Header from '../../../components/molecules/Header';
 import {FontsValues, IconSizes, SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
@@ -182,7 +182,7 @@ const SupportChats = ({route, navigation}) => {
   const searchFilterFunction = () => {};
 
   return (
-    <SafeAreaView style={SupportChatsStyles.mainView}>
+    <View style={SupportChatsStyles.mainView}>
       <View style={SupportChatsStyles.mrgTop} />
       <Header
         IconWidth={IconSizes.SMALL}
@@ -245,7 +245,7 @@ const SupportChats = ({route, navigation}) => {
         Visible={cStatusModal}
         closeModal={() => setCStatusModal(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 export default SupportChats;

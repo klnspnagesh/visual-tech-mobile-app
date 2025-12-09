@@ -21,6 +21,7 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
+  BottomTabValues,
 } from '../utils/constants';
 import {
   getLoginTimeStampStorageAsync,
@@ -210,7 +211,11 @@ export const resetPasswordApi = async (email, newName) => {
 export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const token = await getUserFromStorageAsync(TOKEN);
+    const device_id = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+    
     const response = await fetch(requestUrl, {
       method: 'POST',
       headers: {
@@ -222,6 +227,10 @@ export const reportBugApi = async (payload) => {
         summary: payload.summary,
         description: payload.description,
         mode: "MOBILE",
+        sponsor_id: String(sponsor_id),
+        device_id: String(device_id),
+        user_id : String(user_id),
+        page: 'Work Order',
         attachments: payload.attachments,
       }),
     });
@@ -1087,10 +1096,6 @@ export const downloadAttachmentsAsync = async requestData => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-
-    // Store downloaded attachments in AsyncStorage
-
-    // configureBackgroundFetch(requestData);
     return responseJson?.data;
   } catch (error) {
     throw error;
@@ -1117,9 +1122,6 @@ export const getWoThumbnails = async woNo => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-
-    // Store downloaded attachments in AsyncStorage
-    // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {
     throw error;

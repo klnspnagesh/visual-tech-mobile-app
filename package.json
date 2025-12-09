@@ -46,7 +46,6 @@
     "pdf-lib": "^1.17.1",
     "react": "19.0.0",
     "react-native": "0.79.3",
-    "react-native-background-fetch": "^4.2.6",
     "react-native-compressor": "^1.13.0",
     "react-native-confirmation-code-field": "^7.4.0",
     "react-native-device-info": "^14.0.1",

@@ -46,7 +46,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Communication = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -280,7 +279,7 @@ const Communication = ({route, navigation}) => {
     callConfirmationFun();
   };
   return (
-    <SafeAreaView style={CommunicationsStyles.mainView}>
+    <View style={CommunicationsStyles.mainView}>
       <Header
         IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -294,6 +293,7 @@ const Communication = ({route, navigation}) => {
         data={route?.params?.data}
         isFocused={isFocused}
       />
+      <View style={{marginTop:5}}>
       <Search
         value={search}
         placeholder={Strings.SEARCH}
@@ -309,6 +309,7 @@ const Communication = ({route, navigation}) => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
+      </View>
 
       {!loading ? (
         <View style={CommunicationsStyles.listStyle}>
@@ -356,7 +357,7 @@ const Communication = ({route, navigation}) => {
         Visible={callConfirmation}
         addTechnicianCallFun={navToAddTechnicianCall}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 export default Communication;

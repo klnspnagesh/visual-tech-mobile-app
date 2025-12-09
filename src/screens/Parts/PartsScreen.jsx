@@ -8,7 +8,6 @@ import {
   Easing,
   Pressable,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
@@ -160,7 +159,7 @@ const handleDelete = useCallback(async(item) => {
   },[]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}   onBackPress={() => {
     navigation.goBack();
   }} />
@@ -234,7 +233,7 @@ const handleDelete = useCallback(async(item) => {
           setfilterModal={setfilterModal}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

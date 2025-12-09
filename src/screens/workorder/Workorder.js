@@ -47,7 +47,6 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
@@ -73,25 +72,6 @@ const Workorder = ({navigation, route}) => {
   const isFirstLoad = useRef(true);
   const state = UseAppContext();
   const { isInitialLogin ,handleSetInitialLogin} = state;
-  const backgroundFetchHeadlessTask = async event => {
-    if (event.taskId) {
-      // await uploadTransactions();
-      // BackgroundFetch.finish(event.taskId);
-    }
-  };
-
-  // if (Platform.OS === 'ios') {
-  //   const backgroundFetchHeadlessTask = async event => {
-  //     if (event.taskId) {
-  //       await uploadTransactions();
-  //       BackgroundFetch.finish(event.taskId);
-  //     }
-  //   };
-
-  //   BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-  //   configureBackgroundFetch();
-  //   // uploadTransactions();
-  // }
 
   useEffect(() => {
     selectUUID();
@@ -502,7 +482,7 @@ const Workorder = ({navigation, route}) => {
     }
   };
   return (
-    <SafeAreaView style={Workorderstyles.mainView} edges={['top']}>
+    <View style={Workorderstyles.mainView}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
@@ -560,7 +540,7 @@ const Workorder = ({navigation, route}) => {
           <WorkOrderSkeleton />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

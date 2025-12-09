@@ -13,7 +13,6 @@ import {
   Modal,
 } from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   FontsFamily,
@@ -1011,7 +1010,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         />
       </View>
       <View style={WorkFlowModalStyles.nameandcheckBoxView}>
-        <Text numberOfLines={3} style={styles.optionworkflowName(fontSize)}>
+        <Text style={styles.optionworkflowName(fontSize)}>
           {item?.workflow_name}
         </Text>
       </View>
@@ -1071,9 +1070,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               style={trashIconStyle}
             />
           </TouchableOpacity>
+          <View>
           <Text key={labelText} style={labelStyle}>
             {labelText}
           </Text>
+          </View>
         </View>
         <View style={inputNoteStyle}>
           <TextInput
@@ -1088,7 +1089,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               // ),
               padding: 10,
               justifyContent: 'center',
-              marginBottom: hasWorkOrderId ? 5 : 0,
+              // marginBottom: hasWorkOrderId ? 5 : 0,
               color: hasWorkOrderId ? Colors.black : undefined,
             }}
             multiline={true}
@@ -1141,7 +1142,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   let previousOffset = 0;
 
   return (
-    <SafeAreaView style={styles.mainView}>
+    <View style={styles.mainView}>
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       {!indicatorLoad ? (
@@ -1205,7 +1206,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
                     fontSize: 15,
                     height: 42,
-                    marginLeft: 5,
+                    // marginLeft: 5,
                   }}
                   borderBottomWidth={4}
                   borderBottomColor={Colors.shadowColor}
@@ -1257,8 +1258,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           item.work_order_workflow_id
             ? item.work_order_workflow_id.toString()
             : item?.uuid_id.toString()
-        }
-        
+        }        
         onDragEnd={onDragEnd}
         keyboardShouldPersistTaps="handled"
         style={{marginBottom:16}}
@@ -1324,7 +1324,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View></View>
       </Modal>)}
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -1341,28 +1341,29 @@ const styles = StyleSheet.create({
   noteTitle: {width: '50%'},
   workflowNameSub: {width: '50%'},
   workflowName: {flexDirection: 'row', width: '100%', alignSelf: 'center'},
-  previousSelecetedInputBlur: {width: '50%'},
-  inputNoteNoblur: {width: '50%'},
-  findByIdView: {flexDirection: 'row', paddingHorizontal: 5, width: '50%'},
-  mapSelectedworkflows: {flexDirection: 'row', width: '100%'},
+  previousSelecetedInputBlur: {width: '50%',justifyContent:'center'},
+  inputNoteNoblur: {width: '50%',justifyContent:'center'},
+  findByIdView: {flexDirection: 'row', paddingHorizontal: 5, width: '50%',alignItems:'center'},
+  mapSelectedworkflows: {flexDirection: 'row', width: '100%',marginBottom:10},
   labeltxt: (isAttachContent, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
-    marginTop: 8,
+    // marginTop: 8,
     marginLeft: 5,
+    // marginBottom: 10,
   }),
-  trashblur: {marginTop: 8},
+  trashblur: {marginTop: 0},
   selectedopts: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.Icon_black,
-    marginTop: 8,
+    // marginTop: 8,
     marginLeft: 5,
   }),
-  trashnoblur: {marginTop: 8},
+  trashnoblur: {marginTop: 0},
   workflownametxt: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
@@ -1372,7 +1373,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   }),
   optionworkflowName: fontSize => ({
-    width: (WINDOWHEIGHT * 41.5) / 100,
+    width: '95%',
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,

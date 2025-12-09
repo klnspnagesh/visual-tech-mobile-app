@@ -52,7 +52,6 @@ import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
-import {SafeAreaView} from 'react-native-safe-area-context';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
@@ -313,7 +312,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   }, []);
 
   return (
-    <SafeAreaView style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
+    <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
         <View>
           <View style={styles.threeViews}>
@@ -609,7 +608,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           SetActiveObject={SetWoImage}
         />}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

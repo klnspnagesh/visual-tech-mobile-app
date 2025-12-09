@@ -1193,7 +1193,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
-                                style={selectStartTime}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[1]}
                               </Text>
                             ) : (
@@ -1790,7 +1790,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                     return new Date();
                   })()}
                   onConfirm={selectedStartTimeFun}
-                  display="clock"
+                  themeVariant="light"
                   onCancel={() => {
                     setStartTimeModalIsVisible(false);
                   }}

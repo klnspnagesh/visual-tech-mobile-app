@@ -32,7 +32,6 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { createWorkflowEquipFun } from './workflows/workflowEquipUtils';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 import { getTagsByReferenceId } from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
@@ -441,7 +440,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
   };
   return (
 
-    <SafeAreaView
+    <View
       style={[
         EquipmentInfoStyles.topMainView,
         { backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff' },
@@ -500,7 +499,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
           />
         </>
       </TouchableWithoutFeedback>
-    </SafeAreaView>
+    </View>
 
   );
 };
