@@ -20,7 +20,6 @@ import CustomText from '../../../components/atoms/CustomText';
 import {getTagsAsync} from '../../../services/TagService';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { ReusalbeComponentTestIds } from '../../../utils/AutomationTestId';
 const FilterMain = '../../../assets/Images/Calender.png';
@@ -94,7 +93,7 @@ const TagSearch = ({navigation, route}) => {
     setLoading(false);
   }, []);
   return (
-    <SafeAreaView style={Workorderstyles.mainView}>
+    <View style={Workorderstyles.mainView}>
       <View style={TagSearchStyles.searchHeaderView}>
         <View style={TagSearchStyles.imgView}>
           <TouchableOpacity testID={ReusalbeComponentTestIds.tagSearchBackButton} onPress={() => navigation.goBack()}>
@@ -193,7 +192,7 @@ const TagSearch = ({navigation, route}) => {
           />
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -42,7 +42,6 @@ import {
 } from '../../services/CustomisedBGActions.android';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
@@ -327,7 +326,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   };
 
   return (
-    <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
+    <View  edges={["bottom,left,right"]} style={{flex:1}}>
     <ScrollView contentContainerStyle={{flexGrow:1}}>
 
       <StatusBar
@@ -422,7 +421,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
         )}
  
     </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

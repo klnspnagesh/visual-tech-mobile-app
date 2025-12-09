@@ -9,8 +9,6 @@ import {
   Linking,
 } from 'react-native';
 import CreateWoUiStyles from './CreateWoUiStyles';
-
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Search from '../../search/Search';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
@@ -239,7 +237,7 @@ try {
   const headericonSizeValue = increaseIconSize(28, iconSize);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <View style={{ flex: 1,backgroundColor:'white' }}>
       <View style={styles.secondView}>
         <TouchableOpacity
           style={styles.iconView}
@@ -305,7 +303,7 @@ try {
          woNo={route?.params?.woNo}
       />
       <View style={{ marginTop: 10 }}></View>
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -1,7 +1,6 @@
 import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import AddEquipHeader from './AddEquipHeader';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {
   FontWeight,
   FontsFamily,
@@ -636,7 +635,7 @@ const AddEquipment = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
+    <View style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
         route={route}
@@ -784,7 +783,7 @@ const AddEquipment = ({route, navigation}) => {
         primaryResponseButton={Strings.REMOVE}
         secondaryResponseButton={Strings.BTNNEGITIVE}
       />)}
-    </SafeAreaView>
+    </View>
   );
 };
 

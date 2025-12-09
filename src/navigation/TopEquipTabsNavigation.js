@@ -32,7 +32,6 @@ import ClipboardIcon from '../assets/Images/clipboard.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../utils/OrientationChange';
 
 const Tab = createMaterialTopTabNavigator();
@@ -290,7 +289,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   );
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <View style={styles.MainView}>
       <EquipDynamicHeader
         title={_title}
         // route={route.params}
@@ -333,7 +332,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           }}
         />
       </Tab.Navigator>
-    </SafeAreaView>
+    </View>
   );
 };
 export default TopEquipTabsNavigation;

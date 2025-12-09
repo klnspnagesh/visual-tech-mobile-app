@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
-    marginTop: 2,
+    // marginTop: 2,
   }),
   filterMain: (iconSize, flag) => ({
     marginRight: 3,

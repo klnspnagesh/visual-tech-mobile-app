@@ -19,7 +19,7 @@ import Strings from '../../../utils/Strings';
 const Workorderstyles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor: Colors.white,
+    backgroundColor:Colors.white
   },
   addressView:orientation  => ( {
     marginLeft: 8,

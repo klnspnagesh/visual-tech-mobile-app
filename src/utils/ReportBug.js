@@ -13,7 +13,6 @@ import {
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from './Values';
@@ -172,7 +171,7 @@ const handleImageUpload = async () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -327,7 +326,7 @@ const handleImageUpload = async () => {
           primaryResponseButton={Strings.BTNPOSITIVE}
         />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 export default ReportBug;

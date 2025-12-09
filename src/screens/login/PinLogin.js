@@ -21,7 +21,6 @@ import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentPro
 import Strings from '../../utils/Strings';
 import { scheduleUploadTransactions } from '../../services/CustomisedBGActions.android';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
@@ -179,7 +178,7 @@ const getSponsercontryDetails = async () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, }} edges={["bottom,left,right"]} >
+    <View style={{ flex: 1, }} edges={["bottom,left,right"]} >
       <ScrollView
         scrollEnabled={isLandscape}
         contentContainerStyle={[
@@ -231,7 +230,7 @@ const getSponsercontryDetails = async () => {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

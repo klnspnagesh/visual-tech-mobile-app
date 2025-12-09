@@ -1,6 +1,5 @@
 import React from 'react';
 import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {
   FlexProps,
@@ -21,7 +20,7 @@ const CurrentMembers = ({navigation}) => {
   const handleSearchChange = text => {};
 
   return (
-    <SafeAreaView style={styles.safeView}>
+    <View style={styles.safeView}>
       <View style={styles.secondView}>
         <TouchableOpacity
           onPress={() => {
@@ -93,7 +92,7 @@ const CurrentMembers = ({navigation}) => {
           </View>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

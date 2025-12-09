@@ -37,7 +37,6 @@ import {NOTES, TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AddEditNoteNewModal from './AddEditNoteNewModal';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
@@ -402,7 +401,7 @@ const Notes = ({route, navigation}) => {
     }
   };
   return (
-    <SafeAreaView style={NotesStyles.mainView}>
+    <View style={NotesStyles.mainView}>
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
@@ -557,7 +556,7 @@ const Notes = ({route, navigation}) => {
         isDetailsNotes={isDetailsNotes}
         handleCustomerSelectedNoteId={handleCustSelectedNoteId}
       />)}
-    </SafeAreaView>
+    </View>
   );
 };
 
