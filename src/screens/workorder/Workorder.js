@@ -53,9 +53,11 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { PREFERENCES } from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
-  const {resetState} = useTabData();
+  const {resetState,setShowHideFields} = useTabData();
   const {width} = useWindowDimensions();
   const {fontSize, iconSize} = useFontSize();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -79,6 +81,13 @@ const Workorder = ({navigation, route}) => {
     generateRandomString();
     generateUuid();
   }, [route]);
+
+  const getWorkoOrderPreferences = async () => {
+    const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
+    const parsed = JSON.parse(response[0].work_order_preferences);
+    const filteredParse = parsed?.filter(item => !item?.additional);
+    setShowHideFields(filteredParse);
+  };
 
   const generateUuid = async () => {
     let id = await DeviceInfo.getUniqueId();
@@ -193,6 +202,7 @@ const Workorder = ({navigation, route}) => {
   const getWorkOrdersList = async () => {
     // Call immediately
     filterWorkOrdersByDateRange();
+    getWorkoOrderPreferences();
     const unsyncedTrans = await getUnsyncTransactions();
     if (unsyncedTrans?.length <= 0) return;
     // Then set interval

@@ -1027,6 +1027,7 @@ export const loadingMessages = [
 ];
 
 export const appLoginMode = {
+  training: 'training',
   live: 'live',
   both: 'both',
 }
