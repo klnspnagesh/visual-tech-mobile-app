@@ -1710,7 +1710,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                   mode={'time'}
                   date={(() => {
                     const timeStr = localDateAndTime?.selectedStartTime?.[0];
-                    console.log(timeStr,'dasdjjflksdjf')
                     if (timeStr) {
                       const parsedTime = moment(timeStr, 'hh:mm');
                       return parsedTime.isValid() ? parsedTime.toDate() : new Date();

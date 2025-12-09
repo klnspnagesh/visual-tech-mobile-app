@@ -36,10 +36,6 @@ import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import LocationService from '../../services/LocationService';
-import {
-  CustomisedBGActions,
-  scheduleUploadTransactions,
-} from '../../services/CustomisedBGActions.android';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -129,10 +125,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                 routeCallBack(true, state);
                 handleIsFromPinManager(false);
                 setValue('');
-                // if (Platform.OS === 'android') {
-                //   CustomisedBGActions();
-                //   scheduleUploadTransactions();
-                // }
               } catch (error) { }
             } else {
               if (attempts === 2) {

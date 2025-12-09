@@ -1096,10 +1096,6 @@ export const downloadAttachmentsAsync = async requestData => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-
-    // Store downloaded attachments in AsyncStorage
-
-    // configureBackgroundFetch(requestData);
     return responseJson?.data;
   } catch (error) {
     throw error;
@@ -1126,9 +1122,6 @@ export const getWoThumbnails = async woNo => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-
-    // Store downloaded attachments in AsyncStorage
-    // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {
     throw error;

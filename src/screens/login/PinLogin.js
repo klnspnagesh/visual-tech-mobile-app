@@ -19,7 +19,6 @@ import {
 import { useFontSize } from '../../components/FontSizeContext';
 import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import { scheduleUploadTransactions } from '../../services/CustomisedBGActions.android';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
@@ -113,7 +112,6 @@ const getSponsercontryDetails = async () => {
             await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             routeCallBack(true, undefined)
             handleIsFromPinManager(false)
-            // scheduleUploadTransactions();
           } else {
             seterrTxt('Passcode did not match');
             setSubterrTxt('Please try again.');

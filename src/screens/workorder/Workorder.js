@@ -74,25 +74,6 @@ const Workorder = ({navigation, route}) => {
   const isConnected = useIsConnected();
   const state = UseAppContext();
   const { isInitialLogin ,handleSetInitialLogin} = state;
-  const backgroundFetchHeadlessTask = async event => {
-    if (event.taskId) {
-      // await uploadTransactions();
-      // BackgroundFetch.finish(event.taskId);
-    }
-  };
-
-  // if (Platform.OS === 'ios') {
-  //   const backgroundFetchHeadlessTask = async event => {
-  //     if (event.taskId) {
-  //       await uploadTransactions();
-  //       BackgroundFetch.finish(event.taskId);
-  //     }
-  //   };
-
-  //   BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-  //   configureBackgroundFetch();
-  //   // uploadTransactions();
-  // }
 
   useEffect(() => {
     selectUUID();

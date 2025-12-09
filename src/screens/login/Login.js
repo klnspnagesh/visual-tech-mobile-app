@@ -57,12 +57,6 @@ import {
   downloadTagsBasedOnSponsor,
   initialBrowseData,
 } from '../../services/WorkOrderService';
-import {
-  CustomisedBGActions,
-  scheduleLoginSuccess,
-  stopBackgroundTasks,
-} from '../../services/CustomisedBGActions.android';
-
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -106,7 +100,6 @@ const Login = ({ navigation, EsLintIssues }) => {
     storedCompanyId;
 
   useEffect(() => {
-    stopBackgroundTasks();
     fetchNetInfo();  
     getUserId();
     createQueryTables();
