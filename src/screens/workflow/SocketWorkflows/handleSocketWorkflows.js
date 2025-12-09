@@ -4,6 +4,7 @@ import { notesTagsTypes } from '../../../utils/constants';
 import { deleteWorkflowEquipFun } from '../../equipment/workflows/workflowEquipUtils';
 import { fetchSingleNormalizedWorkflow } from '../WorkflowStore/Services/workflowDbService';
 import useWorkflowDataStore from '../WorkflowStore/stores/WorkflowDataStore';
+import { normalizeChoiceResult } from '../WorkflowStore/stores/StoreHelpers';
 
 
 
@@ -13,7 +14,6 @@ export async function processSocketWorkOrderData({
   workOrderData,
   sono,
   resetFlagForSocketRender,
-  setworkflows,
   expandedSteps,
   setExpandedSteps,
   setWorkOrderList,
@@ -66,7 +66,6 @@ const workflows = useWorkflowDataStore.getState().workflows;
         await handleWorkOrderOperation(
           workOrderData,
           sono,
-          setworkflows,
           setServiceOrderNotes,
           setWorkOrderList,
           setworkodrDetailsTags
@@ -81,7 +80,7 @@ const workflows = useWorkflowDataStore.getState().workflows;
     const workOrderId = Number(workOrderData?.work_order_id);
     if (workOrderId !== Number(sono)) return;
 
-    await handleSingleWorkOrderObject(workOrderData, setworkflows, setServiceOrderNotes, setWorkOrderList, sono, setworkodrDetailsTags);
+    await handleSingleWorkOrderObject(workOrderData, setServiceOrderNotes, setWorkOrderList, sono, setworkodrDetailsTags);
 
     resetFlagForSocketRender();
   } else if( Array.isArray(workOrderData) && workOrderData[0]?.tableName === 'work_order_equipment' && workOrderData[0]?.operation === 'INSERT'){
@@ -303,28 +302,17 @@ async function handleWorkOrderOperation(
     record1?.tableName === 'work_order_workflow_step'
   ) {
     const stepId = record1?.objects[0]?.work_order_workflow_step_id;
-    const obj = record1?.objects[0];
-    
-    updateStep(stepId, step => {
-      let choiceResdata = {};
-      try {
-        choiceResdata =
-          typeof obj?.choice_result === 'string'
-            ? JSON.parse(obj.choice_result)
-            : obj?.choice_result || {};
-      } catch (e) {
-        console.error('Failed to parse choice_result:', e);
-      }
+const obj = record1?.objects[0];
 
-      return {
-        ...step,
-        content_note: obj.content_note,
-        choice_result: choiceResdata?.choice_result,
-        automation_work_flow_ids: choiceResdata?.work_order_workflow_ids || [],
-        automation_workflows_name: choiceResdata?.workflows_name,
-        step_complete: Number(obj.step_complete),
-      };
-    });
+updateStep(stepId, step => {
+  const parsed = normalizeChoiceResult(obj.choice_result);
+
+  step.content_note = obj.content_note || "";
+  step.choice_result = parsed.choice_result ?? null;
+  step.automation_work_flow_ids = parsed.work_order_workflow_ids || [];
+  step.automation_workflows_name = parsed.workflows_name || [];
+  step.step_complete = Number(obj.step_complete);
+});
 
 
   } else if (
@@ -427,7 +415,7 @@ async function handleWorkOrderOperation(
   }
 }
 
-async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrderNotes, setWorkOrderList, sono, setworkodrDetailsTags) {
+async function handleSingleWorkOrderObject(record, setServiceOrderNotes, setWorkOrderList, sono, setworkodrDetailsTags) {
   const deleteWorkflow = useWorkflowDataStore.getState().deleteWorkflow;
   const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
   const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;

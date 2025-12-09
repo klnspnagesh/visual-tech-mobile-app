@@ -11,6 +11,7 @@ import {
   fetchNonCompletedNormalizedWorkflows,
   fetchSeriesChildrenNormalized,
 } from "../Services/workflowDbService";
+import { buildLineNumberMap, isNonEmptyArray, isNonEmptyObject, toFiniteNumber } from './StoreHelpers';
 
 const useWorkflowAsyncStore = create(() => ({
 
@@ -36,8 +37,9 @@ const useWorkflowAsyncStore = create(() => ({
     setUI.setInitialLoading(false);
   },
 
+
   // ───────────────────────────
-  // BATCH UPDATE ADD WORKFLOWS
+  // BATCH UPDATE ADD/REMOVE/MERGE WORKFLOWS (NULL-SAFE)
   // ───────────────────────────
   batchUpdateWorkflows: async ({
     sono,
@@ -49,76 +51,161 @@ const useWorkflowAsyncStore = create(() => ({
     const dataStore = useWorkflowDataStore;
 
     try {
-      const fetched = await Promise.all(
-        newWorkflowIds.map(id => fetchSingleNormalizedWorkflow(sono, id))
-      );
+      // --------------- FETCH (only if we have usable IDs) ----------------
+      let fetched = [];
+      if (isNonEmptyArray(newWorkflowIds)) {
+        const ids = newWorkflowIds
+          .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
+        if (ids.length > 0) {
+          fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id)));
+        }
+      }
+
+      // --------------- MERGE FETCHED ----------------
       const mergedWF = [];
       const mergedStepsById = {};
       const mergedStepsByWfId = {};
 
-      for (const { workflows, stepsById, stepsByWorkflowId } of fetched) {
-        if (workflows?.[0]) mergedWF.push(workflows[0]);
-
-        Object.assign(mergedStepsById, stepsById);
-        Object.assign(mergedStepsByWfId, stepsByWorkflowId);
+      if (isNonEmptyArray(fetched)) {
+        for (const pack of fetched) {
+          if (!pack) continue;
+          const { workflows, stepsById, stepsByWorkflowId } = pack;
+          if (isNonEmptyArray(workflows) && workflows[0]) mergedWF.push(workflows[0]);
+          if (stepsById && typeof stepsById === 'object') Object.assign(mergedStepsById, stepsById);
+          if (stepsByWorkflowId && typeof stepsByWorkflowId === 'object') {
+            Object.assign(mergedStepsByWfId, stepsByWorkflowId);
+          }
+        }
       }
 
-      // apply batch changes
+      // --------------- PRECOMPUTE HELPERS ----------------
+      const removeSet = isNonEmptyArray(removeIds)
+        ? new Set(
+          removeIds
+            .filter((id) => id !== null && id !== undefined)
+            .map((id) => toFiniteNumber(id))
+            .filter((n) => Number.isFinite(n))
+        )
+        : new Set();
+
+      const hasRemovals = removeSet.size > 0;
+      const hasAdds = isNonEmptyArray(mergedWF);
+      const hasStepMerges = isNonEmptyObject(mergedStepsById) || isNonEmptyObject(mergedStepsByWfId);
+      const hasNotesEdit = isNonEmptyObject(preNotesEdit);
+      const lineMap = buildLineNumberMap(combinedLineData);
+      const hasLineData = lineMap.size > 0;
+
+      // --------------- APPLY IN ONE STATE UPDATE ----------------
       dataStore.setState(
-        produce(draft => {
-          // remove
-          const removeSet = new Set(removeIds.map(Number));
-          draft.workflows = draft.workflows.filter(
-            w => !removeSet.has(Number(w.work_order_workflow_id))
-          );
-          removeSet.forEach(id => {
-            (draft.stepsByWorkflowId[id] || []).forEach(sid => {
-              delete draft.stepsById[sid];
+        produce((draft) => {
+          draft.workflows = draft.workflows || [];
+          draft.stepsById = draft.stepsById || {};
+          draft.stepsByWorkflowId = draft.stepsByWorkflowId || {};
+
+          // 1) REMOVE workflows and their steps (if requested)
+          if (hasRemovals) {
+            // remove workflows
+            draft.workflows = draft.workflows.filter((w) => {
+              const idNum = toFiniteNumber(w && w.work_order_workflow_id);
+              return !removeSet.has(idNum);
             });
-            delete draft.stepsByWorkflowId[id];
-          });
 
-          // add workflows
-          const existingIds = new Set(
-            draft.workflows.map(w => w.work_order_workflow_id)
-          );
-          mergedWF.forEach(wf => {
-            if (!existingIds.has(wf.work_order_workflow_id)) {
-              draft.workflows.push(wf);
+            // remove steps linked to removed workflows
+            removeSet.forEach((idNum) => {
+              const wfIdStr = String(idNum);
+              const wfKey =
+                draft.stepsByWorkflowId[wfIdStr] !== undefined
+                  ? wfIdStr
+                  : (draft.stepsByWorkflowId[idNum] !== undefined ? idNum : null);
+
+              if (wfKey !== null) {
+                const stepIds = draft.stepsByWorkflowId[wfKey] || [];
+                stepIds.forEach((sid) => {
+                  delete draft.stepsById[sid];
+                });
+                delete draft.stepsByWorkflowId[wfKey];
+              }
+            });
+          }
+
+          // 2) ADD workflows (new ones only)
+          if (hasAdds) {
+            const existingIds = new Set(draft.workflows.map((w) => String(w.work_order_workflow_id)));
+            mergedWF.forEach((wf) => {
+              const wfIdStr = String(wf.work_order_workflow_id);
+              if (!existingIds.has(wfIdStr)) {
+                draft.workflows.push(wf);
+              }
+            });
+          }
+
+          // 3) MERGE steps
+          if (hasStepMerges) {
+            if (isNonEmptyObject(mergedStepsById)) {
+              Object.assign(draft.stepsById, mergedStepsById);
             }
-          });
+            if (isNonEmptyObject(mergedStepsByWfId)) {
+              Object.assign(draft.stepsByWorkflowId, mergedStepsByWfId);
+            }
+          }
 
-          // merge steps
-          Object.assign(draft.stepsById, mergedStepsById);
-          Object.assign(draft.stepsByWorkflowId, mergedStepsByWfId);
+          // 4) APPLY notes
+          if (hasNotesEdit) {
+            draft.workflows.forEach((wf) => {
+              const keyStr = String(wf.work_order_workflow_id);
+              // accept both string and numeric keys
+              const keyNumStr = Number.isFinite(Number(wf.work_order_workflow_id))
+                ? String(Number(wf.work_order_workflow_id))
+                : null;
 
-          // update notes
-          draft.workflows.forEach(wf => {
-            const n = preNotesEdit[wf.work_order_workflow_id];
-            if (n !== undefined) wf.workflow_note = n;
-          });
+              const note = preNotesEdit[keyStr] ?? (keyNumStr ? preNotesEdit[keyNumStr] : undefined);
+              if (note !== undefined) {
+                wf.workflow_note = note;
+              }
+            });
+          }
 
-          // update line numbers
-          draft.workflows.forEach(wf => {
-            const match = combinedLineData.find(
-              c =>
-                Number(c.work_order_workflow_id) === Number(wf.work_order_workflow_id) ||
-                (c.uuid_id && wf.work_order_workflow_id === c.uuid_id)
-            );
-            if (match) wf.line_number = match.line_number;
-          });
+          // 5) APPLY line numbers
+          if (hasLineData) {
+            draft.workflows.forEach((wf) => {
+              const wfIdStr = String(wf.work_order_workflow_id);
+              const ln =
+                lineMap.get(wfIdStr) ??
+                (wf && wf.uuid_id ? lineMap.get(String(wf.uuid_id)) : undefined);
 
-          // rebuild workflowsById
+              if (ln !== undefined) {
+                wf.line_number = ln;
+              }
+            });
+          }
+
+          // 6) REBUILD workflowsById (normalize keys to strings)
           draft.workflowsById = Object.fromEntries(
-            draft.workflows.map(w => [w.work_order_workflow_id, w])
+            draft.workflows.map((w) => [String(w.work_order_workflow_id), w])
           );
+
+          // 7) PRECOMPUTE RENDER ORDER by line_number (stable tie-breaker)
+          const sorted = [...draft.workflows].sort((a, b) => {
+            const la = toFiniteNumber(a && a.line_number);
+            const lb = toFiniteNumber(b && b.line_number);
+            if (la !== lb) return la - lb;
+
+            const ida = toFiniteNumber(a && a.work_order_workflow_id);
+            const idb = toFiniteNumber(b && b.work_order_workflow_id);
+            if (ida !== idb) return ida - idb;
+
+            return String(a && a.work_order_workflow_id)
+              .localeCompare(String(b && b.work_order_workflow_id));
+          });
+
+          draft.sectionOrderByLineNumber = sorted.map((s) => String(s.work_order_workflow_id));
         })
       );
-
     } catch (e) {
-      console.error("batchUpdateWorkflows error", e);
+      console.error('batchUpdateWorkflows error', e);
     }
   },
+
 
   // ───────────────────────────
   // LOAD SERIES CHILDREN

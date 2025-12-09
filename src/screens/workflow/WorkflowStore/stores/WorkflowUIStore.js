@@ -1,4 +1,5 @@
 // WorkflowUIStore.js
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 const useWorkflowUIStore = create(set => ({
@@ -58,7 +59,7 @@ const useWorkflowUIStore = create(set => ({
   clearUI: () =>
     set({
       loading: false,
-      initialLoading: false,
+      initialLoading: Platform.OS === 'ios' ? false : true,
       expandedSteps: {},
       collapsedSections: {},
       attachNoteModal: {

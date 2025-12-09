@@ -9,7 +9,6 @@ import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../.
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
 import { WorkflowsTestIds } from '../../../../utils/AutomationTestId';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
-import { useWorkflowContext } from '../../WorkflowContext';
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
@@ -27,27 +26,23 @@ const SectionHeaderItems = ({
     sectionWfId,
     navigation,
 }) => {
-    const workflowsById = useWorkflowDataStore(state => state.workflowsById);
-    const section = workflowsById ? workflowsById[sectionWfId] : null;
+    const section = useWorkflowDataStore(
+        state => state.workflowsById[sectionWfId]
+    );
     const { fontSize } = useFontSize();
     const { setWorkOrderList } = useTabData();
-    const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
+    const isCollapsed = useWorkflowUIStore(
+        state => state.collapsedSections[sectionWfId]
+    );
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
 
-    const [createEqpenable, setCreateEqpenable] = useState(false);
     const [DeleteTag, SetDeleteTag] = useState({});
     const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
     const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
     const [ColorModalVisible, setColorModalVisible] = React.useState(false);
     const [serviceId, setServiceId] = React.useState('');
 
-    useEffect(() => {
-        let mounted = true;
-        getUserFromStorageAsync('create_equipment').then(val => {
-            if (mounted) setCreateEqpenable(!!val);
-        });
-        return () => { mounted = false; };
-    }, [workflowsById]);
+
     
     /* <=== EXPANSION SECTION START ===================================>*/
     const handleOpenCloseWorkFlows = useCallback(async (id) => {
@@ -91,7 +86,6 @@ const SectionHeaderItems = ({
     /* <=== EQUIP SECTION START ===================================>*/
 
     const completeStepLevel = useCallback(async (specificStep, flag) => {
-        console.log("Completing step:specificStepspecificStep", specificStep, "with flag:", flag);
         try {
             const { updateStep } = useWorkflowDataStore.getState();
             updateStep(specificStep.workorder_step_id, specificStep);
@@ -176,13 +170,12 @@ const SectionHeaderItems = ({
     return (
         <View
             style={styles.sectionHeaderContainerStyles(
-                collapsedSections[section?.work_order_workflow_id],
+                isCollapsed,
             )}>
             <SectionHeaderMainRow
                 section={section}
                 sectionWfId={sectionWfId}
                 workflowHeaderRouteParams={workflowHeaderRouteParams}
-                createEqpenable={createEqpenable}
                 headerExpandHandler={headerExpandHandler}
                 completeStepLevel={completeStepLevel}
                 navigation={navigation}

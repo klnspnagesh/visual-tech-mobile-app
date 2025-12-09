@@ -717,8 +717,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       fetchFlag: shouldFetch,
       workOrderData: socketPayload,
       sono,
-      workflows,
-      setworkflows,
       resetFlagForSocketRender,
       expandedSteps,
       setExpandedSteps,

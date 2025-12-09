@@ -737,7 +737,13 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
 
     const processedWorkflows = useMemo(() => {
-      return workflows.map((wf) => {
+      const sortedWorkflows = [...workflows].sort((a, b) => {
+        const lineA = a.line_number ?? 999999; // fallback if missing
+        const lineB = b.line_number ?? 999999;
+        return lineA - lineB
+      });
+
+      return sortedWorkflows.map((wf) => {
         const tree = stepsByWorkflowId[wf.work_order_workflow_id] || [];
         return {
           title: wf.workflow_name || wf.work_order_label,
@@ -745,8 +751,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           wf
         };
       });
-    }, [stepsByWorkflowId, collapsedSections]);
-
+    }, [workflows, stepsByWorkflowId, collapsedSections]);
 
 
 

@@ -61,7 +61,6 @@ const useWorkflowDataStore = create((set, get) => ({
             produce(draft => {
                 const step = draft.stepsById[stepId];
                 if (!step) return;
-
                 if (typeof updater === "function") {
                     // Call user callback and replace the step
                     const updated = updater(step);
@@ -69,7 +68,6 @@ const useWorkflowDataStore = create((set, get) => ({
                         draft.stepsById[stepId] = updated;
                     }
                 } else if (typeof updater === "object") {
-                    // Shallow merge for normal use
                     Object.assign(step, updater);
                 }
             })
