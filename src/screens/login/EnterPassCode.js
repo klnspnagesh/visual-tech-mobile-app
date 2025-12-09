@@ -126,23 +126,13 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                   Strings.PERSISTENCE_KEY,
                 );
                 refreshTokenFunction();
-                // just replace to Homepage
                 routeCallBack(true, state);
                 handleIsFromPinManager(false);
-                //  navigation.reset({
-                //   index: 0,
-                //   routes: [{name: 'Homepage'}],
-                // });
-                // SubNavigation({
-                //   to: 'Homepage',
-                //   params: storedUser,
-                //   navigation: navigation,
-                // });
                 setValue('');
-                if (Platform.OS === 'android') {
-                  CustomisedBGActions();
-                  scheduleUploadTransactions();
-                }
+                // if (Platform.OS === 'android') {
+                //   CustomisedBGActions();
+                //   scheduleUploadTransactions();
+                // }
               } catch (error) { }
             } else {
               if (attempts === 2) {

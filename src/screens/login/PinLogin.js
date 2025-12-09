@@ -113,7 +113,7 @@ const getSponsercontryDetails = async () => {
             await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             routeCallBack(true, undefined)
             handleIsFromPinManager(false)
-            scheduleUploadTransactions();
+            // scheduleUploadTransactions();
           } else {
             seterrTxt('Passcode did not match');
             setSubterrTxt('Please try again.');
