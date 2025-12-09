@@ -60,23 +60,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
   const [logoutModal, setLogoutModal] = React.useState(false);
   const [transData, setTransData] = useState([]);
-  const [techData, setTechData] = useState({});
   const [progress, setProgress] = useState(0);
   const [currentMode, setCurrentMode] = useState('production');
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
-  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin, handlePinVerification,handleIsFromPinManager} =
+  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin, handlePinVerification,handleIsFromPinManager,userDetails} =
     state;
 
   const orientation = HandleModeChange();
 
   const getUserFromStorage = async () => {
    const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
-    const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-    const resp = await getSpecificUserDetails(techId);
-    setTechData(resp);
-    setCurrentMode(appMode);
+   setCurrentMode(appMode);
   };
 
   React.useEffect(() => {
@@ -180,7 +176,7 @@ handleIsFromPinManager(true)
             <CustomText
               txtStyle={styles.headertext(fontSize)}
               text={settingsTechName(
-                `${techData?.first_name} ${techData?.last_name?.trim()}`,
+                `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
               )}
             />
             <TouchableOpacity
@@ -192,13 +188,13 @@ handleIsFromPinManager(true)
           </View>
 
           {/* PROFILE INFO */}
-          {techData && Object.keys(techData).length > 0 && (
+          {userDetails && Object.keys(userDetails).length > 0 && (
             <View style={styles.profileView}>
               <Text style={styles.profileInfo(fontSize)}>
-                Phone Number: {techData?.telephone}
+                Phone Number: {userDetails?.telephone}
               </Text>
               <Text style={styles.profileInfo(fontSize)}>
-                Email: {techData?.email}
+                Email: {userDetails?.email}
               </Text>
             </View>
           )}

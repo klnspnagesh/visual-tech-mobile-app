@@ -741,7 +741,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     );
 
     const tabFlag = await getFlagForTabRender();
-    if (!WoData || tabFlag) {
+    if (!WoData || tabFlag || isFocused) {
       // if (!WoData) {
         setInitialLoading(true);
       // } else {

@@ -37,7 +37,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   wfHeadercenteredView: orientation => ({
     flex: 1,
-    marginTop: orientation === Varaitions.LANDSCAPE ? 30 : 30,
+ marginTop: orientation === Varaitions.LANDSCAPE ? 30 : Platform.OS === 'ios' ? isTablet() ? 55 : 80 : 30,
     marginRight: orientation === Varaitions.LANDSCAPE ? 15 : 10,
   }),
   AddworkflowcenteredView: {

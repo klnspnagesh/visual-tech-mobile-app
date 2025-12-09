@@ -94,7 +94,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const state = UseAppContext();
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining } =
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining,setUserDetails } =
     state;
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -160,6 +160,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
+      setUserDetails(response.data);
       insertUser(response.data);
     } catch (error) {}
   };
