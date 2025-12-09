@@ -102,7 +102,7 @@ const useWorkflowAsyncStore = create(() => ({
           draft.workflows.forEach(wf => {
             const match = combinedLineData.find(
               c =>
-                c.work_order_workflow_id === wf.work_order_workflow_id ||
+                Number(c.work_order_workflow_id) === Number(wf.work_order_workflow_id) ||
                 (c.uuid_id && wf.work_order_workflow_id === c.uuid_id)
             );
             if (match) wf.line_number = match.line_number;
