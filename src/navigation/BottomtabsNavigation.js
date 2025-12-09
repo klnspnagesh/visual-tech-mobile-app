@@ -8,7 +8,6 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
-import {SafeAreaView} from 'react-native-safe-area-context';
 
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';

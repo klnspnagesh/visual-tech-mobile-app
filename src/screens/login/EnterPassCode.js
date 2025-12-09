@@ -42,7 +42,6 @@ import {
 } from '../../services/CustomisedBGActions.android';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 

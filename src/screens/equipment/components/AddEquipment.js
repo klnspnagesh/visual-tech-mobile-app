@@ -1,7 +1,6 @@
 import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import AddEquipHeader from './AddEquipHeader';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {
   FontWeight,
   FontsFamily,

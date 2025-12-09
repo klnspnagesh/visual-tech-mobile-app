@@ -46,7 +46,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Communication = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();

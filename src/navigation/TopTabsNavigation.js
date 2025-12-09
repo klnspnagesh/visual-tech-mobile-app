@@ -25,7 +25,6 @@ import RegistryActive from "../assets/Images/RegistryActive.svg"
 import RegistryInActive from "../assets/Images/RegistryInActive.svg"
 
 import { useFontSize } from '../components/FontSizeContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';

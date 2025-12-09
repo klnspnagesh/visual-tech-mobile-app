@@ -9,7 +9,6 @@ import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import SortModal from './SortModal';
 import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from '../../utils/Values';
 import SortIcon from '../../assets/Images/sortUp.svg';
@@ -157,7 +156,7 @@ const handleSort = (key) => {
 
 
   return (
-     <SafeAreaView style={styles.container}>
+     <View style={styles.container}>
       <THeader
         navigation={navigation}
         handleDropdownChange={setSelectedOption}
@@ -222,7 +221,7 @@ const handleSort = (key) => {
           navigation={navigation}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

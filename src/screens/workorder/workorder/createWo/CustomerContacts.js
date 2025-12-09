@@ -9,8 +9,6 @@ import {
   Linking,
 } from 'react-native';
 import CreateWoUiStyles from './CreateWoUiStyles';
-
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Search from '../../search/Search';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';

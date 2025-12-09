@@ -21,7 +21,6 @@ import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentPro
 import Strings from '../../utils/Strings';
 import { scheduleUploadTransactions } from '../../services/CustomisedBGActions.android';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';

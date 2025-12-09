@@ -65,7 +65,6 @@ import {
 
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily } from '../../utils/Values';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';

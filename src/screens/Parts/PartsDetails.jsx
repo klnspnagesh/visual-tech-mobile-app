@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Dimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -30,7 +29,7 @@ const PartsDetails = ({ navigation, route }) => {
 
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <DynamicScreenHeader navigation={navigation} headerTitle={'Part Details'}/>
      <>
       <View style={styles.imageContainer}>
@@ -141,7 +140,7 @@ const PartsDetails = ({ navigation, route }) => {
         </View>
       </TouchableOpacity> */}
 
-    </SafeAreaView>
+    </View>
   );
 };
 

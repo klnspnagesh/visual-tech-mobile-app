@@ -2,7 +2,6 @@ import React, {useCallback, useEffect, useState} from 'react';
 import CustomText from '../../../components/atoms/CustomText';
 import TopTabs from './TopTabs/TopTabs';
 import {AddTechnicianStyles} from './AddTechnicianStyles';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../workorder/search/Search';
 import {SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';

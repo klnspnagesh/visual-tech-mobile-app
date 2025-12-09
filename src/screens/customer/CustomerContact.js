@@ -18,7 +18,6 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getCustomersAync} from '../../services/CustomerService';
 import {useFontSize} from '../../components/FontSizeContext';

@@ -33,7 +33,6 @@ import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
 import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../utils/OrientationChange';
  
 const Tab = createMaterialTopTabNavigator();

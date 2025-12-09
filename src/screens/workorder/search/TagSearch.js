@@ -20,7 +20,6 @@ import CustomText from '../../../components/atoms/CustomText';
 import {getTagsAsync} from '../../../services/TagService';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { ReusalbeComponentTestIds } from '../../../utils/AutomationTestId';
 const FilterMain = '../../../assets/Images/Calender.png';
