@@ -27,7 +27,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { TOKEN, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {loginAsync} from '../../services/AuthService';
+import {getSpecificUserDetails, loginAsync} from '../../services/AuthService';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -54,6 +54,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     handleIsFromPinManager,
     isPinVerified,
     handleEnabledTraining,
+    setUserDetails,
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -103,6 +104,9 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
+      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const resp = await getSpecificUserDetails(techId);
+      setUserDetails(resp);
       setStoredUser(user);
     };
     getUserId();
