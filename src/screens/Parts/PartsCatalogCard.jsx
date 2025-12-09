@@ -41,7 +41,7 @@ const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncr
   const itemNo = product?.description ;
   const  itemType= product?.part_number ;
   const category = product?.description;
-  const price = product?.unit_price;
+  const price = product?.net_price ?? 0;
   const stock =  product?.quantity_on_hand;
    const manufactureCode = product?.manufacturer_code ?? "Code";
    const manufactureDescription =  product?.manufacturer_description ?? "Description";
@@ -96,7 +96,7 @@ const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncr
 
           <View style={styles.priceContainer}>
             <Text style={[styles.usd, { fontSize: sizes.title - 3 }]}>US$</Text>
-            <Text style={[styles.price, { fontSize: sizes.title }]}>{price}</Text>
+            <Text style={[styles.price, { fontSize: sizes.title ,marginTop:3}]}>{price}</Text>
           </View>
 
           <Text style={[styles.stock, { fontSize: sizes.font }]}>

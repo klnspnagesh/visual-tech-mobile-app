@@ -51,7 +51,7 @@ const PartsDetails = ({ navigation, route }) => {
           { label: 'Description', value: partDetails?.description },
           { label: 'Manufacturer Code', value: partDetails?.manufacturer_code },
            { label: 'Manufacturer Description', value: partDetails?.manufacturer_description },
-          { label: 'Unit Price', value: `US$${partDetails?.unit_price}` },
+          { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
           { label: 'Quantity On Hand', value: `${partDetails?.quantity_on_hand} in Stock` },
         ].map((field, index) => (
           <View key={index} style={styles.fieldRow}>

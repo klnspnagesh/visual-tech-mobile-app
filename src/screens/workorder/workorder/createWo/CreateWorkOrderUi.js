@@ -356,7 +356,9 @@ const roundUpToNextHalfHour = timeString => {
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
-        contact_id: customerContact.contact_id,
+        contact_id: isFieldEnabled(ORIGINALWOMASTERFIELDS.CONTACT)
+          ? customerContact?.contact_id ?? 0
+          : 0,
         uuid_id: uuid,
         show_on_grid: true,
         work_order_type:
@@ -375,7 +377,6 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
@@ -488,11 +489,11 @@ const roundUpToNextHalfHour = timeString => {
       return res;
     } catch (error) {
       setSpinnerSave(false);
-      if (customerContact?.contact_id === undefined) {
-        Alert.alert('Contact is required');
-      } else {
-        Alert.alert(error.message);
-      }
+    if (!customerContact?.contact_id && customerContact?.contact_id !== 0) {
+  Alert.alert('Contact is required');
+} else {
+  Alert.alert(error.message);
+}
     }
   };
 
@@ -1876,6 +1877,15 @@ const handleBackButtonModal = () => {
       fetchPreferences();
     }
   }, [route?.params?.type, fetchPreferences]);
+
+  const isFieldEnabled = fieldName =>
+    showHideWoFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+        (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit))),
+    );
+ 
 
   const isFieldVisible = fieldName =>
     showHideWoFields?.some(
