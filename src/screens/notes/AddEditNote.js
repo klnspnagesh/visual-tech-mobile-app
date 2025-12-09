@@ -50,7 +50,6 @@ import NetInfo from '@react-native-community/netinfo';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const AddEditNote = ({navigation, route}) => {
@@ -601,7 +600,7 @@ const AddEditNote = ({navigation, route}) => {
   }
 
   return (
-    <SafeAreaView style={NotesStyles.mainView}>
+    <View style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
         <View style={NotesStyles.arrowMargin3}>
           <TouchableOpacity
@@ -960,7 +959,7 @@ const AddEditNote = ({navigation, route}) => {
         navigation={navigation}
         navBack={true}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

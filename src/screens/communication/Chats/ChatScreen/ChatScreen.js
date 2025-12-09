@@ -33,7 +33,6 @@ import CustomTextInput from '../../../../components/molecules/CustomTextInput';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import MessageBox from './MessageBox/MessageBox';
 import ChatScreenHeader from './ChatScreenHeader';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import { pick, keepLocalCopy } from '@react-native-documents/picker';
 import Search from '../../../workorder/search/Search';
 import Strings from '../../../../utils/Strings';
@@ -296,7 +295,7 @@ const ChatScreen = ({route, navigation}) => {
   }, [updateCoversation]);
 
   return (
-    <SafeAreaView style={ChatScreenStyle.container}>
+    <View style={ChatScreenStyle.container}>
       <ChatScreenHeader
         userId={userId}
         conversation={conversationId}
@@ -370,7 +369,7 @@ const ChatScreen = ({route, navigation}) => {
           )}
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 

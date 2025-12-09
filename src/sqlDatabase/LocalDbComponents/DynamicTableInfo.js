@@ -19,7 +19,6 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
@@ -140,7 +139,7 @@ const handleCopy = (item) => {
 
 
   return (
-    <SafeAreaView style={styles.mainView}>
+    <View style={styles.mainView}>
       <View style={styles.subMainView}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -229,7 +228,7 @@ const handleCopy = (item) => {
         }
         contentContainerStyle={{ paddingHorizontal: 8 }}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

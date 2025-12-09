@@ -13,7 +13,6 @@ import {
   Modal,
 } from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   FontsFamily,
@@ -1235,7 +1234,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   let previousOffset = 0;
 
   return (
-    <SafeAreaView style={styles.mainView}>
+    <View style={styles.mainView}>
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       {!indicatorLoad ? (
@@ -1417,7 +1416,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View></View>
       </Modal>)}
-    </SafeAreaView>
+    </View>
   );
 };
 

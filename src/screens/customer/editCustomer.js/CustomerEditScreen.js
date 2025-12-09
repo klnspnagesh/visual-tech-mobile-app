@@ -40,7 +40,6 @@ import {WoDetailsStyles} from '../info/CustInfoStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {customerEditFunAsync, updateCustomerPrimaryContact} from '../../../services/CustomerService';
 import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
@@ -731,7 +730,7 @@ const fetchFormattedPhone = async (contactList) => {
 
   return (
     
-    <SafeAreaView
+    <View
       style={{
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
@@ -1336,7 +1335,7 @@ const fetchFormattedPhone = async (contactList) => {
         deleteProgressButtonText={Strings.REMOVE1}
       />)}
     </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 

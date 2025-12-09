@@ -59,7 +59,6 @@ import {
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily } from '../../utils/Values';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
@@ -357,7 +356,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1,}} edges={['left', 'right',]}>
+    <View style={{flex: 1,}} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
           style={{flex: 1}}
@@ -572,7 +571,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         onSelectMode={handleSelectMode}
       />
     )}
-    </SafeAreaView>
+    </View>
   );
 };
 
