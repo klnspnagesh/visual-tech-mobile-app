@@ -52,18 +52,6 @@ const Reducer = (state, action) => {
         workFlowModal: false,
       };
 
-    case 'WORK_FLOW_STATUS':
-      return {
-        ...state,
-        workFlowStatus: action.payload,
-      };
-
-    case 'WORK_FLOW_CONFORM':
-      return {
-        ...state,
-        WfConformClick: action.payload,
-      };
-
     case 'TRANSACTION_STATUS_INPROGRESSION':
       return {
         ...state,
