@@ -784,7 +784,7 @@ const [showDots, setShowDots] = React.useState(false);
                 ) : (
                   ''
                 )}
-                <View style={{marginTop: 4,paddingHorizontal:0}}>
+                <View style={{marginTop: 4}}>
                   <WoListAttachments
                     attachmentList={item?.attachments}
                     data={item}

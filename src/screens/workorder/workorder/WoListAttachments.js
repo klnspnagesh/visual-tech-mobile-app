@@ -259,7 +259,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
   const containerPadding = 8;
   const totalAvailableWidth = screenWidth - containerPadding * 2;
-  const baseIconWidth = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const baseIconWidth = increaseIconSize(IconSizes.SIZE50, iconSize);
   const totalAttachments = wolistImages?.data?.length || 0;
 
   let maxFit = Math.floor(totalAvailableWidth / baseIconWidth);
@@ -332,7 +332,7 @@ const imagesPerRow = maxFit; // always the full width
       {/* FIRST ROW */}
       <View
         style={[
-          styles.rowDynamic,
+          styles.rowFirst,
          
         ]}>
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
@@ -341,7 +341,7 @@ const imagesPerRow = maxFit; // always the full width
             onPress={() => setShowAll(true)}
             style={[
               Workorderstyles.newdotView,
-              { width: baseIconWidth, height: baseIconWidth,marginRight: 6, },
+              { width: baseIconWidth, height: baseIconWidth },
             ]}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
             <Text style={styles.ellipsisText}>...</Text>
@@ -363,7 +363,7 @@ const imagesPerRow = maxFit; // always the full width
             <View
               key={rowIndex}
               style={[
-                styles.rowDynamic,
+                styles.rowWrap,
                 
               ]}>
               {rowItems.map((it, index) =>
@@ -374,7 +374,7 @@ const imagesPerRow = maxFit; // always the full width
                   onPress={() => setShowAll(false)}
                   style={[
                     Workorderstyles.newView,
-                    { width: baseIconWidth, height: baseIconWidth ,marginRight: 6,},
+                    { width: baseIconWidth, height: baseIconWidth },
                   ]}>
                   <Icon
                     name={Strings.UPARROW}
@@ -431,13 +431,20 @@ const imagesPerRow = maxFit; // always the full width
 export default React.memo(WoListAttachments);
 
 const styles = StyleSheet.create({
-  rowDynamic: {
-    flexDirection: 'row',
-    flexWrap: 'nowrap',
-    alignItems: 'center',
-    paddingHorizontal: 2,
-    marginBottom: 3,
-  },
+  rowFirst: {
+  flexDirection: 'row',
+  flexWrap: 'nowrap',   // ❗ first row should NOT wrap
+  alignItems: 'center',
+  marginLeft:2,
+  marginBottom: 3,
+},
+rowWrap: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',     // ❗ expanded rows can wrap
+  alignItems: 'center',
+   marginLeft:2,
+  marginBottom: 3,
+},
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
