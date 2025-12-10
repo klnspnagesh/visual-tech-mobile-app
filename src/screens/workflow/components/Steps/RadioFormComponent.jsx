@@ -21,6 +21,7 @@ import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
+import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -34,8 +35,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     setExpandedSteps,
     expandedSteps,
   } = useTabData();
-  const fetchSingleNormalizedWorkflow = useWorkflowAsyncStore(state => state.fetchSingleNormalizedWorkflow);
-  
+  const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
   useEffect(() => {
     if(item?.step_choice?.length > 0) {
       const result = item.step_choice.find((obj)=> obj.choice_id === item?.choice_result)
@@ -226,7 +226,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
-        let allWfls = null;
         const choiceId = obj.choice_id
         await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
         const choiceStepItem = await handleRadioYesNoButtonPress(
@@ -280,15 +279,9 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           updateReqStatus,
           item,
         );
-
-        const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
-
-
-        const addedWorkflow = await fetchSingleNormalizedWorkflow(
-          sono,
-          workflowData?.work_order_workflow_id,
-        );
-
+        
+        const newWorkflowIds = insertWorkFlowForYesData?.newWFData?.map(wf => wf.newWorkflowId) || [];
+        await batchUpdateWorkflows({sono, newWorkflowIds});
 
         handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
@@ -322,7 +315,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         choice_result: item?.choice_result || null,
       };
       if (!isConnected) return;
-      const response = await automationWorkflowsApiCall(request_body);
+      const response = await UpdateWorkorderstep(request_body);
 
       return response;
     } catch (err) {

@@ -1044,7 +1044,7 @@ export const insertWorkflowData = async (dataArray) => {
               try {
                 // ✅ Use insertWorkOrderStepData for steps
                 const stepResult = await insertWorkOrderStepData(steps, String(w.work_order_workflow_id ?? ''));
-                resolveInner({ ok: true, message: `Workflow and ${steps.length} steps inserted.` });
+                resolveInner({ ok: true, message: `Workflow and ${steps.length} steps inserted.`, newWorkflowId: w.work_order_workflow_id, stepResult });
               } catch (stepErr) {
                 console.error('Error inserting steps:', stepErr);
                 rejectInner(stepErr);
