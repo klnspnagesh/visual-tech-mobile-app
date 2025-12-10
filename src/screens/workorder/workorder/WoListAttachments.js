@@ -270,10 +270,12 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const dynamicGap = remainingSpace / (maxFit + 1);
 
   const ellipsisNeeded = !showAll && totalAttachments > maxFit ? 1 : 0;
-  const imagesPerRow = Math.min(totalAttachments, maxFit);
-  const firstRowCount = !showAll
-    ? Math.min(totalAttachments, imagesPerRow - ellipsisNeeded)
-    : Math.min(totalAttachments, imagesPerRow);
+const imagesPerRow = maxFit; // always the full width
+  const firstRowCount = showAll
+  ? Math.min(totalAttachments, imagesPerRow)
+  : ellipsisNeeded
+    ? maxFit - 1
+    : Math.min(totalAttachments, maxFit);
 
   const firstRow = wolistImages?.data?.slice(0, firstRowCount);
   const remainingAttachments = wolistImages?.data?.slice(firstRowCount);
@@ -331,10 +333,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       <View
         style={[
           styles.rowDynamic,
-          {
-            paddingHorizontal: dynamicGap / 2,
-            columnGap: dynamicGap,
-          },
+         
         ]}>
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
@@ -342,7 +341,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
             onPress={() => setShowAll(true)}
             style={[
               Workorderstyles.newdotView,
-              { width: baseIconWidth, height: baseIconWidth },
+              { width: baseIconWidth, height: baseIconWidth,marginRight: 6, },
             ]}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
             <Text style={styles.ellipsisText}>...</Text>
@@ -365,10 +364,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
               key={rowIndex}
               style={[
                 styles.rowDynamic,
-                {
-                  paddingHorizontal: dynamicGap / 2,
-                  columnGap: dynamicGap,
-                },
+                
               ]}>
               {rowItems.map((it, index) =>
                 renderAttachment(it, index, globalIndex),
@@ -378,7 +374,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
                   onPress={() => setShowAll(false)}
                   style={[
                     Workorderstyles.newView,
-                    { width: baseIconWidth, height: baseIconWidth },
+                    { width: baseIconWidth, height: baseIconWidth ,marginRight: 6,},
                   ]}>
                   <Icon
                     name={Strings.UPARROW}
@@ -439,7 +435,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'nowrap',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
     marginBottom: 3,
   },
   excelandText: iconSize => ({
