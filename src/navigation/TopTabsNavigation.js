@@ -101,7 +101,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
               tabBarLabelStyle: styles.tabBarLabelStyle,
               tabBarActiveTintColor: "#050709",
               tabBarInactiveTintColor: "#ccc",
-              tabBarIndicatorStyle: styles.tabBarIndicatorStyle
+              tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
+              lazy:true
             }}
 
           screenListeners={({route})=>{
