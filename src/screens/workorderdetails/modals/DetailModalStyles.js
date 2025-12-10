@@ -47,7 +47,7 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-   marginTop:Platform.OS === 'ios' && isTablet() ? 25 : 50,
+    marginTop:Platform.OS === 'ios' || isTablet() ? 50 : 0,
     // paddingVertical: '2%',
     width: '50%',
     padding: 7,

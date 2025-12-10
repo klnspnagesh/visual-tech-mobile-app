@@ -70,6 +70,7 @@ const WorkFlow = ({
 
 const workflows = useWorkflowDataStore(state => state.workflows);
 const initialLoading = useWorkflowUIStore(state => state.initialLoading);
+const setInitialLoading = useWorkflowUIStore(state => state.setInitialLoading);
 // actions  
 const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const [requiredCount, setRequiredCount] = React.useState(null);
@@ -140,21 +141,20 @@ const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
   //   }
   // }, [scrollPosition.current]);
 
-  const getWoResponse = async () => {
+  const getWoResponse = useCallback(async() => {
     try {
       const ifExist = await countByServiceOrderId(sono);
       if (ifExist > 0) {
         await fetchWorkflows(sono);
-        // const response = await woresponse(sono);
+      } else {
+        setInitialLoading(false);
       }
-      // setLoading(false);
-      // setInitialLoading(false);
     } catch (error) {
       // setLoading(false);
-      //  setInitialLoading(false);
+       setInitialLoading(false);
       // setworkflows([]);
     }
-  };
+  }, [fetchWorkflows, setInitialLoading]);
 
 
 
