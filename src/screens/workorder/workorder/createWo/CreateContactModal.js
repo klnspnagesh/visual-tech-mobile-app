@@ -550,7 +550,7 @@ const CreateContactModal = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-    setThumbnail(attachmentData.thumbnail);
+    setThumbnail(attachmentData?.content);
     setcameraModalVisible(false);
     setcameraLoading(false);
   };
