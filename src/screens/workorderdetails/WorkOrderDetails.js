@@ -235,27 +235,6 @@ const [showDots, setShowDots] = useState(false);
 
   const scrollWidth = containerWidth * 0.8;
 
-  // useEffect(() => {
-  //   Alert.alert("Dsdsds")
-  //   setTimeout(() => {
-  //     rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //       setRightEndY(pageY + height);
-  //     });
-
-  //     tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //       setTagsStartY(pageY);
-  //     });
-
-  //     reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //       setReasonStartY(pageY);
-  //     });
-
-  //     descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //       setDescStartY(pageY);
-  //     });
-  //   }, 100);
-  // }, [WoData, workodrDetailsTags]);
-
   const onRefresh = async () => {
     setRefreshing(true);
     try {
@@ -458,17 +437,11 @@ const handleContactData = (res) => {
         handleAdditionalContactsData(res)
         getCustomerEquipmentList();
         selectassignment()
-        // Alert.alert("SDsdsd"),
-        // await Promise.all([
           setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields)
-          // setId(user),
           setWorkOrderList(res?.WorkOrderDetails?.equipments)
           setworkodrDetailsTags(res?.WorkOrderDetails?.tags)
           setServiceOrderNotes(res?.WorkOrderDetails?.notes)
           setPrevStatus(res?.WorkOrderDetails?.status)
-          
-          // setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
-        // ]);
         
 
         setTimeout(() => {
@@ -692,11 +665,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     navigation.goBack();
   };
 
-  const convertUtcToLocalDate = utcDate => {
-    const utcMoment = moment.utc(utcDate);
-    const localMoment = utcMoment.local();
-    return localMoment.format('MM/DD/YY');
-  };
 
   function mapSourceToTarget(sourceObj) {
     const noteData = sourceObj.data.note;
@@ -847,20 +815,6 @@ const isFieldVisible = fieldName =>
   };
 
 
-
-  const getAvatarInitials = (item) => {
-    let name = item?.name?.trim();
-    if (!name) {
-      name = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
-    }
-    if (!name) return '';
-    const parts = name.split(/\s+/);
-    const initials =
-      parts.length > 1
-        ? `${parts[0][0]}${parts[1][0]}`
-        : parts[0].substring(0, 2);
-    return initials.toUpperCase();
-  };
 
 
   const getNameInitials = (name) => {
@@ -1132,10 +1086,6 @@ const CONTACT_SIZE = { avatar: 30 };
   return (
     <ScrollView
       ref={scrollRef}
-      // onMomentumScrollEnd={event => {
-      //   const scrollY = event.nativeEvent.contentOffset.y;
-      //   // handleScroll(scrollY);
-      // }}
       style={WoDetailsStyles.mainView}
       keyboardShouldPersistTaps="handled"
       refreshControl={
@@ -1150,7 +1100,6 @@ const CONTACT_SIZE = { avatar: 30 };
           pointerEvents={
             statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
-          {/* {loading && <OverlayLoader visible={true} />} */}
 
           <Collapse
             isExpanded={!DetailsExpanded}
@@ -1790,7 +1739,6 @@ const CONTACT_SIZE = { avatar: 30 };
                           <BlackIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                          // style={WoDetailsStyles.newPencilIcon(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -1904,7 +1852,6 @@ const CONTACT_SIZE = { avatar: 30 };
             </Collapse>
           )}
           <View style={WoDetailsStyles.spacingView} />
-          {/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
           {(editContactModal) && (<CreateContactModal
             handleModalContact={() => {
               setEditContactModal(false);
