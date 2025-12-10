@@ -53,7 +53,7 @@ const StatusChangeAlert = ({...props}) => {
                       <View>
                         <Text style={styles.titleOfModal(fontSize)}>
                           Status Change:{' '}
-                          {props?.prvS || props?.params?.jobStatus}
+                          {props?.prvS || props?.jobStatus}
                         </Text>
                       </View>
                     </View>

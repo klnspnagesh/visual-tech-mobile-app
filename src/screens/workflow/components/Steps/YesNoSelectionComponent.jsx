@@ -35,7 +35,6 @@ const YesNoSelectionComponent = ({ item,
     message: []
   });
 
-  const { removeWorkflowModalData, yesOrNoModalData } = useTabData();
 
 const updateStep = useWorkflowDataStore(state => state.updateStep);
 
@@ -177,8 +176,6 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
         completeStepLevel={completeStepLevel}
         item={item}
       />
-      {removeWorkflowModalData.isOpen && (<RemoveYesNoWorkFlows />)}
-      {yesOrNoModalData.isOpen && (<YesOrNoModal />)}
 
       {errorModal.visible && (
         <ErrorMsgModal

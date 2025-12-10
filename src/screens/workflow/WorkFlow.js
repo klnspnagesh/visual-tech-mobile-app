@@ -15,16 +15,12 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
-import RequiredStepsExistAllModal from './WorkFlowModals/RequiredStepsExistAllModal';
 import {
   notesTagsTypes,
   Status,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import NetInfo from '@react-native-community/netinfo';
-import {wostatusasync} from '../../services/WorkOrderService';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -36,21 +32,17 @@ import {
   deleteWorkOrderStepsBasedOnWorkOrderWorkflowId,
   getRequiredCompletedWorkflowStepsCount,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { useFontSize } from '../../components/FontSizeContext';
-import WoStatusUpdateModal2 from './WorkFlowModals/WoStatusUpdateModal2';
-import { updateOfflineStatus } from '../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import { workorderListAsync } from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { useWorkflowContext } from './WorkflowContext';
-import { WorkflowsTestIds } from '../../utils/AutomationTestId';
 import SectionHeaderItems from './components/WorkFlowSection/SectionHeaderItems';
 import RecursiveStep from './components/WorkFlowSection/SectionStepRenderItems';
 import { deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import useWorkflowUIStore from './WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
-import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import { completeworkflowLevel } from './components/utils/CompletionUtils/wfCompleteEvaluation';
+import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
+import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -65,22 +57,12 @@ const WorkFlow = ({
   const sono = route?.params?.sono;
   const isFocused = useIsFocused();
 
-  const [CompleteWoModalVisible, setCompleteWoModalVisible] =
-    React.useState(false);
 
 const workflows = useWorkflowDataStore(state => state.workflows);
 const initialLoading = useWorkflowUIStore(state => state.initialLoading);
 const setInitialLoading = useWorkflowUIStore(state => state.setInitialLoading);
 // actions  
 const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
-  const [requiredCount, setRequiredCount] = React.useState(null);
-const [nonRequiredCount, setNonRequiredCount] = React.useState(null);
-const [workflowData, setWorkflowData] = React.useState({steps: []});
-  const [
-    RequiredStepExistAllModalVisible,
-    setRequiredStepExistAllModalVisible,
-  ] = React.useState(false);
-const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
@@ -90,10 +72,6 @@ const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
   // const workflowsRef = useRef(workflows);
   
    const scrollPosition = useRef(0);
-  const {
-    workFlowModal,
-    handleWorkFlowModalClose,
-  } = WorkOrderUseContext();
 
 
   const {
@@ -118,14 +96,6 @@ const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
   // }, [
   //   isLayoutReady
   // ]);
-
-
-  useEffect(() => {
-    if (workFlowModal === true) {
-      setCompleteWoFun();
-      handleWorkFlowModalClose();
-    }
-  }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
 
 
@@ -257,78 +227,6 @@ const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
   }
 
 
-  const forciblyCompletesAll = async (wflows, work_order_id, status) => {
-     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    if (!Array.isArray(wflows)) {
-      console.error('Invalid workflow input:', wflows);
-      return;
-    }
-
-    let res;
-    setRequiredStepExistAllModalVisible(false);
-    for (const workflow of wflows) {
-        await completeworkflowLevel(workflow.work_order_workflow_id, 1);
-    }
-
-    try {
-      if (isConnected) {
-        res = await wostatusasync(work_order_id, status);
-         updateOfflineStatus(work_order_id, status);
-      } else {
-         updateOfflineStatus(work_order_id, status);
-        res = {
-          success: true,
-          data: { wrk_ord_nbr: work_order_id, status: status },
-          reason: '',
-        };
-      }
-
-      if (res?.success) {
-        saveUserInLocalStorageAsync(true, 'GOBACKHOME');
-        saveUserInLocalStorageAsync(status, 'PrevS');
-        handleWoStatusFun(res);
-      }
-    } catch (error) {
-      console.error('Error finalizing status update:', error);
-    }
-  };
-
-    const setCompleteWoFun = React.useCallback(async () => {
-    const getRequiredCount = await getRequiredCompletedWorkflowStepsCount(
-      sono,
-      false,
-      true,
-    );
-    setRequiredCount(getRequiredCount);
-    if (getRequiredCount === 0) {
-      const getNonRequiredCount = await getRequiredCompletedWorkflowStepsCount(
-        sono,
-        false,
-        false,
-      );
-
-      setNonRequiredCount(getNonRequiredCount);
-    }
-    setIsAllStepsChecked(getRequiredCount === 0);
-    setRequiredStepExistAllModalVisible(true);
-  }, [sono]);
-
-
-  const viewRemainingOpenSteps = useCallback(async (val, id, type) => {
-    if (type === 'all') {
-      const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore.getState().fetchIncompleteWorkflowsSteps;
-
-      workflows.map(workflow =>
-        fetchIncompleteWorkflowsSteps(
-          sono,
-          workflow.work_order_workflow_id,
-          false,
-          val,
-        ),
-      );
-    }
-  }, []);
-
   const deleteWorkflowsOnRefresh = async (workFlowRes) => {
     const workflowPayload = (workFlowRes?.data ?? []).find(
       item => item?.tableName === 'work_order_workflow'
@@ -418,16 +316,6 @@ const [isAllStepsChecked, setIsAllStepsChecked] = React.useState(false);
 
   //   handleScrollVerticalPostion(position);
   // },[]);
-  const handleWorkflowData = (stepName, data, workorderstepId) => {
-    setWorkflowData(prevData => ({
-      ...prevData,
-
-      [stepName]: {
-        content_note: data,
-        work_order_step_id: workorderstepId,
-      },
-    }));
-  };
 
 
 const caputeScrollOnUnmount = (event) => {
@@ -460,47 +348,13 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           handleWoStatusFun={handleWoStatusFun}
         />
       )}
-        <>
-
-
-      {CompleteWoModalVisible && (<CompleteWoModal
-        handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
-        handleWoCloseModal={CompleteWoModalVisible}
-        navigation={navigation}
-        completeData={workflowData}
-      />)}
-
-
-      {/* {workFlowStatusModalVisible && (<WoStatusUpdateModal2
-        modalVisible={workFlowStatusModalVisible}
-        handleModal={() =>
-          setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
-        }
-        navigation={navigation}
-        params={route?.params}
-        handleWoStatusFun={handleWoStatusFun}
-      />)} */}
-
-
-
-      {RequiredStepExistAllModalVisible && (
-        <RequiredStepsExistAllModal
-          props={() => setRequiredStepExistAllModalVisible(false)}
-          props3={RequiredStepExistAllModalVisible}
-          viewRemaingOpenStepsFun={viewRemainingOpenSteps}
-          isAllStepsChecked={isAllStepsChecked}
-          nonRequiredCount={nonRequiredCount}
-          requiredCount={requiredCount}
-          forciblyCompletesAll={forciblyCompletesAll}
-          wflows={workflows}
-          work_order_id={sono}
-          status={Status.COMPLETED}
+        <WorkflowModalHost
+          sono={sono}
+          workflows={workflows}
+          navigation={navigation}
+          handleWoStatusFun={handleWoStatusFun}
         />
-      )}
-
-      
-
-          </>
+    
     </View>
   );
 };
@@ -563,10 +417,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
 
-    const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
-    const sono = route?.params?.sono;
 
-    const { fontSize, iconSize } = useFontSize();
+    const sono = route?.params?.sono;
 
 
 
@@ -581,58 +433,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     
     // },[expandedSteps]);
 
-
-
-    const keyExtractor = useCallback(
-      (item) => item?.id?.toString() || Math.random().toString(),
-      []
-    );
-
-    const SectionItemSeparator = () => {
-    return <View style={styles.itemSeparator} />;
-    };
-
-    const SectionEmptyItems = () => {
-      return (
-        <View style={styles.sectionEmptyItem}>
-          <Text>{Strings.NOWORKFLOWS}</Text>
-        </View>
-      );
-    };
-
-    const SectionFooterItems = () => {
-      return (
-        <>
-          {workflows.length > 0 && (
-            <View
-              pointerEvents={
-                jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
-              }>
-              <View style={WorkFlowStyles.cmpltBtnMainView}>
-                <View style={WorkFlowStyles.cmpltBtnSubView}>
-                  <TouchableOpacity
-                    testID={WorkflowsTestIds.wfUpdateWoStatus}
-                    onPress={() =>
-                      setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
-                    }
-                    style={styles.flexIconRow}>
-                    <Image
-                      source={require('../../assets/Images/UnFilledDoc.png')}
-                      style={styles.UnFilledDoc(iconSize)}
-                    />
-                    <Text style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
-                      {'Update Work Order Status'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              <View style={WorkFlowStyles.bottomView} />
-            </View>
-          )}
-        </>
-      );
-    };
 
     
     const handleOpenCloseWorkFlows = async (id) => {
@@ -778,6 +578,36 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       )
     }, [])
 
+    const keyExtractor = useCallback(
+      (item) => item?.id?.toString() || Math.random().toString(),
+      []
+    );
+
+    const SectionItemSeparator = () => {
+      return <View style={styles.itemSeparator} />;
+    };
+
+    const SectionEmptyItems = () => {
+      return (
+        <View style={styles.sectionEmptyItem}>
+          <Text>{Strings.NOWORKFLOWS}</Text>
+        </View>
+      );
+    };
+
+    const SectionFooterItems = useCallback(() => {
+      return (
+        <WorkflowFooterSection
+          workflows={workflows}
+          jobStatus={jobStatus}
+          navigation={navigation}
+          sono={sono}
+          handleWoStatusFun={handleWoStatusFun}
+        />
+
+      );
+    }, [workflows, jobStatus]);
+
 
 
     const SectionRenderItems = React.memo(({ item }) => {
@@ -797,6 +627,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     return (
       <>
+      {console.log('handling workflows>>>>>>')}
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
             sections={processedWorkflows}
@@ -822,17 +653,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           />
         </View>
 
-      {workFlowStatusModalVisible && (
-      <WoStatusUpdateModal2
-        modalVisible={workFlowStatusModalVisible}
-        handleModal={() =>
-          setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
-        }
-        navigation={navigation}
-        params={route?.params}
-        handleWoStatusFun={handleWoStatusFun}
-      />
-    )}
       </>
     );
   }

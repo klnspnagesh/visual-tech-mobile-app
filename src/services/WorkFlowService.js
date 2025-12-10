@@ -282,7 +282,7 @@ export const UpdateWorkorderstep = async inpObj => {
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success === true) {
-          await UpdateTransactionFun(
+           UpdateTransactionFun(
             resJson?.data !== null ? true : false,
             inpObj?.workorder_step_id,
             inpObj?.uuid_id, // Client-TransactionId

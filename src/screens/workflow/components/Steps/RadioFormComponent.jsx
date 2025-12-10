@@ -121,27 +121,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           });
         }
   
-  
-        const allowStepContent =
-          stepUpdate?.type == ContentTypes.YESNO ||
-          stepUpdate?.type == ContentTypes.MULTIPLECHOICE;
-        if (!allowStepContent) {
-          UpdateWorkorderstep({
-            workorder_step_id: stepUpdate.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: stepUpdate.work_order_workflow_id,
-            content_note: contentNote,
-            choice_result: choiceResult,
-            uuid_id: uuidNO,
-          });
-          await updateLocalDbWorkOrderStep(
-            stepUpdate?.workorder_step_id,
-            contentNote,
-            choiceResult,
-          );
-        }
         if (
-          allowStepContent &&
           isSyncApi &&
           (stepUpdate?.automation_work_flow_ids == null ||
             stepUpdate.automation_work_flow_ids.length === 0)
@@ -256,7 +236,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           // item.image_required = matchedChoice?.image_required ?? item?.image_required;
           // item.note_required = matchedChoice?.note_required ?? item?.note_required;
         }
-
         if (
           item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0
@@ -281,7 +260,14 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         );
         
         const newWorkflowIds = insertWorkFlowForYesData?.newWFData?.map(wf => wf.newWorkflowId) || [];
-        await batchUpdateWorkflows({sono, newWorkflowIds});
+        const removeIds = item.automation_work_flow_ids || [];
+        await batchUpdateWorkflows({
+          sono,
+          newWorkflowIds,
+          preNotesEdit: {},
+          combinedLineData: [],
+          removeIds
+        });
 
         handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
