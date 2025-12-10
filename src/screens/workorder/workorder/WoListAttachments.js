@@ -259,7 +259,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
   const containerPadding = 8;
   const totalAvailableWidth = screenWidth - containerPadding * 2;
-  const baseIconWidth = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const baseIconWidth = increaseIconSize(IconSizes.SIZE50, iconSize);
   const totalAttachments = wolistImages?.data?.length || 0;
 
   let maxFit = Math.floor(totalAvailableWidth / baseIconWidth);
@@ -270,10 +270,12 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const dynamicGap = remainingSpace / (maxFit + 1);
 
   const ellipsisNeeded = !showAll && totalAttachments > maxFit ? 1 : 0;
-  const imagesPerRow = Math.min(totalAttachments, maxFit);
-  const firstRowCount = !showAll
-    ? Math.min(totalAttachments, imagesPerRow - ellipsisNeeded)
-    : Math.min(totalAttachments, imagesPerRow);
+const imagesPerRow = maxFit; // always the full width
+  const firstRowCount = showAll
+  ? Math.min(totalAttachments, imagesPerRow)
+  : ellipsisNeeded
+    ? maxFit - 1
+    : Math.min(totalAttachments, maxFit);
 
   const firstRow = wolistImages?.data?.slice(0, firstRowCount);
   const remainingAttachments = wolistImages?.data?.slice(firstRowCount);
@@ -330,11 +332,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       {/* FIRST ROW */}
       <View
         style={[
-          styles.rowDynamic,
-          {
-            paddingHorizontal: dynamicGap / 2,
-            columnGap: dynamicGap,
-          },
+          styles.rowFirst,
+         
         ]}>
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
@@ -364,11 +363,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
             <View
               key={rowIndex}
               style={[
-                styles.rowDynamic,
-                {
-                  paddingHorizontal: dynamicGap / 2,
-                  columnGap: dynamicGap,
-                },
+                styles.rowWrap,
+                
               ]}>
               {rowItems.map((it, index) =>
                 renderAttachment(it, index, globalIndex),
@@ -435,13 +431,20 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 export default React.memo(WoListAttachments);
 
 const styles = StyleSheet.create({
-  rowDynamic: {
-    flexDirection: 'row',
-    flexWrap: 'nowrap',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-    marginBottom: 3,
-  },
+  rowFirst: {
+  flexDirection: 'row',
+  flexWrap: 'nowrap',   // ❗ first row should NOT wrap
+  alignItems: 'center',
+  marginLeft:2,
+  marginBottom: 3,
+},
+rowWrap: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',     // ❗ expanded rows can wrap
+  alignItems: 'center',
+   marginLeft:2,
+  marginBottom: 3,
+},
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
