@@ -771,8 +771,8 @@ const handleLastNameChange = text => {
             contentContainerStyle={{ flexGrow: 1 }}
             showsVerticalScrollIndicator={false}
             onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
-            bounces={orientation === Varaitions.LANDSCAPE ? true : false}
-  alwaysBounceVertical={orientation === Varaitions.LANDSCAPE ? true : false}
+            bounces={orientation === Varaitions.LANDSCAPE}
+  alwaysBounceVertical={orientation === Varaitions.LANDSCAPE}
           >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss} style={styles.modalfirst}>
         <View style={styles.modalfirst}>
