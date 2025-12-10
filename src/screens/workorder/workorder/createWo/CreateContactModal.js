@@ -760,20 +760,23 @@ const handleLastNameChange = text => {
         supportedOrientations={['portrait', 'landscape']}
         visible={handleModal}
         propagateSwipe>
-          <KeyboardAwareScrollView
+          <KeyboardAwareScrollView contentInsetAdjustmentBehavior="automatic"
             extraHeight={100}
             enableOnAndroid={true}
             enableAutomaticScroll={true}
+            extraScrollHeight={ Platform.OS === 'ios' ? orientation === Varaitions.LANDSCAPE ? -20 : -150 :0}
             keyboardOpeningTime={0}
             resetScrollToCoords={{ x: 0, y: 0 }}
             scrollEnabled={true}
             contentContainerStyle={{ flexGrow: 1 }}
             showsVerticalScrollIndicator={false}
             onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+            bounces={orientation === Varaitions.LANDSCAPE}
+  alwaysBounceVertical={orientation === Varaitions.LANDSCAPE}
           >
-              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss} style={styles.modalfirst}>
         <View style={styles.modalfirst}>
-          <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9 }]}>
+          <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9}]}>
             
               <View
                 style={[
