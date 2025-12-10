@@ -4,12 +4,10 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  FlatList,
   Linking,
   StyleSheet,
   RefreshControl,
   Dimensions,
-  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -146,8 +144,8 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setServiceOrderNotes,
     woDetails,
     setWoDetails,
-    // WoData,
-    // setWoData,
+    WoData,
+    setWoData,
     WoTechinicians,
     setWoTechinicians,
     workOrderList,
@@ -180,7 +178,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [initialLoading, setInitialLoading] = useState(false);
 
   const [additionalFields, setAdditionalFields] = useState(false);
-  const [WoData,setWoData] = useState({})
   const [equipList, setEquipList] = useState(0);
 
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
@@ -454,6 +451,8 @@ const handleContactData = (res) => {
         additional_fields,
       );
       if (res) {
+        setWoData(res)
+        setWoDetails(res?.WorkOrderDetails)
         handleTechinicainData(res)
         handleContactData(res)
         handleAdditionalContactsData(res)
@@ -466,11 +465,9 @@ const handleContactData = (res) => {
           setWorkOrderList(res?.WorkOrderDetails?.equipments)
           setworkodrDetailsTags(res?.WorkOrderDetails?.tags)
           setServiceOrderNotes(res?.WorkOrderDetails?.notes)
-          setWoDetails(res?.WorkOrderDetails)
           setPrevStatus(res?.WorkOrderDetails?.status)
           
           // setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
-          setWoData(res)
         // ]);
         
 
@@ -1625,9 +1622,8 @@ const CONTACT_SIZE = { avatar: 30 };
                 <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
                   Primary Contact:
                 </Text>
-
                 {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 &&
-                Boolean(contactDisplayObj?.name?.trim()) ? (
+                (Boolean(contactDisplayObj?.name?.trim()) || Boolean(contactDisplayObj?.first_name?.trim())) ? (
                   <View style={{paddingHorizontal: 4}}>
                   <ContactCard
                     item={contactDisplayObj}
@@ -1652,7 +1648,7 @@ const CONTACT_SIZE = { avatar: 30 };
                 </Text>
                 {additionalContacts?.length > 0 ? (
               additionalContacts
-                ?.filter(item => Boolean(item?.name.trim()))
+                ?.filter(item => Boolean(item?.name.trim()) || Boolean(item?.first_name?.trim()))
                 .slice(0, 3)
                 .map(item => (
                     <RenderContactItem 
