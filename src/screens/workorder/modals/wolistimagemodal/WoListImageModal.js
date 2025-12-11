@@ -29,7 +29,7 @@ import {
   notesTagsTypes,
 } from '../../../../utils/constants';
 import RNFS from 'react-native-fs';
-import CameraRoll from '@react-native-camera-roll/camera-roll';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
@@ -330,8 +330,24 @@ const name = JsonAttribute[0].step_name
           NativeModules.MediaScannerConnection?.scanFile(downloadPath, `image/${fileExtension}`);
           showToast(`Success: File saved as ${downloadPath.split('/').pop()}`);
         } else {
-          await CameraRoll.save(downloadPath, { type: fileExtension.includes('jpg') ? 'photo' : 'video' });
-          showToast('Success: File saved to Photos!');
+          try {
+    const tempPath = `${RNFS.TemporaryDirectoryPath}${fileName}`;
+
+    await RNFS.copyFile(downloadPath, tempPath);
+
+    const iosPath = tempPath.startsWith('file://')
+      ? tempPath
+      : `file://${tempPath}`;
+
+    const result = await CameraRoll.saveAsset(iosPath, {
+      type: fileExtension.match(/jpg|jpeg|png/i) ? 'photo' : 'video',
+    });
+
+    showToast('Success: File saved to Photos!');
+  } catch (error) {
+   
+    showToast(`iOS Save error: ${error?.message}`);
+  }
         }
       } else {
         showToast('Error: Failed to save the file.');
