@@ -53,7 +53,6 @@ const PdfComView = ({route, navigation}) => {
   const [isInitialized, setIsInitialized] = useState(false);
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
-  const [messageModalActions, setMessageModalActions] = useState({});
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
 
   useEffect(() => {
@@ -339,11 +338,6 @@ const PdfComView = ({route, navigation}) => {
                 {stepsList}
               </Text>
             );
-            setMessageModalActions({
-              multipleActions: false,
-              primaryResponseButton: Strings.BTNPOSITIVE,
-              secondaryResponseButton: null,
-            })
             setMessageModalVisible(true);
             return {
               success: false,
@@ -396,11 +390,6 @@ const PdfComView = ({route, navigation}) => {
                 {stepsList}
               </Text>
             );
-            setMessageModalActions({
-              multipleActions: false,
-              primaryResponseButton: Strings.BTNPOSITIVE,
-              secondaryResponseButton: null,
-            })
             setMessageModalVisible(true);
             return {
               success: false,
@@ -1566,10 +1555,13 @@ MathTruncHandler(inputitem?.workorder_step_id),
   };
 
   const handleBackButton = async () => {
+    if (route?.params?.action === 'view') {
+      return handleBackNavigation();
+    }
     const changed = await checkIfPdfModified();
-    if(changed && route?.params?.action !== 'view'){
+    if (changed) {
       setDiscardModalVisible(true);
-    }else{
+    } else {
       handleBackNavigation();
     }
   };
@@ -1583,7 +1575,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
   const closeMessageModal = () => {
     setMessageModalVisible(false);
     setShowMessage('');
-    setMessageModalActions({});
   }
 
   const closeDiscardModal = () => {
@@ -1617,15 +1608,13 @@ MathTruncHandler(inputitem?.workorder_step_id),
         style={{flex: 1}}
         onError={error => console.error('Error loading PDF:', error)}
       />
-      <ShowMessageModal
-        handleMessageModal={handleBackNavigation}
+      {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={closeMessageModal}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
-        multipleActions={messageModalActions?.multipleActions}
-        primaryResponseButton={messageModalActions?.primaryResponseButton}
-        secondaryResponseButton={messageModalActions?.secondaryResponseButton}
-        closeModal={closeMessageModal}
-      />
+        multipleActions={false}
+        primaryResponseButton={Strings.BTNPOSITIVE}
+      />)}
       {discardModalVisible && (
         <CreateWoSaveDiscardModal
           isVisible={discardModalVisible}

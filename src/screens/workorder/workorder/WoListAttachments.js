@@ -28,6 +28,7 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
+import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -170,23 +171,21 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         console.error('⚠️ Error fetching or transforming image:', error);
       }
     } else {
-      const image = [PICK_MEDIA.IMAGE, PICK_MEDIA.VIDEO, PICK_MEDIA.SIGNATURE, PICK_MEDIA.ONLYPNG]
-        .some(type => (AttachObj?.file_type || '').includes(type));
-
-      const pdf = [PICK_MEDIA.APPLICATION,PICK_MEDIA.PDF]
-        .some(type => (AttachObj?.file_type || AttachObj?.attachment_type || '').includes(type));
+      const image = isImage(AttachObj?.file_type)
+      const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type)
+      const attachIndex = attachmentsFromDB?.findIndex(item => item?.reference_id == AttachObj?.reference_id)
       if (image) {
+        SetWoImage(attachmentsFromDB[attachIndex]);
+        setImageindex(attachIndex);
         setImageModalVisible(true);
-        setImageindex(index);
-        SetWoImage(attachmentsFromDB[index]);
       } else if(pdf){
         try {
           SubNavigation({
             to: PDFCOMVIEW,
             navigation: navigation,
             params: {
-              fileName: AttachObj?.attachment_name || attachmentsFromDB[index]?.attachment_name,
-              filePath: AttachObj?.original_file_path || attachmentsFromDB[index]?.original_file_path,
+              fileName: AttachObj?.attachment_name || attachmentsFromDB[attachIndex]?.attachment_name,
+              filePath: AttachObj?.original_file_path || attachmentsFromDB[attachIndex]?.original_file_path,
               workorder: data?.id,
               action: 'view',
             },
@@ -294,9 +293,7 @@ const imagesPerRow = maxFit; // always the full width
   };
 
   const renderAttachment = (it, index, globalIndex) => {
-    const fileType = Object.keys(fileTypeMapping).find(ft =>
-      it?.file_type?.includes(ft)
-    );
+    const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
  
     return (
@@ -308,15 +305,12 @@ const imagesPerRow = maxFit; // always the full width
         style={{ width: baseIconWidth, height: baseIconWidth }}>
         <Image
           source={
-            (fileType === PICK_MEDIA.IMAGE || fileType === PICK_MEDIA.SIGNATURE || fileType === PICK_MEDIA.ONLYPNG)
-              ? {
-                uri: it?.thumbnail_content
-                  ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                  : it?.file_type.includes('Signature')
-                    ? `file://${it?.file_path}?t=${Date.now()}`
-                    : `file://${it?.file_path}`,
-                cache: 'reload',
-              }
+            (fileType === PICK_MEDIA.IMAGE)
+              ? (
+                it?.thumbnail_content
+                  ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
+                  : { uri: `file://${it?.file_path}` }
+              )
               : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}

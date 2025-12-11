@@ -47,6 +47,7 @@ import VideoComponent from './VideoComponent';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { isTablet } from 'react-native-device-info';
+import { isAudio, isImage, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 
 
 export const WoListImageModal = ({
@@ -448,7 +449,7 @@ const name = JsonAttribute[0].step_name
             </View>
 
             {/* Media Viewer */}
-            {activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+            {isVideo(activeObject?.file_type) ? (
               <View
                 style={[
                   styles.imageContainer,
@@ -484,9 +485,7 @@ const name = JsonAttribute[0].step_name
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ||
-                activeObject?.file_type?.includes(PICK_MEDIA.SIGNATURE) ||
-                activeObject?.file_type?.includes(PICK_MEDIA.ONLYPNG) ? (
+            ) : isImage(activeObject?.file_type) ? (
               <View
                 style={[
                   styles.imageContainer,
@@ -567,7 +566,7 @@ const name = JsonAttribute[0].step_name
                 </TouchableOpacity>
 
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
+            ) : isAudio(activeObject?.file_type) ? (
               <View style={styles.audioContainer}>
                 <View style={styles.controls}>
                   <TouchableOpacity
@@ -598,7 +597,7 @@ const name = JsonAttribute[0].step_name
             )}
 
 
-            {activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) && (
+            {isImage(activeObject?.file_type) && (
               <View
                 style={{
                   justifyContent: 'center',

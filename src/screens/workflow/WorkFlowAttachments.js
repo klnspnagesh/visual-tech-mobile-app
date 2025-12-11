@@ -265,7 +265,7 @@ const WorkFlowAttachments = ({
               source={
                 it?.original_file_path?.includes('signature')
                   ? {
-                      uri: `file://${it?.original_file_path}?t=${Date.now()}`,
+                      uri: `file://${it?.original_file_path}`,
                       cache: 'reload',
                     }
                   : getImageSource(it?.thumbnail)

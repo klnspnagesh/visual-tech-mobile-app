@@ -62,6 +62,8 @@ import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderS
 import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { isAudio, isImage, isPdf, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 
 const EquipmentCard = ({ 
   item,
@@ -837,7 +839,7 @@ const handleEquipNav = () => {
 
 
                     <View style={{ margin: 2, flex: 1 }}>
-                      {item.file_type?.includes('image/') ? (
+                      {isImage(item.file_type) ? (
                         <Image
                           source={{
                             uri: item?.thumbnail_content
@@ -852,7 +854,7 @@ const handleEquipNav = () => {
                           }}
                           resizeMode="cover"
                         />
-                      ) : item.file_type?.includes('video/') ? (
+                      ) : isVideo(item.file_type) ? (
                         <Image
                           source={require('../../../assets/Images/videoimage.png')}
                           style={{
@@ -862,15 +864,27 @@ const handleEquipNav = () => {
                             //  marginLeft:3
                           }}
                         />
-                      ) : (
-                        <Image
-                          source={require('../../../assets/Images/pdfimg.jpg')}
-                          style={{
-                            width: 45,
+                        ) : isAudio(item?.file_type) ? (
+                          <Image
+                            source={require('../../../assets/Images/audio.png')}
+                            style={[
+                              Workorderstyles.mediaImageStyle(
+                                iconSize,
+                              ),
+                              { transform: [{ rotate: '0deg' }] },
+                            ]}
+                          />
+                        ) : isPdf(item.file_type) ? (
+                          <Image
+                            source={require('../../../assets/Images/pdfimg.jpg')}
+                            style={{
+                              width: 45,
                             height: 45,
                             // resizeMode: 'cover',
                           }}
                         />
+                      ) : (
+                         ''
                       )}
                     </View>
                   </TouchableOpacity>

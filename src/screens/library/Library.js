@@ -55,6 +55,8 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useRoute } from '@react-navigation/native';
+import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import FileViewer from 'react-native-file-viewer';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -181,19 +183,23 @@ const showWorkOrderMediaHandle = () => {
     const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
     const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
     let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
-    let galleryAttach = attachmentList?.filter(
-      attachment =>
-        attachment.file_type?.includes(SMALLIMAGE) ||
-        attachment.file_type?.includes(SMALLVIDEO) ||
-        attachment.file_type?.includes(SMALLAUDIO) ||
-        attachment.file_type?.includes(SIGNATURE)
-    );
+    let galleryAttach = attachmentList.filter(attachment => {
+      const cat = getFileCategory(attachment.file_type);
+      return (
+         cat?.toLowerCase().includes(SMALLIMAGE) ||
+        cat?.toLowerCase().includes(SMALLVIDEO) ||
+        cat?.toLowerCase().includes(SMALLAUDIO) ||
+        cat?.toLowerCase().includes(SIGNATURE)
+      );
+    });
 
     let docAttach = attachmentList?.filter(
-      attachment =>
-        attachment.file_type?.includes(APPLICATIONSLASH) ||
-        attachment.file_type === TEXTPLAIN,
-    );
+      attachment =>{
+        const cat = getFileCategory(attachment.file_type);
+        return(
+        cat?.includes(APPLICATIONSLASH)
+        );
+    });
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);
@@ -321,9 +327,13 @@ const setSocketUpdate = React.useCallback(
   }
 
   const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith(APPLICATIONSLASH)) {
+    if (isPdf(it.file_type)) {
       showPdfFun(it);
       setImageModalVisible(false);
+    } else if(isText(it.file_type) || isDoc(it?.file_type)){
+      FileViewer.open(it?.original_file_path)
+        .then(() => {})
+        .catch(error => {});
     } else {
       setImageModalVisible(true);
       setImageindex(index);
@@ -477,7 +487,7 @@ const removeAttachment = (attachName, options) => {
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
-                          {data?.file_type?.startsWith('image/') || data?.file_type?.includes(SIGNATURE) ? (
+                          {isImage(data?.file_type) ? (
                             <Image
                               key={
                                 parseInt(data?.attachment_id) ||
@@ -509,7 +519,7 @@ const removeAttachment = (attachName, options) => {
                                 },
                               ]}
                             />
-                          ) : data?.file_type?.startsWith('audio/') ? (
+                          ) : isAudio(data?.file_type) ? (
                             <Image
                               key={
                                 parseInt(data?.attachment_id) ||
@@ -535,7 +545,7 @@ const removeAttachment = (attachName, options) => {
                                 },
                               ]}
                             />
-                          ) : (
+                          ) : isVideo(data?.file_type) ? (
                             <Image
                               source={require('../../assets/Images/videoimage.png')}
                               style={[
@@ -557,7 +567,7 @@ const removeAttachment = (attachName, options) => {
                                 },
                               ]}
                             />
-                          )}
+                          ) : ''}
                         </TouchableOpacity>
                       </View>
                     ))}
@@ -584,7 +594,7 @@ const removeAttachment = (attachName, options) => {
                                   onLongPress={() =>
                                     HandleAttachmentDeleteModal(it)
                                   }>
-                                  {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
+                                  {isImage(it?.file_type) ? ( // Check if the file type starts with 'image/'
                                     <Image
                                       key={
                                         parseInt(it?.attachment_id) ||
@@ -601,13 +611,22 @@ const removeAttachment = (attachName, options) => {
                                         iconSize,
                                       )}
                                     />
-                                  ) : (
+                                  ) : isVideo(it?.file_type) ? (
                                     <Image
                                       source={require('../../assets/Images/videoimage.png')}
                                       style={Workorderstyles.mediaImageStyle(
                                         iconSize,
                                       )}
                                     />
+                                  ) : isAudio(it?.file_type) ? (
+                                    <Image
+                                      source={require('../../assets/Images/audio.png')}
+                                      style={Workorderstyles.mediaImageStyle(
+                                        iconSize,
+                                      )}
+                                    />
+                                  ) : (
+                                    ''
                                   )}
                                 </TouchableOpacity>
                               </View>

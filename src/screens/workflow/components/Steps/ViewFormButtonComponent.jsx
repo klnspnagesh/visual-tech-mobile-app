@@ -47,7 +47,7 @@ const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,repl
      
 
       // Create signature object
-      const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+      const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}_${uuidNo}.png`;
       const fileType = 'Signature';
       const signatureObj = {
         file_type: fileType,

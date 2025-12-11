@@ -95,6 +95,7 @@ export const IMAGE_TYPES = [
   ".gif",
   ".bmp",
   ".svg",
+  "Signature",
 ];
 export const VIDEO_TYPES = [
   "video/mp4",

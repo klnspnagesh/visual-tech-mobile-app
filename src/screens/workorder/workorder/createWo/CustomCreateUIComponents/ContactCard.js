@@ -173,32 +173,33 @@ const handlePhoneIcon = async () => {
 
           {/* RIGHT: ICONS */}
           <View style={styles.contactIconsView}>
+            {communicationEnable === true &&
+              <>
+                {item?.telephone?.length ? (
+                  <TouchableOpacity
+                    onPress={handlePhoneIcon}
+                  >
+                    <PhoneIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{ color: Colors.black, marginRight: 10 }}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  <PhoneIcon
+                    style={{ color: '#F0F0F0', marginRight: 10 }}
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                  />
+                )}
 
-            {item?.telephone?.length ? (
-              <TouchableOpacity
-                onPress={handlePhoneIcon}
-              >
-                <PhoneIcon
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                  style={{ color: Colors.black, marginRight: 10 }}
-                />
-              </TouchableOpacity>
-            ) : (
-              <PhoneIcon
-                style={{ color: '#F0F0F0', marginRight: 10 }}
-                width={iconSizeValue}
-                height={iconSizeValue}
-              />
-            )}
-
-            {communicationEnable === true && (
-              <TouchableOpacity
-                onPress={handleChatIcon}
-              >
-                <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-              </TouchableOpacity>
-            )}
+                <TouchableOpacity
+                  onPress={handleChatIcon}
+                >
+                  <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+                </TouchableOpacity>
+              </>
+            }
           </View>
         </View>
           <View style={styles.contactDetailsView}>
