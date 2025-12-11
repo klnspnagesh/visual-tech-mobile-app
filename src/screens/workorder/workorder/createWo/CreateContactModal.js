@@ -907,6 +907,7 @@ const handleLastNameChange = text => {
                             {paddingTop: 8},
                           ]}
                           // multiline={true}
+                          maxLength={49}
                           placeholder={Strings.MEDIA_FIRST_NAME}
                           keyboardType="default"
                           onChangeText={handleFirstNameChange}
@@ -962,6 +963,7 @@ const handleLastNameChange = text => {
                           placeholder={Strings.MEDIA_LAST_NAME}
                             onChangeText={handleLastNameChange} 
                           value={lastName}
+                          maxLength={49}
                         />
                       </View>
                     </View>
