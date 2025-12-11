@@ -36,7 +36,7 @@ const ReportBug = ({ navigation }) => {
     const [reportId, setreportId] = useState({});
 
   const isLandscape = orientation === 'LANDSCAPE';
-  const containerWidth = isLandscape ? '70%' : '95%';
+  const containerWidth =  '95%';
   const inputHeight = isLandscape ? 40 : 50;
 
 async function uriToAttachment(uri, name, index) {
@@ -352,6 +352,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     backgroundColor: Colors.white,
+    width:'100%'
   },
   textarea: {
     borderWidth: 1,

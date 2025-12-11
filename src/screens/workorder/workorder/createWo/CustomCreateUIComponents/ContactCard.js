@@ -114,6 +114,21 @@ const handlePhoneIcon = async () => {
     }
   };
 
+  const nameHandler = (item) => {   
+    const name = item?.name?.trim()
+    const firstName = item?.first_name?.trim()
+    const lastName = item?.last_name?.trim()
+    if(name) {
+      return name
+    } else if(firstName && !lastName) {
+      return firstName
+    } else if(!firstName && lastName) {
+      return lastName
+    } else if(firstName && lastName) {
+      return `${firstName} ${lastName}`
+    }
+  }
+
   return (
       <TouchableOpacity
         onPress={handleEdit}
@@ -151,7 +166,8 @@ const handlePhoneIcon = async () => {
                 { marginLeft: 5, flex: 1, flexWrap: 'wrap' }
               ]}
             >
-              {item?.name ? item?.name : `${item.first_name} ${item.last_name}`}
+              {/* {item?.name ? item?.name : `${item.first_name} ${item.last_name}`} */}
+              {nameHandler(item)}
             </Text>
           </View>
 
