@@ -34,6 +34,8 @@ import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
+import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import FileViewer from 'react-native-file-viewer';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -203,9 +205,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
   }, [getWoEquipmentAttachments]);
 
   const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith('application/')) {
+    if (isPdf(it?.file_type)) {
       showPdfFun(it);
       AttachmentCloseModal()
+    } else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+      FileViewer.open(it?.path_url || it?.file_path)
+        .then(() => { })
+        .catch(error => { });
     } else {
       setImageModalVisible(true);
       setImageindex(index);
@@ -316,7 +322,7 @@ const handleImageIndex = activeIndex => {
                             onLongPress={() =>
                               HandleAttachmentDeleteModal(data)
                             }>
-                            {data.file_type.startsWith('image/') ? (
+                            {isImage(data?.file_type) ? (
                               <Image
                                 key={data.id}
                                 source={{
@@ -343,7 +349,7 @@ const handleImageIndex = activeIndex => {
                                   },
                                 ]}
                               />
-                            ) : data.file_type.startsWith('audio/') ? (
+                            ) : isAudio(data?.file_type) ? (
                               <Image
                                 key={data.id}
                                 source={require('../../../assets/Images/audio.png')}
@@ -366,12 +372,12 @@ const handleImageIndex = activeIndex => {
                                   },
                                 ]}
                               />
-                            ) : data?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+                            ) : isVideo(data?.file_type) ? (
                               <Image
                                 source={require('../../../assets/Images/videoimage.png')}
                                 style={styles.excelandText(iconSize)}
                               />
-                            ) : data?.file_type?.includes(PICK_MEDIA.PDF) ? (
+                            ) : isPdf(data?.file_type) ? (
                               <Image
                                 source={require('../../../assets/Images/pdfimg.jpg')}
                                 style={styles.pdfwordIcon(iconSize)}

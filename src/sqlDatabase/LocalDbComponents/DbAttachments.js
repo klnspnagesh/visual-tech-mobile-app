@@ -75,7 +75,7 @@ export const insertOrUpdateAttachment = async (
         ? items?.find(i => i?.file_type?.includes('Signature'))
         : items[0]
       if (signatureAttachment) {
-        const resp = await updateSignatureAttachment(attachment);
+        const resp = await updateSignatureAttachment(attachment,signatureAttachment);
         return resp;
       }
     }
@@ -677,7 +677,7 @@ export const checkWorkOrderAttachmentExists = async (
 };
 
 export const updateSignatureAttachment = (
-  attachment,
+  attachment,signatureAttachment
 ) => {
   try {
     return new Promise((resolve, reject) => {
@@ -704,7 +704,7 @@ export const updateSignatureAttachment = (
             attachment?.reference_type,
             attachment?.uuid_uuid,
             MathTruncHandler(attachment?.reference_id),
-            attachment?.filename,
+            signatureAttachment?.file_name,
           ],
           (_, results) => {
             const success = results?.rowsAffected > 0;
