@@ -478,14 +478,12 @@ const renderNameView = useCallback(
       ]}
     >
       <Text numberOfLines={1} style={styles.title1(fontSize)}>
-        {item?.name}
-      </Text>
- 
-      {item?.interface_number ? (
+        {item?.name}{item?.interface_number && (
         <Text numberOfLines={1} style={styles.title2(fontSize)}>
           ({item?.interface_number})
         </Text>
-      ) : null}
+      )}
+      </Text> 
     </View>
   ),
   [orientation, fontSize, isTablet]

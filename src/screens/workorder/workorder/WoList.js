@@ -379,7 +379,7 @@ const [showDots, setShowDots] = React.useState(false);
         }}>
         <View key={item.id}>
           <View style={Workorderstyles.woView}>
-            <TouchableOpacity
+            <Pressable
               style={Workorderstyles.woCustNameMainView}
               onPress={() => setwoViewExpanded(!woViewExpanded)}>
               <View style={Workorderstyles.namenumView}>
@@ -399,7 +399,8 @@ const [showDots, setShowDots] = React.useState(false);
                 style={Workorderstyles.mBordView}
                 pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
                 {isInMemoryBoard ? (
-                  <TouchableOpacity
+                  <Pressable
+                    hitSlop={Workorderstyles.hitSlopAvatar}
                     testID='woMBoard'
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
@@ -410,9 +411,10 @@ const [showDots, setShowDots] = React.useState(false);
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 ) : (
-                  <TouchableOpacity
+                  <Pressable
+                  hitSlop={Workorderstyles.hitSlopAvatar}
                   testID='woBlueMBoard'
                     style={Workorderstyles.statusTouchableOpacity}
                     onPress={() => setAddMemoryBoardModalVisible(true, item)}
@@ -421,10 +423,10 @@ const [showDots, setShowDots] = React.useState(false);
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
-            </TouchableOpacity>
+            </Pressable>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
               {item?.Customer?.name && (
@@ -540,6 +542,7 @@ const [showDots, setShowDots] = React.useState(false);
                   </View>
                 ) : (
                   <Pressable
+                    hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={() => {
                       setCustomerModalVisible(true, item);
                     }}>
@@ -553,9 +556,10 @@ const [showDots, setShowDots] = React.useState(false);
                   </Pressable>
                 )}
 
-                <TouchableOpacity
+                <Pressable
+                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                   onPress={() => Linking.openURL(mapUrl)}
-                  disabled={!mapUrl}
+                  disabled={!mapUrl}       
                 >
                   <View style={Workorderstyles.locationIconFigma(iconSize)}>
                     <LocationIcon
@@ -564,12 +568,15 @@ const [showDots, setShowDots] = React.useState(false);
                       style={{ color: iconColor }}
                     />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
 
 
-                <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
-                  <ShareIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                <Pressable 
+                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                onPress={() => shareOptionModalFun(item)}
+                >
+                <ShareIcon width={iconSizeValue} height={iconSizeValue} />
+                </Pressable>
               </View>
             </View>
 
@@ -631,7 +638,8 @@ const [showDots, setShowDots] = React.useState(false);
                </View>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
-                  <TouchableOpacity
+                  <Pressable
+                   hitSlop={{top: 10, bottom: 10, left: 10, right: 0}}
                     onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
@@ -693,8 +701,9 @@ const [showDots, setShowDots] = React.useState(false);
                         }  (${item?.workflow_count})`}
                       />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
+                    hitSlop={{top: 10, bottom: 10, left: 0, right: 0}}
                     onPress={() => {
                       SubNavigation({
                         to: EQUIPMENT,
@@ -733,9 +742,10 @@ const [showDots, setShowDots] = React.useState(false);
                         />
                       </View>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
-                  <TouchableOpacity
+                  <Pressable
+                    hitSlop={{top: 10, bottom: 10, left: 0, right: 0}}
                     onPress={() => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
@@ -772,7 +782,7 @@ const [showDots, setShowDots] = React.useState(false);
                         text={`${Strings.MEDIA} (${attachCount})`}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 {item?.description ? (
                   <View style={Workorderstyles.descriptionView}>

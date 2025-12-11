@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 
 import {
@@ -40,7 +40,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
-        <TouchableOpacity
+        <Pressable
           style={CreateWoSaveDiscardStyles.mainView}
           onPress={onClose}>
           <View>
@@ -54,9 +54,10 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                       )}
                       text={Strings.DISCARDCHANGES}
                     />
-                    <TouchableOpacity onPress={onClose}>
+                    <Pressable onPress={onClose}
+                       hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
 
@@ -70,7 +71,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                 </View>
                 <View>
                   <View style={styles.buttons}>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.cancelButton}
                       onPress={onClose}
                       activeOpacity={0.7}>
@@ -79,9 +80,9 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
 
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.saveButton}
                       onPress={() => {
                         handleDiscardButton();
@@ -91,13 +92,13 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                         {Strings.DISCARD}
                       </Text>
                       <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

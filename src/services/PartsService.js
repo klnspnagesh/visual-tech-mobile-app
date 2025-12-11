@@ -67,6 +67,7 @@ export const addPartToCartApi = async (inpObj) => {
   );
 
     const resJson = await response.json();
+    console.log(resJson,'resJsonresJsonresJson')
     return resJson;
   } catch (error) {
   }

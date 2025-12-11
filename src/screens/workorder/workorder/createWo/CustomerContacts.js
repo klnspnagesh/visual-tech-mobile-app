@@ -3,22 +3,17 @@ import {
   View,
   Text,
   FlatList,
-  Image,
-  TouchableOpacity,
   StyleSheet,
-  Linking,
+  Pressable,
 } from 'react-native';
-import CreateWoUiStyles from './CreateWoUiStyles';
 import Search from '../../search/Search';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
-import { Avatar } from 'react-native-paper';
 import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconSizes,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
@@ -190,27 +185,7 @@ try {
   };
 
 
-  const getAvatarInitials = (item) => {
-  if (!item) return '';
-
-  // Determine the display name
-  const displayName = item?.name?.trim()
-    ? item.name.trim()
-    : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
-
-  if (!displayName) return '';
-
-  // Split name into parts
-  const nameArray = displayName.toUpperCase().split(/\s+/);
-
-  if (nameArray.length > 1) {
-    // Take first letter of first two words
-    return `${nameArray[0][0]}${nameArray[1][0]}`;
-  } else {
-    // Take first two letters of single word
-    return nameArray[0].substring(0, 2);
-  }
-};
+ 
 
   const handleContactImagePress = (item) => {
     setEditContactModal(
@@ -233,31 +208,33 @@ try {
     );
   };
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+
   const headericonSizeValue = increaseIconSize(28, iconSize);
 
   return (
     <View style={{ flex: 1,backgroundColor:'white' }}>
       <View style={styles.secondView}>
-        <TouchableOpacity
+        <Pressable
           style={styles.iconView}
+             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           onPress={() => {
             navigation.goBack();
           }}>
           <ArrowIcon width={headericonSizeValue} height={headericonSizeValue} />
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.addcust}>
           <Text style={styles.addcustText(fontSize)}>Contact List</Text>
         </View>
 
-        <TouchableOpacity
+        <Pressable
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={styles.iconView}
           onPress={() => {
             setCreateContactModal(!createContactModal);
           }}>
           <AddIcon width={headericonSizeValue} height={headericonSizeValue} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       <View style={styles.blueLine} />
@@ -310,13 +287,6 @@ try {
 export default CustomerContacts;
 
 const styles = StyleSheet.create({
-  contactUserPic: iconSize => ({
-    height: 30,
-    width: 30,
-    borderRadius: 20,
-    marginRight: 8,
-    marginTop:4
-  }),
   secondView: {
     display: 'flex',
     flexDirection: FlexProps.DIRECTIONROW,
@@ -357,20 +327,4 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.tochableColor,// customize color
     height: 30, width: 30
   },
-  mainView: {
-    flex: 1,
-    padding: 3,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: 4,
-    marginTop: 7,
-    width: '98%',
-  },
-  mainSubView: { flexDirection: 'row', paddingHorizontal: 3 },
-  contactView: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  avatarMainView:{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Alert, ActivityIndicator, Dimensions, Pressable } from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -11,7 +11,7 @@ import {
   IconSizes,
   increaseFontSize,
 } from '../../utils/Values';
-import { Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import { WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
@@ -21,7 +21,6 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import SaveIcon from '../../assets/Images/save.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
-import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const CreateEQHeader = ({
@@ -69,9 +68,16 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
               pointerEvents={spinnerSave ? 'none' : 'auto'}
               style={{ opacity: spinnerSave ? 0.5 : 1 }} 
             >
-              <TouchableOpacity testID='createEqpt' onPress={handleBackFun} disabled={eqptScanLoading}>
+              <Pressable
+                testID='createEqpt'
+                onPress={handleBackFun}
+                disabled={eqptScanLoading}
+                style={({ pressed }) => ({
+                  opacity: pressed ? 0.6 : 1,
+                })}
+                hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <ArrowIcon width={28} height={28} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
 
@@ -101,26 +107,31 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
                 <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                   <ActivityIndicator size="small" color={Colors.blue7} />
                 </View> :
-                <TouchableOpacity onPress={() => {
+                <Pressable onPress={() => {
                   if (!isConnected) {
                     Alert.alert('Network unavailable');
                   } else {
                     handleScanDataFun();
                   }
                 }}
+                   hitSlop={{ top:10, bottom: 10, left: 10, right: 0 }}
                   style={styles.rightSideViewStyle}>
                   <CameraIcon width={28} height={28} />
-                </TouchableOpacity>}
+                </Pressable>}
             </View>
             <View style={styles.rightSideButton}>
               { !spinnerSave ? (
-                <TouchableOpacity testID='EquipSave' onPress={handleSaveFun} disabled={eqptScanLoading}>
+                <Pressable
+                 testID='EquipSave'
+                  onPress={handleSaveFun}
+                   disabled={eqptScanLoading}
+                    hitSlop={{ top:10, bottom: 10, left: 0, right: 10 }}>
                   <SaveIcon
                     width={26}
                     height={26}
                     style={styles.backbuttonsave(iconSize)}
                   />
-                </TouchableOpacity>
+                </Pressable>
               ) : (
                 <View style={styles.saveLoader}>
                   <WorkflowSaveLoader />

@@ -1,9 +1,8 @@
 import {
   ActivityIndicator,
-  Image,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import React from 'react';
@@ -11,17 +10,13 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconSizes,
   JustifyContentProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {Status} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import Strings from '../../../utils/Strings';
-
 import SaveIcon from '../../../assets/Images/save.svg';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 
@@ -36,22 +31,17 @@ const AddEquipHeader = ({
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   return (
-    <View style={styles.container}>
+    <View>
       <View style={styles.threeViews}>
         <View style={styles.leftView(pageName)}>
-          <TouchableOpacity
+          <Pressable
             testID='addEqptHeader'
-            onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
-            activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
+            hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+            onPress={!bulkSave ? uiBackHandler : undefined}
+            activeOpacity={bulkSave ? 1 : 0.7}
             style={bulkSave ? {opacity: 0.5} : null}>
             <ArrowIcon width={28} height={28} />
-            {/* <Icon
-              name={Strings.ARROWBACK}
-              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-              color={Colors.shadow}
-              style={styles.backbutton(iconSize)}
-            /> */}
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View style={styles.titleView(pageName)}>
           <Text style={styles.titleColor(fontSize)}>
@@ -67,14 +57,14 @@ const AddEquipHeader = ({
                 <ActivityIndicator size="small" color={Colors.blue7} />
               </View>
             ) : ((pageName === 'workorder' || pageName === 'equipment') &&
-              <TouchableOpacity
+              <Pressable
+                hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 testID='saveEqptIcon'
                 onPress={() => {
                   handleAddEquipmentSave();
                 }}>
-                {/* <Image source={SaveIcon} /> */}
                 <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
         ) : (
@@ -97,10 +87,8 @@ const styles = StyleSheet.create({
   bottomLine: {
     marginTop: 1,
     height: 2,
-    // width: '100%',
     backgroundColor: Colors.blue7,
   },
-  container: {},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -126,11 +114,6 @@ const styles = StyleSheet.create({
     width: '20%',
     alignItems: 'flex-end',
   },
-  backbutton: iconSize => ({
-    marginTop: 2,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
   titleColor: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),

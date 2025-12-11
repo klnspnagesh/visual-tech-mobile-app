@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   FlatList,
+  Pressable,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
@@ -168,17 +168,29 @@ return (
     <View>
       <View style={styles.secondView(orientation)}>
         <View style={styles.iconView}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Pressable onPress={() => navigation.goBack()}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+             style={({ pressed }) => [
+            {
+              opacity: pressed ? 0.5 : 1, // 👈 opacity effect
+            },
+          ]}>
             <ArrowIcon width={28} height={28} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View style={styles.addcust(orientation)}>
           <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
         </View>
         <View style={{ width: '5%', alignItems: 'flex-end' }}>
-          <TouchableOpacity onPress={handleTechSave}>
+          <Pressable onPress={handleTechSave} 
+             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+              style={({ pressed }) => [
+            {
+              opacity: pressed ? 0.5 : 1, // 👈 opacity effect
+            },
+          ]}>
             <SaveIcon width={26} height={26} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 

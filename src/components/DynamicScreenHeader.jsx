@@ -132,12 +132,21 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   return (
     
     <View style={styles.header}>
-      <TouchableOpacity onPress={handleBackPress} style={styles.padding8}>
+     <Pressable
+  onPress={handleBackPress}
+  hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+  style={({ pressed }) => [
+    styles.padding8,
+    pressed && styles.pressedOpacity, // 👈 opacity on press
+  ]}
+>
+ 
+
         <ArrowIcon
           width={28}
           height={28}
         />
-      </TouchableOpacity>
+      </Pressable>
       <Text style={[styles.headerTitle, { fontSize: titleSize }]}>
         {headerTitle}
       </Text>
@@ -238,6 +247,9 @@ badgeStyle:{
     backgroundColor: "red",
   },
   counterText:{color: Colors.white, fontFamily: FontsFamily.SOFIAPROMEDIUM },
+  pressedOpacity: {
+    opacity: 0.5, // 👈 adjust if you want lighter/darker effect
+  },
   // headerBottomBorder:{height:2, width:"100%",  backgroundColor: Colors.blue7,}
 
 })

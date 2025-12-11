@@ -3,11 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import { VERSION } from '@env';
 import {
@@ -179,12 +179,16 @@ handleIsFromPinManager(true)
                 `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
               )}
             />
-            <TouchableOpacity
+            <Pressable
+             hitSlop={styles.hitSlopAvatar}
+              style={({ pressed }) => ({
+    opacity: pressed ? 0.5 : 1,
+  })}
               onPress={handleModal}
-              style={{marginTop: 2}}
+              // style={{marginTop: 2}}
             >
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* PROFILE INFO */}
@@ -205,7 +209,7 @@ handleIsFromPinManager(true)
   alwaysBounceVertical={false}      // 🔥 prevents bounce even when content is smaller
 >
           {/* OPTIONS */}
-          <TouchableOpacity
+          <Pressable
             onPress={() => {
               handleModal();
               SubNavigation({
@@ -221,47 +225,47 @@ handleIsFromPinManager(true)
                 text={Strings.CHANGEPSWD}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={transactionFun}>
+          <Pressable onPress={transactionFun}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.TRANSACTIONLOG}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={reportBugFun}>
+          <Pressable onPress={reportBugFun}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.REPORTABUG}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={() => setTextManagerModal(true)}>
+          <Pressable onPress={() => setTextManagerModal(true)}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.TEXT_ICON_SETTING}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={handlePinManager}>
+          <Pressable onPress={handlePinManager}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.PIN_MANAGER_MODAL}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
           {/* Sync Offline */}
           {workOrderState.transactionProcess === false ? (
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 handleSyncOfflineTransactionsButtonClick();
                 handleSyncInProgress();
@@ -280,9 +284,9 @@ handleIsFromPinManager(true)
                   text="Sync Offline Transactions"
                 />
               </View>
-            </TouchableOpacity>
+            </Pressable>
           ) : (
-            <TouchableOpacity disabled>
+            <Pressable disabled>
               <View style={styles.firstView}>
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
@@ -290,17 +294,17 @@ handleIsFromPinManager(true)
                 />
                 <ActivityIndicator size="small" style={{marginLeft: 10}} />
               </View>
-            </TouchableOpacity>
+            </Pressable>
           )}
 
-          <TouchableOpacity testID={ReusalbeComponentTestIds.logoutButton} onPress={handleLogoutModal}>
+          <Pressable testID={ReusalbeComponentTestIds.logoutButton} onPress={handleLogoutModal}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.LOGOUT}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
           {/* VERSION */}
                 <View style={styles.versionView}>
@@ -403,4 +407,5 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginRight: 10,
   },
+  hitSlopAvatar:{ top: 20, bottom: 20, left: 20, right: 20}
 });

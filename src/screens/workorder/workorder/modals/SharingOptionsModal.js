@@ -1,9 +1,9 @@
 import {
   Image,
   Modal,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
@@ -67,7 +67,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
         propagateSwipe={true}
         visible={visible}
         onRequestClose={close}>
-        <TouchableOpacity style={styles.maindateView} onPress={close}>
+        <Pressable style={styles.maindateView} onPress={close}>
           <TouchableWithoutFeedback>
             <View style={styles.mainView}>
               <View style={styles.modalView}>
@@ -80,13 +80,19 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                     <Text style={styles.textStyleHeading(fontSize)}>Share</Text>
                   </View>
 
-                  <TouchableOpacity testID={ModalTestIds.shareModalClose} onPress={close}>
+                  <Pressable testID={ModalTestIds.shareModalClose}
+                    onPress={close}
+                    style={({ pressed }) => ({
+                      opacity: pressed ? 0.6 : 1,
+                    })}
+                    hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={styles.copyContainer}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => handleCopyToClipboard(url)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     style={styles.textclipStyle}>
                     <View>
                       <Text style={styles.SharelinkTextinput(fontSize)}>
@@ -99,8 +105,8 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       // style={styles.SharelinkTextinput}
                       style={[styles.SharelinkTextinput]}
                     /> */}
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => handleCopyToClipboard(url)}
                     style={{alignSelf: 'center'}}>
                     <Icon
@@ -109,10 +115,10 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       color={isCopied ? 'green' : 'black'}
                       style={styles.clipboardIcon}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={styles.buttonsView}>
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.btnView}
                     onPress={() => shareFun(item)}>
                     <Image
@@ -120,8 +126,8 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
                     />
                     <Text style={styles.textStyle(fontSize)}>Quick Share</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     style={styles.btnView}
                     onPress={generateQRFun}>
                     <Image
@@ -131,12 +137,12 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                     <Text style={styles.textStyle(fontSize)}>
                       Generate QR Code
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </View>
           </TouchableWithoutFeedback>
-        </TouchableOpacity>
+        </Pressable>
         <Toast visible={toastVisible} message={toastMessage} />
         {url.length > 0 && (
           <QRGenerateModal

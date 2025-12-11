@@ -37,14 +37,15 @@ const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncr
     }),
     [isSmallScreen]
   );
-
+console.log( product,'productakjsdjasdhajsd')
   const itemNo = product?.description ;
   const  itemType= product?.part_number ;
   const category = product?.description;
-  const price = product?.net_price ?? 0;
+  const netPrice = product?.net_price ?? 0;
+  const extendedPrice = product?.extended_price ?? 0;
   const stock =  product?.quantity_on_hand;
-   const manufactureCode = product?.manufacturer_code ?? "Code";
-   const manufactureDescription =  product?.manufacturer_description ?? "Description";
+  const manufactureCode = product?.manufacturer_code ?? "Code";
+  const manufactureDescription =  product?.manufacturer_description ?? "Description";
 
   const handlePartsDetails = useCallback(() => {
     SubNavigation({
@@ -74,37 +75,53 @@ const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncr
         </View>
 
         <View style={styles.content}>
-          <Text style={[styles.title, { fontSize: sizes.title }]}>
-            {itemNo}
-          </Text>
+          {itemNo &&
+            <Text style={[styles.title, { fontSize: sizes.title }]}>
+              {itemNo}
+            </Text>
+          }
 
-          <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-            {itemType}
-          </Text>
+          {itemType &&
+            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              {itemType}
+            </Text>
+          }
 
-          <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-            {manufactureCode}
-          </Text>
-          <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-            {manufactureDescription}
-          </Text>
+          {manufactureCode &&
+            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              {manufactureCode}
+            </Text>
+          }
+          {manufactureDescription &&
+            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              {manufactureDescription}
+            </Text>
+          }
+          {category &&
+            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              Category : {category}
+            </Text>
+          }
 
-               <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-            Category: {category}
-          </Text>
+         
+        
 
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>
+            <Text style={styles.valueText}>US${netPrice}</Text>
+          </View>
 
-          <View style={styles.priceContainer}>
-            <Text style={[styles.usd, { fontSize: sizes.title - 3 }]}>US$</Text>
-            <Text style={[styles.price, { fontSize: sizes.title ,marginTop:3}]}>{price}</Text>
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={[styles.subtitle, { width: 70 }]}>Ext. Price :</Text>
+            <Text style={styles.valueText}>US${extendedPrice}</Text>
           </View>
 
           <Text style={[styles.stock, { fontSize: sizes.font }]}>
             {stock} in Stock
           </Text>
 
-            <View style={styles.floatingContainer}>
-              <CartItemCounter 
+          <View style={styles.floatingContainer}>
+            <CartItemCounter
               handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
               handleDelete={handleDelete}
@@ -112,8 +129,8 @@ const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncr
               handleManualChange={handleManualChange}
               item={product}
               value={value}
-              />
-            </View>
+            />
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -159,7 +176,7 @@ const styles = StyleSheet.create({
   priceContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
+    // marginTop: 4,
   },
   usd: {
     color: Colors.black,
@@ -180,4 +197,18 @@ const styles = StyleSheet.create({
     bottom: 5,
     right: 5,
   },
+  //  subtitle: {
+  //   fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  //   color: Colors.black,
+  //   fontSize: 16,
+  // },
+  valueText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+    fontSize: 16,
+  },
+  priceText:{ 
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+     color: Colors.black, 
+     fontSize: 16 }
 });
