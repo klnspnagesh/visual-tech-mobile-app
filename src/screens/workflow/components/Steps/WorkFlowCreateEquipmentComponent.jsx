@@ -23,6 +23,7 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import { itemValidation } from '../utils/workflowStepUtils'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
+import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 
 
 const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
@@ -30,7 +31,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
 }) => {
 
   const workflowsById = useWorkflowDataStore(state => state.workflowsById);
-  const EquipmentSection = workflowsById[item.work_order_workflow_id] || [];
+  const EquipmentSection = workflowsById[MathTruncHandler(item.work_order_workflow_id)] || [];
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const [errorModal, setErrorModal] = useState({
     visible: false,
@@ -47,7 +48,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
         jobStatus: route.params.jobStatus,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
-        work_order_workflow_id: item.work_order_workflow_id,
+        work_order_workflow_id: MathTruncHandler(item.work_order_workflow_id),
         workorder_step_id: item.workorder_step_id,
         type: 'Add',
         refreshnewEquipment: () => { },
@@ -65,7 +66,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
         work_order_workflow_id:
-          item.work_order_workflow_id,
+          MathTruncHandler(item.work_order_workflow_id),
         workorder_step_id: item.workorder_step_id,
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,

@@ -412,6 +412,15 @@ updateStep(stepId, step => {
         return [...currentTags, newTagData];
       })
     };
+  } else if (record1?.operation === 'INSERT' && record1?.tableName === 'recent_view') {
+    const obj = record1?.objects[0];
+    const reference_type = obj?.reference_type;
+    const workflowIdToUpdate = obj?.reference_id;
+    if (reference_type === notesTagsTypes.work_order_work_flow) {
+      updateWorkflowArray(workflowIdToUpdate, "isInMemoryBoard", () =>
+        true
+      )
+    }
   }
 }
 

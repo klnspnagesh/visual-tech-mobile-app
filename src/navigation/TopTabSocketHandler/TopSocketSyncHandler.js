@@ -1,0 +1,92 @@
+import { useEffect, useMemo } from "react";
+import { useWebSocket } from "../../screens/WebSocket/WebSocketContext";
+import { useTabData } from "../CreateTopTabContext/TabDataContext";
+import { processSocketWorkOrderData } from "../../screens/workflow/SocketWorkflows/handleSocketWorkflows";
+import { notesTagsTypes } from "../../utils/constants";
+import { EventRegister } from "react-native-event-listeners";
+
+
+export default function TopSocketSyncHandler({
+    sono,
+}) {
+
+    const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+    const { setWorkOrderList, expandedSteps,
+        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags } = useTabData();
+    // ------------- State -------------
+
+    useEffect(() => {
+        const { fetchFlag, workOrderData } = getFlagForSocketRender();
+        if (fetchFlag && workOrderData !== null) {
+        handleSocketUpdate(fetchFlag, workOrderData);
+        }
+    }, [getFlagForSocketRender]);
+
+const handleSocketUpdate = async (shouldFetch, socketPayload) => {
+  try {
+    if (!socketPayload) return;
+
+    const payloadArray = Array.isArray(socketPayload)
+      ? socketPayload
+      : [socketPayload];
+
+    // EARLY FILTER for work_order / tag / recent_view
+    const needWoRender = payloadArray.some(item => {
+      const obj = item.objects?.[0];
+
+      switch (item.tableName) {
+        case "work_order":
+          return true;
+
+        case "tag":
+          return obj?.reference_type === notesTagsTypes.equipment;
+
+        case "recent_view":
+          return obj?.reference_type === notesTagsTypes.work_order;
+
+        default:
+          return false;
+      }
+    });
+
+    // ⚡ Only trigger sync when filtered
+    if (needWoRender) {
+      const first = payloadArray[0];
+
+      // ensure this event is only for this WorkOrder
+      if (Number(first?.work_order_id) === Number(sono)) {
+        EventRegister.emit("DETAIL_SYNC_CALL", () => {});
+      }
+    }
+
+    // 🚀 ALWAYS process socket payload (light processing)
+    await processSocketWorkOrderData({
+      fetchFlag: shouldFetch,
+      workOrderData: socketPayload,
+      sono,
+      resetFlagForSocketRender,
+      expandedSteps,
+      setExpandedSteps,
+      setWorkOrderList,
+      setServiceOrderNotes,
+      setworkodrDetailsTags,
+    });
+  } catch (error) {
+    console.error("Error in handleSocketUpdate:", error);
+  }
+};
+
+
+
+    // ------------- Memoized Render -------------
+    const renderedView = useMemo(() => {
+        return (
+            <>
+            </>
+        );
+    }, [
+
+    ]);
+
+    return renderedView;
+}

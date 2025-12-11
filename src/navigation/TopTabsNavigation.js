@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -11,7 +11,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { WORK_ORDER_DETAILS, MEDIA_CENTER } from '../utils/constants';
+import { WORK_ORDER_DETAILS } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 
@@ -28,11 +28,12 @@ import { useFontSize } from '../components/FontSizeContext';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
+import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 const Tab = createMaterialTopTabNavigator();
-const WorkdetailsComponent = ({ route, navigation }) => {
+const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
   const params = route?.params?.params ?? route;
-  return <WorkOrderDetails route={params} navigation={navigation} />;
+  return <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />;
 };
 
 
@@ -65,14 +66,14 @@ const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle }
-  const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = React.useState({});
+  const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
+  const [params, setParams] = useState({});
 
   useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
-  const WoStatusFun = React.useCallback(
+  const WoStatusFun = useCallback(
     (res) => {
       if (res?.data?.status) {
         setParams(prev => ({
@@ -182,6 +183,9 @@ const TopTabsNavigation = ({ route, navigation, }) => {
             }}
           />}
         </Tab.Navigator>
+        <TopSocketSyncHandler
+          sono={params?.sono}
+        />
   </View>
   );
 };

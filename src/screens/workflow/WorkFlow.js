@@ -627,7 +627,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     return (
       <>
-      {console.log('handling workflows>>>>>>')}
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
             sections={processedWorkflows}
@@ -662,12 +661,6 @@ export default WorkFlow;
 
 const styles = StyleSheet.create({
   flexContainer:{flex:1, overflow:'hidden'},
-  UnFilledDoc: iconSize => ({
-    height: increaseIconSize(17, iconSize),
-    width: increaseIconSize(13, iconSize),
-    marginRight: 5,
-    resizeMode: 'contain',
-  }),
   checkbox: { backgroundColor: 'red' },
   indicator: {
     width: 5,
@@ -676,6 +669,5 @@ const styles = StyleSheet.create({
   },
 editPlusIcon:{color: 'black', marginLeft: 3},
 itemSeparator:{height: 1, width: '100%', backgroundColor: '#fff'},
-flexIconRow:{flexDirection: FlexProps.DIRECTIONROW,padding:5,justifyContent:'center',alignItems:'center'},
 sectionEmptyItem:{flex: 1, justifyContent: 'center', alignItems: 'center'}
 });

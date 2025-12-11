@@ -58,7 +58,7 @@ const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
   const clearZustData = useWorkflowDataStore.getState().clearZustData;
   const {fontSize, iconSize} = useFontSize();
-  const { resetFlagForSocketRender} = useWebSocket();
+  const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
 
   const [selectedStatus, setSelectedStatus] = useState([]);
 
@@ -74,94 +74,10 @@ const Workorder = ({navigation, route}) => {
   const { isInitialLogin ,handleSetInitialLogin} = state;
 
   useEffect(() => {
-    selectUUID();
-    generateRandomString();
-    generateUuid();
     getWorkOrdersList();
-  }, [ getWorkOrdersList]);
+  }, [getWorkOrdersList]);
 
-  const generateUuid = async () => {
-    let id = await DeviceInfo.getUniqueId();
-    if (Platform.OS === 'ios') {
-      id = id.replace(/-/g, '');
-    }
 
-    const now = new Date();
-    const parts = [
-      now.getDate().toString().padStart(2, '0'),
-      (now.getMonth() + 1).toString().padStart(2, '0'),
-      now.getFullYear().toString().slice(-2),
-      now.getHours().toString().padStart(2, '0'),
-      now.getMinutes().toString().padStart(2, '0'),
-      now.getSeconds().toString().padStart(2, '0'),
-      now.getMilliseconds().toString().padStart(3, '0'),
-    ];
-
-    const timestamp = parts.join('');
-    let combined = (timestamp + id).replace(/-/g, '');
-
-    // Ensure exactly 32 characters
-    if (combined.length > 32) {
-      combined = combined.slice(0, 32);
-    } else if (combined.length < 32) {
-      const randomDigit = Math.floor(Math.random() * 10);
-      combined = combined.padEnd(32, `${randomDigit}`);
-    }
-    return combined;
-  };
-
-  const generateRandomString = () => {
-    const chars =
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    for (let i = 0; i < 32; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
-  };
-
-  const selectUUID = async () => {
-    return new Promise((resolve, reject) => {
-      const handleSuccess = (_, {rows}) => resolve(rows.raw());
-      const handleError = (_, error) =>
-        reject(new Error(error.message || 'Database query failed'));
-
-      db.transaction(tx => {
-        tx.executeSql(
-          // 'SELECT * FROM Transactions',
-          // 'SELECT * FROM uuid',
-          // 'SELECT * FROM work_order',
-          // 'SELECT * FROM uuid',
-          // 'SELECT * FROM work_order_workflow',
-          // 'SELECT * FROM work_Flows',
-          // 'SELECT * FROM workflow_step_choice',
-          // 'SELECT * FROM workflow_step WHERE workflow_id = ?',
-          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          // 'SELECT * FROM work_order_workflow_step ',
-          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          // 'SELECT * FROM work_order_workflow_step',
-          // 'SELECT * FROM workflow_step WHERE workflow_id = ? AND id=?',
-          'SELECT * FROM note',
-          // 'SELECT * FROM tag',
-          // 'SELECT * FROM equipment',
-          // 'SELECT * FROM recent_view',
-          // 'SELECT * FROM attachment',
-          // 'SELECT * FROM assignment',
-          // 'SELECT * FROM work_order_equipment',
-          // 'SELECT * FROM equipment_type',
-          [],
-          (_, {rows}) => {
-            const data = rows.raw();
-
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -205,20 +121,14 @@ const Workorder = ({navigation, route}) => {
         clearInterval(timer);
       }
     }, 10000);
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      setSearch('');  
-      clearZustData()
-      resetState();
-    },[]))
+  }, [isFocused]);
 
 
-    // React.useEffect(() => {
-    //   const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    //   setSocketUpdate(fetchFlag, workOrderData);
-    // }, [getFlagForSocketRender])
+
+    useEffect(() => {
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      setSocketUpdate(fetchFlag, workOrderData);
+    }, [getFlagForSocketRender])
 
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
@@ -354,6 +264,8 @@ const Workorder = ({navigation, route}) => {
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);
+      clearZustData()
+      resetState();
     try {
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
@@ -391,7 +303,7 @@ const Workorder = ({navigation, route}) => {
       setLoading(false);
       isFirstLoad.current = false;
     }
-  });
+  }, []);
 
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;

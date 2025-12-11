@@ -12,10 +12,7 @@ import { ADDEQUIPMENT, CREATEEQUIPMENT, Status } from '../../../../../../utils/c
 import { getUserFromStorageAsync } from '../../../../../../services/LocalStorage';
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
-import { useWebSocket } from '../../../../../WebSocket/WebSocketContext';
-import { processSocketWorkOrderData } from '../../../../SocketWorkflows/handleSocketWorkflows';
 import { increaseIconSize } from '../../../../../../utils/Values';
-import { useTabData } from '../../../../../../navigation/CreateTopTabContext/TabDataContext';
 
 
 const EquipMemoryHeaderAction = ({
@@ -31,39 +28,15 @@ const EquipMemoryHeaderAction = ({
     blueMemoryBoardHandler,
     memoryBoardHandler,
 }) => {
-    const {
-        getFlagForSocketRender,
-        resetFlagForSocketRender,
-    } = useWebSocket();
-    const { setWorkOrderList, expandedSteps,
-        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags } = useTabData();
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const iconSizeValue = increaseIconSize(22, iconSize);
-
-    const checkAndUpdateData = useCallback(async () => {
-        const { fetchFlag, workOrderData } = getFlagForSocketRender();
-
-        await
-            processSocketWorkOrderData({
-                fetchFlag,
-                workOrderData,
-                sono,
-                resetFlagForSocketRender,
-                expandedSteps,
-                setExpandedSteps,
-                setWorkOrderList,
-                setServiceOrderNotes,
-                setworkodrDetailsTags
-            });
-    }, [getFlagForSocketRender, resetFlagForSocketRender]);
 
     useEffect(() => {
         let mounted = true;
         getUserFromStorageAsync('create_equipment').then(val => {
             if (mounted) setCreateEqpenable(!!val);
         });
-        checkAndUpdateData();
         return () => { mounted = false; };
     }, []);
 

@@ -512,6 +512,18 @@ const handleContactData = (res) => {
     const user = await getUserFromStorageAsync(Strings.EMPID)
     setId(user)
   }
+  useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'DETAIL_SYNC_CALL',
+      _newStatus => {
+        checkMemoryBoard();
+        getWorkOrdersDetails();
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, [getWorkOrdersDetails]);
   
   useEffect(() => {
     userIdHandler()
@@ -531,12 +543,6 @@ const handleContactData = (res) => {
     };
   }, []);
 
-  useEffect(() => {
-    const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    if (fetchFlag && "Details" === routeDeatils.name) {
-      handleSocketUpdate(fetchFlag, workOrderData);
-    }
-  }, [getFlagForSocketRender]);
 
 const handleSocketUpdate = async (shouldFetch, socketPayload) => {
   try {
@@ -566,18 +572,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
        getWorkOrdersDetails();
     }
 
-
-    await processSocketWorkOrderData({
-      fetchFlag: shouldFetch,
-      workOrderData: socketPayload,
-      sono,
-      resetFlagForSocketRender,
-      expandedSteps,
-      setExpandedSteps,
-      setWorkOrderList,
-      setServiceOrderNotes,
-      setworkodrDetailsTags,
-    });
   } catch (error) {
     console.error('Error in handleSocketUpdate:>>>', error);
   }

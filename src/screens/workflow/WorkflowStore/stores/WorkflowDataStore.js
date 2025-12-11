@@ -29,32 +29,36 @@ const useWorkflowDataStore = create((set, get) => ({
                 );
             })
         ),
+    setNewWorkflow: ({ workflows, stepsById, stepsByWorkflowId }) => {
+        try {
+            set(
+                produce(draft => {
 
-    setNewWorkflow: ({ workflows, stepsById, stepsByWorkflowId }) =>
-        set(
-            produce(draft => {
-                for (const wf of workflows) {
-                    const wfId = wf.work_order_workflow_id;
-                    const exists = draft.workflowsById[wfId];
-                    if (!exists) {
+                    for (const wf of workflows) {
+                        const wfId = wf.work_order_workflow_id;
+
+                        if (draft.workflowsById && draft.workflowsById[wfId]) continue;
+
                         draft.workflows.push(wf);
+                        if (stepsById) {
+                            for (const [stepId, stepData] of Object.entries(stepsById)) {
+                                draft.stepsById[stepId] = stepData;
+                            }
+                        }
+                        if (stepsByWorkflowId) {
+                            for (const [id, stepIds] of Object.entries(stepsByWorkflowId)) {
+                                draft.stepsByWorkflowId[id] = stepIds;
+                            }
+                        }
                         draft.workflowsById[wfId] = wf;
                     }
 
-                    if (stepsById) {
-                        for (const [stepId, stepData] of Object.entries(stepsById)) {
-                            draft.stepsById[stepId] = stepData;
-                        }
-                    }
-
-                    if (stepsByWorkflowId) {
-                        for (const [wfId, stepIds] of Object.entries(stepsByWorkflowId)) {
-                            draft.stepsByWorkflowId[wfId] = stepIds;
-                        }
-                    }
-                }
-            })
-        ),
+                })
+            )
+        } catch (error) {
+            console.error("Error in setNewWorkflow:", error);
+        }
+    },
 
     updateStep: (stepId, updater) =>
         set(

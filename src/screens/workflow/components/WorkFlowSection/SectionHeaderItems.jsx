@@ -26,9 +26,9 @@ const SectionHeaderItems = ({
     sectionWfId,
     navigation,
 }) => {
-    const section = useWorkflowDataStore(
+    const section = sectionWfId ? useWorkflowDataStore(
         state => state.workflowsById[sectionWfId]
-    );
+    ) : null;
     const { fontSize } = useFontSize();
     const { setWorkOrderList } = useTabData();
     const isCollapsed = useWorkflowUIStore(
