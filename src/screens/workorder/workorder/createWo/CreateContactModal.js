@@ -217,24 +217,24 @@ const CreateContactModal = ({
 
     // First Name
     const firstNameErr =
-      firstName.trim() === '' &&
+      firstName?.trim() === '' &&
       handleMatchedMasterFieldValidation('first_name');
     if (firstNameErr) isValid = false;
 
     // Last Name
     const lastNameErr =
-      lastName.trim() === '' && handleMatchedMasterFieldValidation('last_name');
+      lastName?.trim() === '' && handleMatchedMasterFieldValidation('last_name');
     if (lastNameErr) isValid = false;
 
     // Description
     const descriptionErr =
-      description.trim() === '' && handleMatchedMasterFieldValidation('note');
+      description?.trim() === '' && handleMatchedMasterFieldValidation('note');
     if (descriptionErr) isValid = false;
 
     // Phone & Email Validation
     const rawPhNumber = phNum.replace(/[^\d+]/g, '');
-    const isPhoneFilled = !!rawPhNumber.trim();
-    const isEmailFilled = !!email.trim();
+    const isPhoneFilled = !!rawPhNumber?.trim();
+    const isEmailFilled = !!email?.trim();
     const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
@@ -291,7 +291,9 @@ const CreateContactModal = ({
   }, [editData]);
 
 
-
+  const stripBase64Prefix = (value = "") => {
+    return value.replace(/^data:.*;base64,/, "");
+  };
 
   const handleSaveData = async () => {
     Keyboard.dismiss();
@@ -387,7 +389,13 @@ const CreateContactModal = ({
 
       // Step 5: Save to local DB
       try {
-        await DbContactSave(custdata, custdata.contact_id, Type);
+        await DbContactSave(
+          {
+            ...custdata,
+            picture: custdata?.picture ? stripBase64Prefix(custdata?.picture) : null
+          },
+          custdata.contact_id,
+          Type);
         if(woNo){
         await updateWoPrimaryContact(woNo,custdata.contact_id);
         await updateWorkOrderContactId(woNo, custdata.contact_id);
@@ -550,7 +558,7 @@ const CreateContactModal = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-    setThumbnail(attachmentData.thumbnail);
+    setThumbnail(attachmentData?.thumbnail);
     setcameraModalVisible(false);
     setcameraLoading(false);
   };
@@ -899,6 +907,7 @@ const handleLastNameChange = text => {
                             {paddingTop: 8},
                           ]}
                           // multiline={true}
+                          maxLength={49}
                           placeholder={Strings.MEDIA_FIRST_NAME}
                           keyboardType="default"
                           onChangeText={handleFirstNameChange}
@@ -954,6 +963,7 @@ const handleLastNameChange = text => {
                           placeholder={Strings.MEDIA_LAST_NAME}
                             onChangeText={handleLastNameChange} 
                           value={lastName}
+                          maxLength={49}
                         />
                       </View>
                     </View>

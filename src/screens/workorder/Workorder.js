@@ -55,7 +55,7 @@ import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 
 const Workorder = ({navigation, route}) => {
-  const {resetState} = useTabData();
+  const {resetState,setShowHideFields} = useTabData();
   const clearZustData = useWorkflowDataStore.getState().clearZustData;
   const {fontSize, iconSize} = useFontSize();
   const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
@@ -74,8 +74,16 @@ const Workorder = ({navigation, route}) => {
   const { isInitialLogin ,handleSetInitialLogin} = state;
 
   useEffect(() => {
+    if(!isFocused) return;
     getWorkOrdersList();
-  }, [getWorkOrdersList]);
+  }, [getWorkOrdersList, isFocused,]);
+
+    const getWorkoOrderPreferences = async () => {
+    const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
+    const parsed = JSON.parse(response[0].work_order_preferences);
+    const filteredParse = parsed?.filter(item => !item?.additional);
+    setShowHideFields(filteredParse);
+  };
 
 
 
@@ -109,6 +117,7 @@ const Workorder = ({navigation, route}) => {
   const getWorkOrdersList = useCallback(async () => {
     // Call immediately
     filterWorkOrdersByDateRange();
+    getWorkoOrderPreferences();
     const unsyncedTrans = await getUnsyncTransactions();
     if (unsyncedTrans?.length <= 0) return;
     // Then set interval
@@ -121,7 +130,7 @@ const Workorder = ({navigation, route}) => {
         clearInterval(timer);
       }
     }, 10000);
-  }, [isFocused]);
+  }, [ filterWorkOrdersByDateRange]);
 
 
 
