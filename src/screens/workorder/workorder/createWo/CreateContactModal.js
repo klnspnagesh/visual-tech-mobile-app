@@ -963,7 +963,7 @@ const handleLastNameChange = text => {
                           placeholder={Strings.MEDIA_LAST_NAME}
                             onChangeText={handleLastNameChange} 
                           value={lastName}
-                          maxLength={50}
+                          maxLength={49}
                         />
                       </View>
                     </View>
