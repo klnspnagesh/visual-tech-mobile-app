@@ -22,6 +22,7 @@ import {
   WINDOWWIDTH,
   PREFERENCES,
   getCountryCodeFromName,
+  ContactDisplayFields,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -944,7 +945,7 @@ const fetchFormattedPhone = async (contactList) => {
                       </Text>
 
                       {custPrimaryContact && Object.keys(custPrimaryContact).length > 0 &&
-                      (Boolean(custPrimaryContact?.name?.trim())|| Boolean(custPrimaryContact?.first_name?.trim())) ? (
+                      (ContactDisplayFields.some(key => custPrimaryContact?.[key]?.trim())) ? (
                         <View style={{paddingHorizontal: 4}}>
                         <ContactCard
                           item={custPrimaryContact}
@@ -970,7 +971,7 @@ const fetchFormattedPhone = async (contactList) => {
                     
                       <FlatList
                         data={customerAllContactsList
-                          ?.filter(item => Boolean(item?.name?.trim()) || Boolean(item?.first_name?.trim()))
+                          ?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))
                           .slice(0, 3)}
                         renderItem={({ item }) =>
                           RenderContactItem({
