@@ -789,7 +789,7 @@ const [showDots, setShowDots] = React.useState(false);
                 ) : (
                   ''
                 )}
-                <View style={{marginTop: 4,paddingHorizontal:10}}>
+                <View style={{marginTop: 4}}>
                   <WoListAttachments
                     attachmentList={item?.attachments}
                     data={item}
@@ -797,6 +797,7 @@ const [showDots, setShowDots] = React.useState(false);
                     setimageViewExpanded={setimageViewExpanded}
                     navigation={navigation}
                     HandleAttachCount={HandleAttachCount}
+
                   />
                 </View>
               </View>
