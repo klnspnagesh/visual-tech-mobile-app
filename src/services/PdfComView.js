@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert} from 'react-native';
+import {StyleSheet, Text, Alert, View} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -1567,7 +1567,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   const handleBackButton = async () => {
     const changed = await checkIfPdfModified();
-    if(changed){
+    if(changed && route?.params?.action !== 'view'){
       setDiscardModalVisible(true);
     }else{
       handleBackNavigation();
@@ -1592,14 +1592,14 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   if (!isInitialized || !filedPath) {
     return (
-      <SafeAreaView
+      <View
         style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
         <Text>Loading PDF...</Text>
-      </SafeAreaView>
+      </View>
     );
   }
   return (
-    <SafeAreaView style={{flex: 1}} pointerEvents={loading ? 'none' : 'auto'}>
+    <View style={{flex: 1}} pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title={route?.params?.action === 'view'
@@ -1636,7 +1636,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           discardText={'There are unsaved changes within the PDF. Would you like to discard them?'}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 const styles = StyleSheet.create({
