@@ -38,7 +38,7 @@ const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncr
     [isSmallScreen]
   );
 console.log( product,'productakjsdjasdhajsd')
-  const itemNo = product?.description ;
+  const ManufacturerDesc = product?.manufacturer_description ;
   const  itemType= product?.part_number ;
   const category = product?.description;
   const netPrice = product?.net_price ?? 0;
@@ -75,15 +75,9 @@ console.log( product,'productakjsdjasdhajsd')
         </View>
 
         <View style={styles.content}>
-          {itemNo &&
+          {ManufacturerDesc &&
             <Text style={[styles.title, { fontSize: sizes.title }]}>
-              {itemNo}
-            </Text>
-          }
-
-          {itemType &&
-            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              {itemType}
+              {ManufacturerDesc}
             </Text>
           }
 
@@ -92,19 +86,26 @@ console.log( product,'productakjsdjasdhajsd')
               {manufactureCode}
             </Text>
           }
-          {manufactureDescription &&
+
+          {/* {itemType &&
+            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              {itemType}
+            </Text>
+          } */}
+
+    
+          {/* {manufactureDescription &&
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
               {manufactureDescription}
             </Text>
-          }
-          {category &&
+          } */}
+          {/* {category &&
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
               Category : {category}
             </Text>
-          }
+          } */}
 
-         
-        
+      
 
           <View style={{ flexDirection: 'row' }}>
             <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>

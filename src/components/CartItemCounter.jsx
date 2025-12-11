@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   qtyInput: {
-    width: 35,
+    width: 30,
     textAlign: 'center',
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
