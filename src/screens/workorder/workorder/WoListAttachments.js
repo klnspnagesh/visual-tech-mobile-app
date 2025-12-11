@@ -259,7 +259,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
   const containerPadding = 8;
   const totalAvailableWidth = screenWidth - containerPadding * 2;
-  const baseIconWidth = increaseIconSize(IconSizes.SIZE50, iconSize);
+  const baseIconWidth = increaseIconSize(IconSizes.SIZE48, iconSize);
   const totalAttachments = wolistImages?.data?.length || 0;
 
   let maxFit = Math.floor(totalAvailableWidth / baseIconWidth);
@@ -333,7 +333,7 @@ const imagesPerRow = maxFit; // always the full width
       <View
         style={[
           styles.rowFirst,
-         
+          {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
         ]}>
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
@@ -364,7 +364,7 @@ const imagesPerRow = maxFit; // always the full width
               key={rowIndex}
               style={[
                 styles.rowWrap,
-                
+                {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
               ]}>
               {rowItems.map((it, index) =>
                 renderAttachment(it, index, globalIndex),
@@ -435,14 +435,12 @@ const styles = StyleSheet.create({
   flexDirection: 'row',
   flexWrap: 'nowrap',   // ❗ first row should NOT wrap
   alignItems: 'center',
-  marginLeft:2,
   marginBottom: 3,
 },
 rowWrap: {
   flexDirection: 'row',
   flexWrap: 'wrap',     // ❗ expanded rows can wrap
   alignItems: 'center',
-   marginLeft:2,
   marginBottom: 3,
 },
   excelandText: iconSize => ({
