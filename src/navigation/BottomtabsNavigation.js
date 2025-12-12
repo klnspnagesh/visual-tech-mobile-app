@@ -84,7 +84,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(null);
 
-  const {handleIconStatusHide} = UseAppContext();
+  const {handleIconStatusHide,isCommunicationTabEnable} = UseAppContext();
 
   const {saveFlagForSocketRender} = useWebSocket();
 
@@ -158,7 +158,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     setCommunicationenable(enabled);
   };
 
-  updateCommunication();  // <-- Updated
+  // updateCommunication();  // <-- Updated
     const setupSocket = async () => {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
       if (token) {
@@ -168,7 +168,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     setupSocket();
   }, []);
 
-  if (communicationEnable === null) return null; // block rendering
+  // if (communicationEnable === null) return null; // block rendering
   return (
     // <SafeAreaView style={styles.bottomTabContainer}>
 <>
@@ -212,7 +212,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           ),
         }}
       />
-        {communicationEnable === true && (
+        {isCommunicationTabEnable && (
           <Tab.Screen
             name={Strings.COMMUNICATION}
             component={Communication}
