@@ -33,7 +33,7 @@ const Registry = ({ navigation, route }) => {
   const [ProposalViewExpanded, setProposalViewExpanded] = useState(true);
   const [productData, setProductData] = useState([]);
   const [loading, setLoading] = useState(false);
-
+ const [partDelLoader, setPartDelLoader] = useState(false);
 
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
@@ -150,7 +150,6 @@ const prepopulateCart = (apiData) => {
   
   
   const handleDelete = useCallback(async(item) => {
-   
     const delObj = {
       wono: route?.params.sono,
       itemNo:item?.part_number,
@@ -160,12 +159,13 @@ const prepopulateCart = (apiData) => {
   
   
         const deleteApiObj = await deletePartApi(delObj)
+        console.log(deleteApiObj,'deleteApiObjdeleteApiObjdeleteApiObj')
         if(Boolean(deleteApiObj)){
           setCartCounter({part_number: item?.part_number, operation: "REMOVE",})
           getPartsinCartList(false)
 
         }
-   
+   setPartDelLoader(false)
   },[]);
   
     const handleAddPress = useCallback((item) => {
@@ -269,6 +269,8 @@ const prepopulateCart = (apiData) => {
               handleManualChange={handleManualChange}
               value={cartCounter[item.part_number]?.["count"] || 0}
               screenName ="Registry"
+              partDelLoader={partDelLoader}
+              setPartDelLoader={setPartDelLoader}
             />}
             keyExtractor={({ part_number }) => part_number}
             ListFooterComponent={() => <View style={{ marginBottom: 36 }} />}

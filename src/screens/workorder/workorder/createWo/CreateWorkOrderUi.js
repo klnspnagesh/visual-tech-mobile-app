@@ -1574,7 +1574,7 @@ const scheduledTimeFun = () => {
       const data = JSON.parse(jsonString);
       setWorkOrderData(prev => ({
         ...prev,
-        name: data['name'],
+        name: workOrderData?.name?.length > 0 ? workOrderData?.name : data['name'],
         reason: data['reason'],
         description: data['description'],
       }));

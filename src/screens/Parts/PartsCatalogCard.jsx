@@ -20,13 +20,17 @@ import { PARTSDETAILS } from '../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 
 
 const { width } = Dimensions.get('window');
 
-const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName}) => {
+const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName,partDelLoader,setPartDelLoader}) => {
 console.log(screenName,value,"screenName")
 const [wareHouseCode, setWareHouseCode] = useState(null);
+  const [partsDeleteModal, setPartsDeleteModal] = useState(false);
+ 
+  const [deleteItem,setDeleteItem] = useState({});
   const navigation = useNavigation()
 
   const isSmallScreen = width < 375;
@@ -111,7 +115,7 @@ useEffect(() => {
           }
 
           <View style={{ flexDirection: 'row' }}>
-            <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>
+            {screenName==="Registry" && <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>}
             <Text style={styles.valueText}>US${netPrice}</Text>
           </View>
 
@@ -143,12 +147,21 @@ useEffect(() => {
             <CartItemCounter
               handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
-              handleDelete={handleDelete}
+              handleDelete={(item)=>{setDeleteItem(item); setPartsDeleteModal(true);}}
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
               item={product}
               value={value}
             />
+            {partsDeleteModal && <ContactDeleteModal
+              isDeleteModal={partsDeleteModal}
+              closeModal={()=>setPartsDeleteModal(false)}
+              handleDeleteItem={()=>{setPartDelLoader(true); handleDelete(deleteItem)}}
+              deleteText={'Are you sure you want to delete the Part?'}
+              deleteProgress={partDelLoader}
+              deleteButtonText={Strings.DELETE}
+              deleteProgressButtonText={Strings.DELETING}
+            />}
           </View>
         </View>
       </View>
