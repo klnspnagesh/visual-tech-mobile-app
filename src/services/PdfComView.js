@@ -453,8 +453,8 @@ const PdfComView = ({route, navigation}) => {
                 if (woStep) {
                   note = noteSummary?.find(
                     note =>
-                      String(note?.reference_id) ===
-                      String(woStep?.work_order_workflow_step_id),
+                      Number(note?.reference_id) ===
+                      Number(woStep?.work_order_workflow_step_id),
                   );
                 }
                 const inpObj = {title: '', content: fieldValue};
@@ -507,7 +507,7 @@ const PdfComView = ({route, navigation}) => {
                         woStep.step_complete = 1;
                       } catch (error) {}
                     }
-                  } else if (note?.notes != fieldValue) {
+                  } else if (fieldValue !== (note?.note ?? note?.notes)) {
                     await addWorkFlowNotesAsync(
                       note?.note_id,
                       workOrder?.work_order_id,
