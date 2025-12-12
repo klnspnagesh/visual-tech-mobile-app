@@ -116,7 +116,6 @@ const Mediacenter = ({ route, navigation }) => {
           'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
           [MathTruncHandler(user_id), loggedInSponsor],
           async (_, results) => {
-            console.log('memoryNoteDatamemoryNo231423234',results)
             try {
               // if (results.rows.length > 0) {    
                 let memoryNoteData = [];
