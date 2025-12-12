@@ -24,8 +24,8 @@ import Strings from '../../utils/Strings';
 
 const { width } = Dimensions.get('window');
 
-const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,page }) => {
-
+const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName}) => {
+console.log(screenName,value,"screenName")
 const [wareHouseCode, setWareHouseCode] = useState(null);
   const navigation = useNavigation()
 
@@ -115,11 +115,15 @@ useEffect(() => {
             <Text style={styles.valueText}>US${netPrice}</Text>
           </View>
 
-
+              {screenName==="Registry" ? 
+              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              Extended Price : ${product?.extended_price}
+            </Text>
+           :
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
               Warehouse : {wareHouseCode}
             </Text>
-        
+         }
 
           {/* <View style={{ flexDirection: 'row' }}>
             <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>

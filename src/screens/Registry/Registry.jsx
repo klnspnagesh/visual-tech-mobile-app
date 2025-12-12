@@ -261,13 +261,14 @@ const prepopulateCart = (apiData) => {
       </Pressable>
           <FlatList
             data={productData}
-            renderItem={({ item }) => <PartsCatalogCard product={item}
+            renderItem={({ item }) => <PartsCatalogCard product={item} 
             handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
               handleDelete={handleDelete}
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
               value={cartCounter[item.part_number]?.["count"] || 0}
+              screenName ="Registry"
             />}
             keyExtractor={({ part_number }) => part_number}
             ListFooterComponent={() => <View style={{ marginBottom: 36 }} />}
