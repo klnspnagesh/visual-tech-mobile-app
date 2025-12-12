@@ -14,6 +14,7 @@ const initialState = {
   isInitialLogin: false,
   isenabledTraining: false,
   userDetails:{},
+  isCommunicationTabEnable:false
 };
 
 const AppProvider = ({children}) => {
@@ -86,6 +87,11 @@ const AppProvider = ({children}) => {
          payload:value
     });
   };
+  const handleCommunicationTab = (isVisible) => {
+    dispatch({type: 'SET_COMMUNICATION_TAB',
+            payload:isVisible
+        });
+  }
 
   return (
     <AppContext.Provider
@@ -106,6 +112,7 @@ const AppProvider = ({children}) => {
         handleSetInitialLogin,
         handleEnabledTraining,
         setUserDetails,
+        handleCommunicationTab
       }}>
       {children}
     </AppContext.Provider>

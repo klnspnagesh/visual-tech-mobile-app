@@ -1105,6 +1105,15 @@ export const downloadAttachmentsAsync = async requestData => {
 export const getWoThumbnails = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+         const TechncianDate = await getLoginTimeStampStorageAsync(
+      Strings.FORMATTEDLOGINDATE,
+    );
+    let modifiedDate = ''
+    if(TechncianDate) {
+      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
+    } else {
+      modifiedDate = ""
+    }
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
@@ -1112,7 +1121,7 @@ export const getWoThumbnails = async woNo => {
     };
 
     let url =
-      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
+      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}${modifiedDate}`; // TODO : WO should consider
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1131,6 +1140,15 @@ export const getWoThumbnails = async woNo => {
 export const getWoOriginalImages = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+         const TechncianDate = await getLoginTimeStampStorageAsync(
+      Strings.FORMATTEDLOGINDATE,
+    );
+    let modifiedDate = null
+    if(TechncianDate) {
+      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
+    } else {
+      modifiedDate = ""
+    }
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
@@ -1139,7 +1157,7 @@ export const getWoOriginalImages = async woNo => {
 
     let url =
       Environment.ninePackUrl +
-      `/attachment/getoriginalattachment/${Number(woNo)}`;
+      `/attachment/getoriginalattachment/${Number(woNo)}${modifiedDate}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
