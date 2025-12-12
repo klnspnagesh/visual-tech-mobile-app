@@ -30,6 +30,8 @@ import Loader from '../../../utils/Loader';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import FileOutlineIcon from '../../../assets/Images/File.svg';
 import { SubNavigation } from '../../../navigation/SubNavigation';
+import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import FileViewer from 'react-native-file-viewer';
 
 const CustLibrary = ({ route, navigation, data }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -235,9 +237,13 @@ const CustLibrary = ({ route, navigation, data }) => {
   }
 
   const NavigateToImage = (attachment, fullIndex) => {
-    if (attachment?.file_type?.startsWith('application/')) {
+    if (isPdf(attachment.file_type)) {
       setImageModalVisible(false);
       showPdfFun(attachment);
+    } else if (isText(attachment.file_type) || isDoc(attachment?.file_type)) {
+      FileViewer.open(attachment?.original_file_path)
+        .then(() => { })
+        .catch(error => { });
     } else {
       setImageModalVisible(true);
       setImageindex(fullIndex);
@@ -360,12 +366,9 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                               onLongPress={() =>
                                 HandleAttachmentDeleteModal(attachment)
                               }>
-                              {!attachment?.file_type.startsWith(
-                                APPLICATIONSLASH,
-                              ) && (
+                              {!isPdf(attachment?.file_type) && (
                                   <View style={{ flex: 1, paddingHorizontal: 3 }}>
-                                    {attachment?.attachment_type?.includes('image') || 
-                                    attachment?.attachment_type?.includes(SIGNATURE) ? (
+                                    {isImage(attachment?.attachment_type) ? (
                                       <Image
                                         source={{
                                           uri: attachment?.file_path?.includes(
@@ -378,9 +381,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                           iconSize,
                                         )}
                                       />
-                                    ) : attachment?.attachment_type?.includes(
-                                      'video',
-                                    ) ? (
+                                    ) : isVideo(attachment?.attachment_type) ? (
                                       <Image
                                         source={require('../../../assets/Images/videoimage.png')}
                                         style={[
@@ -390,9 +391,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                           { transform: [{ rotate: '0deg' }] },
                                         ]}
                                       />
-                                    ) : attachment?.attachment_type?.includes(
-                                      'audio',
-                                    ) ? (
+                                    ) : isAudio(attachment?.attachment_type) ? (
                                       <Image
                                         source={require('../../../assets/Images/audio.png')}
                                         style={[
@@ -448,9 +447,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                           docAttachItem?.attachment_name ||
                           parseInt(docAttachItem?.attachment_id)
                         }>
-                        {docAttachItem?.attachment_type?.startsWith(
-                          'application/pdf',
-                        ) && (
+                        {isPdf(docAttachItem?.attachment_type) && (
                             <TouchableOpacity
                               onPress={() =>
                                 NavigateToImage(docAttachItem, index)

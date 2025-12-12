@@ -80,6 +80,88 @@ export const PICK_MEDIA = {
   AUDIOMP3: 'audio/',
   ONLYPNG: '.png',
 };
+export const IMAGE_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+  "image/gif",
+  "image/bmp",
+  "image/svg+xml",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".bmp",
+  ".svg",
+  "Signature",
+];
+export const VIDEO_TYPES = [
+  "video/mp4",
+  "video/mpeg",
+  "video/webm",
+  "video/ogg",
+  "video/3gpp",
+  "video/3gpp2",
+  ".mp4",
+  ".mpeg",
+  ".webm",
+  ".ogg",
+  ".3gp",
+  ".3g2",
+];
+export const AUDIO_TYPES = [
+  "audio/mp3",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/ogg",
+  "audio/aac",
+  "audio/flac",
+  ".mp3",
+  ".wav",
+  ".ogg",
+  ".aac",
+  ".flac",
+];
+export const PDF_TYPES = [
+  "application/pdf",
+  ".pdf",
+];
+export const TEXT_TYPES = [
+  "text/plain",
+  "text/csv",
+  "text/html",
+  "text/xml",
+  ".txt",
+  ".csv",
+  ".html",
+  ".xml",
+];
+export const XML_TYPES = [
+  "text/xml",
+  "application/xml",
+  ".xml",
+];
+export const DOCUMENT_TYPES = [
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".doc",
+  ".docx",
+  ".xls",
+  ".xlsx",
+];
+
+export const ContactDisplayFields = [
+  "name",
+  "first_name",
+  "last_name",
+  "telephone",
+  "email",
+  "note"
+];
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
 export const Status = {
@@ -1027,6 +1109,7 @@ export const loadingMessages = [
 ];
 
 export const appLoginMode = {
+  training: 'training',
   live: 'live',
   both: 'both',
 }

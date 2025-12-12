@@ -105,7 +105,10 @@ export const tabDataReducer = (state, action) => {
     case 'SET_EQUP_ATTACH':
       return {...state, eqptWoAttachments: action.payload};
     case 'RESET_STATE':
-      return initialState; // Reset state to initial state
+      return {
+        ...initialState,
+        showHideFields: state.showHideFields, // keep the existing value
+      };;
     
     case 'SET_IS_IN_MEMORY_BOARD':
       return {...state, isInMemoryBoard: action.payload};

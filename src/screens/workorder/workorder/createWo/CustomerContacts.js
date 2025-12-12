@@ -26,7 +26,7 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { getCountryCodeFromName } from '../../../../utils/constants';
+import { ContactDisplayFields, getCountryCodeFromName } from '../../../../utils/constants';
 import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
 import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
@@ -254,7 +254,7 @@ try {
         />
       </View>
       <FlatList
-        data={filteredData?.filter(item => Boolean(item?.name?.trim()) || Boolean(item?.first_name?.trim()))}
+        data={filteredData?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ListEmptyComponent={() => (

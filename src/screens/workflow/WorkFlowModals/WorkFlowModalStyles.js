@@ -78,7 +78,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
     height: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
-    width: (WINDOWWIDTH * 94) / 100,
+    width: (WINDOWWIDTH * 96) / 100,
     borderRadius: 10,
     maxHeight: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
   }),

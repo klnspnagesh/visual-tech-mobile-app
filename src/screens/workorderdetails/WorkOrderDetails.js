@@ -39,6 +39,7 @@ import {
   ORIGINALWOMASTERFIELDS,
   getCountryCodeFromName,
   ADDEQUIPMENT,
+  ContactDisplayFields,
 } from '../../utils/constants';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -1575,7 +1576,7 @@ const CONTACT_SIZE = { avatar: 30 };
                   Primary Contact:
                 </Text>
                 {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 &&
-                (Boolean(contactDisplayObj?.name?.trim()) || Boolean(contactDisplayObj?.first_name?.trim())) ? (
+                (ContactDisplayFields.some(key => contactDisplayObj?.[key]?.trim())) ? (
                   <View style={{paddingHorizontal: 4}}>
                   <ContactCard
                     item={contactDisplayObj}
@@ -1599,8 +1600,8 @@ const CONTACT_SIZE = { avatar: 30 };
                   {`Additional Contacts(${additionalContacts?.length})`}:
                 </Text>
                 {additionalContacts?.length > 0 ? (
-              additionalContacts
-                ?.filter(item => Boolean(item?.name.trim()) || Boolean(item?.first_name?.trim()))
+                  additionalContacts?.filter(item =>
+                    ContactDisplayFields.some(key => item?.[key]?.trim()))
                 .slice(0, 3)
                 .map(item => (
                     <RenderContactItem 

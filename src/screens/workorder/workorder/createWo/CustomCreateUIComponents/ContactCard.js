@@ -127,6 +127,21 @@ const handlePhoneIcon = async () => {
     }
   };
 
+  const nameHandler = (item) => {   
+    const name = item?.name?.trim()
+    const firstName = item?.first_name?.trim()
+    const lastName = item?.last_name?.trim()
+    if(name) {
+      return name
+    } else if(firstName && !lastName) {
+      return firstName
+    } else if(!firstName && lastName) {
+      return lastName
+    } else if(firstName && lastName) {
+      return `${firstName} ${lastName}`
+    }
+  }
+
   return (
       <TouchableOpacity
         onPress={handleEdit}
@@ -164,38 +179,40 @@ const handlePhoneIcon = async () => {
                 { marginLeft: 5, flex: 1, flexWrap: 'wrap' }
               ]}
             >
-              {item?.name ? item?.name : `${item.first_name} ${item.last_name}`}
+              {/* {item?.name ? item?.name : `${item.first_name} ${item.last_name}`} */}
+              {nameHandler(item)}
             </Text>
           </View>
 
           {/* RIGHT: ICONS */}
           <View style={styles.contactIconsView}>
+            {communicationEnable === true &&
+              <>
+                {item?.telephone?.length ? (
+                  <TouchableOpacity
+                    onPress={handlePhoneIcon}
+                  >
+                    <PhoneIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{ color: Colors.black, marginRight: 10 }}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  <PhoneIcon
+                    style={{ color: '#F0F0F0', marginRight: 10 }}
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                  />
+                )}
 
-            {item?.telephone?.length ? (
-              <TouchableOpacity
-                onPress={handlePhoneIcon}
-              >
-                <PhoneIcon
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                  style={{ color: Colors.black, marginRight: 10 }}
-                />
-              </TouchableOpacity>
-            ) : (
-              <PhoneIcon
-                style={{ color: '#F0F0F0', marginRight: 10 }}
-                width={iconSizeValue}
-                height={iconSizeValue}
-              />
-            )}
-
-            {communicationEnable === true && (
-              <TouchableOpacity
-                onPress={handleChatIcon}
-              >
-                <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-              </TouchableOpacity>
-            )}
+                <TouchableOpacity
+                  onPress={handleChatIcon}
+                >
+                  <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+                </TouchableOpacity>
+              </>
+            }
           </View>
         </View>
           <View style={styles.contactDetailsView}>
