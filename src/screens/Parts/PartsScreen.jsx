@@ -91,6 +91,9 @@ const prepopulateCart = (apiData) => {
     }
   }, []);
 
+
+  
+
   // Call API on initial load without search
   useEffect(() => {
     getPartsList('');

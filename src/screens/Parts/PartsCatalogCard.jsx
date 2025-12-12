@@ -1,4 +1,4 @@
-import React, { useCallback, memo, useMemo} from 'react';
+import React, { useCallback, memo, useMemo,useEffect,useState} from 'react';
 import {
   View,
   Text,
@@ -18,16 +18,20 @@ import {
 import CartItemCounter from '../../components/CartItemCounter';
 import { PARTSDETAILS } from '../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 
 
 const { width } = Dimensions.get('window');
 
-const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value }) => {
+const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,page }) => {
 
-
+const [wareHouseCode, setWareHouseCode] = useState(null);
   const navigation = useNavigation()
 
   const isSmallScreen = width < 375;
+
+  
 
 
   const sizes = useMemo(
@@ -56,6 +60,19 @@ console.log( product,'productakjsdjasdhajsd')
   }, [navigation, product]);
 
 
+  
+useEffect(() => {
+  const fetchWarehouseCode = async () => {
+    try {
+      const code = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+      setWareHouseCode(code);
+    } catch (error) {
+      console.log("Error fetching warehouse code", error);
+    }
+  };
+
+  fetchWarehouseCode();
+}, []);
 
   return (
     <TouchableOpacity
@@ -83,31 +100,28 @@ console.log( product,'productakjsdjasdhajsd')
 
           {manufactureCode &&
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              {manufactureCode}
+              Manufacture # : {manufactureCode}
             </Text>
           }
 
-          {/* {itemType &&
+          {itemType &&
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              {itemType}
+              Part # : {itemType}
             </Text>
-          } */}
-
-    
-          {/* {manufactureDescription &&
-            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              {manufactureDescription}
-            </Text>
-          } */}
-          {/* {category &&
-            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              Category : {category}
-            </Text>
-          } */}
-
-      
+          }
 
           <View style={{ flexDirection: 'row' }}>
+            <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>
+            <Text style={styles.valueText}>US${netPrice}</Text>
+          </View>
+
+
+            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              Warehouse : {wareHouseCode}
+            </Text>
+        
+
+          {/* <View style={{ flexDirection: 'row' }}>
             <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>
             <Text style={styles.valueText}>US${netPrice}</Text>
           </View>
@@ -115,7 +129,7 @@ console.log( product,'productakjsdjasdhajsd')
           <View style={{ flexDirection: 'row' }}>
             <Text style={[styles.subtitle, { width: 70 }]}>Ext. Price :</Text>
             <Text style={styles.valueText}>US${extendedPrice}</Text>
-          </View>
+          </View> */}
 
           <Text style={[styles.stock, { fontSize: sizes.font }]}>
             {stock} in Stock
@@ -165,7 +179,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingRight: 40,
+    // paddingRight: 40,
   },
   title: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -173,16 +187,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: '#666',
-  },
-  priceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    // marginTop: 4,
-  },
-  usd: {
-    color: Colors.black,
-    marginRight: 4,
-    marginTop: 4,
   },
   price: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -198,18 +202,9 @@ const styles = StyleSheet.create({
     bottom: 5,
     right: 5,
   },
-  //  subtitle: {
-  //   fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  //   color: Colors.black,
-  //   fontSize: 16,
-  // },
   valueText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
     fontSize: 16,
   },
-  priceText:{ 
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-     color: Colors.black, 
-     fontSize: 16 }
 });

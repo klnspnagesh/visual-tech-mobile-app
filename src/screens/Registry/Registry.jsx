@@ -261,7 +261,7 @@ const prepopulateCart = (apiData) => {
       </Pressable>
           <FlatList
             data={productData}
-            renderItem={({ item }) => <PartsCatalogCard product={item} 
+            renderItem={({ item }) => <PartsCatalogCard product={item}
             handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
               handleDelete={handleDelete}
