@@ -14,7 +14,6 @@ import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation'
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getUserFromStorageAsync,
-  removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -28,7 +27,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { TOKEN, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {getModifiedWoByDate, getSpecificUserDetails, loginAsync} from '../../services/AuthService';
+import {getSpecificUserDetails, loginAsync} from '../../services/AuthService';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -41,7 +40,6 @@ import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
-import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 
 
 const EnterPassCode = ({ navigation, route, routeCallBack }) => {
@@ -52,7 +50,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     isPinVerified,
     handleEnabledTraining,
     setUserDetails,
-    handleCommunicationTab
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -104,9 +101,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
-      const value = await getUserFromStorageAsync('communication_enable');
-      handleCommunicationTab(String(value) === "1")
-
       setUserDetails(resp);
       setStoredUser(user);
     };
@@ -117,6 +111,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     const handlePinCodeText = async () => {
       try {
         const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+
         if (!isFromPinManager) {
           if (value.length === codeLength) {
             if (storedPassCode.length > 0 && value === storedPassCode) {
@@ -126,9 +121,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                   Strings.PERSISTENCE_KEY,
                 );
                 refreshTokenFunction();
-                await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-                const res = await getModifiedWoByDate(0);
-                await insertOrReplaceBulkObjects(res);
                 routeCallBack(true, state);
                 handleIsFromPinManager(false);
                 setValue('');

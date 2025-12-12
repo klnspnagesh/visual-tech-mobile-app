@@ -79,7 +79,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
               : attachment;
           });
         } else {
-          updatedAttachments = Woattachments?.data?.map(attachment => {
+          updatedAttachments = Woattachments.data.map(attachment => {
             const originalImage = originalImagesOfWo.data.find(
               img => img.attachment_id === attachment.attachment_id,
             );
@@ -346,7 +346,7 @@ const imagesPerRow = maxFit; // always the full width
       {/* EXPANDED ROWS */}
       {showAll &&
         Array.from({ length: numRows }).map((_, rowIndex) => {
-          const rowItems = remainingAttachments?.slice(
+          const rowItems = remainingAttachments.slice(
             rowIndex * imagesPerRow,
             rowIndex * imagesPerRow + imagesPerRow,
           );
