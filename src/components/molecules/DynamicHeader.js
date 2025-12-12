@@ -609,11 +609,14 @@ const navigateToCustomerScreen = () => {
                   },
                 });
               } else {
-               navigation.navigate('BottomtabsNavigation', {
-                  screen: 'work order',
-                  params: {},
-                  navigation: navigation,
-                });
+                navigation.goBack()
+                return
+                // navigation.replace('BottomtabsNavigation', { screen: 'work order',params: {} });
+                //   navigation.navigate('BottomtabsNavigation', {
+                //   screen: 'work order',
+                //   params: {},
+                //   navigation: navigation,
+                // });
               }
   }
   

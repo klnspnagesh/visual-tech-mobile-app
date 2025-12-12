@@ -89,7 +89,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const state = UseAppContext();
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining,setUserDetails, handleCommunicationTab } =
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining,setUserDetails } =
     state;
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -251,7 +251,6 @@ const Login = ({ navigation, EsLintIssues }) => {
   // 🔹 update context
   handleSetInitialLogin(isFirstLogin);
   handleEnabledTraining(responseData?.enabled_training === '1');
-  handleCommunicationTab(String(responseData?.communication_enable) === '1')
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
