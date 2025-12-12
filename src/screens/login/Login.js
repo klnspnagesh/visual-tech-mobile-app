@@ -58,7 +58,7 @@ import {
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
@@ -83,6 +83,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [isvalid, setisvalid] =useState(false);
   const [errTxt, seterrTxt] =useState('');
   const [isLoading, setIsLoading] =useState(false);
+  const [signInLoad, setSignInLoad] = useState(false);
   const [internetConnection, setinternetConnection] =useState(false);
   const [isChecked, setIsChecked] =useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -305,7 +306,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     }
 
     try {
-      setIsLoading(true);
+      setSignInLoad(true);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
       const uuidNo = await generateUuiduuidv4();
       const res = await LoginValidation(
@@ -315,6 +316,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         uuidNo,
         traningCheck
       );
+      setIsLoading(true);
       if (internetConnection) {
         await onlineLoginHandler(res);
       } else {
@@ -323,6 +325,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     } catch (error) {
     } finally {
       setIsLoading(false);
+      setSignInLoad(false);
     }
   };
 
@@ -353,6 +356,21 @@ const Login = ({ navigation, EsLintIssues }) => {
 
   const clearPin = async () => {
     handleClearPassword();
+  };
+
+  const onChangeUserName = (text) => {
+    setUsername(text);
+    handleemptyErrors();
+  };
+
+  const onChangePassword = (text) => {
+    setPassword(text);
+    handleemptyErrors();
+  };
+
+  const handleemptyErrors = () =>{
+    setisvalid(false);
+    seterrTxt('');
   };
 
   return (
@@ -400,10 +418,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 value={username}
                 isUserIcon={true}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => {
-                  setUsername(text);
-                  setisvalid(false);
-                }}
+                onChangeText={text => onChangeUserName(text)}
                 imageurl={require('../../assets/Images/User_main_fill.png')}
                 editable={!isLoading}
               />
@@ -413,10 +428,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 placeholder={Strings.PASSWORD}
                 value={password}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => {
-                  setPassword(text);
-                  setisvalid(false);
-                }}
+                onChangeText={text => onChangePassword(text)}
                 imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
@@ -459,21 +471,26 @@ const Login = ({ navigation, EsLintIssues }) => {
               </View>
             )}
           </View>
-          {!isLoading ? (
             <View style={LoginStyles.signinbutton}>
-              <CustomButton
-                btnStyle={LoginStyles.customButton}
-                text={Strings.SIGNIN}
-                textStyle={LoginStyles.buttonText(fontSize)}
-                onClick={handleButton}
-              />
+              {!signInLoad ? (
+                <CustomButton
+                  btnStyle={LoginStyles.customButton}
+                  text={Strings.SIGNIN}
+                  textStyle={LoginStyles.buttonText(fontSize)}
+                  onClick={handleButton}
+                />
+              ) : (
+                <ActivityIndicator
+                  size={Strings.SMALL}
+                  color={Colors.white}
+                  backgroundColor={Colors.blue7}
+                  width={SearchDimensions.WIDTH100}
+                  height={40}
+                  borderRadius={8}
+                />
+              )}
             </View>
-          ) : (
-            <View
-              style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-              <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
-            </View>
-          )}
+
           <TouchableOpacity
             disabled={isLoading}
             onPress={() => {
