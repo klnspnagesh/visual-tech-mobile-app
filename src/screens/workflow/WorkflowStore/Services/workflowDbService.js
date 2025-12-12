@@ -142,65 +142,112 @@ export const fetchNormalizedWorkflows = async (sono) => {
           })
         );
 
+
         // -----------------------------------------------------------------
-        // 3. Build hierarchy and convert to CLEAN NODE TREE
+        // 3. Build hierarchy and convert to CLEAN NODE TREE (safer version)
         // -----------------------------------------------------------------
         const allStepIds = stepsByWorkflowId[wfId]; // every step ID
 
-        // ---- 3a. Populate childrenIds (flat relationships) ----------------
-        allStepIds.forEach((stepId) => {
-          const step = stepsById[stepId];
+        // ---- 3a. Index parents by series_number and link children safely ----
+        const seriesParentIndex = Object.create(null);
 
-          if (!step.childrenIds) step.childrenIds = [];
+        // First pass: index "Create Series" parents (use the first one found)
+        for (const stepId of allStepIds) {
+          const s = stepsById[stepId];
+          if (!s) continue;
 
-          // parent rule
-          if (step.series_number != null) {
-            const parent = allStepIds.find(
-              (id) =>
-                id !== stepId &&
-                stepsById[id].series_number === step.series_number &&
-                stepsById[id].type === "Create Series"
-            );
-
-            if (parent) {
-              stepsById[parent].childrenIds.push(stepId);
+          if (s.type === "Create Series" && s.series_number != null) {
+            // If duplicates exist, warn but keep the first one as the parent
+            if (seriesParentIndex[s.series_number] && seriesParentIndex[s.series_number] !== stepId) {
+              // Optional: log duplicate parents; this situation can form cycles if not handled
+              // console.warn(`Duplicate 'Create Series' parent for series_number=${s.series_number}:`,
+              //             seriesParentIndex[s.series_number], 'and', stepId);
+            } else {
+              seriesParentIndex[s.series_number] = stepId;
             }
           }
-        });
+        }
 
-        // ---- 3b. Convert steps to a TREE NODE FORMAT ----------------------
-        const convertToNode = (id) => {
-          // NEW: Sort childrenIds by line_number before recursing
-          const sortedChildrenIds = stepsById[id].childrenIds.sort((a, b) => {
+        // Ensure childrenIds arrays exist
+        for (const stepId of allStepIds) {
+          const s = stepsById[stepId];
+          if (!s) continue;
+          if (!Array.isArray(s.childrenIds)) s.childrenIds = [];
+        }
+
+        // Second pass: attach non-parent steps to their parent for the same series_number
+        for (const stepId of allStepIds) {
+          const s = stepsById[stepId];
+          if (!s) continue;
+
+          // Only non-"Create Series" steps should be children
+          if (s.series_number != null && s.type !== "Create Series") {
+            const parentId = seriesParentIndex[s.series_number];
+            if (parentId && parentId !== stepId) {
+              const parentChildren = stepsById[parentId].childrenIds;
+
+              // Avoid duplicates and self-links
+              if (!parentChildren.includes(stepId) && stepId !== parentId) {
+                parentChildren.push(stepId);
+              }
+            }
+          }
+        }
+
+        // ---- 3b. Convert steps to a TREE NODE FORMAT with cycle guard ----
+        const convertToNode = (id, path = new Set()) => {
+          const step = stepsById[id];
+          if (!step) return null;
+
+          // Cycle detection: if we revisit any ID in the current recursion path, stop.
+          if (path.has(id)) {
+            // Break the cycle: return node but prune children to prevent infinite recursion
+            return { id, children: [] };
+          }
+
+          // New path set for this branch (copy, not shared across siblings)
+          const nextPath = new Set(path);
+          nextPath.add(id);
+
+          // Use a fresh array (don't mutate original), filter out bad/missing IDs and self
+          const uniqueChildIds = Array.from(new Set(step.childrenIds || []))
+            .filter((childId) => childId !== id && stepsById[childId]);
+
+          // Sort by line_number before recursing
+          uniqueChildIds.sort((a, b) => {
             const lineA = stepsById[a]?.line_number ?? Infinity;
             const lineB = stepsById[b]?.line_number ?? Infinity;
             return lineA - lineB;
           });
 
-          return {
-            id,
-            children: sortedChildrenIds.map(convertToNode),
-          };
+          const children = [];
+          for (const childId of uniqueChildIds) {
+            const childNode = convertToNode(childId, nextPath);
+            if (childNode) children.push(childNode);
+          }
+
+          return { id, children };
         };
 
         // ---- 3c. Collect TRUE TOP-LEVEL nodes only ------------------------
-        const topLevelIds = allStepIds.filter(
-          (id) =>
-            stepsById[id].series_number == null ||
-            stepsById[id].type === "Create Series"
-        );
+        const topLevelIds = allStepIds.filter((id) => {
+          const s = stepsById[id];
+          if (!s) return false;
 
-        // ---- 3d. Build final recursive tree -------------------------------
+          // Top-level are either without series_number OR explicitly "Create Series"
+          return s.series_number == null || s.type === "Create Series";
+        });
 
-        // NEW: Sort topLevelIds by line_number
-        const sortedTopLevelIds = topLevelIds.sort((a, b) => {
+        // ---- 3d. Build final recursive tree (sorted) ----------------------
+        const sortedTopLevelIds = [...topLevelIds].sort((a, b) => {
           const lineA = stepsById[a]?.line_number ?? Infinity;
           const lineB = stepsById[b]?.line_number ?? Infinity;
           return lineA - lineB;
         });
 
-       stepsByWorkflowId[wfId] =  sortedTopLevelIds.map(convertToNode);
-
+        stepsByWorkflowId[wfId] = sortedTopLevelIds
+          .map((id) => convertToNode(id))
+          .filter(Boolean);
 
 
         // -----------------------------------------------------------------
@@ -384,63 +431,112 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
       })
     );
 
+    
     // -----------------------------------------------------------------------
-    // STEP 4: Build parent-child relationships
+    // STEP 4: Build parent-child relationships (SAFE version)
     // -----------------------------------------------------------------------
     const stepIds = Object.keys(stepsById).map(Number);
 
-    stepIds.forEach((stepId) => {
-      const step = stepsById[stepId];
-      const { series_number, type } = step;
+    // Ensure all steps have children arrays
+    for (const id of stepIds) {
+      if (!Array.isArray(stepsById[id].childrenIds)) {
+        stepsById[id].childrenIds = [];
+      }
+    }
 
-      if (series_number != null) {
-        const parent = stepIds.find(
-          (id) =>
-            id !== stepId &&
-            stepsById[id].series_number === series_number &&
-            stepsById[id].type === "Create Series"
-        );
+    // Index the canonical parent per series_number (first 'Create Series' wins)
+    const seriesParentIndex = Object.create(null);
+    for (const id of stepIds) {
+      const s = stepsById[id];
+      if (!s) continue;
 
-        if (parent) {
-          stepsById[parent].childrenIds.push(stepId);
+      // Make sure 'type' is present in stepsById entries
+      // If your meta uses 'step_type', populate s.type when creating stepsById.
+      if (s.type === "Create Series" && s.series_number != null) {
+        if (!(s.series_number in seriesParentIndex)) {
+          seriesParentIndex[s.series_number] = id;
+        } else {
+          // Optional: keep only first parent; others treated as normal steps
+          // console.warn(`Duplicate parent for series_number=${s.series_number}:`,
+          //              seriesParentIndex[s.series_number], 'and', id);
         }
       }
-    });
+    }
+
+    // Attach non-parent steps to their series parent
+    for (const id of stepIds) {
+      const s = stepsById[id];
+      if (!s) continue;
+
+      if (s.series_number != null && s.type !== "Create Series") {
+        const parentId = seriesParentIndex[s.series_number];
+        if (parentId && parentId !== id) {
+          const parentChildren = stepsById[parentId].childrenIds;
+
+          // Avoid duplicates and self-links
+          if (!parentChildren.includes(id)) {
+            parentChildren.push(id);
+          }
+        }
+      }
+    }
 
     // -----------------------------------------------------------------------
-    // STEP 5: Build tree format (recursive)
+    // STEP 5: Build tree format (SAFE recursive with cycle guard)
     // -----------------------------------------------------------------------
-    const convertToNode = (id) => {
-      // NEW: Sort childrenIds by line_number before recursing
-      const sortedChildrenIds = stepsById[id].childrenIds.sort((a, b) => {
+    const convertToNode = (id, path = new Set()) => {
+      const step = stepsById[id];
+      if (!step) return null;
+
+      // Cycle detection: if revisiting an ancestor, prune children to break the loop
+      if (path.has(id)) {
+        return { id, children: [] };
+      }
+
+      // Use a fresh path set per branch
+      const nextPath = new Set(path);
+      nextPath.add(id);
+
+      // Dedupe and filter invalid/missing children and self references
+      const uniqueChildIds = Array.from(new Set(step.childrenIds || []))
+        .filter((childId) => childId !== id && stepsById[childId]);
+
+      // Sort children by line_number (stable criteria)
+      uniqueChildIds.sort((a, b) => {
         const lineA = stepsById[a]?.line_number ?? Infinity;
         const lineB = stepsById[b]?.line_number ?? Infinity;
         return lineA - lineB;
       });
 
-      return {
-        id,
-        children: sortedChildrenIds.map(convertToNode),
-      };
+      const children = [];
+      for (const childId of uniqueChildIds) {
+        const childNode = convertToNode(childId, nextPath);
+        if (childNode) children.push(childNode);
+      }
+
+      return { id, children };
     };
 
-    // top-level = steps with no parent OR type === "Create Series"
-    const topLevelIds = stepIds.filter(
-      (id) =>
-        stepsById[id].series_number == null ||
-        stepsById[id].type === "Create Series"
-    );
+    // Top-level = no series_number OR explicitly "Create Series"
+    const topLevelIds = stepIds.filter((id) => {
+      const s = stepsById[id];
+      if (!s) return false;
+      return s.series_number == null || s.type === "Create Series";
+    });
 
-    // NEW: Sort topLevelIds by line_number
-    const sortedTopLevelIds = topLevelIds.sort((a, b) => {
+    // Sort top-level by line_number without mutating underlying step data
+    const sortedTopLevelIds = [...topLevelIds].sort((a, b) => {
       const lineA = stepsById[a]?.line_number ?? Infinity;
       const lineB = stepsById[b]?.line_number ?? Infinity;
       return lineA - lineB;
     });
 
     const stepsByWorkflowId = {
-      [wfId]: sortedTopLevelIds.map(convertToNode),
+      [wfId]: sortedTopLevelIds
+        .map((id) => convertToNode(id))
+        .filter(Boolean),
     };
+
 
     // -----------------------------------------------------------------------
     // STEP 6: Tags + memory board
