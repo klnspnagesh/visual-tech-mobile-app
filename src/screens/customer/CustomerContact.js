@@ -18,7 +18,6 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getCustomersAync} from '../../services/CustomerService';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -55,7 +54,7 @@ const CustomerContact = ({route, navigation}) => {
     getCustomersList();
   }, [getCustomersList]);
   return (
-    <SafeAreaView style={styles.safeView}>
+    <View style={styles.safeView}>
       <View>
         <View style={styles.secondView}>
           <TouchableOpacity
@@ -115,7 +114,7 @@ const CustomerContact = ({route, navigation}) => {
             )}
         </ScrollView>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 export default CustomerContact;

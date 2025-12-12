@@ -33,7 +33,6 @@ import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
 import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../utils/OrientationChange';
  
 const Tab = createMaterialTopTabNavigator();
@@ -196,7 +195,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   });
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <View style={styles.MainView}>
       <CustDynamicHeader title={_title} route={route.params} navigation={navigation} reload={''} />
       <Tab.Navigator
         
@@ -222,7 +221,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           listeners={() => setTitle(Strings.TITLELIBRARY)}
         />
       </Tab.Navigator>
-    </SafeAreaView>
+    </View>
   );
 };
 

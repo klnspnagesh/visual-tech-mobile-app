@@ -96,6 +96,7 @@ const DynamicHeader = ({
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState(route?.woName)
+  const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
 
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
@@ -169,7 +170,8 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkOrderDetailsHandle = async () => {
-    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', true);
+    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', detailsFieldsExpand);
+    setDetailsFieldsExpand(!detailsFieldsExpand)
   };
     const expandAllMediaHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_MEDIA', true);
@@ -607,11 +609,14 @@ const navigateToCustomerScreen = () => {
                   },
                 });
               } else {
-                navigation.navigate('BottomtabsNavigation', {
-                  screen: 'work order',
-                  params: {},
-                  navigation: navigation,
-                });
+                navigation.goBack()
+                return
+                // navigation.replace('BottomtabsNavigation', { screen: 'work order',params: {} });
+                //   navigation.navigate('BottomtabsNavigation', {
+                //   screen: 'work order',
+                //   params: {},
+                //   navigation: navigation,
+                // });
               }
   }
   
@@ -818,7 +823,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
-    marginTop: 2,
+    // marginTop: 2,
   }),
   filterMain: (iconSize, flag) => ({
     marginRight: 3,

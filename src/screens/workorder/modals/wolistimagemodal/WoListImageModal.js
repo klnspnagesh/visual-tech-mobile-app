@@ -29,7 +29,7 @@ import {
   notesTagsTypes,
 } from '../../../../utils/constants';
 import RNFS from 'react-native-fs';
-import CameraRoll from '@react-native-camera-roll/camera-roll';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
@@ -47,6 +47,7 @@ import VideoComponent from './VideoComponent';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { isTablet } from 'react-native-device-info';
+import { isAudio, isImage, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 
 
 export const WoListImageModal = ({
@@ -330,8 +331,24 @@ const name = JsonAttribute[0].step_name
           NativeModules.MediaScannerConnection?.scanFile(downloadPath, `image/${fileExtension}`);
           showToast(`Success: File saved as ${downloadPath.split('/').pop()}`);
         } else {
-          await CameraRoll.save(downloadPath, { type: fileExtension.includes('jpg') ? 'photo' : 'video' });
-          showToast('Success: File saved to Photos!');
+          try {
+    const tempPath = `${RNFS.TemporaryDirectoryPath}${fileName}`;
+
+    await RNFS.copyFile(downloadPath, tempPath);
+
+    const iosPath = tempPath.startsWith('file://')
+      ? tempPath
+      : `file://${tempPath}`;
+
+    const result = await CameraRoll.saveAsset(iosPath, {
+      type: fileExtension.match(/jpg|jpeg|png/i) ? 'photo' : 'video',
+    });
+
+    showToast('Success: File saved to Photos!');
+  } catch (error) {
+   
+    showToast(`iOS Save error: ${error?.message}`);
+  }
         }
       } else {
         showToast('Error: Failed to save the file.');
@@ -432,7 +449,7 @@ const name = JsonAttribute[0].step_name
             </View>
 
             {/* Media Viewer */}
-            {activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+            {isVideo(activeObject?.file_type) ? (
               <View
                 style={[
                   styles.imageContainer,
@@ -468,9 +485,7 @@ const name = JsonAttribute[0].step_name
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ||
-                activeObject?.file_type?.includes(PICK_MEDIA.SIGNATURE) ||
-                activeObject?.file_type?.includes(PICK_MEDIA.ONLYPNG) ? (
+            ) : isImage(activeObject?.file_type) ? (
               <View
                 style={[
                   styles.imageContainer,
@@ -551,7 +566,7 @@ const name = JsonAttribute[0].step_name
                 </TouchableOpacity>
 
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
+            ) : isAudio(activeObject?.file_type) ? (
               <View style={styles.audioContainer}>
                 <View style={styles.controls}>
                   <TouchableOpacity
@@ -582,7 +597,7 @@ const name = JsonAttribute[0].step_name
             )}
 
 
-            {activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) && (
+            {isImage(activeObject?.file_type) && (
               <View
                 style={{
                   justifyContent: 'center',

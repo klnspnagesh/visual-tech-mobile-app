@@ -7,16 +7,18 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
-import { EventRegister } from 'react-native-event-listeners';
 import { newFigmaScreens } from '../../../../utils/Values';
 import { checkStepRules } from '../../CheckStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { ContentTypes } from '../../../../utils/constants';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import { useAttachNoteUI } from '../ModalContextHandling/AttachNoteModalContext';
 
 
 const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replaceWorkflowStep }) => {
   const [localdbnotes, setlocaldbnotes] = useState([])
+const { activeModal, setActiveModal } = useAttachNoteUI();
+
   const { fontSize } = useFontSize();
   const isFocused = useIsFocused()
   const isConnected = useIsConnected();
@@ -34,19 +36,18 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
 
   }, [item?.notes?.workorder_workflow_step_notes]);
 
-     useEffect(() => {
-     const showInst = EventRegister.addEventListener(
-       'NoteModalHandler',
-       newStatus => {
-        if(item.workorder_step_id === newStatus.woStepId){
-         setNoteModal(newStatus.visible);
-        }
-       },
-     );
-     return () => {
-       EventRegister.removeEventListener(showInst);
-     };
-   }, []);
+
+useEffect(() => {
+  const isMine =
+    activeModal?.type === "note" &&
+    activeModal?.stepId === item.workorder_step_id;
+
+  if (isMine) {
+    setNoteModal(true);
+  }
+  return () =>{ setActiveModal(null)}
+}, [activeModal]);
+
 
   const removeNoteForStep = async (
     noteId,

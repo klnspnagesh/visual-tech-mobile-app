@@ -11,6 +11,7 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
+import { isTablet } from 'react-native-device-info';
 
 export const DetailModalStyles = StyleSheet.create({
   modalfirst: {
@@ -46,6 +47,7 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
+   marginTop:Platform.OS === 'ios' || isTablet() ? 50 : 0,
     // paddingVertical: '2%',
     width: '50%',
     padding: 7,

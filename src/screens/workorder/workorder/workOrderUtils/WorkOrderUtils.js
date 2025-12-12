@@ -1,5 +1,6 @@
 import {Buffer} from 'buffer';
 import {Platform} from 'react-native';
+import { AUDIO_TYPES, DOCUMENT_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES } from '../../../../utils/constants';
 
 export const convertToBase64 = hexString => {
   if (!hexString || typeof hexString !== 'string') {
@@ -36,3 +37,36 @@ export const getImageUri = imageData => {
     ? imageData
     : `data:image/jpg;base64,${imageData}`;
 };
+
+export const getFileCategory = (file_type = "") => {
+  const ft = file_type.toLowerCase();
+  const check = (list) => list.some(t => t.toLowerCase().includes(ft));
+
+  if (check(IMAGE_TYPES)) return PICK_MEDIA.IMAGE;
+  if (check(VIDEO_TYPES)) return PICK_MEDIA.VIDEO;
+  if (check(AUDIO_TYPES)) return PICK_MEDIA.AUDIO;
+  if (check(PDF_TYPES)) return PICK_MEDIA.PDF;
+  if (check(TEXT_TYPES)) return PICK_MEDIA.TEXT;
+  if (check(DOCUMENT_TYPES)) return PICK_MEDIA.MSWORD;
+
+  return file_type;
+};
+
+export const isImage = (ft) =>
+  IMAGE_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase())) ||
+  ft?.toLowerCase().includes("signature");
+
+  export const isAudio = (ft) =>
+  AUDIO_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+
+  export const isVideo = (ft) =>
+  VIDEO_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+
+  export const isPdf = (ft) =>
+  PDF_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+
+  export const isText = (ft) =>
+  TEXT_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+
+  export const isDoc = (ft) =>
+  DOCUMENT_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));

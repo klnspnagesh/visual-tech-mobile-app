@@ -12,6 +12,7 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import { isTablet } from 'react-native-device-info';
 
 export const ToggleSwitchStyles = StyleSheet.create({
   modalfirst: {
@@ -37,7 +38,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   wfHeadercenteredView: orientation => ({
     flex: 1,
-    marginTop: orientation === Varaitions.LANDSCAPE ? 30 : 30,
+ marginTop: orientation === Varaitions.LANDSCAPE ? 30 : Platform.OS === 'ios' ? isTablet() ? 55 : 80 : 30,
     marginRight: orientation === Varaitions.LANDSCAPE ? 15 : 10,
   }),
   AddworkflowcenteredView: {

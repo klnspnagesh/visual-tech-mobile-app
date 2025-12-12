@@ -28,6 +28,8 @@ import {
   ADDEQUIPMENT,
   NOTES,
   Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -469,23 +471,20 @@ const renderNameView = useCallback(
       style={[
         styles.nameView,
         {
-          width: isTablet
-            ? '100%'                       // FULL WIDTH for tablets
-            : orientation === Varaitions.LANDSCAPE
-              ? 'auto'
-              : '70%'
+          width : orientation === Varaitions.LANDSCAPE
+              ? (WINDOWHEIGHT * 0.9)-100
+              : WINDOWWIDTH-60
         }
       ]}
     >
-      <Text numberOfLines={1} style={styles.title1(fontSize)}>
-        {item?.name}
-      </Text>
- 
-      {item?.interface_number ? (
+       <Text numberOfLines={1} style={styles.title1(fontSize)}>
+        {item?.name}{item?.interface_number && (
         <Text numberOfLines={1} style={styles.title2(fontSize)}>
           ({item?.interface_number})
         </Text>
-      ) : null}
+      )}
+      </Text>
+
     </View>
   ),
   [orientation, fontSize, isTablet]
@@ -586,7 +585,9 @@ const renderNameView = useCallback(
   </Pressable>
  
   {/* FIXED CENTERED TITLE */}
-    <View style={styles.centerContainer}>
+  <View style={[styles.centerContainer,{width : orientation === Varaitions.LANDSCAPE
+              ? WINDOWHEIGHT * 0.9-100
+              : WINDOWWIDTH-60}]}>
         {customerTotalData?.map((item, index) => {
           const content = renderNameView(item);
           const isEquipmentOrSettings =
@@ -666,24 +667,28 @@ nameView: {
   flexDirection: 'row',
   justifyContent: 'center',
   alignItems: 'center',
+ alignSelf:'center',
   height: 30,
 },
 title1: fontSize => ({
   color: Colors.black3,
   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   fontFamily: FontsFamily.SOFIAPROBOLD,
+  flexShrink: 1,
 }),
  
 title2: fontSize => ({
   fontFamily: FontsFamily.SOFIAPROBOLD,
   fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
   marginTop: 2,
+  flexShrink: 1,
 }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     height: 30,
     width:'100%',
+    alignSelf:'center'
   },
  
   borderLine: {
@@ -694,8 +699,11 @@ title2: fontSize => ({
   },
   backButtonView: {
     height: 30,
-     paddingHorizontal:5,
-     width:'8%',
+     width:30,
+    //  paddingHorizontal:5,
+    //  width:'8%',
+    alignSelf:'center',
+    justifyContent:'center'
   },
 rowContainer: {
   height: 30,
@@ -703,9 +711,10 @@ rowContainer: {
 },
 iconsView: {
   height: 30,
+  width:30,
   justifyContent: 'center',
-  alignItems: 'center',
-    paddingHorizontal: 4,
+  // alignSelf: 'center',
+    // paddingHorizontal: 4,
 },
   centerContainer: {
   height: 30,
@@ -713,10 +722,10 @@ iconsView: {
 custSettingsView: {
     height: 24,
     width: 24,
-    marginRight: 10,
+    // marginRight: 10,
   },
   titleView:{
-    marginRight: 10,
+    // marginRight: 10,
   }
 });
  

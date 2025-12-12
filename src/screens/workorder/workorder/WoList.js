@@ -23,6 +23,7 @@ import {
   notesTagsTypes,
   ViewType,
   WINDOWWIDTH,
+  ORIGINALWOMASTERFIELDS,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
@@ -77,9 +78,11 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
-  const {statusData,setStatusData} = useTabData();
+  const {statusData,setStatusData,showHideFields} = useTabData();
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
+  const contactPreference =
+        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -525,7 +528,8 @@ const [showDots, setShowDots] = React.useState(false);
               )}
 
               <View style={Workorderstyles.threeIconsRow}>
-                {item?.contact_id === undefined ||
+                {contactPreference?.view &&
+                (item?.contact_id === undefined ||
                 item?.contact_id === 0 ||
                 item?.contact_id === '' ||
                 item?.contact_id === null ||
@@ -551,7 +555,8 @@ const [showDots, setShowDots] = React.useState(false);
                       />
                     </View>
                   </Pressable>
-                )}
+                ))
+                }
 
                 <TouchableOpacity
                   onPress={() => Linking.openURL(mapUrl)}
@@ -784,7 +789,7 @@ const [showDots, setShowDots] = React.useState(false);
                 ) : (
                   ''
                 )}
-                <View style={{marginTop: 4,paddingHorizontal:10}}>
+                <View style={{marginTop: 4}}>
                   <WoListAttachments
                     attachmentList={item?.attachments}
                     data={item}
@@ -792,6 +797,7 @@ const [showDots, setShowDots] = React.useState(false);
                     setimageViewExpanded={setimageViewExpanded}
                     navigation={navigation}
                     HandleAttachCount={HandleAttachCount}
+
                   />
                 </View>
               </View>

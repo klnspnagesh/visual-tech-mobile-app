@@ -88,7 +88,6 @@ const WoStatusUpdateModal = ({
   };
 
 
-  const WFStatus = WorkOrderUseContext();
   let orientation = HandleModeChange();
   useEffect(() => {
     setSelectedStatus(status);
@@ -151,7 +150,7 @@ const WoStatusUpdateModal = ({
 
           if (
             newstatus === 'COMPL' ||
-            (newstatus === 'Completed' && WFStatus?.workFlowStatus === false)
+            (newstatus === 'Completed')
             //  &&
             // !getWorkflowComplete(workflows)
           ) {
@@ -203,21 +202,6 @@ const WoStatusUpdateModal = ({
   }, [modalVisible]);
 
 
-  useEffect(() => {
-    const getStatus = async () => {
-      let res;
-      if (WFStatus?.workFlowStatus === true) {
-        res = await wostatusasync(sono, 'Completed');
-        updateOfflineStatus(sono, 'Completed');
-        if (res.success) {
-          handleNewStatusPush(res);
-          handleModal(!modalVisible);
-          // handleWorkFlowHeaderModal();
-        }
-      }
-    };
-    getStatus();
-  }, [WFStatus?.workFlowStatus]);
 
   useEffect(() => {
     const fetchAllStatus = async () => {

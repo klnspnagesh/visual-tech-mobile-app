@@ -13,12 +13,13 @@ import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
 import { alignProps, increaseIconSize, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
-import { BOTTOM_TAB_NAVIGATION } from '../../../../../utils/constants';
+import { BOTTOM_TAB_NAVIGATION, getCountryCodeFromName } from '../../../../../utils/constants';
 import Strings from '../../../../../utils/Strings';
 import { WoDetailsStyles } from '../../../../workorderdetails/WoDetailsStyles';
 import CreateWoUiStyles from '../CreateWoUiStyles';
 import { getImageUri } from '../../workOrderUtils/WorkOrderUtils';
 import { useFontSize } from '../../../../../components/FontSizeContext';
+import { getSponsorCountry } from '../../../../../services/LocalStorage';
 
 const ContactCard = ({
   item,
@@ -28,6 +29,7 @@ const ContactCard = ({
   // callbacks
   onPressEdit,
   onLongPressDelete,
+  onContactImagePress,
   navigation,
   disabled,
 }) => {
@@ -42,6 +44,10 @@ const ContactCard = ({
 
   const handleEdit = () => {
     if (!disabled && onPressEdit) onPressEdit();
+  };
+
+  const handleContactEdit = () => {
+    if (!disabled && onContactImagePress) onContactImagePress();
   };
 
   const handleDelete = () => {
@@ -62,15 +68,66 @@ const ContactCard = ({
     return initials.toUpperCase();
   };
 
-  const handlePhoneIcon = () => {
+const handlePhoneIcon = async () => {
+  try {
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+    const rawPhone = item?.telephone;
+      if (!rawPhone) {
+      return;
+    }
+    // Remove spaces, dashes, parentheses
+    const cleaned = rawPhone.replace(/\D/g, "");
+
+    // Build full number → +1XXXXXXXXXX
+    // const fullNumber = `+${callingCode}${cleaned}`;
+    // Linking.openURL(`tel:${fullNumber}`);
+    Linking.openURL(`tel:+${callingCode}${cleaned}`);
+
+
+  } catch (error) {
     Linking.openURL(`tel:${item?.telephone}`);
-  };
+  }
+};
+
+
 
   const handleChatIcon = () => {
     navigation.navigate(BOTTOM_TAB_NAVIGATION, {
       screen: Strings.COMMUNICATION,
     })
   };
+
+  const dialNumberWithCountryCode = async (rawPhone) => {
+    try {
+      const sponsorCountry = await getSponsorCountry();
+      const callingCode = sponsorCountry?.callingCode || "";
+  
+      if (!rawPhone) return;
+  
+      const cleaned = rawPhone.replace(/\D/g, "");
+      const fullNumber = `tel:+${callingCode}${cleaned}`;
+  
+      Linking.openURL(fullNumber);
+    } catch (error) {
+      Linking.openURL(`tel:${rawPhone}`);
+    }
+  };
+
+  const nameHandler = (item) => {   
+    const name = item?.name?.trim()
+    const firstName = item?.first_name?.trim()
+    const lastName = item?.last_name?.trim()
+    if(name) {
+      return name
+    } else if(firstName && !lastName) {
+      return firstName
+    } else if(!firstName && lastName) {
+      return lastName
+    } else if(firstName && lastName) {
+      return `${firstName} ${lastName}`
+    }
+  }
 
   return (
       <TouchableOpacity
@@ -82,6 +139,9 @@ const ContactCard = ({
           {/* TOP ROW */}
         <View style={styles.contactTopView}>
           <View style={styles.contactNameView}>
+            <TouchableOpacity
+            onPress={handleContactEdit}
+            >
             {item?.picture && item?.picture !== 'null' ? (
               <Image
                 source={{ uri: processedPicture }}
@@ -98,6 +158,7 @@ const ContactCard = ({
                 labelStyle={styles.labelStyles}
               />
             )}
+            </TouchableOpacity>
 
             <Text
               style={[
@@ -105,38 +166,40 @@ const ContactCard = ({
                 { marginLeft: 5, flex: 1, flexWrap: 'wrap' }
               ]}
             >
-              {item?.name ? item?.name : `${item.first_name} ${item.last_name}`}
+              {/* {item?.name ? item?.name : `${item.first_name} ${item.last_name}`} */}
+              {nameHandler(item)}
             </Text>
           </View>
 
           {/* RIGHT: ICONS */}
           <View style={styles.contactIconsView}>
+            {communicationEnable === true &&
+              <>
+                {item?.telephone?.length ? (
+                  <TouchableOpacity
+                    onPress={handlePhoneIcon}
+                  >
+                    <PhoneIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{ color: Colors.black, marginRight: 10 }}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  <PhoneIcon
+                    style={{ color: '#F0F0F0', marginRight: 10 }}
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                  />
+                )}
 
-            {item?.telephone?.length ? (
-              <TouchableOpacity
-                onPress={handlePhoneIcon}
-              >
-                <PhoneIcon
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                  style={{ color: Colors.black, marginRight: 10 }}
-                />
-              </TouchableOpacity>
-            ) : (
-              <PhoneIcon
-                style={{ color: '#F0F0F0', marginRight: 10 }}
-                width={iconSizeValue}
-                height={iconSizeValue}
-              />
-            )}
-
-            {communicationEnable === true && (
-              <TouchableOpacity
-                onPress={handleChatIcon}
-              >
-                <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-              </TouchableOpacity>
-            )}
+                <TouchableOpacity
+                  onPress={handleChatIcon}
+                >
+                  <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+                </TouchableOpacity>
+              </>
+            }
           </View>
         </View>
           <View style={styles.contactDetailsView}>

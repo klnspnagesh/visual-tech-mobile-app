@@ -32,7 +32,7 @@ import PasswordSyncModal from './PasswordSyncModal';
 const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
   const {handleClearPassword, handleHideResetPin,handlePinVerification, handleUsePasswordLoginHide,
-    handleIsFromPinManager} = state;
+    handleIsFromPinManager,handleEnabledTraining} = state;
   const {fontSize} = useFontSize();
   const [realName, setRealName] = React.useState('');
   const userVerifyRef = useRef({newName: '', newEmail: ''});
@@ -258,13 +258,18 @@ const isWeakPassword = (password) => {
       const response = await changePasswordApi(
         techEmailId,
         newUserPassRef.current.newPassword,
-        type === appLoginMode.live ? '' : appLoginMode.both
+        type === appLoginMode.live
+         ? '' 
+         : type === appLoginMode.training
+         ? appLoginMode.training
+         : appLoginMode.both
       );
 
       if (response?.authResponse?.success) {
         // Clear password fields and close reset pin modal on success
         handleClearPassword();
         handleHideResetPin();
+        await handleEnabledTraining(false);
         handleLogout();
       }
     } catch (error) {

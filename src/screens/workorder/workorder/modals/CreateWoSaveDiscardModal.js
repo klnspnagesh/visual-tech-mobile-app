@@ -29,7 +29,7 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 
-const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton}) => {
+const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText}) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   return (
@@ -65,7 +65,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                     style={CreateWoSaveDiscardStyles.custdescTxtStyle(
                       fontSize,
                     )}>
-                    {Strings.CHANGESHAVENOTSAVED}
+                    {discardText || Strings.CHANGESHAVENOTSAVED}
                   </Text>
                 </View>
                 <View>

@@ -47,16 +47,17 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { PREFERENCES } from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
-  const {resetState} = useTabData();
+  const {resetState,setShowHideFields} = useTabData();
   const {width} = useWindowDimensions();
   const {fontSize, iconSize} = useFontSize();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -74,31 +75,19 @@ const Workorder = ({navigation, route}) => {
   const isConnected = useIsConnected();
   const state = UseAppContext();
   const { isInitialLogin ,handleSetInitialLogin} = state;
-  const backgroundFetchHeadlessTask = async event => {
-    if (event.taskId) {
-      // await uploadTransactions();
-      // BackgroundFetch.finish(event.taskId);
-    }
-  };
-
-  // if (Platform.OS === 'ios') {
-  //   const backgroundFetchHeadlessTask = async event => {
-  //     if (event.taskId) {
-  //       await uploadTransactions();
-  //       BackgroundFetch.finish(event.taskId);
-  //     }
-  //   };
-
-  //   BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-  //   configureBackgroundFetch();
-  //   // uploadTransactions();
-  // }
 
   useEffect(() => {
     selectUUID();
     generateRandomString();
     generateUuid();
   }, [route]);
+
+  const getWorkoOrderPreferences = async () => {
+    const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
+    const parsed = JSON.parse(response[0].work_order_preferences);
+    const filteredParse = parsed?.filter(item => !item?.additional);
+    setShowHideFields(filteredParse);
+  };
 
   const generateUuid = async () => {
     let id = await DeviceInfo.getUniqueId();
@@ -213,6 +202,7 @@ const Workorder = ({navigation, route}) => {
   const getWorkOrdersList = async () => {
     // Call immediately
     filterWorkOrdersByDateRange();
+    getWorkoOrderPreferences();
     const unsyncedTrans = await getUnsyncTransactions();
     if (unsyncedTrans?.length <= 0) return;
     // Then set interval
@@ -499,7 +489,7 @@ const Workorder = ({navigation, route}) => {
     }
   };
   return (
-    <SafeAreaView style={Workorderstyles.mainView} edges={['top']}>
+    <View style={Workorderstyles.mainView}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
@@ -557,7 +547,7 @@ const Workorder = ({navigation, route}) => {
           <WorkOrderSkeleton />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

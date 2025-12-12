@@ -27,7 +27,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { TOKEN, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {loginAsync} from '../../services/AuthService';
+import {getSpecificUserDetails, loginAsync} from '../../services/AuthService';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -36,13 +36,8 @@ import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import LocationService from '../../services/LocationService';
-import {
-  CustomisedBGActions,
-  scheduleUploadTransactions,
-} from '../../services/CustomisedBGActions.android';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 
@@ -54,6 +49,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     handleIsFromPinManager,
     isPinVerified,
     handleEnabledTraining,
+    setUserDetails,
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -103,6 +99,9 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
+      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const resp = await getSpecificUserDetails(techId);
+      setUserDetails(resp);
       setStoredUser(user);
     };
     getUserId();
@@ -122,23 +121,9 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                   Strings.PERSISTENCE_KEY,
                 );
                 refreshTokenFunction();
-                // just replace to Homepage
                 routeCallBack(true, state);
                 handleIsFromPinManager(false);
-                //  navigation.reset({
-                //   index: 0,
-                //   routes: [{name: 'Homepage'}],
-                // });
-                // SubNavigation({
-                //   to: 'Homepage',
-                //   params: storedUser,
-                //   navigation: navigation,
-                // });
                 setValue('');
-                if (Platform.OS === 'android') {
-                  CustomisedBGActions();
-                  scheduleUploadTransactions();
-                }
               } catch (error) { }
             } else {
               if (attempts === 2) {
@@ -323,7 +308,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   };
 
   return (
-    <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
+    <View  edges={["bottom,left,right"]} style={{flex:1}}>
     <ScrollView contentContainerStyle={{flexGrow:1}}>
 
       <StatusBar
@@ -418,7 +403,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
         )}
  
     </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

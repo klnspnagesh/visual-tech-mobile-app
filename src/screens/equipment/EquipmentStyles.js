@@ -244,8 +244,9 @@ export const EquipmentStyles = StyleSheet.create({
   memoView: {
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    right: 6,
-    top: -3,
+    paddingHorizontal:5
+    // right: 6,
+    // top: -3,
   },
   tagImgTxt: fontSize => ({
     color: Colors.white,

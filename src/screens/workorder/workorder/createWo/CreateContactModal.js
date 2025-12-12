@@ -217,24 +217,24 @@ const CreateContactModal = ({
 
     // First Name
     const firstNameErr =
-      firstName.trim() === '' &&
+      firstName?.trim() === '' &&
       handleMatchedMasterFieldValidation('first_name');
     if (firstNameErr) isValid = false;
 
     // Last Name
     const lastNameErr =
-      lastName.trim() === '' && handleMatchedMasterFieldValidation('last_name');
+      lastName?.trim() === '' && handleMatchedMasterFieldValidation('last_name');
     if (lastNameErr) isValid = false;
 
     // Description
     const descriptionErr =
-      description.trim() === '' && handleMatchedMasterFieldValidation('note');
+      description?.trim() === '' && handleMatchedMasterFieldValidation('note');
     if (descriptionErr) isValid = false;
 
     // Phone & Email Validation
     const rawPhNumber = phNum.replace(/[^\d+]/g, '');
-    const isPhoneFilled = !!rawPhNumber.trim();
-    const isEmailFilled = !!email.trim();
+    const isPhoneFilled = !!rawPhNumber?.trim();
+    const isEmailFilled = !!email?.trim();
     const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
@@ -291,7 +291,9 @@ const CreateContactModal = ({
   }, [editData]);
 
 
-
+  const stripBase64Prefix = (value = "") => {
+    return value.replace(/^data:.*;base64,/, "");
+  };
 
   const handleSaveData = async () => {
     Keyboard.dismiss();
@@ -324,7 +326,7 @@ const CreateContactModal = ({
     const Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
     setLoading(true);
-
+    let responseData;
     try {
       // Step 1: Insert into UUID tracking
       await addTransactionInUUID(custdata, uuidNo);
@@ -346,7 +348,7 @@ const CreateContactModal = ({
 
       if (network) {
               try {
-     const responseData = await CustomerContactAsyn(custdata);
+        responseData = await CustomerContactAsyn(custdata);
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
          custdata.name = responseData?.data?.name;
@@ -364,12 +366,6 @@ const CreateContactModal = ({
             transId[0].transaction_id,
             uuidNo
         );
-        if (handlenewPrimaryContact) {
-        handlenewPrimaryContact(responseData);
-   navigation.goBack();
-      } else {
-        closeModalAndNavigateBack();
-      }
         } else {
           throw new Error('Failed to save contact on the server.');
         }
@@ -382,6 +378,10 @@ const CreateContactModal = ({
           const getmaxContactId = await getContactId();
         custdata.contact_id =
  custdata.contact_id || getmaxContactId?.data || 0;
+          responseData = {
+            success: true,
+            data: custdata
+          }
         } catch (offlineError) {
           console.error('⚠️ Offline ID Fetch Error:', offlineError);
         }
@@ -389,7 +389,13 @@ const CreateContactModal = ({
 
       // Step 5: Save to local DB
       try {
-        await DbContactSave(custdata, custdata.contact_id, Type);
+        await DbContactSave(
+          {
+            ...custdata,
+            picture: custdata?.picture ? stripBase64Prefix(custdata?.picture) : null
+          },
+          custdata.contact_id,
+          Type);
         if(woNo){
         await updateWoPrimaryContact(woNo,custdata.contact_id);
         await updateWorkOrderContactId(woNo, custdata.contact_id);
@@ -404,7 +410,12 @@ const CreateContactModal = ({
         telephone: phNum, // keep formatted number for UI
       });
       resetFields();
-      closeModalAndNavigateBack();
+      if (handlenewPrimaryContact) {
+        handlenewPrimaryContact(responseData);
+        navigation.goBack();
+      } else {
+        closeModalAndNavigateBack();
+      }
     } catch (innerError) {
       console.error('🚨 Transaction or DB Error:', innerError);
     } finally {
@@ -547,7 +558,7 @@ const CreateContactModal = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-    setThumbnail(attachmentData.thumbnail);
+    setThumbnail(attachmentData?.thumbnail);
     setcameraModalVisible(false);
     setcameraLoading(false);
   };
@@ -757,20 +768,23 @@ const handleLastNameChange = text => {
         supportedOrientations={['portrait', 'landscape']}
         visible={handleModal}
         propagateSwipe>
-          <KeyboardAwareScrollView
+          <KeyboardAwareScrollView contentInsetAdjustmentBehavior="automatic"
             extraHeight={100}
             enableOnAndroid={true}
             enableAutomaticScroll={true}
+            extraScrollHeight={ Platform.OS === 'ios' ? orientation === Varaitions.LANDSCAPE ? -20 : -150 :0}
             keyboardOpeningTime={0}
             resetScrollToCoords={{ x: 0, y: 0 }}
             scrollEnabled={true}
             contentContainerStyle={{ flexGrow: 1 }}
             showsVerticalScrollIndicator={false}
             onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+            bounces={orientation === Varaitions.LANDSCAPE}
+  alwaysBounceVertical={orientation === Varaitions.LANDSCAPE}
           >
-              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss} style={styles.modalfirst}>
         <View style={styles.modalfirst}>
-          <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9 }]}>
+          <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9}]}>
             
               <View
                 style={[
@@ -893,6 +907,7 @@ const handleLastNameChange = text => {
                             {paddingTop: 8},
                           ]}
                           // multiline={true}
+                          maxLength={49}
                           placeholder={Strings.MEDIA_FIRST_NAME}
                           keyboardType="default"
                           onChangeText={handleFirstNameChange}
@@ -948,6 +963,7 @@ const handleLastNameChange = text => {
                           placeholder={Strings.MEDIA_LAST_NAME}
                             onChangeText={handleLastNameChange} 
                           value={lastName}
+                          maxLength={49}
                         />
                       </View>
                     </View>

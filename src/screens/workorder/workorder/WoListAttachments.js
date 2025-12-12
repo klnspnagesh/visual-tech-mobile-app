@@ -28,6 +28,7 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
+import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -170,23 +171,21 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         console.error('⚠️ Error fetching or transforming image:', error);
       }
     } else {
-      const image = [PICK_MEDIA.IMAGE, PICK_MEDIA.VIDEO, PICK_MEDIA.SIGNATURE, PICK_MEDIA.ONLYPNG]
-        .some(type => (AttachObj?.file_type || '').includes(type));
-
-      const pdf = [PICK_MEDIA.APPLICATION,PICK_MEDIA.PDF]
-        .some(type => (AttachObj?.file_type || AttachObj?.attachment_type || '').includes(type));
+      const image = isImage(AttachObj?.file_type)
+      const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type)
+      const attachIndex = attachmentsFromDB?.findIndex(item => item?.reference_id == AttachObj?.reference_id)
       if (image) {
+        SetWoImage(attachmentsFromDB[attachIndex]);
+        setImageindex(attachIndex);
         setImageModalVisible(true);
-        setImageindex(index);
-        SetWoImage(attachmentsFromDB[index]);
       } else if(pdf){
         try {
           SubNavigation({
             to: PDFCOMVIEW,
             navigation: navigation,
             params: {
-              fileName: AttachObj?.attachment_name || attachmentsFromDB[index]?.attachment_name,
-              filePath: AttachObj?.original_file_path || attachmentsFromDB[index]?.original_file_path,
+              fileName: AttachObj?.attachment_name || attachmentsFromDB[attachIndex]?.attachment_name,
+              filePath: AttachObj?.original_file_path || attachmentsFromDB[attachIndex]?.original_file_path,
               workorder: data?.id,
               action: 'view',
             },
@@ -259,7 +258,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
   const containerPadding = 8;
   const totalAvailableWidth = screenWidth - containerPadding * 2;
-  const baseIconWidth = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const baseIconWidth = increaseIconSize(IconSizes.SIZE48, iconSize);
   const totalAttachments = wolistImages?.data?.length || 0;
 
   let maxFit = Math.floor(totalAvailableWidth / baseIconWidth);
@@ -270,10 +269,12 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const dynamicGap = remainingSpace / (maxFit + 1);
 
   const ellipsisNeeded = !showAll && totalAttachments > maxFit ? 1 : 0;
-  const imagesPerRow = Math.min(totalAttachments, maxFit);
-  const firstRowCount = !showAll
-    ? Math.min(totalAttachments, imagesPerRow - ellipsisNeeded)
-    : Math.min(totalAttachments, imagesPerRow);
+const imagesPerRow = maxFit; // always the full width
+  const firstRowCount = showAll
+  ? Math.min(totalAttachments, imagesPerRow)
+  : ellipsisNeeded
+    ? maxFit - 1
+    : Math.min(totalAttachments, maxFit);
 
   const firstRow = wolistImages?.data?.slice(0, firstRowCount);
   const remainingAttachments = wolistImages?.data?.slice(firstRowCount);
@@ -292,9 +293,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   };
 
   const renderAttachment = (it, index, globalIndex) => {
-    const fileType = Object.keys(fileTypeMapping).find(ft =>
-      it?.file_type?.includes(ft)
-    );
+    const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
  
     return (
@@ -306,15 +305,12 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         style={{ width: baseIconWidth, height: baseIconWidth }}>
         <Image
           source={
-            (fileType === PICK_MEDIA.IMAGE || fileType === PICK_MEDIA.SIGNATURE || fileType === PICK_MEDIA.ONLYPNG)
-              ? {
-                uri: it?.thumbnail_content
-                  ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                  : it?.file_type.includes('Signature')
-                    ? `file://${it?.file_path}?t=${Date.now()}`
-                    : `file://${it?.file_path}`,
-                cache: 'reload',
-              }
+            (fileType === PICK_MEDIA.IMAGE)
+              ? (
+                it?.thumbnail_content
+                  ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
+                  : { uri: `file://${it?.file_path}` }
+              )
               : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
@@ -330,11 +326,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       {/* FIRST ROW */}
       <View
         style={[
-          styles.rowDynamic,
-          {
-            paddingHorizontal: dynamicGap / 2,
-            columnGap: dynamicGap,
-          },
+          styles.rowFirst,
+          {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
         ]}>
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
@@ -364,11 +357,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
             <View
               key={rowIndex}
               style={[
-                styles.rowDynamic,
-                {
-                  paddingHorizontal: dynamicGap / 2,
-                  columnGap: dynamicGap,
-                },
+                styles.rowWrap,
+                {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
               ]}>
               {rowItems.map((it, index) =>
                 renderAttachment(it, index, globalIndex),
@@ -435,13 +425,18 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 export default React.memo(WoListAttachments);
 
 const styles = StyleSheet.create({
-  rowDynamic: {
-    flexDirection: 'row',
-    flexWrap: 'nowrap',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-    marginBottom: 3,
-  },
+  rowFirst: {
+  flexDirection: 'row',
+  flexWrap: 'nowrap',   // ❗ first row should NOT wrap
+  alignItems: 'center',
+  marginBottom: 3,
+},
+rowWrap: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',     // ❗ expanded rows can wrap
+  alignItems: 'center',
+  marginBottom: 3,
+},
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),

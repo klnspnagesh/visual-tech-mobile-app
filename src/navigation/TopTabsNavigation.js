@@ -9,6 +9,7 @@ import {
 } from '../utils/Values';
 import {
   StyleSheet,
+  View,
 } from 'react-native';
 import { WORK_ORDER_DETAILS, MEDIA_CENTER } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
@@ -24,10 +25,10 @@ import RegistryActive from "../assets/Images/RegistryActive.svg"
 import RegistryInActive from "../assets/Images/RegistryInActive.svg"
 
 import { useFontSize } from '../components/FontSizeContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
+import { AttachNoteUIProvider } from '../screens/workflow/components/ModalContextHandling/AttachNoteModalContext';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation }) => {
@@ -47,12 +48,14 @@ const WorkFlowComponent = ({ route, navigation }) => {
   };
 
   return (
+    <AttachNoteUIProvider>
     <WorkFlow
       route={params}
       navigation={navigation}
       handleWoStatusFun={handleWoStatusFun}
       jobStatus={jobStatus}
     />
+    </AttachNoteUIProvider>
   );
 };
 
@@ -79,7 +82,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     }
   };
   return (
-   <SafeAreaView style={styles.MainView} edges={['top']}>
+   <View style={styles.MainView}>
     <DynamicHeader
         title={_title}
         route={params}
@@ -93,7 +96,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
               tabBarLabelStyle: styles.tabBarLabelStyle,
               tabBarActiveTintColor: "#050709",
               tabBarInactiveTintColor: "#ccc",
-              tabBarIndicatorStyle: styles.tabBarIndicatorStyle
+              tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
+              lazy:true
             }}
 
           screenListeners={({route})=>{
@@ -170,7 +174,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
             }}
           />}
         </Tab.Navigator>
-  </SafeAreaView>
+  </View>
   );
 };
 

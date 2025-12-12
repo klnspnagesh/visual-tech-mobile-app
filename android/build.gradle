@@ -40,11 +40,6 @@ allprojects {
 
         // Required for react-native-background-fetch
         maven { url = "https://transistorsoft.github.io/maven" }
-
-        // Local libs (if needed for background-fetch)
-        maven {
-            url = "${project(':react-native-background-fetch').projectDir}/libs"
-        }
         //COMPDF IMPLEMENTATION
      
         maven { url = 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
