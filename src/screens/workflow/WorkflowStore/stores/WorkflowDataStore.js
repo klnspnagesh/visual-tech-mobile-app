@@ -29,36 +29,91 @@ const useWorkflowDataStore = create((set, get) => ({
                 );
             })
         ),
+        
     setNewWorkflow: ({ workflows, stepsById, stepsByWorkflowId }) => {
-        try {
-            set(
-                produce(draft => {
+    try {
+        const ui = useWorkflowUIStore.getState();
 
-                    for (const wf of workflows) {
-                        const wfId = wf.work_order_workflow_id;
+        const draftState = get();   // snapshot before mutation
 
-                        if (draft.workflowsById && draft.workflowsById[wfId]) continue;
+        const wasEmptyBeforeInsert = draftState.workflows.length === 0;
 
-                        draft.workflows.push(wf);
-                        if (stepsById) {
-                            for (const [stepId, stepData] of Object.entries(stepsById)) {
-                                draft.stepsById[stepId] = stepData;
-                            }
+        // If no workflows exist earlier → show loading
+        if (wasEmptyBeforeInsert) {
+            ui.setInitialLoading(true);
+        }
+
+        set(
+            produce(draft => {
+
+                for (const wf of workflows) {
+                    const wfId = wf.work_order_workflow_id;
+
+                    // skip duplicates
+                    if (draft.workflowsById[wfId]) continue;
+
+                    // insert workflow
+                    draft.workflows.push(wf);
+
+                    // insert steps
+                    if (stepsById) {
+                        for (const [stepId, stepData] of Object.entries(stepsById)) {
+                            draft.stepsById[stepId] = stepData;
                         }
-                        if (stepsByWorkflowId) {
-                            for (const [id, stepIds] of Object.entries(stepsByWorkflowId)) {
-                                draft.stepsByWorkflowId[id] = stepIds;
-                            }
-                        }
-                        draft.workflowsById[wfId] = wf;
                     }
 
-                })
-            )
-        } catch (error) {
-            console.error("Error in setNewWorkflow:", error);
+                    // insert workflow-step relations
+                    if (stepsByWorkflowId) {
+                        for (const [id, stepIds] of Object.entries(stepsByWorkflowId)) {
+                            draft.stepsByWorkflowId[id] = stepIds;
+                        }
+                    }
+
+                    // map entry LAST
+                    draft.workflowsById[wfId] = wf;
+                }
+
+            })
+        );
+
+        // After insert → turn off loader
+        if (wasEmptyBeforeInsert) {
+            ui.setInitialLoading(false);
         }
-    },
+
+    } catch (error) {
+        console.error("Error in setNewWorkflow:", error);
+    }
+},
+
+
+    addOrUpdateWorkflows: (updatesArray) =>
+  set(
+    produce(draft => {
+      updatesArray.forEach(update => {
+        const workflowId = update.work_order_workflow_id;
+        let wf = draft.workflowsById[workflowId];
+
+        if (!wf) {
+          // If workflow doesn't exist → create new one
+          draft.workflowsById[workflowId] = update;
+          draft.workflows.push(update);
+          return;
+        }
+
+        // If exists → merge fields
+        Object.assign(wf, update);
+
+        const index = draft.workflows.findIndex(
+          w => w.work_order_workflow_id === workflowId
+        );
+        if (index !== -1) {
+          Object.assign(draft.workflows[index], update);
+        }
+      });
+    })
+  ),
+
 
     updateStep: (stepId, updater) =>
         set(
@@ -115,14 +170,14 @@ const useWorkflowDataStore = create((set, get) => ({
         set(produce(draft => {
             // remove from array
             draft.workflows = draft.workflows.filter(
-                wf => wf.work_order_workflow_id !== workflowId
+                wf => Number(wf.work_order_workflow_id) !== Number(workflowId)
             );
 
             // remove map entry
-            delete draft.workflowsById[workflowId];
+            delete draft.workflowsById[Number(workflowId)];
 
             // remove its steps reference
-            delete draft.stepsByWorkflowId[workflowId];
+            delete draft.stepsByWorkflowId[Number(workflowId)];
         })),
 
     updateStepArray: (stepId, key, fn) =>

@@ -72,7 +72,7 @@ export const useSocketInit = onUpdateEvent => {
             }
           }
         } else if (
-          data[0]?.tableName === 'work_order_workflow' && data[0]?.operation == 'INSERT' &&
+          data[0]?.tableName === 'work_order_workflow' &&
           data.length <= 2
         ) {
           batchData.push(data);
@@ -81,7 +81,7 @@ export const useSocketInit = onUpdateEvent => {
               onUpdateEvent(batchData);
               batchData = [];
               batchTimer = null;
-            }, 1650);
+            }, 1000);
           }
         } else {
           onUpdateEvent(data);

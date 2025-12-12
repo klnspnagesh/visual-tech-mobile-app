@@ -21,7 +21,7 @@ export async function processSocketWorkOrderData({
   setworkodrDetailsTags
 }) {
 const workflows = useWorkflowDataStore.getState().workflows;
-
+const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflows;
   if (
     fetchFlag &&
     Array.isArray(workOrderData) &&
@@ -62,6 +62,32 @@ const workflows = useWorkflowDataStore.getState().workflows;
             workflows,
           );
         }
+      } else if (
+        Array.isArray(workOrderData[0]) &&
+        firstItem?.tableName === 'work_order_workflow' &&
+        firstItem?.operation === 'UPDATE'
+      ) {
+
+        const workflowUpdates = [];
+        workOrderData.forEach(eventArray => {
+          const record1 = eventArray[0];
+          if (!record1) return;
+
+          const obj = record1.objects?.[0];
+          if (!obj) return;
+
+          workflowUpdates.push({
+            work_order_workflow_id: obj.work_order_workflow_id,
+            workflow_note: obj.note || '',
+            line_number: obj.line_number ?? null,
+            workflow_complete: Number(obj.workflow_complete) || 0,
+            equipment_id: obj.equipment_id,
+            attribute: obj.attribute,
+            // Add any fields you want merged
+          });
+        });
+        // FINAL: SINGLE ZUSTAND UPDATE
+        addOrUpdateWorkflows(workflowUpdates);
       } else if (workOrderId !== '') {
         await handleWorkOrderOperation(
           workOrderData,
@@ -70,7 +96,7 @@ const workflows = useWorkflowDataStore.getState().workflows;
           setWorkOrderList,
           setworkodrDetailsTags
         );
-      }
+      } 
 
       resetFlagForSocketRender();
     }

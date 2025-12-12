@@ -53,9 +53,10 @@ import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
+import { notesTagsTypes } from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
-  const {resetState,setShowHideFields} = useTabData();
+  const { resetState, setShowHideFields} = useTabData();
   const clearZustData = useWorkflowDataStore.getState().clearZustData;
   const {fontSize, iconSize} = useFontSize();
   const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
@@ -73,10 +74,23 @@ const Workorder = ({navigation, route}) => {
   const state = UseAppContext();
   const { isInitialLogin ,handleSetInitialLogin} = state;
 
+
+
   useEffect(() => {
-    if(!isFocused) return;
+    if (!isFocused) return;
+        clearZustData()
+    resetState();
     getWorkOrdersList();
-  }, [getWorkOrdersList, isFocused,]);
+  }, [getWorkOrdersList, isFocused]);
+
+
+  useEffect(() => {
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    if (fetchFlag) {
+      setSocketUpdate(fetchFlag, workOrderData);
+    }
+  }, [ setSocketUpdate, getFlagForSocketRender]);
+
 
     const getWorkoOrderPreferences = async () => {
     const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
@@ -133,11 +147,6 @@ const Workorder = ({navigation, route}) => {
   }, [ filterWorkOrdersByDateRange]);
 
 
-
-    useEffect(() => {
-      const {fetchFlag, workOrderData} = getFlagForSocketRender();
-      setSocketUpdate(fetchFlag, workOrderData);
-    }, [getFlagForSocketRender])
 
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
@@ -272,14 +281,12 @@ const Workorder = ({navigation, route}) => {
   };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
-    setLoading(true);
-      clearZustData()
-      resetState();
     try {
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
-        let res = await initialworkorderListAsync();
+        setLoading(true);
+        let res = await initialworkorderListAsync()
         const sortedArray = res?.data.sort((a, b) => {
           // normalize the scheduled_time
           const timeA = a.Technician.scheduled_time.replace("+00", "Z");
@@ -345,40 +352,47 @@ const Workorder = ({navigation, route}) => {
     }
   };
 
-  const setSocketUpdate = React.useCallback(
-    async (fetchFlag, workOrderData) => {
-      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
-        const [firstEntry] = workOrderData;
-        if (
-          (firstEntry?.operation === 'INSERT' &&
-            firstEntry?.tableName === 'work_order') ||
-          (firstEntry?.operation === 'UPDATE' &&
-            firstEntry?.tableName === 'work_order') ||
-          fetchFlag
-        ) {
-          try {
-            const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-            // const res = await getUpdatedWorkOrdersData();
-            await insertOrReplaceBulkObjects(workOrderData);
-            const Wores = await fetchWoList(TechId);
+  const setSocketUpdate = useCallback(
+  async (fetchFlag, workOrderData) => {
+    if (!fetchFlag) return;
+    
+    if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+      const entry = workOrderData[0];
+      const table = entry?.tableName;
+      const operation = entry?.operation;
+      const obj = entry?.objects?.[0];
 
-            setWorkOrderList(Wores?.WorkOrderList || []);
-            setWoListforFilter(Wores?.WorkOrderList || []);
-            // const Woresponce = await fetchDetails(
-            //   EMP_ID,
-            //   workOrderData[0]?.work_order_id,
-            //   newNotes?.customer_id,
-            // );
-            // setWorkOrderList(previous => [...previous, newNotes]);
-          } catch (error) {
-          } finally {
-            resetFlagForSocketRender(); // Reset the flag after data fetch
-          }
+      const needsFetch =
+        table === 'work_order' ||
+        (table === 'work_order_workflow' && operation === 'INSERT') ||
+        table === 'work_order_equipment' ||
+        (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
+        table === 'attachment';
+
+      if (needsFetch) {
+        try {
+          await getWorkOrdersList();
+        } finally {
+          resetFlagForSocketRender();
         }
       }
-    },
-    [workOrderList],
-  );
+      return;
+    }
+
+    if (
+      typeof workOrderData === 'object' &&
+      workOrderData?.tableName === 'work_order_workflow' &&
+      workOrderData?.operation === 'DELETE'
+    ) {
+      try {
+        await getWorkOrdersList();
+      } finally {
+        resetFlagForSocketRender();
+      }
+    }
+  },
+  [resetFlagForSocketRender, getWorkOrdersList]
+);
 
   const onRefresh = async () => {
     setisRefreshing(true);
