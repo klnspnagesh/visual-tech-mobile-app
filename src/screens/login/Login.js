@@ -418,7 +418,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 value={username}
                 isUserIcon={true}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => onChangeUserName(text)}
+                onChangeText={onChangeUserName}
                 imageurl={require('../../assets/Images/User_main_fill.png')}
                 editable={!isLoading}
               />
@@ -428,7 +428,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 placeholder={Strings.PASSWORD}
                 value={password}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => onChangePassword(text)}
+                onChangeText={onChangePassword}
                 imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
