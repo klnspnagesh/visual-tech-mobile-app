@@ -397,7 +397,7 @@ const CreateContactModal = ({
           },
           custdata.contact_id,
           Type);
-        if(woNo){
+        if(woNo && handlenewPrimaryContact){
         await updateWoPrimaryContact(woNo,custdata.contact_id);
         await updateWorkOrderContactId(woNo, custdata.contact_id);
         }

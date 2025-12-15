@@ -276,7 +276,7 @@ try {
          editContactModal={editContactModal}
          editData={editData} 
          navigation={navigation}
-         handlenewPrimaryContact={route?.params?.newPrimaryContact}
+         handlenewPrimaryContact={createContactModal ? route?.params?.newPrimaryContact : null}
          woNo={route?.params?.woNo}
       />
       <View style={{ marginTop: 10 }}></View>
