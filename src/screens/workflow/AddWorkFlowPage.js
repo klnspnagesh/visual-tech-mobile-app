@@ -103,7 +103,8 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
-
+import CustomIcon from '../../components/atoms/CustomIcon';
+const SyncImg = require('../../assets/Images/syncImg.png');
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     workflows,
@@ -1238,23 +1239,40 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       {!indicatorLoad ? (
-        <View style={{ flex: 1 }}>
-          <View style={styles.subView}>
-            <TouchableOpacity
-            testID={WorkflowsTestIds.addWorkflowsBackButton}
-              disabled={spinnerSave}
-              onPress={() => {
-                if (spinnerSave) {
-                  disableBackButton(navigation)
-                } else {
-                  enableBackButton(navigation)
-                  navigation.goBack();
-                }
-              }}>
-              <View style={{ width: 30, opacity: spinnerSave ? 0.2 : 1 }}>
-                <ArrowIcon width={26} height={26} />
-              </View>
-            </TouchableOpacity>
+        <View style={{ flex: 1, }}>
+              <View style={styles.subView}>
+                {/* LEFT ICONS */}
+                <View style={styles.leftIcons}>
+                  <TouchableOpacity
+                    testID={WorkflowsTestIds.addWorkflowsBackButton}
+                    disabled={spinnerSave}
+                    onPress={() => {
+                      if (spinnerSave) {
+                        disableBackButton(navigation);
+                      } else {
+                        enableBackButton(navigation);
+                        navigation.goBack();
+                      }
+                    }}
+                  >
+                    <View style={{ opacity: spinnerSave ? 0.2 : 1 }}>
+                      <ArrowIcon width={26} height={26} />
+                    </View>
+                  </TouchableOpacity>
+
+                  {!isConnected && (
+                    <TouchableOpacity
+                      // onPress={() => setDataSyncModalVisible(true)}
+                      style={{ marginLeft: 6 }}   // 👈 controls closeness
+                    >
+                      <CustomIcon imageUrl={SyncImg} 
+                      
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+
+                 
             <View style={styles.addworkflowView}>
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
@@ -1446,6 +1464,12 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     // marginBottom: 10,
   }),
+  leftIcons: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginLeft: 5,
+},
+
   trashblur: {marginTop: 0},
   selectedopts: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -1492,6 +1516,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
+  subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5,},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });

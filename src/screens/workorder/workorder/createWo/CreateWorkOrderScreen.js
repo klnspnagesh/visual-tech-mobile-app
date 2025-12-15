@@ -32,9 +32,10 @@ import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleto
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
-
+import CustomIcon from '../../../../components/atoms/CustomIcon';
+const SyncImg = require('../../../../assets/Images/syncImg.png');
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -44,10 +45,9 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [cID, setCID] = useState(data?.work_order_id);
   const [custID, setCustID] = useState(data?.customer_id);
   const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
-
+   const isConnected = useIsConnected();
   let orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(25, iconSize);
-
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
 
   const getWorkOrdersList = React.useCallback(async () => {
@@ -106,7 +106,7 @@ useEffect(() => {
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
-        <View style={styles.backButtonView}>
+        <View style={[styles.backButtonView, { flexDirection: 'row', alignItems: 'center' }]}>
           <TouchableOpacity
             onPress={() => {
               navigation.goBack();
@@ -114,7 +114,25 @@ useEffect(() => {
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
-
+              {isConnected ? (
+            <View>
+               </View>
+              ) : (
+                <View  style={styles.SyncImg}>
+                   <TouchableOpacity 
+                  //  onPress={() => setDataSyncModalVisible(true)}
+                   >
+                  <CustomIcon
+                    imageUrl={SyncImg}
+                    // imageStyle={{
+                    //   height: IconHeight,
+                    //   width: IconWidth,
+                    //   marginLeft: 7,
+                    // }}
+                  />
+                </TouchableOpacity>
+                </View>
+              )}   
         <View style={styles.headerView(orientation)}>
           <Text style={styles.headerTextView(fontSize)}>
             {Strings.CREATE_WO}
@@ -331,5 +349,8 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
+  },
+    SyncImg: {
+ paddingHorizontal: 5, width: 30
   }
 });

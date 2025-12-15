@@ -488,7 +488,7 @@ export default {
   CREATENEWWO: 'Create New Work Order',
   WODESC: 'Select a workflow from below to duplicate a current work order.',
   DUPLICATEWODESC: 'Select a work order from below to duplicate a current work order.',
-  CREATE_WO: 'Create Work Order',
+  CREATE_WO: 'Create Work Order Ash',
   UPARROW: 'chevron-up-outline',
   ACUNIT: 'Ac Unit',
   ASC: 'asc',

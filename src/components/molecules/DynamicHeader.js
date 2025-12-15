@@ -65,20 +65,21 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
-
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import CustomIcon from '../atoms/CustomIcon';
+const SyncImg = require('../../assets/Images/syncImg.png');
 const DynamicHeader = ({
   route,
   navigation,
-
   title,
   handleWoStatusFun,
-  
+  IconWidth,
+  IconHeight,
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
@@ -621,18 +622,39 @@ const navigateToCustomerScreen = () => {
     <>
     <View>
       <View style={styles.threeViews(orientation)}>
-        <View style={styles.backButtonView}>
+     <View style={styles.backButtonView}>
           <TouchableOpacity 
             testID='WoDetails'
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             onPress={backNavigationHandler}>
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
+           {isConnected ? (
+            <View>
+               </View>
+              ) : (
+                <View  style={styles.SyncImg}>
+                   <TouchableOpacity 
+                  //  onPress={() => setDataSyncModalVisible(true)}
+                   >
+                  <CustomIcon
+                    imageUrl={SyncImg}
+                    // imageStyle={{
+                    //   height: IconHeight,
+                    //   width: IconWidth,
+                    //   marginLeft: 7,
+                    // }}
+                  />
+                </TouchableOpacity>
+                </View>
+              )}        
         </View>
-        <View style={styles.titileView}>    
+         
+        <View style={styles.titileView}> 
+         
         {config && (
           <TouchableOpacity testID={WorkOrderTestIds.woNameOnHeader} onPress={config.onPress}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', }}>    
               <Text
                 numberOfLines={1}
                 style={[
@@ -653,10 +675,9 @@ const navigateToCustomerScreen = () => {
           </TouchableOpacity>
         )}
         </View>
-        <View style={styles.filterMainTop}>   
-
+        
+        <View style={styles.filterMainTop}>
         <RenderTitleAction/>
-   
           <Pressable onPress={getActionOnHeader}  testID={WorkflowsTestIds.wfActionHeaderDots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
@@ -821,6 +842,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     // marginTop: 2,
+    // width:WINDOWWIDTH
   }),
   filterMain: (iconSize, flag) => ({
     marginRight: 3,
@@ -831,20 +853,25 @@ const styles = StyleSheet.create({
   }),
   filterMainTop: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 10) / 100,
+    width: 30,
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: 60,
+    flexDirection:'row'
   },
   titileView: {
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
+    width:WINDOWWIDTH-90
   },
   buttonContainerStyle: {   
       flexDirection: 'row',
       marginRight: 10,
-    }
+    },
+      SyncImg: {
+ paddingHorizontal: 5, width: 30
+  }
 });

@@ -95,6 +95,7 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import CustomIcon from '../../../../components/atoms/CustomIcon';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
@@ -159,6 +160,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [aiEnable, setAienable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const SyncImg = require('../../../../assets/Images/syncImg.png');
   const ContextData = WorkOrderUseContext();
 
  
@@ -2055,8 +2057,28 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
               ]}>
               <ArrowIcon width={28} height={28} />
             </View>
-          </TouchableOpacity>
 
+          </TouchableOpacity>
+  {isConnected ? (
+            <View>
+               </View>
+              ) : (
+                <View  style={styles.SyncImg}>
+                   <TouchableOpacity 
+                  //  onPress={() => setDataSyncModalVisible(true)}
+                   >
+                  <CustomIcon
+                    imageUrl={SyncImg}
+                    
+                    // imageStyle={{
+                    //   height: IconHeight,
+                    //   width: IconWidth,
+                    // 
+                    // }}
+                  />
+                </TouchableOpacity>
+                </View>
+              )}   
           <View style={CreateWoUiStyles.woNumView}>
             <TouchableOpacity
               onPress={() => expandAllWoSectionsHandle()}
@@ -3690,4 +3712,7 @@ const styles = StyleSheet.create({
   fieldDisable: (value) => ({
      backgroundColor: value ? Colors.gray5 : '',
     }),
+        SyncImg: {
+ paddingHorizontal: 5, width: 30
+  }
 })

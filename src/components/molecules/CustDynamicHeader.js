@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Alert,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import {
@@ -59,6 +60,7 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { CustomerTestIds } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
+import CustomIcon from '../atoms/CustomIcon';
  
  
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -80,7 +82,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [libraryExpanded, setLibraryExpanded] = useState(true);
  
   const isConnected = useIsConnected();
- 
+ const SyncImg = require('../../assets/Images/syncImg.png');
   const { width, height } = useWindowDimensions();
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
  
@@ -583,7 +585,26 @@ const renderNameView = useCallback(
         <Pressable style={styles.backButtonView} onPress={handleBackPress}>
     <ArrowIcon width={26} height={26} />
   </Pressable>
- 
+        {isConnected ? (
+          <View>
+          </View>
+        ) : (
+          <View  style={styles.SyncImg}
+         >
+            <TouchableOpacity 
+            // onPress={() => setDataSyncModalVisible(true)}
+            >
+              <CustomIcon
+                imageUrl={SyncImg}
+              // imageStyle={{
+              //   height: IconHeight,
+              //   width: IconWidth,
+              //   marginLeft: 7,
+              // }}
+              />
+            </TouchableOpacity>
+          </View>
+        )}   
   {/* FIXED CENTERED TITLE */}
   <View style={[styles.centerContainer,{width : orientation === Varaitions.LANDSCAPE
               ? WINDOWHEIGHT * 0.9-100
@@ -726,6 +747,9 @@ custSettingsView: {
   },
   titleView:{
     // marginRight: 10,
+  },
+  SyncImg: {
+ paddingHorizontal: 5, width: 30
   }
 });
  

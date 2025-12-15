@@ -24,7 +24,9 @@ import Strings from '../../../utils/Strings';
 
 import SaveIcon from '../../../assets/Images/save.svg';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
-
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import CustomIcon from '../../../components/atoms/CustomIcon';
+const SyncImg = require('../../../assets/Images/syncImg.png');
 const AddEquipHeader = ({
   uiBackHandler,
   route,
@@ -35,9 +37,10 @@ const AddEquipHeader = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
+   const isConnected = useIsConnected();
   return (
     <View style={styles.container}>
-      <View style={styles.threeViews}>
+      <View style={[styles.threeViews,{ flexDirection: 'row', alignItems: 'center' }]}>
         <View style={styles.leftView(pageName)}>
           <TouchableOpacity
             testID='addEqptHeader'
@@ -52,11 +55,31 @@ const AddEquipHeader = ({
               style={styles.backbutton(iconSize)}
             /> */}
           </TouchableOpacity>
+             {isConnected ? (
+            <View>
+               </View>
+              ) : (
+                <View style={{width:20}}>
+                   <TouchableOpacity 
+                  //  onPress={() => setDataSyncModalVisible(true)}
+                   >
+                  <CustomIcon
+                    imageUrl={SyncImg}
+                    // imageStyle={{
+                    //   height: IconHeight,
+                    //   width: IconWidth,
+                   
+                    // }}
+                  />
+                </TouchableOpacity>
+                </View>
+              )}       
         </View>
+        
         <View style={styles.titleView(pageName)}>
           <Text style={styles.titleColor(fontSize)}>
             {creation_type === 'Duplicate'
-              ? 'Create Equipment'
+              ? 'Create Equipment333'
               : 'Add Equipment'}
           </Text>
         </View>
@@ -110,6 +133,7 @@ const styles = StyleSheet.create({
   leftView: pageName => ({
     width: (pageName === 'workorder' || pageName === 'equipment') ? '20%' : '5%',
     alignItems: 'flex-start',
+    flexDirection:'row'
   }),
 
   titleView: pageName => ({

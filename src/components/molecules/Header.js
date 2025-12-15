@@ -329,7 +329,9 @@ const Header = ({
               {IsConnected ? (
                 <View></View>
               ) : (
-                <TouchableOpacity onPress={() => setDataSyncModalVisible(true)}>
+                <TouchableOpacity 
+                onPress={() => setDataSyncModalVisible(true)}
+                >
                   <CustomIcon
                     imageUrl={SyncImg}
                     imageStyle={{

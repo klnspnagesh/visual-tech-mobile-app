@@ -23,7 +23,8 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-
+import CustomIcon from '../../components/atoms/CustomIcon';
+const SyncImg = require('../../assets/Images/syncImg.png');
 const CreateEQHeader = ({
   route,
   title,
@@ -67,11 +68,30 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
           <View style={styles.leftSideView}>
             <View
               pointerEvents={spinnerSave ? 'none' : 'auto'}
-              style={{ opacity: spinnerSave ? 0.5 : 1 }} 
+              style={{ opacity: spinnerSave ? 0.5 : 1,flexDirection:'row' }} 
             >
               <TouchableOpacity testID='createEqpt' onPress={handleBackFun} disabled={eqptScanLoading}>
                 <ArrowIcon width={28} height={28} />
               </TouchableOpacity>
+               {isConnected ? (
+            <View>
+               </View>
+              ) : (
+                <View style={{paddingHorizontal:5,width:30}}>
+                   <TouchableOpacity 
+                  //  onPress={() => setDataSyncModalVisible(true)}
+                   >
+                  <CustomIcon
+                    imageUrl={SyncImg}
+                    // imageStyle={{
+                    //   height: IconHeight,
+                    //   width: IconWidth,
+                    //   marginLeft: 7,
+                    // }}
+                  />
+                </TouchableOpacity>
+                </View>
+              )}       
             </View>
           </View>
 
@@ -156,7 +176,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   leftSideView: {
-    width: 35,
+    // width: 35,
+    flexDirection:'row'
   },
   rightSideViewStyle: { marginRight: 0 },
   bottomLine: orientation => ({
@@ -199,9 +220,9 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal:5,
-    width: '100%',
-    alignSelf: 'center',
-    alignItems: 'center',
+    // width: '100%',
+    // alignSelf: 'center',
+    // alignItems: 'center',
   }),
   saveLoader: {
     flex: 1,

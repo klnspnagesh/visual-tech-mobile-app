@@ -52,7 +52,10 @@ import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import CustomIcon from '../../components/atoms/CustomIcon';
+import useIsConnected from '../../components/atoms/useIsConnected';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
+  const SyncImg = require('../../assets/Images/syncImg.png');
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -91,7 +94,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
     useWorkflowContext();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
-
+ const isConnected = useIsConnected();
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
@@ -324,6 +327,25 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                 />
               </TouchableOpacity>
             </View>
+            {isConnected ? (
+          <View>
+          </View>
+        ) : (
+          <View  style={styles.SyncImg}>
+            <TouchableOpacity 
+            // onPress={() => setDataSyncModalVisible(true)}
+            >
+              <CustomIcon
+                imageUrl={SyncImg}
+              // imageStyle={{
+              //   height: IconHeight,
+              //   width: IconWidth,
+              //   marginLeft: 7,
+              // }}
+              />
+            </TouchableOpacity>
+          </View>
+        )}   
             <View style={styles.titleView}>
               <View
                 style={{
@@ -674,4 +696,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     marginTop: 5,
   },
+    SyncImg: {
+ paddingHorizontal: 5, width: 30
+  }
 });
