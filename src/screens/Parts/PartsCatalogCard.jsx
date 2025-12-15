@@ -78,6 +78,25 @@ useEffect(() => {
   fetchWarehouseCode();
 }, []);
 
+
+const onDeletePress = (item) => {
+  setDeleteItem(item);
+  setPartsDeleteModal(true);
+};
+
+
+const onConfirmDeletePart = async () => {
+  try {
+    setPartDelLoader(true);
+    await handleDelete(deleteItem);
+    setPartsDeleteModal(false);
+  } catch (error) {
+    console.error('Error while deleting part:', error);
+  } finally {
+    setPartDelLoader(false);
+  }
+};
+
   return (
     <TouchableOpacity
       onPress={handlePartsDetails}
@@ -96,11 +115,19 @@ useEffect(() => {
         </View>
 
         <View style={styles.content}>
-          {ManufacturerDesc &&
+
+
+          {screenName === 'Registry' ? (
+            <Text style={[styles.title, { fontSize: sizes.title }]}>
+              {category}
+            </Text>
+          ) : (
             <Text style={[styles.title, { fontSize: sizes.title }]}>
               {ManufacturerDesc}
             </Text>
-          }
+          )}
+
+
 
           {manufactureCode &&
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
@@ -121,7 +148,7 @@ useEffect(() => {
 
               {screenName==="Registry" ? 
               <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              Extended Price : ${product?.extended_price}
+              Ext. Price  : ${product?.extended_price}
             </Text>
            :
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
@@ -147,7 +174,7 @@ useEffect(() => {
             <CartItemCounter
               handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
-              handleDelete={(item)=>{setDeleteItem(item); setPartsDeleteModal(true);}}
+              handleDelete={onDeletePress}
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
               item={product}
@@ -156,7 +183,7 @@ useEffect(() => {
             {partsDeleteModal && <ContactDeleteModal
               isDeleteModal={partsDeleteModal}
               closeModal={()=>setPartsDeleteModal(false)}
-              handleDeleteItem={()=>{setPartDelLoader(true); handleDelete(deleteItem)}}
+              handleDeleteItem={onConfirmDeletePart}
               deleteText={'Are you sure you want to delete the Part?'}
               deleteProgress={partDelLoader}
               deleteButtonText={Strings.DELETE}
