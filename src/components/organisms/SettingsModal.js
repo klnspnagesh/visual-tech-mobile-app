@@ -140,6 +140,10 @@ handleIsFromPinManager(true)
     }, 0);
   };
 
+  const handleOpenTextManagerModal = () => {
+  setTextManagerModal(true);
+};
+
   useEffect(() => {
     getTransData();
   }, [ModalVisible]);
@@ -245,7 +249,9 @@ handleIsFromPinManager(true)
             </View>
           </Pressable>
 
-          <Pressable onPress={() => setTextManagerModal(true)}>
+          <Pressable 
+          onPress={handleOpenTextManagerModal}
+          >
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}

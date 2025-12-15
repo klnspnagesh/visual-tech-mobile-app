@@ -23,6 +23,7 @@ import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../servi
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useFocusEffect } from '@react-navigation/native';
 import { notesTagsTypes } from '../../utils/constants';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const Registry = ({ navigation, route }) => {
   const { cartCounter, setCartCounter,handleBulkDataCartCounter } = useTabData()
@@ -33,7 +34,9 @@ const Registry = ({ navigation, route }) => {
   const [ProposalViewExpanded, setProposalViewExpanded] = useState(true);
   const [productData, setProductData] = useState([]);
   const [loading, setLoading] = useState(false);
- const [partDelLoader, setPartDelLoader] = useState(false);
+  const [partDelLoader, setPartDelLoader] = useState(false);
+   const [showMessage, setShowMessage] = useState('');
+   const [messageModalVisible, setMessageModalVisible] = useState(false);
 
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
@@ -186,6 +189,13 @@ const prepopulateCart = (apiData) => {
       }
     },[]);
 
+
+
+  const closeMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+  };
+
      const handleSave = async () => {
         if(Object.values(cartCounter || {}).length < 1) {
           return
@@ -219,9 +229,11 @@ const prepopulateCart = (apiData) => {
                 }
               )
             );
-          Alert.alert("Success", "Parts saved to cart successfully!",
+          // Alert.alert("Success", "Parts saved to cart successfully!",
+       setShowMessage('Parts saved to cart successfully!');
+       setMessageModalVisible(true);
             
-          );
+          // );
         } catch (err) {
           Alert.alert("Error", "Failed to save parts to cart.");
         } finally {
@@ -296,6 +308,14 @@ const prepopulateCart = (apiData) => {
           handleNavigation={handleNavigation}
         />
       )}
+
+        <ShowMessageModal
+          handleMessageModal={closeMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
 
     </View>
   );

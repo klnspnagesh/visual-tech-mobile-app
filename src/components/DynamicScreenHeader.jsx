@@ -15,6 +15,7 @@ import { getUserFromStorageAsync } from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import { notesTagsTypes } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
+import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 
 const { width } = Dimensions.get('window');
 
@@ -25,8 +26,10 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-     const { cartCounter} = useTabData()
-      const [loading, setLoading] = React.useState(false);
+  const { cartCounter} = useTabData()
+  const [loading, setLoading] = React.useState(false);
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   
 
 
@@ -101,22 +104,10 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
           }
           )
         );
+     setShowMessage('Parts saved to cart successfully!');
+     setMessageModalVisible(true);
 
-
-      // Clear state after success
-      Alert.alert("Success", "Parts saved to cart successfully!",
-         [
-        {
-          text: 'Cancel',
-          onPress: () => console.log('Cancel Pressed'),
-          style: 'cancel',
-        },
-        {
-          text: 'OK',
-          onPress: () => navigation.goBack(),
-        },
-      ],
-      );
+    
     } catch (err) {
       console.error(err);
       Alert.alert("Error", "Failed to save parts to cart.");
@@ -129,17 +120,22 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
      navigation.goBack();
   }
 
+  const closeMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    navigation.goBack();
+  };
   return (
     
     <View style={styles.header}>
-     <Pressable
-  onPress={handleBackPress}
-  hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-  style={({ pressed }) => [
-    styles.padding8,
-    pressed && styles.pressedOpacity, // 👈 opacity on press
-  ]}
->
+      <Pressable
+        onPress={handleBackPress}
+        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+        style={({ pressed }) => [
+          styles.padding8,
+          pressed && styles.pressedOpacity, // 👈 opacity on press
+        ]}
+      >
  
 
         <ArrowIcon
@@ -194,8 +190,17 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
               )}
             </Pressable>
         </View>
+          <ShowMessageModal
+          handleMessageModal={closeMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
       </View> 
+      
     </View>
+    
     
   )
 }

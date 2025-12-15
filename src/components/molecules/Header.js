@@ -286,6 +286,15 @@ const Header = ({
   };
 
 
+  const handleOpenSettingsModal = () => {
+  setSettingsModalVisible(true);
+  };
+
+  const handleOpenDataSyncModal = () => {
+  setDataSyncModalVisible(true);
+};
+
+
   return (
     <View>
       <View style={headerStyle}>
@@ -320,7 +329,7 @@ const Header = ({
               <Pressable
                hitSlop={styles.hitSlopAvatar}
                testID={ReusalbeComponentTestIds.homeTechnIcon} 
-               onPress={() => setSettingsModalVisible(true)}>
+                onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
                       size={30}
@@ -339,7 +348,7 @@ const Header = ({
               </Pressable>
               {!IsConnected &&
                 <Pressable
-                 onPress={() => setDataSyncModalVisible(true)}
+               onPress={handleOpenDataSyncModal}
                 >
                   <CustomIcon
                     imageUrl={SyncImg}

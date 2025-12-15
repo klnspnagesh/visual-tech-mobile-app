@@ -157,6 +157,11 @@ const AllTechnicians = ({route, navigation}) => {
   });
 };
 
+
+const handleGoBack = () => {
+  navigation.goBack();
+};
+
 const dataToRender =
   searchText.length > 0
     ? uniqueTechnicians(filteredTechnicianList)
@@ -168,7 +173,7 @@ return (
     <View>
       <View style={styles.secondView(orientation)}>
         <View style={styles.iconView}>
-          <Pressable onPress={() => navigation.goBack()}
+          <Pressable onPress={handleGoBack}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
              style={({ pressed }) => [
             {
