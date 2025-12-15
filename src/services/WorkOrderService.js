@@ -25,7 +25,7 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
-  const {isenabledTraining,handleEnabledTraining} = UseAppContext();
+ 
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -87,6 +87,7 @@ export const shareFun = async item => {
   const User = await getUserFromStorageAsync('EmpID');
   const Password = await getUserFromStorageAsync('pswd');
   const Company = await getUserFromStorageAsync('companyId');
+  const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
   const secretKeyforPin = secretKeys.secretPin;
   const encryptedPin = CryptoJS.AES.encrypt(
     Password,
@@ -103,10 +104,13 @@ export const shareFun = async item => {
   
   const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
+       const enabledTraining =
+     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+
   Share.share({
     message:
       Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/0`,
+      `#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`,
   }).catch();
 };
 

@@ -8,6 +8,7 @@ import {
   StatusBar,
   ScrollView,
   Platform,
+  Dimensions,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
@@ -25,18 +26,15 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { TOKEN, Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getModifiedWoByDate, getSpecificUserDetails, loginAsync} from '../../services/AuthService';
-import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { dropqueries } from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
-import LocationService from '../../services/LocationService';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
@@ -49,7 +47,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     handleUsePasswordLoginHide,
     isFromPinManager,
     handleIsFromPinManager,
-    isPinVerified,
     handleEnabledTraining,
     setUserDetails,
     handleCommunicationTab
@@ -57,11 +54,14 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
   const [value, setValue] = useState('');
-  const [attempts, setAttempts] = useState(0); // Track number of incorrect attempts
+  const [attempts, setAttempts] = useState(0);
   const [verifyFailed, setVerifyFailed] = useState(false);
   const [errText, seterrTxt] = useState('Login Passcode required');
   const [suberrText, setSubterrTxt] = useState('');
   const [storedUser, setStoredUser] = React.useState('');
+    const [isLandscape, setIsLandscape] = useState(
+      Dimensions.get('window').width > Dimensions.get('window').height,
+    );
 
   const codeLength = 4;
 
@@ -77,6 +77,24 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     return () => backHandler.remove();
   }, []);
 
+
+
+    useEffect(() => {
+      const handleOrientationChange = () => {
+        setIsLandscape(
+          Dimensions.get('window').width > Dimensions.get('window').height,
+        );
+      };
+  
+  
+      const subscription = Dimensions.addEventListener(
+        'change',
+        handleOrientationChange,
+      );
+      return () => {
+        subscription?.remove(); // Correct way to unsubscribe from Dimensions event
+      };
+    }, []);
 
   const handleLogout = async () => {
     await clearAllTableData();
@@ -105,7 +123,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
       const value = await getUserFromStorageAsync('communication_enable');
-      handleCommunicationTab(String(value) === "1")
+      handleCommunicationTab(value)
 
       setUserDetails(resp);
       setStoredUser(user);
@@ -205,15 +223,17 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
 
     handlePinCodeText();
   }, [value]);
-  // Clear the last entered character
+
+
+
   const handleDelete = () => {
     setValue(prev => prev.slice(0, -1)); // Remove the last character
   };
 
   const handleCancelButton = async () => {
-     const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-                routeCallBack(true,state)
-                handleIsFromPinManager(false)
+    const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
+    routeCallBack(true, state)
+    handleIsFromPinManager(false)
   };
   // Reset Pin to allow the user to set a new Pin
 
@@ -237,21 +257,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
             {row.map(num => (
               <TouchableOpacity
                 key={num}
-                style={{
-                  width: 60,
-                  height: 60,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  margin: 10,
-                  backgroundColor: 'transparent', // No background color
-                  borderRadius: 30,
-                  borderWidth: 2, // Add a border
-                  borderColor: 'gray', // Set border color
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.2,
-                  shadowRadius: 5,
-                }}
+                style={styles.textinputStyle}
                 onPress={() => setValue(prev => prev + num.toString())}>
                 <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
                   {num}
@@ -266,7 +272,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
 
   const refreshTokenFunction = async () => {
     try {
-      const network = await InternetConnectionCheck();
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -317,7 +322,14 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
 
   return (
     <View  edges={["bottom,left,right"]} style={{flex:1}}>
-    <ScrollView contentContainerStyle={{flexGrow:1}}>
+    <ScrollView 
+      scrollEnabled={isLandscape}
+        contentContainerStyle={[
+          styles.scrollViewContainer,
+          isLandscape,
+        ]}
+        bounces={false}
+    >
 
       <StatusBar
         translucent={true}
@@ -433,6 +445,25 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: 5,
   }),
+    scrollViewContainer: {
+      flexGrow: 1,
+      position: 'relative',
+    },
+  textinputStyle: {
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: 10,
+    backgroundColor: 'transparent',
+    borderRadius: 30,
+    borderWidth: 2,
+    borderColor: 'gray',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+  }
 });
 
 export default EnterPassCode;
