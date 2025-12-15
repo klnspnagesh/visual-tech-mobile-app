@@ -89,7 +89,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const state = UseAppContext();
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining,setUserDetails,handleCommunicationTab } =
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining,setUserDetails, handleCommunicationTab } =
     state;
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();

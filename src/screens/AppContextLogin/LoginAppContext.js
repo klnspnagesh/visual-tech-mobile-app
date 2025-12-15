@@ -87,6 +87,11 @@ const AppProvider = ({children}) => {
          payload:value
     });
   };
+  const handleCommunicationTab = (isVisible) => {
+    dispatch({type: 'SET_COMMUNICATION_TAB',
+            payload:isVisible
+        });
+  }
 
   const handleCommunicationTab = (isVisible) => {
     dispatch({type: 'SET_COMMUNICATION_TAB',

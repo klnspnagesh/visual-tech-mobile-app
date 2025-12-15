@@ -615,10 +615,7 @@ const navigateToCustomerScreen = () => {
                   },
                 });
               } else {
-                // navigation.goBack()
-                // return
-                // navigation.replace('BottomtabsNavigation', { screen: 'work order',params: {} });
-                  navigation.navigate('BottomtabsNavigation', {
+               navigation.navigate('BottomtabsNavigation', {
                   screen: 'work order',
                   params: {},
                   navigation: navigation,
