@@ -31,10 +31,10 @@ const useWorkflowAsyncStore = create(() => ({
       setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
     } catch (err) {
       console.error("fetchWorkflows error", err);
+    } finally { 
+      setUI.setLoading(false);
+      setUI.setInitialLoading(false);
     }
-
-    setUI.setLoading(false);
-    setUI.setInitialLoading(false);
   },
 
 
@@ -198,7 +198,6 @@ const useWorkflowAsyncStore = create(() => ({
               .localeCompare(String(b && b.work_order_workflow_id));
           });
 
-          draft.sectionOrderByLineNumber = sorted.map((s) => String(s.work_order_workflow_id));
         })
       );
     } catch (e) {

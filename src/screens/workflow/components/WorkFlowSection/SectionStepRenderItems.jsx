@@ -8,13 +8,9 @@ import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 const RecursiveStep = React.memo(
   ({
     node,
-    completeStepLevel,
-    handleCheckbox,
     navigation,
     route,
-    sono,
-    completeworkflowLevel,
-    backwardworkflowfun,
+    sono
   }) => {
     const hasChildren = node.children?.length > 0;
     const expanded = useWorkflowUIStore(state => state.expandedSteps[node.id]);
@@ -31,12 +27,9 @@ const RecursiveStep = React.memo(
           >
             <WorkFlowSteps
               stepId={node.id}
-              handleCheckbox={handleCheckbox}
               navigation={navigation}
               route={route}
               sono={sono}
-              completeStepLevel={completeStepLevel}
-              completeworkflowLevel={completeworkflowLevel}
             />
           </View>
         </TouchableOpacity>
@@ -48,13 +41,9 @@ const RecursiveStep = React.memo(
               <View style={styles.ChildrenStepsContainer} key={child.id}>
                 <RecursiveStep
                   node={child}
-                  completeStepLevel={backwardworkflowfun}
-                  handleCheckbox={handleCheckbox}
                   navigation={navigation}
                   route={route}
                   sono={sono}
-                  completeworkflowLevel={completeworkflowLevel}
-                  backwardworkflowfun={backwardworkflowfun}
                 />
                 <View style={WorkFlowStyles.labelGap} />
               </View>

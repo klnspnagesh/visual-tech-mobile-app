@@ -124,7 +124,7 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
        setInitialLoading(false);
       // setworkflows([]);
     }
-  }, [fetchWorkflows, setInitialLoading]);
+  }, [fetchWorkflows, initialLoading]);
 
 
 
@@ -407,12 +407,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     //methods
     handleWoStatusFun,
-    backwardworkflowfun,
     //state
 
-    //temp
-
-    handleCheckbox,
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
@@ -615,11 +611,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         <RecursiveStep
           key={item.id}  
           node={item}
-          handleCheckbox={handleCheckbox}
           navigation={navigation}
           route={route}
           sono={sono}
-          backwardworkflowfun={backwardworkflowfun}
         />
       );
     }, (prev, next) => prev.item.id === next.item.id); 
