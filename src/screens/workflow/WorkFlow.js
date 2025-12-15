@@ -124,7 +124,7 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
        setInitialLoading(false);
       // setworkflows([]);
     }
-  }, [fetchWorkflows, initialLoading]);
+  }, [fetchWorkflows, sono]);
 
 
 

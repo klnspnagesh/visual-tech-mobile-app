@@ -113,8 +113,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   } = route?.params;
 
   const orientation = HandleModeChange();
-  const routeDeatils = useRoute()
-  const uuid = useUuid();
   const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
@@ -169,7 +167,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setShowHideFields
   } = useTabData();
 
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -1824,7 +1821,6 @@ const CONTACT_SIZE = { avatar: 30 };
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-            uuid={uuid}
             referenceType={notesTagsTypes.work_order}
           />)}
 
