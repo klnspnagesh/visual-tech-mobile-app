@@ -26,7 +26,6 @@ import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 const { width } = Dimensions.get('window');
 
 const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName,partDelLoader,setPartDelLoader}) => {
-console.log(screenName,value,"screenName")
 const [wareHouseCode, setWareHouseCode] = useState(null);
   const [partsDeleteModal, setPartsDeleteModal] = useState(false);
  
@@ -45,7 +44,6 @@ const [wareHouseCode, setWareHouseCode] = useState(null);
     }),
     [isSmallScreen]
   );
-console.log( product,'productakjsdjasdhajsd')
   const ManufacturerDesc = product?.manufacturer_description ;
   const  itemType= product?.part_number ;
   const category = product?.description;

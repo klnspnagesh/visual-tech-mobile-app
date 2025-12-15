@@ -23,6 +23,9 @@ import db from '../sqlDatabase/SqliteMainDb';
 import Environment, { secretKeys } from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler} from '../components/MathTruncHandler';
+import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
+
+  const {isenabledTraining,handleEnabledTraining} = UseAppContext();
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -103,7 +106,7 @@ export const shareFun = async item => {
   Share.share({
     message:
       Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1`,
+      `#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/0`,
   }).catch();
 };
 

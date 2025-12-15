@@ -159,7 +159,6 @@ const prepopulateCart = (apiData) => {
   
   
         const deleteApiObj = await deletePartApi(delObj)
-        console.log(deleteApiObj,'deleteApiObjdeleteApiObjdeleteApiObj')
         if(Boolean(deleteApiObj)){
           setCartCounter({part_number: item?.part_number, operation: "REMOVE",})
           getPartsinCartList(false)

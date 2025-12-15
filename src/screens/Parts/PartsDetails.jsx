@@ -26,7 +26,6 @@ const PartsDetails = ({ navigation, route }) => {
   const isSmallScreen = width < 375;
   const fontSize = isSmallScreen ? 14 : 16;
   const sectionTitleSize = isSmallScreen ? 16 : 18;
-console.log(partDetails,'partDetailspartDetails')
 
   return (
     <View style={styles.container}>

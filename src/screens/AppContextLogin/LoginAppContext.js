@@ -93,11 +93,6 @@ const AppProvider = ({children}) => {
         });
   }
 
-  const handleCommunicationTab = (isVisible) => {
-    dispatch({type: 'SET_COMMUNICATION_TAB',
-            payload:isVisible
-        });
-  }
 
   return (
     <AppContext.Provider

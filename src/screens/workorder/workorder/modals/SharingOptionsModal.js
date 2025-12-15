@@ -99,12 +99,6 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                         {url}
                       </Text>
                     </View>
-                    {/* <TextInput
-                      editable={false}
-                      value={url}
-                      // style={styles.SharelinkTextinput}
-                      style={[styles.SharelinkTextinput]}
-                    /> */}
                   </Pressable>
                   <Pressable
                     onPress={() => handleCopyToClipboard(url)}
