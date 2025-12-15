@@ -18,14 +18,18 @@ export async function processSocketWorkOrderData({
   setExpandedSteps,
   setWorkOrderList,
   setServiceOrderNotes,
-  setworkodrDetailsTags
+  setworkodrDetailsTags,
+  customerId,
+  additionalContacts,
+  setAdditionalContacts,
 }) {
 const workflows = useWorkflowDataStore.getState().workflows;
 const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflows;
   if (
     fetchFlag &&
     Array.isArray(workOrderData) &&
-    workOrderData[0]?.tableName !== 'work_order_equipment'
+    workOrderData[0]?.tableName !== 'work_order_equipment' &&
+    workOrderData[0]?.tableName !== 'contact'
   ) {
     const workOrderId = workOrderData?.[0]?.[0]?.work_order_id || workOrderData?.[0]?.work_order_id ;
     if (parseInt(workOrderId) !== parseInt(sono) && workOrderData[0]?.tableName !== 'equipment') return;
@@ -127,6 +131,18 @@ const workOrderId = workOrderData[0].work_order_id
           return [...existingEquipmentList, newEquipment];
         });
       }
+  } else if (workOrderData[0]?.tableName === 'contact' &&
+    workOrderData[0]?.operation === 'UPDATE'
+  ) {
+    const updatedContact = workOrderData[0]?.objects[0];
+    const contactId = updatedContact?.contact_id;
+    if (additionalContacts?.some(c => c.customer_id == customerId)) {
+      setAdditionalContacts(
+        Array.isArray(additionalContacts)
+          ? additionalContacts.map(c => (c.contact_id === contactId ? updatedContact : c))
+          : additionalContacts
+      );
+    }
   } else{
   }
 }

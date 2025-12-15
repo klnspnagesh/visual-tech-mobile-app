@@ -8,11 +8,12 @@ import { EventRegister } from "react-native-event-listeners";
 
 export default function TopSocketSyncHandler({
     sono,
+    customerId
 }) {
 
     const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
     const { setWorkOrderList, expandedSteps,
-        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags } = useTabData();
+        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts} = useTabData();
     // ------------- State -------------
 
     useEffect(() => {
@@ -70,6 +71,9 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       setWorkOrderList,
       setServiceOrderNotes,
       setworkodrDetailsTags,
+      customerId,
+      additionalContacts,
+      setAdditionalContacts,
     });
   } catch (error) {
     console.error("Error in handleSocketUpdate:", error);
