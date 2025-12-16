@@ -218,7 +218,7 @@ const Loginstyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
      padding: orientation === Varaitions.LANDSCAPE ? '10%' : 0,
-     height: orientation === Varaitions.LANDSCAPE ? 0 : '35%'
+     height: orientation === Varaitions.LANDSCAPE ? 0 : '33%'
   
   }),
   welcomeStyles: { height: '8%', justifyContent: 'center', alignItems: 'center' },
