@@ -176,7 +176,6 @@ const prepopulateCart = (apiData) => {
   
     // 🔹 Manual input handler
     const handleManualChange = useCallback((item, inputValue) => {
-     
       // If cleared or zero → collapse back
       if (inputValue === '' || inputValue === '0') {
          setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:0 })
@@ -200,7 +199,6 @@ const prepopulateCart = (apiData) => {
         if(Object.values(cartCounter || {}).length < 1) {
           return
         }
-    
         try {
           const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
           const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
@@ -218,7 +216,6 @@ const prepopulateCart = (apiData) => {
           await Promise.all(
               Object.entries(cartCounter).map(([part_number, item]) => {
                   if(item?.isChange) {     
-
                     addPartToCartApi({
                       itemno:part_number,
                       qtyshipped: item.count,
@@ -229,8 +226,7 @@ const prepopulateCart = (apiData) => {
                 }
               )
             );
-          // Alert.alert("Success", "Parts saved to cart successfully!",
-       setShowMessage('Parts saved to cart successfully!');
+       setShowMessage(Strings.SAVEDSUCCESSFULLY);
        setMessageModalVisible(true);
             
           // );
