@@ -52,6 +52,8 @@ import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
@@ -311,6 +313,46 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     getcustName();
   }, []);
 
+  const handleAddEquipmentPress = () => {
+  const currentRoute = route?.params;
+
+  const commonParams = {
+    sono: currentRoute?.sono,
+    jobStatus: currentRoute?.jobStatus,
+    custNo: currentRoute?.custNo,
+    customerName: currentRoute?.customerName,
+    interfacenumber:
+      currentRoute?.route?.params?.interfacenumber ||
+      currentRoute?.interfacenumber,
+    customerDesc:
+      currentRoute?.route?.params?.customerDesc ||
+      currentRoute?.customerDesc,
+    work_order_workflow_id:
+      currentRoute?.route?.params?.work_order_workflow_id || 0,
+    workorder_step_id: 0,
+    pageName: currentRoute?.pageName,
+  };
+
+  if (custEquipCount > 0 || workOrderList?.length > 0) {
+    SubNavigation({
+      to: ADDEQUIPMENT,
+      navigation,
+      params: commonParams,
+    });
+  } else {
+    SubNavigation({
+      to: CREATEEQUIPMENT,
+      navigation,
+      params: {
+        ...commonParams,
+        equipment_id: 0,
+        type: 'Add',
+      },
+    });
+  }
+};
+
+
   return (
     <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
@@ -318,10 +360,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           <View style={styles.threeViews}>
             <View style={styles.backButtonView}>
               <TouchableOpacity onPress={handleBackButton}>
-                <Image
-                  source={require('../../assets/Images/Backimg.png')}
-                  style={styles.backButtonIcon(iconSize)}
-                />
+                <ArrowIcon width={28} height={28} />
               </TouchableOpacity>
             </View>
             <View style={styles.titleView}>
@@ -342,71 +381,21 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             <View style={styles.cameraIcon}>
               <View>
                 <View style={styles.Addbutton}>
-                  <Pressable
-                    style={({pressed}) => ({
-                      opacity: pressed ? 0.4 : 1,
-                    })}
-                    onPress={() => {
-                      route = route?.params;
-                      if (custEquipCount > 0 || workOrderList?.length > 0) {
-                        SubNavigation({
-                          to: ADDEQUIPMENT,
-                          navigation: navigation,
-                          params: {
-                            sono: route?.sono,
-                            jobStatus: route?.jobStatus,
-                            custNo: route?.custNo,
-                            customerName: route?.customerName,
-                            interfacenumber:
-                              route?.route?.params?.interfacenumber ||
-                              route?.interfacenumber,
-                            customerDesc:
-                              route?.route?.params?.customerDesc ||
-                              route?.customerDesc,
-                            work_order_workflow_id:
-                              route?.route?.params?.work_order_workflow_id || 0,
-                            workorder_step_id: 0,
-                            pageName: route?.pageName,
-                            // creation_type: 'Duplicate',
-                            // route: route,
-                            // from_screen: route?.from_screen,
-                          },
-                        });
-                      } else {
-                        SubNavigation({
-                          to: CREATEEQUIPMENT,
-                          navigation: navigation,
-                          params: {
-                            equipment_id: 0,
-                            sono: route?.sono,
-                            jobStatus: route?.jobStatus,
-                            custNo: route?.custNo,
-                            customerName: route?.customerName,
-                            interfacenumber:
-                              route?.route?.params?.interfacenumber ||
-                              route?.interfacenumber,
-                            customerDesc:
-                              route?.route?.params?.customerDesc ||
-                              route?.customerDesc,
-                            work_order_workflow_id:
-                              route?.route?.params?.work_order_workflow_id || 0,
-                            workorder_step_id: 0,
-                            type: 'Add',
-                            // refreshnewEquipment: refreshnewEquipment,
-                            pageName: route?.pageName,
-                          },
-                        });
-                      }
-                    }}>
-                    <Image
-                      source={require('../../assets/Images/Addimg.png')}
-                      style={{
-                        width: IconSizes.SEMISMALL,
-                        height: IconSizes.SEMISMALL,
-                        resizeMode: 'contain',
-                      }}
-                    />
-                  </Pressable>
+             <Pressable
+  style={({ pressed }) => ({
+    opacity: pressed ? 0.4 : 1,
+  })}
+  onPress={handleAddEquipmentPress}
+>
+  <Image
+    source={require('../../assets/Images/Addimg.png')}
+    style={{
+      width: IconSizes.SEMISMALL,
+      height: IconSizes.SEMISMALL,
+      resizeMode: 'contain',
+    }}
+  />
+</Pressable>
                 </View>
               </View>
             </View>
@@ -637,7 +626,7 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '5%',
+    width: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -656,11 +645,9 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
-    // backgroundColor: 'red',
-    // width: (WINDOWWIDTH * 50) / 100,
   }),
   backButtonIcon: iconSize => ({
-    marginTop: 2,
+    // marginTop: 2,
     width: increaseIconSize(IconSizes.LARGE, iconSize),
     height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
@@ -673,5 +660,10 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     marginTop: 5,
+  },
+    backButtonView: {
+    width: 30,
+     justifyContent: 'center',
+    alignItems: 'center',
   },
 });

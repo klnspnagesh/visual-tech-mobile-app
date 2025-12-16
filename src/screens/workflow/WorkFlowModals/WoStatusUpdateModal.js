@@ -113,11 +113,11 @@ const WoStatusUpdateModal = ({
 
   const handleChangeStatusFun = async (newstatus, action) => {
     let res;
-
+    const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
       setLoading(true);
 
-      if (newstatus === 'COMPL' || newstatus === 'Completed') {
+      if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
           let res = null;
@@ -137,6 +137,10 @@ const WoStatusUpdateModal = ({
             handleNewStatusPush(res);
             handleModal(!modalVisible);
             handleWorkFlowHeaderModal();
+            EventRegister.emit(
+            'Wo status change',
+            newstatus,
+          );
           }
           setLoading(false);
         } else {
@@ -149,8 +153,7 @@ const WoStatusUpdateModal = ({
           );
 
           if (
-            newstatus === 'COMPL' ||
-            (newstatus === 'Completed')
+            matchedStatus == 1
             //  &&
             // !getWorkflowComplete(workflows)
           ) {
