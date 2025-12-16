@@ -1,3 +1,4 @@
+import { initialState } from "./LoginAppContext";
 
 const Reducer = (state,action) =>{
     switch (action.type){
@@ -92,6 +93,8 @@ const Reducer = (state,action) =>{
       return {
         ...state, isCommunicationTabEnable: action.payload
       }
+    case 'RESET_APP_CONTEXT_STATE':
+      return initialState
         default:
             return state;
     }
