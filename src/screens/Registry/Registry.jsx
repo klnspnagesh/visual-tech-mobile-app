@@ -114,13 +114,7 @@ const prepopulateCart = (apiData) => {
 
     try {
       const res = await getRegistryDataAync(PartsObj);
-      if(res.length > 0) {
-        setProductData(res);
-        prepopulateCart(res)
-      } else {
-        setProductData([]);
-        handleBulkDataCartCounter({type:"RESET_CART"})
-      }
+      await handleCartResponse(res)
     } catch (error) {
     }
     finally {
@@ -128,6 +122,15 @@ const prepopulateCart = (apiData) => {
     }
   };
 
+  const handleCartResponse = (response) => {
+   if(response?.length > 0) {
+        setProductData(response);
+        prepopulateCart(response)
+      } else {
+        setProductData([]);
+        handleBulkDataCartCounter({type:"RESET_CART"})
+      }
+  }
 
   useFocusEffect(
     useCallback(() => {

@@ -3,7 +3,7 @@ import reducer from './Reducer';
 
 const AppContext = createContext();
 
-const initialState = {
+export const initialState = {
   hasPin: false,
   logoutModalStatus: false,
   resetPin: false,
@@ -93,6 +93,11 @@ const AppProvider = ({children}) => {
         });
   }
 
+  const handleResetAppContext = () => {
+    dispatch({
+      type: 'RESET_APP_CONTEXT_STATE'
+    });
+  }
 
   return (
     <AppContext.Provider
@@ -113,7 +118,8 @@ const AppProvider = ({children}) => {
         handleSetInitialLogin,
         handleEnabledTraining,
         setUserDetails,
-        handleCommunicationTab
+        handleCommunicationTab,
+        handleResetAppContext
       }}>
       {children}
     </AppContext.Provider>

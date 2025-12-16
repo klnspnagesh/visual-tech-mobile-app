@@ -34,6 +34,7 @@ import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -195,7 +196,7 @@ useEffect(() => {
           <View>
             <CustomText
               txtStyle={styles.woNameText(fontSize)}
-              text={`${item?.name || ''} #${item?.interface_number ? item?.interface_number : item?.work_order_id}`}
+              text={`${item?.name || ''} #${item?.interface_number ? MathTruncHandler(item?.interface_number) : MathTruncHandler(item?.work_order_id)}`}
             />
           </View>
 

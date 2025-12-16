@@ -321,7 +321,7 @@ useEffect(() => {
         <Search
           onChangeText={handleSearchChange}
           placeholder={Strings.SEARCHDYNAMICCUST}
-          width={'83%'}
+          width={'80%'}
           height={SearchDimensions.HEIGHT}
           inputStyle={styles.searchInputStyle}
           borderBottomWidth={3}
@@ -440,7 +440,8 @@ const styles = StyleSheet.create({
   searchView: {
     marginTop: 4,
     flexDirection: 'row',
-    paddingHorizontal: 8
+    paddingHorizontal: 4,
+    alignSelf:'center'
   },
   row: {
     flexDirection: 'row',
