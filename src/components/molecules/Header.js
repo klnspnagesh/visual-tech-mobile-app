@@ -1,10 +1,10 @@
 import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
-  TouchableOpacity,
   View,
   ActivityIndicator,
   Keyboard,
+  Pressable,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -200,7 +200,8 @@ const Header = ({
 
     if (headerText === Strings.FILEROOM) {
       return (
-        <TouchableOpacity
+        <Pressable
+          hitSlop={styles.hitSlopAvatar}
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
@@ -217,7 +218,7 @@ const Header = ({
               }}
             />
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     }
 
@@ -239,17 +240,23 @@ const Header = ({
     return (
       <View style={styles.mainView}>
         {createWOEnable === true && (
-          <TouchableOpacity testID = 'woCreation' onPress={handlePress}>
+          <Pressable 
+          hitSlop={styles.hitSlopAvatar}
+          testID = 'woCreation' 
+           style={({ pressed }) => ({
+                opacity: pressed ? 0.5 : 1,
+              })}
+          onPress={handlePress}>
             <View style={styles.addWoImg}>
               <AddIcon
                 width={avatariconSizeValue}
                 height={avatariconSizeValue}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
         )}
 
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
@@ -258,7 +265,7 @@ const Header = ({
             });
           }}>
           <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   };
@@ -280,12 +287,22 @@ const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
 
+  const handleOpenSettingsModal = () => {
+  setSettingsModalVisible(true);
+  };
+
+  const handleOpenDataSyncModal = () => {
+  setDataSyncModalVisible(true);
+};
+
+
   return (
     <View>
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
           {hideSettings || tracker || iconStatus ? (
-            <TouchableOpacity
+            <Pressable
+             hitSlop={styles.hitSlopAvatar}
               onPress={() => {
                 Keyboard.dismiss();
                 SubNavigation({
@@ -307,10 +324,13 @@ const handleSyncPress = () => {
                 imageUrl={BackArrowIcon}
                 imageStyle={styles.settingsIcon(22, 22)}
               />
-            </TouchableOpacity>
+            </Pressable>
           ) : (
             <View style={styles.mainView}>
-              <TouchableOpacity testID={ReusalbeComponentTestIds.homeTechnIcon} onPress={() => setSettingsModalVisible(true)}>
+              <Pressable
+               hitSlop={styles.hitSlopAvatar}
+               testID={ReusalbeComponentTestIds.homeTechnIcon} 
+                onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
                       size={30}
@@ -326,12 +346,18 @@ const handleSyncPress = () => {
                     height={avatariconSizeValue}
                   />
                 )}
-              </TouchableOpacity>
-                <CommonSyncIcon
+              </Pressable>
+              {!IsConnected &&
+                <Pressable
+               onPress={handleOpenDataSyncModal}
+                >
+                  <CommonSyncIcon
                   isConnected={IsConnected}
                   onPress={handleSyncPress}
                   containerStyle={styles.SyncImg}
                 />   
+                </Pressable>
+              }
               {(isSyncing || getIsWriting) && (
   <View>
     <ActivityIndicator size={SMALL} />
@@ -345,12 +371,13 @@ const handleSyncPress = () => {
             styles.headerVTStyle,
             workOder ? {marginLeft: '0%'} : {marginLeft: 0},
           ]}>
-          <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
+          <Pressable
+           onPress={() => expandAllWorkOrdersHandle()}>
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}
               text={headerText}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
       </View>
@@ -375,7 +402,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-     marginTop: 2,
+    marginTop: 2,
     height: 40,
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},
@@ -427,6 +454,7 @@ const styles = StyleSheet.create({
    
   addWoImg: {marginRight: 10},
   syncImg: {height: 28, width: 28, marginLeft: 5},
+  hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30}
 });
 
 export default Header;

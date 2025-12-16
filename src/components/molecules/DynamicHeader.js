@@ -2,7 +2,6 @@ import React, {useState,useEffect} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Pressable,
   Alert,
@@ -83,7 +82,7 @@ const DynamicHeader = ({
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,statusData,setStatusData,showHideFields} = useTabData();
+  const {woDetails,setWoDetails,statusData,setStatusData,showHideFields} = useTabData();
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
@@ -120,6 +119,7 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
+            setWoDetails({...woDetails, status: statusData[0]?.status})
           } else {
             setStatusData({});
           }
@@ -519,19 +519,26 @@ const navigateToCustomerScreen = () => {
       case Strings.WODETAIL:
         return (
           <View style={styles.buttonContainerStyle}>
-            <TouchableOpacity testID={WorkOrderTestIds.WoEdit} onPress={navigateToEditWorkOrderHandler}>
+            <Pressable      
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+            testID={WorkOrderTestIds.WoEdit}
+             onPress={navigateToEditWorkOrderHandler}
+             >
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 style={styles.ellipsStyle(iconSize)} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         );
 
       case Strings.MEDIACENTER2:
         return (
           <View style={styles.buttonContainerStyle}>
-            <TouchableOpacity testID={WorkOrderTestIds.woHeaderAttachmentAddIcon} onPress={handleAttachModal}>
+            <Pressable
+             hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+             testID={WorkOrderTestIds.woHeaderAttachmentAddIcon}
+              onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         );
       
@@ -540,7 +547,7 @@ const navigateToCustomerScreen = () => {
            <View
               pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}
               style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
-              <TouchableOpacity
+              <Pressable
                 testID={WorkflowsTestIds.addWorkflowsButton}
                 onPress={navigateToAddWorkflowScreen}
                 style={{ paddingRight: 7 }}>
@@ -553,7 +560,7 @@ const navigateToCustomerScreen = () => {
                     statusData?.complete_status == 1
                   )}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
         )
 
@@ -625,15 +632,20 @@ const navigateToCustomerScreen = () => {
     <>
     <View>
       <View style={styles.threeViews(orientation)}>
-     <View style={styles.backButtonView}>
-          <TouchableOpacity 
-            testID='WoDetails'
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-            onPress={backNavigationHandler}>
+        <View style={styles.backButtonView}>
+            <Pressable
+              testID='WoDetails'
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              onPress={backNavigationHandler}
+              style={({ pressed }) => [
+                {
+                  opacity: pressed ? 0.5 : 1,   // 🔥 opacity effect
+                }
+              ]}
+            >
             <ArrowIcon width={28} height={28} />
-          </TouchableOpacity>
-
-         <CommonSyncIcon
+          </Pressable>
+           <CommonSyncIcon
             isConnected={isConnected}
             onPress={handleSyncPress}
             containerStyle={styles.SyncImg}
@@ -643,8 +655,11 @@ const navigateToCustomerScreen = () => {
         <View style={styles.titileView}> 
          
         {config && (
-          <TouchableOpacity testID={WorkOrderTestIds.woNameOnHeader} onPress={config.onPress}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', }}>    
+          <Pressable
+           testID={WorkOrderTestIds.woNameOnHeader} 
+           onPress={config.onPress}
+           >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 numberOfLines={1}
                 style={[
@@ -662,13 +677,17 @@ const navigateToCustomerScreen = () => {
                 {config.labelSuffix}
               </Text>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         )}
         </View>
         
         <View style={styles.filterMainTop}>
         <RenderTitleAction/>
-          <Pressable onPress={getActionOnHeader}  testID={WorkflowsTestIds.wfActionHeaderDots}>
+   
+          <Pressable 
+           hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
+          onPress={getActionOnHeader} 
+          testID={WorkflowsTestIds.wfActionHeaderDots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -680,15 +699,16 @@ const navigateToCustomerScreen = () => {
 
       <View style={styles.woView}>
         <View style={styles.direction}>
-          <TouchableOpacity
+          <Pressable
+          hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
           testID={WorkOrderTestIds.woHeaderCustName}
-            onPress={navigateToCustomerScreen}>
+          onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>
               {route?.customerName || route?.custName}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View>
           <Text

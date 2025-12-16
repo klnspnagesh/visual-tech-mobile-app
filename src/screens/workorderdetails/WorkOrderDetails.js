@@ -8,6 +8,7 @@ import {
   StyleSheet,
   RefreshControl,
   Dimensions,
+  Pressable,
 } from 'react-native';
 import {
   Collapse,
@@ -1106,7 +1107,7 @@ const CONTACT_SIZE = { avatar: 30 };
             isExpanded={!DetailsExpanded}
             onToggle={toggleInfoHandler}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={InfoExpandHandler}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -1124,9 +1125,10 @@ const CONTACT_SIZE = { avatar: 30 };
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={mapUrlHandler}
                         disabled={!mapUrl}
+                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
                       >
                         <View style={Workorderstyles.locationIconFigma(iconSize)}>
                           <LocationIcon
@@ -1135,11 +1137,12 @@ const CONTACT_SIZE = { avatar: 30 };
                             style={{ color: iconColor }}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
 
                       {communicationEnable === true && (
-                        <TouchableOpacity
-                          onPress={phoneLink}>
+                        <Pressable
+                          onPress={phoneLink}
+                           hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
                           <View style={{ marginRight: 8 }}>
                             <PhoneIcon
                               width={iconSizeValue}
@@ -1147,10 +1150,10 @@ const CONTACT_SIZE = { avatar: 30 };
                               style={{ color: Colors.black }}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
                       {communicationEnable === true && (
-                        <TouchableOpacity
+                        <Pressable
                           onPress={navigateToCommuncation}
                           style={{ marginRight: 8 }}>
                           <View>
@@ -1159,11 +1162,11 @@ const CONTACT_SIZE = { avatar: 30 };
                               height={iconSizeValue}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
 
                       {isInMemoryBoard ? (
-                        <TouchableOpacity
+                        <Pressable
                           testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
                           onPress={memoryBoardToggleHandler}
                           style={{ marginRight: 5 }}>
@@ -1171,9 +1174,9 @@ const CONTACT_SIZE = { avatar: 30 };
                             width={iconSizeValue}
                             height={iconSizeValue}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       ) : (
-                        <TouchableOpacity
+                        <Pressable
                           testID={WorkOrderTestIds.WoDetailsMemBoard}
                           onPress={addMeomoryboardHandler}> 
                           <MemoryBoardIcon
@@ -1181,12 +1184,12 @@ const CONTACT_SIZE = { avatar: 30 };
                             width={iconSizeValue}
                             height={iconSizeValue}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
                     </View>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.detailsMainView}>
@@ -1340,7 +1343,7 @@ const CONTACT_SIZE = { avatar: 30 };
                       </Text>
                     </View>
                   )}
-                  <TouchableOpacity
+                  <Pressable
                     testID={WorkOrderTestIds.woTagAddButton}
                     onPress={addTagHandler}
                     >
@@ -1357,7 +1360,7 @@ const CONTACT_SIZE = { avatar: 30 };
                         style={{ color: Colors.black, marginLeft: 3 ,marginTop:1}}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
 
@@ -1469,12 +1472,12 @@ const CONTACT_SIZE = { avatar: 30 };
                       </View>
                     )}
                     {expanded && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={collapseImagesHandler}
                         style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
                       >
                         <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
                   </View>
                 )}
@@ -1500,7 +1503,7 @@ const CONTACT_SIZE = { avatar: 30 };
                     }}>
                     {WoTechinicians.map((item) => (
                       <View key={item?.id} style={WoDetailsStyles.techsView}>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={()=>handleTechnicianModal(item)}>
                           <View style={WoDetailsStyles.techsborderView}>
                               <View style={styles.avatarMainView}>
@@ -1521,7 +1524,7 @@ const CONTACT_SIZE = { avatar: 30 };
                               {item?.name}
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     ))}
                   </View>
@@ -1534,7 +1537,7 @@ const CONTACT_SIZE = { avatar: 30 };
             isExpanded={!ContactsExpanded}
             onToggle={toggleContactExpand}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={contactexpandHandler}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -1566,7 +1569,7 @@ const CONTACT_SIZE = { avatar: 30 };
                     </TouchableOpacity>
                   {/* )} */}
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
               <CollapseBody>
                 <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
@@ -1627,12 +1630,12 @@ const CONTACT_SIZE = { avatar: 30 };
             isExpanded={!EquipmentsExpanded}
             onToggle={toggleEquipmentExpand}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={equipmentExpandHandler}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
-                    <TouchableOpacity
+                    <Pressable
                       testID='EqptList'
                       onPress={navigateToEquipmentScreen}>
                       <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
@@ -1641,7 +1644,7 @@ const CONTACT_SIZE = { avatar: 30 };
                           height={iconSizeValue}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.EQUIPMENTS}{' '}
@@ -1656,7 +1659,7 @@ const CONTACT_SIZE = { avatar: 30 };
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
                       {createEqpenable === true && (
-                        <TouchableOpacity testID={EquipmentTestIds.woEquipmentPlus}
+                        <Pressable testID={EquipmentTestIds.woEquipmentPlus}
                           onPress={handleEquipmentNavigation}>
                           <Icon
                             name={Strings.ADDPLUS}
@@ -1664,12 +1667,12 @@ const CONTACT_SIZE = { avatar: 30 };
                             color={Colors.shadow}
                             style={WoDetailsStyles.iconStyle}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
                     </View>
                   )}
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.searchTop}></View>
@@ -1727,12 +1730,12 @@ const CONTACT_SIZE = { avatar: 30 };
             onToggle={toggleNotesExpand}>
             <CollapseHeader>
               <View style={WoDetailsStyles.notes}>
-                <TouchableOpacity
+                <Pressable
                   onPress={noteExpandHandler}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>
-                      <TouchableOpacity 
+                      <Pressable 
                         testID='woDetailsNotes'
                         onPress={navigateToNotes}>
                         <View
@@ -1742,7 +1745,7 @@ const CONTACT_SIZE = { avatar: 30 };
                             height={iconSizeValue}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.NOTES}{' '}
@@ -1757,7 +1760,7 @@ const CONTACT_SIZE = { avatar: 30 };
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          <TouchableOpacity testID={WorkOrderTestIds.woNotesAddIcon}
+                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
                             onPress={handleNotesModal}>
                             <Icon
                               name={Strings.ADDPLUS}
@@ -1765,12 +1768,12 @@ const CONTACT_SIZE = { avatar: 30 };
                               color={Colors.shadow}
                               style={WoDetailsStyles.iconStyle}
                             />
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     )}
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </CollapseHeader>
             <CollapseBody>
@@ -1810,12 +1813,12 @@ const CONTACT_SIZE = { avatar: 30 };
               isExpanded={!CommunicationsExpanded}
               onToggle={toggleCommunicationExpand}>
               <CollapseHeader>
-                <TouchableOpacity
+                <Pressable
                   onPress={communicationExpandHandler}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
-                      <TouchableOpacity
+                      <Pressable
                         >
                         <View
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
@@ -1825,7 +1828,7 @@ const CONTACT_SIZE = { avatar: 30 };
                             color={'black'}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.COMMUNICATION}
@@ -1834,7 +1837,7 @@ const CONTACT_SIZE = { avatar: 30 };
                     </View>
                     {statusData?.complete_status != 1 && (
                       <View style={WoDetailsStyles.communicationadd}>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={handleCommuncationTypeModal}>
                           <Icon
                             name={Strings.ADDPLUS}
@@ -1842,11 +1845,11 @@ const CONTACT_SIZE = { avatar: 30 };
                             color={Colors.shadow}
                             style={WoDetailsStyles.iconStyle}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     )}
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </CollapseHeader>
               <CollapseBody>
               </CollapseBody>

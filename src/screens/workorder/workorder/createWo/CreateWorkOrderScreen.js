@@ -2,9 +2,9 @@ import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -36,6 +36,8 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -109,12 +111,17 @@ useEffect(() => {
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
         <View style={[styles.backButtonView, { flexDirection: 'row', alignItems: 'center' }]}>
-          <TouchableOpacity
+          <Pressable
+            hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+
             onPress={() => {
               navigation.goBack();
-            }}>
+            }}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.6 : 1,
+            })}>
             <ArrowIcon width={28} height={28} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
              <CommonSyncIcon
             isConnected={isConnected}
@@ -131,7 +138,7 @@ useEffect(() => {
         style={styles.borderLine}
       />
 
-      <TouchableOpacity
+      <Pressable
         style={{alignItems: 'center', alignSelf: 'flex-start'}}
         onPress={() => {
           SubNavigation({
@@ -172,7 +179,7 @@ useEffect(() => {
             </View>
           </View>
         </View>
-      </TouchableOpacity>
+      </Pressable>
 
       <View style={styles.descView}>
         <Text style={styles.descTextView(fontSize)}>{Strings.DUPLICATEWODESC}</Text>
@@ -188,7 +195,7 @@ useEffect(() => {
     <WorkOrderSkeleton />
   ) : (
     data?.map((item, index) => (
-      <TouchableOpacity
+      <Pressable
         key={item.id}
         style={styles.centeredView}
         onPress={() => DuplicateWo(item)}>
@@ -196,7 +203,7 @@ useEffect(() => {
           <View>
             <CustomText
               txtStyle={styles.woNameText(fontSize)}
-              text={`${item?.name || ''} #${item?.interface_number ? item?.interface_number : item?.work_order_id}`}
+              text={`${item?.name || ''} #${item?.interface_number ? MathTruncHandler(item?.interface_number) : MathTruncHandler(item?.work_order_id)}`}
             />
           </View>
 
@@ -228,7 +235,7 @@ useEffect(() => {
             </View>
           </View>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     ))
   )}
 </ScrollView>

@@ -71,6 +71,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
+import CreateWoSaveDiscardModal from '../../workorder/workorder/modals/CreateWoSaveDiscardModal';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -108,6 +109,8 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const [dataChanged, setdataChanged] = useState(false);
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -139,7 +142,7 @@ const onChangeTextHandler = (text, item) => {
       ...prevValidationErrors,
       [item.name]: false,
     }));
-
+    setdataChanged(true);
     return updatedFields;
   });
 };
@@ -153,6 +156,7 @@ const onChangeTextHandler = (text, item) => {
     });
     handleAddFieldDateModal();
     setcustAdditionalFields(updatedFields);
+    setdataChanged(true);
   };
 
   const getSelectedFieldDate = () => {
@@ -260,6 +264,7 @@ const onChangeTextHandler = (text, item) => {
               }}
               heightHandlerValues={heightHandlerValues}
               isDisabled={handleDisabledAdditionalField(item)}
+              setdataChanged={setdataChanged}
             />
           </View>
         ) : (
@@ -686,6 +691,7 @@ const fetchFormattedPhone = async (contactList) => {
     ...prev,
     [field]: formattedText,
   }));
+  setdataChanged(true);
 };
 
   const handleCustomerContacts = () => {
@@ -703,12 +709,14 @@ const fetchFormattedPhone = async (contactList) => {
   const handleCustPrimaryContact = (item) => {
     setCustPrimaryContact(item || {});
     setCustomerData({...customerData, contact_id: item?.contact_id});
+    setdataChanged(true);
   }
 
   const deletePrimaryContact = () => {
     setCustPrimaryContact({});
     setCustomerData({ ...customerData, contact_id: null });
     closeContactDeleteModal();
+    setdataChanged(true);
   }
 
   const openContactDeleteModal = () => {
@@ -728,6 +736,23 @@ const fetchFormattedPhone = async (contactList) => {
     handleEditDetails(custPrimaryContact);
   }
 
+  const handleBackNavigation = () => {
+    if (dataChanged) {
+      setDiscardModalVisible(true);
+    } else if (!spinnerSave) {
+      navigation.goBack();
+    }
+  };
+
+  const handleDiscardButton = () => {
+    closeDiscardModal();
+    navigation.goBack();
+  };
+
+  const closeDiscardModal = () => {
+    setDiscardModalVisible(false);
+  };
+
   return (
     
     <View
@@ -740,11 +765,7 @@ const fetchFormattedPhone = async (contactList) => {
         <TouchableOpacity
           testID={CustomerTestIds.custEditBackButton}
           disabled={Boolean(activeDropdownId) || spinnerSave}
-          onPress={() => {
-            if (!spinnerSave) {
-              navigation.goBack();
-            }
-          }}
+          onPress={handleBackNavigation}
           style={{opacity: spinnerSave ? 0.1 : 1 }}>
           <View
             style={{
@@ -1334,6 +1355,15 @@ const fetchFormattedPhone = async (contactList) => {
         deleteButtonText={Strings.REMOVE}
         deleteProgressButtonText={Strings.REMOVE1}
       />)}
+      {discardModalVisible && (
+        <CreateWoSaveDiscardModal
+          isVisible={discardModalVisible}
+          onClose={closeDiscardModal}
+          route={route}
+          navigation={navigation}
+          handleDiscardButton={handleDiscardButton}
+        />
+      )}
     </KeyboardAvoidingView>
     </View>
   );

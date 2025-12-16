@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Pressable } from 'react-native';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import Colors from '../../utils/Colors';
@@ -22,16 +22,22 @@ const AiEnableDisableHandler = ({
           {aiLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} />
           ) : (
-            <TouchableOpacity testID={ModalTestIds.multiModalAiIcon} onPress={aiHandler} disabled={disabled}>
+            <Pressable 
+                hitSlop={{ top: 25, bottom: 25, left: 25, right: 0}} 
+            testID={ModalTestIds.multiModalAiIcon} 
+            onPress={aiHandler} disabled={disabled}>
               <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
-            </TouchableOpacity>
+            </Pressable>
           )}
         </View>
       )}
       {showCloseButton && (
-        <TouchableOpacity testID={ModalTestIds.multiModalCloseIcon} onPress={handleCancelButton}>
+        <Pressable 
+         hitSlop={{ top: 25, bottom: 25, left: 10, right: 25}} 
+        testID={ModalTestIds.multiModalCloseIcon} 
+        onPress={handleCancelButton}>
           <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-        </TouchableOpacity>
+        </Pressable>
       )}
     </View>
   );
