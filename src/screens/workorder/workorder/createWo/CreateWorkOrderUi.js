@@ -114,6 +114,7 @@ import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisab
 import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
+import CommonSyncIcon from './CommonSyncIcon';
 
 
 let previousDate = new Date();
@@ -160,7 +161,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [aiEnable, setAienable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
-  const SyncImg = require('../../../../assets/Images/syncImg.png');
   const ContextData = WorkOrderUseContext();
 
  
@@ -2059,26 +2059,11 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
             </View>
 
           </TouchableOpacity>
-  {isConnected ? (
-            <View>
-               </View>
-              ) : (
-                <View  style={styles.SyncImg}>
-                   <TouchableOpacity 
-                  //  onPress={() => setDataSyncModalVisible(true)}
-                   >
-                  <CustomIcon
-                    imageUrl={SyncImg}
-                    
-                    // imageStyle={{
-                    //   height: IconHeight,
-                    //   width: IconWidth,
-                    // 
-                    // }}
-                  />
-                </TouchableOpacity>
-                </View>
-              )}   
+          <CommonSyncIcon
+            isConnected={isConnected}
+            onPress={() => setDataSyncModalVisible(true)}
+            containerStyle={styles.SyncImg}
+          />   
           <View style={CreateWoUiStyles.woNumView}>
             <TouchableOpacity
               onPress={() => expandAllWoSectionsHandle()}

@@ -52,10 +52,9 @@ import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
-import CustomIcon from '../../components/atoms/CustomIcon';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
-  const SyncImg = require('../../assets/Images/syncImg.png');
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -327,25 +326,12 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                 />
               </TouchableOpacity>
             </View>
-            {isConnected ? (
-          <View>
-          </View>
-        ) : (
-          <View  style={styles.SyncImg}>
-            <TouchableOpacity 
-            // onPress={() => setDataSyncModalVisible(true)}
-            >
-              <CustomIcon
-                imageUrl={SyncImg}
-              // imageStyle={{
-              //   height: IconHeight,
-              //   width: IconWidth,
-              //   marginLeft: 7,
-              // }}
-              />
-            </TouchableOpacity>
-          </View>
-        )}   
+
+            <CommonSyncIcon
+            isConnected={isConnected}
+            onPress={() => setDataSyncModalVisible(true)}
+            containerStyle={styles.SyncImg}
+          />   
             <View style={styles.titleView}>
               <View
                 style={{

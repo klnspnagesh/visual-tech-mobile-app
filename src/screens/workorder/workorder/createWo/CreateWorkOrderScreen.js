@@ -34,8 +34,7 @@ import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
-import CustomIcon from '../../../../components/atoms/CustomIcon';
-const SyncImg = require('../../../../assets/Images/syncImg.png');
+import CommonSyncIcon from './CommonSyncIcon';
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -114,25 +113,11 @@ useEffect(() => {
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
-              {isConnected ? (
-            <View>
-               </View>
-              ) : (
-                <View  style={styles.SyncImg}>
-                   <TouchableOpacity 
-                  //  onPress={() => setDataSyncModalVisible(true)}
-                   >
-                  <CustomIcon
-                    imageUrl={SyncImg}
-                    // imageStyle={{
-                    //   height: IconHeight,
-                    //   width: IconWidth,
-                    //   marginLeft: 7,
-                    // }}
-                  />
-                </TouchableOpacity>
-                </View>
-              )}   
+             <CommonSyncIcon
+            isConnected={isConnected}
+            onPress={() => setDataSyncModalVisible(true)}
+            containerStyle={styles.SyncImg}
+          />   
         <View style={styles.headerView(orientation)}>
           <Text style={styles.headerTextView(fontSize)}>
             {Strings.CREATE_WO}

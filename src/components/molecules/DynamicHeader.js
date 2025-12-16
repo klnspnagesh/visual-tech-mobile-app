@@ -71,8 +71,7 @@ import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import CustomIcon from '../atoms/CustomIcon';
-const SyncImg = require('../../assets/Images/syncImg.png');
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 const DynamicHeader = ({
   route,
   navigation,
@@ -629,25 +628,12 @@ const navigateToCustomerScreen = () => {
             onPress={backNavigationHandler}>
             <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
-           {isConnected ? (
-            <View>
-               </View>
-              ) : (
-                <View  style={styles.SyncImg}>
-                   <TouchableOpacity 
-                  //  onPress={() => setDataSyncModalVisible(true)}
-                   >
-                  <CustomIcon
-                    imageUrl={SyncImg}
-                    // imageStyle={{
-                    //   height: IconHeight,
-                    //   width: IconWidth,
-                    //   marginLeft: 7,
-                    // }}
-                  />
-                </TouchableOpacity>
-                </View>
-              )}        
+
+         <CommonSyncIcon
+            isConnected={isConnected}
+            onPress={() => setDataSyncModalVisible(true)}
+            containerStyle={styles.SyncImg}
+          />   
         </View>
          
         <View style={styles.titileView}> 

@@ -61,6 +61,7 @@ import { generateUuidGlobal } from '../../services/Uuid';
 import { CustomerTestIds } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
  
  
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -585,26 +586,11 @@ const renderNameView = useCallback(
         <Pressable style={styles.backButtonView} onPress={handleBackPress}>
     <ArrowIcon width={26} height={26} />
   </Pressable>
-        {isConnected ? (
-          <View>
-          </View>
-        ) : (
-          <View  style={styles.SyncImg}
-         >
-            <TouchableOpacity 
-            // onPress={() => setDataSyncModalVisible(true)}
-            >
-              <CustomIcon
-                imageUrl={SyncImg}
-              // imageStyle={{
-              //   height: IconHeight,
-              //   width: IconWidth,
-              //   marginLeft: 7,
-              // }}
-              />
-            </TouchableOpacity>
-          </View>
-        )}   
+        <CommonSyncIcon
+            isConnected={isConnected}
+            onPress={() => setDataSyncModalVisible(true)}
+            containerStyle={styles.SyncImg}
+          />   
   {/* FIXED CENTERED TITLE */}
   <View style={[styles.centerContainer,{width : orientation === Varaitions.LANDSCAPE
               ? WINDOWHEIGHT * 0.9-100
