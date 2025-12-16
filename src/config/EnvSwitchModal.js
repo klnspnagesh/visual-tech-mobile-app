@@ -14,6 +14,7 @@ import { FlexProps, FontsFamily, JustifyContentProps } from '../utils/Values';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import Strings from '../utils/Strings';
 import { VERSION } from '@env';
+import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 const MODES = [
   {
@@ -36,6 +37,7 @@ const MODES = [
 const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
   const [showEnvOptions, setShowEnvOptions] = useState(false);
   const [currentMode, setCurrentMode] = useState('production');
+   const {handleResetAppContext} = UseAppContext()
 
   useEffect(() => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
@@ -48,6 +50,7 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
     setCurrentMode(mode);
     onSelectMode(mode)
     alert(`Switched to ${mode} mode`);
+    handleResetAppContext()
     onClose();
   };
 

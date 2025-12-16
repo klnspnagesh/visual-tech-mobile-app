@@ -82,7 +82,7 @@ const DynamicHeader = ({
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,statusData,setStatusData,showHideFields} = useTabData();
+  const {woDetails,setWoDetails,statusData,setStatusData,showHideFields} = useTabData();
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
@@ -118,6 +118,7 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
+            setWoDetails({...woDetails, status: statusData[0]?.status})
           } else {
             setStatusData({});
           }

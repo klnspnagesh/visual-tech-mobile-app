@@ -191,7 +191,7 @@ const [showDots, setShowDots] = useState(false);
                getEquipmentTags();
       }
     }
-  }, [section]);
+  }, [section,getFlagForSocketRender]);
 
   useFocusEffect(useCallback(()=>{
      getEquipmentTags();

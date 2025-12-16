@@ -8,6 +8,7 @@ import {
   StatusBar,
   ScrollView,
   Platform,
+  Dimensions,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
@@ -105,7 +106,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
       const value = await getUserFromStorageAsync('communication_enable');
-      handleCommunicationTab(String(value) === "1")
+      handleCommunicationTab(value)
 
       setUserDetails(resp);
       setStoredUser(user);
@@ -306,6 +307,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     } catch (error) { }
   };
 
+
   const loginViaPasscode = () => {
     handleEnabledTraining(false);
     LogoutNavigation({
@@ -317,7 +319,13 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
 
   return (
     <View  edges={["bottom,left,right"]} style={{flex:1}}>
-    <ScrollView contentContainerStyle={{flexGrow:1}}>
+    <ScrollView 
+     scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        contentContainerStyle={
+          styles.scrollViewContainer
+        }
+        bounces={false}
+    >
 
       <StatusBar
         translucent={true}
@@ -433,6 +441,16 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: 5,
   }),
+    scrollViewContainer: {
+      flexGrow: 1,
+      position: 'relative',
+    },
+    scrollViewContainerLandscape: {
+      flexGrow: 1,
+      // flexDirection: FlexProps.DIRECTIONROW,
+      // justifyContent: JustifyContentProps.CONTENTCENTER,
+      // alignItems: alignProps.ITEMSCENTER,
+    },
 });
 
 export default EnterPassCode;
