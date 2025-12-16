@@ -2034,6 +2034,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
     setcustomerContact('');
     setWorkOrderData({...workOrderData, contact_id: 0});
     handleContactDeleteModal();
+    setdataChanged(true);
   }
 
   return (
@@ -3476,6 +3477,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                             heightHandlerValues
                                           }
                                           isDisabled={handleDisabledAdditionalField(item)}
+                                          setdataChanged={setdataChanged}
                                         />
                                       </View>
                                     ) : (
