@@ -35,6 +35,7 @@ import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import CommonSyncIcon from './CommonSyncIcon';
+import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -48,7 +49,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(25, iconSize);
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
-
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const getWorkOrdersList = React.useCallback(async () => {
     setLoading(true);
     try {
@@ -101,7 +102,9 @@ useEffect(() => {
     setCustID(item?.customer_id);
     setinterfaceNo(item?.interface_number);
   };
-
+ const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
@@ -115,7 +118,7 @@ useEffect(() => {
         </View>
              <CommonSyncIcon
             isConnected={isConnected}
-            onPress={() => setDataSyncModalVisible(true)}
+            onPress={handleSyncPress}
             containerStyle={styles.SyncImg}
           />   
         <View style={styles.headerView(orientation)}>
@@ -243,6 +246,11 @@ useEffect(() => {
           totalItem={selectedObj}
         />
       )}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
     </View>
   );
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Dimensions } from 'react-native';
 import {
   FontsValues,
@@ -23,8 +23,8 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import CustomIcon from '../../components/atoms/CustomIcon';
-const SyncImg = require('../../assets/Images/syncImg.png');
+import DataSyncModal from '../../components/organisms/DataSyncModal';
+import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 const CreateEQHeader = ({
   route,
   title,
@@ -33,10 +33,12 @@ const CreateEQHeader = ({
   spinnerSave,
   handleScanDataFun,
   isDropodownOpen,
+  navigation
 }) => {
    const { eqptScanLoading} = useTabData();
   const { fontSize, iconSize } = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
+    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   let orientation = HandleModeChange();
 
   const isConnected = useIsConnected();
@@ -58,7 +60,9 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
   React.useEffect(() => {
     getcustName();
   }, []);
-
+   const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
   return (
     <View style={{ width: '100%' }}>
       <View
@@ -73,25 +77,11 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
               <TouchableOpacity testID='createEqpt' onPress={handleBackFun} disabled={eqptScanLoading}>
                 <ArrowIcon width={28} height={28} />
               </TouchableOpacity>
-               {isConnected ? (
-            <View>
-               </View>
-              ) : (
-                <View style={{paddingHorizontal:5,width:30}}>
-                   <TouchableOpacity 
-                  //  onPress={() => setDataSyncModalVisible(true)}
-                   >
-                  <CustomIcon
-                    imageUrl={SyncImg}
-                    // imageStyle={{
-                    //   height: IconHeight,
-                    //   width: IconWidth,
-                    //   marginLeft: 7,
-                    // }}
-                  />
-                </TouchableOpacity>
-                </View>
-              )}       
+              <CommonSyncIcon
+                          isConnected={isConnected}
+                          onPress={handleSyncPress}
+                          containerStyle={styles.SyncImg}
+                        />       
             </View>
           </View>
 
@@ -156,6 +146,11 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
         </View>
         <View style={styles.bottomLine(orientation)} />
       </View>
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
     </View>
   );
 };

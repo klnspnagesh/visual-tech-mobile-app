@@ -54,6 +54,7 @@ import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../../components/organisms/DataSyncModal';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
@@ -79,6 +80,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [workflowId, setWorkflowId] = React.useState('');
   const [workOrderAttachments] = React.useState('');
   const [woViewExpanded] = React.useState(true);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
@@ -312,7 +314,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   React.useEffect(() => {
     getcustName();
   }, []);
-
+ const handleSyncPress = () => {
+  setDataSyncModalVisible(true);   
+};
   return (
     <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
@@ -329,7 +333,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
 
             <CommonSyncIcon
             isConnected={isConnected}
-            onPress={() => setDataSyncModalVisible(true)}
+            onPress={handleSyncPress}
             containerStyle={styles.SyncImg}
           />   
             <View style={styles.titleView}>
@@ -615,6 +619,11 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           workOrderAttachments={workOrderAttachments}
           SetActiveObject={SetWoImage}
         />}
+         {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
       </View>
     </View>
   );

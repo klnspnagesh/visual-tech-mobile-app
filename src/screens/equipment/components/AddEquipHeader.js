@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   FlexProps,
   FontsFamily,
@@ -26,7 +26,8 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import CustomIcon from '../../../components/atoms/CustomIcon';
-const SyncImg = require('../../../assets/Images/syncImg.png');
+import CommonSyncIcon from '../../workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../../../components/organisms/DataSyncModal';
 const AddEquipHeader = ({
   uiBackHandler,
   route,
@@ -34,10 +35,15 @@ const AddEquipHeader = ({
   bulkSave,
   pageName,
   creation_type,
+  navigation
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
    const isConnected = useIsConnected();
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+   const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
   return (
     <View style={styles.container}>
       <View style={[styles.threeViews,{ flexDirection: 'row', alignItems: 'center' }]}>
@@ -55,25 +61,11 @@ const AddEquipHeader = ({
               style={styles.backbutton(iconSize)}
             /> */}
           </TouchableOpacity>
-             {isConnected ? (
-            <View>
-               </View>
-              ) : (
-                <View style={{width:20}}>
-                   <TouchableOpacity 
-                  //  onPress={() => setDataSyncModalVisible(true)}
-                   >
-                  <CustomIcon
-                    imageUrl={SyncImg}
-                    // imageStyle={{
-                    //   height: IconHeight,
-                    //   width: IconWidth,
-                   
-                    // }}
-                  />
-                </TouchableOpacity>
-                </View>
-              )}       
+          <CommonSyncIcon
+            isConnected={isConnected}
+            onPress={handleSyncPress}
+            containerStyle={styles.SyncImg}
+          />   
         </View>
         
         <View style={styles.titleView(pageName)}>
@@ -110,8 +102,15 @@ const AddEquipHeader = ({
         </Text>
       </View>
       <View style={styles.bottomLine} />
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
     </View>
+    
   );
+  
 };
 
 export default AddEquipHeader;

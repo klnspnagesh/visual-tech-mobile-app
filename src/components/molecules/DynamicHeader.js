@@ -72,6 +72,7 @@ import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../organisms/DataSyncModal';
 const DynamicHeader = ({
   route,
   navigation,
@@ -97,7 +98,8 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState(route?.woName)
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
-
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+ 
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
@@ -616,7 +618,9 @@ const navigateToCustomerScreen = () => {
                 });
               }
   }
-  
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
   return (
     <>
     <View>
@@ -631,7 +635,7 @@ const navigateToCustomerScreen = () => {
 
          <CommonSyncIcon
             isConnected={isConnected}
-            onPress={() => setDataSyncModalVisible(true)}
+            onPress={handleSyncPress}
             containerStyle={styles.SyncImg}
           />   
         </View>
@@ -787,6 +791,11 @@ const navigateToCustomerScreen = () => {
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
     </>
   );
 }

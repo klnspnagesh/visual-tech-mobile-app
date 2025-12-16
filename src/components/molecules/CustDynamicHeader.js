@@ -62,6 +62,7 @@ import { CustomerTestIds } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../organisms/DataSyncModal';
  
  
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -81,9 +82,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [custEquipCount, setCustEquipCount] = useState(0);
   const [libraryExpanded, setLibraryExpanded] = useState(true);
- 
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const isConnected = useIsConnected();
- const SyncImg = require('../../assets/Images/syncImg.png');
   const { width, height } = useWindowDimensions();
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
  
@@ -578,7 +578,9 @@ const renderNameView = useCallback(
         return null;
     }
   };
- 
+   const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
   return (
     <>
       <View style={styles.subView}>
@@ -588,7 +590,7 @@ const renderNameView = useCallback(
   </Pressable>
         <CommonSyncIcon
             isConnected={isConnected}
-            onPress={() => setDataSyncModalVisible(true)}
+            onPress={handleSyncPress}
             containerStyle={styles.SyncImg}
           />   
   {/* FIXED CENTERED TITLE */}
@@ -664,6 +666,11 @@ const renderNameView = useCallback(
           RecVideo={RecVideo}
           cameraFlip={videoSwitch}
         />
+          {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
     </>
   );
 };

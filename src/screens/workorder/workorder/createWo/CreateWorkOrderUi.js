@@ -115,6 +115,7 @@ import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
+import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 
 
 let previousDate = new Date();
@@ -161,6 +162,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [aiEnable, setAienable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const ContextData = WorkOrderUseContext();
 
  
@@ -2037,7 +2039,9 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
     setWorkOrderData({...workOrderData, contact_id: 0});
     handleContactDeleteModal();
   }
-
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
   return (
     <>
       <View
@@ -2061,7 +2065,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
           </TouchableOpacity>
           <CommonSyncIcon
             isConnected={isConnected}
-            onPress={() => setDataSyncModalVisible(true)}
+            onPress={handleSyncPress}
             containerStyle={styles.SyncImg}
           />   
           <View style={CreateWoUiStyles.woNumView}>
@@ -3687,6 +3691,11 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         deleteButtonText={Strings.REMOVE}
         deleteProgressButtonText={Strings.REMOVE1}
       />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
     </>
   );
 };

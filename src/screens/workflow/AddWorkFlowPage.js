@@ -104,7 +104,8 @@ import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
 import CustomIcon from '../../components/atoms/CustomIcon';
-const SyncImg = require('../../assets/Images/syncImg.png');
+import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../../components/organisms/DataSyncModal';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     workflows,
@@ -140,7 +141,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [trigger, setTrigger] = useState(false);
   const [preNotesEdit, setPreNotesEdit] = useState({});
   const [isArrowDown, setIsArrowDown] = useState(false);
-  
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const combinedWorkflowsRef = useRef([]);
   const dragOccurredRef = useRef(false);
 
@@ -1233,7 +1234,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   };
 
   let previousOffset = 0;
-
+ const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
   return (
     <View style={styles.mainView}>
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
@@ -1260,16 +1263,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                     </View>
                   </TouchableOpacity>
 
-                  {!isConnected && (
-                    <TouchableOpacity
-                      // onPress={() => setDataSyncModalVisible(true)}
-                      style={{ marginLeft: 6 }}   // 👈 controls closeness
-                    >
-                      <CustomIcon imageUrl={SyncImg} 
-                      
-                      />
-                    </TouchableOpacity>
-                  )}
+                  <CommonSyncIcon
+                    isConnected={isConnected}
+                    onPress={handleSyncPress}
+                    containerStyle={styles.SyncImg}
+                  />   
                 </View>
 
                  
@@ -1434,6 +1432,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View></View>
       </Modal>)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />}
     </View>
   );
 };

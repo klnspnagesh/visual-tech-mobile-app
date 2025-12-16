@@ -35,8 +35,6 @@ import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
-
-const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
@@ -46,6 +44,7 @@ import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 
 const Header = ({
   IconWidth,
@@ -277,7 +276,9 @@ const Header = ({
       return nameArray[0].substring(0, 2);
     }
   };
-
+const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
 
   return (
     <View>
@@ -326,22 +327,11 @@ const Header = ({
                   />
                 )}
               </TouchableOpacity>
-              {IsConnected ? (
-                <View></View>
-              ) : (
-                <TouchableOpacity 
-                onPress={() => setDataSyncModalVisible(true)}
-                >
-                  <CustomIcon
-                    imageUrl={SyncImg}
-                    imageStyle={{
-                      height: IconHeight,
-                      width: IconWidth,
-                      marginLeft: 7,
-                    }}
-                  />
-                </TouchableOpacity>
-              )}
+                <CommonSyncIcon
+                  isConnected={IsConnected}
+                  onPress={handleSyncPress}
+                  containerStyle={styles.SyncImg}
+                />   
               {(isSyncing || getIsWriting) && (
   <View>
     <ActivityIndicator size={SMALL} />
