@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   Image,
   ScrollView,
   StyleSheet,
   Dimensions,
+  Pressable,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
@@ -14,7 +14,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import ColorModal from '../../workorderdetails/ColorModal';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
@@ -637,7 +636,7 @@ const handleEquipNav = () => {
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
-      <TouchableOpacity testID='EqprCard'
+      <Pressable testID='EqprCard'
         style={{ width: '100%', alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {
@@ -663,11 +662,11 @@ const handleEquipNav = () => {
               </Text>
 
               {eqptmanualCount > 0 && (
-                <TouchableOpacity onPress={handleManualPress}>
+                <Pressable onPress={handleManualPress}>
                   <View style={{ paddingHorizontal: 5 }}>
                     <AnchorIcon width={25} height={25} />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               )}
             </View>
             
@@ -678,7 +677,7 @@ const handleEquipNav = () => {
               }>
               {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({ ...item, type: 'EQUIPMENT' });
@@ -688,10 +687,10 @@ const handleEquipNav = () => {
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               ) : (
-                <TouchableOpacity
+                <Pressable
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                   }}>
@@ -702,18 +701,18 @@ const handleEquipNav = () => {
                       height={iconSizeValue}
                     />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               )}
                 <View style={EquipmentStyles.memoView}>
-                 <TouchableOpacity onPress={handleEquipInfoPress}>
+                 <Pressable onPress={handleEquipInfoPress}>
                     <EquipinfoIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
                       style={{marginRight:5}}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
              </View>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => {
                   setColorModalVisible(true);
                   setServiceId(woId || route?.params?.sono);
@@ -727,7 +726,7 @@ const handleEquipNav = () => {
                     style={{ color: Colors.black, marginLeft: 3 }}
                   />
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
             <View
@@ -810,12 +809,12 @@ const handleEquipNav = () => {
                                                     </View>
                                                   )}
                                                   {expanded && (
-                                                    <TouchableOpacity
+                                                    <Pressable
                                                       onPress={() => setExpanded(false)}
                                                       style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
                                                     >
                                                       <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                                    </TouchableOpacity>
+                                                    </Pressable>
                                                   )}
               </View>
             </View>
@@ -830,7 +829,7 @@ const handleEquipNav = () => {
                 }}>
 
                 {galleryAttachments.map((item, index) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={index}
                     onPress={() => NavigateToImage(item, index)}
                     onLongPress={() => HandleAttachmentDeleteModal(item)}
@@ -887,7 +886,7 @@ const handleEquipNav = () => {
                          ''
                       )}
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </View>
             )}
@@ -896,7 +895,7 @@ const handleEquipNav = () => {
 
           
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
     {ColorModalVisible && (<ColorModal
             handlecolorModal={() => setColorModalVisible(false)}

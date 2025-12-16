@@ -13,13 +13,9 @@ import {
   FontsFamily,
   FlexProps,
   JustifyContentProps,
-  IconSizes,
   increaseFontSize,
-  increaseIconSize,
-  alignProps,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   CREATEEQUIPMENT,
   TOP_TABS_NAVIGATION,
@@ -477,14 +473,13 @@ const renderNameView = useCallback(
         }
       ]}
     >
-       <Text numberOfLines={1} style={styles.title1(fontSize)}>
+      <Text numberOfLines={1} style={styles.title1(fontSize)}>
         {item?.name}{item?.interface_number && (
         <Text numberOfLines={1} style={styles.title2(fontSize)}>
           ({item?.interface_number})
         </Text>
       )}
-      </Text>
-
+      </Text> 
     </View>
   ),
   [orientation, fontSize, isTablet]
@@ -548,7 +543,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24} style={styles.titleView}/>
+            <EditPencilIcon width={24} height={24}/>
           </Pressable>
         );
  
@@ -700,21 +695,13 @@ title2: fontSize => ({
   backButtonView: {
     height: 30,
      width:30,
-    //  paddingHorizontal:5,
-    //  width:'8%',
     alignSelf:'center',
     justifyContent:'center'
   },
-rowContainer: {
-  height: 30,
-  flex: 1,
-},
 iconsView: {
   height: 30,
   width:30,
   justifyContent: 'center',
-  // alignSelf: 'center',
-    // paddingHorizontal: 4,
 },
   centerContainer: {
   height: 30,
@@ -722,11 +709,7 @@ iconsView: {
 custSettingsView: {
     height: 24,
     width: 24,
-    // marginRight: 10,
   },
-  titleView:{
-    // marginRight: 10,
-  }
 });
  
  

@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Alert,
   FlatList,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import {
   increaseFontSize,
@@ -217,7 +217,7 @@ useEffect(() => {
 
   const renderCustomer = ({ item }) => (
     <View style={styles.main}>
-      <TouchableOpacity
+      <Pressable
         activeOpacity={0.6}
         onPress={() => handleCustomerPress(item)}
         delayPressIn={0}
@@ -228,7 +228,7 @@ useEffect(() => {
           <View style={styles.avatarSubView}>
             <View style={styles.avatarNameView}>
               <View style={{ flexDirection: 'row' }}>
-                <TouchableOpacity>
+                <Pressable>
                   <View>
                     <View style={styles.mainView}>
                       <View style={styles.mainView2}>
@@ -243,7 +243,7 @@ useEffect(() => {
                       </View>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
 
                 <View style={{ marginLeft: 3, marginTop: 5 }}>
                   {item?.name &&
@@ -290,18 +290,26 @@ useEffect(() => {
             </View>
           </View>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 
   return (
     <View style={styles.safeView} pointerEvents={custSearchLoad ? 'none' : 'auto'}>
       <View style={styles.secondView}>
-        <TouchableOpacity onPress={goBackFun}>
+        <Pressable
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          onPress={goBackFun}
+          style={({ pressed }) => [
+            {
+              opacity: pressed ? 0.5 : 1, // 👈 opacity effect
+            },
+          ]}
+        >
           <View style={styles.iconView}>
             <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
           </View>
-        </TouchableOpacity>
+        </Pressable>
         <View style={styles.addcust}>
           <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
         </View>
@@ -326,7 +334,7 @@ useEffect(() => {
           automationTestId={WorkOrderTestIds.allCustSearchInput}
         />
 
-        <TouchableOpacity testID={WorkOrderTestIds.allCustSearchButton} onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad}>
+        <Pressable testID={WorkOrderTestIds.allCustSearchButton} onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad}>
           {!custSearchLoad ? (
             <View style={styles.searchButton}>
               <Text style={styles.searchButtonText}>Search</Text>
@@ -336,7 +344,7 @@ useEffect(() => {
               <ActivityIndicator size="small" color={Colors.white} />
             </View>
           )}
-        </TouchableOpacity>
+        </Pressable>
  
       </View>
 

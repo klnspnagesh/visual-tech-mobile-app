@@ -23,6 +23,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import EquipIcon from '../../assets/Images/equipment.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import ClipBoardIcon from '../../assets/Images/clipboard.svg';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -62,7 +63,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                   color: 'black',
                   paddingHorizontal: 5,
                 }}>
-                Work Order #{item.interface_number}
+                Work Order #{MathTruncHandler(item.interface_number) || MathTruncHandler(item.work_order_id)}
               </Text>
             </View>
             <View>

@@ -3,11 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
   Linking,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
@@ -117,7 +117,7 @@ const CustomerModal = ({
       onRequestClose={closeCustomerModal}
       propagateSwipe={true}
       visible={custModalVisible}>
-      <TouchableOpacity
+      <Pressable
         style={CustomerModalStyles.mainView}
         onPress={closeCustomerModal}>
         <View style={{width: '100%'}}>
@@ -163,10 +163,11 @@ const CustomerModal = ({
                     />
                   </View>
                   <View style={{marginTop: 3}}>
-                    <TouchableOpacity
+                    <Pressable
+                      hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
                       onPress={() => handleCustomerCloseModal()}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
                 {primaryContact_note?.note?.trim()?.length > 0 && (
@@ -189,7 +190,7 @@ const CustomerModal = ({
                       marginTop: 4,
                     }}>
                     {communicationEnable === true && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => {
                           Linking.openURL(`tel:${telephone?.telephone}`);
                         }}>
@@ -218,10 +219,10 @@ const CustomerModal = ({
                             style={{marginLeft: 4}}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
                     {communicationEnable === true && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                             screen: Strings.COMMUNICATION,
@@ -252,9 +253,9 @@ const CustomerModal = ({
                             style={{marginLeft: 4}}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => {
                         closeCustomerModal();
                         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -292,14 +293,14 @@ const CustomerModal = ({
                           style={{marginLeft: 8}}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </View>
           </TouchableWithoutFeedback>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };
@@ -323,5 +324,4 @@ const styles = StyleSheet.create({
   lableStyles: {
     color: Colors.black,
   }
- 
 });

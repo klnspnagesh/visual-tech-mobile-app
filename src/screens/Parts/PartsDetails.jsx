@@ -20,13 +20,13 @@ const { width } = Dimensions.get('window');
 const PartsDetails = ({ navigation, route }) => {
 
   const partDetails = route?.params
+  console.log(partDetails,'partDetailspartDetails')
   const { iconSize } = useFontSize();
   const btnSizeValue = increaseIconSize(20, iconSize);
 
   const isSmallScreen = width < 375;
   const fontSize = isSmallScreen ? 14 : 16;
   const sectionTitleSize = isSmallScreen ? 16 : 18;
-
 
   return (
     <View style={styles.container}>
@@ -50,8 +50,9 @@ const PartsDetails = ({ navigation, route }) => {
           { label: 'Part Number', value: partDetails?.part_number },
           { label: 'Description', value: partDetails?.description },
           { label: 'Manufacturer Code', value: partDetails?.manufacturer_code },
-           { label: 'Manufacturer Description', value: partDetails?.manufacturer_description },
+          { label: 'Manufacturer Description', value: partDetails?.manufacturer_description },
           { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
+          { label: 'Extended Price', value: `US$${partDetails?.extended_price ?? 0}` },
           { label: 'Quantity On Hand', value: `${partDetails?.quantity_on_hand} in Stock` },
         ].map((field, index) => (
           <View key={index} style={styles.fieldRow}>
