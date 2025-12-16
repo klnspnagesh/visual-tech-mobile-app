@@ -1,5 +1,5 @@
 import React, {useRef,useState} from 'react';
-import {View, Modal, TouchableOpacity,StyleSheet} from 'react-native';
+import {View, Modal, TouchableOpacity,StyleSheet, Platform} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -88,7 +88,7 @@ const device = cameraFlip ? frontCamera : backCamera;
               exifData?.ImageHeight,
               'JPEG',
               80,
-              cameraFlip ? -90 : 0,
+              cameraFlip ? Platform.OS === 'ios' ? 0 : -90 : 0,
             ) // 0 = no forced rotation
               .then(async resizedImage => {
                 const imageData = {

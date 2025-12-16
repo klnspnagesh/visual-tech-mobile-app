@@ -114,10 +114,10 @@ const Mediacenter = ({ route, navigation }) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-          [String(user_id), loggedInSponsor],
+          [MathTruncHandler(user_id), loggedInSponsor],
           async (_, results) => {
             try {
-              if (results.rows.length > 0) {
+              // if (results.rows.length > 0) {    
                 let memoryNoteData = [];
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
@@ -129,9 +129,9 @@ const Mediacenter = ({ route, navigation }) => {
                 let res = await fetchSingeResultSet(filteredData);
                 setmemoryBoardNote(res);
                 setLoading(false);
-              } else {
-                console.log('No records found in recent_view');
-              }
+              // } else {
+              //   console.log('No records found in recent_view');
+              // }
             } catch (innerErr) {
               console.error('Error inside SQL success callback:', innerErr);
               setLoading(false);

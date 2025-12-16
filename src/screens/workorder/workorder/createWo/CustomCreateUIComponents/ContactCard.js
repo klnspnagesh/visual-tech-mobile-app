@@ -13,7 +13,7 @@ import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
 import { alignProps, increaseIconSize, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
-import { BOTTOM_TAB_NAVIGATION, getCountryCodeFromName } from '../../../../../utils/constants';
+import { BOTTOM_TAB_NAVIGATION } from '../../../../../utils/constants';
 import Strings from '../../../../../utils/Strings';
 import { WoDetailsStyles } from '../../../../workorderdetails/WoDetailsStyles';
 import CreateWoUiStyles from '../CreateWoUiStyles';
@@ -92,11 +92,24 @@ const handlePhoneIcon = async () => {
 
 
 
-  const handleChatIcon = () => {
-    navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-      screen: Strings.COMMUNICATION,
-    })
-  };
+  // const handleChatIcon = () => {
+  //   navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+  //     screen: Strings.COMMUNICATION,
+  //   })
+
+    
+  // };
+
+
+    const handleChatIcon = () => {
+          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+            screen: Strings.COMMUNICATION,
+            params: {
+              ConArr: [],
+              // sono: sono,
+            },
+          })
+    }
 
   const dialNumberWithCountryCode = async (rawPhone) => {
     try {

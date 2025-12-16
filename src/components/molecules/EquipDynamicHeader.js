@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
   eqinfoDetails: {
     flexDirection: 'row',
     marginLeft: 5,
-    marginTop: 5,
+    // marginTop: 5,
     justifyContent: 'space-between',
   },
   titleView: {
@@ -639,14 +639,15 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 10) / 100,
+    width: 30,
     justifyContent: 'center',
-    alignItems: 'center',
+    // backgroundColor:'blue'
+    // alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.blue,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    color: Colors.LibText,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),
@@ -671,9 +672,11 @@ const styles = StyleSheet.create({
   },
   threeViews: _orientation => ({
     width: '100%',
+    // backgroundColor: 'red',
+    alignSelf:'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // paddingHorizontal: 5,
+     paddingHorizontal: 5,
     marginTop: 1,
   }),
   filterMain: {
@@ -693,9 +696,9 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    width: (WINDOWWIDTH * 10) / 100,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: 30,
+     justifyContent: 'center',
+    // alignItems: 'center',
     // backgroundColor: 'orange',
   },
   rightIcon: {

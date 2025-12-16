@@ -23,6 +23,7 @@ import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../servi
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useFocusEffect } from '@react-navigation/native';
 import { notesTagsTypes } from '../../utils/constants';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const Registry = ({ navigation, route }) => {
   const { cartCounter, setCartCounter,handleBulkDataCartCounter } = useTabData()
@@ -33,7 +34,8 @@ const Registry = ({ navigation, route }) => {
   const [ProposalViewExpanded, setProposalViewExpanded] = useState(true);
   const [productData, setProductData] = useState([]);
   const [loading, setLoading] = useState(false);
-
+   const [showMessage, setShowMessage] = useState('');
+   const [messageModalVisible, setMessageModalVisible] = useState(false);
 
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
@@ -111,13 +113,7 @@ const prepopulateCart = (apiData) => {
 
     try {
       const res = await getRegistryDataAync(PartsObj);
-      if(res.length > 0) {
-        setProductData(res);
-        prepopulateCart(res)
-      } else {
-        setProductData([]);
-        handleBulkDataCartCounter({type:"RESET_CART"})
-      }
+      await handleCartResponse(res)
     } catch (error) {
     }
     finally {
@@ -125,6 +121,15 @@ const prepopulateCart = (apiData) => {
     }
   };
 
+  const handleCartResponse = (response) => {
+   if(response?.length > 0) {
+        setProductData(response);
+        prepopulateCart(response)
+      } else {
+        setProductData([]);
+        handleBulkDataCartCounter({type:"RESET_CART"})
+      }
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -150,7 +155,6 @@ const prepopulateCart = (apiData) => {
   
   
   const handleDelete = useCallback(async(item) => {
-   
     const delObj = {
       wono: route?.params.sono,
       itemNo:item?.part_number,
@@ -163,9 +167,7 @@ const prepopulateCart = (apiData) => {
         if(Boolean(deleteApiObj)){
           setCartCounter({part_number: item?.part_number, operation: "REMOVE",})
           getPartsinCartList(false)
-
         }
-   
   },[]);
   
     const handleAddPress = useCallback((item) => {
@@ -174,7 +176,6 @@ const prepopulateCart = (apiData) => {
   
     // 🔹 Manual input handler
     const handleManualChange = useCallback((item, inputValue) => {
-     
       // If cleared or zero → collapse back
       if (inputValue === '' || inputValue === '0') {
          setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:0 })
@@ -187,11 +188,17 @@ const prepopulateCart = (apiData) => {
       }
     },[]);
 
+
+
+  const closeMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+  };
+
      const handleSave = async () => {
         if(Object.values(cartCounter || {}).length < 1) {
           return
         }
-    
         try {
           const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
           const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
@@ -209,7 +216,6 @@ const prepopulateCart = (apiData) => {
           await Promise.all(
               Object.entries(cartCounter).map(([part_number, item]) => {
                   if(item?.isChange) {     
-
                     addPartToCartApi({
                       itemno:part_number,
                       qtyshipped: item.count,
@@ -220,9 +226,10 @@ const prepopulateCart = (apiData) => {
                 }
               )
             );
-          Alert.alert("Success", "Parts saved to cart successfully!",
+       setShowMessage(Strings.SAVEDSUCCESSFULLY);
+       setMessageModalVisible(true);
             
-          );
+          // );
         } catch (err) {
           Alert.alert("Error", "Failed to save parts to cart.");
         } finally {
@@ -268,6 +275,7 @@ const prepopulateCart = (apiData) => {
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
               value={cartCounter[item.part_number]?.["count"] || 0}
+              screenName ="Registry"
             />}
             keyExtractor={({ part_number }) => part_number}
             ListFooterComponent={() => <View style={{ marginBottom: 36 }} />}
@@ -294,6 +302,14 @@ const prepopulateCart = (apiData) => {
           handleNavigation={handleNavigation}
         />
       )}
+
+        <ShowMessageModal
+          handleMessageModal={closeMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
 
     </View>
   );

@@ -389,6 +389,9 @@ const DetailHeaderModal = ({
     const User = await getUserFromStorageAsync('EmpID');
     const Password = await getUserFromStorageAsync('pswd');
     const Company = await getUserFromStorageAsync('companyId');
+    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+
+
     const secretKeyforPin = secretKeys.secretPin;
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
@@ -403,9 +406,13 @@ const DetailHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
     const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
+
+     const enabledTraining =
+     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+
     const Url =
       Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1`;
+      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };

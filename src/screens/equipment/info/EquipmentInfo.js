@@ -263,8 +263,8 @@ const EquipmentInfo = ({route, navigation}) => {
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&(
-              <View style={{flexDirection: 'row'}}>
-                <View style={{flexDirection: 'row'}}>
+              <View style={{flexDirection: 'row',alignItems:'center'}}>
+                <View style={{flexDirection: 'row',alignItems:'center'}}>
                   <Text
                     style={{
                       fontFamily: FontsFamily.SOFIAPRO,
@@ -285,7 +285,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   <Text
                     style={{
                       width: '75%',
-                      marginTop: 4,
+                      // marginTop: 4,
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                       color: Colors.black2,
@@ -656,6 +656,7 @@ const EquipmentInfo = ({route, navigation}) => {
               initialNumToRender={5}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
+              contentContainerStyle={{marginTop:5}}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>

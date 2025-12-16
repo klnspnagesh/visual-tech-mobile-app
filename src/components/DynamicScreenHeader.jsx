@@ -1,5 +1,5 @@
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View,Alert, Pressable, ActivityIndicator} from 'react-native'
-import React from 'react'
+import { Dimensions, StyleSheet, Text,View,Alert, Pressable, ActivityIndicator} from 'react-native'
+import React, { useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
 import ArrowIcon from '../assets/Images/arrow.svg';
@@ -15,6 +15,7 @@ import { getUserFromStorageAsync } from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import { notesTagsTypes } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
+import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 
 const { width } = Dimensions.get('window');
 
@@ -25,35 +26,24 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-     const { cartCounter} = useTabData()
-      const [loading, setLoading] = React.useState(false);
+  const { cartCounter} = useTabData()
+  const [loading, setLoading] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [messageModalActions, setmessageModalActions] = useState({});
   
 
 
 
 
    const handleBackPress = () => {
-    Alert.alert(
-      'Go Back?',
-      'Are you sure you want to leave this screen?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel', // Doesn't navigate
-        },
-        {
-          text: 'Yes',
-          onPress: () => {
-            if (onBackPress) {
-             navigation.goBack();
-            } else {
-              navigation.goBack(); // Default go back
-            }
-          },
-        },
-      ],
-      { cancelable: true }
-    );
+     setShowMessage(Strings.LEAVETHESCREEN);
+     setMessageModalVisible(true);
+     setmessageModalActions({
+      primaryResponseButton :'Yes',
+      secondaryResponseButton :'Cancel',
+      multipleActions: true,
+     })
   };
 
 
@@ -69,8 +59,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
     if(Object.values(cartCounter || {}).length < 1 || !hasChange) {
       return
     }
-
-    setLoading(true); // show activity indicator
+    setLoading(true)
     try {
       const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
       const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
@@ -101,27 +90,19 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
           }
           )
         );
+     setShowMessage(Strings.SAVEDSUCCESSFULLY);
+     setMessageModalVisible(true);
+     setmessageModalActions({
+      primaryResponseButton :'OK',
+      secondaryResponseButton :null,
+      multipleActions: false,
+     })
 
-
-      // Clear state after success
-      Alert.alert("Success", "Parts saved to cart successfully!",
-         [
-        {
-          text: 'Cancel',
-          onPress: () => console.log('Cancel Pressed'),
-          style: 'cancel',
-        },
-        {
-          text: 'OK',
-          onPress: () => navigation.goBack(),
-        },
-      ],
-      );
+    
     } catch (err) {
-      console.error(err);
       Alert.alert("Error", "Failed to save parts to cart.");
     } finally {
-      setLoading(false); // hide activity indicator
+      setLoading(false);
     }
   };
 
@@ -129,15 +110,37 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
      navigation.goBack();
   }
 
+  const closeMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    setmessageModalActions({});
+    navigation.goBack();
+  };
+
+  const handleCancel = () =>{
+     setMessageModalVisible(false);
+    setShowMessage('');
+    setmessageModalActions({});
+  }
+
   return (
     
     <View style={styles.header}>
-      <TouchableOpacity onPress={handleBackPress} style={styles.padding8}>
+      <Pressable
+        onPress={handleBackPress}
+        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+        style={({ pressed }) => [
+          styles.padding8,
+          pressed && styles.pressedOpacity
+        ]}
+      >
+ 
+
         <ArrowIcon
           width={28}
           height={28}
         />
-      </TouchableOpacity>
+      </Pressable>
       <Text style={[styles.headerTitle, { fontSize: titleSize }]}>
         {headerTitle}
       </Text>
@@ -185,8 +188,19 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
               )}
             </Pressable>
         </View>
+          <ShowMessageModal
+          handleMessageModal={closeMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={messageModalActions?.multipleActions}
+          primaryResponseButton={messageModalActions.primaryResponseButton}
+          secondaryResponseButton={messageModalActions.secondaryResponseButton}
+          closeModal={handleCancel}
+        />
       </View> 
+      
     </View>
+    
     
   )
 }
@@ -213,8 +227,8 @@ const styles = StyleSheet.create({
  },
 cartBadge: {
   position: 'absolute',
-  top: -9,       // Slightly above the icon
-  right: -8,     // Slightly to the right
+  top: -9,      
+  right: -8,
   backgroundColor: 'red',
   borderRadius: 8,
   maxWidth: 50,
@@ -238,6 +252,7 @@ badgeStyle:{
     backgroundColor: "red",
   },
   counterText:{color: Colors.white, fontFamily: FontsFamily.SOFIAPROMEDIUM },
-  // headerBottomBorder:{height:2, width:"100%",  backgroundColor: Colors.blue7,}
-
+  pressedOpacity: {
+    opacity: 0.5,
+  },
 })

@@ -5,7 +5,8 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  StyleSheet
+  StyleSheet,
+  ActivityIndicator
 } from 'react-native';
 
 
@@ -15,6 +16,7 @@ import { ModalPositions } from '../../../utils/Values';
 import { WorkFlowModalStyles } from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { useFontSize } from '../../../components/FontSizeContext';
+import Colors from '../../../utils/Colors';
 
 const ContactDeleteModal = ({
     isDeleteModal,
@@ -24,9 +26,17 @@ const ContactDeleteModal = ({
     deleteProgress,
     deleteButtonText,
     deleteProgressButtonText,
+     deleteCartLoader,
+     setdeleteCartLoader
 }) => {
+    console.log(deleteCartLoader,'deleteCartLoaderdeleteCartLoaderdeleteCartLoader')
     const orientation = HandleModeChange();
     const { fontSize } = useFontSize();
+
+
+  const handleDeleteCartItem = () => {
+  handleDeleteItem(); // parent controls loader
+};
     return (
         <Modal
             animationType={ModalPositions.FADE}
@@ -43,7 +53,9 @@ const ContactDeleteModal = ({
                 <View style={WorkFlowModalStyles.centeredView}>
                     <TouchableWithoutFeedback
                         style={WorkFlowModalStyles.pswdmodalView(orientation)}>
-                        <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
+                    
+  
+  <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
                             <View style={WorkFlowModalStyles.completeWoView}>
                                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                                     {deleteText}
@@ -52,25 +64,35 @@ const ContactDeleteModal = ({
                             <View>
                                 <View style={WorkFlowModalStyles.buttons}>
                                     <CustomButton
-                                        btnStyle={WorkFlowModalStyles.customButtonEqpt(
-                                            orientation,
-                                        )}
+                                        btnStyle={[
+                                            WorkFlowModalStyles.customButtonEqpt(orientation),
+                                            deleteCartLoader && { opacity: 0.5 },
+                                        ]}
                                         text={Strings.CANCEL}
                                         textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                                        onClick={closeModal}
+                                        onClick={deleteCartLoader ? null : closeModal}
                                         imageUrl={require('../../../assets/Images/AddMain.png')}
                                         imageStyle={ErrorModalStyles.cancelimageStyle(20)}
                                     />
                                     <CustomButton
-                                        btnStyle={WorkFlowModalStyles.customButtonEqpt(
-                                            orientation,
-                                        )}
-                                        text={deleteProgress ? deleteProgressButtonText : deleteButtonText}
+                                        btnStyle={WorkFlowModalStyles.customButtonEqpt(orientation)}
+                                        text={
+                                            deleteCartLoader ? (
+                                                <ActivityIndicator size="small" color={Colors.blue7} />
+                                            ) : (
+                                                deleteProgress ? deleteProgressButtonText : deleteButtonText
+                                            )
+                                        }
                                         textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
-                                        onClick={handleDeleteItem}
-                                        imageUrl={deleteProgress ? '' : require('../../../assets/Images/trash.png')}
+                                        onClick={deleteCartLoader ? null : handleDeleteCartItem}
+                                        imageUrl={
+                                            deleteCartLoader
+                                                ? null
+                                                : require('../../../assets/Images/trash.png')
+                                        }
                                         imageStyle={ErrorModalStyles.deleteimageStyle(20)}
                                     />
+
                                 </View>
                             </View>
                         </View>

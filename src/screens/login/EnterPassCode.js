@@ -8,6 +8,7 @@ import {
   StatusBar,
   ScrollView,
   Platform,
+  Dimensions,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
@@ -42,8 +43,8 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-
-
+ 
+ 
 const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   const {
     handleUsePasswordLoginHide,
@@ -62,22 +63,22 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   const [errText, seterrTxt] = useState('Login Passcode required');
   const [suberrText, setSubterrTxt] = useState('');
   const [storedUser, setStoredUser] = React.useState('');
-
+ 
   const codeLength = 4;
-
+ 
   useEffect(() => {
     const backAction = () => {
       return true;
     };
-
+ 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       backAction,
     );
     return () => backHandler.remove();
   }, []);
-
-
+ 
+ 
   const handleLogout = async () => {
     await clearAllTableData();
     await clearAsyncStorageExceptMode()
@@ -105,14 +106,14 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
       const value = await getUserFromStorageAsync('communication_enable');
-      handleCommunicationTab(String(value) === "1")
+      handleCommunicationTab(value)
 
       setUserDetails(resp);
       setStoredUser(user);
     };
     getUserId();
   }, []);
-
+ 
   useEffect(() => {
     const handlePinCodeText = async () => {
       try {
@@ -202,29 +203,29 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
         }
       } catch (error) { }
     };
-
+ 
     handlePinCodeText();
   }, [value]);
   // Clear the last entered character
   const handleDelete = () => {
     setValue(prev => prev.slice(0, -1)); // Remove the last character
   };
-
+ 
   const handleCancelButton = async () => {
      const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
                 routeCallBack(true,state)
                 handleIsFromPinManager(false)
   };
   // Reset Pin to allow the user to set a new Pin
-
+ 
   const renderCustomNumberPad = () => {
     const rows = [
       [1, 2, 3],
       [4, 5, 6],
       [7, 8, 9],
-      [0], 
+      [0],
     ];
-
+ 
     return (
       <View style={{ marginTop: 5 }}>
         {rows.map((row, rowIndex) => (
@@ -263,33 +264,33 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       </View>
     );
   };
-
+ 
   const refreshTokenFunction = async () => {
     try {
       const network = await InternetConnectionCheck();
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+ 
       if (user && pswd && company_Id) {
         const deviceToken = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
         // const location = await LocationService.getCurrentLocation();
         const deviceName = await DeviceInfo.getDeviceName();
-
+ 
         const inpObj = {
           name: deviceName,
           device_id: deviceToken,
           longitude: 0,
           latitude: 0,
         };
-
+ 
         const res = loginAsync(user, pswd, company_Id, inpObj);
         //await saveUserInLocalStorageAsync(1, 'DownloadCount');
         // if (network && res.success === true) {
         //   //const maintenanceData = await getmaintenanceData();
-
+ 
         //   const downloadcount = await getUserFromStorageAsync('DownloadCount');
-
+ 
         //   // Execute these methods in the background
         //   Promise.all([
         //     // insertWorkFlowlistFn(),
@@ -306,6 +307,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     } catch (error) { }
   };
 
+
   const loginViaPasscode = () => {
     handleEnabledTraining(false);
     LogoutNavigation({
@@ -314,19 +316,25 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       navigation: navigation,
     })
   };
-
+ 
   return (
     <View  edges={["bottom,left,right"]} style={{flex:1}}>
-    <ScrollView contentContainerStyle={{flexGrow:1}}>
+    <ScrollView 
+     scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        contentContainerStyle={
+          styles.scrollViewContainer
+        }
+        bounces={false}
+    >
 
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-    
+   
         <LoginHeader />
-
+ 
           {verifyFailed ? (
             <View style={{ flex: 1, marginTop: 10 }}>
               <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
@@ -369,16 +377,16 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                         paddingVertical: 5,
                       }}>
                       {symbol ? '●' : '●'}
-
+ 
                     </Text>
                   )}
                 />
-
+ 
                 {renderCustomNumberPad()}
-
-
+ 
+ 
               </View>
-
+ 
               <View
                 style={{
                   paddingHorizontal: 30,
@@ -414,7 +422,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     </View>
   );
 };
-
+ 
 const styles = StyleSheet.create({
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
@@ -433,6 +441,16 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: 5,
   }),
+    scrollViewContainer: {
+      flexGrow: 1,
+      position: 'relative',
+    },
+    scrollViewContainerLandscape: {
+      flexGrow: 1,
+      // flexDirection: FlexProps.DIRECTIONROW,
+      // justifyContent: JustifyContentProps.CONTENTCENTER,
+      // alignItems: alignProps.ITEMSCENTER,
+    },
 });
-
+ 
 export default EnterPassCode;
