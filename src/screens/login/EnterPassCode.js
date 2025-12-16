@@ -105,7 +105,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
       const value = await getUserFromStorageAsync('communication_enable');
-      handleCommunicationTab(String(value) === "1")
+      handleCommunicationTab(value)
 
       setUserDetails(resp);
       setStoredUser(user);
