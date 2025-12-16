@@ -25,10 +25,10 @@ import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 
 const { width } = Dimensions.get('window');
 
-const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName,partDelLoader,setPartDelLoader}) => {
+const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName}) => {
 const [wareHouseCode, setWareHouseCode] = useState(null);
   const [partsDeleteModal, setPartsDeleteModal] = useState(false);
- 
+const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteItem,setDeleteItem] = useState({});
   const navigation = useNavigation()
 
@@ -85,13 +85,14 @@ const onDeletePress = (item) => {
 
 const onConfirmDeletePart = async () => {
   try {
-    setPartDelLoader(true);
+    setDeleteLoading(true); 
     await handleDelete(deleteItem);
-    setPartsDeleteModal(false);
-  } catch (error) {
-    console.error('Error while deleting part:', error);
+    setDeleteLoading(false);
+  } catch (e) {
+    console.error(e);
   } finally {
-    setPartDelLoader(false);
+    setDeleteLoading(false);
+     setPartsDeleteModal(false)
   }
 };
 
@@ -106,7 +107,7 @@ const onConfirmDeletePart = async () => {
           <Image
             source={require('../../assets/Images/nlogo.png')}
             size={10}
-            style={{ height: 80, width: 100 }}
+            style={{ height: 80, width: 90 }}
             resizeMode="contain"
           />
 
@@ -141,7 +142,7 @@ const onConfirmDeletePart = async () => {
 
           <View style={{ flexDirection: 'row' }}>
             {screenName==="Registry" && <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>}
-            <Text style={styles.valueText}>US${netPrice}</Text>
+            <Text style={styles.valueText}>${netPrice}</Text>
           </View>
 
               {screenName==="Registry" ? 
@@ -154,15 +155,6 @@ const onConfirmDeletePart = async () => {
             </Text>
          }
 
-          {/* <View style={{ flexDirection: 'row' }}>
-            <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>
-            <Text style={styles.valueText}>US${netPrice}</Text>
-          </View>
-
-          <View style={{ flexDirection: 'row' }}>
-            <Text style={[styles.subtitle, { width: 70 }]}>Ext. Price :</Text>
-            <Text style={styles.valueText}>US${extendedPrice}</Text>
-          </View> */}
 
           <Text style={[styles.stock, { fontSize: sizes.font }]}>
             {stock} in Stock
@@ -183,9 +175,10 @@ const onConfirmDeletePart = async () => {
               closeModal={()=>setPartsDeleteModal(false)}
               handleDeleteItem={onConfirmDeletePart}
               deleteText={'Are you sure you want to delete the Part?'}
-              deleteProgress={partDelLoader}
+              deleteProgress={deleteLoading}
               deleteButtonText={Strings.DELETE}
               deleteProgressButtonText={Strings.DELETING}
+              deleteCartLoader={deleteLoading}
             />}
           </View>
         </View>
@@ -217,7 +210,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginRight: 16,
+     marginRight: 10,
   },
   content: {
     flex: 1,
