@@ -592,7 +592,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                         updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {
-                      console.log(err, 'oriorut');
                     }
                   }),
                 );

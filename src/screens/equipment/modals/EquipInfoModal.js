@@ -112,7 +112,8 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
                 <Text numberOfLines={1} style={styles.headerText}>
                   {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code}
                 </Text>
-                <Pressable onPress={handlecloseModal}>
+                <Pressable onPress={handlecloseModal}   
+                 hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
                   <CloseIcon width={28} height={28} />
                 </Pressable>
               </View>

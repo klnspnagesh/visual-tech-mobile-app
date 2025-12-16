@@ -27,6 +27,7 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
+ const [partDelLoader, setPartDelLoader] = useState(false);
 
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
@@ -90,6 +91,9 @@ const prepopulateCart = (apiData) => {
       stopRotation();
     }
   }, []);
+
+
+  
 
   // Call API on initial load without search
   useEffect(() => {
@@ -217,6 +221,8 @@ const handleDelete = useCallback(async(item) => {
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
               value={cartCounter[item.part_number]?.["count"] || 0}
+               partDelLoader={partDelLoader}
+              setPartDelLoader={setPartDelLoader}
             />
           )}
           contentContainerStyle={styles.contantStyle}

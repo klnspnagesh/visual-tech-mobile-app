@@ -88,7 +88,6 @@ const Reducer = (state,action) =>{
        return {
         ...state, userDetails: action.payload
        };
-
     case 'SET_COMMUNICATION_TAB':
       return {
         ...state, isCommunicationTabEnable: action.payload

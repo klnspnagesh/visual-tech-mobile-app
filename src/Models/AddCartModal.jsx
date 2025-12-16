@@ -74,7 +74,7 @@ const AddCartItemModal = ({ addCartModal, setAddCartModal, handleNavigation }) =
       >
         <View style={styles.modalContainer}>
             <View style={styles.modalMain}>
-              {cartItems.length > 0 && cartItems.map((item, idx)=> <RenderItem item={item} key={idx}/>)}
+              { cartItems.map((item, idx)=> <RenderItem item={item} key={idx}/>)}
             </View>
         </View>
       </Pressable>
