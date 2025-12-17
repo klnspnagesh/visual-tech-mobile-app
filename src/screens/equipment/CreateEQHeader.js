@@ -83,11 +83,9 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <ArrowIcon width={28} height={28} />
               </Pressable>
-               <CommonSyncIcon
-                          isConnected={isConnected}
-                          onPress={handleSyncPress}
-                          containerStyle={styles.SyncImg}
-                        />    
+               {!isConnected&&<CommonSyncIcon
+                          SyncErrorMsgModal={handleSyncPress}
+                        /> }   
             </View>
           </View>
 

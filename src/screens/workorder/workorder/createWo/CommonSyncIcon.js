@@ -1,27 +1,24 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import CustomIcon from '../../../../components/atoms/CustomIcon'; 
 const SyncImg = require('../../../../assets/Images/syncImg.png');
 
 const CommonSyncIcon = ({
-  isConnected,
-  onPress,
+  SyncErrorMsgModal,
   containerStyle,
 }) => {
-  if (isConnected) {
-    return <View />;   // keep same behavior
-  }
-
   return (
     <View style={containerStyle}>
       <TouchableOpacity
-        onPress={onPress}
-        disabled={!onPress}
-      >
+        onPress={SyncErrorMsgModal}>
         <CustomIcon imageUrl={SyncImg} />
       </TouchableOpacity>
     </View>
   );
 };
-
+const styles = StyleSheet.create({
+        SyncImg: {
+ paddingHorizontal: 5, width: 30
+  }
+})
 export default React.memo(CommonSyncIcon);

@@ -51,11 +51,9 @@ const AddEquipHeader = ({
             style={bulkSave ? {opacity: 0.5} : null}>
             <ArrowIcon width={28} height={28} />
           </Pressable>
-           <CommonSyncIcon
-            isConnected={isConnected}
-            onPress={handleSyncPress}
-            containerStyle={styles.SyncImg}
-          />   
+          {!isConnected && <CommonSyncIcon
+            SyncErrorMsgModal={handleSyncPress}
+          />}   
         </View>
         
         <View style={styles.titleView(pageName)}>

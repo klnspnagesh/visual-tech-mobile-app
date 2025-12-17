@@ -123,11 +123,9 @@ useEffect(() => {
             <ArrowIcon width={28} height={28} />
           </Pressable>
         </View>
-             <CommonSyncIcon
-            isConnected={isConnected}
-            onPress={handleSyncPress}
-            containerStyle={styles.SyncImg}
-          />   
+        {!isConnected && <CommonSyncIcon
+          SyncErrorMsgModal={handleSyncPress}
+        />}   
         <View style={styles.headerView(orientation)}>
           <Text style={styles.headerTextView(fontSize)}>
             {Strings.CREATE_WO}
@@ -350,7 +348,4 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   },
-    SyncImg: {
- paddingHorizontal: 5, width: 30
-  }
 });

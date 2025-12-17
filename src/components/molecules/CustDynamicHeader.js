@@ -583,11 +583,9 @@ const renderNameView = useCallback(
         <Pressable style={styles.backButtonView} onPress={handleBackPress}>
     <ArrowIcon width={26} height={26} />
   </Pressable>
-        <CommonSyncIcon
-            isConnected={isConnected}
-            onPress={handleSyncPress}
-            containerStyle={styles.SyncImg}
-          />   
+        {!isConnected && <CommonSyncIcon
+          SyncErrorMsgModal={handleSyncPress}
+        />}   
   {/* FIXED CENTERED TITLE */}
   <View style={[styles.centerContainer,{width : orientation === Varaitions.LANDSCAPE
               ? WINDOWHEIGHT * 0.9-100
@@ -727,9 +725,6 @@ custSettingsView: {
   titleView:{
     // marginRight: 10,
   },
-  SyncImg: {
- paddingHorizontal: 5, width: 30
-  }
 });
  
  

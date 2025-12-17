@@ -371,11 +371,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
               </TouchableOpacity>
             </View>
 
-            <CommonSyncIcon
-            isConnected={isConnected}
-            onPress={handleSyncPress}
-            containerStyle={styles.SyncImg}
-          />   
+            {!isConnected && <CommonSyncIcon
+              SyncErrorMsgModal={handleSyncPress}
+            />}   
             <View style={styles.titleView}>
               <View
                 style={{
@@ -678,9 +676,6 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     marginTop: 5,
-  },
-    SyncImg: {
- paddingHorizontal: 5, width: 30
   },
     backButtonView: {
     width: 30,

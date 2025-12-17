@@ -1262,11 +1262,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                     </View>
                   </TouchableOpacity>
 
-                  <CommonSyncIcon
-                    isConnected={isConnected}
-                    onPress={handleSyncPress}
-                    containerStyle={styles.SyncImg}
-                  />   
+                  {!isConnected && <CommonSyncIcon
+                    SyncErrorMsgModal={handleSyncPress}
+                  />}   
                 </View>
 
                  

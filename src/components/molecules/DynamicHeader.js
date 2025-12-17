@@ -645,11 +645,9 @@ const navigateToCustomerScreen = () => {
             >
             <ArrowIcon width={28} height={28} />
           </Pressable>
-           <CommonSyncIcon
-            isConnected={isConnected}
-            onPress={handleSyncPress}
-            containerStyle={styles.SyncImg}
-          />   
+            {!isConnected && <CommonSyncIcon
+              SyncErrorMsgModal={handleSyncPress}
+            />}   
         </View>
          
         <View style={styles.titileView}> 
@@ -886,7 +884,4 @@ const styles = StyleSheet.create({
       flexDirection: 'row',
       marginRight: 10,
     },
-      SyncImg: {
- paddingHorizontal: 5, width: 30
-  }
 });

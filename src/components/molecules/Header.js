@@ -351,11 +351,9 @@ const handleSyncPress = () => {
                 <Pressable
                onPress={handleOpenDataSyncModal}
                 >
-                  <CommonSyncIcon
-                  isConnected={IsConnected}
-                  onPress={handleSyncPress}
-                  containerStyle={styles.SyncImg}
-                />   
+                    {!IsConnected && <CommonSyncIcon
+                      SyncErrorMsgModal={handleSyncPress}
+                    />}   
                 </Pressable>
               }
               {(isSyncing || getIsWriting) && (

@@ -2065,11 +2065,9 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
             </View>
 
           </Pressable>
-          <CommonSyncIcon
-            isConnected={isConnected}
-            onPress={handleSyncPress}
-            containerStyle={styles.SyncImg}
-          />   
+          {!isConnected && <CommonSyncIcon
+            SyncErrorMsgModal={handleSyncPress}
+          />}   
           <View style={CreateWoUiStyles.woNumView}>
             <Pressable
               onPress={() => expandAllWoSectionsHandle()}
@@ -3710,7 +3708,4 @@ const styles = StyleSheet.create({
   fieldDisable: (value) => ({
      backgroundColor: value ? Colors.gray5 : '',
     }),
-        SyncImg: {
- paddingHorizontal: 5, width: 30
-  }
 })
