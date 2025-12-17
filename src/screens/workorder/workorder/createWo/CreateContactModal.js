@@ -14,6 +14,7 @@ import {
   Dimensions,
   Keyboard,
   Alert,
+  Pressable,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {
@@ -396,7 +397,7 @@ const CreateContactModal = ({
           },
           custdata.contact_id,
           Type);
-        if(woNo){
+        if(woNo && handlenewPrimaryContact){
         await updateWoPrimaryContact(woNo,custdata.contact_id);
         await updateWorkOrderContactId(woNo, custdata.contact_id);
         }
@@ -802,18 +803,19 @@ const handleLastNameChange = text => {
                   <Text style={styles.headerText(fontSize)}>
                     {editContactModal ? 'Edit Contact' : 'Create Contact'}
                   </Text>
-                  <TouchableOpacity
-                    onPress={() => {
-                      closeModalAndNavigateBack();
-                      resetFields();
-                    }}>
+                    <Pressable
+                      onPress={() => {
+                        closeModalAndNavigateBack();
+                        resetFields();
+                      }}
+                      hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
                 {/* User Image */}
                 <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={handleAttachModal}
                     onLongPress={handleContactDeleteModal}
                     style={{ position: 'relative' }}>
@@ -860,7 +862,7 @@ const handleLastNameChange = text => {
                         color={'black'}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
 
@@ -1128,7 +1130,7 @@ const handleLastNameChange = text => {
                 </ScrollView>
 
                 <View style={styles.footerView}>
-                  <TouchableOpacity
+                  <Pressable
                     style={[
                       styles.customBtn,
                       loading && { opacity: 0.5 }, // show disabled look
@@ -1143,9 +1145,9 @@ const handleLastNameChange = text => {
                       {Strings.CANCEL}
                     </Text>
                     <CloseSVGIcon width={18} height={18} style={{ color: Colors.black, marginTop: 2 }} />
-                  </TouchableOpacity>
+                  </Pressable>
 
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.customBtn}
                     onPress={handleSaveData}
                     activeOpacity={0.7}
@@ -1159,7 +1161,7 @@ const handleLastNameChange = text => {
                         <SaveSVGIcon width={18} height={18} style={{ color: Colors.black }} />
                       </>
                     )}
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
               </View>
@@ -1206,7 +1208,7 @@ const handleLastNameChange = text => {
           supportedOrientations={['portrait', 'landscape']}
           propagateSwipe={true}
           visible={handleModal}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => {
               Keyboard.dismiss();
               handleMediaModal();
@@ -1221,12 +1223,12 @@ const handleLastNameChange = text => {
                     </Text>
                   </View>
 
-                  <TouchableOpacity onPress={() => { }}>
+                  {/* <Pressable onPress={() => { }}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable> */}
                 </View>
 
                 <View style={styles.mediaMainView}>
@@ -1289,7 +1291,7 @@ const handleLastNameChange = text => {
                 </View>
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </Modal>
       )}
     </View>

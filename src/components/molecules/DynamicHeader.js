@@ -2,7 +2,6 @@ import React, {useState,useEffect} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Pressable,
   Alert,
@@ -65,24 +64,23 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
-
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../organisms/DataSyncModal';
 const DynamicHeader = ({
   route,
   navigation,
-
   title,
   handleWoStatusFun,
-  
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,statusData,setStatusData,showHideFields} = useTabData();
+  const {woDetails,setWoDetails,statusData,setStatusData,showHideFields} = useTabData();
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
@@ -97,7 +95,8 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState(route?.woName)
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
-
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+ 
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
@@ -118,6 +117,7 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
+            setWoDetails({...woDetails, status: statusData[0]?.status})
           } else {
             setStatusData({});
           }
@@ -517,19 +517,26 @@ const navigateToCustomerScreen = () => {
       case Strings.WODETAIL:
         return (
           <View style={styles.buttonContainerStyle}>
-            <TouchableOpacity testID={WorkOrderTestIds.WoEdit} onPress={navigateToEditWorkOrderHandler}>
+            <Pressable      
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+            testID={WorkOrderTestIds.WoEdit}
+             onPress={navigateToEditWorkOrderHandler}
+             >
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 style={styles.ellipsStyle(iconSize)} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         );
 
       case Strings.MEDIACENTER2:
         return (
           <View style={styles.buttonContainerStyle}>
-            <TouchableOpacity testID={WorkOrderTestIds.woHeaderAttachmentAddIcon} onPress={handleAttachModal}>
+            <Pressable
+             hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+             testID={WorkOrderTestIds.woHeaderAttachmentAddIcon}
+              onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         );
       
@@ -538,7 +545,7 @@ const navigateToCustomerScreen = () => {
            <View
               pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}
               style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
-              <TouchableOpacity
+              <Pressable
                 testID={WorkflowsTestIds.addWorkflowsButton}
                 onPress={navigateToAddWorkflowScreen}
                 style={{ paddingRight: 7 }}>
@@ -551,7 +558,7 @@ const navigateToCustomerScreen = () => {
                     statusData?.complete_status == 1
                   )}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
         )
 
@@ -609,32 +616,48 @@ const navigateToCustomerScreen = () => {
                   },
                 });
               } else {
-                navigation.goBack()
-                return
-                // navigation.replace('BottomtabsNavigation', { screen: 'work order',params: {} });
-                //   navigation.navigate('BottomtabsNavigation', {
-                //   screen: 'work order',
-                //   params: {},
-                //   navigation: navigation,
-                // });
+               navigation.navigate('BottomtabsNavigation', {
+                  screen: 'work order',
+                  params: {},
+                  navigation: navigation,
+                });
               }
   }
-  
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
     <View>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
-          <TouchableOpacity 
-            testID='WoDetails'
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-            onPress={backNavigationHandler}>
+            <Pressable
+              testID='WoDetails'
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              onPress={backNavigationHandler}
+              style={({ pressed }) => [
+                {
+                  opacity: pressed ? 0.5 : 1,   // 🔥 opacity effect
+                }
+              ]}
+            >
             <ArrowIcon width={28} height={28} />
-          </TouchableOpacity>
+          </Pressable>
+            {!isConnected && <CommonSyncIcon
+              SyncErrorMsgModal={handleSyncPress}
+            />}   
         </View>
-        <View style={styles.titileView}>    
+         
+        <View style={styles.titileView}> 
+         
         {config && (
-          <TouchableOpacity testID={WorkOrderTestIds.woNameOnHeader} onPress={config.onPress}>
+          <Pressable
+           testID={WorkOrderTestIds.woNameOnHeader} 
+           onPress={config.onPress}
+           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 numberOfLines={1}
@@ -653,14 +676,17 @@ const navigateToCustomerScreen = () => {
                 {config.labelSuffix}
               </Text>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         )}
         </View>
-        <View style={styles.filterMainTop}>   
-
+        
+        <View style={styles.filterMainTop}>
         <RenderTitleAction/>
    
-          <Pressable onPress={getActionOnHeader}  testID={WorkflowsTestIds.wfActionHeaderDots}>
+          <Pressable 
+           hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
+          onPress={getActionOnHeader} 
+          testID={WorkflowsTestIds.wfActionHeaderDots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -672,15 +698,16 @@ const navigateToCustomerScreen = () => {
 
       <View style={styles.woView}>
         <View style={styles.direction}>
-          <TouchableOpacity
+          <Pressable
+          hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
           testID={WorkOrderTestIds.woHeaderCustName}
-            onPress={navigateToCustomerScreen}>
+          onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>
               {route?.customerName || route?.custName}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View>
           <Text
@@ -783,6 +810,10 @@ const navigateToCustomerScreen = () => {
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </>
   );
 }
@@ -824,6 +855,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     // marginTop: 2,
+    // width:WINDOWWIDTH
   }),
   filterMain: (iconSize, flag) => ({
     marginRight: 3,
@@ -834,20 +866,22 @@ const styles = StyleSheet.create({
   }),
   filterMainTop: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 10) / 100,
+    width: 30,
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: 60,
+    flexDirection:'row'
   },
   titileView: {
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
+    width:WINDOWWIDTH-90
   },
   buttonContainerStyle: {   
       flexDirection: 'row',
       marginRight: 10,
-    }
+    },
 });

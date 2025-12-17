@@ -873,6 +873,7 @@ const EquipementUI = ({
                     );
                   }}
                   isDisabled={handleDisabledAdditionalField(item)}
+                  setdataChanged={setHasEdited}
                 />
               </View>
             ) : (
@@ -1265,6 +1266,7 @@ const EquipementUI = ({
       });
       await RNFS.unlink(_uri);
       eqptScanLoader(false);
+      setHasEdited(true);
     } catch (error) {
       console.error('Error in recognizeText:', error);
     }

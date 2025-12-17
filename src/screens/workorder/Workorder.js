@@ -13,6 +13,8 @@ import {
   workorderListAsync,
   addDeviceDetailsfun,
   getModifiedWoByDate,
+  getWoThumbnails,
+  getWoOriginalImages,
 } from '../../services/AuthService';
 
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
@@ -40,7 +42,6 @@ import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-
 import db from '../../sqlDatabase/SqliteMainDb';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
@@ -226,6 +227,16 @@ const Workorder = ({navigation, route}) => {
       setSocketUpdate(fetchFlag, workOrderData);
     }, [getFlagForSocketRender, isConnected]),
   );
+const formattedDateHandler = async() => {
+
+  const formattedLoginDate = moment()
+  .local()
+  .format('YYYY-MM-DD HH:mm:ssZ');                      
+  await saveLoginTimeStampAsync(
+                          formattedLoginDate,
+                          Strings.FORMATTEDLOGINDATE,
+                        );
+                      }
 
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
@@ -277,14 +288,8 @@ const Workorder = ({navigation, route}) => {
         await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
       }
 
-      const formattedLoginDate = moment()
-        .local()
-        .format('YYYY-MM-DD HH:mm:ssZ');
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      await saveLoginTimeStampAsync(
-        formattedLoginDate,
-        Strings.FORMATTEDLOGINDATE,
-      );
+      formattedDateHandler()
 
       if (Array.isArray(resList?.data) && resList.data.length > 0) {
         const uniqueCustomers = deduplicateByCustomerId(resList.data);
@@ -465,7 +470,30 @@ const Workorder = ({navigation, route}) => {
     },
     [workOrderList],
   );
-
+  const fetchImagesapi = async woId => {
+      try {
+        const Woattachments = await getWoThumbnails(woId);
+        const originalImagesOfWo = await getWoOriginalImages(woId);
+        let updatedAttachments;
+      
+          updatedAttachments = Woattachments?.data?.map(attachment => {
+            const originalImage = originalImagesOfWo.data.find(
+              img => img.attachment_id === attachment.attachment_id,
+            );
+            return originalImage
+              ? {
+                  ...attachment,
+                  content: originalImage.content,
+                  work_order_id: Number(woId),
+                }
+              : attachment;
+          });
+        
+        originalWoDownLoadAttachments(updatedAttachments, woId);
+      
+      } catch (bgError) {
+      }
+}
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
@@ -477,6 +505,7 @@ const Workorder = ({navigation, route}) => {
         workOrderList?.map(async (item) => {
           const res = await getModifiedWoByDate(item?.id);
           await insertOrReplaceBulkObjects(res);
+          await fetchImagesapi(item?.id)
         }) || []
       );
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -486,6 +515,9 @@ const Workorder = ({navigation, route}) => {
     } catch (error) {
     } finally {
       setisRefreshing(false);
+          setTimeout(()=>{
+            formattedDateHandler()
+          },5000)
     }
   };
   return (
