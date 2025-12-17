@@ -32,7 +32,6 @@ const CreateEQHeader = ({
   spinnerSave,
   handleScanDataFun,
   isDropodownOpen,
-  navigation
 }) => {
    const { eqptScanLoading} = useTabData();
   const { fontSize, iconSize } = useFontSize();

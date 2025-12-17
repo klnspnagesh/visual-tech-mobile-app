@@ -30,7 +30,6 @@ const AddEquipHeader = ({
   bulkSave,
   pageName,
   creation_type,
-  navigation
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);

@@ -113,7 +113,7 @@ const closeSyncErrorModal = () => {
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
-        <View style={[styles.backButtonView, { flexDirection: 'row', alignItems: 'center' }]}>
+        <View style={styles.backButtonView}>
           <Pressable
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
 
@@ -269,6 +269,7 @@ const styles = StyleSheet.create({
     flex: 0.05,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    flexDirection: 'row',
   },
   mainView: {
     height: 30,

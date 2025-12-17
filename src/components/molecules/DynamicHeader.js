@@ -77,8 +77,6 @@ const DynamicHeader = ({
   navigation,
   title,
   handleWoStatusFun,
-  IconWidth,
-  IconHeight,
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
