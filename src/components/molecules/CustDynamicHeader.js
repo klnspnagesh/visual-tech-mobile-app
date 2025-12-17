@@ -576,6 +576,9 @@ const renderNameView = useCallback(
    const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
       <View style={styles.subView}>
@@ -660,9 +663,8 @@ const renderNameView = useCallback(
           cameraFlip={videoSwitch}
         />
           {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </>
   );

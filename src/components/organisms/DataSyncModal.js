@@ -28,7 +28,7 @@ import {useFontSize} from '../FontSizeContext';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
-const DataSyncModal = ({ModalVisible, handleModal, navigation}) => {
+const DataSyncModal = ({ModalVisible, handleModal}) => {
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
   return (

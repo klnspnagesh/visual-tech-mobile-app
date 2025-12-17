@@ -107,6 +107,9 @@ useEffect(() => {
  const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
@@ -252,9 +255,8 @@ useEffect(() => {
         />
       )}
        {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </View>
   );

@@ -319,6 +319,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
  const handleSyncPress = () => {
   setDataSyncModalVisible(true);   
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
 
   const handleAddEquipmentPress = () => {
   const currentRoute = route?.params;
@@ -608,9 +611,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           SetActiveObject={SetWoImage}
         />}
          {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
       </View>
     </View>

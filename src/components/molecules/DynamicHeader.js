@@ -628,6 +628,9 @@ const navigateToCustomerScreen = () => {
   const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
     <View>
@@ -810,9 +813,8 @@ const navigateToCustomerScreen = () => {
         cameraFlip={videoSwitch}
       />)}
        {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </>
   );

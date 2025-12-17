@@ -39,6 +39,9 @@ const AddEquipHeader = ({
    const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <View>
       <View style={[styles.threeViews,{ flexDirection: 'row', alignItems: 'center' }]}>
@@ -91,9 +94,8 @@ const AddEquipHeader = ({
       </View>
       <View style={styles.bottomLine} />
        {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </View>
     

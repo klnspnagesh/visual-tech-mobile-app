@@ -62,6 +62,9 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
    const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <View style={{ width: '100%' }}>
       <View
@@ -156,9 +159,8 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
         <View style={styles.bottomLine(orientation)} />
       </View>
        {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </View>
   );

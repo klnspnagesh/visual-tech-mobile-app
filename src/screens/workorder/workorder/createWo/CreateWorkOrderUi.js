@@ -2043,6 +2043,9 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
   const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
       <View
@@ -3694,9 +3697,8 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         deleteProgressButtonText={Strings.REMOVE1}
       />)}
        {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </>
   );

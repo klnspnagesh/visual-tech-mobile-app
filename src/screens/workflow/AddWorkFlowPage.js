@@ -1236,6 +1236,17 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
  const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
+const handleBackButton = () => {
+  if (spinnerSave) {
+    disableBackButton(navigation);
+  } else {
+    enableBackButton(navigation);
+    navigation.goBack();
+  }
+}
   return (
     <View style={styles.mainView}>
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
@@ -1245,17 +1256,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               <View style={styles.subView}>
                 {/* LEFT ICONS */}
                 <View style={styles.leftIcons}>
-                  <TouchableOpacity
+                  <TouchableOpacity 
                     testID={WorkflowsTestIds.addWorkflowsBackButton}
                     disabled={spinnerSave}
-                    onPress={() => {
-                      if (spinnerSave) {
-                        disableBackButton(navigation);
-                      } else {
-                        enableBackButton(navigation);
-                        navigation.goBack();
-                      }
-                    }}
+                    onPress={handleBackButton}
                   >
                     <View style={{ opacity: spinnerSave ? 0.2 : 1 }}>
                       <ArrowIcon width={26} height={26} />
@@ -1430,9 +1434,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         <View></View>
       </Modal>)}
        {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </View>
   );

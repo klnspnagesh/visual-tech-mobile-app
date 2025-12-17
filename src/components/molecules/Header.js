@@ -286,6 +286,9 @@ const Header = ({
 const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
 
   const handleOpenSettingsModal = () => {
   setSettingsModalVisible(true);
@@ -387,9 +390,8 @@ const handleSyncPress = () => {
         navigation={navigation}
       />}
       {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </View>
   );
