@@ -35,8 +35,6 @@ import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
-
-const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
@@ -46,6 +44,7 @@ import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 
 const Header = ({
   IconWidth,
@@ -284,7 +283,12 @@ const Header = ({
       return nameArray[0].substring(0, 2);
     }
   };
-
+const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
 
   const handleOpenSettingsModal = () => {
   setSettingsModalVisible(true);
@@ -350,14 +354,9 @@ const Header = ({
                 <Pressable
                onPress={handleOpenDataSyncModal}
                 >
-                  <CustomIcon
-                    imageUrl={SyncImg}
-                    imageStyle={{
-                      height: IconHeight,
-                      width: IconWidth,
-                      marginLeft: 7,
-                    }}
-                  />
+                    {!IsConnected && <CommonSyncIcon
+                      SyncErrorMsgModal={handleSyncPress}
+                    />}   
                 </Pressable>
               }
               {(isSyncing || getIsWriting) && (
@@ -391,9 +390,8 @@ const Header = ({
         navigation={navigation}
       />}
       {DataSyncModalVisible &&<DataSyncModal
-        ModalVisible={() => setDataSyncModalVisible(false)}
+        ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
-        navigation={navigation}
       />}
     </View>
   );
