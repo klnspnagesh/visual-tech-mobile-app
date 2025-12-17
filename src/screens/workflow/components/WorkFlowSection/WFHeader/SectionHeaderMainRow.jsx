@@ -52,12 +52,13 @@ const SectionHeaderMainRow = ({
         const tree = stepsByWorkflowId?.[section?.work_order_workflow_id] || [];
         if (!tree || tree.length === 0) {
             return {
-                analyzedData: { completedStepsCount: 0, viewFormRequired: false, equipRequired: false },
+                analyzedData: { completedStepsCount: 0, overallStepsCount: 0, viewFormRequired: false, equipRequired: false },
                 pendingFormSteps: [],
             };
         }
 
         let completedCount = 0;
+        let overallStepsCount = 0;
         let needsForm = false;
         let needsEquip = false;
         const pendingForms = [];
@@ -68,7 +69,7 @@ const SectionHeaderMainRow = ({
             if (step.step_complete === 1) {
                 completedCount++;
             }
-
+            overallStepsCount++;
             const isForm = step.type === ContentTypes.COMPLETEFORM;
             const isEquip = step.type === ContentTypes.CREATEEQUIPMENT;
             if (isForm) {
@@ -99,6 +100,7 @@ const SectionHeaderMainRow = ({
         return {
             analyzedData: {
                 completedStepsCount: completedCount,
+                overallStepsCount: overallStepsCount,
                 viewFormRequired: needsForm,
                 equipRequired: needsEquip,
             },
@@ -423,7 +425,7 @@ const SectionHeaderMainRow = ({
                             >
                                 {section?.workflow_name} :
                                 <Text style={{ color: Colors.gray10, fontSize: 12 }}>
-                                    {` (${analyzedData?.completedStepsCount || 0}/${stepsByWorkflowId?.[section?.work_order_workflow_id]?.length || 0})`}
+                                    {` (${analyzedData?.completedStepsCount || 0}/${analyzedData?.overallStepsCount || 0})`}
                                 </Text>
                             </Text>
                         </View>

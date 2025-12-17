@@ -2045,7 +2045,12 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
             AND work_order_workflow_id = ?
             AND sponsor_id = ?
             AND attribute NOT LIKE '%"step_type":"Create Series"%'
-          ORDER BY line_number ASC;
+          ORDER BY
+            COALESCE(
+              CAST(json_extract(attribute, '$[0].line_number') AS INTEGER),
+              CAST(line_number AS INTEGER),
+              2147483647
+            ) ASC;
         `;
 
         const params = [

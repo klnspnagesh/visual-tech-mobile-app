@@ -284,7 +284,7 @@ const closeSignatureModal = () => {
     Keyboard.dismiss();
     setLoading(true);
     try {
-      const matchedItem = (async () => {
+      const matchedItem = await (async () => {
         if (formSteps?.length > 0) {
           return [...formSteps].sort((a, b) =>
             a?.name?.trim().localeCompare(b?.name?.trim())
