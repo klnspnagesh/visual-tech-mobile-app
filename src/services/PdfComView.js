@@ -113,7 +113,9 @@ const PdfComView = ({route, navigation}) => {
 
   const saveDocument = async () => {
     // const result = await readerRef.current?.save();
-
+    navigation.setOptions({
+      gestureEnabled: false,
+    });
     setLoading(true);
     setTimeout(async () => {
       await updateDatabaseFields();
@@ -908,6 +910,9 @@ const PdfComView = ({route, navigation}) => {
     } catch (error) {
     } finally {
       setLoading(false);
+      navigation.setOptions({
+      gestureEnabled: true,
+    });
     }
   };
 

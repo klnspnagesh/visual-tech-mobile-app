@@ -80,11 +80,11 @@ const { activeModal, setActiveModal } = useAttachNoteUI();
           modified_date: '',
         };
         // item.resallowAttachment = true;
-        // item?.attachment_list?.push(img);
+        item?.attachment_list?.push(img);
         const stepUpdate = {
           ...item,
           resallowAttachment: true,
-          attachment_list: [...(item.attachment_list || []), img],
+          // attachment_list: [...(item.attachment_list || []), img],
         };
         setWorkOrderAttachments(stepUpdate?.attachment_list);
         const dataFlag = checkStepRules({
@@ -251,11 +251,11 @@ const { activeModal, setActiveModal } = useAttachNoteUI();
           localfileattachmentsoriginal,
           conpanyId,
         ) => {
-          // item?.attachment_list?.push(img);
+          item?.attachment_list?.push(img);
           const stepUpdate = {
             ...item,
             resallowAttachment: true,
-            attachment_list: [...(item.attachment_list || []), img],
+            // attachment_list: [...(item.attachment_list || []), img],
           };
           setWorkOrderAttachments(stepUpdate?.attachment_list);
       
