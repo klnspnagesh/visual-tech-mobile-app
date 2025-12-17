@@ -140,14 +140,6 @@ export const getAllCustomersCount = async () => {
     }
 
     const resJson = await response.json();
-
-    /*
-      Expected response:
-      {
-        total_count: 53760
-      }
-    */
-console.log(resJson,'kfjasdlkfjadklsf')
     return resJson?.customerscount || 0;
   } catch (error) {
     console.error('getAllCustomersCount error:', error);
