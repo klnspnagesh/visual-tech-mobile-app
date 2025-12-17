@@ -33,10 +33,10 @@ const AddCartItemModal = ({ addCartModal, setAddCartModal, handleNavigation }) =
 
   const cartItems = [
     { id: '1', label: 'Add part(s)', icon: PartsIcon, route: PARTSSCREEN },
-    { id: '2', label: 'Add labor(s)', icon: LaborIcon, route: LABORSCREEN },
-    { id: '3', label: 'Add misc(s)', icon: MiscIcon, route: 'misc' },
-    { id: '4', label: 'Add equipment', icon: EquipIcon, route: 'equipment' },
-    { id: '5', label: 'Add workflow(s)', icon: WFIcon, route: 'workflow' },
+    // { id: '2', label: 'Add labor(s)', icon: LaborIcon, route: LABORSCREEN },
+    // { id: '3', label: 'Add misc(s)', icon: MiscIcon, route: 'misc' },
+    // { id: '4', label: 'Add equipment', icon: EquipIcon, route: 'equipment' },
+    // { id: '5', label: 'Add workflow(s)', icon: WFIcon, route: 'workflow' },
   ];
 
 
@@ -117,11 +117,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
   },
-  labelText: (fontSize)=>({
-            color: Colors.black,
-            letterSpacing: 0.25,
-            paddingLeft: 10,
-            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            fontSize: fontSize,
+  labelText: (fontSize) => ({
+    color: Colors.black,
+    letterSpacing: 0.25,
+    paddingLeft: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: fontSize,
   })
 });

@@ -208,6 +208,7 @@ const runModalCancelCallback = () => {
   };
 
   const setCartCounter = (count) => {
+    console.log("setCartCounter", count)
     dispatch({type:"SET_CART_COUNTER", payload:count})
   }
 

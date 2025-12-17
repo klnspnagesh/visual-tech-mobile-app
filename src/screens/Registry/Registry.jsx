@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -21,13 +21,14 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const Registry = ({ navigation, route }) => {
   const { cartCounter, setCartCounter,handleBulkDataCartCounter } = useTabData()
   const { iconSize } = useFontSize();
+  const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
   const [addCartModal, setAddCartModal] = useState(false);
   const [CartViewExpanded, setCartViewExpanded] = useState(true);
@@ -131,12 +132,49 @@ const prepopulateCart = (apiData) => {
       }
   }
 
-  useFocusEffect(
-    useCallback(() => {
-      getPartsinCartList(true);
-      return () => { };
-    }, [])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     getPartsinCartList(true);
+  //     console.log("DFsfdsfds")
+  //     return () => { };
+  //   }, [cartCoun])
+  // );
+
+  useEffect(()=>{
+    if(isFocused){
+         getPartsinCartList(true)
+    }
+  },[isFocused])
+
+
+
+  const saveTimerRef = useRef(null);
+  
+  useEffect(() => {
+    if(isFocused){
+    // Alert.alert("dcdf")
+    const cartValues = Object.values(cartCounter || {});
+    const hasChange = cartValues.some(item => item?.isChange);
+  
+    if (!hasChange) return;
+  
+    // 🔁 reset debounce
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+    }
+  
+    saveTimerRef.current = setTimeout(() => {
+      handleSave();
+      console.log(cartValues, "PARTS LOG__++")
+    }, 1000); // debounce delay
+  
+  }
+    return () => {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, [cartCounter]);
 
   const totalPartsCount = Object.values(cartCounter || {}).reduce(
     (acc, curr) => acc + curr?.count,
@@ -225,15 +263,16 @@ const prepopulateCart = (apiData) => {
                   }
                 }
               )
-            );
-       setShowMessage(Strings.SAVEDSUCCESSFULLY);
-       setMessageModalVisible(true);
+            )
+            
+            //  setShowMessage(Strings.SAVEDSUCCESSFULLY);
+      //  setMessageModalVisible(true);
             
           // );
         } catch (err) {
           Alert.alert("Error", "Failed to save parts to cart.");
         } finally {
-          getPartsinCartList(false)
+            // getPartsinCartList(false)
         }
       };
 
@@ -253,13 +292,13 @@ const prepopulateCart = (apiData) => {
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          {productData?.length > 0 && 
+          {/* {productData?.length > 0 && 
           <Pressable 
           onPress={handleSave}
             >
             <Icon name="save" size={22} color={Colors.black} style={{marginTop:3,marginRight:5}} />
           </Pressable>
-          }
+          } */}
           <Pressable
             onPress={toggleAddCartModal}>
             <Icon name="add" size={26} color={Colors.black} />

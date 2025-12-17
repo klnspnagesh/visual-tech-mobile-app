@@ -9,9 +9,10 @@ import {
 } from '../utils/Values';
 import {
   StyleSheet,
+  useWindowDimensions,
   View,
 } from 'react-native';
-import { WORK_ORDER_DETAILS, MEDIA_CENTER } from '../utils/constants';
+import { WORK_ORDER_DETAILS } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 
@@ -71,6 +72,9 @@ const TopTabsNavigation = ({ route, navigation, }) => {
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState({});
 
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
+
   useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
@@ -89,22 +93,26 @@ const TopTabsNavigation = ({ route, navigation, }) => {
         navigation={navigation}
         handleWoStatusFun={WoStatusFun}
       />
-        <Tab.Navigator
-            
-          screenOptions={{
-              tabBarItemStyle: styles.tabBarItemStyle,
-              tabBarLabelStyle: styles.tabBarLabelStyle,
-              tabBarActiveTintColor: "#050709",
-              tabBarInactiveTintColor: "#ccc",
-              tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
-              lazy:true
-            }}
+       
 
-          screenListeners={({route})=>{
+          <Tab.Navigator
+        screenOptions={{
+          tabBarLabelPosition: isLandscape ? 'beside-icon' : 'below-icon',
+          tabBarItemStyle: [
+            styles.tabBarItemStyle,
+            isLandscape && styles.landscapeTabItem,
+          ],
+          tabBarLabelStyle: styles.tabBarLabelStyle,
+          tabBarActiveTintColor: '#050709',
+          tabBarInactiveTintColor: '#ccc',
+          tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
+          lazy: true,
+        }}
+         screenListeners={({route})=>{
               setTitle(route.name)
 
           }}  
-        >
+      >
           <Tab.Screen
             name={Strings.DETAILS}
             component={WorkdetailsComponent}
@@ -182,14 +190,18 @@ export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
     flex: 1,
-    backgroundColor:Colors.white
+    backgroundColor:Colors.white,
   },
   iconStyle: {
-    marginTop: 4
+    // paddingVertical: 16,
+    // alignItems:'center',justifyContent:'center',
+    //  paddingVertical:6
+    // marginTop:5
+
   },
   tabBarItemStyle: {
     padding: 0,
-    marginBottom: 2
+    // marginBottom: 2
   },
   tabBarLabelStyle:{
     fontSize: 14,
@@ -199,5 +211,11 @@ const styles = StyleSheet.create({
     fontFamily: "Roboto",
     textAlign: "center"
   },
-  tabBarIndicatorStyle: { backgroundColor: "#0045e8" }
+  tabBarIndicatorStyle: { backgroundColor: "#0045e8" },
+ 
+  landscapeTabItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

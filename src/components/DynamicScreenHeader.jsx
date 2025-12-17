@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet, Text,View,Alert, Pressable, ActivityIndicator} from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
 import ArrowIcon from '../assets/Images/arrow.svg';
@@ -37,6 +37,18 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
 
 
    const handleBackPress = () => {
+    // Alert.alert("Sdsdffdf", JSON.stringify(loading))
+    // return
+    if(loading) {
+      setShowMessage("Please wait");
+      setMessageModalVisible(true);
+      setmessageModalActions({
+       primaryResponseButton :'Yes',
+       secondaryResponseButton :'Cancel',
+       multipleActions: false,
+      })
+
+    } else {
      setShowMessage(Strings.LEAVETHESCREEN);
      setMessageModalVisible(true);
      setmessageModalActions({
@@ -44,6 +56,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
       secondaryResponseButton :'Cancel',
       multipleActions: true,
      })
+    }
   };
 
 
@@ -52,6 +65,32 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   0
 );
 
+const saveTimerRef = useRef(null);
+
+useEffect(() => {
+  const cartValues = Object.values(cartCounter || {});
+  const hasChange = cartValues.some(item => item?.isChange);
+
+  if (!hasChange) return;
+
+  // 🔁 reset debounce
+  if (saveTimerRef.current) {
+    clearTimeout(saveTimerRef.current);
+  }
+
+  saveTimerRef.current = setTimeout(() => {
+    
+    setLoading(true)
+    handleSave();
+    console.log(cartValues, "PARTS LOG__++")
+  }, 1000); // debounce delay
+
+  return () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+    }
+  };
+}, [cartCounter]);
 
 
  const handleSave = async () => {
@@ -59,7 +98,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
     if(Object.values(cartCounter || {}).length < 1 || !hasChange) {
       return
     }
-    setLoading(true)
     try {
       const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
       const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
@@ -90,13 +128,13 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
           }
           )
         );
-     setShowMessage(Strings.SAVEDSUCCESSFULLY);
-     setMessageModalVisible(true);
-     setmessageModalActions({
-      primaryResponseButton :'OK',
-      secondaryResponseButton :null,
-      multipleActions: false,
-     })
+    //  setShowMessage(Strings.SAVEDSUCCESSFULLY);
+    //  setMessageModalVisible(true);
+    //  setmessageModalActions({
+    //   primaryResponseButton :'OK',
+    //   secondaryResponseButton :null,
+    //   multipleActions: false,
+    //  })
 
     
     } catch (err) {
@@ -173,20 +211,20 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
                 </Badge>
 
               )}
-              <CartIcon width={iconSizeValue} height={iconSizeValue} />
+              <CartIcon width={iconSizeValue} height={iconSizeValue}/>
             </Pressable>
 
 
 
 
 
-          <Pressable style={styles.padding8} onPress={handleSave} disabled={loading}>
+          {/* <Pressable style={styles.padding8} onPress={handleSave} disabled={loading}>
               {loading ? (
                 <ActivityIndicator size="small" color={Colors.blue7} />
               ) : (
                 <SaveIcon width={iconSizeValue} height={iconSizeValue} />
               )}
-            </Pressable>
+            </Pressable> */}
         </View>
           <ShowMessageModal
           handleMessageModal={closeMessageModal}
@@ -244,7 +282,7 @@ cartBadgeText: {
   textAlign: 'center',
 },
 padding8:{
-  padding:8
+  padding:8,
 },
 badgeStyle:{
     position: "absolute",

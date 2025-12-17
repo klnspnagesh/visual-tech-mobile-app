@@ -115,18 +115,9 @@ const onConfirmDeletePart = async () => {
 
         <View style={styles.content}>
 
-
-          {screenName === 'Registry' ? (
             <Text style={[styles.title, { fontSize: sizes.title }]}>
               {category}
             </Text>
-          ) : (
-            <Text style={[styles.title, { fontSize: sizes.title }]}>
-              {ManufacturerDesc}
-            </Text>
-          )}
-
-
 
           {manufactureCode &&
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
