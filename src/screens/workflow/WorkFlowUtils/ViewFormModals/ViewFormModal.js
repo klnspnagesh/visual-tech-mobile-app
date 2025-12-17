@@ -16,6 +16,8 @@ import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import Colors from '../../../../utils/Colors';
+import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
+import Strings from '../../../../utils/Strings';
 
 
 
@@ -29,6 +31,8 @@ export default function ViewFormIconButton({
 }) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false); 
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
   const iconSize = 24;
 
 
@@ -37,8 +41,13 @@ export default function ViewFormIconButton({
   // -----------------------------------------------------------------
   const onFormSubmit = useCallback(
     async (item) => {
+      console.log(item,'ghdtrsfshcgjfghcfg')
       const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-      if (!item || loading) return;
+      if (!item || loading){
+        setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
+        setMessageModalVisible(true);
+        return;
+      } 
       setLoading(true);
 
       const {
@@ -150,6 +159,11 @@ export default function ViewFormIconButton({
 
   const closeMenu = () => setVisible(false);
 
+  const closeShowMessageModalhandler = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+  }
+
   const handleItemPress = (item) => {
     onFormSubmit(item?.step);
     closeMenu();
@@ -203,6 +217,13 @@ export default function ViewFormIconButton({
         visible={loading}
         transparent
       >
+        {messageModalVisible && (<ShowMessageModal
+          handleMessageModal={closeShowMessageModalhandler}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />)}
 
       </Modal>)}
     </View>

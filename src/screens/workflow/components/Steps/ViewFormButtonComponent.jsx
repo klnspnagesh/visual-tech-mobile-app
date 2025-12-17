@@ -16,7 +16,7 @@ import Strings from '../../../../utils/Strings';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import RNFS from 'react-native-fs';
 import { PDFDocument } from 'pdf-lib';
-import { formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
+import { collectCompleteFormSteps, formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
@@ -141,14 +141,10 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
       const WFStepData = await getWoFlowStepAndType(sono, stepUpdate?.work_order_workflow_id);
-      const matchedItem = Array.from(
-        new Map(
-          WFStepData
-            .filter(step => step?.type === 'Complete Form')
-            .map(step => [step?.workorder_step_id, step])
-        ).values(),
-      )
-      matchedWorkflowSteps = useWorkflowDataStore.getState().stepsById[matchedItem?.workorder_step_id];
+      const formSteps = collectCompleteFormSteps(WFStepData);
+      matchedWorkflowSteps = formSteps.map((item)=>{
+        return useWorkflowDataStore.getState().stepsById[item?.workorder_step_id || item?.work_order_workflow_step_id];
+      })
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
         if (signature_attribute.workflow) {
           await completeworkflowLevel(item?.work_order_workflow_id, 1);
@@ -288,26 +284,21 @@ const closeSignatureModal = () => {
     Keyboard.dismiss();
     setLoading(true);
     try {
-      let WFStepData = [];
-      if(formSteps?.length == 0){
-       WFStepData = await getWoFlowStepAndType(sono, item?.work_order_workflow_id);
-      }
-      const matchedItem = (() => {
+      const matchedItem = (async () => {
         if (formSteps?.length > 0) {
           return [...formSteps].sort((a, b) =>
             a?.name?.trim().localeCompare(b?.name?.trim())
           )[0];
         } else if (item?.type === ContentTypes.SIGNATURE) {
-          const forms = WFStepData
-            .filter(step => step?.step_type === ContentTypes.COMPLETEFORM);
-          return forms?.sort((a, b) => a?.name?.localeCompare(b?.name))[0];
+          const WFStepData= await getWoFlowStepAndType(sono, item?.work_order_workflow_id);
+          const formSteps = collectCompleteFormSteps(WFStepData);
+          return formSteps?.sort((a, b) => a?.step_name?.localeCompare(b?.step_name))[0];
         } else {
-          return WFStepData
-            .find(step => step?.workorder_step_id === item?.workorder_step_id && item?.type === ContentTypes.COMPLETEFORM);
+          return item;
         }
       })();
 
-      const matchedWorkflowStep = useWorkflowDataStore.getState().stepsById[matchedItem?.workorder_step_id];
+      const matchedWorkflowStep = useWorkflowDataStore.getState().stepsById[matchedItem?.workorder_step_id || matchedItem?.work_order_workflow_step_id];
 
       if (!matchedWorkflowStep) {
         setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
