@@ -34,7 +34,7 @@ export const itemValidation = (item, valid_email, valid_phoneNumber) => {
           message: EquipmentWorkFlows_Values.Note_Required
         },
         {
-          condition: item.image_required && item.attachment_list.length === 0,
+          condition: item.image_required && item.attachment_list.length === 0 && item.type !== EquipmentWorkFlows_Values.Attach_Content,
           message: EquipmentWorkFlows_Values.Attachment_Required
         },
         {

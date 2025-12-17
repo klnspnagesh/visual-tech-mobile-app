@@ -100,29 +100,40 @@ const SectionHeaderItems = ({
     }, []);
 
     const equipmentUpdate = useCallback(
-        async (equipId, woWfId, workflowSteps) => {
-            const { stepsById } = useWorkflowDataStore.getState();
-            const steps = Array.isArray(workflowSteps) ? workflowSteps : [];
+    async (equipId, woWfId, workflowSteps) => {
+        const { stepsById } = useWorkflowDataStore.getState();
 
-            if (!steps.length) {
-                await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
-                return;
+        if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
+            await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
+            return;
+        }
+
+        const stepObjects = workflowSteps.reduce((acc, step) => {
+            const stepData =
+                stepsById[step.work_order_workflow_step_id];
+
+            if (stepData) {
+                acc.push({ ...stepData, step_complete: 0 });
             }
+            return acc;
+        }, []);
 
-            const stepObjects = steps
-                .map((step) => {
-                    const stepData = stepsById[step.work_order_workflow_step_id];
-                    return stepData ? { ...stepData, step_complete: 0 } : null;
-                })
-                .filter(Boolean);
+        if (stepObjects.length === 0) {
+            await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
+            return;
+        }
 
-            for (const step of stepObjects) {
-                await completeStepLevel(step, true); // ✅ await here
-                await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
-            }
-        },
-        [setWorkOrderList, completeStepLevel]
-    );
+        await Promise.all(
+            stepObjects.map(step =>
+                completeStepLevel(step, true)
+            )
+        );
+
+        await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
+    },
+    [setWorkOrderList, completeStepLevel]
+);
+
 
     /* <-------- EQUIP SECTION END -------------------------->*/
 

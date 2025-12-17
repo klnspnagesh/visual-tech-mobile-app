@@ -855,6 +855,7 @@ export const workflowApiCall = async (
 
     return res;
   } catch (error) {
+    console.error(error, 'error in workflowApiCall');
     // Log the error and return or rethrow it as needed
     throw error; // Re-throw if you want the caller function to handle it
   }

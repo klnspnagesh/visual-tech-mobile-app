@@ -523,7 +523,7 @@ const getEnablevalues = async () => {
         if (res?.success) {
           const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
 
-          await addNoteForStepSoftReload(target);
+          addNoteForStepSoftReload(target);
           handleNoteModal();
         }
       }
