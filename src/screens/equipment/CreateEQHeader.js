@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, Alert, ActivityIndicator, Dimensions, Pressable } from 'react-native';
 import {
   FontsValues,
@@ -22,7 +22,8 @@ import SaveIcon from '../../assets/Images/save.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-
+import DataSyncModal from '../../components/organisms/DataSyncModal';
+import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 const CreateEQHeader = ({
   route,
   title,
@@ -35,6 +36,7 @@ const CreateEQHeader = ({
    const { eqptScanLoading} = useTabData();
   const { fontSize, iconSize } = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
+    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   let orientation = HandleModeChange();
 
   const isConnected = useIsConnected();
@@ -56,7 +58,12 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
   React.useEffect(() => {
     getcustName();
   }, []);
-
+   const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <View style={{ width: '100%' }}>
       <View
@@ -66,7 +73,7 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
           <View style={styles.leftSideView}>
             <View
               pointerEvents={spinnerSave ? 'none' : 'auto'}
-              style={{ opacity: spinnerSave ? 0.5 : 1 }} 
+              style={{ opacity: spinnerSave ? 0.5 : 1,flexDirection:'row' }} 
             >
               <Pressable
                 testID='createEqpt'
@@ -78,6 +85,9 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <ArrowIcon width={28} height={28} />
               </Pressable>
+               {!isConnected&&<CommonSyncIcon
+                          SyncErrorMsgModal={handleSyncPress}
+                        /> }   
             </View>
           </View>
 
@@ -147,6 +157,10 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
         </View>
         <View style={styles.bottomLine(orientation)} />
       </View>
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </View>
   );
 };
@@ -167,7 +181,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   leftSideView: {
-    width: 35,
+    // width: 35,
+    flexDirection:'row'
   },
   rightSideViewStyle: { marginRight: 0 },
   bottomLine: orientation => ({
@@ -210,9 +225,9 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal:5,
-    width: '100%',
-    alignSelf: 'center',
-    alignItems: 'center',
+    // width: '100%',
+    // alignSelf: 'center',
+    // alignItems: 'center',
   }),
   saveLoader: {
     flex: 1,

@@ -5,7 +5,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   FlexProps,
   FontsFamily,
@@ -19,7 +19,10 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import SaveIcon from '../../../assets/Images/save.svg';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
-
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import CustomIcon from '../../../components/atoms/CustomIcon';
+import CommonSyncIcon from '../../workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../../../components/organisms/DataSyncModal';
 const AddEquipHeader = ({
   uiBackHandler,
   route,
@@ -30,9 +33,17 @@ const AddEquipHeader = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
+   const isConnected = useIsConnected();
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+   const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <View>
-      <View style={styles.threeViews}>
+      <View style={[styles.threeViews,{ flexDirection: 'row', alignItems: 'center' }]}>
         <View style={styles.leftView(pageName)}>
           <Pressable
             testID='addEqptHeader'
@@ -42,11 +53,15 @@ const AddEquipHeader = ({
             style={bulkSave ? {opacity: 0.5} : null}>
             <ArrowIcon width={28} height={28} />
           </Pressable>
+          {!isConnected && <CommonSyncIcon
+            SyncErrorMsgModal={handleSyncPress}
+          />}   
         </View>
+        
         <View style={styles.titleView(pageName)}>
           <Text style={styles.titleColor(fontSize)}>
             {creation_type === 'Duplicate'
-              ? 'Create Equipment'
+              ? 'Create Equipment333'
               : 'Add Equipment'}
           </Text>
         </View>
@@ -77,8 +92,14 @@ const AddEquipHeader = ({
         </Text>
       </View>
       <View style={styles.bottomLine} />
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </View>
+    
   );
+  
 };
 
 export default AddEquipHeader;
@@ -98,6 +119,7 @@ const styles = StyleSheet.create({
   leftView: pageName => ({
     width: (pageName === 'workorder' || pageName === 'equipment') ? '20%' : '5%',
     alignItems: 'flex-start',
+    flexDirection:'row'
   }),
 
   titleView: pageName => ({

@@ -32,8 +32,10 @@ import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleto
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import CommonSyncIcon from './CommonSyncIcon';
+import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
@@ -45,12 +47,11 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [cID, setCID] = useState(data?.work_order_id);
   const [custID, setCustID] = useState(data?.customer_id);
   const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
-
+   const isConnected = useIsConnected();
   let orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(25, iconSize);
-
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
-
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const getWorkOrdersList = React.useCallback(async () => {
     setLoading(true);
     try {
@@ -103,7 +104,12 @@ useEffect(() => {
     setCustID(item?.customer_id);
     setinterfaceNo(item?.interface_number);
   };
-
+ const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
@@ -120,7 +126,9 @@ useEffect(() => {
             <ArrowIcon width={28} height={28} />
           </Pressable>
         </View>
-
+        {!isConnected && <CommonSyncIcon
+          SyncErrorMsgModal={handleSyncPress}
+        />}   
         <View style={styles.headerView(orientation)}>
           <Text style={styles.headerTextView(fontSize)}>
             {Strings.CREATE_WO}
@@ -246,6 +254,10 @@ useEffect(() => {
           totalItem={selectedObj}
         />
       )}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </View>
   );
 };
@@ -257,6 +269,7 @@ const styles = StyleSheet.create({
     flex: 0.05,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    flexDirection: 'row',
   },
   mainView: {
     height: 30,
@@ -337,5 +350,5 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
-  }
+  },
 });
