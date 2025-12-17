@@ -5,20 +5,17 @@ const SyncImg = require('../../../../assets/Images/syncImg.png');
 
 const CommonSyncIcon = ({
   SyncErrorMsgModal,
-  containerStyle,
 }) => {
   return (
-    <View style={containerStyle}>
-      <TouchableOpacity
+      <TouchableOpacity style={styles.containerStyle}
         onPress={SyncErrorMsgModal}>
         <CustomIcon imageUrl={SyncImg} />
       </TouchableOpacity>
-    </View>
   );
 };
+export default React.memo(CommonSyncIcon);
 const styles = StyleSheet.create({
-        SyncImg: {
+        containerStyle: {
  paddingHorizontal: 5, width: 30
   }
 })
-export default React.memo(CommonSyncIcon);
