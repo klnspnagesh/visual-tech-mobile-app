@@ -20,6 +20,7 @@ import {
 } from '../../../utils/Values';
 import {
   customerCommonDataDownload,
+  getAllCustomersCount,
   getAllCustomersList,
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
@@ -54,23 +55,40 @@ const AllCustomers = ({ route, navigation }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredCustomerList, setFilteredCustomerList] = useState([]);
   const [custSearchLoad, setCustSearchLoad] = useState(false);
+const PAGE_SIZE = 30;
 
+const [pageNo, setPageNo] = useState(1);
+const [totalCount, setTotalCount] = useState(0);
+const [hasMore, setHasMore] = useState(true);
+const [loadingMore, setLoadingMore] = useState(false);
   const orientation = HandleModeChange();
-  const getCustomersList = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (route?.params?.IsConnected) {
-        const res = await getAllCustomersList();
-        setCustomerList(res?.data);
-        setFilteredCustomerList(res?.data);
-      } else {
-        const response = await getAllExistedCustomers();
-        setCustomerList(response);
-        setFilteredCustomerList(response);
-      }
-    } catch (error) {}
+
+ const getCustomersList = useCallback(async () => {
+  if (!route?.params?.IsConnected) return;
+
+  setLoading(true);
+
+  try {
+    // 1️⃣ get total customer count
+    const count = await getAllCustomersCount();
+    console.log(count,'asdkjflksdjflksdjf')
+    setTotalCount(count);
+
+    const totalPages = Math.ceil(count / PAGE_SIZE);
+    setHasMore(totalPages > 1);
+
+    // 2️⃣ load first page (30 customers)
+    const res = await getAllCustomersList('', 1, PAGE_SIZE);
+
+    setCustomerList(res?.data || []);
+    setFilteredCustomerList(res?.data || []);
+    setPageNo(2); // next page
+  } catch (e) {
+    console.error('Initial customer load error:', e);
+  } finally {
     setLoading(false);
-  }, []);
+  }
+}, [route?.params?.IsConnected]);
 
 useEffect(() => {
     getCustomersList();
@@ -116,12 +134,49 @@ useEffect(() => {
     }
   };
 
-  const getCustomerOnSearch = async(value) => {
-    setCustSearchLoad(true);
-    const res = await getAllCustomersList(value);
-    setFilteredCustomerList(res?.data);
-    setCustSearchLoad(false);
+const getCustomerOnSearch = async value => {
+  setCustSearchLoad(true);
+  setPageNo(1);
+  setHasMore(true);
+
+  const res = await getAllCustomersList(value, 1, PAGE_SIZE);
+  setFilteredCustomerList(res?.data || []);
+  setCustomerList(res?.data || []);
+  setTotalCount(res?.total_count || 0);
+
+  setCustSearchLoad(false);
+};
+
+const loadMoreCustomers = useCallback(async () => {
+  if (loadingMore || !hasMore || !route?.params?.IsConnected) return;
+
+  setLoadingMore(true);
+
+  try {
+    const res = await getAllCustomersList(
+      searchTerm,
+      pageNo,
+      PAGE_SIZE,
+    );
+
+    const newData = res?.data || [];
+
+
+    setFilteredCustomerList(prev => [...prev, ...newData]);
+    setCustomerList(prev => [...prev, ...newData]);
+
+   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+    const nextPage = pageNo + 1;
+
+    setHasMore(nextPage <= totalPages && newData.length === PAGE_SIZE);
+    setPageNo(nextPage);
+  } catch (e) {
+    console.error('Pagination error:', e);
+  } finally {
+    setLoadingMore(false);
   }
+}, [pageNo, hasMore, loadingMore, searchTerm]);
+
 
   const goBackFun = () => {
     navigation.goBack();
@@ -362,7 +417,18 @@ useEffect(() => {
           keyExtractor={item => String(item.customer_id || item.field_id)}
           renderItem={renderCustomer}
           showsVerticalScrollIndicator={true}
-          initialNumToRender={20}
+          initialNumToRender={30}
+          onEndReached={() => {
+  if (hasMore) {
+    loadMoreCustomers();
+  }
+}}
+onEndReachedThreshold={0.7}
+ListFooterComponent={
+  loadingMore ? (
+    <ActivityIndicator style={{ marginVertical: 10 }} />
+  ) : null
+}
         />
       )}
     </View>

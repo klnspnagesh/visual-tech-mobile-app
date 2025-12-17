@@ -20,6 +20,7 @@ import DynamicButton from '../../../components/DynamicButton';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { EMP_NAME } from '../../../utils/constants';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
  
 const InfoRow = React.memo(({ label, value }) => (
   <View style={styles.row}>
@@ -60,7 +61,7 @@ const [user, setUser] = useState("");
  
   // Memoize rows for performance
   const rows = useMemo(() => [
-    { label: 'Equipment Id :', value: equipmentData?.equipment_id },
+    { label: 'Equipment Id :', value: MathTruncHandler(equipmentData?.equipment_id) },
     { label: 'Equipment Type :', value: equipmentData?.equipment_type },
     { label: 'Location :', value: equipmentData?.location },
     { label: 'Manufacturer :', value: equipmentData?.manufacturer_code },

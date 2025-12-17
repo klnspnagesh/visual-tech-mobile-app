@@ -169,7 +169,7 @@ export const CustomerModalStyles = StyleSheet.create({
     paddingLeft: 5,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWWIDTH * 90) / 100
+        ? '40%'
         : (WINDOWWIDTH * 70) / 100,
     marginTop: 5,
   }),

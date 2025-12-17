@@ -63,19 +63,22 @@ export const getCustomersOnlineAsync = async () => {
   }
 };
 
-export const getAllCustomersList = async (custName) => {
+export const getAllCustomersList = async (
+  custName = '',
+  pageNo = 1,
+  pageSize = 30,
+) => {
   try {
-
     const token = await getUserFromStorageAsync(TOKEN);
 
     const inputObj = {
-      custnameOrId: custName ? custName : "",
-      tags: "",
-      city: "",
-      contact: "",
-      page_no: 1,
-      count: 100,
-    }
+      custnameOrId: custName,
+      tags: '',
+      city: '',
+      contact: '',
+      page_no: pageNo,   // ✅ dynamic page number
+      count: pageSize,   // ✅ load 30 every time
+    };
 
     const response = await fetch(
       `${Environment.middleWareUrl}/VTSCustomer/GetCustomersList`,
@@ -86,7 +89,7 @@ export const getAllCustomersList = async (custName) => {
           Accept: ACCEPT,
           Authorization: `${BEARER_VALUE} ${token}`,
         },
-        body : JSON.stringify(inputObj)
+        body: JSON.stringify(inputObj),
       },
     );
 
@@ -98,9 +101,56 @@ export const getAllCustomersList = async (custName) => {
     }
 
     const resJson = await response.json();
+
+    /*
+      Expected response shape:
+      {
+        data: [],
+        total_count: 53760
+      }
+    */
+
     return resJson;
   } catch (error) {
     console.error('getAllCustomersList error:', error);
+    throw error;
+  }
+};
+
+export const getAllCustomersCount = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/customer/count`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch customer count: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+
+    /*
+      Expected response:
+      {
+        total_count: 53760
+      }
+    */
+console.log(resJson,'kfjasdlkfjadklsf')
+    return resJson?.customerscount || 0;
+  } catch (error) {
+    console.error('getAllCustomersCount error:', error);
     throw error;
   }
 };
