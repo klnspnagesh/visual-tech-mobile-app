@@ -661,10 +661,8 @@ const fetchFormattedPhone = async (contactList) => {
 
     Linking.openURL(fullNumber);
   } catch (error) {
-    if (telephone) {
-      Linking.openURL(`tel:${telephone}`);
-    }
-  }
+  throw new Error('Unable to make phone call');
+}
 };
 
   return (

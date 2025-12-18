@@ -953,10 +953,9 @@ const CONTACT_SIZE = { avatar: 30 };
 
     Linking.openURL(fullNumber);
   } catch (error) {
-    if (item?.telephone) {
-      Linking.openURL(`tel:${item.telephone}`);
-    }
-  }
+  throw new Error('Unable to make phone call');
+}
+
 };
 
   const mapUrlHandler = () => {

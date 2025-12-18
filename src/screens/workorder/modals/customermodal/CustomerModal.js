@@ -120,11 +120,9 @@ const CustomerModal = ({
     const fullNumber = `tel:+${callingCode}${cleaned}`;
 
     Linking.openURL(fullNumber);
-  } catch (error) {
-    if (telephone) {
-      Linking.openURL(`tel:${telephone}`);
-    }
-  }
+  }  catch (error) {
+  throw new Error('Unable to make phone call');
+}
 };
   return (
     <Modal
