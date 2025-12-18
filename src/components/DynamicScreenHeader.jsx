@@ -1,12 +1,11 @@
-import { Dimensions, StyleSheet, Text,View,Alert, Pressable, ActivityIndicator} from 'react-native'
-import React, { useState } from 'react'
+import { Dimensions, StyleSheet, Text,View,Pressable} from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
 import ArrowIcon from '../assets/Images/arrow.svg';
 import ShareIcon from '../assets/Images/share.svg';
 import BarCodeIcon from '../assets/Images/Qr_code.svg';
 import CartIcon from '../assets/Images/Cart.svg';
-import SaveIcon from '../assets/Images/save.svg';
 import { useFontSize } from './FontSizeContext';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import { Badge } from 'react-native-paper';
@@ -37,6 +36,16 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
 
 
    const handleBackPress = () => {
+    if(loading) {
+      setShowMessage("Loading...");
+      setMessageModalVisible(true);
+      setmessageModalActions({
+       primaryResponseButton :'Yes',
+       secondaryResponseButton :'Cancel',
+       multipleActions: false,
+      })
+
+    } else {
      setShowMessage(Strings.LEAVETHESCREEN);
      setMessageModalVisible(true);
      setmessageModalActions({
@@ -44,6 +53,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
       secondaryResponseButton :'Cancel',
       multipleActions: true,
      })
+    }
   };
 
 
@@ -52,6 +62,29 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   0
 );
 
+const saveTimerRef = useRef(null);
+useEffect(() => {
+  const cartValues = Object.values(cartCounter || {});
+  const hasChange = cartValues.some(item => item?.isChange);
+
+  if (!hasChange) return;
+
+  // 🔁 reset debounce
+  if (saveTimerRef.current) {
+    clearTimeout(saveTimerRef.current);
+  }
+
+  saveTimerRef.current = setTimeout(() => {
+    setLoading(true)
+    handleSave();
+  }, 1000);
+
+  return () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+    }
+  };
+}, [cartCounter]);
 
 
  const handleSave = async () => {
@@ -59,7 +92,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
     if(Object.values(cartCounter || {}).length < 1 || !hasChange) {
       return
     }
-    setLoading(true)
     try {
       const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
       const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
@@ -89,18 +121,9 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
             }
           }
           )
-        );
-     setShowMessage(Strings.SAVEDSUCCESSFULLY);
-     setMessageModalVisible(true);
-     setmessageModalActions({
-      primaryResponseButton :'OK',
-      secondaryResponseButton :null,
-      multipleActions: false,
-     })
-
-    
+        ); 
     } catch (err) {
-      Alert.alert("Error", "Failed to save parts to cart.");
+      console.log(err)
     } finally {
       setLoading(false);
     }
@@ -118,7 +141,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   };
 
   const handleCancel = () =>{
-     setMessageModalVisible(false);
+    setMessageModalVisible(false);
     setShowMessage('');
     setmessageModalActions({});
   }
@@ -173,19 +196,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
                 </Badge>
 
               )}
-              <CartIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-
-
-
-
-
-          <Pressable style={styles.padding8} onPress={handleSave} disabled={loading}>
-              {loading ? (
-                <ActivityIndicator size="small" color={Colors.blue7} />
-              ) : (
-                <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-              )}
+              <CartIcon width={iconSizeValue} height={iconSizeValue}/>
             </Pressable>
         </View>
           <ShowMessageModal
@@ -222,36 +233,40 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5
   },
  rightsideView: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
+  flexDirection: FlexProps.DIRECTIONROW,
+  justifyContent: JustifyContentProps.SPACEBETWEEN,
  },
 cartBadge: {
   position: 'absolute',
   top: -9,      
   right: -8,
-  backgroundColor: 'red',
+  backgroundColor:Colors.red,
   borderRadius: 8,
   maxWidth: 50,
   height: 16,
-  justifyContent: 'center',
-  alignItems: 'center',
+  justifyContent: JustifyContentProps.CONTENTCENTER,
+  alignItems: alignProps.ITEMSCENTER,
   paddingHorizontal: 3,
 },
 cartBadgeText: {
-  color: 'white',
+  color: Colors.white,
   fontSize: 10,
   fontWeight: 'bold',
   textAlign: 'center',
 },
-padding8:{
-  padding:8
+padding8: {
+    padding: 8,
+    marginRight:5
 },
 badgeStyle:{
     position: "absolute",
     zIndex: 1,
-    backgroundColor: "red",
+    backgroundColor: Colors.red,
   },
-  counterText:{color: Colors.white, fontFamily: FontsFamily.SOFIAPROMEDIUM },
+  counterText: { 
+color: Colors.white, 
+ fontFamily: FontsFamily.SOFIAPROMEDIUM
+ },
   pressedOpacity: {
     opacity: 0.5,
   },

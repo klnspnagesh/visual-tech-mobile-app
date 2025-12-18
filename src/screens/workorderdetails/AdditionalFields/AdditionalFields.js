@@ -1,11 +1,10 @@
 import React from 'react';
-import {View, Image, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View,Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Strings from '../../../utils/Strings';
 import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  JustifyContentProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
@@ -48,34 +47,26 @@ const AdditionalFields = ({
               <View
                 style={{
                   flexDirection: FlexProps.DIRECTIONROW,
+                  alignItems:"center",
+                  marginRight: custDetails ? 7 : 11,
+                  left: custDetails ? 5 : 6,
                 }}>
-                <View
-                  style={{
-                    marginRight: custDetails ? 7 : 11,
-                    left: custDetails ? 5 : 6,
-                  }}>
+               
                   <AddFieldsIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
-                    // style={{marginTop: 1}}
                   />
-                  {/* <Image
-                    source={require('../../../assets/Images/Left_Icon.png')}
-                    style={WoDetailsStyles.newVectorIcon(iconSize)}
-                  /> */}
-                </View>
-
-                <View style={styles.addFieldsView}>
+             
                   <Text
                     style={{
                       fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                       fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                       color: Colors.shadow,
-                      paddingLeft: custDetails ? 4 : 0,
+                      paddingLeft: custDetails ? 4 : 4,       
                     }}>
                     Additional Fields
                   </Text>
-                </View>
+                {/* </View> */}
               </View>
             </View>
           </View>
@@ -97,8 +88,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    // paddingLeft: 8,
-    // marginTop: 3,
   }),
   addFieldsView: {flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},
@@ -107,7 +96,6 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     height:25,
     alignItems:'center'
-    // justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
 });
 

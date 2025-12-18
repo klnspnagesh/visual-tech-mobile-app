@@ -78,19 +78,23 @@ const prepopulateCart = (apiData) => {
       setLoading(true);
       startRotation();
       const res = await getPartsDataAync(PartsObj);
-      if(res?.length > 0) {
-        setFilteredData(res);
-        prepopulateCart(res);
-      } else {
-        setFilteredData([]);
-        handleBulkDataCartCounter({type:"RESET_CART"})
-      }
+      await handleCartResponse(res)
     } catch (error) {
     } finally {
       setLoading(false);
       stopRotation();
     }
   }, []);
+
+  const handleCartResponse =(res) =>{
+ if(res?.length > 0) {
+        setFilteredData(res);
+        prepopulateCart(res);
+      } else {
+        setFilteredData([]);
+        handleBulkDataCartCounter({type:"RESET_CART"})
+      }
+  }
 
 
   
@@ -127,14 +131,12 @@ const handleDecrement = useCallback((item) => {
 
 
 const handleDelete = useCallback(async(item) => {
- 
       const delObj = {
         wono: route?.params.sono,
         itemNo:item?.part_number,
         reference_id: route?.params.sono,
         reference_type:notesTagsTypes.work_order,
       }
-
 
       const deleteApiObj = await deletePartApi(delObj)
       if(Boolean(deleteApiObj)){

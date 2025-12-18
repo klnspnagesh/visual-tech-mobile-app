@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,9 +6,7 @@ import {
   Pressable,
   FlatList,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import CartIcon from '../../assets/Images/Cart.svg';
@@ -21,13 +19,15 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { useFocusEffect } from '@react-navigation/native';
-import { notesTagsTypes } from '../../utils/constants';
+import {useIsFocused } from '@react-navigation/native';
+import { notesTagsTypes, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import PartsIcon from '../../assets/Images/parts_Outline.svg';
 
 const Registry = ({ navigation, route }) => {
   const { cartCounter, setCartCounter,handleBulkDataCartCounter } = useTabData()
   const { iconSize } = useFontSize();
+  const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
   const [addCartModal, setAddCartModal] = useState(false);
   const [CartViewExpanded, setCartViewExpanded] = useState(true);
@@ -80,7 +80,12 @@ const Registry = ({ navigation, route }) => {
   }
 
   const toggleAddCartModal = () => {
-    setAddCartModal(prev => !prev);
+    // setAddCartModal(prev => !prev);
+     SubNavigation({
+      to: PARTSSCREEN,
+      params: route?.params,
+      navigation: navigation,
+    });
   };
 
 const prepopulateCart = (apiData) => {
@@ -94,7 +99,6 @@ const prepopulateCart = (apiData) => {
     };
     return acc;
   }, {});
-
   // Dispatch a single action to update the reducer
   handleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart})
 };
@@ -117,7 +121,7 @@ const prepopulateCart = (apiData) => {
     } catch (error) {
     }
     finally {
-      setLoading(false); // stop loading
+      setLoading(false);
     }
   };
 
@@ -131,12 +135,40 @@ const prepopulateCart = (apiData) => {
       }
   }
 
-  useFocusEffect(
-    useCallback(() => {
-      getPartsinCartList(true);
-      return () => { };
-    }, [])
-  );
+
+  useEffect(() => {
+    if (isFocused) {
+      getPartsinCartList(true)
+    }
+  }, [isFocused])
+
+
+
+  const saveTimerRef = useRef(null);
+  
+  useEffect(() => {
+    if(isFocused){
+    const cartValues = Object.values(cartCounter || {});
+    const hasChange = cartValues.some(item => item?.isChange);
+  
+    if (!hasChange) return;
+  
+    // 🔁 reset debounce
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+    }
+  
+    saveTimerRef.current = setTimeout(() => {
+      handleSave();
+    }, 1000);
+  
+  }
+    return () => {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, [cartCounter]);
 
   const totalPartsCount = Object.values(cartCounter || {}).reduce(
     (acc, curr) => acc + curr?.count,
@@ -225,15 +257,12 @@ const prepopulateCart = (apiData) => {
                   }
                 }
               )
-            );
-       setShowMessage(Strings.SAVEDSUCCESSFULLY);
-       setMessageModalVisible(true);
-            
-          // );
+            )
+
         } catch (err) {
-          Alert.alert("Error", "Failed to save parts to cart.");
+          console.log(err)
         } finally {
-          getPartsinCartList(false)
+            // getPartsinCartList(false)
         }
       };
 
@@ -248,21 +277,21 @@ const prepopulateCart = (apiData) => {
               height={iconSizeValue}
             />
           </Pressable>
-          <Text style={[styles.headerTitle]}>
-            Cart ({totalPartsCount})
+          <Text style={styles.headerTitle}>
+            Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          {productData?.length > 0 && 
+          {/* {productData?.length > 0 && 
           <Pressable 
           onPress={handleSave}
             >
             <Icon name="save" size={22} color={Colors.black} style={{marginTop:3,marginRight:5}} />
           </Pressable>
-          }
+          } */}
           <Pressable
             onPress={toggleAddCartModal}>
-            <Icon name="add" size={26} color={Colors.black} />
+            <PartsIcon width={26} height={26} />
           </Pressable>
         </View>
       </Pressable>
@@ -342,6 +371,5 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   emptyCartText:{ fontSize: 16, color: '#666' },
-  emptyCartContainer:{ flex:1,justifyContent: 'center', alignItems: 'center' }
-
+  emptyCartContainer:{ flex:1,justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER }
 });
