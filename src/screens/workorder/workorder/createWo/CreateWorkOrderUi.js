@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Image,
   TextInput,
   TouchableWithoutFeedback,
@@ -16,6 +15,7 @@ import {
   StyleSheet,
   Linking,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
@@ -95,6 +95,7 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import CustomIcon from '../../../../components/atoms/CustomIcon';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
@@ -113,6 +114,8 @@ import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisab
 import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
+import CommonSyncIcon from './CommonSyncIcon';
+import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 
 
 let previousDate = new Date();
@@ -159,6 +162,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [aiEnable, setAienable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const ContextData = WorkOrderUseContext();
 
  
@@ -1574,7 +1578,7 @@ const scheduledTimeFun = () => {
       const data = JSON.parse(jsonString);
       setWorkOrderData(prev => ({
         ...prev,
-        name: data['name'],
+        name: workOrderData?.name?.length > 0 ? workOrderData?.name : data['name'],
         reason: data['reason'],
         description: data['description'],
       }));
@@ -2034,8 +2038,14 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
     setcustomerContact('');
     setWorkOrderData({...workOrderData, contact_id: 0});
     handleContactDeleteModal();
+    setdataChanged(true);
   }
-
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
       <View
@@ -2044,8 +2054,9 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
           backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
         }}>
         <View style={CreateWoUiStyles.mainView}>
-          <TouchableOpacity
+          <Pressable
             testID='createWoBackArrow'
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
             <View
@@ -2055,14 +2066,17 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
               ]}>
               <ArrowIcon width={28} height={28} />
             </View>
-          </TouchableOpacity>
 
+          </Pressable>
+          {!isConnected && <CommonSyncIcon
+            SyncErrorMsgModal={handleSyncPress}
+          />}   
           <View style={CreateWoUiStyles.woNumView}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => expandAllWoSectionsHandle()}
               disabled={Boolean(activeDropdownId)}>
               <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           <View style={CreateWoUiStyles.moleculeIcon}>
@@ -2078,12 +2092,12 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
 
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
-              <TouchableOpacity
+              <Pressable
                 testID={WorkOrderTestIds.createWoSave}
                 onPress={woValidationFun}
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
-              </TouchableOpacity>
+              </Pressable>
             ) : (
               <WorkflowSaveLoader />
             )}
@@ -2101,7 +2115,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                   ref={scrollRef}>
                     <TouchableWithoutFeedback>
                       <View>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={WoExpandedFun}
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.InfoView}>
@@ -2115,7 +2129,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                               {createworkorderUI_keys.Info}
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                         {InfoViewExpanded === true && (
                           <View
                             style={[
@@ -2156,7 +2170,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     </View>
                                   )}
                                 </View>
-                                <TouchableOpacity
+                                <Pressable
                                   tesID={WorkOrderTestIds.WoCustomer}
                                   onPress={handlePressAllCustomers}
                                   disabled={Boolean(activeDropdownId)}>
@@ -2221,7 +2235,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             )}
 
@@ -2500,7 +2514,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   )}
                                 </View>
 
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={datePickerFun}
                                   disabled={Boolean(activeDropdownId)}>
                                   <View
@@ -2544,7 +2558,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             )}
 
@@ -2583,7 +2597,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     </View>
                                   )}
                                 </View>
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={() => {
                                     handleTimePickerModal();
                                   }}
@@ -2629,7 +2643,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             )}
 
@@ -3189,7 +3203,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   )}
                                 </View>
 
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={handleAllTechnicians}
                                   disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}>
                                   <View
@@ -3229,7 +3243,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             )}
                             <View style={CreateWoUiStyles.bottomView} />
@@ -3244,7 +3258,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                               event.nativeEvent.layout;
                           }}>
                           <View style={CreateWoUiStyles.InfoView1}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() =>
                                 setContactsViewExpanded(!ContactsViewExpanded)
                               }
@@ -3267,12 +3281,13 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   </View>
                                 </View>
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                             {createCnctenable === true && (
                               <View style={CreateWoUiStyles?.contactPlus}>
                                 {CustomerId ? (
                                   <View>
-                                    <TouchableOpacity
+                                    <Pressable
+                                       hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
                                       testID="ACC"
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
@@ -3280,7 +3295,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                         width={iconSizeValue}
                                         height={iconSizeValue}
                                       />
-                                    </TouchableOpacity>
+                                    </Pressable>
                                   </View>
                                 ) : (
                                   ''
@@ -3341,7 +3356,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                       )}
 
                         {filteredAdditionalFields?.length > 0 && (
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() =>
                               setAddFieldsExpanded(!AddFieldsExpanded)
                             }
@@ -3362,7 +3377,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 </Text>
                               </View>
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         )}
                         {AddFieldsExpanded === true && (
                           <View>
@@ -3474,6 +3489,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                             heightHandlerValues
                                           }
                                           isDisabled={handleDisabledAdditionalField(item)}
+                                          setdataChanged={setdataChanged}
                                         />
                                       </View>
                                     ) : (
@@ -3527,7 +3543,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                               onSubmitEditing={() => Keyboard.dismiss()}
                                               />
                                             ) : (
-                                              <TouchableOpacity
+                                              <Pressable
                                                 testID="addFieldsWoDate"
                                                 onPress={() =>
                                                   showDatePicker(
@@ -3572,7 +3588,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                                     )}
                                                   </Text>
                                                 </View>
-                                              </TouchableOpacity>
+                                              </Pressable>
                                             )}
                                           </View>
                                         </View>
@@ -3680,6 +3696,10 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         deleteButtonText={Strings.REMOVE}
         deleteProgressButtonText={Strings.REMOVE1}
       />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </>
   );
 };

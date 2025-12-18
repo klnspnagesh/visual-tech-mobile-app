@@ -42,7 +42,6 @@ import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-
 import db from '../../sqlDatabase/SqliteMainDb';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';

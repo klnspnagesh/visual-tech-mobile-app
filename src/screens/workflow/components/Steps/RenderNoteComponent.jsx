@@ -20,8 +20,16 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
   const { fontSize } = useFontSize();
   const isFocused = useIsFocused()
   const isConnected = useIsConnected();
-  const [noteModal, setNoteModal] = useState(false)
-  const { attachNoteModal, closeAttachNoteModal } = useWorkflowUIStore();
+
+  const noteModal = useWorkflowUIStore(
+    (state) =>
+      state.attachNoteModal.type === 'note' &&
+      state.attachNoteModal.woStepId === item.workorder_step_id &&
+      state.attachNoteModal.visible
+  ) || false;
+
+  const closeAttachNoteModal = useWorkflowUIStore((s) => s.closeAttachNoteModal);
+
   // const { setnoteModal, noteModal } = useTabData();
   const noteDataSetHandler = (notes) => {
     setlocaldbnotes(notes);
@@ -36,11 +44,6 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
   }, [item?.notes?.workorder_workflow_step_notes]);
 
 
-  useEffect(() => {
-    if (attachNoteModal.type === "note" && attachNoteModal.woStepId === item.workorder_step_id) {
-      setNoteModal(attachNoteModal.visible);
-    }
-  }, [attachNoteModal]);
 
   const removeNoteForStep = async (
     noteId,
@@ -100,7 +103,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
 
   const closeNoteModal = useCallback(() => {
     closeAttachNoteModal()
-    setNoteModal(false)
+    // setNoteModal(false)
   }, []);
 
   const addNoteForStepSoftReload = async res => {
@@ -199,7 +202,6 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
       </View>)}
       {noteModal && (
         <AddEditNoteNewModal
-
           NoteModalVisible={noteModal}
           handleNoteModal={closeNoteModal}
           isEdited={localdbnotes?.length !== 0}
@@ -211,7 +213,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
           navigateTwoStop={true}
           handleDetailsSelectedNoteId={null}
           newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-          when={() => { }}
+          when={() => {}}
           isWorkflows={true}
           isWorkflowsAdd={localdbnotes?.length === 0}
           sono={sono}
@@ -220,7 +222,6 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
           addNoteForStepSoftReload={addNoteForStepSoftReload}
           selectedWorkflowstepItem={localdbnotes?.length === 0 ? item : item?.notes?.workorder_workflow_step_notes[0]}
           editNoteForStepSoftReload={editNoteForStepSoftReload}
-          
         />
       )}
     </>

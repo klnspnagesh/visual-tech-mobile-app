@@ -523,7 +523,7 @@ const getEnablevalues = async () => {
         if (res?.success) {
           const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
 
-          await addNoteForStepSoftReload(target);
+          addNoteForStepSoftReload(target);
           handleNoteModal();
         }
       }
@@ -592,7 +592,8 @@ const getEnablevalues = async () => {
     <Modal
       animationType={Strings.FADE}
       supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
+      // transparent={true}
+      backdropColor={"rgba(0, 0, 0, 0.1)"}
       propagateSwipe={true}
       visible={openModal}
       style={{ flex: 1 }}>
@@ -725,7 +726,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
   flex: 1,
-  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  // backgroundColor: 'rgba(0, 0, 0, 0.5)',
   justifyContent: 'center',
   alignItems: 'center',
 },

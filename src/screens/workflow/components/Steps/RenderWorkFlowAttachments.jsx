@@ -20,11 +20,12 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
 import {Video} from 'react-native-compressor';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
   completeStepLevel,  }) => {
-    const [attachPickerModal, setAttachPickerModal] = useState(false)
+    const isConnected = useIsConnected()
     const [workOrderAttachments, setWorkOrderAttachments] = useState([]);
       const [cameraModalVisible, setcameraModalVisible] = useState(false);
       const [videoModalVisible, setvideoModalVisible] = useState(false);
@@ -34,8 +35,13 @@ const RenderWorkFlowAttachments = ({route,
             const [RecVideo, setRecVideo] = useState(false);
   const [showwoListModal, setShowWoListModal] = useState(false);
   const [activeAttachment, setActiveAttachment] = useState('');
-  const { attachNoteModal, closeAttachNoteModal } = useWorkflowUIStore();
-      const isConnected = useIsConnected()
+  const closeAttachNoteModal = useWorkflowUIStore((s) => s.closeAttachNoteModal);
+  const attachPickerModal = useWorkflowUIStore(
+    (state) =>
+      state.attachNoteModal.type === 'attachment' &&
+      state.attachNoteModal.woStepId === item.workorder_step_id &&
+      state.attachNoteModal.visible
+  ) || false;
 
 
   useEffect(() => {
@@ -43,15 +49,10 @@ const RenderWorkFlowAttachments = ({route,
       setWorkOrderAttachments(attachments);
   }, [item?.attachment_list]);
 
-  useEffect(() => {
-    if (attachNoteModal.type === "attachment" && attachNoteModal.woStepId === item.workorder_step_id) {
-      setAttachPickerModal(attachNoteModal.visible);
-    }
-  }, [attachNoteModal]);
 
   const handleCloseModal = useCallback(() => {
     closeAttachNoteModal()
-    setAttachPickerModal(false)
+    // setAttachPickerModal(false)
   }, []);
 
   const handleCloseCameraModal = useCallback(() => {
@@ -78,11 +79,11 @@ const RenderWorkFlowAttachments = ({route,
       modified_date: '',
     };
     // item.resallowAttachment = true;
-    // item?.attachment_list?.push(img);
+    item?.attachment_list?.push(img);
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: [...(item.attachment_list || []), img],
+      // attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
     const dataFlag = await checkStepRules({
@@ -247,11 +248,11 @@ const RenderWorkFlowAttachments = ({route,
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    // item?.attachment_list?.push(img);
+    item?.attachment_list?.push(img);
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: [...(item.attachment_list || []), img],
+      // attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
 
@@ -390,25 +391,30 @@ const RenderWorkFlowAttachments = ({route,
   const deleteAttachment = useCallback(
       async attachName => {
         if (!attachName) return;
+
+        const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
+        if (!step) return;
+
   
         const normalizedId = attachName?.toString();
         const currentIndex = workOrderAttachments.findIndex(
-          item =>
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId,
+          AttachItem =>
+            AttachItem?.attachment_name?.toString() === normalizedId ||
+            AttachItem?.filename?.toString() === normalizedId,
         );
   
         const afterDeleteNote = workOrderAttachments.filter(
-          item =>
+          AttachItem =>
             !(
-              item?.attachment_name?.toString() === normalizedId ||
-              item?.filename?.toString() === normalizedId
+              AttachItem?.attachment_name?.toString() === normalizedId ||
+              AttachItem?.filename?.toString() === normalizedId
             ),
         );
-  
-        const stepUpdate = {...item, attachment_list: [...afterDeleteNote]};
+      const stepUpdate = {
+        ...step,
+        attachment_list: afterDeleteNote,
+      };
 
-  
         const choiceId = stepUpdate?.choice_result;
         const matchedChoice = stepUpdate?.step_choice.find(
           choiceObj => choiceObj.choice_id === choiceId,

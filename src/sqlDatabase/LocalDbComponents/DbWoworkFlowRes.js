@@ -1712,129 +1712,121 @@ export const HandleSeriesSubArrChildrenOnly = data => {
 
 
 
+
 export const getWoFlowStepAndType = async (sono, WoWfId) => {
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
-  const sql = `
-    WITH parsed AS (
-      SELECT
-        wows.work_order_workflow_step_id,
-        wows.work_order_workflow_id,
-        wows.work_order_id,
-        wows.sponsor_id,
-
-        -- Prefer line_number coming from attribute JSON; fallback to physical column
-        COALESCE(
-          NULLIF(json_extract(wows.attribute, '$.line_number'), ''),
-          NULLIF(json_extract(wows.attribute, '$.series_line_number'), ''),
-          wows.line_number
-        ) AS raw_line_number,
-
-        wows.step_complete,
-
-        ws.workflow_step_id,
-        ws.step_name AS base_step_name,
-        ws.step_type AS base_step_type,
-        ws.step_required AS base_step_required,
-        ws.series_number AS base_series_number,
-
-        -- Extract overrides from attribute JSON
-        json_extract(je.value, '$.step_name') AS json_step_name,
-        json_extract(je.value, '$.step_type') AS json_step_type,
-        json_extract(je.value, '$.step_required') AS json_step_required,
-        json_extract(je.value, '$.series_number') AS json_series_number,
-        json_extract(je.value, '$.line_number') AS json_line_number
-
-      FROM work_order_workflow_step wows
-      LEFT JOIN workflow_step ws
-        ON ws.workflow_step_id = json_extract(wows.attribute, '$.workflow_step_id')
-      LEFT JOIN json_each(wows.attribute) AS je
-      WHERE wows.work_order_id = ?
-        AND wows.work_order_workflow_id = ?
-        AND wows.sponsor_id = ?
-    ),
-    normalized AS (
-      SELECT
-        work_order_workflow_step_id,
-        -- Final normalized line number preference: json_each override -> attribute root -> column -> 0
-        COALESCE(
-          NULLIF(json_line_number, ''),
-          raw_line_number,
-          0
-        ) AS line_number,
-
-        step_complete,
-
-        -- Normalize step_info
-        COALESCE(json_step_name, base_step_name, '') AS step_name,
-        COALESCE(json_step_type, base_step_type, '') AS step_type,
-
-        COALESCE(
-          CASE
-            WHEN json_step_required IN ('true','1',1) THEN 1
-            WHEN json_step_required IN ('false','0',0) THEN 0
-            ELSE base_step_required
-          END,
-          0
-        ) AS step_required,
-
-        COALESCE(
-          NULLIF(json_series_number, ''),
-          base_series_number,
-          0
-        ) AS series_number
-      FROM parsed
-    ),
-
-    parent_map AS (
-      SELECT
-        child.work_order_workflow_step_id AS child_id,
-        parent.work_order_workflow_step_id AS parent_id
-      FROM normalized child
-      INNER JOIN normalized parent
-        ON child.series_number = parent.series_number
-       AND parent.step_type = 'Create Series'
-       AND child.step_type != 'Create Series'
-       AND CAST(child.line_number AS INTEGER) > CAST(parent.line_number AS INTEGER)
-    ),
-
-    children_agg AS (
-      SELECT
-        parent_id,
-        json_group_array(
-          json_object(
-            'work_order_workflow_step_id', child.work_order_workflow_step_id,
-            'step_name', child.step_name,
-            'step_type', child.step_type,
-            'step_required', child.step_required,
-            'line_number', child.line_number,
-            'step_complete', child.step_complete
-          )
-        ) AS children_json
-      FROM normalized child
-      JOIN parent_map pm ON child.work_order_workflow_step_id = pm.child_id
-      GROUP BY parent_id
-    )
-
+  
+  const sql = `WITH parsed AS (
     SELECT
-      n.work_order_workflow_step_id,
-      n.step_name,
-      n.step_type,
-      n.step_required,
-      n.series_number,
-      n.step_complete,
-      n.line_number,
-      COALESCE(ca.children_json, '[]') AS children_json
+      wows.work_order_workflow_step_id,
+      wows.work_order_workflow_id,
+      wows.work_order_id,
+      wows.sponsor_id,
+
+      COALESCE(
+        json_extract(wows.attribute, '$.line_number'),
+        wows.line_number,
+        0
+      ) AS line_number,
+
+      wows.step_complete,
+
+      COALESCE(
+        json_extract(wows.attribute, '$.workflow_step_id'),
+        wows.workflow_step_id
+      ) AS resolved_workflow_step_id,
+
+      ws.step_name AS base_step_name,
+      ws.step_type AS base_step_type,
+      ws.step_required AS base_step_required,
+      ws.series_number AS base_series_number,
+
+      json_extract(wows.attribute, '$.step_name')     AS json_step_name,
+      json_extract(wows.attribute, '$.step_type')     AS json_step_type,
+      json_extract(wows.attribute, '$.step_required') AS json_step_required,
+      json_extract(wows.attribute, '$.series_number') AS json_series_number
+
+    FROM work_order_workflow_step wows
+    LEFT JOIN workflow_step ws
+      ON ws.workflow_step_id = COALESCE(
+        json_extract(wows.attribute, '$.workflow_step_id'),
+        wows.workflow_step_id
+      )
+    WHERE wows.work_order_id = ?
+      AND wows.work_order_workflow_id = ?
+      AND wows.sponsor_id = ?
+  ),
+
+  normalized AS (
+    SELECT
+      work_order_workflow_step_id,
+      CAST(line_number AS INTEGER) AS line_number,
+      step_complete,
+
+      COALESCE(json_step_name, base_step_name, '') AS step_name,
+      COALESCE(json_step_type, base_step_type, '') AS step_type,
+
+      CASE
+        WHEN json_step_required IN ('true','1',1) THEN 1
+        WHEN json_step_required IN ('false','0',0) THEN 0
+        ELSE COALESCE(base_step_required, 0)
+      END AS step_required,
+
+      COALESCE(json_series_number, base_series_number, 0) AS series_number
+    FROM parsed
+  ),
+
+  -- Identify Create Series rows
+  parents AS (
+    SELECT
+      work_order_workflow_step_id,
+      series_number
+    FROM normalized
+    WHERE step_type = 'Create Series'
+  ),
+
+  -- Attach children strictly by series_number
+  children_agg AS (
+    SELECT
+      p.work_order_workflow_step_id AS parent_id,
+      json_group_array(
+        json_object(
+          'work_order_workflow_step_id', n.work_order_workflow_step_id,
+          'step_name', n.step_name,
+          'step_type', n.step_type,
+          'step_required', n.step_required,
+          'line_number', n.line_number,
+          'step_complete', n.step_complete
+        )
+      ) AS children_json
     FROM normalized n
-    LEFT JOIN children_agg ca ON n.work_order_workflow_step_id = ca.parent_id
-    WHERE n.step_type = 'Create Series'
-       OR n.series_number = 0
-    ORDER BY CAST(n.line_number AS INTEGER) ASC;
-  `;
+    JOIN parents p
+      ON p.series_number = n.series_number
+    AND n.step_type != 'Create Series'
+    GROUP BY p.work_order_workflow_step_id
+  )
+
+  SELECT
+    n.work_order_workflow_step_id,
+    n.step_name,
+    n.step_type,
+    n.step_required,
+    n.series_number,
+    n.step_complete,
+    n.line_number,
+    COALESCE(ca.children_json, '[]') AS children_json
+  FROM normalized n
+  LEFT JOIN children_agg ca
+    ON n.work_order_workflow_step_id = ca.parent_id
+  WHERE n.step_type = 'Create Series'
+    OR n.series_number = 0
+  ORDER BY n.line_number ASC;`;
+
 
   const params = [
-    MathTruncStringHandler(sono),
-    MathTruncStringHandler(WoWfId),
+    MathTruncHandler(sono),
+    MathTruncHandler(WoWfId),
     MathTruncHandler(loggedInSponsor),
   ];
 
@@ -2053,7 +2045,12 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
             AND work_order_workflow_id = ?
             AND sponsor_id = ?
             AND attribute NOT LIKE '%"step_type":"Create Series"%'
-          ORDER BY line_number ASC;
+          ORDER BY
+            COALESCE(
+              CAST(json_extract(attribute, '$[0].line_number') AS INTEGER),
+              CAST(line_number AS INTEGER),
+              2147483647
+            ) ASC;
         `;
 
         const params = [

@@ -8,7 +8,7 @@ import { getUserFromStorageAsync } from "../../../services/LocalStorage";
 import Strings from "../../../utils/Strings";
 import RNFetchBlob from "rn-fetch-blob";
 import { SubNavigation } from "../../../navigation/SubNavigation";
-import { PDFCOMVIEW } from "../../../utils/constants";
+import { ContentTypes, PDFCOMVIEW } from "../../../utils/constants";
 
 
 export const getSignFormMappings = async (
@@ -968,3 +968,19 @@ export const getPdfmapping_fields = async(
       return {success: false, data: {}, reason: error.message};
     }
   }
+
+export const collectCompleteFormSteps = (steps = []) => {
+  let result = [];
+
+  steps.forEach(step => {
+    if (step?.step_type === ContentTypes.COMPLETEFORM) {
+      result.push(step);
+    }
+
+    if (step?.children?.length > 0) {
+      result = result.concat(collectCompleteFormSteps(step.children));
+    }
+  });
+
+  return result;
+};

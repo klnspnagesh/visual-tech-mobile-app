@@ -183,10 +183,10 @@ const TopTabsNavigation = ({ route, navigation, }) => {
             }}
           />}
         </Tab.Navigator>
-        <TopSocketSyncHandler
+        {params && <TopSocketSyncHandler
           sono={params?.sono}
           customerId={params?.custNo}
-        />
+        />}
   </View>
   );
 };

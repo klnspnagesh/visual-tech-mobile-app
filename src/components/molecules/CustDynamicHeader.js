@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Alert,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import {
@@ -13,13 +14,9 @@ import {
   FontsFamily,
   FlexProps,
   JustifyContentProps,
-  IconSizes,
   increaseFontSize,
-  increaseIconSize,
-  alignProps,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   CREATEEQUIPMENT,
   TOP_TABS_NAVIGATION,
@@ -59,6 +56,9 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { CustomerTestIds } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
+import CustomIcon from '../atoms/CustomIcon';
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../organisms/DataSyncModal';
  
  
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -78,9 +78,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [custEquipCount, setCustEquipCount] = useState(0);
   const [libraryExpanded, setLibraryExpanded] = useState(true);
- 
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const isConnected = useIsConnected();
- 
   const { width, height } = useWindowDimensions();
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
  
@@ -477,14 +476,13 @@ const renderNameView = useCallback(
         }
       ]}
     >
-       <Text numberOfLines={1} style={styles.title1(fontSize)}>
+      <Text numberOfLines={1} style={styles.title1(fontSize)}>
         {item?.name}{item?.interface_number && (
         <Text numberOfLines={1} style={styles.title2(fontSize)}>
           ({item?.interface_number})
         </Text>
       )}
-      </Text>
-
+      </Text> 
     </View>
   ),
   [orientation, fontSize, isTablet]
@@ -548,7 +546,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24} style={styles.titleView}/>
+            <EditPencilIcon width={24} height={24}/>
           </Pressable>
         );
  
@@ -575,7 +573,12 @@ const renderNameView = useCallback(
         return null;
     }
   };
- 
+   const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
       <View style={styles.subView}>
@@ -583,7 +586,9 @@ const renderNameView = useCallback(
         <Pressable style={styles.backButtonView} onPress={handleBackPress}>
     <ArrowIcon width={26} height={26} />
   </Pressable>
- 
+        {!isConnected && <CommonSyncIcon
+          SyncErrorMsgModal={handleSyncPress}
+        />}   
   {/* FIXED CENTERED TITLE */}
   <View style={[styles.centerContainer,{width : orientation === Varaitions.LANDSCAPE
               ? WINDOWHEIGHT * 0.9-100
@@ -657,6 +662,10 @@ const renderNameView = useCallback(
           RecVideo={RecVideo}
           cameraFlip={videoSwitch}
         />
+          {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </>
   );
 };
@@ -700,21 +709,13 @@ title2: fontSize => ({
   backButtonView: {
     height: 30,
      width:30,
-    //  paddingHorizontal:5,
-    //  width:'8%',
     alignSelf:'center',
     justifyContent:'center'
   },
-rowContainer: {
-  height: 30,
-  flex: 1,
-},
 iconsView: {
   height: 30,
   width:30,
   justifyContent: 'center',
-  // alignSelf: 'center',
-    // paddingHorizontal: 4,
 },
   centerContainer: {
   height: 30,
@@ -722,11 +723,10 @@ iconsView: {
 custSettingsView: {
     height: 24,
     width: 24,
-    // marginRight: 10,
   },
   titleView:{
     // marginRight: 10,
-  }
+  },
 });
  
  

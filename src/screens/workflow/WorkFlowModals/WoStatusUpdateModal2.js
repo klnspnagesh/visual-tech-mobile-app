@@ -111,7 +111,7 @@ const WoStatusUpdateModal2 = ({
       let res = null;
       if (action) {
         setLoading(true);
-        if (newstatus === 'COMPL' || newstatus === 'Completed') {
+        if (updatedStatus?.complete_status == 1) {
           handleModal(!modalVisible);
           setLoading(false);
           handleCloseModal();

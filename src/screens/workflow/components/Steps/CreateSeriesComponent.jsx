@@ -15,9 +15,10 @@ import { updateStepComplete, workflowCmpltStatus } from '../../../../sqlDatabase
 import { checkWorkflowCompletion, getNonCompletedWorkflowStepLevelForCheck, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes'
 import RequiredStepsExistModal from '../../WorkFlowModals/RequiredStepsExistModal'
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
-import { areAllStepsCompleted } from '../utils/workflowStepUtils'
+import { areAllStepsCompleted, itemValidation } from '../utils/workflowStepUtils'
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore'
+import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 
 const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
@@ -30,7 +31,10 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [isAllRequiredStepsAreDone, setIsAllRequiredStepsAreDone] = React.useState(false);
   const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] =
     React.useState(false);
-
+    const [errorModal, setErrorModal] = useState({
+      visible: false,
+      message: []
+    });
   const loadSeriesChildren = useWorkflowAsyncStore(state => state.loadSeriesChildren);
   const updateStep = useWorkflowDataStore.getState().updateStep;
 
@@ -114,7 +118,10 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
 
 
   const handleCheckbox = useCallback(async (item) => {
-
+    const AttachContentRules = [];
+    
+        let valid_email = true;
+        let valid_phoneNumber = true;
     const isStepComplete = item.step_complete === 1;
     if (
       !isStepComplete
@@ -125,6 +132,20 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
       await checkForRemainingSteps(item);
     }
     else{
+        const validationErrors = itemValidation(
+          item,
+          valid_email,
+          valid_phoneNumber,
+        );
+
+        AttachContentRules.push(...validationErrors);
+        if (validationErrors.length > 0) {
+          setErrorModal({
+            visible: true,
+            message: AttachContentRules,
+          });
+          return;
+        }
     const newStatus = item.step_complete == 1 ? 0 : 1;
     updateStep(item.workorder_step_id, { step_complete: newStatus });
     await updateStepComplete(item.workorder_step_id, !newStatus);
@@ -236,6 +257,15 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
          />
 
                 </View>
+
+                      {errorModal.visible && (
+        <ErrorMsgModal
+          props={() => setErrorModal({ visible: false, message: [] })}
+          props3={errorModal.visible}
+          message={errorModal.message}
+          woId={sono}
+        />
+      )}
 
        {RequiredStepExistModalVisible &&
          requiredCountWorkflow !== null &&

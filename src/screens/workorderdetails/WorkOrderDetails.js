@@ -8,6 +8,7 @@ import {
   StyleSheet,
   RefreshControl,
   Dimensions,
+  Pressable,
 } from 'react-native';
 import {
   Collapse,
@@ -756,12 +757,12 @@ const isFieldVisible = fieldName =>
             onToggle={toggleNotesExpand}>
             <CollapseHeader>
               <View style={WoDetailsStyles.notes}>
-                <TouchableOpacity
+                <Pressable
                   onPress={noteExpandHandler}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>
-                      <TouchableOpacity 
+                      <Pressable 
                         testID='woDetailsNotes'
                         onPress={navigateToNotes}>
                         <View
@@ -771,7 +772,7 @@ const isFieldVisible = fieldName =>
                             height={iconSizeValue}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.NOTES}{' '}
@@ -786,7 +787,7 @@ const isFieldVisible = fieldName =>
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          <TouchableOpacity testID={WorkOrderTestIds.woNotesAddIcon}
+                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
                             onPress={handleNotesModal}>
                             <Icon
                               name={Strings.ADDPLUS}
@@ -794,12 +795,12 @@ const isFieldVisible = fieldName =>
                               color={Colors.shadow}
                               style={WoDetailsStyles.iconStyle}
                             />
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     )}
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </CollapseHeader>
             <CollapseBody>
@@ -839,12 +840,12 @@ const isFieldVisible = fieldName =>
               isExpanded={!CommunicationsExpanded}
               onToggle={toggleCommunicationExpand}>
               <CollapseHeader>
-                <TouchableOpacity
+                <Pressable
                   onPress={communicationExpandHandler}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
-                      <TouchableOpacity
+                      <Pressable
                         >
                         <View
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
@@ -854,7 +855,7 @@ const isFieldVisible = fieldName =>
                             color={'black'}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.COMMUNICATION}
@@ -863,7 +864,7 @@ const isFieldVisible = fieldName =>
                     </View>
                     {statusData?.complete_status != 1 && (
                       <View style={WoDetailsStyles.communicationadd}>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={handleCommuncationTypeModal}>
                           <Icon
                             name={Strings.ADDPLUS}
@@ -871,11 +872,11 @@ const isFieldVisible = fieldName =>
                             color={Colors.shadow}
                             style={WoDetailsStyles.iconStyle}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     )}
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </CollapseHeader>
               <CollapseBody>
               </CollapseBody>

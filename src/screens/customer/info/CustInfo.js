@@ -3,23 +3,17 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
-  Image,
   Linking,
   StyleSheet,
   FlatList,
+  Pressable,
 } from 'react-native';
-
-import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import UserAvatar from 'react-native-user-avatar';
 import {
   NOTES,
-  Varaitions,
   notesTagsTypes,
-  WINDOWWIDTH,
   PREFERENCES,
   getCountryCodeFromName,
   ContactDisplayFields,
@@ -36,7 +30,6 @@ import {
 
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { useFontSize } from '../../../components/FontSizeContext';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import { getContactList } from '../../../services/CreateWoService';
@@ -59,14 +52,9 @@ import { EventRegister } from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import {
-  convertToBase64,
-  getImageUri,
-} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import PersonsIcon from '../../../assets/Images/Persons.svg';
-import UserIcon from '../../../assets/Images/UserCircle.svg';
 import ListIcon from '../../../assets/Images/list.svg';
 
 import LocationIcon from '../../../assets/Images/location.svg';
@@ -661,6 +649,21 @@ const fetchFormattedPhone = async (contactList) => {
       },
     });
   };
+ const phoneLink = async (telephone) => {
+  try {
+    if (!telephone) return;
+
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+
+    const cleaned = telephone.replace(/\D/g, "");
+    const fullNumber = `tel:+${callingCode}${cleaned}`;
+
+    Linking.openURL(fullNumber);
+  } catch (error) {
+  throw new Error('Unable to make phone call');
+}
+};
 
   return (
     <ScrollView
@@ -674,7 +677,7 @@ const fetchFormattedPhone = async (contactList) => {
         ) : (
           <View>
             <View>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => {
                   setDetailsExpanded(!DetailsExpanded);
                 }}>
@@ -704,7 +707,8 @@ const fetchFormattedPhone = async (contactList) => {
                         marginTop: 5,
                       }}>
                       <View style={WoDetailsStyles.servicedateView}>
-                          <TouchableOpacity style={{ marginRight: 5 }}
+                          <Pressable style={{ marginRight: 5 }}
+                             hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
                             onPress={() => Linking.openURL(mapUrl)}
                             disabled={!mapUrl}
                           >
@@ -715,15 +719,12 @@ const fetchFormattedPhone = async (contactList) => {
                                 style={{ color: iconColor }}
                               />
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
 
                         {communicationEnable === true && (
-                          <TouchableOpacity
-                            onPress={() => {
-                              Linking.openURL(
-                                `tel:${customerData[0]?.telephone}`,
-                              );
-                            }}
+                          <Pressable
+                           onPress={() => phoneLink(customerData?.[0]?.telephone)}
+                               hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}
                             style={{ marginRight: 3 }}>
                             <View style={styles.imageicons}>
                               <View style={{ marginRight: 3 }}>
@@ -734,10 +735,11 @@ const fetchFormattedPhone = async (contactList) => {
                                 />
                               </View>
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         )}
                         {communicationEnable === true && (
-                          <TouchableOpacity style={{ marginRight: 3 }}>
+                          <Pressable style={{ marginRight: 3 }}
+                             hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
                             <View style={styles.imageicons}>
                               <ChatIcon
                                 width={iconSizeValue}
@@ -745,29 +747,31 @@ const fetchFormattedPhone = async (contactList) => {
                                 style={{ color: 'black', marginRight: 2 }}
                               />
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         )}
                         {isInMemoryBoard ? (
                           <View style={styles.imageicons}>
-                            <TouchableOpacity
+                            <Pressable
                               testID={CustomerTestIds.custBlueMemBoard}
                               onPress={() => {
                                 setMemoryBoardPreview(!MemoryBoardPreview);
-                              }}>
+                              }}
+                              hitSlop={{ top: 20, bottom: 20, left: 0, right: 20 }}>
                               <BlueMemoryBoardIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
                                 style={{ color: 'black' }}
                               />
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         ) : (
                           //
-                          <TouchableOpacity
+                          <Pressable
                             testID={CustomerTestIds.custMemBoard}
                             onPress={() => {
                               setAddMemoryBoardModalVisible(true, customerData);
-                            }}>
+                            }}
+                                  hitSlop={{ top: 20, bottom: 20, left: 0, right: 20 }}>
                             <View style={styles.imageicons}>
                               <MemoryBoardIcon
                                 width={iconSizeValue}
@@ -775,13 +779,13 @@ const fetchFormattedPhone = async (contactList) => {
                                 style={{ color: 'black' }}
                               />
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         )}
                       </View>
                     </View>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
               {DetailsExpanded === true && (
                 <View>
@@ -805,7 +809,7 @@ const fetchFormattedPhone = async (contactList) => {
                               )}
 
                                <View>
-                              <TouchableOpacity
+                              <Pressable
                                   testID={CustomerTestIds.custTagAddButton}
                                   onPress={() => {
                                     setColorModalVisible(true);
@@ -825,7 +829,7 @@ const fetchFormattedPhone = async (contactList) => {
                                       style={{ color: 'black', marginLeft: 3 }}
                                     />
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                                </View>
                             </View>
                                 {isPhoneVisible && item?.name && item?.telephone?.trim() !== '' && (
@@ -900,27 +904,27 @@ const fetchFormattedPhone = async (contactList) => {
             </View>
             {isContactVisible && (
               <View>
-                <TouchableOpacity
+                <Pressable
                   onPress={() => {
                     setContactExpanded(!ContactExpanded);
                   }}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.contactView}>
                       <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                        <TouchableOpacity>
+                        <Pressable>
                           <View style={{ marginTop: 2 }}>
                             <PersonsIcon
                               width={iconSizeValue}
                               height={iconSizeValue}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           Contacts
                         </Text>
                       </View>
                       {createCnctenable === true && (
-                        <TouchableOpacity
+                        <Pressable
                             onPress={navigateToCustomerContacts}
                           >
                           <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
@@ -933,11 +937,11 @@ const fetchFormattedPhone = async (contactList) => {
                               </View>
                             </View>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
                 {ContactExpanded === true && (
                   <View>
                       <Text style={[styles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
@@ -1004,14 +1008,14 @@ const fetchFormattedPhone = async (contactList) => {
               custDetails={true}
             />
             <View>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => {
                   setNotesExpanded(!NotesExpanded);
                 }}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                      <TouchableOpacity
+                      <Pressable
                         testID='custNotesList'
                         onPress={() => {
                           SubNavigation({
@@ -1042,7 +1046,7 @@ const fetchFormattedPhone = async (contactList) => {
                             height={iconSizeValue}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                       <Text
                         style={{
                           fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -1058,7 +1062,7 @@ const fetchFormattedPhone = async (contactList) => {
                       </Text>
                     </View>
 
-                    <TouchableOpacity
+                    <Pressable
                       testID='CustNotes'
                       onPress={() => {
                         setNoteModalVisible(!isNoteModalVisible);
@@ -1071,10 +1075,10 @@ const fetchFormattedPhone = async (contactList) => {
                           </View>
                         </View>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
               {/* //expanded true for contacts.... */}
               {NotesExpanded === true && (
                 <View>
