@@ -52,6 +52,9 @@ import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../../components/organisms/DataSyncModal';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
@@ -79,6 +82,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [workflowId, setWorkflowId] = React.useState('');
   const [workOrderAttachments] = React.useState('');
   const [woViewExpanded] = React.useState(true);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
@@ -93,7 +97,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
     useWorkflowContext();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
-
+ const isConnected = useIsConnected();
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
@@ -312,6 +316,12 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   React.useEffect(() => {
     getcustName();
   }, []);
+ const handleSyncPress = () => {
+  setDataSyncModalVisible(true);   
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
 
   const handleAddEquipmentPress = () => {
   const currentRoute = route?.params;
@@ -363,6 +373,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                 <ArrowIcon width={28} height={28} />
               </TouchableOpacity>
             </View>
+
+            {!isConnected && <CommonSyncIcon
+              SyncErrorMsgModal={handleSyncPress}
+            />}   
             <View style={styles.titleView}>
               <View
                 style={{
@@ -596,6 +610,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           workOrderAttachments={workOrderAttachments}
           SetActiveObject={SetWoImage}
         />}
+         {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
       </View>
     </View>
   );

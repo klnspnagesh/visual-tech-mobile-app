@@ -64,20 +64,19 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
-
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../organisms/DataSyncModal';
 const DynamicHeader = ({
   route,
   navigation,
-
   title,
   handleWoStatusFun,
-  
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
@@ -96,7 +95,8 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState(route?.woName)
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
-
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+ 
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
@@ -623,7 +623,12 @@ const navigateToCustomerScreen = () => {
                 });
               }
   }
-  
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
     <View>
@@ -641,8 +646,13 @@ const navigateToCustomerScreen = () => {
             >
             <ArrowIcon width={28} height={28} />
           </Pressable>
+            {!isConnected && <CommonSyncIcon
+              SyncErrorMsgModal={handleSyncPress}
+            />}   
         </View>
-        <View style={styles.titileView}>    
+         
+        <View style={styles.titileView}> 
+         
         {config && (
           <Pressable
            testID={WorkOrderTestIds.woNameOnHeader} 
@@ -669,8 +679,8 @@ const navigateToCustomerScreen = () => {
           </Pressable>
         )}
         </View>
-        <View style={styles.filterMainTop}>   
-
+        
+        <View style={styles.filterMainTop}>
         <RenderTitleAction/>
    
           <Pressable 
@@ -800,6 +810,10 @@ const navigateToCustomerScreen = () => {
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </>
   );
 }
@@ -841,6 +855,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     // marginTop: 2,
+    // width:WINDOWWIDTH
   }),
   filterMain: (iconSize, flag) => ({
     marginRight: 3,
@@ -851,20 +866,22 @@ const styles = StyleSheet.create({
   }),
   filterMainTop: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 10) / 100,
+    width: 30,
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: 60,
+    flexDirection:'row'
   },
   titileView: {
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
+    width:WINDOWWIDTH-90
   },
   buttonContainerStyle: {   
       flexDirection: 'row',
       marginRight: 10,
-    }
+    },
 });
