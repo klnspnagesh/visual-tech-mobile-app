@@ -939,9 +939,6 @@ const CONTACT_SIZE = { avatar: 30 };
         })
   }
 
-  // const phoneLink = () => {
-  //      Linking.openURL( `tel:${WoData?.WorkOrderDetails?.Customer?.phone}`,);
-  //     }
   const phoneLink = async () => {
   try {
     const sponsorCountry = await getSponsorCountry();
