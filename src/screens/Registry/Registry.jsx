@@ -22,8 +22,9 @@ import Strings from '../../utils/Strings';
 import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import { notesTagsTypes } from '../../utils/constants';
+import { notesTagsTypes, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import PartsIcon from '../../assets/Images/parts_Outline.svg';
 
 const Registry = ({ navigation, route }) => {
   const { cartCounter, setCartCounter,handleBulkDataCartCounter } = useTabData()
@@ -81,7 +82,12 @@ const Registry = ({ navigation, route }) => {
   }
 
   const toggleAddCartModal = () => {
-    setAddCartModal(prev => !prev);
+    // setAddCartModal(prev => !prev);
+     SubNavigation({
+      to: PARTSSCREEN,
+      params: route?.params,
+      navigation: navigation,
+    });
   };
 
 const prepopulateCart = (apiData) => {
@@ -95,7 +101,6 @@ const prepopulateCart = (apiData) => {
     };
     return acc;
   }, {});
-
   // Dispatch a single action to update the reducer
   handleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart})
 };
@@ -114,6 +119,7 @@ const prepopulateCart = (apiData) => {
 
     try {
       const res = await getRegistryDataAync(PartsObj);
+      console.log(res,'resresresresres')
       await handleCartResponse(res)
     } catch (error) {
     }
@@ -301,7 +307,7 @@ const prepopulateCart = (apiData) => {
           } */}
           <Pressable
             onPress={toggleAddCartModal}>
-            <Icon name="add" size={26} color={Colors.black} />
+            <PartsIcon width={26} height={26} />
           </Pressable>
         </View>
       </Pressable>

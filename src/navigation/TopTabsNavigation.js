@@ -68,7 +68,7 @@ const LibraryComponent = ({ route, navigation }) => {
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
-  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle }
+  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue }
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState({});
 
@@ -193,15 +193,11 @@ const styles = StyleSheet.create({
     backgroundColor:Colors.white,
   },
   iconStyle: {
-    // paddingVertical: 16,
-    // alignItems:'center',justifyContent:'center',
-    //  paddingVertical:6
-    // marginTop:5
-
+  padding:0
   },
   tabBarItemStyle: {
     padding: 0,
-    // marginBottom: 2
+    paddingVertical: 2,
   },
   tabBarLabelStyle:{
     fontSize: 14,
@@ -211,7 +207,7 @@ const styles = StyleSheet.create({
     fontFamily: "Roboto",
     textAlign: "center"
   },
-  tabBarIndicatorStyle: { backgroundColor: "#0045e8" },
+  tabBarIndicatorStyle: { backgroundColor: Colors.LibText },
  
   landscapeTabItem: {
     flexDirection: 'row',

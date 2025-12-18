@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text,View,Alert, Pressable, ActivityIndicator} from 'react-native'
+import { Dimensions, StyleSheet, Text,View,Alert, Pressable} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
@@ -6,7 +6,6 @@ import ArrowIcon from '../assets/Images/arrow.svg';
 import ShareIcon from '../assets/Images/share.svg';
 import BarCodeIcon from '../assets/Images/Qr_code.svg';
 import CartIcon from '../assets/Images/Cart.svg';
-import SaveIcon from '../assets/Images/save.svg';
 import { useFontSize } from './FontSizeContext';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import { Badge } from 'react-native-paper';
@@ -37,10 +36,8 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
 
 
    const handleBackPress = () => {
-    // Alert.alert("Sdsdffdf", JSON.stringify(loading))
-    // return
     if(loading) {
-      setShowMessage("Please wait");
+      setShowMessage("Loading...");
       setMessageModalVisible(true);
       setmessageModalActions({
        primaryResponseButton :'Yes',
@@ -66,7 +63,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
 );
 
 const saveTimerRef = useRef(null);
-
 useEffect(() => {
   const cartValues = Object.values(cartCounter || {});
   const hasChange = cartValues.some(item => item?.isChange);
@@ -79,7 +75,6 @@ useEffect(() => {
   }
 
   saveTimerRef.current = setTimeout(() => {
-    
     setLoading(true)
     handleSave();
     console.log(cartValues, "PARTS LOG__++")
@@ -127,16 +122,7 @@ useEffect(() => {
             }
           }
           )
-        );
-    //  setShowMessage(Strings.SAVEDSUCCESSFULLY);
-    //  setMessageModalVisible(true);
-    //  setmessageModalActions({
-    //   primaryResponseButton :'OK',
-    //   secondaryResponseButton :null,
-    //   multipleActions: false,
-    //  })
-
-    
+        ); 
     } catch (err) {
       Alert.alert("Error", "Failed to save parts to cart.");
     } finally {
@@ -156,7 +142,7 @@ useEffect(() => {
   };
 
   const handleCancel = () =>{
-     setMessageModalVisible(false);
+    setMessageModalVisible(false);
     setShowMessage('');
     setmessageModalActions({});
   }
@@ -213,18 +199,6 @@ useEffect(() => {
               )}
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
             </Pressable>
-
-
-
-
-
-          {/* <Pressable style={styles.padding8} onPress={handleSave} disabled={loading}>
-              {loading ? (
-                <ActivityIndicator size="small" color={Colors.blue7} />
-              ) : (
-                <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-              )}
-            </Pressable> */}
         </View>
           <ShowMessageModal
           handleMessageModal={closeMessageModal}
@@ -281,15 +255,19 @@ cartBadgeText: {
   fontWeight: 'bold',
   textAlign: 'center',
 },
-padding8:{
-  padding:8,
+padding8: {
+    padding: 8,
+    marginRight:5
 },
 badgeStyle:{
     position: "absolute",
     zIndex: 1,
     backgroundColor: "red",
   },
-  counterText:{color: Colors.white, fontFamily: FontsFamily.SOFIAPROMEDIUM },
+  counterText: { 
+color: Colors.white, 
+ fontFamily: FontsFamily.SOFIAPROMEDIUM
+ },
   pressedOpacity: {
     opacity: 0.5,
   },
