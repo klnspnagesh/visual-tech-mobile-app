@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
@@ -13,7 +14,7 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import { FontsFamily } from '../../utils/Values';
-import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
+import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import RNFetchBlob from 'rn-fetch-blob';
 
 const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCallBack}) => {
@@ -21,8 +22,8 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCa
   const {handleUsePasswordLoginHide,
     handleIsFromPinManager} = state;
   const handleLogout = async () => {
+    await clearAsyncStorageExceptMode();
     await clearAllTableData();
-    await AsyncStorage.clear();
     closeModal();
     LogoutNavigation({
       to: Strings.AUTHPAGE,

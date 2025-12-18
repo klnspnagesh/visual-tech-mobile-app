@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -25,9 +26,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Loginstyles from './LoginStyles';
-import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
+import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import RNFetchBlob from 'rn-fetch-blob';
 import PasswordSyncModal from './PasswordSyncModal';
+import RNFS from 'react-native-fs';
 
 const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -282,8 +284,8 @@ const isWeakPassword = (password) => {
   };
 
   const handleLogout = async () => {
+    await clearAsyncStorageExceptMode();
     await clearAllTableData();
-    await AsyncStorage.clear();
     await handlePinVerification(false);
     await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
     Platform.OS === 'ios'

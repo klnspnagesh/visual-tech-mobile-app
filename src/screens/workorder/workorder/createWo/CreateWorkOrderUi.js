@@ -95,6 +95,7 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import CustomIcon from '../../../../components/atoms/CustomIcon';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
@@ -113,6 +114,8 @@ import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisab
 import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
+import CommonSyncIcon from './CommonSyncIcon';
+import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 
 
 let previousDate = new Date();
@@ -159,6 +162,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [aiEnable, setAienable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const ContextData = WorkOrderUseContext();
 
  
@@ -2036,7 +2040,12 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
     handleContactDeleteModal();
     setdataChanged(true);
   }
-
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
       <View
@@ -2057,8 +2066,11 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
               ]}>
               <ArrowIcon width={28} height={28} />
             </View>
-          </Pressable>
 
+          </Pressable>
+          {!isConnected && <CommonSyncIcon
+            SyncErrorMsgModal={handleSyncPress}
+          />}   
           <View style={CreateWoUiStyles.woNumView}>
             <Pressable
               onPress={() => expandAllWoSectionsHandle()}
@@ -3684,6 +3696,10 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         deleteButtonText={Strings.REMOVE}
         deleteProgressButtonText={Strings.REMOVE1}
       />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </>
   );
 };

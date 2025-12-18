@@ -23,7 +23,7 @@ import Strings from '../../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {getSponsorCountry, getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
 import {getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
@@ -109,6 +109,21 @@ const CustomerModal = ({
  
 
   const iconSizeValue = increaseIconSize(20, iconSize);
+  const phoneLink = async (telephone) => {
+  try {
+    if (!telephone) return;
+
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+
+    const cleaned = telephone.replace(/\D/g, "");
+    const fullNumber = `tel:+${callingCode}${cleaned}`;
+
+    Linking.openURL(fullNumber);
+  }  catch (error) {
+  throw new Error('Unable to make phone call');
+}
+};
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -191,14 +206,12 @@ const CustomerModal = ({
                     }}>
                     {communicationEnable === true && (
                       <Pressable
-                        onPress={() => {
-                          Linking.openURL(`tel:${telephone?.telephone}`);
-                        }}>
+                        onPress={() => phoneLink(telephone?.telephone)}>
                         <View
                           style={{
                             height: 30,
                             paddingHorizontal:
-                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                             orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: Colors.gray4,

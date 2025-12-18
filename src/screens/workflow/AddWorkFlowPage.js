@@ -104,6 +104,9 @@ import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandl
 import { WorkflowsTestIds } from '../../utils/AutomationTestId';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 
+import CustomIcon from '../../components/atoms/CustomIcon';
+import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../../components/organisms/DataSyncModal';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,
@@ -137,7 +140,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [trigger, setTrigger] = useState(false);
   const [preNotesEdit, setPreNotesEdit] = useState({});
   const [isArrowDown, setIsArrowDown] = useState(false);
-  
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const combinedWorkflowsRef = useRef([]);
   const dragOccurredRef = useRef(false);
 
@@ -1140,29 +1143,45 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   };
 
   let previousOffset = 0;
-
+ const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
+const handleBackButton = () => {
+  if (spinnerSave) {
+    disableBackButton(navigation);
+  } else {
+    enableBackButton(navigation);
+    navigation.goBack();
+  }
+}
   return (
     <View style={styles.mainView}>
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       {!indicatorLoad ? (
-        <View style={{ flex: 1 }}>
-          <View style={styles.subView}>
-            <TouchableOpacity
-            testID={WorkflowsTestIds.addWorkflowsBackButton}
-              disabled={spinnerSave}
-              onPress={() => {
-                if (spinnerSave) {
-                  disableBackButton(navigation)
-                } else {
-                  enableBackButton(navigation)
-                  navigation.goBack();
-                }
-              }}>
-              <View style={{ width: 30, opacity: spinnerSave ? 0.2 : 1 }}>
-                <ArrowIcon width={26} height={26} />
-              </View>
-            </TouchableOpacity>
+        <View style={{ flex: 1, }}>
+              <View style={styles.subView}>
+                {/* LEFT ICONS */}
+                <View style={styles.leftIcons}>
+                  <TouchableOpacity 
+                    testID={WorkflowsTestIds.addWorkflowsBackButton}
+                    disabled={spinnerSave}
+                    onPress={handleBackButton}
+                  >
+                    <View style={{ opacity: spinnerSave ? 0.2 : 1 }}>
+                      <ArrowIcon width={26} height={26} />
+                    </View>
+                  </TouchableOpacity>
+
+                  {!isConnected && <CommonSyncIcon
+                    SyncErrorMsgModal={handleSyncPress}
+                  />}   
+                </View>
+
+                 
             <View style={styles.addworkflowView}>
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
@@ -1324,6 +1343,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View></View>
       </Modal>)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </View>
   );
 };
@@ -1354,6 +1377,12 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     // marginBottom: 10,
   }),
+  leftIcons: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginLeft: 5,
+},
+
   trashblur: {marginTop: 0},
   selectedopts: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -1400,6 +1429,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
+  subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5,},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });
