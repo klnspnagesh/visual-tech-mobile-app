@@ -74,7 +74,6 @@ const [loadingMore, setLoadingMore] = useState(false);
     setFilteredCustomerList(res?.data || []);
       setLoading(false);
     const count = await getAllCustomersCount();
-    console.log(count,'asdkjflksdjflksdjf')
     setTotalCount(count);
 
     const totalPages = Math.ceil(count / PAGE_SIZE);
@@ -147,7 +146,7 @@ const getCustomerOnSearch = async value => {
 };
 
 const loadMoreCustomers = async () => {
-  if (loadingMore || !hasMore) return;
+  if (loadingMore) return;
 
   setLoadingMore(true);
 
