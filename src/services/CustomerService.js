@@ -102,14 +102,6 @@ export const getAllCustomersList = async (
 
     const resJson = await response.json();
 
-    /*
-      Expected response shape:
-      {
-        data: [],
-        total_count: 53760
-      }
-    */
-
     return resJson;
   } catch (error) {
     console.error('getAllCustomersList error:', error);

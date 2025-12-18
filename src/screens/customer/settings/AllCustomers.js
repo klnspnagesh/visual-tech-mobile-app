@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Alert,
   FlatList,
-  ActivityIndicator,
   Pressable,
 } from 'react-native';
 import {
@@ -41,11 +40,12 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getCustOriginalEquip } from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
-import {Avatar} from 'react-native-paper';
+import {ActivityIndicator, Avatar} from 'react-native-paper';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 
 const AllCustomers = ({ route, navigation }) => {
@@ -56,20 +56,23 @@ const AllCustomers = ({ route, navigation }) => {
   const [filteredCustomerList, setFilteredCustomerList] = useState([]);
   const [custSearchLoad, setCustSearchLoad] = useState(false);
 const PAGE_SIZE = 30;
-
+  const isConnected = useIsConnected();
 const [pageNo, setPageNo] = useState(1);
 const [totalCount, setTotalCount] = useState(0);
 const [hasMore, setHasMore] = useState(true);
 const [loadingMore, setLoadingMore] = useState(false);
   const orientation = HandleModeChange();
 
- const getCustomersList = useCallback(async () => {
-  if (!route?.params?.IsConnected) return;
+ const getCustomersList = async () => {
+  if (!isConnected) return;
 
   setLoading(true);
 
   try {
-    // 1️⃣ get total customer count
+    const res = await getAllCustomersList('', 1, PAGE_SIZE);
+    setCustomerList(res?.data || []);
+    setFilteredCustomerList(res?.data || []);
+      setLoading(false);
     const count = await getAllCustomersCount();
     console.log(count,'asdkjflksdjflksdjf')
     setTotalCount(count);
@@ -77,22 +80,18 @@ const [loadingMore, setLoadingMore] = useState(false);
     const totalPages = Math.ceil(count / PAGE_SIZE);
     setHasMore(totalPages > 1);
 
-    // 2️⃣ load first page (30 customers)
-    const res = await getAllCustomersList('', 1, PAGE_SIZE);
 
-    setCustomerList(res?.data || []);
-    setFilteredCustomerList(res?.data || []);
     setPageNo(2); // next page
   } catch (e) {
     console.error('Initial customer load error:', e);
   } finally {
     setLoading(false);
   }
-}, [route?.params?.IsConnected]);
+}
 
 useEffect(() => {
     getCustomersList();
-  }, [getCustomersList]);
+  }, []);
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
@@ -147,8 +146,8 @@ const getCustomerOnSearch = async value => {
   setCustSearchLoad(false);
 };
 
-const loadMoreCustomers = useCallback(async () => {
-  if (loadingMore || !hasMore || !route?.params?.IsConnected) return;
+const loadMoreCustomers = async () => {
+  if (loadingMore || !hasMore) return;
 
   setLoadingMore(true);
 
@@ -175,7 +174,7 @@ const loadMoreCustomers = useCallback(async () => {
   } finally {
     setLoadingMore(false);
   }
-}, [pageNo, hasMore, loadingMore, searchTerm]);
+}
 
 
   const goBackFun = () => {
@@ -419,18 +418,20 @@ const loadMoreCustomers = useCallback(async () => {
           showsVerticalScrollIndicator={true}
           initialNumToRender={30}
           onEndReached={() => {
-  if (hasMore) {
+  if (hasMore ) {
+    if(isConnected){
     loadMoreCustomers();
+    }
   }
 }}
 onEndReachedThreshold={0.7}
 ListFooterComponent={
-  loadingMore ? (
+  loadingMore && (
     <ActivityIndicator style={{ marginVertical: 10 }} />
-  ) : null
+  ) 
 }
-        />
-      )}
+/>
+)}
     </View>
   );
 };
