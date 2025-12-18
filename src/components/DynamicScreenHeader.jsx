@@ -77,8 +77,7 @@ useEffect(() => {
   saveTimerRef.current = setTimeout(() => {
     setLoading(true)
     handleSave();
-    console.log(cartValues, "PARTS LOG__++")
-  }, 1000); // debounce delay
+  }, 1000);
 
   return () => {
     if (saveTimerRef.current) {

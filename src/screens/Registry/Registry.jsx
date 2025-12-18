@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import CartIcon from '../../assets/Images/Cart.svg';
@@ -21,7 +20,7 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets/Images/parts_Outline.svg';
@@ -119,12 +118,11 @@ const prepopulateCart = (apiData) => {
 
     try {
       const res = await getRegistryDataAync(PartsObj);
-      console.log(res,'resresresresres')
       await handleCartResponse(res)
     } catch (error) {
     }
     finally {
-      setLoading(false); // stop loading
+      setLoading(false);
     }
   };
 
@@ -138,19 +136,12 @@ const prepopulateCart = (apiData) => {
       }
   }
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     getPartsinCartList(true);
-  //     console.log("DFsfdsfds")
-  //     return () => { };
-  //   }, [cartCoun])
-  // );
 
-  useEffect(()=>{
-    if(isFocused){
-         getPartsinCartList(true)
+  useEffect(() => {
+    if (isFocused) {
+      getPartsinCartList(true)
     }
-  },[isFocused])
+  }, [isFocused])
 
 
 
@@ -158,7 +149,6 @@ const prepopulateCart = (apiData) => {
   
   useEffect(() => {
     if(isFocused){
-    // Alert.alert("dcdf")
     const cartValues = Object.values(cartCounter || {});
     const hasChange = cartValues.some(item => item?.isChange);
   
@@ -172,7 +162,7 @@ const prepopulateCart = (apiData) => {
     saveTimerRef.current = setTimeout(() => {
       handleSave();
       console.log(cartValues, "PARTS LOG__++")
-    }, 1000); // debounce delay
+    }, 1000);
   
   }
     return () => {
@@ -270,11 +260,7 @@ const prepopulateCart = (apiData) => {
                 }
               )
             )
-            
-            //  setShowMessage(Strings.SAVEDSUCCESSFULLY);
-      //  setMessageModalVisible(true);
-            
-          // );
+
         } catch (err) {
           Alert.alert("Error", "Failed to save parts to cart.");
         } finally {
@@ -293,8 +279,8 @@ const prepopulateCart = (apiData) => {
               height={iconSizeValue}
             />
           </Pressable>
-          <Text style={[styles.headerTitle]}>
-            Cart ({totalPartsCount})
+          <Text style={styles.headerTitle}>
+            Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
