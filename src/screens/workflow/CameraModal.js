@@ -15,6 +15,7 @@ import ImageResizer from 'react-native-image-resizer';
 import {
   ModalPositions,
 } from '../../utils/Values';
+import { isTablet } from 'react-native-device-info';
 
 const CameraModal = ({
   handleCameraModal,
@@ -88,7 +89,7 @@ const device = cameraFlip ? frontCamera : backCamera;
               exifData?.ImageHeight,
               'JPEG',
               80,
-              cameraFlip ? Platform.OS === 'ios' ? 0 : -90 : 0,
+              cameraFlip ? (Platform.OS === 'ios' || isTablet() ? 0 : -90) : 0,
             ) // 0 = no forced rotation
               .then(async resizedImage => {
                 const imageData = {
