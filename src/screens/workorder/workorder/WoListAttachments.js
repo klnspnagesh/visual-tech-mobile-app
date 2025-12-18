@@ -29,6 +29,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
+import { isTablet } from 'react-native-device-info';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -249,12 +250,23 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   // ✅ Dynamic layout calculation (your preferred version)
   const orientation = HandleModeChange();
   const { width: fullWidth, height: fullHeight } = useWindowDimensions();
-  const screenWidth =
-    orientation === Varaitions.LANDSCAPE
-      ? Platform.OS === 'ios'
-        ? fullHeight
-        : fullWidth
-      : fullWidth;
+const isLandscape = orientation === Varaitions.LANDSCAPE;
+const isIphone = Platform.OS === 'ios' && !isTablet();
+
+/**
+ * iPhone landscape has left + right safe-area (notch)
+ * ~44px on each side (varies slightly)
+ */
+const IPHONE_LANDSCAPE_SAFE_AREA = 44 * 2;
+
+const rawWidth = isLandscape
+  ? Math.max(fullWidth, fullHeight)
+  : Math.min(fullWidth, fullHeight);
+
+const screenWidth =
+  isIphone && isLandscape
+    ? rawWidth - IPHONE_LANDSCAPE_SAFE_AREA
+    : rawWidth;
 
   const containerPadding = 8;
   const totalAvailableWidth = screenWidth - containerPadding * 2;

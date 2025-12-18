@@ -82,7 +82,6 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { useUuid} from '../../services/Uuid';
-import ChildrenSerisSteps from './ChildrenSerisSteps';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getModifiedWoByDate, workorderListAsync } from '../../services/AuthService';
