@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text,View,Alert, Pressable} from 'react-native'
+import { Dimensions, StyleSheet, Text,View,Pressable} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
@@ -123,7 +123,7 @@ useEffect(() => {
           )
         ); 
     } catch (err) {
-      Alert.alert("Error", "Failed to save parts to cart.");
+      console.log(err)
     } finally {
       setLoading(false);
     }
@@ -233,23 +233,23 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5
   },
  rightsideView: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
+  flexDirection: FlexProps.DIRECTIONROW,
+  justifyContent: JustifyContentProps.SPACEBETWEEN,
  },
 cartBadge: {
   position: 'absolute',
   top: -9,      
   right: -8,
-  backgroundColor: 'red',
+  backgroundColor:Colors.red,
   borderRadius: 8,
   maxWidth: 50,
   height: 16,
-  justifyContent: 'center',
-  alignItems: 'center',
+  justifyContent: JustifyContentProps.CONTENTCENTER,
+  alignItems: alignProps.ITEMSCENTER,
   paddingHorizontal: 3,
 },
 cartBadgeText: {
-  color: 'white',
+  color: Colors.white,
   fontSize: 10,
   fontWeight: 'bold',
   textAlign: 'center',
@@ -261,7 +261,7 @@ padding8: {
 badgeStyle:{
     position: "absolute",
     zIndex: 1,
-    backgroundColor: "red",
+    backgroundColor: Colors.red,
   },
   counterText: { 
 color: Colors.white, 

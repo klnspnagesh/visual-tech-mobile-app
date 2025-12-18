@@ -6,7 +6,6 @@ import {
   Pressable,
   FlatList,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
@@ -161,7 +160,6 @@ const prepopulateCart = (apiData) => {
   
     saveTimerRef.current = setTimeout(() => {
       handleSave();
-      console.log(cartValues, "PARTS LOG__++")
     }, 1000);
   
   }
@@ -262,7 +260,7 @@ const prepopulateCart = (apiData) => {
             )
 
         } catch (err) {
-          Alert.alert("Error", "Failed to save parts to cart.");
+          console.log(err)
         } finally {
             // getPartsinCartList(false)
         }
@@ -373,6 +371,5 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   emptyCartText:{ fontSize: 16, color: '#666' },
-  emptyCartContainer:{ flex:1,justifyContent: 'center', alignItems: 'center' }
-
+  emptyCartContainer:{ flex:1,justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER }
 });
