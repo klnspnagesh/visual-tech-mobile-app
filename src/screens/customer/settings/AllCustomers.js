@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Alert,
   FlatList,
-  ActivityIndicator,
   Pressable,
 } from 'react-native';
 import {
@@ -20,6 +19,7 @@ import {
 } from '../../../utils/Values';
 import {
   customerCommonDataDownload,
+  getAllCustomersCount,
   getAllCustomersList,
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
@@ -40,11 +40,12 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getCustOriginalEquip } from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
-import {Avatar} from 'react-native-paper';
+import {ActivityIndicator, Avatar} from 'react-native-paper';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 
 const AllCustomers = ({ route, navigation }) => {
@@ -54,27 +55,42 @@ const AllCustomers = ({ route, navigation }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredCustomerList, setFilteredCustomerList] = useState([]);
   const [custSearchLoad, setCustSearchLoad] = useState(false);
-
+const PAGE_SIZE = 30;
+  const isConnected = useIsConnected();
+const [pageNo, setPageNo] = useState(1);
+const [totalCount, setTotalCount] = useState(0);
+const [hasMore, setHasMore] = useState(true);
+const [loadingMore, setLoadingMore] = useState(false);
   const orientation = HandleModeChange();
-  const getCustomersList = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (route?.params?.IsConnected) {
-        const res = await getAllCustomersList();
-        setCustomerList(res?.data);
-        setFilteredCustomerList(res?.data);
-      } else {
-        const response = await getAllExistedCustomers();
-        setCustomerList(response);
-        setFilteredCustomerList(response);
-      }
-    } catch (error) {}
+
+ const getCustomersList = async () => {
+  if (!isConnected) return;
+
+  setLoading(true);
+
+  try {
+    const res = await getAllCustomersList('', 1, PAGE_SIZE);
+    setCustomerList(res?.data || []);
+    setFilteredCustomerList(res?.data || []);
+      setLoading(false);
+    const count = await getAllCustomersCount();
+    setTotalCount(count);
+
+    const totalPages = Math.ceil(count / PAGE_SIZE);
+    setHasMore(totalPages > 1);
+
+
+    setPageNo(2); // next page
+  } catch (e) {
+    console.error('Initial customer load error:', e);
+  } finally {
     setLoading(false);
-  }, []);
+  }
+}
 
 useEffect(() => {
     getCustomersList();
-  }, [getCustomersList]);
+  }, []);
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
@@ -116,12 +132,49 @@ useEffect(() => {
     }
   };
 
-  const getCustomerOnSearch = async(value) => {
-    setCustSearchLoad(true);
-    const res = await getAllCustomersList(value);
-    setFilteredCustomerList(res?.data);
-    setCustSearchLoad(false);
+const getCustomerOnSearch = async value => {
+  setCustSearchLoad(true);
+  setPageNo(1);
+  setHasMore(true);
+
+  const res = await getAllCustomersList(value, 1, PAGE_SIZE);
+  setFilteredCustomerList(res?.data || []);
+  setCustomerList(res?.data || []);
+  setTotalCount(res?.total_count || 0);
+
+  setCustSearchLoad(false);
+};
+
+const loadMoreCustomers = async () => {
+  if (loadingMore) return;
+
+  setLoadingMore(true);
+
+  try {
+    const res = await getAllCustomersList(
+      searchTerm,
+      pageNo,
+      PAGE_SIZE,
+    );
+
+    const newData = res?.data || [];
+
+
+    setFilteredCustomerList(prev => [...prev, ...newData]);
+    setCustomerList(prev => [...prev, ...newData]);
+
+   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+    const nextPage = pageNo + 1;
+
+    setHasMore(nextPage <= totalPages && newData.length === PAGE_SIZE);
+    setPageNo(nextPage);
+  } catch (e) {
+    console.error('Pagination error:', e);
+  } finally {
+    setLoadingMore(false);
   }
+}
+
 
   const goBackFun = () => {
     navigation.goBack();
@@ -362,9 +415,22 @@ useEffect(() => {
           keyExtractor={item => String(item.customer_id || item.field_id)}
           renderItem={renderCustomer}
           showsVerticalScrollIndicator={true}
-          initialNumToRender={20}
-        />
-      )}
+          initialNumToRender={30}
+          onEndReached={() => {
+  if (hasMore ) {
+    if(isConnected){
+    loadMoreCustomers();
+    }
+  }
+}}
+onEndReachedThreshold={0.7}
+ListFooterComponent={
+  loadingMore && (
+    <ActivityIndicator style={{ marginVertical: 10 }} />
+  ) 
+}
+/>
+)}
     </View>
   );
 };
