@@ -96,6 +96,7 @@ import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWork
 import DetailInfoSection from './WorkorderContainer/DetailSection/DetailInfoSection';
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEquipmentSection';
+import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 
 
 const WorkOrderDetails = ({ route, navigation }) => {
@@ -107,8 +108,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     interfacenumber,
   } = route?.params;
 
-  const orientation = HandleModeChange();
-  const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -704,23 +703,7 @@ const isFieldVisible = fieldName =>
 
 
 
-  const navigateToNotes = () => {
-    SubNavigation({
-      to: NOTES,
-      params: {
-        sono: sono,
-        jobStatus: prevStatus,
-        custNo: custNo,
-        customerName: customerName,
-        action: Strings.WORKORDERNOTE,
-        navFalsey: true,
-        isDetailsNotes: true,
-        interface_number: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
-        on_Press: Strings.WONOTES,
-      },
-      navigation: navigation,
-    });
-  }
+
 
   return (
     <ScrollView
@@ -752,89 +735,7 @@ const isFieldVisible = fieldName =>
 
           <DetailEquipmentSection route={route} navigation={navigation} id={id} />
 
-          <Collapse
-            isExpanded={!NotesExpanded}
-            onToggle={toggleNotesExpand}>
-            <CollapseHeader>
-              <View style={WoDetailsStyles.notes}>
-                <Pressable
-                  onPress={noteExpandHandler}
-                  style={WoDetailsStyles.collapseHeaderView}>
-                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                    <View style={WoDetailsStyles.Notes}>
-                      <Pressable 
-                        testID='woDetailsNotes'
-                        onPress={navigateToNotes}>
-                        <View
-                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
-                          <BlackIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
-                      <View>
-                        <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                          {Strings.NOTES}{' '}
-                          {serviceOrderNotes &&
-                            serviceOrderNotes.length > 0 &&
-                            `(${serviceOrderNotes.length})`}
-                        </Text>
-                      </View>
-                    </View>
-                    {statusData?.complete_status == 1 ? (
-                      ''
-                    ) : (
-                      <View>
-                        <View style={WoDetailsStyles.communicationadd}>
-                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
-                            onPress={handleNotesModal}>
-                            <Icon
-                              name={Strings.ADDPLUS}
-                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                              color={Colors.shadow}
-                              style={WoDetailsStyles.iconStyle}
-                            />
-                          </Pressable>
-                        </View>
-                      </View>
-                    )}
-                  </View>
-                </Pressable>
-              </View>
-            </CollapseHeader>
-            <CollapseBody>
-              {serviceOrderNotes?.length > 0 ? (
-                serviceOrderNotes
-                  ?.map(n => ({ ...n, note_id: String(n.note_id) })) // normalize once
-                  .sort((a, b) => b.note_id.localeCompare(a.note_id))
-                  .slice(0, 3)
-                  .map((item, index) => (
-                    <NotesItem
-                      key={item.id}
-                      item={item}
-                      params={route.params}
-                      action={false}
-                      selectedNoteId={selectedNoteId2}
-                      id={id}
-                      isEdited={true}
-                      when={i => handleDeletedNotePush(i)}
-                      isDetailsNotes={true}
-                      handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-                      handleinstantNotePush={handleinstantNotePush}
-                      numberOfLinesTwo={false}
-                      noteIdUrl={item.sono}
-                      index={index}
-                    />
-                  ))
-              ) : (
-                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-                  {Strings.NONOTES}
-                </Text>
-              )}
-
-            </CollapseBody>
-          </Collapse>
+          <DetailNotesSection route={route} navigation={navigation} id={id} />
           {communicationEnable === true && (
             <Collapse
               isExpanded={!CommunicationsExpanded}
