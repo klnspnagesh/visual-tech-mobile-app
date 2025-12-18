@@ -79,7 +79,6 @@ const { activeModal, setActiveModal } = useAttachNoteUI();
           created_date: '',
           modified_date: '',
         };
-        // item.resallowAttachment = true;
         item?.attachment_list?.push(img);
         const stepUpdate = {
           ...item,

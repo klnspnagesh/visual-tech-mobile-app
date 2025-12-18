@@ -939,9 +939,25 @@ const CONTACT_SIZE = { avatar: 30 };
         })
   }
 
-  const phoneLink = () => {
-       Linking.openURL( `tel:${WoData?.WorkOrderDetails?.Customer?.phone}`,);
-      }
+  const phoneLink = async () => {
+  try {
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+    const rawPhone = WoData?.WorkOrderDetails?.Customer?.phone
+
+    if (!rawPhone) {
+      return;
+    }
+    const cleaned = rawPhone.replace(/\D/g, "");
+    const fullNumber = `tel:+${callingCode}${cleaned}`;
+
+    Linking.openURL(fullNumber);
+  } catch (error) {
+  throw new Error('Unable to make phone call');
+}
+
+};
+
   const mapUrlHandler = () => {
     Linking.openURL(mapUrl)
   }
