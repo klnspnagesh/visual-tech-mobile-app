@@ -649,6 +649,21 @@ const fetchFormattedPhone = async (contactList) => {
       },
     });
   };
+ const phoneLink = async (telephone) => {
+  try {
+    if (!telephone) return;
+
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+
+    const cleaned = telephone.replace(/\D/g, "");
+    const fullNumber = `tel:+${callingCode}${cleaned}`;
+
+    Linking.openURL(fullNumber);
+  } catch (error) {
+  throw new Error('Unable to make phone call');
+}
+};
 
   return (
     <ScrollView
@@ -708,11 +723,7 @@ const fetchFormattedPhone = async (contactList) => {
 
                         {communicationEnable === true && (
                           <Pressable
-                            onPress={() => {
-                              Linking.openURL(
-                                `tel:${customerData[0]?.telephone}`,
-                              );
-                            }}
+                           onPress={() => phoneLink(customerData?.[0]?.telephone)}
                                hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}
                             style={{ marginRight: 3 }}>
                             <View style={styles.imageicons}>
