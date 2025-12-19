@@ -133,7 +133,7 @@ const CreateWoUiStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    width: '10%',
+    width:30,
   },
 
   eqmodalno: {

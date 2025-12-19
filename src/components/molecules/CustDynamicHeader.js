@@ -704,7 +704,7 @@ title2: fontSize => ({
     width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
-    marginVertical: 5,
+    // marginVertical: 5,
   },
   backButtonView: {
     height: 30,
