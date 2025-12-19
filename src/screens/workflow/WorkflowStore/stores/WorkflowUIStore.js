@@ -34,6 +34,18 @@ const useWorkflowUIStore = create(set => ({
         [wfId]: !state.collapsedSections[wfId]
       }
     })),
+    
+  toggleNewSections: (ids, { defaultCollapsed = false } = {}) =>
+    set((state) => {
+      const next = { ...state.collapsedSections };
+      (ids || []).forEach((id) => {
+        const key = String(id);
+        if (next[key] === undefined) {
+          next[key] = !!defaultCollapsed; // false => expanded by default
+        }
+      });
+      return { collapsedSections: next };
+    }),
 
   setCollapsedSections: (obj) => set({ collapsedSections: obj }),
 

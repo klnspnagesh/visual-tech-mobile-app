@@ -49,7 +49,7 @@ const useWorkflowAsyncStore = create(() => ({
     removeIds = []
   }) => {
     const dataStore = useWorkflowDataStore;
-
+    // const setUI = useWorkflowUIStore.getState();
     try {
       // --------------- FETCH (only if we have usable IDs) ----------------
       let fetched = [];
@@ -58,6 +58,7 @@ const useWorkflowAsyncStore = create(() => ({
           .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
         if (ids.length > 0) {
           fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id)));
+          // setUI.toggleNewSections(ids, { defaultCollapsed: true });
         }
       }
 

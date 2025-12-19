@@ -57,6 +57,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { useRoute } from '@react-navigation/native';
 import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -286,8 +287,9 @@ const showWorkOrderMediaHandle = () => {
   };
 
 const removeAttachment = (attachName, options) => {
+   const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
   const { updateIndex } = options || {};
-
+  const refId = Number(attachmentItem?.reference_id);
   if (!attachName) return;
 
   const normalizedId = attachName.toString();
@@ -316,7 +318,15 @@ const removeAttachment = (attachName, options) => {
   if (updatedDocAttachments.length !== docAttachments.length) {
     setDocAttachments(updatedDocAttachments);
   }
-
+   refId && updateStepArray(refId, 'attachment_list', currentAttachments => {
+      return currentAttachments.filter(
+        att =>
+          !(
+            String(att?.attachment_name) === attachName ||
+            String(att?.filename) === attachName
+          ),
+      );
+    });
   if (!updateIndex && currentIndex !== -1) {
     const isLastAttachment = currentIndex === galleryAttachments.length - 1;
     const nextIndex = isLastAttachment ? 0 : currentIndex+1;

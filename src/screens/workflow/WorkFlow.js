@@ -572,7 +572,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           />
         </View>
       )
-    }, [])
+    }, []);
 
     const keyExtractor = useCallback(
       (item) => item?.id?.toString() || Math.random().toString(),
