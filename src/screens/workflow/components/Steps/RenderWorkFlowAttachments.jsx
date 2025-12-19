@@ -448,17 +448,17 @@ const RenderWorkFlowAttachments = ({route,
         } else {
           await completeStepLevel(stepUpdate);
         }
-        if (item?.attachment_list?.length === 0) {
+        // if (item?.attachment_list?.length === 0) {
           setShowWoListModal(false);
           setActiveAttachment(null);
-        } else {
-          const nextIndex =
-            currentIndex >= afterDeleteNote.length
-              ? currentIndex - 1
-              : currentIndex;
+        // } else {
+        //   const nextIndex =
+        //     currentIndex >= afterDeleteNote.length
+        //       ? currentIndex - 1
+        //       : currentIndex;
   
-          setActiveAttachment(nextIndex);
-        }
+        //   setActiveAttachment(nextIndex);
+        // }
         setWorkOrderAttachments([...afterDeleteNote]);
       },
       [workOrderAttachments],
