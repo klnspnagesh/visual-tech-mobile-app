@@ -50,18 +50,17 @@ import DeviceInfo from 'react-native-device-info';
 import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
-import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
-import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import { PREFERENCES } from '../../utils/constants';
+import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
+import { notesTagsTypes } from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
-  const {resetState,setShowHideFields} = useTabData();
-  const {width} = useWindowDimensions();
+  const { resetState, setShowHideFields} = useTabData();
+  const clearZustData = useWorkflowDataStore.getState().clearZustData;
   const {fontSize, iconSize} = useFontSize();
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+  const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
 
   const [selectedStatus, setSelectedStatus] = useState([]);
 
@@ -73,105 +72,35 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
-  const isConnected = useIsConnected();
   const state = UseAppContext();
   const { isInitialLogin ,handleSetInitialLogin} = state;
 
-  useEffect(() => {
-    selectUUID();
-    generateRandomString();
-    generateUuid();
-  }, [route]);
 
-  const getWorkoOrderPreferences = async () => {
+
+  useEffect(() => {
+    if (!isFocused) return;
+        clearZustData()
+    resetState();
+    getWorkOrdersList();
+  }, [getWorkOrdersList, isFocused]);
+
+
+  useEffect(() => {
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    if (fetchFlag) {
+      setSocketUpdate(fetchFlag, workOrderData);
+    }
+  }, [ setSocketUpdate, getFlagForSocketRender]);
+
+
+    const getWorkoOrderPreferences = async () => {
     const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
     const parsed = JSON.parse(response[0].work_order_preferences);
     const filteredParse = parsed?.filter(item => !item?.additional);
     setShowHideFields(filteredParse);
   };
 
-  const generateUuid = async () => {
-    let id = await DeviceInfo.getUniqueId();
-    if (Platform.OS === 'ios') {
-      id = id.replace(/-/g, '');
-    }
 
-    const now = new Date();
-    const parts = [
-      now.getDate().toString().padStart(2, '0'),
-      (now.getMonth() + 1).toString().padStart(2, '0'),
-      now.getFullYear().toString().slice(-2),
-      now.getHours().toString().padStart(2, '0'),
-      now.getMinutes().toString().padStart(2, '0'),
-      now.getSeconds().toString().padStart(2, '0'),
-      now.getMilliseconds().toString().padStart(3, '0'),
-    ];
-
-    const timestamp = parts.join('');
-    let combined = (timestamp + id).replace(/-/g, '');
-
-    // Ensure exactly 32 characters
-    if (combined.length > 32) {
-      combined = combined.slice(0, 32);
-    } else if (combined.length < 32) {
-      const randomDigit = Math.floor(Math.random() * 10);
-      combined = combined.padEnd(32, `${randomDigit}`);
-    }
-    return combined;
-  };
-
-  const generateRandomString = () => {
-    const chars =
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    for (let i = 0; i < 32; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
-  };
-
-  const selectUUID = async () => {
-    return new Promise((resolve, reject) => {
-      const handleSuccess = (_, {rows}) => resolve(rows.raw());
-      const handleError = (_, error) =>
-        reject(new Error(error.message || 'Database query failed'));
-
-      db.transaction(tx => {
-        tx.executeSql(
-          // 'SELECT * FROM Transactions',
-          // 'SELECT * FROM uuid',
-          // 'SELECT * FROM work_order',
-          // 'SELECT * FROM uuid',
-          // 'SELECT * FROM work_order_workflow',
-          // 'SELECT * FROM work_Flows',
-          // 'SELECT * FROM workflow_step_choice',
-          // 'SELECT * FROM workflow_step WHERE workflow_id = ?',
-          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          // 'SELECT * FROM work_order_workflow_step ',
-          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          // 'SELECT * FROM work_order_workflow_step',
-          // 'SELECT * FROM workflow_step WHERE workflow_id = ? AND id=?',
-          'SELECT * FROM note',
-          // 'SELECT * FROM tag',
-          // 'SELECT * FROM equipment',
-          // 'SELECT * FROM recent_view',
-          // 'SELECT * FROM attachment',
-          // 'SELECT * FROM assignment',
-          // 'SELECT * FROM work_order_equipment',
-          // 'SELECT * FROM equipment_type',
-          [],
-          (_, {rows}) => {
-            const data = rows.raw();
-
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -200,7 +129,7 @@ const Workorder = ({navigation, route}) => {
     setSearch(text);
   };
 
-  const getWorkOrdersList = async () => {
+  const getWorkOrdersList = useCallback(async () => {
     // Call immediately
     filterWorkOrdersByDateRange();
     getWorkoOrderPreferences();
@@ -216,17 +145,8 @@ const Workorder = ({navigation, route}) => {
         clearInterval(timer);
       }
     }, 10000);
-  };
+  }, [ filterWorkOrdersByDateRange]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      setSearch('');
-      getWorkOrdersList();
-      resetState();
-      const {fetchFlag, workOrderData} = getFlagForSocketRender();
-      setSocketUpdate(fetchFlag, workOrderData);
-    }, [getFlagForSocketRender, isConnected]),
-  );
 const formattedDateHandler = async() => {
 
   const formattedLoginDate = moment()
@@ -365,12 +285,12 @@ const formattedDateHandler = async() => {
   };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
-    setLoading(true);
     try {
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
-        let res = await initialworkorderListAsync();
+        setLoading(true);
+        let res = await initialworkorderListAsync()
         const sortedArray = res?.data.sort((a, b) => {
           // normalize the scheduled_time
           const timeA = a.Technician.scheduled_time.replace("+00", "Z");
@@ -403,7 +323,7 @@ const formattedDateHandler = async() => {
       setLoading(false);
       isFirstLoad.current = false;
     }
-  });
+  }, []);
 
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;
@@ -436,40 +356,48 @@ const formattedDateHandler = async() => {
     }
   };
 
-  const setSocketUpdate = React.useCallback(
-    async (fetchFlag, workOrderData) => {
-      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
-        const [firstEntry] = workOrderData;
-        if (
-          (firstEntry?.operation === 'INSERT' &&
-            firstEntry?.tableName === 'work_order') ||
-          (firstEntry?.operation === 'UPDATE' &&
-            firstEntry?.tableName === 'work_order') ||
-          fetchFlag
-        ) {
-          try {
-            const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-            // const res = await getUpdatedWorkOrdersData();
-            await insertOrReplaceBulkObjects(workOrderData);
-            const Wores = await fetchWoList(TechId);
+  const setSocketUpdate = useCallback(
+  async (fetchFlag, workOrderData) => {
+    if (!fetchFlag) return;
+    
+    if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+      const entry = workOrderData[0];
+      const table = entry?.tableName;
+      const operation = entry?.operation;
+      const obj = entry?.objects?.[0];
 
-            setWorkOrderList(Wores?.WorkOrderList || []);
-            setWoListforFilter(Wores?.WorkOrderList || []);
-            // const Woresponce = await fetchDetails(
-            //   EMP_ID,
-            //   workOrderData[0]?.work_order_id,
-            //   newNotes?.customer_id,
-            // );
-            // setWorkOrderList(previous => [...previous, newNotes]);
-          } catch (error) {
-          } finally {
-            resetFlagForSocketRender(); // Reset the flag after data fetch
-          }
+      const needsFetch =
+        table === 'work_order' ||
+        (table === 'work_order_workflow' && operation === 'INSERT') ||
+        table === 'work_order_equipment' ||
+        (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
+        table === 'attachment';
+
+      if (needsFetch) {
+        try {
+          await getWorkOrdersList();
+        } finally {
+          resetFlagForSocketRender();
         }
       }
-    },
-    [workOrderList],
-  );
+      return;
+    }
+
+    if (
+      typeof workOrderData === 'object' &&
+      workOrderData?.tableName === 'work_order_workflow' &&
+      workOrderData?.operation === 'DELETE'
+    ) {
+      try {
+        await getWorkOrdersList();
+      } finally {
+        resetFlagForSocketRender();
+      }
+    }
+  },
+  [resetFlagForSocketRender, getWorkOrdersList]
+);
+
   const fetchImagesapi = async woId => {
       try {
         const Woattachments = await getWoThumbnails(woId);
@@ -494,6 +422,8 @@ const formattedDateHandler = async() => {
       } catch (bgError) {
       }
 }
+
+
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
@@ -520,6 +450,8 @@ const formattedDateHandler = async() => {
           },5000)
     }
   };
+
+
   return (
     <View style={Workorderstyles.mainView}>
       <StatusBar

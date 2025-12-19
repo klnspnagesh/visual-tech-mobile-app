@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -14,7 +14,7 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
           VALUES (?, ?, ?, ?, ?, ?, ? , ?)`,
         [
           dataObj?.equipment_id,
-          workorder,
+          MathTruncStringHandler(workorder),
           sponcer_id,
           dataObj?.created_date || 'not available',
           '',
@@ -95,7 +95,7 @@ export const updateWorkFlowEquipment = async (
       db.transaction(tx => {
         tx.executeSql(
           'UPDATE work_order_workflow SET equipment_id=? WHERE work_order_workflow_id=? AND work_order_id=?',
-          [equipmentId, woWorkflowId, workOrder],
+          [equipmentId, MathTruncStringHandler(woWorkflowId), MathTruncStringHandler(workOrder)],
           async (_, results) => {
             resolve(); // Resolve the Promise when the transaction is successful
           },
@@ -589,9 +589,9 @@ export const updateWorkorderEquipmentOffline = async (
               userId,
               dataObj?.modified_by, // modified_by
               transID,
-              workorder,
+              MathTruncStringHandler(workorder),
               dataObj?.equipment_id,
-              workorder,
+              MathTruncStringHandler(workorder),
             ],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
@@ -642,7 +642,7 @@ export const getWoWfIdsByEquipmentId = (eqpId,sono) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM work_order_workflow WHERE equipment_id = ? AND work_order_id = ?`,
-        [eqpId, MathTruncHandler(sono)],
+        [eqpId, MathTruncStringHandler(sono)],
         (tx, selectResults) => {
           if (selectResults?.rows?.length > 0) {
             let wowfids = [];
@@ -674,7 +674,7 @@ export const getEquipmentBasedOnWoWfId = (wowfid, woid) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ? AND work_order_id = ?`,
-        [MathTruncHandler(wowfid), MathTruncHandler(woid)],
+        [MathTruncStringHandler(wowfid), MathTruncStringHandler(woid)],
         (tx, selectResults) => {
           if (selectResults?.rows?.length > 0) {
 
@@ -743,7 +743,7 @@ export const deleteEquipmentByIdLocal = (
           `UPDATE work_order_workflow
                SET equipment_id = ?
                WHERE work_order_workflow_id = ?`,
-          ['', MathTruncHandler(woWfIds[i])],
+          ['', MathTruncStringHandler(woWfIds[i])],
           () => {
             resolve({
               success: true,
@@ -766,7 +766,7 @@ export const deleteEquipmentByIdLocal = (
 
       tx.executeSql(
         'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
-        [equipmentId, workOrderId],
+        [equipmentId, MathTruncStringHandler(workOrderId)],
         (tx, deleteResults) => {
             resolve({
               success: true,

@@ -1,0 +1,511 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, Text, TouchableOpacity, Image, StyleSheet, Platform } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Colors from '../../../../../utils/Colors';
+import { FlexProps, IconNames, IconSizes, increaseIconSize } from '../../../../../utils/Values';
+import {  ContentTypes,Status, } from '../../../../../utils/constants';
+import { WorkFlowStyles } from '../../../WorkFlowStyles';
+import { useFontSize } from '../../../../../components/FontSizeContext';
+import { HandleModeChange } from '../../../../../utils/OrientationChange';
+import MemoryBoardModalPreview from '../../../../memoryBoard/MemoryBoardModalPreview';
+import AddMemoryBoardNote from '../../../../memoryBoard/AddMemoryBoardNote';
+import RequiredStepsExistModal from '../../../WorkFlowModals/RequiredStepsExistModal';
+import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { checkStepRules } from '../../../CheckStepRules';
+import { countByServiceOrderId, workflowCmpltStatus } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { EventRegister } from 'react-native-event-listeners';
+import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEvaluation';
+import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
+import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
+
+const SectionHeaderMainRow = ({
+    section,
+    workflowHeaderRouteParams,
+    // handlers
+    headerExpandHandler,
+    completeStepLevel,
+    navigation,
+    sono,
+}) => {
+    const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [wfId, setWfId] = useState(null);
+    const [getIsReqWWID, setIsReqWWID] = React.useState(null);
+    const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
+    const { fontSize, iconSize } = useFontSize();
+    const orientation = HandleModeChange();
+    /* <=== REQUIRED STEPS MODAL SECTION START ===================================>*/
+    const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] = useState(false);
+    const [requiredCountWorkflow, setRequiredCountWorkflow] = useState(null);
+    const [workflowStepType, setWorkflowStepType] = useState([]);
+    const [isAllRequiredStepsAreDone, setIsAllRequiredStepsAreDone] = useState(false);
+    const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] = useState(false);
+    const [allStepsChecked, setAllStepsChecked] = useState(false);
+    const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore(state => state.fetchIncompleteWorkflowsSteps);
+    const fetchNonCompletedWorkflows = useWorkflowAsyncStore(state => state.fetchNonCompletedWorkflows);
+    const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
+    const stepsById = useWorkflowDataStore(state => state.stepsById);
+    const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    
+    const { analyzedData, pendingFormSteps } = useMemo(() => {
+        const tree = stepsByWorkflowId?.[section?.work_order_workflow_id] || [];
+        if (!tree || tree.length === 0) {
+            return {
+                analyzedData: { completedStepsCount: 0, overallStepsCount: 0, viewFormRequired: false, equipRequired: false },
+                pendingFormSteps: [],
+            };
+        }
+
+        let completedCount = 0;
+        let overallStepsCount = 0;
+        let needsForm = false;
+        let needsEquip = false;
+        const pendingForms = [];
+
+        const traverse = (node) => {
+            const step = stepsById[node.id];
+            if (!step) return;
+            if (step.step_complete === 1) {
+                completedCount++;
+            }
+            overallStepsCount++;
+            const isForm = step.type === ContentTypes.COMPLETEFORM;
+            const isEquip = step.type === ContentTypes.CREATEEQUIPMENT;
+            if (isForm) {
+            const isRequiredAndIncomplete = step.step_required && !checkStepRules({ item: step, autoCheck: true });
+                if (isRequiredAndIncomplete) {
+                    needsForm = true;
+                }
+                pendingForms.push({
+                    id: String(step.workorder_step_id || node.id),
+                    label: step.name || 'Untitled Form',
+                    step,
+                    step_required: true,
+                });
+            }
+
+            if (isEquip ) {
+            const isRequiredAndIncomplete = step.step_required && !checkStepRules({ item: step, autoCheck: true });
+                if(isRequiredAndIncomplete){
+                needsEquip = true;
+                }
+            }
+
+            node.children?.forEach(traverse);
+        };
+
+        tree.forEach(traverse);
+
+        return {
+            analyzedData: {
+                completedStepsCount: completedCount,
+                overallStepsCount: overallStepsCount,
+                viewFormRequired: needsForm,
+                equipRequired: needsEquip,
+            },
+            pendingFormSteps: pendingForms,
+        };
+    }, [stepsById, checkStepRules]);
+
+    const viewRemainingOpenSteps = useCallback(
+        async (val, id, type, val2) => {
+            type !== 'children';
+
+            try {
+                if (type === 'single') {
+                    fetchIncompleteWorkflowsSteps(
+                        sono,
+                        id,
+                        false,
+                        val2 ?? true,
+                    );
+                } else if (type === 'all') {
+                    workflows.map(workflow =>
+                        fetchIncompleteWorkflowsSteps(
+                            sono,
+                            workflow.work_order_workflow_id,
+                            false,
+                            val,
+                        ),
+                    );
+                } else if (type === 'header') {
+                    if (val2 === 'all') {
+                        await getWoResponse();
+                    } else if (val2 === 'open') {
+                        fetchNonCompletedWorkflows(sono, false, false);
+                    } else if (val2 === 'required') {
+                        fetchNonCompletedWorkflows(sono, false, true);
+                    } else {
+                        console.warn('Unknown val2 mode:', val2);
+                    }
+                } else {
+                    console.warn('No matching workflow found for ID:', id);
+                }
+                //  if (updateWorkflows != null) {
+                //    setworkflows(updateWorkflows || []);
+                //  }
+            } catch (error) {
+                console.error('Error in viewRemainingOpenSteps:', error);
+            } finally {
+                setAllStepsChecked(false);
+                setIsReqWWID(null);
+                setRequiredStepExistModalVisible(false);
+                setRequiredCountWorkflow(null);
+                // setInitialLoading(false);
+            }
+        },
+        [],
+    );
+
+    const getWoResponse = async () => {
+        try {
+            const ifExist = await countByServiceOrderId(sono);
+            if (ifExist > 0) {
+                await fetchWorkflows(sono);
+            }
+        } catch (error) {
+            console.error('❌ getWoResponse error:', error);
+        }
+    };
+
+    useEffect(() => {
+        const showInst = EventRegister.addEventListener('SHOW_STEP_MODE', mode => {
+            if (mode === 'open') {
+                viewRemainingOpenSteps(false, 0, 'header', 'required');
+            } else if (mode === 'all') {
+                viewRemainingOpenSteps(true, 0, 'header', 'open');
+            } else if (mode === 'required') {
+                viewRemainingOpenSteps(true, 0, 'header', 'all');
+            }
+        });
+
+        return () => {
+            EventRegister.removeEventListener(showInst);
+        };
+    }, [viewRemainingOpenSteps]);
+
+    const handleOpenRequiredStepsModal = useCallback(async (workflowItem) => {
+        try {
+            const stepsById = useWorkflowDataStore.getState().stepsById;
+            const stepsByWorkflowId = useWorkflowDataStore.getState().stepsByWorkflowId;
+            if (workflowHeaderRouteParams?.jobStatus === Status.COMPLETED) return;
+
+            const { workflow_complete, work_order_workflow_id } = workflowItem;
+            const isIncomplete = workflow_complete === 0 || workflow_complete === null;
+
+
+            if (!isIncomplete) {
+                return completeworkflowLevel(
+                    work_order_workflow_id,
+                    workflow_complete === 1 ? 0 : 1
+                );
+            }
+
+            // const isIncomplete =  !(await getWoFlowResponseFlag(
+            //                         it?.work_order_workflow_id,
+            //                       ))
+            setRequiredStepExistModalVisible(true);
+            setWorkflowsCounts(work_order_workflow_id);
+            setIsReqWWID(work_order_workflow_id);
+            const allRequiredDone = areAllRequiredStepsCompleted(
+                work_order_workflow_id,
+                stepsById,
+                stepsByWorkflowId,
+            );
+
+            const allNonRequiredDone = areAllNonRequiredStepsCompleted(
+                work_order_workflow_id,
+                stepsById,
+                stepsByWorkflowId
+            );
+
+            setIsAllRequiredStepsAreDone(allRequiredDone);
+            setIsAllNonRequiredStepsAreDone(allNonRequiredDone);
+
+
+            const wfStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
+
+            const requiredIncomplete = await setWorkflowsCounts(wfStepData);
+
+            if (!requiredIncomplete?.length) {
+                await completeworkflowLevel(
+                    work_order_workflow_id,
+                    workflow_complete === 1 ? 0 : 1
+                );
+            }
+        } catch (error) {
+            console.error('❌ handleOpenRequiredStepsModal error:', error);
+        }
+    }, []);
+
+    async function setWorkflowsCounts(wfStepData) {
+        if (!Array.isArray(wfStepData) || wfStepData.length === 0) {
+            setRequiredCountWorkflow(0);
+            setWorkflowStepType([]);
+            return;
+        }
+
+        const requiredIncomplete = wfStepData.filter(
+            item => item.step_required && (!item.step_complete || item.step_complete === 0)
+        );
+
+        const requiredCount = requiredIncomplete.length;
+        setRequiredCountWorkflow(requiredCount);
+        if (requiredCount === 0) {
+            const nonRequiredSteps = wfStepData.filter(item => !item.step_required && (item.step_complete !== 1));
+            setWorkflowStepType(nonRequiredSteps);
+            return nonRequiredSteps
+        } else {
+            setWorkflowStepType(requiredIncomplete);
+            return requiredIncomplete
+        }
+    }
+
+
+    const areAllNonRequiredStepsCompleted = (
+        workflowId,
+        stepsById,
+        stepsByWorkflowId
+    ) => {
+        if (!stepsByWorkflowId?.[workflowId]) return false;
+
+        const checkStepRecursively = (stepId) => {
+            const step = stepsById?.[stepId];
+            if (!step) return true;
+
+            const isStepValid =
+                !step.step_required ? step.step_complete === 1 : true;
+
+            const areChildrenValid =
+                step.childrenIds?.length > 0
+                    ? step.childrenIds.every(checkStepRecursively)
+                    : true;
+
+            return isStepValid && areChildrenValid;
+        };
+
+        return stepsByWorkflowId[workflowId].every(checkStepRecursively);
+    };
+
+
+    const areAllRequiredStepsCompleted = (
+        workflowId,
+        stepsById,
+        stepsByWorkflowId
+    ) => {
+        if (!stepsByWorkflowId?.[workflowId]) return false;
+
+        const checkStepRecursively = (stepId) => {
+            const step = stepsById?.[stepId];
+            if (!step) return true;
+
+            const isStepValid =
+                !step.step_required ||
+                checkStepRules({ item: step });
+
+            const areChildrenValid =
+                step.childrenIds?.length > 0
+                    ? step.childrenIds.every(checkStepRecursively)
+                    : true;
+
+            return isStepValid && areChildrenValid;
+        };
+
+        return stepsByWorkflowId[workflowId].every(checkStepRecursively);
+    };
+
+    const resetReqStepModal = () => {
+        setRequiredStepExistModalVisible(false);
+        setIsAllRequiredStepsAreDone(false);
+        setIsAllNonRequiredStepsAreDone(false);
+        setIsReqWWID(null);
+        setRequiredCountWorkflow(null);
+        setAllStepsChecked(false);
+        setWorkflowStepType([]);
+    };
+
+    const forciblyCompletes = useCallback(async (key) => {
+        try {
+            const WoWfId = typeof key === "object"
+                ? key.work_order_workflow_id
+                : key;
+
+            await completeworkflowLevel(WoWfId, 1);
+
+        } catch (error) {
+            console.error("Error in forciblyCompletes:", error);
+        } finally {
+            resetReqStepModal();
+        }
+    }, []);
+
+
+    /* <=== MEMORYBOARD SECTION START ===================================>*/
+    const memoryBoardHandler = useCallback((section) => {
+        setAddMemoryBoardModalVisible(true);
+        setWfId(section?.work_order_workflow_id);
+    }, []);
+    const savePushInMemoryBoard = useCallback(workflowIdToUpdate => {
+        const { updateWorkflowArray } = useWorkflowDataStore.getState();
+        updateWorkflowArray(workflowIdToUpdate, "isInMemoryBoard", () =>
+            true
+        );
+    }, [])
+
+    const blueMemoryBoardHandler = useCallback((section) => {
+        setMemoryBoardPreview(prev => !prev);
+        setSelectedItem({ ...section, type: 'WORKFLOW' });
+    }, [MemoryBoardPreview]);
+
+    const removeInMemoryBoard = useCallback((workflowIdToUpdate) => {
+        const { updateWorkflowArray } = useWorkflowDataStore.getState();
+
+        updateWorkflowArray(workflowIdToUpdate, "isInMemoryBoard", () =>
+            false
+        );
+    }, [])
+
+    /* <-------- MEMORYBOARD SECTION END -------------------------->*/
+
+
+    return (
+        <View>
+            <TouchableOpacity
+                testID="woFlow"
+                onPress={() => headerExpandHandler(section?.work_order_workflow_id)}
+            >
+                <View style={WorkFlowStyles.wfnameStyle}>
+                    <View style={{ flexDirection: 'row',}}>
+
+                        {/* LEFT ► CHECKMARK */}
+                        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                            <TouchableOpacity
+                                onPress={() => handleOpenRequiredStepsModal(section)}
+                                activeOpacity={0.8}
+                            >
+                                <View style={WorkFlowStyles.checkmarkView}>
+                                    {section?.workflow_complete ? (
+                                        <Icon
+                                            name={IconNames.CHECKMARK}
+                                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                                            style={WorkFlowStyles.checkMark}
+                                        />
+                                    ) : (
+                                        <Icon
+                                            name={IconNames.STOP}
+                                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                                            color={Colors.white}
+                                            style={WorkFlowStyles.checkMark}
+                                        />
+                                    )}
+                                </View>
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* MID ► WORKFLOW NAME + COUNTER */}
+                        <View
+                            style={[
+                                {
+                                    width:
+                                        orientation === 'LANDSCAPE'
+                                            ? '80%'
+                                            : '73%',
+                                    flexDirection: 'row',
+                                    flexWrap: 'wrap',
+                                    alignItems: 'flex-end',
+                                }
+                            ]}
+                        >
+                            <Text
+                                style={[
+                                    WorkFlowStyles.workflownameView(fontSize),
+                                    { flexShrink: 1, marginRight: 4 },
+                                ]}
+                            >
+                                {section?.workflow_name} :
+                                <Text style={{ color: Colors.gray10, fontSize: 12 }}>
+                                    {` (${analyzedData?.completedStepsCount || 0}/${analyzedData?.overallStepsCount || 0})`}
+                                </Text>
+                            </Text>
+                        </View>
+                    </View>
+
+                    {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
+                    <EquipMemoryHeaderAction
+                        section={section}
+                        iconSize={iconSize}
+                        analyzedData={analyzedData}
+                        pendingFormSteps={pendingFormSteps}
+                        navigation={navigation}
+                        sono={sono}
+                        completeStepLevel={completeStepLevel}
+                        workflowHeaderRouteParams={workflowHeaderRouteParams}
+                        blueMemoryBoardHandler={blueMemoryBoardHandler}
+                        memoryBoardHandler={memoryBoardHandler}
+                    />
+
+                </View>
+            </TouchableOpacity>
+
+            {MemoryBoardPreview && (
+                <MemoryBoardModalPreview
+                    ModalVisible={() => setMemoryBoardPreview(false)}
+                    handleModal={MemoryBoardPreview}
+                    navigation={navigation}
+                    preview={selectedItem}
+                    workflowpreview={true}
+                    removeInMemoryBoard={removeInMemoryBoard}
+                    mBoardProps={{
+                        sono: workflowHeaderRouteParams.sono,
+                        custNo: workflowHeaderRouteParams?.custNo,
+                        customerName: workflowHeaderRouteParams.customerName,
+                    }}
+                    setIsInMemoryBoardState={removeInMemoryBoard}
+                />
+            )}
+
+            {AddMemoryBoardModalVisible && (
+                <AddMemoryBoardNote
+                    ModalVisible={() => setAddMemoryBoardModalVisible(false)}
+                    handleModal={AddMemoryBoardModalVisible}
+                    mBoardProps={{
+                        sono: workflowHeaderRouteParams.sono,
+                        workflowId: wfId,
+                        custNo: workflowHeaderRouteParams?.custNo,
+                        customerName: workflowHeaderRouteParams?.customerName,
+                        customerDesc: workflowHeaderRouteParams?.woObject?.description,
+                    }}
+                    workflow={true}
+                    savePushInMemoryBoard={savePushInMemoryBoard}
+                />
+            )}
+
+      {RequiredStepExistModalVisible &&
+        requiredCountWorkflow !== null &&
+        Array.isArray(workflowStepType) &&
+        workflowStepType.length > 0 && (
+          <RequiredStepsExistModal
+            onClose={resetReqStepModal}
+            onVisible={RequiredStepExistModalVisible}
+            viewRemaingOpenStepsFun={viewRemainingOpenSteps}
+            forciblyCompletes={forciblyCompletes}
+            isAllRequiredStepsAreDone={isAllRequiredStepsAreDone}
+            isAllNonRequiredStepsAreDone={isAllNonRequiredStepsAreDone}
+            getIsReqWWID={getIsReqWWID}
+            requiredCountWorkflow={requiredCountWorkflow}
+            allStepsChecked={allStepsChecked}
+            workflowStepType={workflowStepType}
+          />
+      )}
+        </View>
+    )
+};
+
+export default React.memo(SectionHeaderMainRow);
+
+const styles = StyleSheet.create({
+    headerSideActionsView: {
+        marginTop: 2, flexDirection: 'row', alignItems: 'center', right: Platform.OS === 'android' ? 10 : 30,
+    },
+});

@@ -28,6 +28,7 @@ export default {
   gray9: '#898F95',
   gray_10: '#C4C4C4',
   blue_1: '#D1E9FF',
+  blue_5: '#61acf2ff',
   blue_6: '#3582CC',
   blue7: '#1A60A3',
   blue_8: '#07427A',

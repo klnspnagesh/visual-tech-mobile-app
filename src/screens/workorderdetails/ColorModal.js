@@ -146,7 +146,7 @@ const ColorModal = ({
 
         const fakeRes = {
           referenceType: referenceType,
-          referenceId: equipmentId || serviceId,
+          referenceId: equipmentId || workorderworkflowId || custNo || serviceId,
           name: title,
           color: oldColor,
           uuid: uuid,

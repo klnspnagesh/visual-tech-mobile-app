@@ -80,7 +80,6 @@ export const addWorkFlowNotesAsync = async (
       )}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(
         referenceId,
       )}&referenceType=${ReferenceType}&Uuid=${uuid}`;
-
      insertTransactionFun(
       'Notes',
       noteID_exit ? 'Edit' : 'Add',
@@ -93,7 +92,6 @@ export const addWorkFlowNotesAsync = async (
     );
 
     // Check internet connection
-    const network = await InternetConnectionCheck();
     const transId = await getTransactionIdFun(uuid);
     const obj = {
       device_local_db_id: transId[0]?.transaction_id, //client side transaction id
@@ -103,7 +101,7 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
-    if (network) {
+    if (isConnected) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(requestUrl, {
         method: 'POST',
@@ -138,8 +136,8 @@ export const addWorkFlowNotesAsync = async (
           },
         ];
 
-        await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
-        await UpdateTransactionFun(
+        insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
+        UpdateTransactionFun(
           isConnected,
           resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
             ? Number(resJson.data?.notesResponse?.note_id)
@@ -150,7 +148,7 @@ export const addWorkFlowNotesAsync = async (
             : null,
         );
 
-        await UpdateTransactionInUUID(
+        UpdateTransactionInUUID(
           resJson?.data,
           transId[0].transaction_id, // Client-TransactionId
           uuid, // uuid,

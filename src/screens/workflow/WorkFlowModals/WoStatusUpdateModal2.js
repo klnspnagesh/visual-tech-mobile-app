@@ -57,8 +57,9 @@ const WoStatusUpdateModal2 = ({
   modalVisible,
   handleModal,
   navigation,
-  params,
+  sono,
   handleWoStatusFun,
+  jobStatus
 }) => {
 
   let orientation = HandleModeChange();
@@ -120,15 +121,15 @@ const WoStatusUpdateModal2 = ({
           );
         } else {
           if (internetConnection) {
-            await updateOfflineStatus(params?.sono, newstatus);
+            await updateOfflineStatus(sono, newstatus);
             res = {
               success: true,
-              data: { wrk_ord_nbr: params?.sono, status: newstatus },
+              data: { wrk_ord_nbr: sono, status: newstatus },
               reason: '',
             };
           } else {
-            res = await wostatusasync(params?.sono, newstatus);
-            await updateOfflineStatus(params?.sono, newstatus);
+            res = await wostatusasync(sono, newstatus);
+            await updateOfflineStatus(sono, newstatus);
           }
 
           if (res?.success) {
@@ -156,13 +157,13 @@ const WoStatusUpdateModal2 = ({
       try {
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
-        setPrvS(status ? status : params?.jobStatus);
+        setPrvS(status ? status : jobStatus);
         if (status === 'COMPL' || status === 'Completed') {
           setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
         }
       } catch (error) { }
     })();
-  }, [params?.jobStatus, prvS, statusChangeAlertVisible]);
+  }, [jobStatus, prvS, statusChangeAlertVisible]);
 
   useEffect(() => {
     const fetchAllStatus = async () => {
@@ -407,7 +408,7 @@ const WoStatusUpdateModal2 = ({
           }}
           props3={statusChangeAlertVisible}
           navigation={navigation}
-          params={params}
+          jobStatus={jobStatus}
           prvS={prvS}
         />
       </Modal>

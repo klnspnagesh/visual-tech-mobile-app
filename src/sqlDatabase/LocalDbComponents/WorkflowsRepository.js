@@ -13,7 +13,7 @@ import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -21,7 +21,7 @@ export const countByServiceOrderId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM work_order_workflow WHERE work_order_id = ?',
-          [MathTruncHandler(id)],
+          [MathTruncStringHandler(id)],
           (tx2, results) => {
             const count = results.rows.item(0).count; // Retrieve the count value
             resolve(count);
@@ -41,7 +41,7 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT content_note FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [id],
+          [MathTruncStringHandler(id)],
           (tx2, results) => {
             let contentNoteRes = false;
             for (let i = 0; i < results.rows.length; i++) {
@@ -69,7 +69,7 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT choice_result FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [id],
+          [MathTruncStringHandler(id)],
           (tx2, results) => {
             let choiceResult = false;
             for (let i = 0; i < results.rows.length; i++) {
@@ -96,7 +96,7 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE step_complete = ? AND work_order_workflow_id = ?',
-          [step_complete_value, id],
+          [step_complete_value, MathTruncStringHandler(id)],
           (tx2, results) => {
             let stepCompleteResult = false;
             if (results.rows.length > 0) {
@@ -164,7 +164,7 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
         db.transaction(tx => {
           tx.executeSql(
             'SELECT equipment_id FROM work_order_workflow WHERE work_order_workflow_id = ?',
-            [workOrderWorkflowId],
+            [MathTruncStringHandler(workOrderWorkflowId)],
             (tx2, results) => {
               if (results.rows.length > 0) {
                 const equipmentId = results.rows.item(0)?.equipment_id;
@@ -190,27 +190,22 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
+
           tx.executeSql(
             `SELECT workflow_id, work_order_workflow_id, label_workflow as label, 
-               note, line_number 
-               FROM work_order_workflow 
-               WHERE work_order_id = ? AND sponsor_id=? 
-               ORDER BY line_number ASC`,
-            [Number(id), loggedInSponsor],
+              note, line_number
+              FROM work_order_workflow
+              WHERE work_order_id = ? AND sponsor_id = ?
+              ORDER BY line_number ASC`,
+            [MathTruncStringHandler(id), Number(loggedInSponsor)],
             async (_, res) => {
-              try {
-                const woWorkflowResponse = [];
-                for (let i = 0; i < res.rows.length; i++) {
-                  woWorkflowResponse.push(res.rows.item(i));
-                }
-                resolve(woWorkflowResponse);
-              } catch (error) {
-                reject(`Error processing results: ${error.message}`);
+              const woWorkflowResponse = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                woWorkflowResponse.push(res.rows.item(i));
               }
+              resolve(woWorkflowResponse);
             },
-            (_, error) => {
-              reject(`SQL error: ${error.message}`);
-            },
+            (_, error) => reject(`SQL error: ${error.message}`)
           );
         },
         error => {
@@ -476,7 +471,7 @@ export const updateAllStepCompleteAsOne = async work_order_workflow_id => {
       tx => {
         tx.executeSql(
           'UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?',
-          [MathTruncHandler(work_order_workflow_id)],
+          [MathTruncStringHandler(work_order_workflow_id)],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
           },
@@ -507,7 +502,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     });
   };
 
-export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
+export const updateStepComplete = async (work_order_step_id, flag) => {
   const uuidNo = await generateUuiduuidv4();
   const isConnected = await InternetConnectionCheck();
   if (isConnected) {
@@ -520,7 +515,7 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
           `UPDATE work_order_workflow_step SET step_complete = ${
             flag ? 0 : 1
           } WHERE work_order_workflow_step_id = ?`,
-          [MathTruncHandler(work_order_step_id)],
+          [MathTruncStringHandler(work_order_step_id)],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
           },
@@ -575,7 +570,7 @@ export const updateWorkflowComplete = async (work_order_workflowid, internetConn
       tx => {
         tx.executeSql(
           `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
-          [MathTruncHandler(work_order_workflowid)],
+          [MathTruncStringHandler(work_order_workflowid)],
           async (_, stepResult) => {
             if (stepResult.rowsAffected > 0) {
               const workflowUpdated = await workflowCmpltStatus(
@@ -602,7 +597,7 @@ export const workflowCmpltStatus = async (work_order_workflowid, id) => {
         tx => {
           tx.executeSql(
             `UPDATE work_order_workflow SET workflow_complete = ? WHERE work_order_workflow_id = ?`,
-            [id, MathTruncHandler(work_order_workflowid)], // ✅ Use parameterized values to avoid SQL injection
+            [id, MathTruncStringHandler(work_order_workflowid)], // ✅ Use parameterized values to avoid SQL injection
             (_, resultSet) => {
               resolve(resultSet.rowsAffected > 0);
             },
@@ -752,7 +747,7 @@ export const getRequiredCompletedWorkflowStepsCount = (
         WHERE work_order_id = ?
       `;
 
-      const params = [MathTruncHandler(sono)];
+      const params = [MathTruncStringHandler(sono)];
 
       tx.executeSql(
         baseQuery,
@@ -855,8 +850,8 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
       `;
 
       const params = [
-        MathTruncHandler(sono),
-        MathTruncHandler(work_order_workflow_id),
+        MathTruncStringHandler(sono),
+        MathTruncStringHandler(work_order_workflow_id),
       ];
 
       tx.executeSql(
@@ -963,8 +958,8 @@ export const getRequiredNonCompletedWorkflowSteps = (
           )
         `,
         [
-          MathTruncHandler(sono),
-          MathTruncHandler(work_order_workflow_id),
+          MathTruncStringHandler(sono),
+          MathTruncStringHandler(work_order_workflow_id),
           stepChoice,
           stepRequired.toString(),
         ],
@@ -1140,7 +1135,7 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
       db.transaction(tx => {
         tx.executeSql(
           'DELETE FROM attachment WHERE reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
-          [work_order_workflow_id, reference_type],
+          [MathTruncStringHandler(work_order_workflow_id), reference_type],
           (_, resultSet) => resolve(resultSet.rowsAffected),
           (_, error) => reject(error),
         );
@@ -1162,7 +1157,7 @@ export const deleteNotesBasedOnWorkOrderWorkflowId = async (
       db.transaction(tx => {
         tx.executeSql(
           'DELETE FROM note WHERE reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
-          [work_order_workflow_id, reference_type],
+          [MathTruncStringHandler(work_order_workflow_id), reference_type],
           (_, resultSet) => resolve(resultSet.rowsAffected),
           (_, error) => reject(error),
         );
@@ -1182,7 +1177,7 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
         db.transaction(tx => {
           tx.executeSql(
             'DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-            [work_order_workflow_id],
+            [MathTruncStringHandler(work_order_workflow_id)],
             (_, resultSet) => resolve(resultSet.rowsAffected),
             (_, error) => reject(error),
           );

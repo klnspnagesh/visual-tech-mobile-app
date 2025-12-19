@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Keyboard, Platform } from 'react-native'
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import CheildIcon from '../../../../assets/Images/Cheild.svg';
@@ -23,18 +23,24 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import CustomCalendarModal from '../../WorkFlowModals/CustomCalendarModal';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
-import useIsConnected from '../../../../components/atoms/useIsConnected';
+import { updateLocalDbWorkOrderStep, UpdateWorkorderstepsInput } from '../../../../services/WorkFlowService';
+import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { itemValidation } from '../utils/workflowStepUtils';
+import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import Strings from '../../../../utils/Strings';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 
-const NumericTypeComponent = ({item, handleCheckbox, route, sono , navigation,
-    completeStepLevel,replaceWorkflowStep, it
+const NumericTypeComponent = ({item, route, sono , navigation,
 }) => {
   const orientation = HandleModeChange()
   const { fontSize } = useFontSize();
-  const isConnected = useIsConnected();
-  
+  const [errorModal, setErrorModal] = useState({
+    visible: false,
+    message: []
+  });
+  const updateStep = useWorkflowDataStore(state => state.updateStep);  
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
   const [localDateAndTime, setLocalDateAndTime] = useState(() => {
         const isValid =
@@ -79,126 +85,133 @@ const NumericTypeComponent = ({item, handleCheckbox, route, sono , navigation,
 
     //referenceces
   const maxInputRef = useRef(null);
-    const minInputRef = useRef(null);
-    const timeInputRef = useRef(null);
+  const minInputRef = useRef(null);
+  const timeInputRef = useRef(null);
+  
+  const inputBuffer = useRef({});
 
-      const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
-        try {
-          const isDropdown = inputFrom === 'dropdown';
-          const contentNote = isDropdown ? '' : addInput;
-          const choiceResult = isDropdown ? addInput : null;
-    
-          // if (isDropdown) {
-          //   inputitem.choice_result = addInput;
-          // }
-          let stepUpdate = {
-            ...inputitem,
-            ...(isDropdown && {choice_result: addInput}),
-            content_note: contentNote,
-          };
-          let stepComplete;
-    
-          if (
-            stepUpdate?.numeric_type === 'General Fields' &&
-            stepUpdate?.numeric_unit === 'Max/Min input'
-          ) {
-            const parts = (stepUpdate?.content_note || '').split('-');
-            const hasBothParts =
-              parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-            stepComplete = hasBothParts
-              ? NonRequiredStepRules(stepUpdate)
-                ? 1
-                : 0
-              : 0;
-          } else if (
-            stepUpdate?.numeric_unit === 'Phone number input' ||
-            stepUpdate?.numeric_unit === 'Email input'
-          ) {
-            let isValid = false;
-            const contentNote = stepUpdate?.content_note?.trim() || '';
-    
-            if (stepUpdate?.numeric_unit === 'Phone number input') {
-              isValid = await mobileNumberValidation(stepUpdate?.content_note);
-            } else if (stepUpdate?.numeric_unit === 'Email input') {
-              isValid = emailValidation(stepUpdate?.content_note);
-            }
-    
-            const isChecked = NonRequiredStepRules(stepUpdate);
-    
-            stepComplete =
-              contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
-          }
-          else if (
-            item?.numeric_unit === 'Date Range' ||
-            (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time') ||
-            item?.numeric_unit === 'Timeframe'
-          ) {
-            const parts = (item?.content_note).split(',');
-            const hasEmptyValue = parts?.some(p => p?.trim() === '');
-            stepComplete = hasEmptyValue
-              ? 0
-              : NonRequiredStepRules(stepUpdate)
-              ? 1
-              : 0;
-          } else {
-            stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
-          }
-          // item.step_complete = stepComplete;
-          if (isDropdown && !isSyncApi) {
-            stepUpdate = {...stepUpdate, step_complete: stepComplete};
-          } else {
-            const resultWfs = await completeStepLevel({
-              ...stepUpdate,
-              step_complete: stepComplete,
-            });
-          }
-          await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
-    
-    
-          const allowStepContent =
-            stepUpdate?.type == ContentTypes.YESNO ||
-            stepUpdate?.type == ContentTypes.MULTIPLECHOICE;
-          if (!allowStepContent) {
-            UpdateWorkorderstep({
-              workorder_step_id: stepUpdate.workorder_step_id,
-              workorder_id: sono,
-              workorder_workflow_id: stepUpdate.work_order_workflow_id,
-              content_note: contentNote,
-              choice_result: choiceResult,
-              uuid_id: uuidNO,
-            });
-            await updateLocalDbWorkOrderStep(
-              stepUpdate?.workorder_step_id,
-              contentNote,
-              choiceResult,
-              isConnected,
-            );
-          }
-          if (
-            allowStepContent &&
-            isSyncApi &&
-            (stepUpdate?.automation_work_flow_ids == null ||
-              stepUpdate.automation_work_flow_ids.length === 0)
-          ) {
-            const choiceObj = await UpdateWorkorderstep({
-              workorder_step_id: stepUpdate.workorder_step_id,
-              workorder_id: sono,
-              workorder_workflow_id: stepUpdate.work_order_workflow_id,
-              content_note: contentNote,
-              choice_result: choiceResult,
-              uuid_id: uuidNO,
-            });
-            await updateLocalDbWorkOrderStep(
-              stepUpdate?.workorder_step_id,
-              '',
-              choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
-              isConnected,
-            );
-          }
-          const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
-          return stepUpdate;
-        } catch (error) {}
+  const focusedIdsRef = useRef(new Set());
+
+  const normalizeServerNote = (note) => {
+    if (note === 'Add Input Field' || note === 'Enter Value') return '';
+    return note ?? '';
+  };
+
+  const getDisplayValue = (item) => {
+    const id = String(item?.workorder_step_id ?? '');
+    if (!id) return '';
+
+    const serverNote = normalizeServerNote(item?.content_note);
+    const buf = inputBuffer.current[id];
+
+    const isFocused = focusedIdsRef.current.has(id);
+
+    if (!isFocused && serverNote && serverNote !== buf) {
+      inputBuffer.current[id] = serverNote;
+      return serverNote;
+    }
+
+    return buf ?? serverNote ?? '';
+  };
+
+
+
+  const completeStepLevel = useCallback(async specificStep => {
+    try {
+      updateStep(specificStep.workorder_step_id, specificStep);
+
+      await processWorkflowCompletion({
+        specificStep,
+        sono,
+      });
+
+    } catch (error) {
+      console.error("Error in completeStepLevel:", error);
+    }
+  }, []);
+
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
+    try {
+
+
+      // if (isDropdown) {
+      //   inputitem.choice_result = addInput;
+      // }
+      let stepUpdate = {
+        ...inputitem,
+        content_note: addInput,
       };
+      let stepComplete;
+
+      if (
+        stepUpdate?.numeric_type === 'General Fields' &&
+        stepUpdate?.numeric_unit === 'Max/Min input'
+      ) {
+        const parts = (stepUpdate?.content_note || '').split('-');
+        const hasBothParts =
+          parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+        stepComplete = hasBothParts
+          ? NonRequiredStepRules(stepUpdate)
+            ? 1
+            : 0
+          : 0;
+      } else if (
+        stepUpdate?.numeric_unit === 'Phone number input' ||
+        stepUpdate?.numeric_unit === 'Email input'
+      ) {
+        let isValid = false;
+        const contentNote = stepUpdate?.content_note?.trim() || '';
+
+        if (stepUpdate?.numeric_unit === 'Phone number input') {
+          isValid = await mobileNumberValidation(stepUpdate?.content_note);
+        } else if (stepUpdate?.numeric_unit === 'Email input') {
+          isValid = emailValidation(stepUpdate?.content_note);
+        }
+
+        const isChecked = NonRequiredStepRules(stepUpdate);
+
+        stepComplete =
+          contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
+      }
+      else if (
+        item?.numeric_unit === 'Date Range' ||
+        (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time') ||
+        item?.numeric_unit === 'Timeframe'
+      ) {
+        const parts = (item?.content_note).split(',');
+        const hasEmptyValue = parts?.some(p => p?.trim() === '');
+        stepComplete = hasEmptyValue
+          ? 0
+          : NonRequiredStepRules(stepUpdate)
+            ? 1
+            : 0;
+      } else {
+        stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
+      }
+      // item.step_complete = stepComplete;
+        await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
+        completeStepLevel({
+          ...stepUpdate,
+          step_complete: stepComplete,
+        });
+
+        UpdateWorkorderstepsInput({
+          workorder_step_id: MathTruncHandler(stepUpdate.workorder_step_id),
+          workorder_id: sono,
+          workorder_workflow_id: MathTruncHandler(stepUpdate.work_order_workflow_id),
+          content_note: addInput,
+          choice_result: '',
+          uuid_id: uuidNO,
+        });
+        await updateLocalDbWorkOrderStep(
+          stepUpdate?.workorder_step_id,
+          addInput,
+          null,
+        );
+
+      return stepUpdate;
+    } catch (error) { }
+  };
 
   const formatDateUnit = (numeric_unit) => {
     if (numeric_unit === 'Month/Day/Year') {
@@ -207,6 +220,62 @@ const NumericTypeComponent = ({item, handleCheckbox, route, sono , navigation,
       return 'DD/MM/YYYY';
     }
   }
+
+
+  const handleCheckbox = useCallback(async (item) => {
+    const AttachContentRules = [];
+  
+    // 1. Validation
+      const content = item?.content_note?.trim() ?? '';
+      const isGeneralField = item?.numeric_type === 'General Fields';
+
+      // ✅ Run validations in parallel
+      const [valid_phoneNumber, valid_email] = await Promise.all([
+        isGeneralField && item?.numeric_unit === 'Phone number input'
+          ? mobileNumberValidation(content)
+          : true,
+        isGeneralField && item?.numeric_unit === 'Email input'
+          ? emailValidation(content)
+          : true,
+      ]);
+  
+    const validationErrors = itemValidation(
+      item,
+      valid_email,
+      valid_phoneNumber,
+    );
+  
+    AttachContentRules.push(...validationErrors);
+  
+    if (validationErrors.length > 0) {
+      setErrorModal({
+        visible: true,
+        message: AttachContentRules,
+      });
+      return;
+    }
+  
+    // 2. Update clicked step
+    const newStatus = item.step_complete == 1 ? 0 : 1;
+  
+    updateStep(item.workorder_step_id, { step_complete: newStatus });
+    await updateStepComplete(item.workorder_step_id, !newStatus);
+  
+    const specificStep = {
+      ...item,
+      step_complete: newStatus
+    };
+  
+    // 3. Use the shared helper
+    await processWorkflowCompletion({
+      specificStep,
+      sono,
+    });
+  
+  }, []);
+
+
+
 
   const selectedStartDateFun = date => {
       let formattedDate;
@@ -398,31 +467,31 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         setEndTimeModalIsVisible(false);
       };
 
-    const handleTextChange = (inpttext, newitem, inputType) => {
-    let input = inpttext;
-    setGenericFieldError({
-      phoneNumber: '',
-      email: '',
-    });
-    if (newitem?.numeric_unit === 'Phone number input') {
-      const cleaned = inpttext.replace(/\D/g, '');
+  const handleTextChange = (inpttext, newitem, inputType) => {
+    let input = inpttext ?? '';
 
+    setGenericFieldError({ phoneNumber: '', email: '' });
+
+    // Phone number formatting
+    if (newitem?.numeric_unit === 'Phone number input') {
+      const cleaned = input.replace(/\D/g, '');
       if (cleaned.length <= 3) {
         input = cleaned;
       } else if (cleaned.length <= 6) {
         input = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
       } else {
-        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(
-          6,
-          cleaned.length,
-        )}`;
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
       }
     }
+
+    // Min/Max handling — base off CURRENT BUFFER (not stale item.content_note)
     if (
       newitem?.numeric_type === 'General Fields' &&
       newitem?.numeric_unit === 'Max/Min input'
     ) {
-      const parts = (newitem?.content_note || '').split('-');
+      const id = String(newitem?.workorder_step_id ?? '');
+      const current = inputBuffer.current[id] ?? normalizeServerNote(newitem?.content_note) ?? '';
+      const parts = String(current).split('-');
 
       if (inputType === 'min') {
         input = `${input}-${parts[1] || ''}`;
@@ -430,21 +499,19 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         input = `${parts[0] || ''}-${input}`;
       }
     }
-    newitem.content_note = input;
 
+    // Write once here
+    inputBuffer.current[String(newitem?.workorder_step_id ?? '')] = input;
   };
 
     const debouncedAddInputFunction = async (item, text, extra) => {
-      if (item?.content_note === null) {
-        return;
-      }
       let errors = false;
       let input = text;
   
-      if (item?.content_note?.trim() === '') {
-        item.content_note = '';
-        input = '';
-      }
+      // if (item?.content_note?.trim() === '') {
+      //   item.content_note = '';
+      //   input = '';
+      // }
       if (
         item?.numeric_type === 'General Fields' &&
         item?.numeric_unit === 'Phone number input'
@@ -1262,7 +1329,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                     <TextInput
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
-                                      value={item?.content_note || ""}
+                                      value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
                                       keyboardType="numeric"
                                       onChangeText={text => {
                                         const sanitized = text.replace(/[^0-9]/g, "");
@@ -1271,7 +1338,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       placeholder="Enter Value"
                                       placeholderTextColor="#CCCCCC"
                                       onBlur={() => {
-                                        const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
+                                         const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                        const sanitizedText = bufferText.replace(/[^0-9]/g, "");
                                         debouncedAddInputFunction(item, sanitizedText, "");
                                       }}
                                     />
@@ -1281,7 +1349,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       style={WorkFlowStyles.timeInputArrowButtonView}
                                       pointerEvents="box-none"
                                       onBlur={() => {
-                                        const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
+                                         const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                        const sanitizedText = bufferText.replace(/[^0-9]/g, "");
                                         debouncedAddInputFunction(item, sanitizedText, "");
                                       }}
                                     >
@@ -1420,7 +1489,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 handleTextChange(sanitizedText, item, 'min');
                               }}
                               onBlur={() => {
-                                const sanitizedText = item?.content_note?.replace(/[^0-9.-]/g, '');
+                                 const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
                                   item,
                                   sanitizedText,
@@ -1428,7 +1498,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 );
                               }}
                               value={
-                                (item?.content_note || '').split('-')[0] || ''
+                                inputBuffer.current[item.workorder_step_id] ?? ((item?.content_note || '').split('-')[0] || '')
                               }
                               maxLength={50}
                               numberOfLines={1}
@@ -1453,7 +1523,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 handleTextChange(sanitizedText, item, 'max');
                               }}
                               onBlur={() => {
-                                const sanitizedText = item?.content_note?.replace(/[^0-9.-]/g, '');
+                                 const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
                                   item,
                                   sanitizedText,
@@ -1461,7 +1532,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 );
                               }}
                               value={
-                                (item?.content_note || '').split('-')[1] || ''
+                                inputBuffer.current[item.workorder_step_id] ?? ((item?.content_note || '').split('-')[1] || '')
                               }
                               maxLength={50}
                               numberOfLines={1}
@@ -1471,80 +1542,77 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         </View>
                       ) : (
                         <View>
-                          <TextInput
-                            style={
-                              WorkFlowStyles.txtInptStyle3(
-                                item?.numeric_type === 'Text Field',
-                              )}
-                            disableFullscreenUI={true}
-                            editable={true}
-                            onChangeText={Inpttext => {
-                              const isNumberPad =
-                                item?.numeric_type !== 'General Fields' ||
-                                (item?.numeric_type === 'General Fields' &&
-                                  item?.numeric_unit !== 'Text Input' &&
-                                  item?.numeric_unit !== 'Email input');
-                              const sanitizedText = isNumberPad
-                                ? Inpttext?.replace(/[^0-9]/g, '')
-                                : Inpttext;
-                              handleTextChange(
-                                sanitizedText,
-                                item,
-                                getShorterForm(
-                                  item?.numeric_type,
-                                  item?.numeric_unit,
-                                ),
-                              );
-                            }}
-                            value={
-                              item?.content_note !==
-                              ('Add Input Field' || 'Enter Value')
-                                ? item?.content_note
-                                : ''
-                            }
-                            keyboardType={
-                              item?.numeric_type === 'General Fields' &&
-                              (item?.numeric_unit === 'Text Input' ||
-                                item?.numeric_unit === 'Email input')
-                                ? 'default'
-                                : 'number-pad'
-                            }
-                            placeholder={
-                              item?.numeric_type === 'General Fields'
-                                ? item?.numeric_unit === 'Email input'
-                                  ? 'Enter E-mail'
-                                  : item?.numeric_unit === 'Phone number input'
-                                  ? 'Enter Phone Number'
-                                  : 'Enter Value'
+                          
+                      <TextInput
+                        style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
+                        disableFullscreenUI={true}
+                        editable={true}
+                        onFocus={() => {
+                          const id = String(item?.workorder_step_id ?? '');
+                          if (id) focusedIdsRef.current.add(id);
+                        }}
+                        onBlur={() => {
+                          const id = String(item?.workorder_step_id ?? '');
+                          if (id) focusedIdsRef.current.delete(id);
+
+                          const isPhoneInput = item?.numeric_unit === 'Phone number input';
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+
+                          const bufferText =
+                            inputBuffer.current[id] ?? normalizeServerNote(item?.content_note) ?? '';
+
+                          const sanitizedText = isNumberPad
+                            ? (isPhoneInput
+                              ? String(bufferText).replace(/[^0-9-]/g, '')
+                              : String(bufferText).replace(/[^0-9]/g, '')
+                            )
+                            : bufferText;
+
+                          debouncedAddInputFunction(item, sanitizedText, '');
+                        }}
+                        onChangeText={(txt) => {
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+
+                          const sanitizedText = isNumberPad ? (txt?.replace(/[^0-9]/g, '') ?? '') : (txt ?? '');
+                          handleTextChange(
+                            sanitizedText,
+                            item,
+                            getShorterForm(item?.numeric_type, item?.numeric_unit)
+                          );
+                        }}
+                        value={getDisplayValue(item)}
+                        keyboardType={
+                          item?.numeric_type === 'General Fields' &&
+                            (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                            ? 'default'
+                            : 'number-pad'
+                        }
+                        placeholder={
+                          item?.numeric_type === 'General Fields'
+                            ? item?.numeric_unit === 'Email input'
+                              ? 'Enter E-mail'
+                              : item?.numeric_unit === 'Phone number input'
+                                ? 'Enter Phone Number'
                                 : 'Enter Value'
-                            }
-                            placeholderTextColor="#CCCCCC"
-                            onBlur={() => {
-                              const isPhoneInput =
-                                item?.numeric_unit === 'Phone number input';
-                              const isNumberPad =
-                                item?.numeric_type !== 'General Fields' ||
-                                (item?.numeric_type === 'General Fields' &&
-                                  item?.numeric_unit !== 'Text Input' &&
-                                  item?.numeric_unit !== 'Email input');
-                              const sanitizedText = isNumberPad
-                                ? isPhoneInput
-                                  ? item?.content_note?.replace(/[^0-9-]/g, '')
-                                  : item?.content_note?.replace(/[^0-9]/g, '')
-                                : item?.content_note;
-                              debouncedAddInputFunction(item, sanitizedText, '');
-                            }}
-                            numberOfLines={1} // Ensures that text doesn't wrap
-                            textAlign="left" // Align text to the left
-                            maxLength={
-                              item?.numeric_unit === 'Phone number input'
-                                ? 12
-                                : 50
-                            } // Optionally set max length for placeholder
-                          returnKeyType="done"
-                          submitBehavior="submit"
-                          onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
-                          />
+                            : 'Enter Value'
+                        }
+                        placeholderTextColor="#CCCCCC"
+                        numberOfLines={1}
+                        textAlign="left"
+                        maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
+                        returnKeyType="done"
+                        submitBehavior="submit"
+                        onSubmitEditing={() => Keyboard.dismiss()}
+                      />
+
   
                           {genericFieldError.phoneNumber?.length > 0 && (
                             <Text style={styles.colorRed}>
@@ -1602,25 +1670,30 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                 </View>
                
   
-                   <RenderNoteComponent
-                    completeStepLevel={completeStepLevel}
-                it={it}
-                item={item}
-                replaceWorkflowStep={replaceWorkflowStep}
-                route={route}
-                sono={sono}
-                    />
-              
-                
-                   <RenderWorkFlowAttachments
-                        navigation={navigation}
-                                          route={route}
-                                          sono={sono}                                                                          
-                                          completeStepLevel={completeStepLevel}
-                                          it={it}
-                                          item={item}
-                                          replaceWorkflowStep={replaceWorkflowStep}
-                    />
+        <RenderNoteComponent
+            completeStepLevel={completeStepLevel}
+            item={item}
+            route={route}
+            sono={sono}
+        />
+
+
+        <RenderWorkFlowAttachments
+            navigation={navigation}
+            route={route}
+            sono={sono}
+            completeStepLevel={completeStepLevel}
+            item={item}
+        />
+
+        {errorModal.visible && (
+          <ErrorMsgModal
+            props={() => setErrorModal({ visible: false, message: [] })}
+            props3={errorModal.visible}
+            message={errorModal.message}
+            woId={sono}
+          />
+        )}  
   
            
               </View>

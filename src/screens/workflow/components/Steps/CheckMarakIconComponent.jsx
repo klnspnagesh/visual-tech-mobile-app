@@ -6,13 +6,13 @@ import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 
-const CheckMarakIconComponent = ({item, handleCheckbox, section}) => {
+const CheckMarakIconComponent = ({item, handleCheckbox}) => {
     const isComplete = item?.step_complete === 1;
     // const [check, setCheck] = useState(isComplete)
      const {  iconSize } = useFontSize()
      const checkBoxHandler = () => {
         InteractionManager.runAfterInteractions(()=>{
-          handleCheckbox(item, section)
+          handleCheckbox(item)
         })
      }
     return (

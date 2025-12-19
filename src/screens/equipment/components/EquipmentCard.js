@@ -61,6 +61,7 @@ import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderS
 import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { isAudio, isImage, isPdf, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 
@@ -75,7 +76,6 @@ const EquipmentCard = ({
   work_order_workflow_id,
   taglistupdate,
   deleteProp,
-  section,
 }) => {
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
@@ -190,7 +190,7 @@ const [showDots, setShowDots] = useState(false);
                getEquipmentTags();
       }
     }
-  }, [section,getFlagForSocketRender]);
+  }, [getFlagForSocketRender]);
 
   useFocusEffect(useCallback(()=>{
      getEquipmentTags();
@@ -233,7 +233,7 @@ const [showDots, setShowDots] = useState(false);
   useEffect(() => {
     checkMemoryBoard();
     manualsCount();
-  }, [item, route?.params?.sono, checkMemoryBoard,section]);
+  }, [item, route?.params?.sono, checkMemoryBoard]);
 
       const checkMemoryBoard = async () => {
       const flag = await findByEquipmentRcentViewExists(
@@ -439,6 +439,7 @@ const [showDots, setShowDots] = useState(false);
         eqpDeleteItem?.work_order_id || route?.params?.sono,
         wowfId,
       );
+      const workflowSteps = await getWorkflowStepsForEquipment(eqpDeleteItem?.equipment_id, wowfId, eqpDeleteItem?.work_order_id || route?.params?.sono,);
       const woWfIds = await getWoWfIdsByEquipmentId(
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
@@ -453,6 +454,7 @@ const [showDots, setShowDots] = useState(false);
       equipmentUpdate(
         String(eqpDeleteItem?.equipment_id),
         wowfId,
+        workflowSteps
       );
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),

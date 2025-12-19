@@ -254,7 +254,7 @@ useEffect(() => {
 
       if (result.success) {
         if (pageName === 'MediaCenter') {
-          onRefresh({
+          onRefresh?.({
             ...result?.data,
             recent_view_note: description,
             // Assign the `note` field to `recent_view_note`

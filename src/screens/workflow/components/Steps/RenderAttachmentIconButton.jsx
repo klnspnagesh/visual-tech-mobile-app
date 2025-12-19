@@ -7,11 +7,11 @@ import GalleryAddIcon from '../../../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../../../assets/Images/ReqGallery.svg';
 import Colors from "../../../../utils/Colors";
 import { useFontSize } from "../../../../components/FontSizeContext";
-import { useAttachNoteUI } from "../ModalContextHandling/AttachNoteModalContext";
+import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 
 const RenderAttachmentIconButton = ({ item }) => {
     const { iconSize } = useFontSize();
-    const {setActiveModal} = useAttachNoteUI()
+    const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
     const hasAttachments = item?.attachment_list?.length > 0;
     const choiceId = item?.choice_result
     const matchedChoice = item?.step_choice.find((item) => item.choice_id === choiceId)
@@ -20,11 +20,9 @@ const RenderAttachmentIconButton = ({ item }) => {
 
     const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     const iconSizeValue = increaseIconSize(24, iconSize);
-
     const handleAttachments = useCallback(() => {
-  setActiveModal({ type: "attachment", stepId: item.workorder_step_id });
-}, [item.workorder_step_id]);
-
+    openAttachNoteModal("attachment", item.workorder_step_id);
+    }, [item.workorder_step_id]);
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>
             <TouchableOpacity onPress={handleAttachments}>

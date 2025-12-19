@@ -93,7 +93,6 @@ import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
-import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
@@ -115,8 +114,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   } = route?.params;
 
   const orientation = HandleModeChange();
-  const routeDeatils = useRoute()
-  const uuid = useUuid();
   const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
@@ -167,15 +164,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setworkodrDetailsTags,
     selectedItem,
     setSelectedItem,
-    workflows,
-    setworkflows,
-    expandedSteps,
-    setExpandedSteps,
     showHideFields,
     setShowHideFields
   } = useTabData();
 
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -514,6 +506,18 @@ const handleContactData = (res) => {
     const user = await getUserFromStorageAsync(Strings.EMPID)
     setId(user)
   }
+  useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'DETAIL_SYNC_CALL',
+      _newStatus => {
+        checkMemoryBoard();
+        getWorkOrdersDetails();
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, [getWorkOrdersDetails]);
   
   useEffect(() => {
     userIdHandler()
@@ -532,60 +536,6 @@ const handleContactData = (res) => {
         sub?.remove();
     };
   }, []);
-
-  useEffect(() => {
-    const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    if (fetchFlag && "Details" === routeDeatils.name) {
-      handleSocketUpdate(fetchFlag, workOrderData);
-    }
-  }, [getFlagForSocketRender]);
-
-const handleSocketUpdate = async (shouldFetch, socketPayload) => {
-  try {
-    const isArrayPayload = Array.isArray(socketPayload);
-    const needWoRender = isArrayPayload
-      ? socketPayload.some(item => {
-          const obj = item.objects?.[0];
-          return (
-            item.tableName === 'work_order' ||
-            (item.tableName === 'tag' &&
-              obj?.reference_type === notesTagsTypes.equipment)
-          );
-        })
-      : socketPayload?.tableName === 'tag' &&
-        socketPayload?.objects?.[0]?.reference_type ===
-          notesTagsTypes.equipment;
-
-    const tableName = isArrayPayload
-      ? socketPayload[0]?.tableName
-      : socketPayload?.tableName;
-
-    if (needWoRender) {
-      getWorkOrdersDetails();
-    } else if (tableName === 'recent_view') {
-      if (Number(sono) !== Number(socketPayload[0].work_order_id)) return;
-      checkMemoryBoard();
-       getWorkOrdersDetails();
-    }
-
-
-    await processSocketWorkOrderData({
-      fetchFlag: shouldFetch,
-      workOrderData: socketPayload,
-      sono,
-      workflows,
-      setworkflows,
-      resetFlagForSocketRender,
-      expandedSteps,
-      setExpandedSteps,
-      setWorkOrderList,
-      setServiceOrderNotes,
-      setworkodrDetailsTags,
-    });
-  } catch (error) {
-    console.error('Error in handleSocketUpdate:>>>', error);
-  }
-};
 
 
   const checkAndUpdateData = useCallback(async () => {
@@ -691,9 +641,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     deleteWorkflowEquipFun(
       equipId,
       woWfId,
-      setworkflows,
       setWorkOrderList,
-      sono,
     );
   };
   const getCustomerEquipmentList = async () => {
@@ -1892,7 +1840,6 @@ const CONTACT_SIZE = { avatar: 30 };
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-            uuid={uuid}
             referenceType={notesTagsTypes.work_order}
           />)}
 

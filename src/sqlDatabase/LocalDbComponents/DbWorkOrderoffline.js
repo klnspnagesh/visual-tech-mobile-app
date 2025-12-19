@@ -9,7 +9,7 @@ import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
   try {
@@ -289,7 +289,7 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
              FROM work_order_workflow wo_wf
              INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
              WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
-            [MathTruncHandler(workorderId), loggedInSponsor],
+            [MathTruncStringHandler(workorderId), loggedInSponsor],
             async (_, res) => {
               const woWorkflowResponse = [];
               for (let i = 0; i < res.rows.length; i++) {

@@ -6,7 +6,7 @@ import {findByRecordeRcentViewExists} from './MemoryBoardRepository';
 import {notesTagsTypes} from '../../utils/constants';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 
 export const getWoWorkFlow = async sono => {
   try {
@@ -15,7 +15,7 @@ export const getWoWorkFlow = async sono => {
       db.transaction(function (tx) {
         tx.executeSql(
           'SELECT * FROM work_order_workflow WHERE work_order_id = ? AND sponsor_id =? ORDER BY line_number ASC',
-          [MathTruncHandler(sono), MathTruncHandler(loggedInSponsor)],
+          [MathTruncStringHandler(sono), Number(loggedInSponsor)],
           (_tx, res) => {
             try {
               const workordworkflowarray = [];
@@ -50,20 +50,18 @@ export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
           WHERE work_order_id=? AND work_order_workflow_id=? AND sponsor_id=?
           ORDER BY line_number ASC`,
           [
-            MathTruncHandler(sono),
-            MathTruncHandler(WoWorkflowId),
-            MathTruncHandler(loggedInSponsor),
+            MathTruncStringHandler(sono),
+            MathTruncStringHandler(WoWorkflowId),
+            Number(loggedInSponsor)
           ],
           (_tx, res) => {
+            const workordworkflowarray = [];
             for (let i = 0; i < res.rows.length; i++) {
               workordworkflowarray.push(res.rows.item(i));
             }
-
             resolve(workordworkflowarray);
           },
-          (_tx, error) => {
-            reject(error);
-          },
+          (_tx, error) => reject(error)
         );
       });
     });
@@ -82,9 +80,9 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
           WHERE work_order_id=? AND work_order_workflow_id=? AND sponsor_id=?
          ORDER BY line_number ASC`,
           [
-            MathTruncHandler(sono),
-            MathTruncHandler(work_order_workflow_id),
-            MathTruncHandler(loggedInSponsor),
+            MathTruncStringHandler(sono),
+            MathTruncStringHandler(work_order_workflow_id),
+            Number(loggedInSponsor),
           ],
           (_tx, RES) => {
             const workordersteparray = [];
@@ -123,8 +121,8 @@ export const getwoworkflowstepNon = async (
         `;
 
         const params = [
-          MathTruncHandler(sono),
-          MathTruncHandler(work_order_workflow_id),
+          MathTruncStringHandler(sono),
+          MathTruncStringHandler(work_order_workflow_id),
           MathTruncHandler(loggedInSponsor),
         ];
 
@@ -207,8 +205,8 @@ export const getRequiredNonCompletedWorkflowSteps = async (
         `;
 
         const params = [
-          MathTruncHandler(sono),
-          MathTruncHandler(work_order_workflow_id),
+          MathTruncStringHandler(sono),
+          MathTruncStringHandler(work_order_workflow_id),
           MathTruncHandler(loggedInSponsor),
         ];
 
@@ -280,7 +278,7 @@ export const getRequiredNonCompletedSeriesSteps = async (
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     const stepCompleteBool = !!stepComplete;
-    const includeAllSteps = !stepRequired; // <-- Key: if false → include all
+    const includeAllSteps = !stepRequired; // if false → include all
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -299,8 +297,8 @@ export const getRequiredNonCompletedSeriesSteps = async (
         `;
 
         const params = [
-          MathTruncHandler(sono),
-          MathTruncHandler(work_order_workflow_id),
+          MathTruncStringHandler(sono),
+          MathTruncStringHandler(work_order_workflow_id),
           MathTruncHandler(loggedInSponsor),
         ];
 
@@ -313,28 +311,48 @@ export const getRequiredNonCompletedSeriesSteps = async (
               rows.push(res.rows.item(i));
             }
 
-            // Normalize step_complete
             const normalizeStepComplete = val => {
-              if (val === null || val === undefined) return false;
-              if (typeof val === 'number') return val === 1;
-              if (typeof val === 'string') return val === '1' || val.toLowerCase() === 'true';
-              return Boolean(val);
+              try {
+                if (val === null || val === undefined) return false;
+                if (typeof val === 'number') return val === 1;
+                if (typeof val === 'string')
+                  return val === '1' || val.toLowerCase() === 'true';
+                return Boolean(val);
+              } catch (e) {
+                console.error(e, 'normalizeStepComplete error');
+                return false;
+              }
             };
 
-            // Step 1: Filter by step_complete
-            const candidates = rows.filter(row =>
-              normalizeStepComplete(row.step_complete) === stepCompleteBool
+            // Step 1: filter by completion state
+            const candidates = rows.filter(
+              row =>
+                normalizeStepComplete(row.step_complete) === stepCompleteBool,
             );
 
-            // Step 2: Group by series_number
-            const nonSeriesSteps = []; // series_number = null
-            const seriesGroups = {};   // key = series_number (non-null)
+            const nonSeriesSteps = [];
+            const seriesGroups = {};
 
             candidates.forEach(step => {
-              const seriesNum = step.series_number;
-              const isRequiredInMaster = step.step_required === 1;
+              let parsedAttr = {};
+              try {
+                parsedAttr = JSON.parse(step.attribute)?.[0] ?? {};
+              } catch (e) {
+                console.warn('Failed to parse attribute JSON', e, step.attribute);
+              }
 
-              const enrichedStep = { ...step, isRequiredInMaster };
+              const seriesNum = step.series_number ?? parsedAttr.series_number;
+              const stepType = step.step_type ?? parsedAttr.step_type;
+              const isRequiredInMaster =
+                parsedAttr.step_required === true ||
+                parsedAttr.step_required === 1;
+
+              const enrichedStep = {
+                ...step,
+                step_type: stepType,
+                isRequiredInMaster,
+                series_number: seriesNum,
+              };
 
               if (seriesNum === null || seriesNum === undefined) {
                 nonSeriesSteps.push(enrichedStep);
@@ -346,24 +364,26 @@ export const getRequiredNonCompletedSeriesSteps = async (
 
             const result = [];
 
-            // Step 3: Handle non-series steps (series_number = null)
+            // Step 3: handle non-series steps
             nonSeriesSteps.forEach(step => {
               const isParent = step.step_type === 'Create Series';
-              const shouldInclude = includeAllSteps || step.isRequiredInMaster || isParent;
+              const shouldInclude =
+                includeAllSteps || step.isRequiredInMaster || isParent;
 
-              if (shouldInclude) {
-                result.push(step);
-              }
+              if (shouldInclude) result.push(step);
             });
+
+            // Step 4: handle series groups
             Object.values(seriesGroups).forEach(group => {
               const parent = group.find(s => s.step_type === 'Create Series');
-
               let parentShouldInclude = false;
 
               if (parent) {
-                parentShouldInclude = includeAllSteps || parent.isRequiredInMaster;
+                parentShouldInclude =
+                  includeAllSteps || parent.isRequiredInMaster;
               } else {
-                parentShouldInclude = includeAllSteps || group.some(s => s.isRequiredInMaster);
+                parentShouldInclude =
+                  includeAllSteps || group.some(s => s.isRequiredInMaster);
               }
 
               if (parentShouldInclude) {
@@ -403,8 +423,8 @@ export const getNonCompletedWorkflowStepLevel = async (
         `;
 
         const params = [
-          MathTruncHandler(sono),
-          MathTruncHandler(work_order_workflow_id),
+          MathTruncStringHandler(sono),
+          MathTruncStringHandler(work_order_workflow_id),
           MathTruncHandler(loggedInSponsor),
         ];
 
@@ -478,7 +498,7 @@ export const getworkflows = async workflow_id => {
       db.transaction(function (tx) {
         tx.executeSql(
           'SELECT * FROM work_Flows WHERE workflow_id=? AND sponsor_id=?',
-          [MathTruncHandler(workflow_id), MathTruncHandler(loggedInSponsor)],
+          [MathTruncStringHandler(workflow_id), MathTruncHandler(loggedInSponsor)],
           (innerTx, res) => {
             const workflows = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -505,7 +525,7 @@ export const getworkflowsteps = async step_id => {
       db.transaction(function (tx) {
         tx.executeSql(
           'SELECT * FROM workflow_step WHERE workflow_step_id=? AND sponsor_id=? ORDER BY workflow_step_id ASC',
-          [step_id, MathTruncHandler(loggedInSponsor)],
+          [MathTruncStringHandler(step_id), MathTruncHandler(loggedInSponsor)],
           (innerTx, res) => {
             const workflowsteps = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -538,7 +558,7 @@ export const getworkflowstepchoice = async (
           [
             step_id,
             MathTruncHandler(loggedInSponsor),
-            MathTruncHandler(workflow_id),
+            MathTruncStringHandler(workflow_id),
           ],
           (_tx, res) => {
             try {
@@ -657,7 +677,7 @@ export const fetchWOEquipmentDetails = async workorderworkflow => {
     AND woflow.sponsor_id = ?
             `,
             [
-              MathTruncHandler(workorderworkflow),
+              MathTruncStringHandler(workorderworkflow),
               MathTruncHandler(loggedInSponsor),
             ],
             async (_, res) => {
@@ -1554,26 +1574,14 @@ export const getIncompleteStepsBySeriesNumber = async (
       return []; // Return empty array if no steps found
     }
 
-    // Fetch workflow details
-    // const workflows = await getworkflows(WoWorkflowId).then(res => res[0]);
-
-    // Build the workflow_steps array similarly to getIncompleteStepsByWorkOrderAndWorkflow
     const workflowSteps = await Promise.all(
       workorderSteps.map(async step => {
         const workflowstepsres = JSON.parse(step?.attribute);
         const choiceRes = JSON.parse(step?.choice_attribute) || [];
         const [
-          // workflowStepDetails,
-          // stepChoices,
           notesDetails,
           attachmentDetails,
         ] = await Promise.all([
-          // getworkflowsteps(step.workflow_step_id),
-          // getworkflowstepchoice(
-          //   step.workflow_step_id,
-          //   step.sponsor_id,
-          //   WoWorkflowId,
-          // ),
           getnotesDetails(
             sono,
             step.workorder_workflow_id,
@@ -1703,85 +1711,118 @@ export const HandleSeriesSubArrChildrenOnly = data => {
 };
 
 
+
+
 export const getWoFlowStepAndType = async (sono, WoWfId) => {
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
-  const sql = `
-    WITH parsed AS (
-      SELECT 
-        wows.work_order_workflow_step_id,
-        wows.work_order_workflow_id,
-        wows.work_order_id,
-        wows.sponsor_id,
+  
+  const sql = `WITH parsed AS (
+    SELECT
+      wows.work_order_workflow_step_id,
+      wows.work_order_workflow_id,
+      wows.work_order_id,
+      wows.sponsor_id,
+
+      COALESCE(
+        json_extract(wows.attribute, '$.line_number'),
         wows.line_number,
-        wows.step_complete,
-        ws.workflow_step_id,
-        ws.step_name AS base_step_name,
-        ws.step_type AS base_step_type,
-        ws.step_required AS base_step_required,
-        ws.series_number AS base_series_number,
-        json_extract(json_each.value, '$.step_name') AS json_step_name,
-        json_extract(json_each.value, '$.step_type') AS json_step_type,
-        json_extract(json_each.value, '$.step_required') AS json_step_required,
-        json_extract(json_each.value, '$.series_number') AS json_series_number
-      FROM work_order_workflow_step wows
-      LEFT JOIN workflow_step ws 
-        ON ws.workflow_step_id = json_extract(wows.attribute, '$.workflow_step_id')
-      LEFT JOIN json_each(wows.attribute)
-      WHERE wows.work_order_id = ?
-        AND wows.work_order_workflow_id = ?
-        AND wows.sponsor_id = ?
-    ),
-    normalized AS (
-      SELECT 
-        work_order_workflow_step_id,
-        work_order_workflow_id,
-        work_order_id,
-        sponsor_id,
-        line_number,
-        step_complete,
-        COALESCE(json_step_name, base_step_name) AS step_name,
-        COALESCE(json_step_type, base_step_type) AS step_type,
-        COALESCE(
-          CASE 
-            WHEN json_step_required IN ('true', '1', 1) THEN 1
-            WHEN json_step_required IN ('false', '0', 0) THEN 0
-            ELSE base_step_required
-          END, 
-          0
-        ) AS step_required,
-        COALESCE(json_series_number, base_series_number, 0) AS series_number
-      FROM parsed
-    ),
-    children AS (
-      SELECT 
-        series_number,
-        json_group_array(
-          json_object(
-            'step_name', step_name,
-            'step_type', step_type,
-            'step_required', step_required,
-            'line_number', line_number,
-            'step_complete', step_complete
-          )
-        ) AS children_json
-      FROM normalized
-      WHERE step_type != 'Create Series'
-      GROUP BY series_number
-    )
-    SELECT 
-      n.step_name,
-      n.step_type,
-      n.step_required,
-      n.series_number,
-      n.step_complete,
-      COALESCE(c.children_json, '[]') AS children_json
+        0
+      ) AS line_number,
+
+      wows.step_complete,
+
+      COALESCE(
+        json_extract(wows.attribute, '$.workflow_step_id'),
+        wows.workflow_step_id
+      ) AS resolved_workflow_step_id,
+
+      ws.step_name AS base_step_name,
+      ws.step_type AS base_step_type,
+      ws.step_required AS base_step_required,
+      ws.series_number AS base_series_number,
+
+      json_extract(wows.attribute, '$.step_name')     AS json_step_name,
+      json_extract(wows.attribute, '$.step_type')     AS json_step_type,
+      json_extract(wows.attribute, '$.step_required') AS json_step_required,
+      json_extract(wows.attribute, '$.series_number') AS json_series_number
+
+    FROM work_order_workflow_step wows
+    LEFT JOIN workflow_step ws
+      ON ws.workflow_step_id = COALESCE(
+        json_extract(wows.attribute, '$.workflow_step_id'),
+        wows.workflow_step_id
+      )
+    WHERE wows.work_order_id = ?
+      AND wows.work_order_workflow_id = ?
+      AND wows.sponsor_id = ?
+  ),
+
+  normalized AS (
+    SELECT
+      work_order_workflow_step_id,
+      CAST(line_number AS INTEGER) AS line_number,
+      step_complete,
+
+      COALESCE(json_step_name, base_step_name, '') AS step_name,
+      COALESCE(json_step_type, base_step_type, '') AS step_type,
+
+      CASE
+        WHEN json_step_required IN ('true','1',1) THEN 1
+        WHEN json_step_required IN ('false','0',0) THEN 0
+        ELSE COALESCE(base_step_required, 0)
+      END AS step_required,
+
+      COALESCE(json_series_number, base_series_number, 0) AS series_number
+    FROM parsed
+  ),
+
+  -- Identify Create Series rows
+  parents AS (
+    SELECT
+      work_order_workflow_step_id,
+      series_number
+    FROM normalized
+    WHERE step_type = 'Create Series'
+  ),
+
+  -- Attach children strictly by series_number
+  children_agg AS (
+    SELECT
+      p.work_order_workflow_step_id AS parent_id,
+      json_group_array(
+        json_object(
+          'work_order_workflow_step_id', n.work_order_workflow_step_id,
+          'step_name', n.step_name,
+          'step_type', n.step_type,
+          'step_required', n.step_required,
+          'line_number', n.line_number,
+          'step_complete', n.step_complete
+        )
+      ) AS children_json
     FROM normalized n
-    LEFT JOIN children c ON n.series_number = c.series_number
-    WHERE n.step_type = 'Create Series'
-       OR n.series_number = 0
-    ORDER BY n.line_number ASC;
-  `;
+    JOIN parents p
+      ON p.series_number = n.series_number
+    AND n.step_type != 'Create Series'
+    GROUP BY p.work_order_workflow_step_id
+  )
+
+  SELECT
+    n.work_order_workflow_step_id,
+    n.step_name,
+    n.step_type,
+    n.step_required,
+    n.series_number,
+    n.step_complete,
+    n.line_number,
+    COALESCE(ca.children_json, '[]') AS children_json
+  FROM normalized n
+  LEFT JOIN children_agg ca
+    ON n.work_order_workflow_step_id = ca.parent_id
+  WHERE n.step_type = 'Create Series'
+    OR n.series_number = 0
+  ORDER BY n.line_number ASC;`;
+
 
   const params = [
     MathTruncHandler(sono),
@@ -1789,43 +1830,61 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
     MathTruncHandler(loggedInSponsor),
   ];
 
-  return new Promise(resolve => {
-    db.transaction(tx => {
-      tx.executeSql(
-        sql,
-        params,
-        (_, { rows }) => {
-          const result = [];
-          for (let i = 0; i < rows.length; i++) {
-            const row = rows.item(i);
-            let children = [];
-            try {
-              children = JSON.parse(row.children_json || '[]');
-            } catch {
-              children = [];
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          sql,
+          params,
+          (_, { rows }) => {
+            const result = [];
+
+            for (let i = 0; i < rows.length; i++) {
+              const row = rows.item(i);
+
+              let children = [];
+              try {
+                const rawArray = JSON.parse(row.children_json || '[]');
+                children = rawArray.map(item =>
+                  typeof item === 'string' ? JSON.parse(item) : item
+                ).sort((a, b) => Number(a.line_number ?? 0) - Number(b.line_number ?? 0)); // ensure children ordered too
+              } catch (e) {
+                console.warn('children_json parse error', e, row.children_json);
+              }
+
+              result.push({
+                workorder_step_id: row.work_order_workflow_step_id,
+                step_name: row.step_name || '',
+                step_type: row.step_type || '',
+                step_required: !!row.step_required,
+                series_number: row.series_number || 0,
+                step_complete: row.step_complete || 0,
+                children,
+              });
             }
-            result.push({
-              step_name: row.step_name,
-              step_type: row.step_type,
-              step_required: !!row.step_required,
-              series_number: row.series_number,
-              step_complete: row.step_complete,
-              children,
+
+            resolve(result);
+          },
+          (tx, error) => {
+
+            console.error('SQL ERROR in getWoFlowStepAndType →', {
+              message: error?.message || String(error),
+              code: error?.code,
+              sql,
+              params,
             });
+            resolve([]); // keep app alive
+            // or reject(error) if you prefer
           }
-          resolve(result);
-        },
-        (_, error) => {
-          console.error('SQL ERROR in getWoFlowStepAndType', error.message);
-          resolve([]);
-        }
-      );
-    });
+        );
+      },
+      (transactionError) => {
+        console.error('Transaction error in getWoFlowStepAndType', transactionError);
+        resolve([]);
+      }
+    );
   });
 };
-
-
-
 
 // export const getWoFlowStepAndType = async (sono, WoWfId) => {
 //   try {
@@ -1986,12 +2045,17 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
             AND work_order_workflow_id = ?
             AND sponsor_id = ?
             AND attribute NOT LIKE '%"step_type":"Create Series"%'
-          ORDER BY line_number ASC;
+          ORDER BY
+            COALESCE(
+              CAST(json_extract(attribute, '$[0].line_number') AS INTEGER),
+              CAST(line_number AS INTEGER),
+              2147483647
+            ) ASC;
         `;
 
         const params = [
-          MathTruncHandler(sono),
-          MathTruncHandler(work_order_workflow_id),
+          MathTruncStringHandler(sono),
+          MathTruncStringHandler(work_order_workflow_id),
           loggedInSponsor,
         ];
 
@@ -2095,7 +2159,7 @@ export const checkForIncompletedSteps = async step => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [MathTruncHandler(step?.work_order_workflow_id)],
+          [MathTruncStringHandler(step?.work_order_workflow_id)],
           (tx2, results) => {
             let inCompletedSteps = false;
             for (let i = 0; i < results.rows.length; i++) {

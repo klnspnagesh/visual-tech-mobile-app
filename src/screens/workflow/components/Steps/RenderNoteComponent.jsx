@@ -1,5 +1,5 @@
 import { View, Text, Alert } from 'react-native'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, use, useCallback } from 'react'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { useIsFocused } from '@react-navigation/native';
 import WorkflowNoteItem from '../../WorkflowNoteItem';
@@ -12,17 +12,24 @@ import { checkStepRules } from '../../CheckStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { ContentTypes } from '../../../../utils/constants';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { useAttachNoteUI } from '../ModalContextHandling/AttachNoteModalContext';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
-const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replaceWorkflowStep }) => {
+const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
   const [localdbnotes, setlocaldbnotes] = useState([])
-const { activeModal, setActiveModal } = useAttachNoteUI();
-
   const { fontSize } = useFontSize();
   const isFocused = useIsFocused()
   const isConnected = useIsConnected();
-  const [noteModal, setNoteModal] = useState(false)
+
+  const noteModal = useWorkflowUIStore(
+    (state) =>
+      state.attachNoteModal.type === 'note' &&
+      state.attachNoteModal.woStepId === item.workorder_step_id &&
+      state.attachNoteModal.visible
+  ) || false;
+
+  const closeAttachNoteModal = useWorkflowUIStore((s) => s.closeAttachNoteModal);
+
   // const { setnoteModal, noteModal } = useTabData();
   const noteDataSetHandler = (notes) => {
     setlocaldbnotes(notes);
@@ -36,17 +43,6 @@ const { activeModal, setActiveModal } = useAttachNoteUI();
 
   }, [item?.notes?.workorder_workflow_step_notes]);
 
-
-useEffect(() => {
-  const isMine =
-    activeModal?.type === "note" &&
-    activeModal?.stepId === item.workorder_step_id;
-
-  if (isMine) {
-    setNoteModal(true);
-  }
-  return () =>{ setActiveModal(null)}
-}, [activeModal]);
 
 
   const removeNoteForStep = async (
@@ -96,8 +92,8 @@ useEffect(() => {
         step_complete: 0,
         note_required: matchedChoice?.note_required ?? stepUpdate?.note_required,
       };
-      await completeStepLevel(updatedItem);
       await updateStepComplete(updatedItem?.workorder_step_id, true);
+      await completeStepLevel(updatedItem);
     } else {
       await completeStepLevel(stepUpdate);
     }
@@ -105,9 +101,10 @@ useEffect(() => {
     // forwardworkflowfun(it);
   };
 
-  const closeNoteModal = () => {
-    setNoteModal(false)
-  }
+  const closeNoteModal = useCallback(() => {
+    closeAttachNoteModal()
+    // setNoteModal(false)
+  }, []);
 
   const addNoteForStepSoftReload = async res => {
 
@@ -123,13 +120,9 @@ useEffect(() => {
       },
     };
     noteDataSetHandler(stepUpdate?.notes?.workorder_workflow_step_notes);
-    const checkFlag = checkStepRules({
+    const checkFlag = await checkStepRules({
       item: stepUpdate,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
       autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
-      isConnected: isConnected,
     });
     if (checkFlag) {
       const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
@@ -150,8 +143,8 @@ useEffect(() => {
           ...stepUpdate, // ✅ Spread the updated step
           step_complete: 1,
         };
-        await completeStepLevel(updatedItem);
         await updateStepComplete(workorder_step_id, false);
+        await completeStepLevel(updatedItem);
       }
     } else {
       await completeStepLevel(stepUpdate);
@@ -209,7 +202,6 @@ useEffect(() => {
       </View>)}
       {noteModal && (
         <AddEditNoteNewModal
-
           NoteModalVisible={noteModal}
           handleNoteModal={closeNoteModal}
           isEdited={localdbnotes?.length !== 0}
@@ -221,7 +213,7 @@ useEffect(() => {
           navigateTwoStop={true}
           handleDetailsSelectedNoteId={null}
           newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-          when={() => { }}
+          when={() => {}}
           isWorkflows={true}
           isWorkflowsAdd={localdbnotes?.length === 0}
           sono={sono}
@@ -230,7 +222,6 @@ useEffect(() => {
           addNoteForStepSoftReload={addNoteForStepSoftReload}
           selectedWorkflowstepItem={localdbnotes?.length === 0 ? item : item?.notes?.workorder_workflow_step_notes[0]}
           editNoteForStepSoftReload={editNoteForStepSoftReload}
-          
         />
       )}
     </>

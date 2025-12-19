@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -29,12 +29,12 @@ import { useFontSize } from '../components/FontSizeContext';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
-import { AttachNoteUIProvider } from '../screens/workflow/components/ModalContextHandling/AttachNoteModalContext';
+import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 const Tab = createMaterialTopTabNavigator();
-const WorkdetailsComponent = ({ route, navigation }) => {
+const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
   const params = route?.params?.params ?? route;
-  return <WorkOrderDetails route={params} navigation={navigation} />;
+  return <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />;
 };
 
 
@@ -42,21 +42,19 @@ const WorkFlowComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
   const jobStatus = params?.jobStatus;
 
-  const handleWoStatusFun = (res) => {
+  const handleWoStatusFun = React.useCallback((res) => {
     if (res?.data?.status) {
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
+      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
-  };
+  }, []);
 
   return (
-    <AttachNoteUIProvider>
     <WorkFlow
       route={params}
       navigation={navigation}
       handleWoStatusFun={handleWoStatusFun}
       jobStatus={jobStatus}
     />
-    </AttachNoteUIProvider>
   );
 };
 
@@ -68,9 +66,9 @@ const LibraryComponent = ({ route, navigation }) => {
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
-  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue }
-  const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = React.useState({});
+  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle }
+  const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
+  const [params, setParams] = useState({});
 
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
@@ -79,12 +77,20 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
-  const WoStatusFun = res => {
-    if (res?.data?.status) {
-      setParams({ ...params, jobStatus: res?.data?.status });
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
-    }
-  };
+  const WoStatusFun = useCallback(
+    (res) => {
+      if (res?.data?.status) {
+        setParams(prev => ({
+          ...prev,
+          jobStatus: res.data.status,
+        }));
+
+        saveUserInLocalStorageAsync(res.data.status, 'PrevS');
+      }
+    },
+    []
+  );
+
   return (
    <View style={styles.MainView}>
     <DynamicHeader
@@ -127,7 +133,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <FileOutlineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -144,7 +151,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <WrenchOutLineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -161,7 +169,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <MediaIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
           {/* The Following Condtion is using for temp, will remove in future*/}
@@ -182,6 +191,10 @@ const TopTabsNavigation = ({ route, navigation, }) => {
             }}
           />}
         </Tab.Navigator>
+        {params && <TopSocketSyncHandler
+          sono={params?.sono}
+          customerId={params?.custNo}
+        />}
   </View>
   );
 };

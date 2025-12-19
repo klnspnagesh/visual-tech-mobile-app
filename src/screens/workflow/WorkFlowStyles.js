@@ -131,11 +131,12 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 23,
   },
   stepsIconsContainer: {
-    flexDirection: 'row',
-    //  backgroundColor: 'orange',
-    // alignItems: 'center',
-    marginRight: 5,
-  },
+  flexDirection: FlexProps.DIRECTIONROW,
+  alignItems: alignProps.ITEMSCENTER,
+  justifyContent: JustifyContentProps.FLEXEND,
+  flexShrink: 1,
+  marginRight: 2,
+},
   descView: { paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW },
   descTxt: {
     fontSize: FontsValues.SEMISMALL,

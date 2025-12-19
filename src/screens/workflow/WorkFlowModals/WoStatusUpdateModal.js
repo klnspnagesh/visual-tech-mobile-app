@@ -157,10 +157,10 @@ const WoStatusUpdateModal = ({
             //  &&
             // !getWorkflowComplete(workflows)
           ) {
-            SubNavigation({
-              to: Strings.WORKFLOW,
-              navigation: navigation,
-            });
+            // SubNavigation({
+            //   to: Strings.WORKFLOW,
+            //   navigation: navigation,
+            // });
             handleWorkFlowModalOpen();
           }
           setLoading(false);

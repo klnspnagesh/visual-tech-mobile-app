@@ -362,7 +362,7 @@ const EquipmentWorkFlows = ({
         const stepsMissing = workflow.Workflows_steps.filter(
           step =>
             step.required &&
-            !checkStepRules({item: step, isConnected: isConnected}),
+            !checkStepRules({item: step}),
         ).map(step => step.name);
 
         return {

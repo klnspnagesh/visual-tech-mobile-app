@@ -10,6 +10,7 @@ import { ChildrenworkflowStyles } from '../../ChildrenworkflowStyles';
 import { ContentTypes, Varaitions } from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
 import { Dimensions } from "react-native";
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const {width, height} = Dimensions.get("window");
 
@@ -21,11 +22,24 @@ const BUFFER = 20;
     const orientation = HandleModeChange();
     const maxStepNameWidth = orientation === Varaitions.LANDSCAPE ? height - RIGHT_ICONS_WIDTH - LEFT_ICON_WIDTH - BUFFER : width - RIGHT_ICONS_WIDTH - LEFT_ICON_WIDTH - BUFFER;
     const { fontSize } = useFontSize();
-  const completedChildrenSteps =
-    (item?.children?.filter(
-      step => step?.step_complete === 1 || step?.step_complete === '1'
-    )?.length || 0) +
-    ((item?.step_complete == 1) ? 1 : 0);
+    const stepsById = useWorkflowDataStore(state => state.stepsById);
+
+  function getCompletionStats(item, stepsById) {
+    const completedChildren =
+      item?.childrenIds
+        ?.map(id => stepsById[id])
+        ?.filter(step => step?.step_complete == 1)
+        ?.length || 0;
+
+    const parentDone = item?.step_complete == 1 ? 1 : 0;
+
+    return {
+      completed: completedChildren + parentDone,
+      total: (item?.childrenIds?.length || 0) + 1
+    };
+  }
+
+  const { completed, total } = getCompletionStats(item, stepsById);
     return (
        <View
       style={[
@@ -42,7 +56,7 @@ const BUFFER = 20;
               <Text style={isChildren ? ChildrenworkflowStyles.required(fontSize) : WorkFlowStyles.required(fontSize)}> *</Text>
             )}
             {item?.type === ContentTypes.CREATESERIES && 
-            (<Text style={{ color: Colors.gray10,fontSize:12}}>{' '}({completedChildrenSteps}/{item?.children?.length + 1})</Text>)
+            (<Text style={{ color: Colors.gray10,fontSize:12}}>{' '}({completed}/{total})</Text>)
             }
           </Text>
           {item?.resallowCustomerView && (

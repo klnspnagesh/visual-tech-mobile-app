@@ -67,53 +67,6 @@ const AttachmentDeleteModal = ({
       );
       await DeleteAttachmentsRecordInTransactionList(response?.id);
 
-      specificStepItem &&
-        setworkflows(prevWorkflows =>
-          prevWorkflows.map(workflow => {
-            if (!workflow?.Workflows_steps) return workflow;
-
-            const filterAttachmentList = step => {
-              const {
-                attachment_id: specificAttachmentId,
-                id: specificId,
-                attachment_name: specificName,
-              } = attachmentItem || {};
-              const updatedAttachmentList =
-                step.attachment_list?.filter(
-                  item =>
-                    !(
-                      item?.attachment_name?.toString() === specificName ||
-                      item?.filename?.toString() === specificName
-                    ),
-                ) || [];
-              // if (step?.image_required && updatedAttachmentList.length === 0) {
-              //   await updateStepComplete(step?.workorder_step_id, true, '');
-              // }
-
-              return {
-                ...step,
-                attachment_list: updatedAttachmentList,
-                step_complete:
-                  step?.image_required && updatedAttachmentList.length === 0
-                    ? 0
-                    : step.step_complete,
-              };
-            };
-
-            const updateStepHierarchy = step => ({
-              ...filterAttachmentList(step),
-              children:
-                step.children?.map(updateStepHierarchy) || step.children,
-            });
-
-            return {
-              ...workflow,
-              Workflows_steps:
-                workflow.Workflows_steps.map(updateStepHierarchy),
-            };
-          }),
-        );
-
       TotalAttachmentsFilter(attachName);
       setAttachDeleteProgress(false);
     } catch (error) {

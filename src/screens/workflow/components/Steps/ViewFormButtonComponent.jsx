@@ -16,7 +16,7 @@ import Strings from '../../../../utils/Strings';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import RNFS from 'react-native-fs';
 import { PDFDocument } from 'pdf-lib';
-import { formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
+import { collectCompleteFormSteps, formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
@@ -24,11 +24,13 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import { Buffer } from 'buffer';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { checkForIncompletedSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 
 
-const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,replaceWorkflowStep, isCompleteFormComponent,interfacenumber,completeworkflowLevel}) => {
+const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber}) => {
     const [loading, setLoading] = useState(false);
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -36,8 +38,8 @@ const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,repl
       const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
       const isConnected = useIsConnected();
- const handleSignatureSave = async (signatureData) => {
-  let matchedWorkflowSteps;
+  const handleSignatureSave = async (signatureData) => {
+    let matchedWorkflowSteps;
     try {
       setIsSignatureSaving(true);
       let selectedSignatureStep = item;
@@ -108,24 +110,21 @@ const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,repl
       // Check and complete step if needed
       const dataFlag = checkStepRules({
         item: stepUpdate,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
         autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
       });
 
 
       if (dataFlag) {
         // selectedSignatureStep.step_complete = 1;
+        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
         await completeStepLevel({
           ...stepUpdate,
           step_complete: 1,
         });
-        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
-      } else{
+      } else {
         await completeStepLevel(stepUpdate);
       }
-            // Save to API
+      // Save to API
       let apiResult = null;
       try {
         apiResult = await PostAttachMediaAsync(signatureAttachment);
@@ -137,21 +136,17 @@ const ViewFormButtonComponent = ({navigation,item,it,sono,completeStepLevel,repl
       // Mark step as allowing attachments and complete level
       // selectedSignatureStep.resallowAttachment = true;
 
-      item= {...stepUpdate};
+      item = { ...stepUpdate };
 
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
-
-      matchedWorkflowSteps = Array.from(
-        new Map(
-          [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
-            .filter(step => step?.type === 'Complete Form')
-            .map(step => [step?.workorder_step_id, step])
-        ).values(),
-      )
-
+      const WFStepData = await getWoFlowStepAndType(sono, stepUpdate?.work_order_workflow_id);
+      const formSteps = collectCompleteFormSteps(WFStepData);
+      matchedWorkflowSteps = formSteps.map((item)=>{
+        return useWorkflowDataStore.getState().stepsById[item?.workorder_step_id || item?.work_order_workflow_step_id];
+      })
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
-        if(signature_attribute.workflow){
+        if (signature_attribute.workflow) {
           await completeworkflowLevel(item?.work_order_workflow_id, 1);
         }
         return;
@@ -280,9 +275,6 @@ const closeSignatureModal = () => {
   const checkCommonStepRules = (woItem) => {
     const dataFlag = checkStepRules({
       item: woItem,
-      flag: true,
-      replaceWorkflowStep,
-      it,
       autoCheck: woItem?.type !== ContentTypes.CHECKBOX,
     });
     return dataFlag;
@@ -291,22 +283,22 @@ const closeSignatureModal = () => {
   const onFormSubmit = async (formSteps) => {
     Keyboard.dismiss();
     setLoading(true);
-
     try {
-      const matchedWorkflowStep = (() => {
+      const matchedItem = await (async () => {
         if (formSteps?.length > 0) {
           return [...formSteps].sort((a, b) =>
             a?.name?.trim().localeCompare(b?.name?.trim())
           )[0];
         } else if (item?.type === ContentTypes.SIGNATURE) {
-          const forms = [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
-            .filter(step => step?.type === ContentTypes.COMPLETEFORM);
-          return forms?.sort((a, b) => a?.name?.localeCompare(b?.name))[0];
+          const WFStepData= await getWoFlowStepAndType(sono, item?.work_order_workflow_id);
+          const formSteps = collectCompleteFormSteps(WFStepData);
+          return formSteps?.sort((a, b) => a?.step_name?.localeCompare(b?.step_name))[0];
         } else {
-          return [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
-            .find(step => step?.workorder_step_id === item?.workorder_step_id && item?.type === ContentTypes.COMPLETEFORM);
+          return item;
         }
       })();
+
+      const matchedWorkflowStep = useWorkflowDataStore.getState().stepsById[matchedItem?.workorder_step_id || matchedItem?.work_order_workflow_step_id];
 
       if (!matchedWorkflowStep) {
         setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
@@ -359,8 +351,7 @@ const closeSignatureModal = () => {
         calculationFields,
         remoteFields,
         navigation,
-        replaceWorkflowStep,
-        it,
+        // it
         setShowMessage,
         setMessageModalVisible,
       );
@@ -370,22 +361,6 @@ const closeSignatureModal = () => {
 
       const pdfData = pdfResponse.data?.[0];
       const { name: fileName, path: filedPath, pdf: pdfContent = '' } = pdfData || {};
-
-      if (formSteps?.length > 0) {
-        for (const woItem of formSteps) {
-          const dataFlag = checkCommonStepRules(woItem);
-          if (dataFlag && woItem.step_complete === 0) {
-            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
-            await updateStepComplete(woItem?.workorder_step_id, false);
-          }
-        }
-      } else {
-        const dataFlag = checkCommonStepRules(woItem);
-        if (dataFlag && woItem.step_complete === 0) {
-          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1 });
-          await updateStepComplete(woItem?.workorder_step_id, false);
-        }
-      } 
 
 
       const uuid = await generateUuiduuidv4();
@@ -413,9 +388,34 @@ const closeSignatureModal = () => {
       };
 
 
-      await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload }).catch(err =>
-        console.error('Error posting media attachment:', err)
-      );
+      const attachResponse = await PostAttachMediaAsync({
+        ...attachmentPayload,
+        ...mediaPayload,
+      }).catch(err => console.error("Error posting media attachment:", err));
+
+    const resp = attachResponse?.data?.attachment?.attachResponses;
+
+    if (resp && attachResponse.success) {
+      // resp is SINGLE OBJECT → merge it with mediaPayload
+      const mergedAttachment = {
+        ...resp,
+        ...mediaPayload,
+      };
+
+      if (formSteps?.length > 0) {
+        for (const woItem of formSteps) {
+          if (woItem.step_complete === 0) {
+            await updateStepComplete(woItem?.workorder_step_id, false);
+            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
+          }
+        }
+      } else {
+        if (woItem.step_complete === 0) {
+          await updateStepComplete(woItem?.workorder_step_id, false);
+          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
+        }
+      } 
+    }
 
 
       // if (dataFlag && woItem.step_complete === 0 && woItem?.series_number) {
