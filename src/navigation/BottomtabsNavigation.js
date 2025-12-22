@@ -1,8 +1,8 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect} from 'react';
 import {
   StatusBar,
   StyleSheet,
-  TouchableOpacity,
+  Pressable
 } from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -189,7 +189,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           headerShown: false,
           tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
           tabBarButton: props => (
-            <TouchableOpacity
+            <Pressable
               {...props}
               onPress={() => {
                 SubNavigation({
@@ -215,7 +215,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
               tabBarIcon: ({focused}) =>
                 handleBIcon(focused, COMMUNICATION, iconSize),
               tabBarButton: props => (
-                <TouchableOpacity
+                <Pressable
                   {...props}
                   onPress={() => {
                     SubNavigation({
@@ -240,7 +240,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE, iconSize),
             tabBarButton: props => (
-              <TouchableOpacity
+              <Pressable
                 {...props}
                 onPress={() => {
                   SubNavigation({

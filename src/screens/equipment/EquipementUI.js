@@ -2,7 +2,6 @@ import {
   ScrollView,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
   Image,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   Keyboard,
   useWindowDimensions,
   Platform,
+  Pressable,
 } from 'react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -918,7 +918,7 @@ const EquipementUI = ({
               />
             )
           ) : (
-            <TouchableOpacity
+            <Pressable
               testID='addFieldsEqpDate'
               onPress={() => {
                 showDatePicker(index, item.field_id, item);
@@ -953,7 +953,7 @@ const EquipementUI = ({
                   {formatViewDate(item?.value)}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           )}
         </View>
       </View>
@@ -1568,14 +1568,14 @@ const handleNoteChange = (text) => {
           contentContainerStyle={{ flexGrow: 1 }}
           ref={scrollRef}>
           <View style={{ width: '98%', alignSelf: 'center' }} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
                 <ListIcon width={iconSizeValue} height={iconSizeValue} />
                 <Text style={styles.addTextStyles(fontSize)}>Info</Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
             {InfoViewExpanded === true && (
               <View
                 style={[
@@ -1681,7 +1681,7 @@ const handleNoteChange = (text) => {
                             )}
                         </Text>
                       </View>
-                      <TouchableOpacity>
+                      <Pressable>
                         <View
                           style={[EquipmentUiStyles.fieldInputView(
                             highlightedFields,
@@ -1726,7 +1726,7 @@ const handleNoteChange = (text) => {
                             />
                           </View>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 )}
@@ -1995,7 +1995,7 @@ const handleNoteChange = (text) => {
                             )}
                         </Text>
                       </View>
-                      <TouchableOpacity>
+                      <Pressable>
                         <View
                           style={[EquipmentUiStyles.fieldInputView(
                             highlightedFields,
@@ -2038,7 +2038,7 @@ const handleNoteChange = (text) => {
                             />
                           </View>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 )}
@@ -2073,7 +2073,7 @@ const handleNoteChange = (text) => {
                         </Text>
                       </View>
 
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => {
                           handleDatePickerModal();
                           Keyboard.dismiss();
@@ -2118,7 +2118,7 @@ const handleNoteChange = (text) => {
                             />
                           </View>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 )}
@@ -2153,7 +2153,7 @@ const handleNoteChange = (text) => {
                         </Text>
                       </View>
 
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => {
                           handleDatePickerModalWarranty();
                           Keyboard.dismiss();
@@ -2198,7 +2198,7 @@ const handleNoteChange = (text) => {
                             />
                           </View>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 )}
@@ -2276,7 +2276,7 @@ const handleNoteChange = (text) => {
               </View>
             )}
 
-            {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
+            {filteredAdditionalFields?.length > 0 && (<Pressable
               onPress={() => funExpand('ADDFIELDSVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2292,7 +2292,7 @@ const handleNoteChange = (text) => {
                   <Text style={styles.StarMandate}> *</Text>
                 </View>
               </View>
-            </TouchableOpacity>)}
+            </Pressable>)}
 
             {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
             {/* {AddfieldsExpanded === true && (
@@ -2312,7 +2312,7 @@ const handleNoteChange = (text) => {
                 ?.sort((a, b) => a.field_id - b.field_id)
                 .map((item, idx) => renderItemFun(item, idx))}
 
-            {galleryAttachments?.length > 0 && (<TouchableOpacity
+            {galleryAttachments?.length > 0 && (<Pressable
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={styles.addViewStyle}>
                 <Image
@@ -2324,13 +2324,13 @@ const handleNoteChange = (text) => {
                   {Strings.GALLERY} ({galleryAttachments?.length})
                 </Text>
               </View>
-            </TouchableOpacity>)}
+            </Pressable>)}
             <View style={Workorderstyles.newViewTop}>
               {GalleryExpanded && (
                 <View style={Workorderstyles.imagesView}>
                   {galleryAttachments?.map((data, index) => (
                     <View style={Workorderstyles.mediaimageLeft} key={index}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
@@ -2419,7 +2419,7 @@ const handleNoteChange = (text) => {
                             ]}
                           />
                         )}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   ))}
                 </View>
@@ -2438,7 +2438,7 @@ const handleNoteChange = (text) => {
                             <View
                               style={Workorderstyles.newSubView}
                               key={it.ID}>
-                              <TouchableOpacity
+                              <Pressable
                                 onPress={() =>
                                   NavigateToImage(it, startIndex + index)
                                 }
@@ -2467,7 +2467,7 @@ const handleNoteChange = (text) => {
                                     )}
                                   />
                                 )}
-                              </TouchableOpacity>
+                              </Pressable>
                             </View>
                           ))}
                         </View>
@@ -2476,7 +2476,7 @@ const handleNoteChange = (text) => {
                   )}
 
                   {imageViewExpanded === true && (
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => setimageViewExpanded(false)}
                       style={Workorderstyles.newView}
                       hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
@@ -2486,7 +2486,7 @@ const handleNoteChange = (text) => {
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
                 </View>
               )}

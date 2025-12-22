@@ -3,12 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   Switch,
   TouchableWithoutFeedback,
 } from "react-native";
-import { WINDOWWIDTH } from "./constants";
 import { FontsFamily } from "./Values";
 import Colors from "./Colors";
 import QuestionIcon from '../assets/Images/Question.svg';
@@ -30,7 +29,7 @@ export default function ShakeReportModal({
             <View style={styles.bottomSheet}>
               <View style={{flexDirection:'row',justifyContent:'space-between'}}>
                 <Text style={styles.title}>Report a Problem</Text>
-                <TouchableOpacity onPress={onClose}>
+                <Pressable onPress={onClose}>
               <View style={{ paddingHorizontal: 5 }}>
                   <CloseIcon
                     width={20}
@@ -38,7 +37,7 @@ export default function ShakeReportModal({
                     style={{ color: Colors.black }}
                   />
                 </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
               
               <Text style={styles.desc}>
@@ -46,7 +45,7 @@ export default function ShakeReportModal({
                 provide feedback to help us improve.
               </Text>
 
-              <TouchableOpacity style={styles.button} onPress={()=>navigation.navigate(Strings.REPORTABUG)}>
+              <Pressable style={styles.button} onPress={()=>navigation.navigate(Strings.REPORTABUG)}>
                 <Text style={styles.buttonText}>Report a problem</Text>
                 <View style={{ paddingHorizontal: 5 }}>
                   <QuestionIcon
@@ -55,7 +54,7 @@ export default function ShakeReportModal({
                     style={{ color: Colors.black }}
                   />
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
               <View style={styles.switchRow}>
                 <Text style={styles.switchText}>Shake phone to report</Text>
@@ -64,11 +63,6 @@ export default function ShakeReportModal({
                <Text style={styles.desc}>
                Toggling on the features enabled to report a problem by shaking you phone.
               </Text>
-
-
-              {/* <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                <Text style={{ color: "#fff" }}>Close</Text>
-              </TouchableOpacity> */}
             </View>
           </TouchableWithoutFeedback>
         </View>

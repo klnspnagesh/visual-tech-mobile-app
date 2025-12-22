@@ -3,22 +3,20 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   Image,
   StyleSheet,
   ScrollView,
-  Alert,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from './Values';
+import { alignProps, FlexProps, JustifyContentProps } from './Values';
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
-import Workorderstyles from '../screens/workorder/workorder/WorkorderStyles';
 import Strings from './Strings';
 
 const ReportBug = ({ navigation }) => {
@@ -33,7 +31,7 @@ const ReportBug = ({ navigation }) => {
   const [summaryError, setSummaryError] = useState(false);
   const [descriptionError, setDescriptionError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-    const [reportId, setreportId] = useState({});
+
 
   const isLandscape = orientation === 'LANDSCAPE';
   const containerWidth =  '95%';
@@ -174,17 +172,17 @@ const handleImageUpload = async () => {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Pressable onPress={() => navigation.goBack()}>
             <Icon name="close" size={24} color={Colors.black} style={{ paddingHorizontal: 10 }} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={styles.title}>Report Technical Problem</Text>
-          <TouchableOpacity onPress={uploadBug} disabled={isSubmitting}>
+          <Pressable onPress={uploadBug} disabled={isSubmitting}>
             {isSubmitting ? (
               <ActivityIndicator size="small" color={Colors.blue7} style={{ paddingHorizontal: 10 }} />
             ) : (
               <Icon name="send" size={20} color={Colors.black} style={{ paddingHorizontal: 10 }} />
             )}
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={[styles.form, { width: containerWidth }]}>
@@ -278,7 +276,7 @@ const handleImageUpload = async () => {
                     <View key={index} style={{ margin: 5 }}>
                       <View style={{ position: 'relative', alignItems: 'center', justifyContent: 'center' }}>
                         {preview}
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => handleRemoveImage(index)}
                           style={{
                             position: 'absolute',
@@ -289,7 +287,7 @@ const handleImageUpload = async () => {
                             padding: 2,
                           }}>
                           <Icon name="close" size={14} color="white" />
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     </View>
                   );
@@ -298,22 +296,18 @@ const handleImageUpload = async () => {
 
               </View>
             )}
-            <TouchableOpacity style={styles.uploadButton} onPress={handleImageUpload}>
+            <Pressable style={styles.uploadButton} onPress={handleImageUpload}>
               <Text style={styles.uploadButtonText}>Upload Images</Text>
               <Icon name="attach" size={16} color={Colors.black} />
-            </TouchableOpacity>
+            </Pressable>
 
             {uploadedImages.length > 0 && (
-              <TouchableOpacity onPress={handleRemoveAllImages} style={styles.clearAllBtn}>
+              <Pressable onPress={handleRemoveAllImages} style={styles.clearAllBtn}>
                 <Text style={styles.clearAllText}>Remove All</Text>
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
 
-
-          {/* <TouchableOpacity style={styles.submitButton} onPress={uploadBug}>
-            <Text style={styles.submitButtonText}>Submit</Text>
-          </TouchableOpacity> */}
         </View>
         <ShowMessageModal
           handleMessageModal={() => {
@@ -365,20 +359,6 @@ const styles = StyleSheet.create({
   },
   uploadSection: { marginTop: 16 },
   imageList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  imageContainer: { position: 'relative', width: 100, height: 100 },
-  previewImage: { width: '100%', height: '100%', borderRadius: 8, backgroundColor: Colors.gray1 },
-  removeBtn: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.red2,
-    justifyContent:JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    elevation: 3,
-  },
   uploadButton: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
@@ -395,17 +375,4 @@ const styles = StyleSheet.create({
   clearAllBtn: { marginTop: 8, alignSelf: 'flex-end' },
   clearAllText: { fontSize: 12, color: Colors.gray5, textDecorationLine: 'underline' },
   errorText: { color: Colors.red2, fontSize: 12, marginTop: 4 },
-  submitButton: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems:  alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    borderWidth: 1,
-    borderColor: Colors.blue7,
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    backgroundColor: Colors.blue7,
-    marginTop: 16,
-  },
-  submitButtonText: { fontSize: 16, fontWeight: '600', color: Colors.white },
 });

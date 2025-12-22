@@ -6,7 +6,6 @@ import {
   TextInput,
   StyleSheet,
   Keyboard,
-  TouchableOpacity,
   Pressable,
   useWindowDimensions,
   Platform,
@@ -234,7 +233,7 @@ const MultiSelectDropDown = forwardRef(
                   ? selectedItems.some(i => i[dropdownIdLabel] === item[dropdownIdLabel])
                   : false;
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     style={[
                       styles.dropdownItem,
                       { flexDirection: 'row', alignItems: 'center' },
@@ -267,7 +266,7 @@ const MultiSelectDropDown = forwardRef(
                       </Text>
                       {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               }}
               keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
@@ -281,7 +280,7 @@ const MultiSelectDropDown = forwardRef(
 
 
             <View style={styles.bottomFixedContainer}>
-              <TouchableOpacity
+              <Pressable
                 style={[styles.bottomButton]}
                 onPress={() => {
                   setSelectedItems(savedSelectedItems);
@@ -298,9 +297,9 @@ const MultiSelectDropDown = forwardRef(
                   <Text style={styles.bottomButtonText}>Cancel</Text>
                   <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
-              <TouchableOpacity
+              <Pressable
                 style={[styles.bottomButton]}
                 onPress={() => {
                   setSavedSelectedItems(selectedItems);
@@ -314,7 +313,7 @@ const MultiSelectDropDown = forwardRef(
                   <Text style={styles.bottomButtonText}>Save</Text>
                   <SaveIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         )}

@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Image,
-  TouchableOpacity,
   Linking,
   StyleSheet,
+  Pressable
 } from 'react-native';
 
 import { Avatar } from 'react-native-paper';
@@ -143,7 +143,7 @@ const handlePhoneIcon = async () => {
   }
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handleEdit}
       onLongPress={handleDelete}
       style={styles.iconView}>
@@ -153,7 +153,7 @@ const handlePhoneIcon = async () => {
         <View style={styles.contactTopView}>
           <View style={styles.contactNameView}>
             <View>
-              <TouchableOpacity
+              <Pressable
                 onPress={handleContactEdit}
               >
                 {item?.picture && item?.picture !== 'null' ? (
@@ -172,7 +172,7 @@ const handlePhoneIcon = async () => {
                     labelStyle={styles.labelStyles}
                   />
                 )}
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             <View style={styles.contactDetailsView}>
@@ -209,7 +209,7 @@ const handlePhoneIcon = async () => {
           {communicationEnable && (
             <View style={styles.contactIconsView}>
               {item?.telephone?.length ? (
-                <TouchableOpacity
+                <Pressable
                   onPress={handlePhoneIcon}
                 >
                   <PhoneIcon
@@ -217,7 +217,7 @@ const handlePhoneIcon = async () => {
                     height={iconSizeValue}
                     style={{ color: Colors.black, marginRight: 10 }}
                   />
-                </TouchableOpacity>
+                </Pressable>
               ) : (
                 <PhoneIcon
                   style={{ color: '#F0F0F0', marginRight: 10 }}
@@ -226,16 +226,16 @@ const handlePhoneIcon = async () => {
                 />
               )}
 
-              <TouchableOpacity
+              <Pressable
                 onPress={handleChatIcon}
               >
                 <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

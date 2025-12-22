@@ -1,4 +1,4 @@
-import {Image, Text, TouchableOpacity} from 'react-native';
+import {Image, Pressable, Text} from 'react-native';
 import React from 'react';
 
 const CustomButton = ({
@@ -13,11 +13,11 @@ const CustomButton = ({
   ...props
 }) => {
   return (
-    <TouchableOpacity style={btnStyle} onPress={onClick}>
+    <Pressable style={btnStyle} onPress={onClick}>
       {props.text && <Text style={textStyle}>{props.text}</Text>}
       {IconUrl && <Image source={IconUrl} style={iconStyle} />}
       {!preffix && imageUrl && <Image source={imageUrl} style={imageStyle} />}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

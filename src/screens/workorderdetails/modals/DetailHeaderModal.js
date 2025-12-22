@@ -3,30 +3,19 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
-  StyleSheet,
-  Image,
   Alert,
+  Pressable
 } from 'react-native';
 import { DetailModalStyles } from './DetailModalStyles';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  AttachmentDimensions,
-  FontsFamily,
-  IconNames,
-  IconSizes,
-  JustifyContentProps,
-  LettersSpacing,
   ModalPositions,
-  alignProps,
   increaseIconSize,
 } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { TAGSEARCH, Status, DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
+import { TAGSEARCH,DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
-import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
 import { useFontSize } from '../../../components/FontSizeContext';
 import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
@@ -39,7 +28,7 @@ import {
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { PostAttachMediaAsync } from '../../../services/WorkFlowService';
-const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
+
 import RNFS from 'react-native-fs';
 import { Video } from 'react-native-compressor';
 import { EventRegister } from 'react-native-event-listeners';
@@ -56,8 +45,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
-import AddIcons from '../../../assets/Images/plus.svg';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -80,10 +68,6 @@ const DetailHeaderModal = ({
   const { fontSize, iconSize } = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
-  const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
-  const [custName, setCustName] = React.useState('');
-  const [custId, setCustId] = React.useState('');
-  const [custDesc, setCustDesc] = React.useState('');
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
@@ -424,7 +408,7 @@ const DetailHeaderModal = ({
         propagateSwipe={true}
         supportedOrientations={['portrait', 'landscape']}
         visible={handleWorkflowHeaderCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleWorkFlowHeaderModal}
           style={DetailModalStyles.wfHeadermodalfirst}>
           <View style={DetailModalStyles.wfHeadercenteredView(orientation)}>
@@ -443,7 +427,7 @@ const DetailHeaderModal = ({
                       </Text>
                     </View>
                   ) : (
-                    <TouchableOpacity onPress={handleUpdateStatus}>
+                    <Pressable onPress={handleUpdateStatus}>
                       <View style={DetailModalStyles.headerModal}>
                         <StatusIcon
                           width={iconSizeValue}
@@ -453,12 +437,12 @@ const DetailHeaderModal = ({
                           Update Status
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   )
                 )}
 
                 <View style={DetailModalStyles.headerModal}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       shareOptionModalFun(item);
                       handleWorkFlowHeaderModal();
@@ -468,54 +452,10 @@ const DetailHeaderModal = ({
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Share
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
-                {/* {title === 'Media Center' ? (
-                  <View style={DetailModalStyles.headerModal}>
-                    {route?.jobStatus === Status.COMPLETED ? (
-                      <View>
-                        <View style={DetailModalStyles.headerModal}>
-                          <Icon
-                            name={IconNames.Add}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            style={DetailModalStyles.addCompletedIcon}
-                          />
-                          <Text
-                            style={DetailModalStyles.sharecompletedtxt(
-                              fontSize,
-                            )}>
-                            Add Media
-                          </Text>
-                        </View>
-                      </View>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={handleAttachModal}
-                        style={DetailModalStyles.headerModal}>
-                        <AddIcons
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-
-                        <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                          Add Media
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                ) : title === 'Library' ? (
-                  <TouchableOpacity
-                    onPress={handleAttachModal}
-                    style={DetailModalStyles.headerModal}>
-                    <AddIcons width={iconSizeValue} height={iconSizeValue} />
-                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                      Add Media
-                    </Text>
-                  </TouchableOpacity>
-                ) : (
-                  ''
-                )} */}
-                <TouchableOpacity
+             
+                <Pressable
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
@@ -533,11 +473,11 @@ const DetailHeaderModal = ({
                       Search
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         <CameraModal
           handleCameraModal={() => {
             setcameraModalVisible(false);
@@ -607,39 +547,4 @@ const DetailHeaderModal = ({
 };
 export default DetailHeaderModal;
 
-const styles = StyleSheet.create({
-  updateImage: iconSize => ({
-    marginLeft: 3,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-  }),
-  updateImagecomplete: iconSize => ({
-    marginLeft: 3,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-    tintColor: '#979797',
-  }),
-  iconStyle: {
-    width: '10%',
-    justifyContent: JustifyContentProps.FLEXEND,
-  },
-  headerTextStyle: (textColor, textSize) => ({
-    color: textColor,
-    fontSize: textSize,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.NORMAL,
-  }),
-  headerVTStyle: {
-    width: '85%',
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.FLEXEND,
-  },
-  settingsIcon: iconSize => ({
-    marginLeft: 7,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-  }),
-});
+

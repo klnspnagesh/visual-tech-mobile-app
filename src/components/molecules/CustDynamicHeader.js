@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Alert,
   Platform,
-  TouchableOpacity,
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import {

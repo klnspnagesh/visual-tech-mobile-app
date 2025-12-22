@@ -25,32 +25,59 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
     const token = await getUserFromStorageAsync(TOKEN);
-    try {
-      if (isConnected) {
-        const res = await RNFetchBlob.config({
-          trusty: true,
-        })
-          .fetch(
-            APIMETHODS.GET,
-            Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
-            {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${token}`,
-            },
-          )
-          .then(resp => resp.json())
-          .then(resJson => {
-            return resJson;
-          })
-          .catch(_err => {});
-        // await equipmentAssignArr(res.data[0]?.objects);
-        // await manufactureAssignArr(res.data[1]?.objects);
+//     try {
+//       if (isConnected) {
+//         const res = await RNFetchBlob.config({
+//           trusty: true,
+//         })
+//           .fetch(
+//             APIMETHODS.GET,
+//             Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
+//             {
+//               'Content-Type': CONTENT_TYPE,
+//               Accept: ACCEPT,
+//               Authorization: `${BEARER_VALUE} ${token}`,
+//             },
+//           )
+//           .then(resp => resp.json())
+//           .then(resJson => {
+//             return resJson;
+//           })
+//           .catch(_err => {});
+//         // await equipmentAssignArr(res.data[0]?.objects);
+//         // await manufactureAssignArr(res.data[1]?.objects);
+// console.log(res,'sdmfskdjfhskdj')
+//         await insertOrReplaceBulkObjects(res.data[0]);
+//         return res;
+//       }
+//     } 
+try {
+  if (isConnected) {
+    const res = await RNFetchBlob.config({ trusty: true })
+      .fetch(
+        APIMETHODS.GET,
+        Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      )
+      .then(resp => resp.json());
 
-        await insertOrReplaceBulkObjects(res.data);
-        return res;
-      }
-    } catch (error) {
+
+    const EXCLUDED_TABLES = ['city', 'state', 'country'];
+
+    const filteredData = res?.data?.filter(
+      item => !EXCLUDED_TABLES.includes(item?.tableName?.toLowerCase())
+    );
+
+    await insertOrReplaceBulkObjects(filteredData);
+
+    return res;
+  }
+} 
+catch (error) {
       throw error;
     }
   } else {

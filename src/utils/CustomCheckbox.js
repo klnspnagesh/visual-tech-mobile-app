@@ -1,9 +1,9 @@
 import React from 'react';
-import {TouchableOpacity, View, Text, StyleSheet} from 'react-native';
+import {View, Text, StyleSheet, Pressable} from 'react-native';
 
 const CustomCheckbox = ({value, onValueChange, label, disabled}) => {
   return (
-    <TouchableOpacity
+    <Pressable
       style={styles.checkboxContainer}
       onPress={() => !disabled && onValueChange(!value)}
       disabled={disabled}>
@@ -20,7 +20,7 @@ const CustomCheckbox = ({value, onValueChange, label, disabled}) => {
           {label}
         </Text>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

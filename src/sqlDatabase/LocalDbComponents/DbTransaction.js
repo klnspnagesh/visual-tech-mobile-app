@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useCallback,useRef} from 'react';
-import {View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Modal} from 'react-native';
+import {View, Text, StyleSheet, FlatList, ActivityIndicator,Pressable} from 'react-native';
 import {TransactionTable_Values, dropdownOptions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
@@ -164,7 +164,7 @@ const handleSort = (key) => {
       />
       {selectedOption.key === dropdownOptions[1].key && transactionData?.length > 0 && (
         <View style={{ alignItems: 'flex-end', padding: 10 }}>
-          <TouchableOpacity
+          <Pressable
             ref={buttonRef}
             activeOpacity={0.7}
             onPress={() => setModalVisible(true)}
@@ -175,7 +175,7 @@ const handleSort = (key) => {
               height={20}
               style={{ marginLeft: 5 }}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       )}
 
@@ -183,19 +183,19 @@ const handleSort = (key) => {
       <SortModal visible={modalVisible} onClose={() => setModalVisible(false)} buttonRef={buttonRef}>
         <Text style={styles.sortBy}>Sort By</Text>
        <View style={styles.bottomline} />
-        <TouchableOpacity onPress={()=>handleSort('transaction_id')}>
+        <Pressable onPress={()=>handleSort('transaction_id')}>
           <Text style={styles.textStyle}>
             Transaction Id
           </Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => handleSort('request_type')}>
+        </Pressable>
+        <Pressable onPress={() => handleSort('request_type')}>
         <Text style={styles.textStyle}>Transaction Type</Text>
-        </TouchableOpacity>
-       <TouchableOpacity onPress={() => handleSort('table_name')}>
+        </Pressable>
+       <Pressable onPress={() => handleSort('table_name')}>
     <Text style={styles.textStyle}>
       Table Name {tableSortOrder === 'asc' ? '(A-Z)' : '(Z-A)'}
     </Text>
-  </TouchableOpacity>
+  </Pressable>
       </SortModal>
       {loading ? (
         <View style={styles.loaderContainer}>

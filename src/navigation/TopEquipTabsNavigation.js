@@ -14,10 +14,10 @@ import {
 import {
   Dimensions,
   StyleSheet,
-  TouchableOpacity,
   Text,
   View,
   Animated,
+  Pressable
 } from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
@@ -175,7 +175,7 @@ function MyTabBar({
         };
 
         return (
-          <TouchableOpacity
+          <Pressable
             accessibilityRole="button"
             accessibilityState={isFocused ? {selected: true} : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
@@ -187,7 +187,7 @@ function MyTabBar({
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
               {label}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         );
       })}
     </View>

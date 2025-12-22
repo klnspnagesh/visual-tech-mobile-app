@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { WORK_ORDER_DETAILS } from '../utils/constants';
+import { Varaitions, WORK_ORDER_DETAILS } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 
@@ -30,6 +30,7 @@ import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
@@ -70,8 +71,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
   const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
   const [params, setParams] = useState({});
 
-  const { width, height } = useWindowDimensions();
-  const isLandscape = width > height;
+
+    const orientation = HandleModeChange();
 
   useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
@@ -103,10 +104,10 @@ const TopTabsNavigation = ({ route, navigation, }) => {
 
           <Tab.Navigator
         screenOptions={{
-          tabBarLabelPosition: isLandscape ? 'beside-icon' : 'below-icon',
+          tabBarLabelPosition: orientation === Varaitions.LANDSCAPE ? 'beside-icon' : 'below-icon',
           tabBarItemStyle: [
             styles.tabBarItemStyle,
-            isLandscape && styles.landscapeTabItem,
+            orientation === Varaitions.LANDSCAPE && styles.landscapeTabItem,
           ],
           tabBarLabelStyle: styles.tabBarLabelStyle,
           tabBarActiveTintColor: '#050709',

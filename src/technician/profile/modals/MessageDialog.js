@@ -2,10 +2,10 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   Modal,
   Dimensions,
   Image,
+  Pressable,
 } from 'react-native';
 import {
   FontsFamily,
@@ -81,17 +81,17 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
               {/* Buttons */}
               <View style={styles.buttons}>
                 {/* Left Button */}
-                <TouchableOpacity style={styles.leftButton}>
+                <Pressable style={styles.leftButton}>
                   <View style={styles.focusBorder} />
                   <View style={styles.buttonBackground}>
                     <Text style={styles.buttonText(fontSize)}>More info</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Right Buttons */}
                 <View style={styles.rightButtons}>
                   {/* Simple Button 1 */}
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                         screen: Strings.COMMUNICATION,
@@ -100,14 +100,14 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
                     }}
                     style={styles.simpleButton}>
                     <Text style={styles.buttonText(fontSize)}>Quick chat</Text>
-                  </TouchableOpacity>
+                  </Pressable>
 
                   {/* Simple Button 2 */}
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.simpleButton}
                     onPress={onClose}>
                     <Text style={styles.buttonText(fontSize)}>Ok</Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </View>

@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { View, TouchableOpacity, StyleSheet, Pressable } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
 import { increaseIconSize } from "../../../../utils/Values";
 import GalleryIcon from '../../../../assets/Images/ImageGallery.svg';
@@ -25,7 +25,8 @@ const RenderAttachmentIconButton = ({ item }) => {
     }, [item.workorder_step_id]);
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>
-            <TouchableOpacity onPress={handleAttachments}>
+            <Pressable onPress={handleAttachments}  
+              hitSlop={styles.hitSlopStyleAttachment}>
                 <View
                     style={styles.marginRight3}
                 >
@@ -34,7 +35,7 @@ const RenderAttachmentIconButton = ({ item }) => {
                         height={iconSizeValue}
                     />
                 </View>
-            </TouchableOpacity>
+            </Pressable>
         </View>
     );
 };
@@ -58,4 +59,5 @@ const styles = StyleSheet.create({
         }
     },
     marginRight3: { marginRight: 3 },
+    hitSlopStyleAttachment: {top: 10, bottom: 10, left: 10, right: 0}
 })

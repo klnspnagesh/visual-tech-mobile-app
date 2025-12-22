@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useCallback } from "react";
-import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { View, TouchableOpacity, StyleSheet, Pressable } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
 import { increaseIconSize } from "../../../../utils/Values";
@@ -58,11 +58,13 @@ const RenderNoteIconButton = ({ item }) => {
     <View
       style={hasNotes ? WorkFlowStyles.editIconView2 : WorkFlowStyles.pencilView}
     >
-      <TouchableOpacity onPress={handleNote}>
+      <Pressable
+       onPress={handleNote}
+         hitSlop={styles.hitSlopNoteStyle}>
         <View style={styles.mr2}>
           <Icon style={iconStyle} width={iconSizeValue} height={iconSizeValue} />
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
@@ -73,4 +75,5 @@ const styles = StyleSheet.create({
   mr2: {
     marginRight: 2,
   },
+  hitSlopNoteStyle: {top: 10, bottom: 10, left: 5, right: 5}
 });

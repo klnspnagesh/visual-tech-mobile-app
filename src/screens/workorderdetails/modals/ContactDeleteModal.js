@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   StyleSheet,
   ActivityIndicator
@@ -29,7 +29,6 @@ const ContactDeleteModal = ({
      deleteCartLoader,
      setdeleteCartLoader
 }) => {
-    console.log(deleteCartLoader,'deleteCartLoaderdeleteCartLoaderdeleteCartLoader')
     const orientation = HandleModeChange();
     const { fontSize } = useFontSize();
 
@@ -45,7 +44,7 @@ const ContactDeleteModal = ({
             propagateSwipe={true}
             visible={isDeleteModal}
         >
-            <TouchableOpacity
+            <Pressable
                 onPress={closeModal}
                 style={WorkFlowModalStyles.modalfirst}
             >
@@ -98,7 +97,7 @@ const ContactDeleteModal = ({
                         </View>
                     </TouchableWithoutFeedback>
                 </View>
-            </TouchableOpacity>
+            </Pressable>
         </Modal>
     );
 };

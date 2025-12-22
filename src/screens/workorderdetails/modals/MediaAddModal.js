@@ -2,13 +2,13 @@ import React, {useState} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
   Text,
   FlatList,
   Alert,
+  Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -163,7 +163,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       }
     };
     return (
-      <TouchableOpacity onPress={handlePress} style={styles.item}>
+      <Pressable onPress={handlePress} style={styles.item}>
         <Image
           source={{uri: item.uri}}
           style={{width: 100, height: 100, margin: 5, resizeMode: 'contain'}}
@@ -176,7 +176,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
             style={styles.checkBox}
           />
         )}
-      </TouchableOpacity>
+      </Pressable>
     );
   };
   return (
@@ -187,7 +187,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
         transparent={true}
         propagateSwipe={true}
         visible={mediamodalVisible}>
-        <TouchableOpacity style={styles.modalfirst}>
+        <Pressable style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
               <View style={styles.statusupdatemodalView}>
@@ -200,7 +200,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
+                      <Pressable style={{}} onPress={handleCloseModal}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(
@@ -210,7 +210,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                           style={styles.closeIcon}
                           color={Colors.shadow}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                   <View
@@ -227,14 +227,14 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <TouchableOpacity onPress={handleTakeaPhoto}>
+                      <Pressable onPress={handleTakeaPhoto}>
                         <Icon
                           name={IconNames.CAMERA}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={styles.closeIcon}
                           color={Colors.white}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                     <View
                       style={{
@@ -245,14 +245,14 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <TouchableOpacity onPress={openDocumentPicker}>
+                      <Pressable onPress={openDocumentPicker}>
                         <Icon
                           name={IconNames.GALLERYIMAGE}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={styles.closeIcon}
                           color={Colors.white}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                     <View
                       style={{
@@ -263,14 +263,14 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <TouchableOpacity onPress={openDeviceDocuments}>
+                      <Pressable onPress={openDeviceDocuments}>
                         <Icon
                           name={IconNames.DOCUMENT}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={styles.closeIcon}
                           color={Colors.white}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                   <View style={{marginTop: 5}}>
@@ -283,7 +283,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                   </View>
                 </View>
                 <View style={{alignItems: 'center', justifyContent: 'center'}}>
-                  <TouchableOpacity onPress={handleSave(selectedItem)}>
+                  <Pressable onPress={handleSave(selectedItem)}>
                     <View
                       style={{
                         height: 40,
@@ -295,12 +295,12 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                       }}>
                       <Text style={{color: 'white'}}> Save</Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         <CameraModal
           handleCameraModal={() => setcameraModalVisible(false)}
           handleCameraCloseModal={cameraModalVisible}

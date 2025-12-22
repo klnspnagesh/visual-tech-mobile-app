@@ -4,8 +4,8 @@ import {
   Text,
   Modal,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {
   alignProps,
@@ -42,19 +42,19 @@ const WorkOrderErrorModal = ({
           <View style={styles.modalMain}>
             <View style={styles.modalHeader}>
               <Text style={styles.header}>Error Details</Text>
-              <TouchableOpacity onPress={HandleCloseErrorModal}>
+              <Pressable onPress={HandleCloseErrorModal}>
                 <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
             <ScrollView style={styles.errorList}>
               {modalErrors?.length > 0 &&
                 modalErrors?.map((error, index) => (
-                  <TouchableOpacity onPress={() => onErrorPress(error)}>
+                  <Pressable onPress={() => onErrorPress(error)}>
                     <View key={index} style={styles.errorItem}>
                       <Text style={styles.bullet}>{'\u2022'}</Text>
                       <Text style={styles.errorText}>{error}</Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
             </ScrollView>
           </View>

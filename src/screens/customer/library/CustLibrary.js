@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Image,
   useWindowDimensions,
+  Pressable
 } from 'react-native';
 import {
   Collapse,
@@ -328,7 +328,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
             isExpanded={GalleryExpanded}
             onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
@@ -339,7 +339,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -355,7 +355,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                             paddingHorizontal: 10,
                           }}>
                           {row.map((attachment, colIndex) => (
-                            <TouchableOpacity
+                            <Pressable
                               key={colIndex}
                               onPress={() =>
                                 NavigateToImage(
@@ -406,7 +406,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                     )}
                                   </View>
                                 )}
-                            </TouchableOpacity>
+                            </Pressable>
                           ))}
                         </View>
                       ),
@@ -421,7 +421,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
             isExpanded={dExpanded}
             onToggle={isExpanded => setdExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
@@ -434,7 +434,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -448,7 +448,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                           parseInt(docAttachItem?.attachment_id)
                         }>
                         {isPdf(docAttachItem?.attachment_type) && (
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() =>
                                 NavigateToImage(docAttachItem, index)
                               }
@@ -463,7 +463,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                 source={PdfIcon}
                                 style={Workorderstyles.mediaImageStyle(iconSize)}
                               />
-                            </TouchableOpacity>
+                            </Pressable>
                           )}
                       </View>
                     ))}

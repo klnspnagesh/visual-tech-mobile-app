@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Text, TouchableOpacity, StyleSheet, View} from 'react-native';
+import {Text,  StyleSheet, View,Pressable} from 'react-native';
 import {
   FlexProps,
   FontsFamily,
@@ -24,7 +24,7 @@ const TagItems = ({it, handlerLongClick}) => {
 
   const textColor = getContrastTextColor(bgColor);
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handleTextClick}
       onLongPress={() => handlerLongClick(it)}
       style={styles.touchableOpacity}>
@@ -33,7 +33,7 @@ const TagItems = ({it, handlerLongClick}) => {
           {it?.name || it?.tag_data || EMPTY}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

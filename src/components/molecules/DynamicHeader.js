@@ -647,7 +647,7 @@ const closeSyncErrorModal = () => {
       <View style={styles.woView}>
         <View style={styles.direction}>
           <Pressable
-          hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={WorkOrderTestIds.woHeaderCustName}
           onPress={navigateToCustomerScreen}>
             <Text

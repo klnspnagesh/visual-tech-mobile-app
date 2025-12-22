@@ -3,7 +3,6 @@ import {
     View,
     Text,
     Modal,
-    TouchableOpacity,
     FlatList,
     TextInput,
     Pressable,
@@ -91,9 +90,9 @@ const PartsFilterModal = ({ filterModal, setFilterModal }) => {
                 {/* Header */}
                 <View style={styles.header}>
                     <Text style={styles.headerTitle}>Catalog filters</Text>
-                    <TouchableOpacity>
+                    <Pressable>
                         <Text style={styles.clearAll}>Clear All</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 </View>
 
                 {/* Scrollable Content */}
@@ -112,7 +111,7 @@ const PartsFilterModal = ({ filterModal, setFilterModal }) => {
                                     { key: 'unitPrice', label: 'Unit Price' },
                                     { key: 'inStock', label: '(Inventory Status) In Stock' },
                                 ].map((item) => (
-                                    <TouchableOpacity
+                                    <Pressable
                                         key={item.key}
                                         style={styles.checkboxRow}
                                         onPress={() => toggleSort(item.key)}
@@ -129,7 +128,7 @@ const PartsFilterModal = ({ filterModal, setFilterModal }) => {
                                             )}
                                         </View>
                                         <Text style={styles.checkboxLabel}>{item.label}</Text>
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 ))}
                             </View>
 
