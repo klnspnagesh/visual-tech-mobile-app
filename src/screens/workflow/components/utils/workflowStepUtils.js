@@ -1,3 +1,4 @@
+import { MathTruncHandler } from "../../../../components/MathTruncHandler";
 import { EquipmentWorkFlows_Values } from "../../../../utils/constants";
 import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
 
@@ -5,16 +6,22 @@ export const areAllStepsCompleted = (workflow) => {
   return workflow?.every(step => step?.step_complete === 1) || false;
 };
 
-
+export const areAllRequiredStepsCompleted = (workflow) => {
+  return workflow?.every(step => {
+    if (step.is_required) {
+      return step.step_complete === 1;
+    }
+    return true; // Non-required steps are considered complete
+  }) || false;
+}
   
 
 export const itemValidation = (item, valid_email, valid_phoneNumber) => {
       const errors = [];
       let Equipments = [];
-
       if(item.type === EquipmentWorkFlows_Values.Create_Equipment){
         const workflowsById = useWorkflowDataStore.getState().workflowsById;
-        Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
+        Equipments = workflowsById[MathTruncHandler(item.work_order_workflow_id)]?.Equipments || [];
       }
       // ✅ Update requirements based on choice
       const choiceId = item?.choice_result;

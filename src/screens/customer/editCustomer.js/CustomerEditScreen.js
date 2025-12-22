@@ -771,7 +771,7 @@ const fetchFormattedPhone = async (contactList) => {
             style={{
               alignItems: 'center',
               justifyContent: 'center',
-              width: (WINDOWWIDTH * 8) / 100,
+              width: 30,
             }}>
             <ArrowIcon width={25} height={25} style={{color: 'black'}} />
           </View>

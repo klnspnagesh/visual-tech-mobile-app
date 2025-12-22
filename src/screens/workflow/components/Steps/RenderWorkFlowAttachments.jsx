@@ -79,11 +79,11 @@ const RenderWorkFlowAttachments = ({route,
       modified_date: '',
     };
     // item.resallowAttachment = true;
-    item?.attachment_list?.push(img);
+    // item?.attachment_list?.push(img);
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      // attachment_list: [...(item.attachment_list || []), img],
+      attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
     const dataFlag = await checkStepRules({
@@ -248,11 +248,11 @@ const RenderWorkFlowAttachments = ({route,
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    item?.attachment_list?.push(img);
+    // item?.attachment_list?.push(img);
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      // attachment_list: [...(item.attachment_list || []), img],
+      attachment_list: [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
 
@@ -448,17 +448,17 @@ const RenderWorkFlowAttachments = ({route,
         } else {
           await completeStepLevel(stepUpdate);
         }
-        if (item?.attachment_list?.length === 0) {
+        // if (item?.attachment_list?.length === 0) {
           setShowWoListModal(false);
           setActiveAttachment(null);
-        } else {
-          const nextIndex =
-            currentIndex >= afterDeleteNote.length
-              ? currentIndex - 1
-              : currentIndex;
+        // } else {
+        //   const nextIndex =
+        //     currentIndex >= afterDeleteNote.length
+        //       ? currentIndex - 1
+        //       : currentIndex;
   
-          setActiveAttachment(nextIndex);
-        }
+        //   setActiveAttachment(nextIndex);
+        // }
         setWorkOrderAttachments([...afterDeleteNote]);
       },
       [workOrderAttachments],

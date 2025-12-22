@@ -108,6 +108,8 @@ const WorkOrderDetails = ({ route, navigation }) => {
     interfacenumber,
   } = route?.params;
 
+  const orientation = HandleModeChange();
+  const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -794,7 +796,6 @@ const isFieldVisible = fieldName =>
             setNewContact={handleEditedContact}
             editContactModal={editContactModal}
           />)}
-
 
 
 

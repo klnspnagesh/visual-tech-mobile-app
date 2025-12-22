@@ -135,9 +135,9 @@ const CustomerModal = ({
       <Pressable
         style={CustomerModalStyles.mainView}
         onPress={closeCustomerModal}>
-        <View style={{width: '100%'}}>
+        <View style={{width: '100%',alignItems:'center',justifyContent:'center'}}>
           <TouchableWithoutFeedback
-            style={{width: '100%'}}>
+            style={{width: '100%',alignItems:'center',justifyContent:'center'}}>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>

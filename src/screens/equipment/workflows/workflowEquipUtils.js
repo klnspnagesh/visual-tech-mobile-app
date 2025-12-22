@@ -37,10 +37,14 @@ export const createWorkflowEquipFun = async (
       "Equipments",
       list => [...list, item]
     );
-    updateStep(workorder_step_id, { step_complete: 1 });
+    let specificStep = {...stepsById[workorder_step_id], step_complete: 1};
+   
+    updateStep(workorder_step_id, specificStep);
     await updateStepComplete(workorder_step_id, false);
-    const specificStep = stepsById[workorder_step_id];
-    await processWorkflowCompletion(specificStep, woWfId);
+    await processWorkflowCompletion({
+      specificStep,
+      sono,
+    });
 
   if (setWorkOrderList) {
     setWorkOrderList(prevList => {

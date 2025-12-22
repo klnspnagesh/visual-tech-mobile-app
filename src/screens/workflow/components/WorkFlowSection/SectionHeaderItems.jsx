@@ -18,6 +18,7 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import { getSpecificWfStepByStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
 
 const SectionHeaderItems = ({
@@ -88,8 +89,8 @@ const SectionHeaderItems = ({
     const completeStepLevel = useCallback(async (specificStep, flag) => {
         try {
             const { updateStep } = useWorkflowDataStore.getState();
-            updateStep(specificStep.workorder_step_id, specificStep);
             await updateStepComplete(specificStep.workorder_step_id, flag);
+            updateStep(specificStep.workorder_step_id, specificStep);
             await processWorkflowCompletion({
                 specificStep,
                 sono,
@@ -101,17 +102,13 @@ const SectionHeaderItems = ({
 
     const equipmentUpdate = useCallback(
     async (equipId, woWfId, workflowSteps) => {
-        const { stepsById } = useWorkflowDataStore.getState();
-
         if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
             await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
             return;
         }
 
-        const stepObjects = workflowSteps.reduce((acc, step) => {
-            const stepData =
-                stepsById[step.work_order_workflow_step_id];
-
+        const stepObjects = await workflowSteps.reduce( async (acc, step) => {
+            const stepData = await getSpecificWfStepByStepId(sono,woWfId, step?.work_order_workflow_step_id)
             if (stepData) {
                 acc.push({ ...stepData, step_complete: 0 });
             }

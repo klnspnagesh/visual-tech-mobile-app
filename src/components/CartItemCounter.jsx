@@ -10,7 +10,6 @@ import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item   }) => {
-
   return (
     <View style={styles.container}>
       <View style={styles.floatingContainer}>

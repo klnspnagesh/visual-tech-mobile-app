@@ -9,6 +9,7 @@ import {
 } from '../utils/Values';
 import {
   StyleSheet,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { WORK_ORDER_DETAILS } from '../utils/constants';
@@ -69,6 +70,9 @@ const TopTabsNavigation = ({ route, navigation, }) => {
   const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
   const [params, setParams] = useState({});
 
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
+
   useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
@@ -95,22 +99,26 @@ const TopTabsNavigation = ({ route, navigation, }) => {
         navigation={navigation}
         handleWoStatusFun={WoStatusFun}
       />
-        <Tab.Navigator
-            
-          screenOptions={{
-              tabBarItemStyle: styles.tabBarItemStyle,
-              tabBarLabelStyle: styles.tabBarLabelStyle,
-              tabBarActiveTintColor: "#050709",
-              tabBarInactiveTintColor: "#ccc",
-              tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
-              lazy:true
-            }}
+       
 
-          screenListeners={({route})=>{
+          <Tab.Navigator
+        screenOptions={{
+          tabBarLabelPosition: isLandscape ? 'beside-icon' : 'below-icon',
+          tabBarItemStyle: [
+            styles.tabBarItemStyle,
+            isLandscape && styles.landscapeTabItem,
+          ],
+          tabBarLabelStyle: styles.tabBarLabelStyle,
+          tabBarActiveTintColor: '#050709',
+          tabBarInactiveTintColor: '#ccc',
+          tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
+          lazy: true,
+        }}
+         screenListeners={({route})=>{
               setTitle(route.name)
 
           }}  
-        >
+      >
           <Tab.Screen
             name={Strings.DETAILS}
             component={WorkdetailsComponent}
@@ -195,14 +203,14 @@ export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
     flex: 1,
-    backgroundColor:Colors.white
+    backgroundColor:Colors.white,
   },
   iconStyle: {
-    marginTop: 4
+  padding:0
   },
   tabBarItemStyle: {
     padding: 0,
-    marginBottom: 2
+    paddingVertical: 2,
   },
   tabBarLabelStyle:{
     fontSize: 14,
@@ -212,5 +220,11 @@ const styles = StyleSheet.create({
     fontFamily: "Roboto",
     textAlign: "center"
   },
-  tabBarIndicatorStyle: { backgroundColor: "#0045e8" }
+  tabBarIndicatorStyle: { backgroundColor: Colors.LibText },
+ 
+  landscapeTabItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

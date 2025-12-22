@@ -40,7 +40,7 @@ import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
-import {useIsFocused} from '@react-navigation/native';
+import {StackActions, useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 import {EventRegister} from 'react-native-event-listeners';
@@ -434,8 +434,6 @@ const DynamicHeader = ({
 const getTitleConfig = () => {
   const interfaceNumber = `${route?.interfacenumber ? route?.interfacenumber : route?.sono}`;
   const woName = workOrderName ?? '';
-  const maxPrefixLength = 15; // Tweak as needed
-
   let onPressHandler = null;
 
   switch (title) {
@@ -457,16 +455,11 @@ const getTitleConfig = () => {
 
   // Build prefix: use woName if available, else fallback
   const rawPrefix =  woName  || `${Strings.WORKORDER4}`;
-  // Truncate prefix if needed
-  const truncatedPrefix =
-    rawPrefix.length > maxPrefixLength
-      ? `${rawPrefix.substring(0, maxPrefixLength)}...`
-      : rawPrefix;
 
   return {
     onPress: onPressHandler,
-    labelPrefix:` ${truncatedPrefix} #`,
-    labelSuffix: interfaceNumber,
+    labelPrefix:` ${rawPrefix}`,
+    labelSuffix: `#${interfaceNumber}`,
   };
 };
   const fetchWoName = async (interfaceNumber) => {
@@ -569,59 +562,7 @@ const navigateToCustomerScreen = () => {
 
 
  const backNavigationHandler = () => {
-    if (route.screen === Strings.CUSTOMER) {
-                navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
-                  screen: 'Work Orders',
-                  custItem: route?.route?.custItem || route?.route?.custNo,
-                  wonum: route?.route?.wonum || route?.route?.sono,
-                  status: route?.route?.status,
-                  interfacenumber:
-                    route?.route?.interfacenumber ||
-                    route?.route?.interface_number,
-                  custName: route?.route?.custName,
-                  params: {
-                    screen: 'Work Orders',
-                    custItem: route?.route?.custItem || route?.route?.custNo,
-                    wonum: route?.route?.wonum || route?.route?.sono,
-                    status: route?.route?.status,
-                    interfacenumber:
-                      route?.route?.interfacenumber ||
-                      route?.route?.interface_number,
-                    custName: route?.route?.custName,
-                    from_screen: route?.from_screen,
-                    woName: route?.woName || ''
-                  },
-                  navigation: navigation,
-                });
-              } else if (route.screen === Strings.EQUIPMENT_WORKORDERS) {
-                SubNavigation({
-                  to: Strings.TOP_EQUIP_TABS_NAVIGATION,
-                  navigation: navigation,
-                  params: {
-                    screen: 'Work Orders',
-                    custItem: route?.route?.custNo || route?.route?.custItem,
-                    equipmentName: route?.route?.equipmentName,
-                    equipmentId: route?.route?.equipmentId,
-                    id: route?.route?.id,
-                    route: {...route?.route, screen: ''},
-                    equipObj: route?.route?.equipObj,
-                    editable: false,
-                    sono: route?.route?.sono,
-                    pageName: route?.route?.pageName,
-                    from_screen: route?.from_screen,
-                    interfacenumber: route?.route?.interfacenumber,
-                    customerDesc: route?.route?.customerDesc,
-                    jobStatus: route?.route?.status,
-                    custName: route?.route?.custName,
-                  },
-                });
-              } else {
-               navigation.navigate('BottomtabsNavigation', {
-                  screen: 'work order',
-                  params: {},
-                  navigation: navigation,
-                });
-              }
+   navigation.dispatch(StackActions.popToTop());
   }
   const handleSyncPress = () => {
   setDataSyncModalVisible(true);
@@ -653,36 +594,43 @@ const closeSyncErrorModal = () => {
          
         <View style={styles.titileView}> 
          
-        {config && (
-          <Pressable
-           testID={WorkOrderTestIds.woNameOnHeader} 
-           onPress={config.onPress}
-           >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.titleColor(fontSize, orientation),
-                  { flexShrink: 1 },
-                ]}
-              >
-                {config.labelPrefix}
-              </Text>
-              <Text
-                style={[
-                  styles.titleColor(fontSize, orientation)
-                ]}
-              >
-                {config.labelSuffix}
-              </Text>
-            </View>
-          </Pressable>
-        )}
+   {config && (
+  <Pressable
+    testID={WorkOrderTestIds.woNameOnHeader}
+    onPress={config.onPress}
+    style={styles.mainNameView}   // 🔥 prevents overflow
+  >
+    <View
+      style={styles.prefixView}
+    >
+      <Text
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        style={[
+          styles.titleColor(fontSize, orientation),
+          { flexShrink: 1, maxWidth: '90%' }, // 🔥 prefix constrained
+        ]}
+      >
+        {config.labelPrefix}
+      </Text>
+
+      <Text
+        numberOfLines={1}
+        style={[
+          styles.titleColor(fontSize, orientation),
+          { flexShrink: 0 }, // suffix stays visible
+        ]}
+      >
+        {config.labelSuffix}
+      </Text>
+    </View>
+  </Pressable>
+)}
+
         </View>
         
         <View style={styles.filterMainTop}>
         <RenderTitleAction/>
-   
           <Pressable 
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
           onPress={getActionOnHeader} 
@@ -850,13 +798,12 @@ const styles = StyleSheet.create({
   }),
   direction: {flexDirection: FlexProps.DIRECTIONROW,width:'78%'},
 
-  threeViews: orientation => ({
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 5,
-    // marginTop: 2,
-    // width:WINDOWWIDTH
-  }),
+threeViews: orientation => ({
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '100%',
+  paddingHorizontal: 5,
+}),
   filterMain: (iconSize, flag) => ({
     marginRight: 3,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
@@ -864,24 +811,42 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     tintColor: flag && Colors.G979797,
   }),
-  filterMainTop: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: 30,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  backButtonView: {
-    width: 60,
-    flexDirection:'row'
-  },
-  titileView: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    width:WINDOWWIDTH-90
-  },
+filterMainTop: {
+  width: 60,            // 🔒 fixed
+  minWidth: 60,
+  maxWidth: 60,
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+  alignItems: 'center',
+},
+
+backButtonView: {
+  width: 60,            // 🔒 fixed
+  minWidth: 60,
+  maxWidth: 60,
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+titileView: {
+  flex: 1,
+  minWidth: 0,
+  overflow: 'hidden',
+  justifyContent: 'center',
+  alignItems:'center',
+  // paddingHorizontal:4
+},
+
   buttonContainerStyle: {   
       flexDirection: 'row',
-      marginRight: 10,
+       marginRight: 10,
     },
+  prefixView : {
+     flexDirection: 'row',
+        alignItems: 'center',
+        maxWidth: '100%',
+  },
+  mainNameView : {
+    maxWidth:'100%'
+  }
 });
