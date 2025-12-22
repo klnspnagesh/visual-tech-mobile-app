@@ -258,6 +258,7 @@ tabContainer: (isLargeScreen, orientation) => ({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 0,
   },
   tabItemLandscape: {
     flexDirection: 'row',
