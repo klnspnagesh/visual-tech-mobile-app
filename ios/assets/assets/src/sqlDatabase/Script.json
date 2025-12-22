@@ -65,6 +65,12 @@
 
     "CREATE TABLE IF NOT EXISTS browse(browse_id INTEGER PRIMARY KEY,browse_details TEXT)",
 
-    "CREATE TABLE IF NOT EXISTS division(division_id INTEGER PRIMARY KEY,sponsor_id INTEGER,division_name text,work_order_preferences text,equipment_preferences text,customer_preferences text,contact_preferences text)"
+    "CREATE TABLE IF NOT EXISTS division(division_id INTEGER PRIMARY KEY,sponsor_id INTEGER,division_name text,work_order_preferences text,equipment_preferences text,customer_preferences text,contact_preferences text)",
+
+      "CREATE TABLE IF NOT EXISTS country(country_id INTEGER PRIMARY KEY,country_name VARCHAR(100),interface_number VARCHAR(50),country_code VARCHAR(50),sponsor_id INTEGER)",
+
+       "CREATE TABLE IF NOT EXISTS state(state_id INTEGER PRIMARY KEY,state_name character varying(100),state_code character varying(50),country_id INTEGER,interface_number VARCHAR(50),sponsor_id INTEGER)",
+
+        "CREATE TABLE IF NOT EXISTS city(city_id INTEGER PRIMARY KEY,city_name character varying(100),zip_code character varying(50),state_id INTEGER,interface_number VARCHAR(50),sponsor_id INTEGER)"
   ]
 }

@@ -4,6 +4,9 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
+  GETALLCITIES,
+  GETALLCOUNTRIES,
+  GETALLSTATES,
   GETEQUIPMENTMANUF_TYPE,
   TOKEN,
   allCallTypesAssignArr,
@@ -58,6 +61,137 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
     await insertOrReplaceBulkObjects(manufactureTypes);
   }
 };
+
+
+export const getAllcountries = async countryTypes => {
+  if (countryTypes === undefined) {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    try {
+      if (isConnected) {
+        const res = await RNFetchBlob.config({
+          trusty: true,
+        })
+          .fetch(
+            APIMETHODS.GET,
+              Environment.middleWareUrl  + GETALLCOUNTRIES,
+            {
+              'Content-Type': CONTENT_TYPE,
+              Accept: ACCEPT,
+              Authorization: `${BEARER_VALUE} ${token}`,
+            },
+          )
+          .then(resp => resp.json())
+          .then(resJson => {
+            console.log(resJson,'resJsonresJsoncountries')
+            return resJson;
+          })
+          .catch(_err => {});
+        // await equipmentAssignArr(res.data[0]?.objects);
+        // await manufactureAssignArr(res.data[1]?.objects);
+        const countryTable = {
+          tableName : 'country',
+          objects: res
+        }
+       await insertOrReplaceBulkObjects(countryTable);
+        return res;
+      }
+    } catch (error) {
+      console.log(error,'errorerrorerror')
+      throw error;
+    }
+  } else {
+    // await manufactureAssignArr([]);
+    // await insertOrReplaceBulkObjects(manufactureTypes);
+  }
+};
+
+
+export const getAllStates = async allStates => {
+  if (allStates === undefined) {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    try {
+      if (isConnected) {
+        const res = await RNFetchBlob.config({
+          trusty: true,
+        })
+          .fetch(
+            APIMETHODS.GET,
+                Environment.middleWareUrl + GETALLSTATES,
+            {
+              'Content-Type': CONTENT_TYPE,
+              Accept: ACCEPT,
+              Authorization: `${BEARER_VALUE} ${token}`,
+            },
+          )
+          .then(resp => resp.json())
+          .then(resJson => {
+            console.log(resJson,'STATES')
+            return resJson;
+          })
+          .catch(_err => {});
+        const stateTable = {
+          tableName : 'state',
+          objects:res
+        }
+         await insertOrReplaceBulkObjects(stateTable);
+        return res;
+      }
+    } catch (error) {
+      throw error;
+    }
+  } else {
+    // await manufactureAssignArr([]);
+    // await insertOrReplaceBulkObjects(manufactureTypes);
+  }
+};
+
+
+export const getAllCities = async allCities => {
+  if (allCities === undefined) {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    try {
+      if (isConnected) {
+        const res = await RNFetchBlob.config({
+          trusty: true,
+        })
+          .fetch(
+            APIMETHODS.GET,
+                Environment.middleWareUrl  + GETALLCITIES,
+            {
+              'Content-Type': CONTENT_TYPE,
+              Accept: ACCEPT,
+              Authorization: `${BEARER_VALUE} ${token}`,
+            },
+          )
+          .then(resp => resp.json())
+          .then(resJson => {
+            console.log(resJson,'CITIES')
+            return resJson;
+          })
+          .catch(_err => {});
+        const cityTable = {
+          tableName: 'city',
+          objects: res
+        }
+         await insertOrReplaceBulkObjects(cityTable);
+        return res;
+      }
+    } catch (error) {
+      throw error;
+    }
+  } else {
+    // await manufactureAssignArr([]);
+    // await insertOrReplaceBulkObjects(manufactureTypes);
+  }
+};
+
+
 
 export const selectAllEquipmentTypes = async () => {
   try {

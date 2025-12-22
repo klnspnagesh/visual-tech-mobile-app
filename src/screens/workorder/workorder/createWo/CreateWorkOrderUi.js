@@ -72,6 +72,9 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 import {
+  getAllCities,
+  getAllcountries,
+  getAllStates,
   loadAllDropdownData,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
@@ -164,6 +167,18 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const ContextData = WorkOrderUseContext();
+
+  const [countryArry, setCountryArry] =  React.useState([]);
+  const [CountryTypeObj, setCountryTypeObj] = React.useState({});
+
+  const [stateArry, setStateArry] =  React.useState([]);
+  const [StateTypeObj, setStateTypeObj] = React.useState({});
+
+  const [cityArry, setCityArry] =  React.useState([]);
+  const [CityTypeObj, setCityTypeObj] = React.useState({});
+
+  const [zipCodeArry, setzipCodeArryArry] =  React.useState([]);
+  const [ZipCodeTypeObj, setZipCodeTypeObj] = React.useState({});
 
  
   const IsConnected = useIsConnected();
@@ -260,6 +275,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     callType: useRef(null),
     reason:useRef(null),
     additionalField: useRef(new Map()),
+    country:useRef(null),
+    state:useRef(null),
+    city:useRef(null),
+    zipCode:useRef(null),
   };
   const [creationType, setCreationType] = useState(route?.params?.creation_type || '')
 
@@ -690,6 +709,15 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
   const getAdditionalFields = React.useCallback(async () => {
   try {
  const res = await getWoAdditionalFieldsAync();
+  const getCountries = await getAllcountries();
+  const getStates =await getAllStates();
+  const getCities =await getAllCities();
+
+
+  console.log(getCountries,'countries_____')
+    console.log(getStates,'states______')
+ console.log(getCities,'cities_______')
+
     // 1️⃣ Load user & dropdown data
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     const data = await loadAllDropdownData();
@@ -702,6 +730,10 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
     setstatusType(statusTypeRes);
     setwoCallType(callTyperes);
     setwoReasonType(reasonTyperes);
+    setCountryArry(getCountries);
+    setStateArry(getStates);
+    setCityArry(getCities)
+
     const defaultDuplicateStatus = statusTypeRes?.find(
       item => ['to do', 'todo'].includes(item?.status?.trim().toLowerCase()));
     const resolveStatus = (statusValue) => {
@@ -2046,6 +2078,27 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
 const closeSyncErrorModal = () => {
   setDataSyncModalVisible(false)
 }
+
+
+
+
+
+const handleCountrySelect = (item) => {
+  setCountryTypeObj(item);
+
+  setWorkOrderData(prev => ({
+    ...prev,
+    country: item?.country_name,
+  }));
+
+  setvalidationErrors(prev => ({
+    ...prev,
+    type_Err: false,
+  }));
+
+  setdataChanged(true);
+};
+
   return (
     <>
       <View
@@ -2137,7 +2190,7 @@ const closeSyncErrorModal = () => {
                                 zIndex: dropdownZIndex ? 0 : 999,
                               },
                             ]}>
-                            {isCustNameFieldVisible && (
+                            {/* {isCustNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) ? 'none' : 'auto'}
@@ -2237,10 +2290,10 @@ const closeSyncErrorModal = () => {
                                   </View>
                                 </Pressable>
                               </View>
-                            )}
+                            )} */}
 
                             {/* Workorder name view/ */}
-                            {isWoNameFieldVisible && (
+                            {/* {isWoNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ? 'none' : 'auto'}
@@ -2318,10 +2371,10 @@ const closeSyncErrorModal = () => {
                                   </View>
                                 </View>
                               </View>
-                            )}
+                            )} */}
 
                             {/* address View */}
-                            {isAddressFieldVisible && (
+                            {/* {isAddressFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS) ? 'none' : 'auto'}
@@ -2412,9 +2465,9 @@ const closeSyncErrorModal = () => {
                                   </View>
                                 </View>
                               </View>
-                            )}
+                            )} */}
                             <View style={{marginHorizontal:8}}>
-                              <CustomAddressField
+                              {/* <CustomAddressField
                                 fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
                                 labelKey="city_Err"
                                 placeholder="City"
@@ -2428,9 +2481,9 @@ const closeSyncErrorModal = () => {
                                 isFieldRequired={isFieldRequired}
                                 handleDisabledField={handleDisabledField}
                                 visible={isCustCityFieldVisible} 
-                              />
+                              /> */}
 
-                              <CustomAddressField
+                              {/* <CustomAddressField
                                 fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERSTATE}
                                 labelKey="state_Err"
                                 placeholder="State"
@@ -2444,9 +2497,9 @@ const closeSyncErrorModal = () => {
                                 isFieldRequired={isFieldRequired}
                                 handleDisabledField={handleDisabledField}
                                 visible={isCustStateFieldVisible}
-                              />
+                              /> */}
 
-                              <CustomAddressField
+                              {/* <CustomAddressField
                                 fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY}
                                 labelKey="country_Err"
                                 placeholder="Country"
@@ -2460,9 +2513,9 @@ const closeSyncErrorModal = () => {
                                 isFieldRequired={isFieldRequired}
                                 handleDisabledField={handleDisabledField}
                                 visible={isCustCountryFieldVisible}
-                              />
+                              /> */}
 
-                              <CustomAddressField
+                              {/* <CustomAddressField
                                 fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE}
                                 labelKey="zip_code_Err"
                                 placeholder="Zip"
@@ -2476,8 +2529,341 @@ const closeSyncErrorModal = () => {
                                 isFieldRequired={isFieldRequired}
                                 handleDisabledField={handleDisabledField}
                                 visible={isCustZipCodeFieldVisible}
-                              />
+                              /> */}
                             </View>
+
+
+
+
+
+
+
+
+                {isCustCountryFieldVisible && (
+                    <View
+                      style={{
+                        zIndex: zIndexHandler(getFieldLabel(
+                          ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
+                          createworkorderUI_keys.Country,
+                        ))
+                      }}
+                      onLayout={event => {
+                        fieldRefs.current[
+                          getFieldLabel(
+                            'country_name',
+                            createworkorderUI_keys.Country,
+                          )
+                        ] = event.nativeEvent.layout;
+                      }}>
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.country}
+                        data={countryArry}
+                        dropDownLabel={getFieldLabel(
+                          'country_name',
+                          createworkorderUI_keys.Country,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'country_name'}
+                        dropdownNameLabel={
+                          'country_name'
+                        }
+                        isHighlight={validationErrors.type_Err}
+                        isRequired={isFieldRequired(
+                          ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
+                        )}
+                        value={
+                          CountryTypeObj?.[
+                          'country_name'
+                          ]
+                        }
+                        placeholder={
+                          createworkorderUI_keys.Country
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.Country
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.country,
+                          );
+                        }}
+                        onItemSelect={handleCountrySelect}
+                        // onItemSelect={item => {
+                        //   setCountryTypeObj(item);
+                        //   setWorkOrderData(prev => ({
+                        //     ...prev,
+                        //     country: item?.country_name,
+                        //   }));
+                        //   setvalidationErrors({
+                        //     ...validationErrors,
+                        //     type_Err: false,
+                        //   });
+                        //   setdataChanged(true);
+                        // }}
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('country_name')}
+                      />
+                    </View>
+                  )}
+
+            
+
+
+                {isCustStateFieldVisible && (
+                    <View
+                      style={{
+                        zIndex: zIndexHandler(getFieldLabel(
+                          ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
+                          createworkorderUI_keys.State,
+                        ))
+                      }}
+                      onLayout={event => {
+                        fieldRefs.current[
+                          getFieldLabel(
+                            'state_name',
+                            createworkorderUI_keys.State,
+                          )
+                        ] = event.nativeEvent.layout;
+                      }}>
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.state}
+                        data={stateArry}
+                        dropDownLabel={getFieldLabel(
+                          'state_name',
+                          createworkorderUI_keys.State,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'state_name'}
+                        dropdownNameLabel={
+                          'state_name'
+                        }
+                        isHighlight={validationErrors.type_Err}
+                        isRequired={isFieldRequired(
+                           ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
+                        )}
+                        value={
+                          StateTypeObj?.[
+                          'state_name'
+                          ]
+                        }
+                        placeholder={
+                          createworkorderUI_keys.State
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.State
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.state,
+                          );
+                        }}
+                        onItemSelect={item => {
+                          setStateTypeObj(item);
+                          setWorkOrderData(prev => ({
+                            ...prev,
+                            state: item?.state_name,
+                          }));
+                          setvalidationErrors({
+                            ...validationErrors,
+                            type_Err: false,
+                          });
+                          setdataChanged(true);
+                        }}
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('state_name')}
+                      />
+                    </View>
+                  )}
+
+
+                  {isCustCityFieldVisible && (
+                    <View
+                      style={{
+                        zIndex: zIndexHandler(getFieldLabel(
+                          ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
+                          createworkorderUI_keys.City,
+                        ))
+                      }}
+                      onLayout={event => {
+                        fieldRefs.current[
+                          getFieldLabel(
+                            'city_name',
+                            createworkorderUI_keys.City,
+                          )
+                        ] = event.nativeEvent.layout;
+                      }}>
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.city}
+                        data={cityArry}
+                        dropDownLabel={getFieldLabel(
+                          'city_name',
+                          createworkorderUI_keys.City,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'city_name'}
+                        dropdownNameLabel={
+                          'city_name'
+                        }
+                        isHighlight={validationErrors.type_Err}
+                        isRequired={isFieldRequired(
+                           ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
+                        )}
+                        value={
+                          CityTypeObj?.[
+                          'city_name'
+                          ]
+                        }
+                        placeholder={
+                          createworkorderUI_keys.City
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.City
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.city,
+                          );
+                        }}
+                        onItemSelect={item => {
+                          setCityTypeObj(item);
+                          setWorkOrderData(prev => ({
+                            ...prev,
+                            city: item?.city_name,
+                          }));
+                          setvalidationErrors({
+                            ...validationErrors,
+                            type_Err: false,
+                          });
+                          setdataChanged(true);
+                        }}
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('city_name')}
+                      />
+                    </View>
+                  )}
+
+                  {isCustZipCodeFieldVisible && (
+                    <View
+                      style={{
+                        zIndex: zIndexHandler(getFieldLabel(
+                          ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE,
+                          createworkorderUI_keys.Zip,
+                        ))
+                      }}
+                      onLayout={event => {
+                        fieldRefs.current[
+                          getFieldLabel(
+                            'zip_code',
+                            createworkorderUI_keys.Zip,
+                          )
+                        ] = event.nativeEvent.layout;
+                      }}>
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.city}
+                        data={cityArry}
+                        dropDownLabel={getFieldLabel(
+                          'zipCode',
+                          createworkorderUI_keys.Zip,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'zip_code'}
+                        dropdownNameLabel={
+                          'zip_code'
+                        }
+                        isHighlight={validationErrors.type_Err}
+                        isRequired={isFieldRequired(
+                          'zip_code',
+                        )}
+                        value={
+                          CityTypeObj?.[
+                          'zip_code'
+                          ]
+                        }
+                        placeholder={
+                          createworkorderUI_keys.Zip
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.Zip
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.zipCode,
+                          );
+                        }}
+                        onItemSelect={item => {
+                          setCityTypeObj(item);
+                          setWorkOrderData(prev => ({
+                            ...prev,
+                            zipCode: item?.zip_code,
+                          }));
+                          setvalidationErrors({
+                            ...validationErrors,
+                            type_Err: false,
+                          });
+                          setdataChanged(true);
+                        }}
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('zip_code')}
+                      />
+                    </View>
+                  )}
+
+
+
+
+                
+
+
+
+
+
+
+
+
                             {/* //Date View  */}
                             {isWoDateFieldVisible && (
                               <View
@@ -2872,6 +3258,7 @@ const closeSyncErrorModal = () => {
                                 />
                               </View>
                             )}
+
                             {/* {reason view} */}
                             {isReasonFieldVisible && (
                               <View

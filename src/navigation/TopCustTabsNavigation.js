@@ -133,7 +133,7 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
           <TouchableOpacity
             key={route.key}
             onPress={onPress}
-            style={[styles.tabContainer(tabWidth, isLargeScreen)]}>
+            style={[styles.tabContainer(tabWidth, isLargeScreen,orientation)]}>
             {getLabelIcon(label, isFocused)}
             <Text style={styles.detailsText(isFocused, fontSize, isLargeScreen)}>
               {label === 'Info' ? 'Details' : label}
@@ -232,14 +232,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  tabContainer: (tabWidth, isLargeScreen) => ({
+  tabContainer: (tabWidth, isLargeScreen,orientation) => ({
     width: tabWidth,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf:'center',
     paddingVertical: 6,
     paddingHorizontal: 4,
-    flexDirection: isLargeScreen ? 'row' : 'column', // 👈 dynamic layout
+    // flexDirection: isLargeScreen ? 'row' : 'column', // 👈 dynamic layout
+    flexDirection:
+  orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
   }),
   detailsText: (focused, fontSize, isLargeScreen) => ({
     textAlign: isLargeScreen ? 'left' : 'center',
