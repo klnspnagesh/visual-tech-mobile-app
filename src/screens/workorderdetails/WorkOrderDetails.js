@@ -642,6 +642,7 @@ const handleContactData = (res) => {
       equipId,
       woWfId,
       setWorkOrderList,
+      sono
     );
   };
   const getCustomerEquipmentList = async () => {

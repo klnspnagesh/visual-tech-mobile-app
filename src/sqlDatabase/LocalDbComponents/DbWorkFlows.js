@@ -260,6 +260,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
   work_order_workflow_id,
   equipId,
   setWorkOrderList,
+  sono
 ) => {
   try {
     return await new Promise((resolve, reject) => {
@@ -277,6 +278,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
                       equipId,
                       work_order_workflow_id,
                       setWorkOrderList,
+                      sono
                     );
                     resolve({success: true});
                   } catch (equipErr) {

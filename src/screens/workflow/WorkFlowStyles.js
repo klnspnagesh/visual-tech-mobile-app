@@ -73,7 +73,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   addedEquip: { height: 30 },
   addedEquipCard: {
-    minHeight: (WINDOWHEIGHT * 10) / 100,
+    // minHeight: (WINDOWHEIGHT * 10) / 100,
   },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {

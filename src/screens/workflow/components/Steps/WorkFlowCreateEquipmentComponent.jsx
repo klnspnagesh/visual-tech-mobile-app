@@ -141,6 +141,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
       equipId,
       woWfId,
       setWorkOrderList,
+      sono
     );
 
   }, []);
@@ -214,7 +215,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                       ))}
                     </View>
                   ) : (
-                    <View>
                       <View style={WorkFlowStyles.reconizeFromCamView}>
                         <TouchableOpacity
                           onPress={addEquipmentHandler}
@@ -235,7 +235,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                         </TouchableOpacity>
 
                       </View>
-                    </View>
                   )}
                 </View>
 

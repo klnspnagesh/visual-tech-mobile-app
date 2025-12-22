@@ -250,7 +250,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               isConnected,
             );
 
-            deleteWorkorderWorkflowBasedOnId(id, 0, false);
+            deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
           }
         }
 

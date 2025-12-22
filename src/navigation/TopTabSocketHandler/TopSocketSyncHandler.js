@@ -40,7 +40,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
           return true;
 
         case "tag":
-          return obj?.reference_type === notesTagsTypes.equipment;
+        return (obj?.reference_type === notesTagsTypes.equipment || (obj?.reference_type === notesTagsTypes.work_order && item?.operation == 'UPDATE'));
 
         case "recent_view":
           return obj?.reference_type === notesTagsTypes.work_order;
