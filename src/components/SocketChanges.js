@@ -88,3 +88,23 @@ export const SocketDataDeleteFunction = async (
     });
   }
 };
+
+export const memoryBoardDeleteFunction = async (
+  data,
+  recentViewId,
+  saveFlagForSocketRender,
+) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM recent_view WHERE work_order_id = ? AND recent_view_id = ?`,
+        [data?.work_order_id,recentViewId],
+        async (_, result) => {
+          if (result.rowsAffected > 0) {
+            await saveFlagForSocketRender({flag: true, data});
+          }
+        },
+        error => {},
+      );
+    });
+  }
+

@@ -64,11 +64,10 @@ const [loadingMore, setLoadingMore] = useState(false);
   const orientation = HandleModeChange();
 
  const getCustomersList = async () => {
-  if (!isConnected) return;
-
   setLoading(true);
 
   try {
+    if(isConnected){
     const res = await getAllCustomersList('', 1, PAGE_SIZE);
     setCustomerList(res?.data || []);
     setFilteredCustomerList(res?.data || []);
@@ -81,6 +80,11 @@ const [loadingMore, setLoadingMore] = useState(false);
 
 
     setPageNo(2); // next page
+  }else{
+    const response = await getAllExistedCustomers();
+     setCustomerList(response);
+     setFilteredCustomerList(response);
+  }
   } catch (e) {
     console.error('Initial customer load error:', e);
   } finally {

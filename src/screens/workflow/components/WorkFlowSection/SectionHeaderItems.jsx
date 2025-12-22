@@ -149,10 +149,10 @@ const SectionHeaderItems = ({
 
     const handleNewTagPush = useCallback((tag) => {
         const updateWorkflowArray  = useWorkflowDataStore.getState().updateWorkflowArray;
-        updateWorkflowArray(Number(workorderworkflowId), "tags", (tags) => [
-            ...(Array.isArray(tags) ? tags : []),
-            tag
-        ]);
+        updateWorkflowArray(Number(workorderworkflowId), "tags", (tags) => {
+            const tagExisted = tags.some(i => i?.tag_id === tag?.id);
+            return tagExisted ? tags : [...tags, tag];
+        });
 
         setWorkorderworkflowId('');
     }, [workorderworkflowId]);

@@ -38,6 +38,7 @@ import RNShake from "react-native-shake";
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
 import {
+  memoryBoardDeleteFunction,
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
@@ -90,7 +91,15 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
     let socketData = false;
     if (typeof data === 'object' && data?.operation === 'DELETE') {
-      await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+      if(data?.tableName === 'recent_view'){
+        await memoryBoardDeleteFunction(
+          data,
+          data?.objects[0]?.recent_view_id,
+          saveFlagForSocketRender,
+        );
+      }else{
+        await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+      }
     } else if (
       data[0].length > 0 && // Ensure the nested array has data
       data[0][0]?.tableName === 'work_order_workflow'

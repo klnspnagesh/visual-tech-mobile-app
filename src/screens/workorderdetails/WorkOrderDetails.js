@@ -509,8 +509,8 @@ const handleContactData = (res) => {
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'DETAIL_SYNC_CALL',
-      _newStatus => {
-        checkMemoryBoard();
+      syncResp => {
+        checkMemoryBoard(syncResp);
         getWorkOrdersDetails();
       }
     );
@@ -566,14 +566,18 @@ const handleContactData = (res) => {
   );
 
 
-  const checkMemoryBoard = async () => {
+  const checkMemoryBoard = async (syncResp) => {
     const flag = await findByRecordeRcentViewExists(
       10,
       MathTruncHandler(sono),
       notesTagsTypes?.work_order,
       MathTruncHandler(sono),
     );
-    flag && setIsInMemoryBoard(flag);
+    if(flag){
+      setIsInMemoryBoard(true);
+    }else{
+      setIsInMemoryBoard(syncResp);
+    }
   };
 
   const triggerApiIfNeeded = () => {
