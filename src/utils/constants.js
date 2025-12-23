@@ -515,7 +515,7 @@ export const createworkorderUI_keys = {
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description',
   Name: 'Work Order Name',
-  Reason: 'Please Select Reason',
+  Reason: 'Please select Reason',
   Technicians: 'Technicians',
   Info: 'Info',
   Additional_Fields: 'Additional Fields',
