@@ -181,7 +181,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
-                    user_id,
+                    String(user_id),
                     loggedInSponsor,
                   ],
                   (ttxx, result) => {
@@ -206,7 +206,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
-                    user_id,
+                    String(user_id),
                     loggedInSponsor,
                     offlineData.recent_view_id,
                   ],

@@ -47,11 +47,11 @@ const styles = StyleSheet.create({
   }),
   backButtonView: {
     width: '8%',
-    alignItems: 'flex-start'
+    alignItems: 'flex-start',
   },
   loaderView: {
     width: '8%',
-    alignItems: 'flex-end'
+    alignItems: 'flex-end',
   },
   backButtonText: {
     fontSize: 18,
