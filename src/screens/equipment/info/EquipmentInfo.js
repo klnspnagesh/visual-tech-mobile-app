@@ -272,13 +272,6 @@ const EquipmentInfo = ({route, navigation}) => {
                       color: Colors.black3,
                     }}>
                     {item?.name} :
-                    {item?.required === true ? (
-                      <View style={{paddingHorizontal: 3}}>
-                        <Text style={{color: 'red'}}> * </Text>
-                      </View>
-                    ) : (
-                      <Text>{'  '}</Text>
-                    )}
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row'}}>

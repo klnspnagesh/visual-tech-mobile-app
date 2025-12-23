@@ -36,9 +36,6 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
                 }}>
                 {item.step_name}
               </Text>
-              {item?.step_required && (
-                <Text style={styles.required(5)}> *</Text>
-              )}
             </View>
             <Text
               style={[styles.cell, styles.cellBorder, {color: Colors.black}]}>
