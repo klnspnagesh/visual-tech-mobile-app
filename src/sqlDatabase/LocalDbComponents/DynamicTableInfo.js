@@ -2,10 +2,10 @@ import React, {useState} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   FlatList,
   Alert,
+  Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -141,12 +141,12 @@ const handleCopy = (item) => {
   return (
     <View style={styles.mainView}>
       <View style={styles.subMainView}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => navigation.goBack()}
           style={styles.backButton}
           hitSlop={styles.hitSlopStyle}>
           <Icon name={Strings.ARROWBACK} size={24} color={Colors.shadow} />
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.titleStyle}>
           <Text style={styles.mainStyle}>
@@ -187,7 +187,7 @@ const handleCopy = (item) => {
             ? { ...item, pdf_mapping_fields: JSON.parse(item?.pdf_mapping_fields) }
             : item;
           return (
-            <TouchableOpacity
+            <Pressable
               style={styles.itemContainer}
               onPress={() => toggleExpand(index)}
               activeOpacity={0.7}
@@ -196,9 +196,9 @@ const handleCopy = (item) => {
                 <View style={styles.flatListSubView}>
                   {renderItemText(item)}
                 </View>
-                <TouchableOpacity onPress={() => handleCopy(item)}  style={{ marginLeft: 10 }}>
+                <Pressable onPress={() => handleCopy(item)}  style={{ marginLeft: 10 }}>
                   <Icon name="copy-outline" size={22} color={Colors.black} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
               {expandedItems.includes(index) && (
                 <View style={{ padding: 10 }}>
@@ -218,7 +218,7 @@ const handleCopy = (item) => {
                     })}
                 </View>
               )}
-            </TouchableOpacity>
+            </Pressable>
           );
         }}
         ListEmptyComponent={

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, InteractionManager } from 'react-native';
+import { View, TouchableOpacity, InteractionManager, Pressable, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values';
@@ -17,7 +17,8 @@ const CheckMarakIconComponent = ({item, handleCheckbox}) => {
      }
     return (
       <View style={WorkFlowStyles.checkmarkView}>
-        <TouchableOpacity
+        <Pressable
+         hitSlop={styles.hitSlopCheckMarkStyle}
           onPress={checkBoxHandler}
           activeOpacity={0.8}>
           <Icon
@@ -26,9 +27,14 @@ const CheckMarakIconComponent = ({item, handleCheckbox}) => {
             style={WorkFlowStyles.checkMark}
             color={isComplete ? undefined : Colors.white}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   };
 
   export default React.memo(CheckMarakIconComponent);
+  const styles = StyleSheet.create({
+
+    hitSlopCheckMarkStyle: {top: 10, bottom: 10, left: 5, right: 10}
+  });
+  

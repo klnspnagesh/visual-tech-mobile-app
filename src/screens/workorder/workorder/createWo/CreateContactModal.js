@@ -3,7 +3,6 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
   TextInput,
@@ -13,7 +12,6 @@ import {
   ScrollView,
   Dimensions,
   Keyboard,
-  Alert,
   Pressable,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
@@ -431,9 +429,9 @@ const CreateContactModal = ({
 
   const renderItem = ({ item }) => {
     return (
-      <TouchableOpacity style={styles.item}>
+      <Pressable style={styles.item}>
         <Text>{item.text}</Text>
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
@@ -1233,21 +1231,21 @@ const handleLastNameChange = text => {
 
                 <View style={styles.mediaMainView}>
                   <View style={styles.mediaListView}>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.mediaImageView}
                       onPress={() => {
                         handleCameraOpen();
                       }}>
                       <Text>Camera</Text>
-                    </TouchableOpacity>
+                    </Pressable>
 
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.mediaImageView}
                       onPress={() => {
                         handleGalary();
                       }}>
                       <Text>Image</Text>
-                    </TouchableOpacity>
+                    </Pressable>
 
                     <View style={{ height: '69.5%' }}>
                       <FlatList
@@ -1262,7 +1260,7 @@ const handleLastNameChange = text => {
 
                   <View style={styles.footerViewMedia}>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customBtn}
                         onPress={closeModalAndNavigateBack}
                         activeOpacity={0.7}
@@ -1271,11 +1269,11 @@ const handleLastNameChange = text => {
                         <Text style={styles.buttonText(fontSize)}>
                           {Strings.CANCEL}
                         </Text>
-                      </TouchableOpacity>
+                      </Pressable>
 
                     </View>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customBtn}
                         onPress={handleSaveData}
                         activeOpacity={0.7}
@@ -1284,7 +1282,7 @@ const handleLastNameChange = text => {
                         <Text style={styles.buttonText(fontSize)}>
                           {Strings.SAVE_AND_UPLOAD}
                         </Text>
-                      </TouchableOpacity>
+                      </Pressable>
 
                     </View>
                   </View>

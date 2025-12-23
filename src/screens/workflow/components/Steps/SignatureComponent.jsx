@@ -56,14 +56,15 @@ const SignatureComponent = ({ item,
 
     // 2. Update clicked step
     const newStatus = item.step_complete == 1 ? 0 : 1;
-
-    updateStep(item.workorder_step_id, { step_complete: newStatus });
-    await updateStepComplete(item.workorder_step_id, !newStatus);
-
     const specificStep = {
       ...item,
       step_complete: newStatus
     };
+
+    updateStep(item.workorder_step_id, specificStep);
+    await updateStepComplete(item.workorder_step_id, !newStatus);
+
+
 
     // 3. Use the shared helper
     await processWorkflowCompletion({

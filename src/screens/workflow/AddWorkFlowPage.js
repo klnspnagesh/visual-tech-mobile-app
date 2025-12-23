@@ -75,6 +75,7 @@ import {
   getStepCompleteBasedOnWOrderWorkflowId,
   getMemoryBoardBasedOnWorkOrderWorkflowId,
   getTagBasedOnWorkOrderWorkflowId,
+  getWorkflowCompleteOnWorkorderWorkflowId,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -220,6 +221,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           stepCompleteValue,
           memoryBoardValue,
           tagValue,
+          workflowCompleteValue,
         ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
@@ -229,6 +231,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           getStepCompleteBasedOnWOrderWorkflowId(work_order_workflow_id),
           getMemoryBoardBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getTagBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+          getWorkflowCompleteOnWorkorderWorkflowId(work_order_workflow_id),
         ]);
         const isAttachContent =
           notesCount > 0 ||
@@ -238,7 +241,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           stepCompleteValue ||
           memoryBoardValue > 0 ||
           tagValue > 0 ||
-          (equipmentResultValue && equipmentResultValue !== '0');
+          (equipmentResultValue && equipmentResultValue !== '0') ||
+          workflowCompleteValue;
 
         return {
           label,

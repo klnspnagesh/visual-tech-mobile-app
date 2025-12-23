@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   StyleSheet,
 } from 'react-native';
@@ -39,7 +39,7 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+        <Pressable onPress={ModalVisible} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
@@ -49,12 +49,12 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                     txtStyle={styles.headertext(fontSize)}
                     text={`Data Sync Error`}
                   />
-                  <TouchableOpacity onPress={ModalVisible}>
+                  <Pressable onPress={ModalVisible}>
                     <CustomIcon
                       imageUrl={CloseImg}
                       imageStyle={styles.closeImgStyle(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View>
                   <Text style={styles.profileInfo(fontSize)}>
@@ -64,7 +64,7 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

@@ -157,6 +157,32 @@ export const getTagBasedOnWorkOrderWorkflowId =
     }
   };
 
+export const getWorkflowCompleteOnWorkorderWorkflowId = async workOrderWorkflowId => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT workflow_complete FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          [MathTruncStringHandler(workOrderWorkflowId)],
+          (tx2, results) => {
+            if (results.rows.length > 0) {
+              const workflowComplete = results.rows.item(0)?.workflow_complete;
+              resolve(workflowComplete); // Return true if valid
+            } else {
+              resolve(false); // No matching record found
+            }
+          },
+          error => {
+            reject(error);
+          },
+
+        )
+      });
+    });
+  } catch (error) {throw error; }
+};
+
+
 export const getWorkflowEquipmentsOnWorkorderWorkflowId =
   async workOrderWorkflowId => {
     try {

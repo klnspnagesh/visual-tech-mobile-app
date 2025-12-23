@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
+import {View, Text,StyleSheet, Image, Pressable} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
@@ -17,9 +17,9 @@ const CommonHeader = ({title, onBackPress}) => {
   return (
     <View style={styles.container}>
       <View style={styles.backButtonView}>
-        <TouchableOpacity onPress={onBackPress}>
+        <Pressable onPress={onBackPress}>
           <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
       <View style={styles.titileView}>
         <Text style={styles.titleColor(fontSize)}>{title}</Text>

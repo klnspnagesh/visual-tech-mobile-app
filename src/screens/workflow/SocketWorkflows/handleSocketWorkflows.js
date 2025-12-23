@@ -511,6 +511,7 @@ async function handleSingleWorkOrderObject(record, setServiceOrderNotes, setWork
       equipId,
       obj?.work_order_workflow_id,
       setWorkOrderList,
+      sono
     );
   } else if (operation === 'DELETE' && tableName === 'tag') {
     const tagId = obj?.tag_id ?? obj?.id;

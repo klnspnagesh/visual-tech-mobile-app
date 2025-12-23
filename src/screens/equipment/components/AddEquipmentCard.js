@@ -22,7 +22,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {equipmentDelete, updateWoWfEquipment} from '../../../services/EquipmentServices';
-import {createWorkflowEquipFun} from '../workflows/workflowEquipUtils';
+import {createWorkflowEquipFun, deleteWorkflowEquipFun} from '../workflows/workflowEquipUtils';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {generateUuiduuidv4} from '../../../services/Uuid';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -66,6 +66,26 @@ const AddEquipmentCard = ({
     setBulkSave(true);
     try {
       const equipment = await getEquipmentBasedOnWoWfId(woWfId, sono);
+
+     // If deleting only
+      if (type === 'delete') {
+        await equipmentDelete(
+          item?.equipment_id,
+          sono,
+          woWfId,
+        );
+        await deleteWorkflowEquipFun(
+              item?.equipment_id,
+              woWfId,
+              setWorkOrderList,
+              sono,
+            );
+        await getWoWfEquipmentList();
+        await getCustomerEquipmentList(route);
+         removeFromCurrentEquipments(item); 
+        return;
+      }
+  
   
       // Delete existing equipment if any
       if (equipment?.length > 0) {
@@ -95,19 +115,6 @@ const AddEquipmentCard = ({
           }
         });        
       }
-      // If deleting only
-      if (type === 'delete') {
-        await equipmentDelete(
-          item?.equipment_id,
-          sono,
-          woWfId,
-        );
-        await getWoWfEquipmentList();
-        await getCustomerEquipmentList(route);
-         removeFromCurrentEquipments(item); 
-        return;
-      }
-  
       // Create new equipment link
       const uuidNo = await generateUuiduuidv4();
       const transId = await getTransactionIdFun(uuidNo);

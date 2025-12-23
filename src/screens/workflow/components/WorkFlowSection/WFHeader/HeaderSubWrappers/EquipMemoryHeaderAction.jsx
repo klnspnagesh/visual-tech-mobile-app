@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, TouchableOpacity, Image } from 'react-native';
+import { View, TouchableOpacity, Image, Pressable } from 'react-native';
 
 // Icons
 import EquipmentAddIcon from '../../../../../../assets/Images/EquipAdd.svg';
@@ -114,19 +114,21 @@ const EquipMemoryHeaderAction = ({
             {createEqpenable === true && (
                 <View style={{ paddingRight: 10 }}>
                     {section?.Equipments?.length > 0 ? (
-                        <TouchableOpacity
+                        <Pressable
                             testID="WorkFlowEqptEdit"
                             onPress={() => addWorkflowEquipment(section)}
+                            hitSlop={styles.hitSlopEqptbtnStyle}
                         >
                             <Image
                                 source={require('../../../../../../assets/Images/EditEqptimg.png')}
                                 style={WorkFlowStyles.usericon(iconSize)}
                             />
-                        </TouchableOpacity>
+                        </Pressable>
                     ) : (
-                        <TouchableOpacity
+                        <Pressable
                             testID="wflEqptCreation"
                             onPress={() => workflowEquipCreateHandler(section)}
+                             hitSlop={styles.hitSlopEqptbtnStyle}
                         >
                             {!analyzedData?.equipRequired ? (
                                 <EquipmentAddIcon
@@ -141,34 +143,36 @@ const EquipMemoryHeaderAction = ({
                                     style={WorkFlowStyles.usericon(iconSize)}
                                 />
                             )}
-                        </TouchableOpacity>
+                        </Pressable>
                     )}
                 </View>
             )}
 
             {/* MEMORY BOARD */}
             {section?.isInMemoryBoard ? (
-                <TouchableOpacity
+                <Pressable
                     testID="mBoardBlue"
                     onPress={() => blueMemoryBoardHandler(section)}
+                    hitSlop={styles.hitSlopEqptbtnStyle}
                 >
                     <BlueMemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
                         style={WorkFlowStyles.usericon(iconSize)}
                     />
-                </TouchableOpacity>
+                </Pressable>
             ) : (
-                <TouchableOpacity
+                <Pressable
                     testID="mBoard"
                     onPress={() => memoryBoardHandler(section)}
+                    hitSlop={styles.hitSlopEqptbtnStyle}
                 >
                     <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
                         style={WorkFlowStyles.usericon(iconSize)}
                     />
-                </TouchableOpacity>
+                </Pressable>
             )}
         </View>
     );
@@ -181,4 +185,5 @@ const styles = {
         flexDirection: 'row',
         alignItems: 'center',
     },
+     hitSlopEqptbtnStyle: {top: 10, bottom: 10, left: 5, right: 5}
 };

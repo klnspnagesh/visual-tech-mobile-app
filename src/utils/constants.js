@@ -1119,3 +1119,19 @@ export const appLoginMode = {
   live: 'live',
   both: 'both',
 }
+
+export const CUSTOMER_SEARCH_API_KEY_MAP = {
+  custId: 'customer_no',
+  name: 'customer_name',
+  address: 'customer_address',
+  phone: 'customer_phone',
+  email: 'email',
+};
+
+export const CustomerSearchOptions = [
+  { id: '1', label: 'Name', key: 'name' },
+  { id: '2', label: 'Customer Id', key: 'custId' },
+  { id: '3', label: 'Address', key: 'address' },
+  { id: '4', label: 'Phone Number', key: 'phone' },
+  { id: '5', label: 'Email', key: 'email' },
+];

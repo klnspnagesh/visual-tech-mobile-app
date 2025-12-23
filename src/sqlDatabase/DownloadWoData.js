@@ -81,6 +81,7 @@ console.log(error,'executeBatch')
       });
       resolve();
     } catch (error) {
+      console.log('Error in executeBatch:', error);
       reject(error);
     }
   });

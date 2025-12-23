@@ -2,11 +2,11 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Platform,
   Keyboard,
+  Pressable
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -76,7 +76,7 @@ const ColorPickerModal = ({
              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
                <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <TouchableOpacity onPress={()=>{Keyboard.dismiss(); handlecolorModal()}} style={styles.modalfirst}>
+        <Pressable onPress={()=>{Keyboard.dismiss(); handlecolorModal()}} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView(orientation)}>
@@ -118,7 +118,7 @@ const ColorPickerModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </Modal>

@@ -1,6 +1,6 @@
 
 import React, { useMemo, useState, useCallback } from 'react';
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Modal, Platform } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Modal, Platform, Pressable } from 'react-native';
 import { Menu, Divider } from 'react-native-paper';
 import NetInfo from '@react-native-community/netinfo';
 import ViewFormIcon from '../../../../assets/Images/View_Form_Icon.svg';
@@ -41,7 +41,6 @@ export default function ViewFormIconButton({
   // -----------------------------------------------------------------
   const onFormSubmit = useCallback(
     async (item) => {
-      console.log(item,'ghdtrsfshcgjfghcfg')
       const isConnected = await NetInfo.fetch().then(state => state.isConnected);
       if (!item || loading){
         setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
@@ -179,10 +178,11 @@ export default function ViewFormIconButton({
         visible={visible}
         onDismiss={closeMenu}
         anchor={
-          <TouchableOpacity
+          <Pressable
             onPress={openMenu}
             disabled={loading}
             activeOpacity={0.2}
+            hitSlop={styles.hitSlopViewFormbtnStyle}
             style={styles.iconButton}>
             {loading ? (
               <ActivityIndicator size={iconSize} color={Colors.blue7} />
@@ -199,7 +199,7 @@ export default function ViewFormIconButton({
                   style={[WorkFlowStyles.usericon(iconSize)]}
                 />)
             ) }
-          </TouchableOpacity>
+          </Pressable>
         }
         contentStyle={styles.menuContent}>
         {formItem.map((item, idx) => (
@@ -253,4 +253,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#333',
   },
+      hitSlopViewFormbtnStyle: {top: 10, bottom: 10, left: 5, right: 10}
 });

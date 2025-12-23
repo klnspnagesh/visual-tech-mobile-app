@@ -6,7 +6,6 @@ import {
   TextInput,
   StyleSheet,
   Keyboard,
-  TouchableOpacity,
   Pressable,
   useWindowDimensions,
   Platform,
@@ -191,12 +190,12 @@ const CustomSearchDropdown = forwardRef(
             <FlatList
               data={textInput ? filteredData : data}
               renderItem={({ item }) => (
-                <TouchableOpacity
+                <Pressable
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
                   <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
                   {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
-                </TouchableOpacity>
+                </Pressable>
               )}
               keyExtractor={item => item[dropdownIdLabel].toString()}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}

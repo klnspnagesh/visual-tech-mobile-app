@@ -2,7 +2,6 @@ import React, {useRef, useState} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   Text,
   StyleSheet,
   Platform,
@@ -104,7 +103,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       transparent={true}
       visible={isVisible}
       onRequestClose={closeModal}>
-      <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
+      <Pressable style={styles.maindateView} onPress={closeModal}>
         <TouchableWithoutFeedback>
           <View style={styles.mainView}>
             <View style={styles.modalView}>
@@ -145,7 +144,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
             </View>
           </View>
         </TouchableWithoutFeedback>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };

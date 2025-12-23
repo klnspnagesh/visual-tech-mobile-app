@@ -2,9 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
-  Image,
   Alert,
   Pressable,
   Platform,
@@ -23,25 +21,15 @@ import {
 import {
   ADDEQUIPMENT,
   CREATEEQUIPMENT,
-  ENTERPIN,
   DocumentPickerTabs,
-  EQUIPMENT,
   Status,
-  TOP_TABS_NAVIGATION,
-  WINDOWWIDTH,
-  WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import SoStatusModal from './SoStatusModal';
-import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
-import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
-import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusUpdateModal';
-import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
-import Strings from '../../utils/Strings';
 import {generateUuidGlobal} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -61,9 +49,7 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import Back_Btn from '../../assets/Images/Backimg.png';
-import Edit_Icon from '../../assets/Images/EditIcon.png';
-import Add_Icon from '../../assets/Images/Addimg.png';
+
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
@@ -417,9 +403,9 @@ const EquipDynamicHeader = ({
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
-            <TouchableOpacity testID='EquipIcon' onPress={handleBackButton}>
+            <Pressable testID='EquipIcon' onPress={handleBackButton}>
               <ArrowIcon width={28} height={28} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
           <View style={styles.titleView}>
             <View
@@ -453,7 +439,7 @@ const EquipDynamicHeader = ({
               {route?.pageName === 'equipmentList' ||
               route?.pageName === 'equipment' ? (
                 <View style={styles.Addbutton}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       if (navigateToDuplicateScreen === true) {
                         SubNavigation({
@@ -506,31 +492,31 @@ const EquipDynamicHeader = ({
                       }
                     }}>
                     <AddIcon height={28} width={28} />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               ) : (
                 statusData?.complete_status != 1 &&
                 scrName && (
-                  <TouchableOpacity testID={EquipmentTestIds.equipmentEdit}
+                  <Pressable testID={EquipmentTestIds.equipmentEdit}
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
+                  </Pressable>
                 )
               )}
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <TouchableOpacity testID={EquipmentTestIds.equipHeaderAttachAddIcon} onPress={handleAttachModal}>
+                <Pressable testID={EquipmentTestIds.equipHeaderAttachAddIcon} onPress={handleAttachModal}>
                   <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                </Pressable>
               )}
             </View>
           </View>
         </View>
 
         <View style={styles.eqinfoDetails}>
-          <TouchableOpacity
+          <Pressable
             testId={EquipmentTestIds.equipHeaderCustName}
             onPress={() => {
               let params = route.params ? route?.params : route;
@@ -552,7 +538,7 @@ const EquipDynamicHeader = ({
                 custNameFromdb?.name ||
                 route?.params?.custName}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={[styles.bottomLine]} />
