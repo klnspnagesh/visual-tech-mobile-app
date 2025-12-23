@@ -1,5 +1,5 @@
-import React, {useState, useEffect, useRef, use} from 'react';
-import {StyleSheet, Text, Alert, View} from 'react-native';
+import React, {useState, useEffect, useRef,} from 'react';
+import {StyleSheet, Text, Alert, View, BackHandler, Platform} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -51,6 +51,8 @@ const PdfComView = ({route, navigation}) => {
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const [filedPath, setFiledPath] = useState(null);
   const readerRef = useRef();
+  const pendingNavigationRef = useRef(null);
+  const allowNavigationRef = useRef(false);
   const [loading, setLoading] = React.useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [showMessage, setShowMessage] = React.useState('');
@@ -64,7 +66,9 @@ const PdfComView = ({route, navigation}) => {
 
   useEffect(() => {
     const filePath = route?.params?.filePath;
-
+    navigation.setOptions({
+      gestureEnabled: false,
+    });
     if (filePath) {
       setFiledPath(filePath);
     } else {
@@ -111,13 +115,34 @@ const PdfComView = ({route, navigation}) => {
   //   } catch (error) {}
   // };
 
+  const onAndroidBackPress = () => {
+    handleBackButton();
+    return true;
+  };
+
+  useEffect(() => {
+    let backHandler;
+
+    // ANDROID
+    if (Platform.OS === 'android') {
+      backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onAndroidBackPress
+      );
+    }
+    return () => {
+      backHandler?.remove();
+    };
+  }, []);
+
+
   const onPageChanged = pageIndex => {};
 
   const saveDocument = async () => {
     // const result = await readerRef.current?.save();
-    navigation.setOptions({
-      gestureEnabled: false,
-    });
+    // navigation.setOptions({
+    //   gestureEnabled: false,
+    // });
     setLoading(true);
     setTimeout(async () => {
       await updateDatabaseFields();
@@ -840,14 +865,15 @@ const PdfComView = ({route, navigation}) => {
 
         await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
         fetchWorkflows(MathTruncHandler(workorder));
+        allowNavigationRef.current = true;
         navigation.goBack();
       }
     } catch (error) {
     } finally {
       setLoading(false);
-      navigation.setOptions({
-      gestureEnabled: true,
-    });
+    //   navigation.setOptions({
+    //   gestureEnabled: true,
+    // });
     }
   };
 
@@ -1494,6 +1520,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
   };
 
   const handleBackButton = async () => {
+    if (discardModalVisible || loading) return;
     if (route?.params?.action === 'view') {
       return handleBackNavigation();
     }
@@ -1507,8 +1534,16 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   const handleBackNavigation = () => {
     setDiscardModalVisible(false);
+    allowNavigationRef.current = true;
+    if (pendingNavigationRef.current) {
+     const action = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    navigation.dispatch(action);
+  } else {
     navigation.goBack();
+  }
     // saveFlagForTabRender(true);
+    allowNavigationRef.current = false;
   };
 
   const closeMessageModal = () => {
@@ -1517,6 +1552,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
   }
 
   const closeDiscardModal = () => {
+    pendingNavigationRef.current = null;
     setDiscardModalVisible(false);
   };
 
@@ -1537,6 +1573,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           : 'Pdf Screen'
         }
         onBackPress={handleBackButton}
+        loading={loading}
       />
       <CPDFReaderView
         ref={readerRef}
