@@ -31,7 +31,7 @@ import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
+import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
 import {CustomerSearchOptions, Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
@@ -202,11 +202,13 @@ const loadMoreCustomers = async () => {
       // setLoading(true);
       setOnCustomerPress(true);
       const custResponse = await customerInsertInLocalServer(item);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
       const updated_customer = {
         ...item,
         customer_id: custResponse?.customer_id,
         interface_number: custResponse?.interface_number,
         contact_id: custResponse?.contact_id,
+        sponsor_id: loggedInSponsor
       }
       const exists = await customerExistorNot(updated_customer);
       await insertOneCustomerOnSelect(updated_customer);
