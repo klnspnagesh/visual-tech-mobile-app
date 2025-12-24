@@ -4,8 +4,9 @@ import { WorkflowsTestIds } from "../../../../../utils/AutomationTestId";
 import WoStatusUpdateModal2 from "../../../WorkFlowModals/WoStatusUpdateModal2";
 import { useFontSize } from "../../../../../components/FontSizeContext";
 import { WorkFlowStyles } from "../../../WorkFlowStyles";
-import { Status } from "../../../../../utils/constants";
+import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
 import { FlexProps, increaseIconSize } from "../../../../../utils/Values";
+import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 
 function WorkflowFooterSection({
   workflows,
@@ -15,13 +16,16 @@ function WorkflowFooterSection({
   handleWoStatusFun,
 }) {
     const { fontSize, iconSize } = useFontSize();
+    const {statusData,showHideFields} = useTabData();
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
     if (!workflows || workflows.length === 0) return null;
-
-    const isCompleted = jobStatus === Status.COMPLETED;
+    const statusPreference =
+              showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
+    const isCompleted = statusData?.complete_status == 1;
 
   return (
-    <>     
+    <> 
+    {statusPreference?.view &&   
     <View
       pointerEvents={isCompleted ? Status.NONE : Status.AUTO}
     >
@@ -47,6 +51,7 @@ function WorkflowFooterSection({
 
       <View style={WorkFlowStyles.bottomView} />
     </View>
+    }
      {workFlowStatusModalVisible && (
           <WoStatusUpdateModal2
             modalVisible={workFlowStatusModalVisible}

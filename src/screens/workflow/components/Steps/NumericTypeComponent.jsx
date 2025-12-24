@@ -129,10 +129,11 @@ const NumericTypeComponent = ({item, route, sono , navigation,
 
     const isFocused = focusedIdsRef.current.has(id);
 
-    if (!isFocused && serverNote && serverNote !== buf) {
-      inputBuffer.current[id] = serverNote;
-      return serverNote;
-    }
+    // if (!isFocused && serverNote && serverNote !== buf) {
+    //   console.log('hiiiiiiiiiiiii')
+    //   inputBuffer.current[id] = serverNote;
+    //   return serverNote;
+    // }
 
     return buf ?? serverNote ?? '';
   };
@@ -548,6 +549,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             phoneNumber: inputErrors?.phoneNumberInput,
           }));
           errors = false;
+          inputBuffer.current[String(newitem?.workorder_step_id ?? '')] = input;
           input = '';
         } else {
           setGenericFieldError(prev => ({
@@ -570,6 +572,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             email: inputErrors?.emailInput,
           }));
           errors = false;
+          inputBuffer.current[String(newitem?.workorder_step_id ?? '')] = input;
           input = '';
         } else {
           setGenericFieldError(prev => ({
@@ -595,7 +598,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         }
   
         if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
-          if (max < min) {
+          if (max <= min) {
             setShowMessage('Max value must be greater than min value.');
             setMessageModalVisible(true);
             return;
@@ -1469,11 +1472,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           )
                           : (
                             <TouchableOpacity
-                              activeOpacity={0.8}
-                              onPress={() => {
-                                Keyboard.dismiss();
-                                setSeperateTimeModalIsVisible(true);
-                              }}
+                            onPress={() => {
+                              Keyboard.dismiss();
+                              setSeperateTimeModalIsVisible(true);
+                            }}
+                            activeOpacity={0.8}
                             >
                               <TextInput
                                 style={WorkFlowStyles.txtInptStyle4(true)}
@@ -1875,7 +1878,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
               : selectedSepTime
           }
           onConfirm={selectedSeperateTimeFun}
-          display="spinner"
           onCancel={() => {
             setSeperateTimeModalIsVisible(false);
           }}
@@ -1907,6 +1909,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     // letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.black
   },
   selectStartDataTxtColor: {
     color: "#CCC"
@@ -1946,6 +1949,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.black
   },
   selectStartTimeMedium: {
     fontSize: 15,
@@ -2065,7 +2069,7 @@ const styles = StyleSheet.create({
       ? 'none' : 'flex',
   }),
   timeFrameInnerView: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  timerFrameText: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO },
+  timerFrameText: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: Colors.black },
   timeFrameTextwithColor: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' },
   betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM, },
   rowGap: { flexDirection: 'row', gap: 12 },
