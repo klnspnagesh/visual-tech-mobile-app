@@ -464,28 +464,36 @@ const expandAllCustomersHandle = () => {
  
  
 const renderNameView = useCallback(
-  (item) => (
-    <View
-      style={[
-        styles.nameView,
-        {
-          width : orientation === Varaitions.LANDSCAPE
-              ? (WINDOWHEIGHT * 0.9)-100
-              : WINDOWWIDTH-60
-        }
-      ]}
-    >
-      <Text numberOfLines={1} style={styles.title1(fontSize)}>
-        {item?.name}{item?.interface_number && (
-        <Text numberOfLines={1} style={styles.title2(fontSize)}>
-          ({item?.interface_number})
-        </Text>
-      )}
-      </Text> 
-    </View>
-  ),
+  (item) => {
+    const containerWidth =
+      orientation === Varaitions.LANDSCAPE
+        ? WINDOWHEIGHT * 0.9 - 100
+        : WINDOWWIDTH - 60;
+ 
+    return (
+      <View style={[styles.nameView, { width: containerWidth }]}>
+        <View style={styles.nameSubView}>
+          {/* NAME */}
+          <Text
+            numberOfLines={1}
+            style={[styles.title1(fontSize), { maxWidth: containerWidth - 80 }]}
+          >
+            {item?.name}
+          </Text>
+ 
+          {/* INTERFACE NUMBER */}
+          {item?.interface_number ? (
+            <Text numberOfLines={1} style={styles.title2(fontSize)}>
+              ({item?.interface_number})
+            </Text>
+          ) : null}
+        </View>
+      </View>
+    );
+  },
   [orientation, fontSize, isTablet]
 );
+ 
  
  
  
@@ -678,12 +686,18 @@ nameView: {
  alignSelf:'center',
   height: 30,
 },
-title1: fontSize => ({
+nameSubView: {
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+title1: (fontSize, containerWidth) => ({
   color: Colors.black3,
   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   fontFamily: FontsFamily.SOFIAPROBOLD,
   flexShrink: 1,
+  maxWidth: containerWidth - 80,
 }),
+
  
 title2: fontSize => ({
   fontFamily: FontsFamily.SOFIAPROBOLD,

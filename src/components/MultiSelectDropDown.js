@@ -23,6 +23,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import CloseMainIcon from '../assets/Images/CloseMain.svg';
 import SaveIcon from '../assets/Images/save.svg';
+import { HandleModeChange } from '../utils/OrientationChange';
+import { Varaitions } from '../utils/constants';
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
     return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
@@ -67,6 +69,7 @@ const MultiSelectDropDown = forwardRef(
     const [selectedItems, setSelectedItems] = useState([]);
     const [savedSelectedItems, setSavedSelectedItems] = useState([]);
     const iconSizeValue = increaseIconSize(20, iconSize);
+      const orientation = HandleModeChange();
 
 
 
@@ -175,9 +178,10 @@ const MultiSelectDropDown = forwardRef(
           </Text>
         )}
         <Pressable
-          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
+          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled,orientation)}
           onPress={dropDownHandler}
           disabled={handleDropdown ? false : pointerEvents}
+         
         >
           <TextInput
             onLayout={onLayout}
@@ -208,12 +212,13 @@ const MultiSelectDropDown = forwardRef(
           <Pressable
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
-            style={{ marginRight: 10 }}
+             style={{paddingRight:orientation === Varaitions.LANDSCAPE ? 8 : 4}}
           >
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
               size={increaseFontSize(IconSizes.VERYSMALL, iconSize)}
+ 
             />
           </Pressable>
         </Pressable>
@@ -338,14 +343,15 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
-  textInputContainer: (isHighlight, handleDropdown, isDisabled) => ({
+  textInputContainer: (isHighlight, handleDropdown, isDisabled,orientation) => ({
+   
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
-    paddingHorizontal: 4,
+paddingHorizontal:4,
     backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
