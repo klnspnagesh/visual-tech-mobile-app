@@ -1,8 +1,7 @@
-import React, {useState, useEffect, useRef, use} from 'react';
-import {StyleSheet, Text, Alert, View} from 'react-native';
+import React, {useState, useEffect, useRef} from 'react';
+import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
@@ -17,7 +16,6 @@ import {
 } from '../services/Uuid';
 import {ContentTypes, notesTagsTypes} from '../utils/constants';
 import CommonHeader from '../utils/CommonHeader';
-import {useTabData} from '../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../components/atoms/useIsConnected';
 import {
   PostAttachMediaAsync,
@@ -25,7 +23,7 @@ import {
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
-import {getStepComplete, updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
@@ -51,6 +49,8 @@ const PdfComView = ({route, navigation}) => {
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const [filedPath, setFiledPath] = useState(null);
   const readerRef = useRef();
+  const pendingNavigationRef = useRef(null);
+  const allowNavigationRef = useRef(false);
   const [loading, setLoading] = React.useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [showMessage, setShowMessage] = React.useState('');
@@ -64,7 +64,9 @@ const PdfComView = ({route, navigation}) => {
 
   useEffect(() => {
     const filePath = route?.params?.filePath;
-
+    navigation.setOptions({
+      gestureEnabled: false,
+    });
     if (filePath) {
       setFiledPath(filePath);
     } else {
@@ -102,22 +104,34 @@ const PdfComView = ({route, navigation}) => {
     }
   };
 
-  // const initialize = async () => {
-  //   try {
-  //     const result = await ComPDFKit.init_(
-  //       'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
-  //     );
-  //     setIsInitialized(true);
-  //   } catch (error) {}
-  // };
+  const onAndroidBackPress = () => {
+    handleBackButton();
+    return true;
+  };
+
+  useEffect(() => {
+    let backHandler;
+
+    // ANDROID
+    if (Platform.OS === 'android') {
+      backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onAndroidBackPress
+      );
+    }
+    return () => {
+      backHandler?.remove();
+    };
+  }, []);
+
 
   const onPageChanged = pageIndex => {};
 
   const saveDocument = async () => {
     // const result = await readerRef.current?.save();
-    navigation.setOptions({
-      gestureEnabled: false,
-    });
+    // navigation.setOptions({
+    //   gestureEnabled: false,
+    // });
     setLoading(true);
     setTimeout(async () => {
       await updateDatabaseFields();
@@ -840,14 +854,15 @@ const PdfComView = ({route, navigation}) => {
 
         await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
         fetchWorkflows(MathTruncHandler(workorder));
+        allowNavigationRef.current = true;
         navigation.goBack();
       }
     } catch (error) {
     } finally {
       setLoading(false);
-      navigation.setOptions({
-      gestureEnabled: true,
-    });
+    //   navigation.setOptions({
+    //   gestureEnabled: true,
+    // });
     }
   };
 
@@ -1494,6 +1509,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
   };
 
   const handleBackButton = async () => {
+    if(discardModalVisible || loading) return;
     if (route?.params?.action === 'view') {
       return handleBackNavigation();
     }
@@ -1507,8 +1523,16 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   const handleBackNavigation = () => {
     setDiscardModalVisible(false);
-    navigation.goBack();
+    allowNavigationRef.current = true;
+    if (pendingNavigationRef.current) {
+     const action = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    navigation.dispatch(action);
+    } else {
+      navigation.goBack();
+    }
     // saveFlagForTabRender(true);
+    allowNavigationRef.current = false;
   };
 
   const closeMessageModal = () => {
@@ -1517,6 +1541,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
   }
 
   const closeDiscardModal = () => {
+    pendingNavigationRef.current = null;
     setDiscardModalVisible(false);
   };
 
@@ -1537,6 +1562,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           : 'Pdf Screen'
         }
         onBackPress={handleBackButton}
+        loading={loading}
       />
       <CPDFReaderView
         ref={readerRef}

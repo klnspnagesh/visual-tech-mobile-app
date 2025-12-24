@@ -1614,8 +1614,8 @@ const scheduledTimeFun = () => {
         reason: data['reason'],
         description: data['description'],
       }));
-    } catch (e) {
-      console.error('AI error:', e);
+    } catch (errorMessage) {
+      Alert.alert('AI Error', JSON.stringify(errorMessage));
     } finally {
       setaiLoading(false); // Hide loader after response/error
     }

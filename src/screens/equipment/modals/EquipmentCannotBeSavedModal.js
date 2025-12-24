@@ -47,36 +47,7 @@ const EquipmentCannotBeSavedModal = ({
     setEquipObj(equipObj);
     onClose();
 
-    if (route?.params?.type === 'Edit' && screen !== 'Duplicate_Equipment') {
-      SubNavigation({
-        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
-        screen: Strings.EQUIPMENT_INFO,
-        navigation: navigation,
-        params: {
-          custNo: route?.params?.custNo,
-          equipmentName: equipObj?.equipment_type,
-          equipmentId: equipObj?.equipment_id,
-          id: equipObj?.id,
-          route: route,
-          equipObj: equipObj,
-          editable: false,
-          sono: route?.params?.sono,
-          pageName: route?.params?.pageName,
-          interfacenumber: route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          jobStatus: route?.params?.jobStatus
-            ? route?.params?.jobStatus
-            : route?.params?.status,
-          custName: route?.params?.custName
-            ? route?.params?.custName
-            : route.params.customerName,
-          route: route?.params,
-          from_screen: route?.params?.from_screen,
-        },
-      });
-    } else {
       navigation.goBack();
-    }
   };
 
   return (

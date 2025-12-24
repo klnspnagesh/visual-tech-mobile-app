@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Keyboard, Platform } from 'react-native'
-import React, { useState, useRef, useCallback } from 'react'
+import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import CheildIcon from '../../../../assets/Images/Cheild.svg';
@@ -21,7 +21,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import CustomCalendarModal from '../../WorkFlowModals/CustomCalendarModal';
-import { NonRequiredStepRules } from '../../NonRequiredStepRules';
+import { checkStepRules } from '../../CheckStepRules';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { updateLocalDbWorkOrderStep, UpdateWorkorderstepsInput } from '../../../../services/WorkFlowService';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
@@ -42,34 +42,57 @@ const NumericTypeComponent = ({item, route, sono , navigation,
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);  
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
-  const [localDateAndTime, setLocalDateAndTime] = useState(() => {
-        const isValid =
-          (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date' ||
-            item?.numeric_unit === 'Timeframe') &&
-          item?.numeric_unit !== 'Day of the week selection' &&
-          item?.numeric_unit !== 'Month' &&
-          item?.numeric_unit !== 'Day' &&
-          typeof item?.content_note === 'string';
-    
-        try {
-          const content = item?.content_note?.split(',');
-          return isValid
-            ? item?.numeric_unit === 'Timeframe'
-              ? {
-                selectedStartTime: content[0] ? content[0]?.split('-') : '',
-                selectedEndTime: content[1] ? content[1]?.split('-') : '',
-              }
-              : {
-                selectedStartDate: content[0] ? content[0] : '',
-                selectedEndDate: content[1] ? content[1] : '',
-                selectedStartTime: content[2] ? content[2]?.split('-') : '',
-                selectedEndTime: content[3] ? content[3]?.split('-') : '',
-              }
-            : {};
-        } catch (e) {
-          return {};
-        }
-      });
+
+
+  const isValidItem = (item) =>
+    (item?.numeric_type === 'Date/Time' ||
+      item?.numeric_type === 'Date' ||
+      item?.numeric_unit === 'Timeframe') &&
+    item?.numeric_unit !== 'Day of the week selection' &&
+    item?.numeric_unit !== 'Month' &&
+    item?.numeric_unit !== 'Day' &&
+    typeof item?.content_note === 'string';
+
+  const parseContentNote = (item) => {
+    if (!isValidItem(item)) return {};
+
+    const content = (item?.content_note || '').split(',');
+    if (item?.numeric_unit === 'Timeframe') {
+      return {
+        selectedStartTime: content[0] ? content[0].split('-') : '',
+        selectedEndTime: content[1] ? content[1].split('-') : '',
+      };
+    }
+
+    return {
+      selectedStartDate: content[0] || '',
+      selectedEndDate: content[1] || '',
+      selectedStartTime: content[2] ? content[2].split('-') : '',
+      selectedEndTime: content[3] ? content[3].split('-') : '',
+    };
+  };
+
+  const shallowEqual = (a, b) => {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    const ka = Object.keys(a);
+    const kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    for (let k of ka) {
+      if (a[k] !== b[k]) return false;
+    }
+    return true;
+  };
+
+  const [localDateAndTime, setLocalDateAndTime] = useState(() => parseContentNote(item));
+
+  useEffect(() => {
+    const next = parseContentNote(item);
+    if (!shallowEqual(localDateAndTime, next)) {
+      setLocalDateAndTime(next);
+    }
+  }, [item?.content_note]);
+
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] = useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] = useState(false);
@@ -151,7 +174,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
         const hasBothParts =
           parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
         stepComplete = hasBothParts
-          ? NonRequiredStepRules(stepUpdate)
+          ? checkStepRules({item: stepUpdate, autoCheck: true})
             ? 1
             : 0
           : 0;
@@ -168,25 +191,25 @@ const NumericTypeComponent = ({item, route, sono , navigation,
           isValid = emailValidation(stepUpdate?.content_note);
         }
 
-        const isChecked = NonRequiredStepRules(stepUpdate);
+        const isChecked = checkStepRules({item: stepUpdate, autoCheck: true});
 
         stepComplete =
           contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
       }
       else if (
-        item?.numeric_unit === 'Date Range' ||
-        (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time') ||
-        item?.numeric_unit === 'Timeframe'
+        stepUpdate?.numeric_unit === 'Date Range' ||
+        (stepUpdate?.numeric_type === 'Date/Time' && stepUpdate?.numeric_unit === 'Time') ||
+        stepUpdate?.numeric_unit === 'Timeframe'
       ) {
-        const parts = (item?.content_note).split(',');
+        const parts = (stepUpdate?.content_note).split(',');
         const hasEmptyValue = parts?.some(p => p?.trim() === '');
-        stepComplete = hasEmptyValue
+          stepComplete = hasEmptyValue
           ? 0
-          : NonRequiredStepRules(stepUpdate)
+          : checkStepRules({item: stepUpdate, autoCheck: true})
             ? 1
             : 0;
       } else {
-        stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
+        stepComplete = checkStepRules({item: stepUpdate, autoCheck: true}) ? 1 : 0;
       }
       // item.step_complete = stepComplete;
         await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
@@ -311,9 +334,8 @@ const NumericTypeComponent = ({item, route, sono , navigation,
           ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
           : '');
       }
-      
-      item.content_note = contents;
-      addinputFunction(item, contents, '');
+      // item.content_note = contents;
+      addinputFunction({...item, content_note: contents}, contents, '');
       setStartDateModalIsVisible(false);
     };
 
@@ -403,8 +425,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             : '');
         }
     
-        item.content_note = contents;
-        addinputFunction(item, contents, '');
+        // item.content_note = contents;
+        addinputFunction({...item, content_note: contents}, contents, '');
         setEndDateModalIsVisible(false);
       };
 
@@ -471,7 +493,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     let input = inpttext ?? '';
 
     setGenericFieldError({ phoneNumber: '', email: '' });
-
     // Phone number formatting
     if (newitem?.numeric_unit === 'Phone number input') {
       const cleaned = input.replace(/\D/g, '');
@@ -518,10 +539,9 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       ) {
         if (input.length > 12) {
           input = input.slice(0, 12);
-          item.content_note = input;
+          // item.content_note = input;
         }
-        
-        const isValid = await mobileNumberValidation(input);
+        const isValid = await mobileNumberValidation(input.replace(/-/g, ''));
         if (input.trim() !== '' && !isValid) {
           setGenericFieldError(prev => ({
             ...prev,
@@ -563,7 +583,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         item?.numeric_type === 'General Fields' &&
         item?.numeric_unit === 'Max/Min input'
       ) {
-        const parts = (item?.content_note || '').split('-');
+        const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
         const min = parseFloat(parts[0]);
         const max = parseFloat(parts[1]);
   
@@ -582,7 +602,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
           }
         }
       }
-  
       if (errors === false) {
         const uuidNo = await generateUuidGlobal();
         addinputFunction(item, input, extra, uuidNo);
@@ -1498,11 +1517,14 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 );
                               }}
                               value={
-                                inputBuffer.current[item.workorder_step_id] ?? ((item?.content_note || '').split('-')[0] || '')
+                                (inputBuffer.current[item.workorder_step_id] || item?.content_note || '').split('-')[0] || ''
                               }
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
+                              returnKeyType="done"
+                              submitBehavior="submit"
+                              onSubmitEditing={() => Keyboard.dismiss()}
                             />
                           </View>
                           <View
@@ -1532,11 +1554,14 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 );
                               }}
                               value={
-                                inputBuffer.current[item.workorder_step_id] ?? ((item?.content_note || '').split('-')[1] || '')
+                                (inputBuffer.current[item.workorder_step_id] || item?.content_note || '').split('-')[1] || ''
                               }
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
+                              returnKeyType="done"
+                              submitBehavior="submit"
+                              onSubmitEditing={() => Keyboard.dismiss()}
                             />
                           </View>
                         </View>
