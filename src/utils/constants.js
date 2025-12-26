@@ -460,6 +460,19 @@ export const allReasonsAsssignArr = async data => {
 export const allWorkOrderTypesAssignArr = async data => {
   all_WorkOrdertypes = [...data];
 };
+
+export const allCountriesAssignArr = async data => {
+  all_Countries = [...data];
+};
+
+
+export const allCitiesAssignArr = async data => {
+  all_Cities = [...data];
+};
+
+export const allStatesAssignArr = async data => {
+  all_States = [...data];
+};
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';

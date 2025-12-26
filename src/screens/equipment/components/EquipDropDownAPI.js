@@ -4,13 +4,13 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  GETALLCITIES,
-  GETALLCOUNTRIES,
-  GETALLSTATES,
   GETEQUIPMENTMANUF_TYPE,
   TOKEN,
   allCallTypesAssignArr,
+  allCitiesAssignArr,
+  allCountriesAssignArr,
   allReasonsAsssignArr,
+  allStatesAssignArr,
   allStatusAssignArr,
   allWorkOrderTypesAssignArr,
   equipmentAssignArr,
@@ -23,64 +23,32 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import Environment from '../../../config/Environment';
 import Strings from '../../../utils/Strings';
 
+
 export const localEquipAndManufactureTypes = async manufactureTypes => {
   if (manufactureTypes === undefined) {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
     const token = await getUserFromStorageAsync(TOKEN);
-//     try {
-//       if (isConnected) {
-//         const res = await RNFetchBlob.config({
-//           trusty: true,
-//         })
-//           .fetch(
-//             APIMETHODS.GET,
-//             Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
-//             {
-//               'Content-Type': CONTENT_TYPE,
-//               Accept: ACCEPT,
-//               Authorization: `${BEARER_VALUE} ${token}`,
-//             },
-//           )
-//           .then(resp => resp.json())
-//           .then(resJson => {
-//             return resJson;
-//           })
-//           .catch(_err => {});
-//         // await equipmentAssignArr(res.data[0]?.objects);
-//         // await manufactureAssignArr(res.data[1]?.objects);
-// console.log(res,'sdmfskdjfhskdj')
-//         await insertOrReplaceBulkObjects(res.data[0]);
-//         return res;
-//       }
-//     } 
-try {
-  if (isConnected) {
-    const res = await RNFetchBlob.config({ trusty: true })
-      .fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
-        },
-      )
-      .then(resp => resp.json());
+    try {
+      if (isConnected) {
+        const res = await RNFetchBlob.config({ trusty: true })
+          .fetch(
+            APIMETHODS.GET,
+            Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
+            {
+              'Content-Type': CONTENT_TYPE,
+              Accept: ACCEPT,
+              Authorization: `${BEARER_VALUE} ${token}`,
+            },
+          )
+          .then(resp => resp.json());
 
+        await insertOrReplaceBulkObjects(res.data);
 
-    const EXCLUDED_TABLES = ['city', 'state', 'country'];
-
-    const filteredData = res?.data?.filter(
-      item => !EXCLUDED_TABLES.includes(item?.tableName?.toLowerCase())
-    );
-
-    await insertOrReplaceBulkObjects(filteredData);
-
-    return res;
-  }
-} 
-catch (error) {
+        return res;
+      }
+    }
+    catch (error) {
       throw error;
     }
   } else {
@@ -89,134 +57,6 @@ catch (error) {
   }
 };
 
-
-export const getAllcountries = async countryTypes => {
-  if (countryTypes === undefined) {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-
-    const token = await getUserFromStorageAsync(TOKEN);
-    try {
-      if (isConnected) {
-        const res = await RNFetchBlob.config({
-          trusty: true,
-        })
-          .fetch(
-            APIMETHODS.GET,
-              Environment.middleWareUrl  + GETALLCOUNTRIES,
-            {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${token}`,
-            },
-          )
-          .then(resp => resp.json())
-          .then(resJson => {
-            console.log(resJson,'resJsonresJsoncountries')
-            return resJson;
-          })
-          .catch(_err => {});
-        // await equipmentAssignArr(res.data[0]?.objects);
-        // await manufactureAssignArr(res.data[1]?.objects);
-        const countryTable = {
-          tableName : 'country',
-          objects: res
-        }
-       await insertOrReplaceBulkObjects(countryTable);
-        return res;
-      }
-    } catch (error) {
-      console.log(error,'errorerrorerror')
-      throw error;
-    }
-  } else {
-    // await manufactureAssignArr([]);
-    // await insertOrReplaceBulkObjects(manufactureTypes);
-  }
-};
-
-
-export const getAllStates = async allStates => {
-  if (allStates === undefined) {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-
-    const token = await getUserFromStorageAsync(TOKEN);
-    try {
-      if (isConnected) {
-        const res = await RNFetchBlob.config({
-          trusty: true,
-        })
-          .fetch(
-            APIMETHODS.GET,
-                Environment.middleWareUrl + GETALLSTATES,
-            {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${token}`,
-            },
-          )
-          .then(resp => resp.json())
-          .then(resJson => {
-            console.log(resJson,'STATES')
-            return resJson;
-          })
-          .catch(_err => {});
-        const stateTable = {
-          tableName : 'state',
-          objects:res
-        }
-         await insertOrReplaceBulkObjects(stateTable);
-        return res;
-      }
-    } catch (error) {
-      throw error;
-    }
-  } else {
-    // await manufactureAssignArr([]);
-    // await insertOrReplaceBulkObjects(manufactureTypes);
-  }
-};
-
-
-export const getAllCities = async allCities => {
-  if (allCities === undefined) {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-
-    const token = await getUserFromStorageAsync(TOKEN);
-    try {
-      if (isConnected) {
-        const res = await RNFetchBlob.config({
-          trusty: true,
-        })
-          .fetch(
-            APIMETHODS.GET,
-                Environment.middleWareUrl  + GETALLCITIES,
-            {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${token}`,
-            },
-          )
-          .then(resp => resp.json())
-          .then(resJson => {
-            console.log(resJson,'CITIES')
-            return resJson;
-          })
-          .catch(_err => {});
-        const cityTable = {
-          tableName: 'city',
-          objects: res
-        }
-         await insertOrReplaceBulkObjects(cityTable);
-        return res;
-      }
-    } catch (error) {
-      throw error;
-    }
-  } else {
-    // await manufactureAssignArr([]);
-    // await insertOrReplaceBulkObjects(manufactureTypes);
-  }
-};
 
 
 
@@ -329,6 +169,24 @@ export const loadAllDropdownData = async () => {
         WHERE sponsor_id = ?
         ORDER BY TRIM(work_order_type_code) ASC;
       `,
+       allCountries: `
+        SELECT *
+        FROM country
+        WHERE sponsor_id = ?
+        ORDER BY country_name  ASC;
+      `,
+      allCities: `
+        SELECT *
+        FROM city
+        WHERE sponsor_id = ?
+        ORDER BY city_name  ASC;
+      `,
+       allStates: `
+        SELECT *
+        FROM state
+        WHERE sponsor_id = ?
+        ORDER BY state_name  ASC;
+      `,
     };
 
     // Helper to execute a single query and return array
@@ -349,11 +207,14 @@ export const loadAllDropdownData = async () => {
         });
       });
 
-    const [allStatus, allCallTypes, woReasons, allWorkOrderTypes] = await Promise.all([
+    const [allStatus, allCallTypes, woReasons, allWorkOrderTypes,allCountries,allCities,allStates] = await Promise.all([
       executeQuery(queries.status),
       executeQuery(queries.callTypes),
       executeQuery(queries.woReasons),
       executeQuery(queries.workOrderTypes),
+      executeQuery(queries.allCountries),
+      executeQuery(queries.allCities),
+      executeQuery(queries.allStates),
     ]);
 
     // Assign globally (if needed)
@@ -362,12 +223,101 @@ export const loadAllDropdownData = async () => {
       allCallTypesAssignArr(allCallTypes),
       allReasonsAsssignArr(woReasons),
       allWorkOrderTypesAssignArr(allWorkOrderTypes),
+      allCountriesAssignArr(allCountries),
+      allCitiesAssignArr(allCities),
+      allStatesAssignArr(allStates),
+  
     ]);
-
-    return { allStatus, allCallTypes, woReasons, allWorkOrderTypes };
+    return { allStatus, allCallTypes, woReasons, allWorkOrderTypes,allCountries,allCities,allStates };
     
   } catch (error) {
     console.error('Error loading dropdown data:', error);
     throw error;
   }
+};
+
+
+export const getStatesByCountry = (countryId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM state WHERE country_id = ?`,
+        [countryId],
+        (_, results) => {
+          let temp = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            temp.push(results.rows.item(i));
+          }
+          resolve(temp);
+        },
+        (error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+
+
+export const getCitiesByStateId = (stateId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        "SELECT * FROM city WHERE state_id = ?", 
+        [stateId],
+        (tx, results) => {
+          let cityArray = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            cityArray.push(results.rows.item(i));
+          }
+          resolve(cityArray);
+        },
+        error => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
+export const getCountryById = (countryId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM country WHERE country_id = ?`,
+        [countryId],
+        (_, results) => {
+          let temp = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            temp.push(results.rows.item(i));
+          }
+          resolve(temp);
+        },
+        (error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const getStateById = (stateId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        "SELECT * FROM state WHERE state_id = ?",
+        [stateId],
+        (tx, results) => {
+         let temp = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            temp.push(results.rows.item(i));
+          }
+          resolve(temp);
+        },
+        error => reject(error)
+      );
+    });
+  });
 };

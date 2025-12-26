@@ -2,25 +2,20 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
-  Image,
   TextInput,
   TouchableWithoutFeedback,
   Alert,
   InteractionManager,
   useWindowDimensions,
   Platform,
-  KeyboardAvoidingView,
   Keyboard,
   StyleSheet,
   Linking,
-  ActivityIndicator,
   Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import UserAvatar from 'react-native-user-avatar';
 import {
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
@@ -57,7 +52,6 @@ import { EventRegister } from 'react-native-event-listeners';
 import CreateContactModal from './CreateContactModal';
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 
-import { WoDetailsStyles } from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
 import {
@@ -72,9 +66,10 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 import {
-  getAllCities,
-  getAllcountries,
-  getAllStates,
+  getCitiesByStateId,
+  getCountryById,
+  getStateById,
+  getStatesByCountry,
   loadAllDropdownData,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
@@ -83,22 +78,17 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import Colors from '../../../../utils/Colors';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
-import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import { GoogleGenAI } from '@google/genai';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
-import MoleculeIcon from '../../../../assets/Images/Molecule.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import ListIcon from '../../../../assets/Images/list.svg';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
-import ChatIcon from '../../../../assets/Images/chat.svg';
-import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
-import CustomIcon from '../../../../components/atoms/CustomIcon';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
@@ -108,7 +98,6 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import CustomAddressField from './CustomCreateUIComponents/CustomAddressField';
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -125,40 +114,38 @@ let previousDate = new Date();
 
 const CreateWorkOrderUi = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
-  const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
-  const [AddFieldsExpanded, setAddFieldsExpanded] = React.useState(true);
-  const [isVisible, setVisible] = React.useState(false);
-  const [dataChanged, setdataChanged] = React.useState(false);
-  const [getAddFields, setgetAddFields] = React.useState([]);
-  const [getWoType, setgetWoType] = React.useState([]);
-  const [statusType, setstatusType] = React.useState([]);
-  const [woCallType, setwoCallType] = React.useState([]);
-    const [woReasonType, setwoReasonType] =  
-    React.useState([]);
-  const [customername, setcustomerName] = React.useState('');
-  const [Technicianname, setTechnicianName] = React.useState('');
-  const [customerContact, setcustomerContact] = React.useState('');
-  const [spinnerSave, setSpinnerSave] = React.useState(false);
+  const [InfoViewExpanded, setInfoViewExpanded] = useState(true);
+  const [ContactsViewExpanded, setContactsViewExpanded] = useState(true);
+  const [AddFieldsExpanded, setAddFieldsExpanded] = useState(true);
+  const [isVisible, setVisible] = useState(false);
+  const [dataChanged, setdataChanged] = useState(false);
+  const [getAddFields, setgetAddFields] = useState([]);
+  const [getWoType, setgetWoType] = useState([]);
+  const [statusType, setstatusType] = useState([]);
+  const [woCallType, setwoCallType] = useState([]);
+  const [woReasonType, setwoReasonType] = useState([]);
+  const [customername, setcustomerName] = useState('');
+  const [Technicianname, setTechnicianName] = useState('');
+  const [customerContact, setcustomerContact] = useState('');
+  const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
-  const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
-  const [StatusTypeObj, setStatusTypeObj] = React.useState({});
-  const [CallTypeObj, setCallTypeObj] = React.useState({});
-  const [ReasonTypeObj, setReasonTypeObj] = React.useState({});
-  const [CustomerId, setCustomerId] = React.useState(0);
-  const [cidNo, setCIdNo] = React.useState(null);
-  const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
-  const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
+  const [WorkOrderTypeObj, setWorkOrderTypeObj] = useState({});
+  const [StatusTypeObj, setStatusTypeObj] = useState({});
+  const [CallTypeObj, setCallTypeObj] = useState({});
+  const [ReasonTypeObj, setReasonTypeObj] = useState({});
+  const [CustomerId, setCustomerId] = useState(0);
+  const [cidNo, setCIdNo] = useState(null);
+  const [dynamicFieldErrors, setDynamicFieldErrors] = useState({});
+  const [iscontactEmpty, setiscontactEmpty] = useState(false);
   const [contData, setContData] = useState([]);
-  const [customerAllContactsList, setcustomerAllContactsList] =
-    React.useState('');
+  const [customerAllContactsList, setcustomerAllContactsList] = useState('');
   const [assignmentsarary, setassignmentsarary] = useState([]);
   const [defaultDropDownValues, setdefaultDropDownValues] = useState({});
-  const [editContactModal, setEditContactModal] = React.useState(false);
-  const [contactObj, setContactObj] = React.useState({});
-  const [inputHeight, setInputHeight] = React.useState(36);
-  const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
+  const [editContactModal, setEditContactModal] = useState(false);
+  const [contactObj, setContactObj] = useState({});
+  const [inputHeight, setInputHeight] = useState(36);
+  const [selectedAddFieldDate, setSelectedAddFieldDate] = useState({});
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
@@ -166,20 +153,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [countryArry, setCountryArry] =  useState([]);
+  const [CountryTypeObj, setCountryTypeObj] = useState({});
+  const [stateArry, setStateArry] =  useState([]);
+  const [StateTypeObj, setStateTypeObj] = useState({});
+  const [cityArry, setCityArry] =  useState([]);
+  const [CityTypeObj, setCityTypeObj] = useState({});
+
   const ContextData = WorkOrderUseContext();
-
-  const [countryArry, setCountryArry] =  React.useState([]);
-  const [CountryTypeObj, setCountryTypeObj] = React.useState({});
-
-  const [stateArry, setStateArry] =  React.useState([]);
-  const [StateTypeObj, setStateTypeObj] = React.useState({});
-
-  const [cityArry, setCityArry] =  React.useState([]);
-  const [CityTypeObj, setCityTypeObj] = React.useState({});
-
-  const [zipCodeArry, setzipCodeArryArry] =  React.useState([]);
-  const [ZipCodeTypeObj, setZipCodeTypeObj] = React.useState({});
-
  
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
@@ -621,6 +602,37 @@ const roundUpToNextHalfHour = timeString => {
     return typeObj?.work_order_type_code;
   };
 
+    const getCountryName = (field_setup, resType) => {
+    const typeObj = resType?.find(
+      item => item?.country_name === field_setup,
+    );
+    typeObj === undefined
+      ? setCountryTypeObj({})
+      : setCountryTypeObj(typeObj);
+    return typeObj?.country_name;
+  };
+
+
+      const getState = (field_setup, resType) => {
+    const typeObj = resType?.find(
+      item => item?.state_name === field_setup,
+    );
+    typeObj === undefined
+      ? setStateTypeObj({})
+      : setStateTypeObj(typeObj);
+    return typeObj?.state_name;
+  };
+   
+      const getCity = (field_setup, resType) => {
+    const typeObj = resType?.find(
+      item => item?.city_name === field_setup,
+    );
+    typeObj === undefined
+      ? setCityTypeObj({})
+      : setCityTypeObj(typeObj);
+    return typeObj?.city_name;
+  };
+
   const getStatusType = (field_setup, resType) => {
     const typeObj = resType?.find(item => item?.status === field_setup);
     typeObj === undefined ? setStatusTypeObj() : setStatusTypeObj(typeObj);
@@ -708,31 +720,26 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
 
   const getAdditionalFields = React.useCallback(async () => {
   try {
- const res = await getWoAdditionalFieldsAync();
-  const getCountries = await getAllcountries();
-  const getStates =await getAllStates();
-  const getCities =await getAllCities();
+  const res = await getWoAdditionalFieldsAync();
 
-
-  console.log(getCountries,'countries_____')
-    console.log(getStates,'states______')
- console.log(getCities,'cities_______')
-
-    // 1️⃣ Load user & dropdown data
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     const data = await loadAllDropdownData();
     const workOrderTyperes = data?.allWorkOrderTypes || [];
     const statusTypeRes = data?.allStatus || [];
     const callTyperes = data?.allCallTypes || [];
     const reasonTyperes = data?.woReasons || [];
+    const allCountries = data?.allCountries || [];
+    const allStates = data?.allStates || [];
+    const allCities = data?.allCities || [];
+
  
     setgetWoType(workOrderTyperes);
     setstatusType(statusTypeRes);
     setwoCallType(callTyperes);
     setwoReasonType(reasonTyperes);
-    setCountryArry(getCountries);
-    setStateArry(getStates);
-    setCityArry(getCities)
+    setCountryArry(allCountries);
+    setStateArry(allStates);
+    setCityArry(allCities)
 
     const defaultDuplicateStatus = statusTypeRes?.find(
       item => ['to do', 'todo'].includes(item?.status?.trim().toLowerCase()));
@@ -749,10 +756,25 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
       const resolvecallType = (field_setup) => {
       return getCallTypeName(field_setup, callTyperes);
     };
-    // getWoReasonType
+
        const resolveReasonType = (field_setup) => {
       return getWoReasonType(field_setup, reasonTyperes);
     };
+
+     const resolveCountry = (field_setup) => {
+      return getCountryName(field_setup, countryArry);
+    };
+
+
+      const resolveState = (field_setup) => {
+      return getState(field_setup, stateArry);
+    };
+
+      const resolveCity = (field_setup) => {
+      return getCity(field_setup, cityArry);
+    };
+ 
+ 
  
     
  
@@ -841,9 +863,9 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
               address: workOrderDetails.cust_address,
-              city: workOrderDetails.cust_city,
-              country: workOrderDetails.cust_country,
-              state: workOrderDetails.cust_state,
+              city: resolveCity(workOrderDetails.cust_city),
+              country: resolveCountry(workOrderDetails.cust_country),
+              state: resolveState(workOrderDetails.cust_state),
               zip_code: workOrderDetails.cust_zip_code,
               reason: resolveReasonType(workOrderDetails?.reason),
               work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
@@ -1096,6 +1118,7 @@ const handleChangeText = (value, item) => {
         : (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE)
           ? item?.edit && item?.required
           : false;
+          console.log(check,'checkcheckcheck')
     return check;
   };
 
@@ -2081,23 +2104,160 @@ const closeSyncErrorModal = () => {
 
 
 
-
-
-const handleCountrySelect = (item) => {
+const handleCountrySelect = async (item) => {
   setCountryTypeObj(item);
-
   setWorkOrderData(prev => ({
     ...prev,
     country: item?.country_name,
   }));
+  setvalidationErrors(prev => ({
+    ...prev,
+
+    country_Err: false,
+  }));
+  setdataChanged(true);
+  try {
+    const stateList = await getStatesByCountry(item?.country_id);
+    setStateArry(stateList);
+    setCityArry([]);
+    setStateTypeObj(null);
+    setCityTypeObj(null);
+  } catch (e) {
+    console.log("State fetch error:", e);
+  }
+};
+
+
+const handleStateSelect = async (item) => {
+  setStateTypeObj(item);
+  setWorkOrderData(prev => ({
+    ...prev,
+    state: item?.state_name,
+  }));
+  setvalidationErrors(prev => ({
+    ...prev,
+    state_Err: false,
+    country_Err: false,
+  }));
+  setdataChanged(true);
+  try {
+    const cityList = await getCitiesByStateId(item?.state_id);
+    setCityArry(cityList);
+    const countryList = await getCountryById(item?.country_id);
+    if (countryList?.length > 0) {
+      setCountryTypeObj(countryList[0]);
+      setWorkOrderData(prev => ({
+        ...prev,
+        country: countryList[0].country_name,
+      }));
+    }
+  } catch (err) {
+    console.log("Error fetching cities:", err);
+  }
+};
+
+
+const handleCitySelect = async (item) => {
+  setCityTypeObj(item);
+  setWorkOrderData(prev => ({
+    ...prev,
+    city: item?.city_name,
+    zip_code: item?.zip_code,
+  }));
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    country_Err: false,
+    zip_code_Err: false,
+  }));
+  setdataChanged(true);
+  try {
+    const stateList = await getStateById(item?.state_id);
+    const selectedState = stateList?.[0];
+    if (selectedState) {
+      setStateTypeObj(selectedState);
+      setWorkOrderData(prev => ({
+        ...prev,
+        state: selectedState.state_name,
+      }));
+      const countryList = await getCountryById(selectedState.country_id);
+      const selectedCountry = countryList?.[0];
+      if (selectedCountry) {
+        setCountryTypeObj(selectedCountry);
+        setWorkOrderData(prev => ({
+          ...prev,
+          country: selectedCountry.country_name,
+        }));
+      }
+    }
+  } catch (err) {
+    console.log("Error fetching state/country:", err);
+  }
+};
+
+
+const handleZipSelect = (item) => {
+  console.log('Selected zip item:', item);
+
+  setCityTypeObj(item);
+
+  setWorkOrderData(prev => ({
+    ...prev,
+    zipCode: item?.zip_code,
+  }));
 
   setvalidationErrors(prev => ({
     ...prev,
-    type_Err: false,
+    zip_code_Err: false,
+     city_Err: false,
   }));
 
   setdataChanged(true);
 };
+
+
+const handleZipBasedcityStateSelect = async (item) => {
+  setCityTypeObj(item);
+  setWorkOrderData(prev => ({
+    ...prev,
+    city: item?.city_name,
+    zip_code: item?.zip_code,
+  }));
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    country_Err: false,
+    zip_code_Err: false,
+  }));
+  setdataChanged(true);
+  try {
+    const stateList = await getStateById(item?.state_id);
+    const selectedState = stateList?.[0];
+    if (selectedState) {
+      setStateTypeObj(selectedState);
+      setWorkOrderData(prev => ({
+        ...prev,
+        state: selectedState.state_name,
+      }));
+      const countryList = await getCountryById(selectedState.country_id);
+      const selectedCountry = countryList?.[0];
+      if (selectedCountry) {
+        setCountryTypeObj(selectedCountry);
+        setWorkOrderData(prev => ({
+          ...prev,
+          country: selectedCountry.country_name,
+        }));
+      }
+    }
+  } catch (err) {
+    console.log("Error fetching state/country:", err);
+  }
+};
+
+
+
 
   return (
     <>
@@ -2164,7 +2324,7 @@ const handleCountrySelect = (item) => {
                   extraHeight={150}
                   scrollEnabled={!dropdownScrollDisable}
                   style={CreateWoUiStyles.scrollTopView}
-                  nestedScrollEnabled={!dropdownScrollDisable}
+                   nestedScrollEnabled={!dropdownScrollDisable}
                   ref={scrollRef}>
                     <TouchableWithoutFeedback>
                       <View>
@@ -2190,7 +2350,7 @@ const handleCountrySelect = (item) => {
                                 zIndex: dropdownZIndex ? 0 : 999,
                               },
                             ]}>
-                            {/* {isCustNameFieldVisible && (
+                             {isCustNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) ? 'none' : 'auto'}
@@ -2290,10 +2450,10 @@ const handleCountrySelect = (item) => {
                                   </View>
                                 </Pressable>
                               </View>
-                            )} */}
+                            )} 
 
-                            {/* Workorder name view/ */}
-                            {/* {isWoNameFieldVisible && (
+                            {/* { Workorder name view/ */} 
+                             {isWoNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ? 'none' : 'auto'}
@@ -2371,10 +2531,10 @@ const handleCountrySelect = (item) => {
                                   </View>
                                 </View>
                               </View>
-                            )} */}
+                            )} 
 
                             {/* address View */}
-                            {/* {isAddressFieldVisible && (
+                             {isAddressFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS) ? 'none' : 'auto'}
@@ -2465,7 +2625,7 @@ const handleCountrySelect = (item) => {
                                   </View>
                                 </View>
                               </View>
-                            )} */}
+                            )} 
                             <View style={{marginHorizontal:8}}>
                               {/* <CustomAddressField
                                 fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
@@ -2568,7 +2728,7 @@ const handleCountrySelect = (item) => {
                         dropdownNameLabel={
                           'country_name'
                         }
-                        isHighlight={validationErrors.type_Err}
+                        isHighlight={validationErrors.country_Err}
                         isRequired={isFieldRequired(
                           ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
                         )}
@@ -2598,18 +2758,6 @@ const handleCountrySelect = (item) => {
                           );
                         }}
                         onItemSelect={handleCountrySelect}
-                        // onItemSelect={item => {
-                        //   setCountryTypeObj(item);
-                        //   setWorkOrderData(prev => ({
-                        //     ...prev,
-                        //     country: item?.country_name,
-                        //   }));
-                        //   setvalidationErrors({
-                        //     ...validationErrors,
-                        //     type_Err: false,
-                        //   });
-                        //   setdataChanged(true);
-                        // }}
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('country_name')}
@@ -2649,7 +2797,7 @@ const handleCountrySelect = (item) => {
                         dropdownNameLabel={
                           'state_name'
                         }
-                        isHighlight={validationErrors.type_Err}
+                        isHighlight={validationErrors.state_Err}
                         isRequired={isFieldRequired(
                            ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
                         )}
@@ -2678,18 +2826,7 @@ const handleCountrySelect = (item) => {
                             dropdownRefs.state,
                           );
                         }}
-                        onItemSelect={item => {
-                          setStateTypeObj(item);
-                          setWorkOrderData(prev => ({
-                            ...prev,
-                            state: item?.state_name,
-                          }));
-                          setvalidationErrors({
-                            ...validationErrors,
-                            type_Err: false,
-                          });
-                          setdataChanged(true);
-                        }}
+                       onItemSelect={handleStateSelect}
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('state_name')}
@@ -2727,7 +2864,7 @@ const handleCountrySelect = (item) => {
                         dropdownNameLabel={
                           'city_name'
                         }
-                        isHighlight={validationErrors.type_Err}
+                        isHighlight={validationErrors.city_Err}
                         isRequired={isFieldRequired(
                            ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
                         )}
@@ -2756,18 +2893,8 @@ const handleCountrySelect = (item) => {
                             dropdownRefs.city,
                           );
                         }}
-                        onItemSelect={item => {
-                          setCityTypeObj(item);
-                          setWorkOrderData(prev => ({
-                            ...prev,
-                            city: item?.city_name,
-                          }));
-                          setvalidationErrors({
-                            ...validationErrors,
-                            type_Err: false,
-                          });
-                          setdataChanged(true);
-                        }}
+                       onItemSelect={handleCitySelect}
+
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('city_name')}
@@ -2804,7 +2931,7 @@ const handleCountrySelect = (item) => {
                         dropdownNameLabel={
                           'zip_code'
                         }
-                        isHighlight={validationErrors.type_Err}
+                        isHighlight={validationErrors.zip_code_Err}
                         isRequired={isFieldRequired(
                           'zip_code',
                         )}
@@ -2833,36 +2960,13 @@ const handleCountrySelect = (item) => {
                             dropdownRefs.zipCode,
                           );
                         }}
-                        onItemSelect={item => {
-                          setCityTypeObj(item);
-                          setWorkOrderData(prev => ({
-                            ...prev,
-                            zipCode: item?.zip_code,
-                          }));
-                          setvalidationErrors({
-                            ...validationErrors,
-                            type_Err: false,
-                          });
-                          setdataChanged(true);
-                        }}
+                        onItemSelect={handleZipBasedcityStateSelect}
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('zip_code')}
                       />
                     </View>
                   )}
-
-
-
-
-                
-
-
-
-
-
-
-
 
                             {/* //Date View  */}
                             {isWoDateFieldVisible && (

@@ -19,7 +19,6 @@ import { pick, types, isCancel } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Strings from './Strings';
 import WorkOrderErrorModal from '../screens/workorder/workorder/modals/WorkOrderErrorModal';
- 
 const ReportBug = ({ navigation }) => {
   const orientation = HandleModeChange();
   const [summary, setSummary] = useState('');
@@ -32,11 +31,11 @@ const ReportBug = ({ navigation }) => {
   const [summaryError, setSummaryError] = useState(false);
   const [descriptionError, setDescriptionError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
- 
+
   const [errorModal, setErrorModal] = useState(false);
   const [modalErrors, setModalErrors] = useState([]);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
- 
+
   const isLandscape = orientation === 'LANDSCAPE';
   const containerWidth =  '95%';
   const inputHeight = isLandscape ? 40 : 50;
@@ -49,7 +48,6 @@ async function uriToAttachment(uri, name, index) {
     } else {
       ext = '.bin';
     }
- 
     const filename = `attachment_${index + 1}${ext}`;
     const base64 = await RNFS.readFile(uri, 'base64');
  
@@ -107,35 +105,34 @@ const handleImageUpload = async () => {
     }
   }
 };
- 
+
   const handleRemoveImage = index => {
     setUploadedImages(prev => prev.filter((_, i) => i !== index));
   };
- 
+
   const handleRemoveAllImages = () => {
     setUploadedImages([]);
     setUploadError('');
   };
- 
   const HandleCloseErrorModal = () => {
     setErrorModal(false);
     setModalErrors([]);
     setDynamicFieldErrors({});
   };
- 
+
   const handleErrorPress = (errorField) => {
   setErrorModal(false);
- 
+
   if (errorField === 'Summary') {
     setSummaryError(true);
   }
- 
+
   if (errorField === 'Description') {
     setDescriptionError(true);
   }
 };
- 
- 
+
+
   const uploadBug = async () => {
     const trimmedSummary = summary.trim();
     const trimmedDescription = description.trim();
@@ -155,18 +152,18 @@ const handleImageUpload = async () => {
     }
     if (hasError) {
       const errors = {};
- 
+
       if (!trimmedSummary) {
         errors.summary = 'Summary';
       }
- 
+
       if (!trimmedDescription) {
         errors.description = 'Description';
       }
- 
+
       setDynamicFieldErrors(errors);
       setModalErrors(Object.values(errors));
- 
+
       setErrorModal(true);
       return;
     }
@@ -344,7 +341,6 @@ const handleImageUpload = async () => {
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
         />
- 
         {/* Dynamic Error Modal */}
         {errorModal && (
           <WorkOrderErrorModal

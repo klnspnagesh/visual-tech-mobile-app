@@ -43,6 +43,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   };
 
   const handleCopyToClipboard = url => {
+    console.log('URL to copy:', url);
     Clipboard.setString(url);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
@@ -147,6 +148,17 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
             showToast={showToast}
           />
         )}
+
+        {typeof url === 'string' && url.length > 0 && (
+  <QRGenerateModal
+    isVisible={qrModal}
+    requestClose={() => setQRModal(false)}
+    url={url}
+    close={close}
+    showToast={showToast}
+  />
+)}
+
       </Modal>
     </View>
   );

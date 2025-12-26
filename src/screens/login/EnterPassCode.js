@@ -82,6 +82,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   const handleLogout = async () => {
     await clearAllTableData();
     await clearAsyncStorageExceptMode()
+    await handleEnabledTraining(false);
     await LogoutNavigation({
       to: Strings.AUTHPAGE,
       params: '',
@@ -97,7 +98,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
         .then(data => { });
     handleUsePasswordLoginHide();
     await routeCallBack(false, undefined);
-    await handleEnabledTraining(false);
     await handleIsFromPinManager(false);
   };
   useEffect(() => {

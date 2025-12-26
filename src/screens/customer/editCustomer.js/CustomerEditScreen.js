@@ -28,8 +28,10 @@ import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
 import EquipmentUiStyles from '../../equipment/EquipmentUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  createworkorderUI_keys,
   getCountryCodeFromName,
   ORIGINALCUSTOMERMASTERFIELDS,
+  ORIGINALWOMASTERFIELDS,
   PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
@@ -72,6 +74,8 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import CreateWoSaveDiscardModal from '../../workorder/workorder/modals/CreateWoSaveDiscardModal';
+import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
+import { loadAllDropdownData } from '../../equipment/components/EquipDropDownAPI';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -93,6 +97,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     city:false,
     zip_code:false
   });
+   
 
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const ContextData = WorkOrderUseContext();
@@ -111,15 +116,38 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [dataChanged, setdataChanged] = useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [countryArry, setCountryArry] =  useState([]);
+  const [CountryTypeObj, setCountryTypeObj] = useState({});
+    const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
+      country:useRef(null),
+      state:useRef(null),
+      city:useRef(null),
+      zipCode:useRef(null),
   };
   let orientation = HandleModeChange();
     const {saveFlagForTabRender} = useTabData();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
+
+
+    const getCountryName = (field_setup, resType) => {
+    const typeObj = resType?.find(
+      item => item?.country_name === field_setup,
+    );
+    typeObj === undefined
+      ? setCountryTypeObj({})
+      : setCountryTypeObj(typeObj);
+    return typeObj?.country_name;
+  };
+
+   const resolveCountry = (field_setup) => {
+      return getCountryName(field_setup, countryArry);
+    };
+
 
 const onChangeTextHandler = (text, item) => {
 
@@ -466,6 +494,7 @@ const onChangeTextHandler = (text, item) => {
     const getContactData = async () => {
       try {
         const create_contact = await getUserFromStorageAsync('create_contact');
+
         setCreateCnctenable(create_contact);
         const communication_enable = await getUserFromStorageAsync(
           'communication_enable',
@@ -475,6 +504,14 @@ const onChangeTextHandler = (text, item) => {
         const updatedContacts = await fetchFormattedPhone(res);
         const primaryContact = updatedContacts?.find(contact => contact?.contact_id == customerData?.contact_id);
         setCustPrimaryContact(primaryContact || {});
+        const data = await loadAllDropdownData();
+            const allCountries = data?.allCountries || [];
+            console.log(allCountries,'allCountries');
+    const allStates = data?.allStates || [];
+    const allCities = data?.allCities || [];
+        setCountryArry(allCountries);
+    // setStateArry(allStates);
+    // setCityArry(allCities)
       } catch (error) {}
     };
     getContactData();
@@ -661,6 +698,9 @@ const fetchFormattedPhone = async (contactList) => {
   );
 
 
+   
+
+
   const isFieldRequired = fieldName => {
     return (
       showHideFields?.find(item => item?.master_field === fieldName)
@@ -753,6 +793,29 @@ const fetchFormattedPhone = async (contactList) => {
     setDiscardModalVisible(false);
   };
 
+
+
+
+  const handleDropdownOpen = (label, ref) => {
+    if (!label || !ref?.current) {
+      scrollToOriginal();
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+      return;
+    }
+
+    ref.current.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceBelow < 10; // threshold
+
+      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+
+      // Now scroll to input
+      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
+    });
+  };
+
+
   return (
     
     <View
@@ -760,7 +823,8 @@ const fetchFormattedPhone = async (contactList) => {
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
-        <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
+        <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}
+         scrollEnabled={!dropdownScrollDisable}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <Pressable
           testID={CustomerTestIds.custEditBackButton}
@@ -1173,6 +1237,59 @@ const fetchFormattedPhone = async (contactList) => {
                     </View>
                   )}
                 </View>
+
+                         {isCustCountryFieldVisible && (
+                         
+                                      <CustomSearchDropdown
+                                        isLabelRequired={true}
+                                        ref={dropdownRefs.country}
+                                        data={countryArry}
+                                        dropDownLabel={handleDisabledField(
+                                          'country_name',
+                                          createworkorderUI_keys.Country,
+                                        )}
+                                        // dropDownDescription={'country_name'}
+                                        dropdownIdLabel={'country_name'}
+                                        dropdownNameLabel={
+                                          'country_name'
+                                        }
+                                        isHighlight={validationErrors.type_Err}
+                                        isRequired={isFieldRequired(
+                                          ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
+                                        )}
+                                        value={
+                                          CountryTypeObj?.[
+                                          'country_name'
+                                          ]
+                                        }
+                                        placeholder={
+                                          createworkorderUI_keys.Country
+                                        }
+                                        activeDropdownId={activeDropdownId}
+                                        setActiveDropdownId={setActiveDropdownId}
+                                        openAbove={
+                                          openAboveMap[
+                                          createworkorderUI_keys.Country
+                                          ]
+                                        } // Pass it in
+                                        onDropDownActive={label => {
+                                          handleBgColorForDropDown(label);
+                                          if (!label) {
+                                            setDropdownScrollDisable(Boolean(label));
+                                          }
+                                          handleDropdownOpen(
+                                            label,
+                                            dropdownRefs.country,
+                                          );
+                                        }}
+                                        onItemSelect={handleCountrySelect}
+                                        pointerEvents={Boolean(activeDropdownId)}
+                                        dropdownMargin={8}
+                                        isDisabled={handleDisabledField('country_name')}
+                                      />
+                             
+                                  )}
+                
 
 
 

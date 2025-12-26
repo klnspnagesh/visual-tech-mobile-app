@@ -56,6 +56,7 @@ const CustomSearchDropdown = forwardRef(
     },
     ref,
   ) => {
+    console.log(isHighlight,'isHighlightisHighlight')
     const { fontSize, iconSize } = useFontSize();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
