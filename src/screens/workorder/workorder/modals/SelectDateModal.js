@@ -3,8 +3,8 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
+  Pressable,
 } from 'react-native';
 import {SelectDateModalStyles} from './SelectDateModalStyles';
 import {
@@ -120,7 +120,7 @@ const SelectDateModal = ({...props}) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <TouchableOpacity
+        <Pressable
           style={SelectDateModalStyles.maindateView}
           onPress={props.props}>
           <View>
@@ -135,7 +135,7 @@ const SelectDateModal = ({...props}) => {
                       Date Selection
                     </Text>
 
-                    <TouchableOpacity
+                    <Pressable
                       activeOpacity={0.8}
                       onPress={() => {
                         props.props(false);
@@ -148,7 +148,7 @@ const SelectDateModal = ({...props}) => {
                           style={SelectDateModalStyles.dateModalCloseIconStyle}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
                 <View style={SelectDateModalStyles.startView}>
@@ -159,7 +159,7 @@ const SelectDateModal = ({...props}) => {
                       </Text>
                     </View>
                     <View style={SelectDateModalStyles.startTuchView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={showDatePickerEW}
                         style={SelectDateModalStyles.startTuch}>
                         <View style={SelectDateModalStyles.startIconView}>
@@ -181,7 +181,7 @@ const SelectDateModal = ({...props}) => {
                               : Strings.SELECTDATE}
                           </Text>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
 
@@ -195,7 +195,7 @@ const SelectDateModal = ({...props}) => {
                         </View>
 
                         <View style={SelectDateModalStyles.endTuchView}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={showDatePickerLS}
                             style={SelectDateModalStyles.endTuch}>
                             <View style={SelectDateModalStyles.endIconView}>
@@ -217,7 +217,7 @@ const SelectDateModal = ({...props}) => {
                                   : Strings.SELECTDATE}
                               </Text>
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
 
@@ -243,7 +243,7 @@ const SelectDateModal = ({...props}) => {
                 </View>
 
                 <View style={SelectDateModalStyles.resetButtonView}>
-                  <TouchableOpacity onPress={resetDates}>
+                  <Pressable onPress={resetDates}>
                     <View style={SelectDateModalStyles.resetTuchSubView}>
                       <View style={SelectDateModalStyles.resetTuchTextView}>
                         <Text style={SelectDateModalStyles.resetText(fontSize)}>
@@ -251,20 +251,20 @@ const SelectDateModal = ({...props}) => {
                         </Text>
                       </View>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
-                  <TouchableOpacity onPress={saveDates}>
+                  <Pressable onPress={saveDates}>
                     <View style={SelectDateModalStyles.saveSubView}>
                       <Text style={SelectDateModalStyles.saveText(fontSize)}>
                         Save
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

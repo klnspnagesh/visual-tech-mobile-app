@@ -2,10 +2,10 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   StyleSheet,
   Image,
   ScrollView,
+  Pressable,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -46,12 +46,13 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
                     txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISTORY}
                   />
-                  <TouchableOpacity onPress={handleNotesHistoryModal}>
+                  <Pressable onPress={handleNotesHistoryModal}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                     <Image
                       source={require('../../assets/Images/close.png')}
                       style={styles.img(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
                 <View style={styles.bothViews}>

@@ -2,10 +2,10 @@ import React, {useRef} from 'react';
 import {
   View,
   StatusBar,
-  TouchableOpacity,
   Alert,
   ActivityIndicator,
   Platform,
+  Pressable
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -314,7 +314,7 @@ const isWeakPassword = (password) => {
 
   const renderCancel = () => {
     return (
-      <TouchableOpacity
+      <Pressable
         onPress={() => {
           try {
             SubNavigation({
@@ -328,7 +328,7 @@ const isWeakPassword = (password) => {
           txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
           text={Strings.CANCEL}
         />
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 

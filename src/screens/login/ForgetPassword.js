@@ -2,12 +2,8 @@ import React from 'react';
 import {
   View,
   StatusBar,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  ScrollView,
   ActivityIndicator,
-  Alert,
-  LayoutAnimation,
+  Pressable,
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -18,13 +14,12 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {forgetPasswordAPI} from '../../services/AuthService';
-import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {LOGIN, Varaitions} from '../../utils/constants';
+import {Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import PasswordSyncModal from './PasswordSyncModal';
+
 
 const ForgetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -199,12 +194,12 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
                 )}
               </View>
               <View>
-                <TouchableOpacity onPress={() => navigation.goBack()}>
+                <Pressable onPress={() => navigation.goBack()}>
                   <CustomText
                     txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
                     text={Strings.CANCEL}
                   />
-                </TouchableOpacity>
+                </Pressable>
                 <CustomText
                   txtStyle={LoginStyles.copyRight(orientation, fontSize)}
                   text={Strings.COPYRIGHT}

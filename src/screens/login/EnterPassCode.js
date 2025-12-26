@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   BackHandler,
   StatusBar,
   ScrollView,
   Platform,
   Dimensions,
+  Pressable
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
@@ -236,7 +236,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
               justifyContent: 'center',
             }}>
             {row.map(num => (
-              <TouchableOpacity
+              <Pressable
                 key={num}
                 style={{
                   width: 60,
@@ -257,7 +257,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                 <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
                   {num}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         ))}
@@ -341,12 +341,12 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
               <Text style={styles.PinCodeTextSubTitle(fontSize)}>
                 {suberrText}
               </Text>
-              <TouchableOpacity
+              <Pressable
                 onPress={loginViaPasscode}>
                 <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
                   Login via password
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           ) : (
             <View style={styles.container}>
@@ -394,19 +394,19 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                 >
                 <View>
                   {!isFromPinManager ? (
-                    <TouchableOpacity testID={ReusalbeComponentTestIds.usePassLogin1} onPress={handleLogout} zIndex={1}>
+                    <Pressable testID={ReusalbeComponentTestIds.usePassLogin1} onPress={handleLogout} zIndex={1}>
                       <Text>Use Password Login</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   ) : (
-                    <TouchableOpacity onPress={handleCancelButton} zIndex={1}>
+                    <Pressable onPress={handleCancelButton} zIndex={1}>
                       <Text>Cancel</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
                 </View>
                 <View>
-                  <TouchableOpacity onPress={handleDelete}>
+                  <Pressable onPress={handleDelete}>
                     <Text>Delete</Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </View>

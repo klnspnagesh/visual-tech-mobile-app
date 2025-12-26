@@ -1,12 +1,12 @@
 import React from 'react';
 import {
   View,
-  TouchableOpacity,
   Image,
   StyleSheet,
   Text,
   useWindowDimensions,
   Platform,
+  Pressable,
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
@@ -309,7 +309,7 @@ const imagesPerRow = maxFit; // always the full width
     if (!fileType) return null;
  
     return (
-      <TouchableOpacity
+      <Pressable
         key={it?.id || index}
         onPress={() => showPdfFun(it, globalIndex + index)}
         onLongPress={() => HandleAttachmentDeleteModal(it)}
@@ -328,7 +328,7 @@ const imagesPerRow = maxFit; // always the full width
           style={styles.excelandText(iconSize)}
           resizeMode="cover"
         />
-      </TouchableOpacity>
+      </Pressable>
     );
   };
  
@@ -343,7 +343,7 @@ const imagesPerRow = maxFit; // always the full width
         ]}>
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
-          <TouchableOpacity
+          <Pressable
             onPress={() => setShowAll(true)}
             style={[
               Workorderstyles.newdotView,
@@ -351,7 +351,7 @@ const imagesPerRow = maxFit; // always the full width
             ]}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
             <Text style={styles.ellipsisText}>...</Text>
-          </TouchableOpacity>
+          </Pressable>
         )}
       </View>
  
@@ -376,7 +376,7 @@ const imagesPerRow = maxFit; // always the full width
                 renderAttachment(it, index, globalIndex),
               )}
               {isLastRow && (
-                <TouchableOpacity
+                <Pressable
                   onPress={() => setShowAll(false)}
                   style={[
                     Workorderstyles.newView,
@@ -388,7 +388,7 @@ const imagesPerRow = maxFit; // always the full width
                     color={Colors.black2}
                     style={Workorderstyles.imgLstIcon}
                   />
-                </TouchableOpacity>
+                </Pressable>
               )}
             </View>
           );

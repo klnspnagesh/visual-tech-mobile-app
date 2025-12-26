@@ -2,13 +2,13 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
   Text,
   Platform,
-  Keyboard
+  Keyboard,
+  Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WINDOWWIDTH} from '../../../utils/constants';
@@ -83,7 +83,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <TouchableOpacity onPress={()=>{Keyboard.dismiss();ModalVisible()}} style={styles.modalfirst}>
+        <Pressable onPress={()=>{Keyboard.dismiss();ModalVisible()}} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
@@ -96,12 +96,12 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       />
                     </View>
                     <View style={styles.closeTopView}>
-                      <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}}>
+                      <Pressable onPress={() => {Keyboard.dismiss();ModalVisible();}}>
                         <Image
                           source={require(CloseImg)}
                           style={[styles.img(iconSize), styles.imgMargin]}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
@@ -153,7 +153,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         </Text>
                         <View style={styles.checkbox1View}>
                           <View style={{backgroundColor: Colors.searchbgColor}}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}
                               hitSlop={{
@@ -185,7 +185,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                   />
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         </View>
                       </View>
@@ -207,7 +207,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       </View>
                       <View style={styles.margin1}>
                         <View style={{backgroundColor: Colors.searchbgColor}}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}
                             hitSlop={{
@@ -238,7 +238,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                 />
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     </View>
@@ -258,7 +258,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         </Text>
                         <View style={styles.checkbox2View}>
                           <View style={{backgroundColor: Colors.searchbgColor}}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}
                               hitSlop={{
@@ -289,7 +289,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                   />
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         </View>
                       </View>
@@ -308,7 +308,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       </View>
                       <View style={styles.margin3}>
                         <View style={{backgroundColor: Colors.searchbgColor}}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}
                             hitSlop={{
@@ -339,7 +339,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                 />
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     </View>
@@ -359,7 +359,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         </Text>
                         <View style={styles.checkbox4}>
                           <View style={{backgroundColor: Colors.searchbgColor}}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}
                               hitSlop={{
@@ -390,7 +390,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                   />
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         </View>
                       </View>
@@ -409,7 +409,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       </View>
                       <View style={styles.filterMargin5}>
                         <View style={{backgroundColor: Colors.searchbgColor}}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}
                             hitSlop={{
@@ -440,7 +440,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                 />
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     </View>
@@ -460,7 +460,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         </Text>
                         <View style={styles.checkbox1View}>
                           <View style={{backgroundColor: Colors.searchbgColor}}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}
                               hitSlop={{
@@ -491,7 +491,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                   />
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         </View>
                       </View>
@@ -510,7 +510,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       </View>
                       <View style={styles.margin6}>
                         <View style={{backgroundColor: Colors.searchbgColor}}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}
                             hitSlop={{
@@ -541,7 +541,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                 />
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     </View>
@@ -559,7 +559,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       </View>
                       <View style={styles.margin7}>
                         <View style={{backgroundColor: Colors.searchbgColor}}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}
                             hitSlop={{
@@ -590,7 +590,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                                 />
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     </View>
@@ -600,7 +600,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.iconTop}>
                   <View style={styles.button1}>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         <View style={styles.text}>
                           <Icon
@@ -610,9 +610,9 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                           />
                           <Text style={styles.text2(fontSize)}>Save</Text>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
-                    <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}} hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                    <Pressable onPress={() => {Keyboard.dismiss();ModalVisible();}} hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View style={styles.img2}>
                         <Icon
                           name={'close'}
@@ -621,13 +621,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         />
                         <Text style={styles.text3(fontSize)}>Cancel</Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </Modal>

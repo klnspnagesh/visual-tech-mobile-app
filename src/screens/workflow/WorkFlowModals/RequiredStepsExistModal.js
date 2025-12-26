@@ -3,33 +3,29 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
-  TouchableWithoutFeedback,
 } from 'react-native';
 import { CustomerModalStyles } from '../../workorder/modals/customermodal/CustomerModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  AttachmentDimensions,
   FlexProps,
   FontsFamily,
   FontsValues,
   IconNames,
-  IconSizes,
   JustifyContentProps,
   ModalPositions,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import { WINDOWHEIGHT, WINDOWWIDTH } from '../../../utils/constants';
+import { WINDOWWIDTH } from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-const Close = '../../../assets/Images/CloseOverlay.png';
+
  
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
- 
 import StepTableComponent from '../../../utils/StepTableComponent';
  
 const RequiredStepsExistModal = ({ ...props }) => {
@@ -51,11 +47,8 @@ const RequiredStepsExistModal = ({ ...props }) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.onVisible}>
-        {/* <TouchableOpacity
-          style={CustomerModalStyles.mainView}
-          onPress={props.onClose}> */}
+
           <View  style={CustomerModalStyles.mainView}>
-            {/* <TouchableWithoutFeedback> */}
               <View style={CustomerModalStyles.newView(orientation)}>
                   <View
                     style={{
@@ -74,12 +67,14 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       </Text>
                     </View>
                     <View>
-                      <TouchableOpacity onPress={props.onClose}>
+                      <Pressable 
+                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                      onPress={props.onClose}>
                         <CloseIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
             <StepTableComponent tableData={props?.workflowStepType} />
@@ -93,7 +88,7 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       gap: 20
                     }}>
                     <View style={styles.remainSteps}>
-                        <TouchableOpacity
+                        <Pressable
                           disabled={props?.requiredCountWorkflow === null}
                           onPress={() => {
                             const isRequiredZero = props?.requiredCountWorkflow === 0;
@@ -118,17 +113,17 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       }}
                       style={styles.remainStepsSub}>
                       <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
  
   {/* Show Confirm only if requiredCountWorkflow === 0 */}
                       {props?.requiredCountWorkflow === 0 && (
-                        <TouchableOpacity
+                        <Pressable
                           onPress={async () => {
                             await props?.forciblyCompletes(props?.getIsReqWWID);
                             props?.onClose();
                           }}
-                          // style={{ marginLeft: 10 }} // Add spacing between buttons
+                
                         >
                           <View style={styles.confirmNoBlur}>
                             <Text style={styles.cancelTxt(fontSize)}>Confirm</Text>
@@ -139,13 +134,12 @@ const RequiredStepsExistModal = ({ ...props }) => {
                               style={styles.confirmIconStyles}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                     )}
                 </View>
               </View>
-            {/* </TouchableWithoutFeedback> */}
           </View>
-        {/* </TouchableOpacity> */}
+
       </Modal>
     </View>
   );

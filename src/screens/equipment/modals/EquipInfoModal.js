@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   useWindowDimensions,
@@ -98,7 +97,7 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
       <View style={WorkFlowModalStyles.modalfirst}>
  
         {/* Close on outside press */}
-        <TouchableOpacity
+        <Pressable
           style={StyleSheet.absoluteFill}
           onPress={handlecloseModal} activeOpacity={1}
         />

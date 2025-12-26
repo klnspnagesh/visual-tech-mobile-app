@@ -1,4 +1,4 @@
-import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import CommonEquipObj from '../CommonEquipObj';
 import {
@@ -15,7 +15,6 @@ import {
   APIMETHODS,
   notesTagsTypes,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -28,7 +27,6 @@ import {generateUuiduuidv4} from '../../../services/Uuid';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import { checkNumberOrString } from '../../../services/WorkOrderService';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
@@ -207,7 +205,7 @@ const AddEquipmentCard = ({
 
   return (
     <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
-      <TouchableOpacity
+      <Pressable
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
@@ -232,10 +230,11 @@ const AddEquipmentCard = ({
 
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {/* Dupliate*/}
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 handleEqipCard(item);
               }}
+                hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
               style={{ marginRight: type === 'woEpmnt' ? 15 : 0 }}
             >
               <Icon
@@ -243,10 +242,11 @@ const AddEquipmentCard = ({
                 size={23}
                 color={'black'}
               />
-            </TouchableOpacity>
+            </Pressable>
             {/* Delete*/}
             {type === 'woEpmnt' && (
-              <TouchableOpacity
+              <Pressable
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 onPress={handleDeleteFun}
               >
                 <Icon
@@ -254,7 +254,7 @@ const AddEquipmentCard = ({
                   size={23}
                   color={Colors.black}
                 />
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
         </View>
@@ -273,7 +273,7 @@ const AddEquipmentCard = ({
         </View>
 
    
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };

@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
@@ -34,7 +34,7 @@ const CheckboxItem = ({label, checked, onPress, fontSize, iconSize}) => (
     <View style={styles.text4Top}>
       <Text style={styles.text4(fontSize)}>{label}:</Text>
       <View style={styles.titleSubView}>
-        <TouchableOpacity onPress={onPress} activeOpacity={0.8} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+        <Pressable onPress={onPress} activeOpacity={0.8} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
           <View style={styles.checkmarkView}>
             {checked ? (
               <Icon
@@ -51,7 +51,7 @@ const CheckboxItem = ({label, checked, onPress, fontSize, iconSize}) => (
               />
             )}
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   </View>
@@ -83,7 +83,7 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <TouchableOpacity onPress={handleModal} style={styles.modalfirst}>
+        <Pressable onPress={handleModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
@@ -112,14 +112,15 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}>
-                      <TouchableOpacity style={{}} onPress={handleModal} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                      <Pressable  onPress={handleModal} 
+                      hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={{borderRadius: 5}}
                           color={Colors.shadow}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                   <View
@@ -156,7 +157,7 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
 
                 <View style={styles.iconTop}>
                   <View style={styles.button1}>
-                    <TouchableOpacity>
+                    <Pressable>
                       <View style={styles.text}>
                         <Text style={styles.text2(fontSize)}>Save</Text>
                         <Icon
@@ -165,8 +166,8 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                           style={styles.icon1}
                         />
                       </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={handleModal}>
+                    </Pressable>
+                    <Pressable onPress={handleModal}>
                       <View style={styles.img2}>
                         <Text style={styles.text3(fontSize)}>Cancel</Text>
                         <Icon
@@ -175,13 +176,13 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                           style={styles.icon2}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

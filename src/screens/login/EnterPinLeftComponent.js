@@ -1,4 +1,4 @@
-import {StyleSheet, Text, TouchableOpacity} from 'react-native';
+import {StyleSheet, Text,Pressable} from 'react-native';
 import React from 'react';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
@@ -23,7 +23,7 @@ const EnterPinLeftComponent = ({
   const {fontSize} = useFontSize();
 
   return pinManager === 'PinManager' ? (
-    <TouchableOpacity
+    <Pressable
       onPress={() => {
         handleUsePasswordLogin();
         handleClearPassword();
@@ -46,9 +46,9 @@ const EnterPinLeftComponent = ({
         }>
         Cancel
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   ) : (
-    <TouchableOpacity
+    <Pressable
       testID={ReusalbeComponentTestIds.usePassLogin2}
       onPress={() => {
         handleUsePasswordLogin();
@@ -62,7 +62,7 @@ const EnterPinLeftComponent = ({
         }, 1000);
       }}>
       <Text style={styles.LeftComponentText(fontSize)}>Use Password Login</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

@@ -3,7 +3,7 @@ import {
   View,
   Text,
   SectionList,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
 } from 'react-native';
 
@@ -55,11 +55,11 @@ const WorkFlowDemoView = ({worflowData}) => {
           </View>
         )}
         renderSectionHeader={({section}) => (
-          <TouchableOpacity
+          <Pressable
             style={styles.header}
             onPress={() => toggleSection(section.id)}>
             <Text style={styles.headerText}>{section.title}</Text>
-          </TouchableOpacity>
+          </Pressable>
         )}
         stickySectionHeadersEnabled={true} // Makes headers sticky
       />

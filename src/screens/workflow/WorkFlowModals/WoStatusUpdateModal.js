@@ -2,7 +2,6 @@ import React, {useEffect, useState} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
@@ -10,6 +9,7 @@ import {
   Animated,
   FlatList,
   useWindowDimensions,
+  Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -268,9 +268,11 @@ const WoStatusUpdateModal = ({
 
           {/* Close Button */}
           <View>
-            <TouchableOpacity testID={ModalTestIds.updateWoStatusModalClose} onPress={onClose}>
+            <Pressable testID={ModalTestIds.updateWoStatusModalClose} 
+              hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
+              onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -280,7 +282,7 @@ const WoStatusUpdateModal = ({
 
   const renderStatusItem = ({ item }) => {
     return (
-      <TouchableOpacity
+      <Pressable
         style={styles.stauschangebtn}
         onPress={() => handleStatusChange(item?.status, item?.color)}
         disabled={loading}
@@ -305,7 +307,7 @@ const WoStatusUpdateModal = ({
           {item?.status}
         </Text>
         </View>
-      </TouchableOpacity>
+      </Pressable>
 
     );
   };
@@ -324,7 +326,7 @@ const WoStatusUpdateModal = ({
     return (
       <Animated.View style={styles.fixedBottomButtons}>
         {/* Cancel Button */}
-        <TouchableOpacity
+        <Pressable
           testID={ModalTestIds.updateWoStatusModalCancel}
           onPress={onCancel}
           disabled={loading}
@@ -336,10 +338,10 @@ const WoStatusUpdateModal = ({
               <CloseRoundIcon width={18} height={18} />
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* Change Status Button */}
-        <TouchableOpacity
+        <Pressable
           testID={ModalTestIds.updateWoStatusModalSave}
           onPress={onChangeStatus}
           disabled={disabled}
@@ -361,7 +363,7 @@ const WoStatusUpdateModal = ({
               </>
             )}
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
       </Animated.View>
     );
@@ -378,7 +380,7 @@ const WoStatusUpdateModal = ({
         propagateSwipe={true}
         visible={modalVisible}>
         <KeyboardAvoidingView style={{flex:1}} behavior='height'>
-        <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
+        <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback>
               <View style={styles.statusupdatemodalView(orientation)}>
@@ -434,7 +436,7 @@ const WoStatusUpdateModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         </KeyboardAvoidingView>
       </Modal>
     </>

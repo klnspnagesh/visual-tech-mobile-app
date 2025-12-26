@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
+import { View, Text, Pressable, StyleSheet } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ContentTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
@@ -8,7 +8,6 @@ import RenderStepNameView from './RenderStepNameView';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import Colors from '../../../../utils/Colors';
-import EyeIcon from '../../../../assets/Images/Eye.svg';
 import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -91,9 +90,9 @@ const CompleteFormComponent = ({ item, route, sono,
             <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                     <View style={WorkFlowStyles.titleSubView}>
-                        <TouchableOpacity>
+                        <Pressable   hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}>
                             <FormIcon width={30} height={30} />
-                        </TouchableOpacity>
+                        </Pressable>
 
                         <RenderStepNameView item={item} />
 

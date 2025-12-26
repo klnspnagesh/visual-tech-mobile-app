@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Alert,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
@@ -441,7 +441,7 @@ const EquipmentWorkFlows = ({
           {workflows?.length > 0 ? (
             <View style={{flex: 1}}>
               {workflows.map((it, index) => (
-                <TouchableOpacity
+                <Pressable
                   style={{width: '100%'}}
                   onPress={() => {
                     saveFlagForTabRender(true);
@@ -534,7 +534,7 @@ const EquipmentWorkFlows = ({
                       </View>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ))}
               <View
                 pointerEvents={

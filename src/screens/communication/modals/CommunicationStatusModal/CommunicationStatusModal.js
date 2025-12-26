@@ -2,9 +2,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
+  Pressable,
 } from 'react-native';
 import React from 'react';
 import {CommunicationStatusModalStyle} from './CommunicationStatusModalStyle';
@@ -90,7 +90,7 @@ const CommunicationStatusModal = ({
         transparent={true}
         visible={Visible}
         onRequestClose={closeModal}>
-        <TouchableOpacity
+        <Pressable
           style={CommunicationStatusModalStyle.container}
           onPress={closeModal}>
           <View style={CommunicationStatusModalStyle.mainView}>
@@ -98,7 +98,7 @@ const CommunicationStatusModal = ({
               <View
                 style={CommunicationStatusModalStyle.modalView(orientation)}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
-                  <TouchableOpacity onPress={closeModal}>
+                  <Pressable onPress={closeModal}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
                         style={CommunicationStatusModalStyle.statusText(
@@ -113,8 +113,8 @@ const CommunicationStatusModal = ({
                         )}
                       />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => statusSelectFun(ComStatus.READ)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -134,8 +134,8 @@ const CommunicationStatusModal = ({
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => statusSelectFun(ComStatus.UNREAD)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -155,8 +155,8 @@ const CommunicationStatusModal = ({
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => statusSelectFun(ComStatus.VOICEMAILS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -176,8 +176,8 @@ const CommunicationStatusModal = ({
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => statusSelectFun(ComStatus.MISSEDCALLS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -197,12 +197,12 @@ const CommunicationStatusModal = ({
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

@@ -3,8 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
+  Pressable,
   StyleSheet,
   ScrollView,
 } from 'react-native';
@@ -24,7 +23,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const ErrorMsgModal = ({...props}) => {
@@ -56,7 +55,7 @@ const ErrorMsgModal = ({...props}) => {
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity
+                      <Pressable
                         style={{}}
                         onPress={props.props}
                         hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
@@ -69,7 +68,7 @@ const ErrorMsgModal = ({...props}) => {
                           style={styles.closeIcon}
                           color={Colors.shadow}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>

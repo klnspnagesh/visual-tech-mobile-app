@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable
 } from 'react-native';
 import {
   ModalPositions,
@@ -153,7 +153,7 @@ const WorkFlowHeaderModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleWorkflowHeaderCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleWorkFlowHeaderModal}
           style={ToggleSwitchStyles.wfHeadermodalfirst}>
           <View style={ToggleSwitchStyles.wfHeadercenteredView(orientation)}>
@@ -166,7 +166,7 @@ const WorkFlowHeaderModal = ({
                       pointerEvents={
                         (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
                       }>
-                      <TouchableOpacity onPress={handleUpdateStatus}
+                      <Pressable onPress={handleUpdateStatus}
                         style={{ opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1 }}
                       >
                         <View style={ToggleSwitchStyles.headerModal}>
@@ -181,7 +181,7 @@ const WorkFlowHeaderModal = ({
                             Update Status
                           </Text>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   )
                 }
@@ -191,7 +191,7 @@ const WorkFlowHeaderModal = ({
                   pointerEvents={
                     JobStatusValue?.complete_status == 1 ? 'none' : 'auto'
                   }>
-                  <TouchableOpacity
+                  <Pressable
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
@@ -204,13 +204,13 @@ const WorkFlowHeaderModal = ({
                         ? 'Enable Instructions'
                         : 'Disable Instructions'}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
-                  <TouchableOpacity
+                  <Pressable
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
 
@@ -243,13 +243,13 @@ const WorkFlowHeaderModal = ({
                           ? 'Show All Steps'
                           : 'Show Required Steps'}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
 
              
 
-                <TouchableOpacity
+                <Pressable
                   onPress={() => {
                     shareOptionModalFun(item);
                     handleWorkFlowHeaderModal();
@@ -258,9 +258,9 @@ const WorkFlowHeaderModal = ({
                     <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={styles.shareText(fontSize)}>Share</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
 
-                <TouchableOpacity
+                <Pressable
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
@@ -277,11 +277,11 @@ const WorkFlowHeaderModal = ({
 
                     <Text style={styles.shareText(fontSize)}>Search</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* <AddWorkFlowModal
         handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}

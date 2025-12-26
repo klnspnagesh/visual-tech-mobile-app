@@ -3,15 +3,13 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {CustomerModalStyles} from '../../workorder/modals/customermodal/CustomerModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  AttachmentDimensions,
   FlexProps,
   FontsFamily,
   FontsValues,
@@ -27,7 +25,6 @@ import {WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-const Close = '../../../assets/Images/CloseOverlay.png';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -57,7 +54,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <TouchableOpacity
+        <Pressable
           style={CustomerModalStyles.mainView}
           onPress={props.props}>
           <View>
@@ -79,12 +76,12 @@ const RequiredStepsExistAllModal = ({...props}) => {
                         </Text>
                       </View>
                       <View>
-                        <TouchableOpacity onPress={props.props}>
+                        <Pressable onPress={props.props}>
                           <CloseIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     </View>
                   </View>
@@ -99,7 +96,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                           </Text>
                         </View>
                       ) : (
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => {
                             !props?.isAllStepsChecked
                               ? props.viewRemaingOpenStepsFun(true, 0, 'all')
@@ -111,14 +108,14 @@ const RequiredStepsExistAllModal = ({...props}) => {
                               View Remaining Open Steps
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
                     </View>
                   </View>
 
                   <View>
                     <View style={styles.concelModal}>
-                      <TouchableOpacity onPress={props.props}>
+                      <Pressable onPress={props.props}>
                         <View style={styles.cancelModalSub}>
                           <Text style={styles.cancelTxt(fontSize)}>Cancel</Text>
                           <Icon
@@ -128,9 +125,9 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             style={styles.closeIcon}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                       {props?.requiredCount === 0 ? (
-                        <TouchableOpacity
+                        <Pressable
                           onPress={forciblyCompletesAll}>
                           <View style={styles.confirmNoBlur}>
                             <Text style={styles.cancelTxt(fontSize)}>
@@ -143,7 +140,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                               style={styles.confirmIconStyles}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       ) : (
                         <View style={styles.confirmSub}>
                           <Text style={styles.confirmText(fontSize)}>
@@ -165,7 +162,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );
