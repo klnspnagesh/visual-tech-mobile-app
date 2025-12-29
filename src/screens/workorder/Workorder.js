@@ -147,7 +147,6 @@ const searchFilterFunction = (text = '') => {
   }
  
   const searchResults = sourceList.filter(item => {
-    console.log('Searching item:', item);
     if (!item) return false;
  
     const address = item?.woAdress || {};
@@ -169,7 +168,6 @@ const searchFilterFunction = (text = '') => {
     const fieldMatch = valuesToSearch.some(value =>
       value?.toString().toLowerCase().includes(searchText)
     );
-console.log(item,'Field match:', fieldMatch);
     // Check tags
     const tagMatch = item?.tags?.some(tag =>
       tag?.name?.toLowerCase().includes(searchText)
@@ -177,7 +175,6 @@ console.log(item,'Field match:', fieldMatch);
  
     return fieldMatch || tagMatch;
   });
- console.log(woListforFilter,'adksjhaskjd',searchResults)
   setWorkOrderList(searchResults);
   setSearch(text);
 };
