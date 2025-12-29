@@ -50,7 +50,7 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     color: '#260105',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    marginTop: 7,
+    // marginTop: 7,
     marginLeft: 5,
   }),
   closeIcon: iconSize => ({
