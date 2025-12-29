@@ -301,9 +301,11 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
-    // Check for internet connection
-    const requestUrl = Environment.ninePackUrl + `/technician/notes/${MathTruncHandler(noteId)}/${uuidNo}`;
-    const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
+    const requestUrl =
+      Environment.ninePackUrl +
+      `/technician/notes/${MathTruncHandler(noteId)}/${uuidNo}`;
+
+    const isConnected = await InternetConnectionCheck();
 
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
@@ -313,10 +315,24 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      {Notes: `Delete${noteId}`},
+      { Notes: `Delete${noteId}` },
       isConnected,
     );
     const transId = await getTransactionIdFun(uuidNo);
+
+    let apiResponse = null;
+    const dbResult = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM note WHERE note_id = ?',
+          [noteId],
+          (_, results) => {
+            resolve(results?.rowsAffected > 0);
+          },
+          (_, error) => reject(error),
+        );
+      });
+    });
 
     if (isConnected) {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -325,43 +341,32 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-      await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              noteId, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
-          }
-          return resJson;
-        })
-        .catch(_err => {});
-    }
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM note WHERE note_id = ?',
-          [noteId],
 
-          async (innertx, results) => {
-            if (results && results.rowsAffected > 0) {
-              resolve(true);
-            } else {
-              resolve(false);
-            }
-          },
-          error => {
-            reject(error);
-          },
+      try {
+        const resp = await RNFetchBlob.config({ trusty: true }).fetch(
+          APIMETHODS.DELETE,
+          requestUrl,
+          headers,
         );
-      });
-    });
+
+        apiResponse = await resp.json();
+        if (apiResponse?.success) {
+          await UpdateTransactionFun(
+            isConnected,
+            noteId,
+            uuidNo,
+            JSON.stringify(apiResponse),
+          );
+        }
+      } catch (err) {
+        console.error('API delete failed:', err);
+      }
+    }
+
+    return {
+      apiResponse,
+      dbDeleted: dbResult,
+    };
   } catch (error) {
     throw error;
   }

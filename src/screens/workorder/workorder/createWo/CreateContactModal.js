@@ -477,9 +477,9 @@ const CreateContactModal = ({
       if (rawPhone) {
          formatPhone(rawPhone);
       }
-      setEmail(editData?.email);
-      setdescription(editData?.note);
-      setThumbnail(editData?.picture);
+      setEmail(editData?.email ?? '');
+      setdescription(editData?.note ?? '');
+      setThumbnail(editData?.picture ?? '');
     }
   }, [
     editContactModal,
