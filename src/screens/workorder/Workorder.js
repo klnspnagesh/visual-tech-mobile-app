@@ -102,13 +102,44 @@ const Workorder = ({navigation, route}) => {
 
 
 
+  // const searchFilterFunction = text => {
+  //   const lowercaseText = text.toLowerCase();
+  //   const searchResults = text
+  //     ? [
+  //       ...(workOrderList?.WorkOrderList
+  //         ? workOrderList?.WorkOrderList
+  //         : workOrderList),
+  //     ].filter(
+  //       item =>
+  //         item?.interfacenumber
+  //           ?.toString()
+  //           .toLowerCase()
+  //           .includes(lowercaseText)  || item?.id?.toString().toLowerCase()
+  //           .includes(lowercaseText)||
+  //         item?.description?.toLowerCase().includes(lowercaseText) ||
+  //         item?.name?.toString().toLowerCase().includes(lowercaseText) ||
+  //         item?.tags?.some(tag =>
+  //           tag.name?.toLowerCase().includes(lowercaseText),
+  //         ),
+  //     )
+  //     : woListforFilter?.WorkOrderList
+  //       ? woListforFilter.WorkOrderList
+  //       : woListforFilter;
+  //   setWorkOrderList(searchResults);
+  //   setSearch(text);
+  // };
+
+
+   
 const searchFilterFunction = (text = '') => {
   const searchText = text.trim().toLowerCase();
-
+ 
+  
+  // ✅ Always use original list as source
   const sourceList =
     woListforFilter?.WorkOrderList ?? woListforFilter ?? [];
  
-
+  // 🔄 Reset when search is cleared
   if (!searchText) {
     setWorkOrderList(sourceList);
     setSearch(text);
@@ -116,38 +147,41 @@ const searchFilterFunction = (text = '') => {
   }
  
   const searchResults = sourceList.filter(item => {
+    console.log('Searching item:', item);
     if (!item) return false;
  
     const address = item?.woAdress || {};
  
-   const valuesToSearch = [
+    // Collect all searchable values
+    const valuesToSearch = [
       item?.interfacenumber,
       item?.id,
       item?.description,
       item?.name,
       address.street_1,
-      address?.city || item?.city,
-      address?.state || item?.state,
-      address?.country || item?.country,
-      address?.zip || item?.zip_code,
+      address.city || item?.city,
+      address.state || item?.state,
+      address.country || item?.country,
+      address.zip || item?.zip_code,
     ];
  
-
+    // Check normal fields
     const fieldMatch = valuesToSearch.some(value =>
       value?.toString().toLowerCase().includes(searchText)
     );
-
+console.log(item,'Field match:', fieldMatch);
+    // Check tags
     const tagMatch = item?.tags?.some(tag =>
       tag?.name?.toLowerCase().includes(searchText)
     );
  
     return fieldMatch || tagMatch;
   });
- 
+ console.log(woListforFilter,'adksjhaskjd',searchResults)
   setWorkOrderList(searchResults);
   setSearch(text);
 };
-
+ 
   const getWorkOrdersList = useCallback(async () => {
     // Call immediately
     filterWorkOrdersByDateRange();

@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
 },
 rowWrap: {
   flexDirection: 'row',
-  flexWrap: 'wrap',     // ❗ expanded rows can wrap
+  flexWrap: 'nowrap',     // ❗ expanded rows can wrap
   alignItems: 'center',
   marginBottom: 3,
 },
