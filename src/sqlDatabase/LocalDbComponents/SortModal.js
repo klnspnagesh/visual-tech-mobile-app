@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   Animated,
   Dimensions,
   StyleSheet,
+  Pressable
 } from 'react-native';
  
 const RIGHT_GAP = 10; // gap from right side
@@ -60,7 +60,7 @@ const SortModal = ({ visible, onClose, buttonRef, children }) => {
  
   return (
     <Animated.View style={[styles.dropdownOverlay, { opacity: overlayOpacity, height: windowDimensions.height }]}>
-      <TouchableOpacity style={styles.flexFill} onPress={onClose} />
+      <Pressable style={styles.flexFill} onPress={onClose} />
       <View
         style={[
           styles.dropdownContainer,

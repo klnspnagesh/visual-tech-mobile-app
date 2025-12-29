@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../utils/Colors';
 import { FlexProps, IconNames, IconSizes, increaseIconSize } from '../../../../../utils/Values';
@@ -371,7 +371,7 @@ const SectionHeaderMainRow = ({
 
     return (
         <View>
-            <TouchableOpacity
+            <Pressable
                 testID="woFlow"
                 onPress={() => headerExpandHandler(section?.work_order_workflow_id)}
             >
@@ -380,9 +380,11 @@ const SectionHeaderMainRow = ({
 
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                            <TouchableOpacity
+                            <Pressable
                                 onPress={() => handleOpenRequiredStepsModal(section)}
                                 activeOpacity={0.8}
+                                 hitSlop={styles.hitSlopCheckMarkStyle}
+
                             >
                                 <View style={WorkFlowStyles.checkmarkView}>
                                     {section?.workflow_complete ? (
@@ -400,7 +402,7 @@ const SectionHeaderMainRow = ({
                                         />
                                     )}
                                 </View>
-                            </TouchableOpacity>
+                            </Pressable>
                         </View>
 
                         {/* MID ► WORKFLOW NAME + COUNTER */}
@@ -446,7 +448,7 @@ const SectionHeaderMainRow = ({
                     />
 
                 </View>
-            </TouchableOpacity>
+            </Pressable>
 
             {MemoryBoardPreview && (
                 <MemoryBoardModalPreview
@@ -508,4 +510,6 @@ const styles = StyleSheet.create({
     headerSideActionsView: {
         marginTop: 2, flexDirection: 'row', alignItems: 'center', right: Platform.OS === 'android' ? 10 : 30,
     },
+        hitSlopCheckMarkStyle: {top: 10, bottom: 10, left: 10, right: 10}
+    
 });

@@ -15,7 +15,7 @@ import { equipmentDeleteProp, IconSizes, increaseIconSize } from '../../../../ut
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFontSize } from '../../../../components/FontSizeContext'
 import EquipmentCard from '../../../equipment/components/EquipmentCard'
-import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils'
+import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtils'
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
@@ -124,7 +124,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
   const completeStepLevel = useCallback(async specificStep => {
     try {
       updateStep(specificStep.workorder_step_id, specificStep);
-      await updateStepComplete(specificStep?.workorder_step_id, true);
       await processWorkflowCompletion({
         specificStep,
         sono,
@@ -136,13 +135,13 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
 
   const equipmentUpdate = useCallback(async (equipId, woWfId) => {
     const workflowSteps = { ...item, step_complete: 0 };
-    completeStepLevel(workflowSteps);
-    deleteWorkflowEquipFun(
+    await updateStepComplete(workflowSteps?.workorder_step_id, true);
+    deleteWfEquipFun(
       equipId,
       woWfId,
-      setWorkOrderList,
+      setWorkOrderList
     );
-
+    await completeStepLevel(workflowSteps);
   }, []);
 
     return (
@@ -214,7 +213,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                       ))}
                     </View>
                   ) : (
-                    <View>
                       <View style={WorkFlowStyles.reconizeFromCamView}>
                         <TouchableOpacity
                           onPress={addEquipmentHandler}
@@ -235,7 +233,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                         </TouchableOpacity>
 
                       </View>
-                    </View>
                   )}
                 </View>
 

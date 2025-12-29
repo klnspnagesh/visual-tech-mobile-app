@@ -82,6 +82,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   const handleLogout = async () => {
     await clearAllTableData();
     await clearAsyncStorageExceptMode()
+     await handleEnabledTraining(false);
     await LogoutNavigation({
       to: Strings.AUTHPAGE,
       params: '',
@@ -97,7 +98,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
         .then(data => { });
     handleUsePasswordLoginHide();
     await routeCallBack(false, undefined);
-    await handleEnabledTraining(false);
     await handleIsFromPinManager(false);
   };
   useEffect(() => {
@@ -349,8 +349,8 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
               </TouchableOpacity>
             </View>
           ) : (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <View style={{ flex: 1, marginTop: 10 }}>
+            <View style={styles.container}>
+              <View style={styles.content}>
                 <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
                 <Text style={styles.PinCodeTextSubTitle(fontSize)}>
                   {suberrText}
@@ -359,11 +359,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                   value={value}
                   onChangeText={setValue}
                   cellCount={codeLength}
-                  rootStyle={{
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
+                  rootStyle={styles.codeFieldRoot}
                   editable={false}
                   keyboardType="number-pad"
                   renderCell={({ index, symbol, isFocused }) => (
@@ -374,8 +370,9 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                         textAlign: 'center',
                         color: symbol ? '#000' : 'gray',
                         marginHorizontal: 10,
-                        paddingVertical: 5,
-                      }}>
+
+                      }}
+                      >
                       {symbol ? '●' : '●'}
  
                     </Text>
@@ -388,16 +385,13 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
               </View>
  
               <View
-                style={{
-                  paddingHorizontal: 30,
-                  flexDirection: 'row',
-                  justifyContent: JustifyContentProps.SPACEBETWEEN,
-                  marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '45%',
-                  width:
-                    orientation === Varaitions.LANDSCAPE
-                      ? '80%'
-                      : WINDOWWIDTH,
-                }}>
+                style={[
+                  styles.bottomActions,
+                  orientation === Varaitions.LANDSCAPE
+                    ? styles.bottomLandscape
+                    : styles.bottomPortrait,
+                ]}
+                >
                 <View>
                   {!isFromPinManager ? (
                     <TouchableOpacity testID={ReusalbeComponentTestIds.usePassLogin1} onPress={handleLogout} zIndex={1}>
@@ -424,6 +418,34 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
 };
  
 const styles = StyleSheet.create({
+   container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+   content: {
+    flex: 1,
+  },
+   codeFieldRoot: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+    bottomActions: {
+    paddingHorizontal: 30,
+    flexDirection: 'row',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+    bottomLandscape: {
+    marginBottom: '8%',
+    width: '80%',
+  },
+
+  bottomPortrait: {
+    marginBottom: '45%',
+    width: WINDOWWIDTH,
+  },
+
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),

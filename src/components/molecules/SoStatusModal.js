@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
 } from 'react-native';
 import NoteDelete2Styles from '../../screens/notes/modals/NoteDeleteModalStyles';
@@ -31,7 +31,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
       transparent={true}
       propagateSwipe={true}
       visible={props.props3}>
-      <TouchableOpacity
+      <Pressable
         style={NoteDelete2Styles.mainView3}
         onPress={props.props}>
         <TouchableWithoutFeedback>
@@ -57,27 +57,27 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
 
             <View
               style={{flexDirection: 'row', justifyContent: 'space-around'}}>
-              <TouchableOpacity onPress={props.props}>
+              <Pressable onPress={props.props}>
                 <View style={NoteDelete2Styles.button1View}>
                   <Text style={NoteDelete2Styles.button1Text(fontSize)}>
                     No
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
               <View>
-                <TouchableOpacity onPress={() => handleNewStatus()}>
+                <Pressable onPress={() => handleNewStatus()}>
                   <View style={NoteDelete2Styles.button2View}>
                     <Text style={NoteDelete2Styles.button2Text(fontSize)}>
                       Yes
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </View>
           </View>
         </TouchableWithoutFeedback>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };

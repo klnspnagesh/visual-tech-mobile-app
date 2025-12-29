@@ -40,7 +40,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
           return true;
 
         case "tag":
-          return obj?.reference_type === notesTagsTypes.equipment;
+        return (obj?.reference_type === notesTagsTypes.equipment || (obj?.reference_type === notesTagsTypes.work_order && item?.operation == 'UPDATE'));
 
         case "recent_view":
           return obj?.reference_type === notesTagsTypes.work_order;
@@ -56,7 +56,10 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
 
       // ensure this event is only for this WorkOrder
       if (Number(first?.work_order_id) === Number(sono)) {
-        EventRegister.emit("DETAIL_SYNC_CALL", () => {});
+        const isMemoryBoardDelete =
+          payloadArray[0]?.tableName === 'recent_view' &&
+          payloadArray[0]?.operation === 'DELETE';
+          EventRegister.emit("DETAIL_SYNC_CALL", !isMemoryBoardDelete);
       }
     }
 

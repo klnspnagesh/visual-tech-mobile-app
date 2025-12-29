@@ -1,4 +1,4 @@
-import {View, TouchableOpacity} from 'react-native';
+import {View,Pressable} from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 // import {
 //   TwilioVideoLocalView,
@@ -112,7 +112,7 @@ const Videoroom = ({route, navigation}) => {
       {(status === VC_ROOM_CONNECT || status === VC_ROOM_CONNECTING) && (
         <View style={VideoroomStyle.callContainer}>
           {status === VC_ROOM_CONNECT && (
-            <TouchableOpacity
+            <Pressable
               style={VideoroomStyle.remoteGrid}
               onPress={showButtonsFun}>
               {/* {Array.from(videoTracks, ([trackSid, trackIdentifier]) => {
@@ -125,11 +125,11 @@ const Videoroom = ({route, navigation}) => {
                   />
                 );
               })} */}
-            </TouchableOpacity>
+            </Pressable>
           )}
           {showBtn && (
             <View style={VideoroomStyle.optionsContainer}>
-              <TouchableOpacity
+              <Pressable
                 style={VideoroomStyle.optionButton}
                 hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 onPress={_onMuteButtonPress}>
@@ -138,8 +138,8 @@ const Videoroom = ({route, navigation}) => {
                   size={increaseIconSize(VC_ICON_SIZE, iconSize)}
                   color={Colors.white}
                 />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 style={VideoroomStyle.optionEndButton}
                 onPress={_onEndButtonPress}>
@@ -149,8 +149,8 @@ const Videoroom = ({route, navigation}) => {
                   color={Colors.white}
                   style={VideoroomStyle.callIconStyle}
                 />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={VideoroomStyle.optionButton}
                 hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 onPress={_onFlipButtonPress}>
@@ -159,7 +159,7 @@ const Videoroom = ({route, navigation}) => {
                   size={increaseIconSize(VC_ICON_SIZE, iconSize)}
                   color={Colors.white}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
           {/* <TwilioVideoLocalView

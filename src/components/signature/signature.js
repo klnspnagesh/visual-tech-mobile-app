@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, View, Image, useWindowDimensions, TouchableOpacity, Text, Modal, ActivityIndicator } from 'react-native';
+import { StyleSheet, View, Image, useWindowDimensions, Text, Modal, ActivityIndicator,Pressable } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -101,12 +101,12 @@ const SignatureScreen = ({
                         : ''
                         }
                         </Text>
-                        <TouchableOpacity onPress={onClose} disabled={isLoading}>
+                        <Pressable onPress={onClose} disabled={isLoading}>
                             <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImgStyle(iconSize)}
                             />
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
 
                     <View>
@@ -176,14 +176,14 @@ const SignatureScreen = ({
                        
                         </View>
                         <View style={styles.buttonContainer}>
-                            <TouchableOpacity
+                            <Pressable
                                 style={[styles.button, isLoading && { opacity: 0.6 }]}
                                 onPress={handleGoBack}
                                 disabled={isLoading}   // disable Clean when loading
                             >
                                 <Text style={styles.buttonText}>Clear</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
+                            </Pressable>
+                            <Pressable
                                 style={[styles.button, isLoading && { opacity: 0.6 }]}
                                 onPress={handleSave}
                                 disabled={isLoading}
@@ -193,7 +193,7 @@ const SignatureScreen = ({
                                 ) : (
                                     <Text style={styles.buttonText}>Save</Text>
                                 )}
-                            </TouchableOpacity>
+                            </Pressable>
                         </View>
                     </View>
                 </View>

@@ -510,7 +510,7 @@ const [showDots, setShowDots] = React.useState(false);
 
             <View style={Workorderstyles.statusMainView}>
               {(scheduledTime?.trim().length > 0 ||
-                scheduledDate.trim().length > 0) && (
+                scheduledDate?.trim().length > 0) && (
                 <View style={Workorderstyles.reqDate}>
                   <View style={{flexDirection: 'row'}}>
                     <CustomText

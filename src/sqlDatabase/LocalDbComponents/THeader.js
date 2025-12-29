@@ -1,4 +1,4 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text,View,Pressable} from 'react-native';
 import React from 'react';
 import Colors from '../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -35,13 +35,13 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
     <View style={{width: '100%'}}>
       <View style={{width: '100%'}}>
         <View style={styles.headerContainer}>
-          <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
+          <Pressable onPress={handleBackPress} style={styles.backButton}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.LARGE, iconSize)}
               color={Colors.shadow}
             />
-          </TouchableOpacity>
+          </Pressable>
 
           <View style={styles.titleContainer}>
             <Text style={styles.title(fontSize)}>Logs</Text>

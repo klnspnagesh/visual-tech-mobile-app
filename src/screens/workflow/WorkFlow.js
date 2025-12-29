@@ -540,10 +540,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       });
 
       return sortedWorkflows.map((wf) => {
-        const tree = stepsByWorkflowId[wf.work_order_workflow_id] || [];
+        const tree = stepsByWorkflowId[wf.work_order_workflow_id] || [{}];
         return {
           title: wf.workflow_name || wf.work_order_label,
-          data: collapsedSections[wf.work_order_workflow_id] ? tree : [],
+          data: collapsedSections[wf.work_order_workflow_id] ? tree : [{}],
           wf
         };
       });

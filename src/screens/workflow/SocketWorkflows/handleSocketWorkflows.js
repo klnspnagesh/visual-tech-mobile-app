@@ -344,17 +344,18 @@ async function handleWorkOrderOperation(
     record1?.tableName === 'work_order_workflow_step'
   ) {
     const stepId = record1?.objects[0]?.work_order_workflow_step_id;
-const obj = record1?.objects[0];
 
-updateStep(stepId, step => {
-  const parsed = normalizeChoiceResult(obj.choice_result);
+    const obj = record1?.objects?.[0];
+    updateStep(stepId, step => {
+      const parsed = normalizeChoiceResult(obj?.choice_result);
 
-  step.content_note = obj.content_note || "";
-  step.choice_result = parsed.choice_result ?? null;
-  step.automation_work_flow_ids = parsed.work_order_workflow_ids || [];
-  step.automation_workflows_name = parsed.workflows_name || [];
-  step.step_complete = Number(obj.step_complete);
-});
+      step.content_note = obj?.content_note ?? "";
+      step.choice_result = parsed?.choice_result ?? null;
+      step.automation_work_flow_ids = parsed?.work_order_workflow_ids ?? [];
+      step.automation_workflows_name = parsed?.workflows_name ?? [];
+      step.step_complete = Number(obj?.step_complete ?? 0);
+    });
+
 
 
   } else if (
@@ -511,6 +512,7 @@ async function handleSingleWorkOrderObject(record, setServiceOrderNotes, setWork
       equipId,
       obj?.work_order_workflow_id,
       setWorkOrderList,
+      sono
     );
   } else if (operation === 'DELETE' && tableName === 'tag') {
     const tagId = obj?.tag_id ?? obj?.id;

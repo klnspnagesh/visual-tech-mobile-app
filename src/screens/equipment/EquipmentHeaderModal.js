@@ -1,6 +1,7 @@
 import {
   Image,
   Modal,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -44,7 +45,7 @@ const EquipmentHeaderModal = ({
           <View style={styles.wfHeadercenteredView}>
             <TouchableWithoutFeedback style={styles.wfHeadermodalView}>
               <View style={styles.wfHeadermodalView}>
-                <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                <Pressable hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                   <View style={styles.headerModal}>
                     <Icon
                       name={'share-social'}
@@ -53,9 +54,9 @@ const EquipmentHeaderModal = ({
                     />
                     <Text style={styles.sharetxt(fontSize)}>Share</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
                 <View>
-                  <TouchableOpacity>
+                  <Pressable>
                     <View style={styles.headerModal}>
                       <Image
                         source={require('../../assets/Images/Filter_main.png')}
@@ -63,7 +64,7 @@ const EquipmentHeaderModal = ({
                       />
                       <Text style={styles.sharetxt}>Filter</Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </TouchableWithoutFeedback>

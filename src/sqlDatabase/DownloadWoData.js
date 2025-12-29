@@ -78,6 +78,7 @@ const executeBatch = (tx, queries, tableName) => {
       });
       resolve();
     } catch (error) {
+      console.log('Error in executeBatch:', error);
       reject(error);
     }
   });

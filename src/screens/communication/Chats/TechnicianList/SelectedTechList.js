@@ -1,4 +1,4 @@
-import {View, Text, FlatList, Image, TouchableOpacity} from 'react-native';
+import {View, Text, FlatList, Image,Pressable} from 'react-native';
 import React from 'react';
 import {TechnicianListStyles} from './TechnicianListStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
@@ -25,12 +25,12 @@ const SelectedTechList = ({techList, removeParticipant}) => {
                 <Text style={TechnicianListStyles.nameStyle(fontSize)}>
                   {item.name}
                 </Text>
-                <TouchableOpacity onPress={() => removeParticipant(item)}>
+                <Pressable onPress={() => removeParticipant(item)}>
                   <Image
                     source={ADD_BUTTON}
                     style={TechnicianListStyles.addButton(iconSize)}
                   />
-                </TouchableOpacity>
+                </Pressable>
               </View>
               <View style={TechnicianListStyles.bottomLine} />
             </View>

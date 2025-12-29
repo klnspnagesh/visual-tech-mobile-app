@@ -56,7 +56,8 @@ export const WorkFlowStyles = StyleSheet.create({
      paddingHorizontal: 10,
     paddingVertical: 0,
     // margin:2
-     marginBottom: 4
+     marginBottom: 4,
+     color: Colors.black,
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
@@ -73,7 +74,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   addedEquip: { height: 30 },
   addedEquipCard: {
-    minHeight: (WINDOWHEIGHT * 10) / 100,
+    // minHeight: (WINDOWHEIGHT * 10) / 100,
   },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {

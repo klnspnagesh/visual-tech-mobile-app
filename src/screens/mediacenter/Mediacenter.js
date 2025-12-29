@@ -114,7 +114,7 @@ const Mediacenter = ({ route, navigation }) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-          [MathTruncHandler(user_id), loggedInSponsor],
+          [String(MathTruncHandler(user_id)), loggedInSponsor],
           async (_, results) => {
             try {
               // if (results.rows.length > 0) {    
@@ -122,7 +122,6 @@ const Mediacenter = ({ route, navigation }) => {
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
                 }
-
                 setLoading(true);
 
                 const filteredData = memoryNoteData;

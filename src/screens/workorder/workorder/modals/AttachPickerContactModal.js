@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet, Alert} from 'react-native';
+import {View, Modal, Text, StyleSheet, Alert,Pressable} from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -183,7 +183,7 @@ const openDocumentPicker = async type => {
         supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         animationType={ModalPositions.FADE}>
-        <TouchableOpacity
+        <Pressable
           style={styles.modalContainer}
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
@@ -195,7 +195,7 @@ const openDocumentPicker = async type => {
                 </View>
               ) : (
                 <View style={styles.mainView}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
@@ -211,9 +211,9 @@ const openDocumentPicker = async type => {
                         {Strings.CAMERA}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
@@ -227,12 +227,12 @@ const openDocumentPicker = async type => {
                         {Strings.GALLERY}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               )}
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

@@ -2,10 +2,9 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
-  Image,
   StyleSheet,
   Vibration,
+  Pressable
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -133,7 +132,7 @@ const NotesItem = ({
           MathTruncHandler(selectedNoteId) ===
             MathTruncHandler(item?.note_id) && styles.SelectedNote,
         ]}>
-        <TouchableOpacity
+        <Pressable
         testID={WorkOrderTestIds.notesCradClick}
           style={{
             borderRadius: 3,
@@ -186,7 +185,7 @@ const NotesItem = ({
                 </View>
 
                 {showDeleteIcon && (
-                  <TouchableOpacity testID='NoteDel'
+                  <Pressable testID='NoteDel'
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
@@ -194,7 +193,7 @@ const NotesItem = ({
                       color={Colors.shadow}
                       style={{ marginTop: 4 }}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
             </View>
@@ -241,7 +240,7 @@ const NotesItem = ({
               </View>
             </View>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {lock ? (

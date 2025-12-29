@@ -30,6 +30,7 @@ import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabas
 import RNFetchBlob from 'rn-fetch-blob';
 import PasswordSyncModal from './PasswordSyncModal';
 import RNFS from 'react-native-fs';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -51,6 +52,8 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const [techEmailId, setTechEmailId] = React.useState('');
   const [changePWDpage, setCHnagePWDpage] = React.useState(false);
   const [isTrainingModalVisible, setIsTrainingModalVisible] = React.useState(false);
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [isSyncing, setIsSyncing] = React.useState(false);
 
   const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
@@ -269,10 +272,10 @@ const isWeakPassword = (password) => {
 
       if (response?.authResponse?.success) {
         // Clear password fields and close reset pin modal on success
-        handleClearPassword();
-        handleHideResetPin();
-        await handleEnabledTraining(false);
-        handleLogout();
+        setShowMessage('Password reset complete. Please sign in using your new password.');
+        setMessageModalVisible(true);
+        setNewPassword('');
+        setConfirmPassword('');
       }
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
@@ -281,6 +284,15 @@ const isWeakPassword = (password) => {
       setIsSyncing(false);
       setIsTrainingModalVisible(false);
     }
+  };
+
+  const closeShowMessageModal = async () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    handleClearPassword();
+    handleHideResetPin();
+    await handleEnabledTraining(false);
+    handleLogout();
   };
 
   const handleLogout = async () => {
@@ -451,6 +463,13 @@ const isWeakPassword = (password) => {
             onConfirm={handleChangePassword}
             isSyncing={isSyncing}
           />
+          <ShowMessageModal
+          handleMessageModal={closeShowMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
         </View>
       </>
     );

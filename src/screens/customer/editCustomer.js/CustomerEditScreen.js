@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   TextInput,
   ScrollView,
   Image,
@@ -12,6 +11,7 @@ import {
   useWindowDimensions,
   KeyboardAvoidingView,
   Alert,
+  Pressable
 } from 'react-native';
 import {
   FlexProps,
@@ -208,7 +208,7 @@ const onChangeTextHandler = (text, item) => {
           </Text>
         {item?.additional === true &&
         item?.control_type === 'Date' ? (
-          <TouchableOpacity
+          <Pressable
             onPress={() => showDatePicker(index, item.field_id, item)}>
             <View
               style={[{
@@ -236,7 +236,7 @@ const onChangeTextHandler = (text, item) => {
                 {item?.value ? formatViewDate(item?.value) : 'Select Date'}
               </Text>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         ) : item?.additional === true &&
           item?.control_type === 'Browse' ? (
           <View
@@ -762,7 +762,7 @@ const fetchFormattedPhone = async (contactList) => {
       }}>
         <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
       <View style={CreateWoUiStyles.custEditmainView}>
-        <TouchableOpacity
+        <Pressable
           testID={CustomerTestIds.custEditBackButton}
           disabled={Boolean(activeDropdownId) || spinnerSave}
           onPress={handleBackNavigation}
@@ -775,7 +775,7 @@ const fetchFormattedPhone = async (contactList) => {
             }}>
             <ArrowIcon width={25} height={25} style={{color: 'black'}} />
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={CreateWoUiStyles.woNumViewcust}>
           <View>
@@ -789,12 +789,12 @@ const fetchFormattedPhone = async (contactList) => {
 
         <View style={CreateWoUiStyles.savebtncust}>
           {!spinnerSave ? (
-            <TouchableOpacity
+            <Pressable
               onPress={onSaveEditFun}
               hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
               disabled={Boolean(activeDropdownId)}>
               <SaveIcon width={25} height={25} style={{color: 'black'}} />
-            </TouchableOpacity>
+            </Pressable>
           ) : (
             <WorkflowSaveLoader />
           )}
@@ -810,14 +810,14 @@ const fetchFormattedPhone = async (contactList) => {
         scrollEnabled={!dropdownZIndex}
         ref={scrollRef}>
         <View style={{flex: 1}}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
               <ListIcon width={25} height={25} style={{color: 'black'}} />
               <Text style={styles.addTextStyles(fontSize)}>Info</Text>
             </View>
-          </TouchableOpacity>
+          </Pressable>
           {InfoViewExpanded === true && (
             <View
               style={[
@@ -898,7 +898,7 @@ const fetchFormattedPhone = async (contactList) => {
                         )}
                       </Text>
                     </View>
-                    <TouchableOpacity disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}>
+                    <Pressable disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}>
                       <View
                         style={[styles.custnameInputView(
                           validationErrors.telephone,orientation
@@ -921,7 +921,7 @@ const fetchFormattedPhone = async (contactList) => {
                           />
                         </View>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 )}
               </View>
@@ -1235,7 +1235,7 @@ const fetchFormattedPhone = async (contactList) => {
           {isContactFieldVisible && (
             <>
                 <View style={styles.contactView}>
-                  <TouchableOpacity
+                  <Pressable
                     disabled={Boolean(activeDropdownId)}
                     onPress={contactSectionToggle}
                   >
@@ -1250,15 +1250,15 @@ const fetchFormattedPhone = async (contactList) => {
                         )}
                       </View>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                   {createCnctenable && (
-                    <TouchableOpacity
+                    <Pressable
                       onPress={handleCustomerContacts}
                     >
                       <View style={styles.singleIcon}>
                         <AddIcon width={iconSizeValue} height={iconSizeValue} />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
 
                 </View>
@@ -1292,7 +1292,7 @@ const fetchFormattedPhone = async (contactList) => {
             </>
           )}
 
-          {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
+          {filteredAdditionalFields?.length > 0 && (<Pressable
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
@@ -1305,7 +1305,7 @@ const fetchFormattedPhone = async (contactList) => {
                 <Text style={styles.StarMandate}> *</Text>
               </View>
             </View>
-          </TouchableOpacity>)}
+          </Pressable>)}
 
           {addfieldsViewExpand === true &&
             filteredAdditionalFields

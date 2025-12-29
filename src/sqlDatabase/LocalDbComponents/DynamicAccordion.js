@@ -2,9 +2,9 @@ import React, {useState, useMemo} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   FlatList,
+  Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -179,7 +179,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
                     overflow: 'hidden',
                   },
                 ]}>
-                <TouchableOpacity onPress={tableNavigate(item)}>
+                <Pressable onPress={tableNavigate(item)}>
                   <View
                     style={styles.mainView}>
                     <View
@@ -202,7 +202,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
                       color={Colors.shadow}
                     />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             );
           }}

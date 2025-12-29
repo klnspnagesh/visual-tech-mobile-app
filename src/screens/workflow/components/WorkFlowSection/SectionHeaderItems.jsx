@@ -12,7 +12,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
-import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
+import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
@@ -103,30 +103,28 @@ const SectionHeaderItems = ({
     const equipmentUpdate = useCallback(
     async (equipId, woWfId, workflowSteps) => {
         if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
-            await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
             return;
         }
 
-        const stepObjects = await workflowSteps.reduce( async (acc, step) => {
-            const stepData = await getSpecificWfStepByStepId(sono,woWfId, step?.work_order_workflow_step_id)
+        const stepObjects = await workflowSteps.reduce(async (acc, step) => {
+            const stepData = await getSpecificWfStepByStepId(sono, woWfId, step?.work_order_workflow_step_id)
             if (stepData) {
                 acc.push({ ...stepData, step_complete: 0 });
             }
             return acc;
         }, []);
-
         if (stepObjects.length === 0) {
-            await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
             return;
+        } else {
+            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
         }
-
         await Promise.all(
             stepObjects.map(step =>
                 completeStepLevel(step, true)
             )
         );
-
-        await deleteWorkflowEquipFun(equipId, woWfId, setWorkOrderList);
     },
     [setWorkOrderList, completeStepLevel]
 );
@@ -150,11 +148,11 @@ const SectionHeaderItems = ({
   }, [])
 
     const handleNewTagPush = useCallback((tag) => {
-        const { updateWorkflowArray } = useWorkflowDataStore.getState();
-        updateWorkflowArray(Number(workorderworkflowId), "tags", (tags) => [
-            ...(Array.isArray(tags) ? tags : []),
-            tag
-        ]);
+        const updateWorkflowArray  = useWorkflowDataStore.getState().updateWorkflowArray;
+        updateWorkflowArray(Number(workorderworkflowId), "tags", (tags) => {
+            const tagExisted = tags.some(i => i?.tag_id === tag?.id);
+            return tagExisted ? tags : [...tags, tag];
+        });
 
         setWorkorderworkflowId('');
     }, [workorderworkflowId]);

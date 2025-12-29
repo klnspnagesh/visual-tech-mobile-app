@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
+import {View, Text,StyleSheet, Image, Pressable, ActivityIndicator} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
@@ -11,18 +11,23 @@ import {WINDOWWIDTH} from './constants';
 import {useFontSize} from '../components/FontSizeContext';
 import Colors from './Colors';
 
-const CommonHeader = ({title, onBackPress}) => {
+const CommonHeader = ({title, onBackPress, loading}) => {
   const {fontSize, iconSize} = useFontSize();
   const BACK_ICON = require('../assets/Images/Backimg.png');
   return (
     <View style={styles.container}>
       <View style={styles.backButtonView}>
-        <TouchableOpacity onPress={onBackPress}>
+        <Pressable onPress={onBackPress}>
           <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
       <View style={styles.titileView}>
         <Text style={styles.titleColor(fontSize)}>{title}</Text>
+      </View>
+      <View style={styles.loaderView}>
+        {loading && (
+          <ActivityIndicator size="small" color={Colors.blue7} />
+        )}
       </View>
     </View>
   );
@@ -41,7 +46,12 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: '8%',
+    alignItems: 'flex-start',
+  },
+  loaderView: {
+    width: '8%',
+    alignItems: 'flex-end',
   },
   backButtonText: {
     fontSize: 18,
@@ -55,7 +65,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   titileView: {
-    width: (WINDOWWIDTH * 80) / 100,
+    width: '80%',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

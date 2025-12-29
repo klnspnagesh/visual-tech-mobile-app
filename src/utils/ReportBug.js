@@ -3,24 +3,23 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   Image,
   StyleSheet,
   ScrollView,
-  Alert,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from './Values';
+import { alignProps, FlexProps, JustifyContentProps } from './Values';
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
-import Workorderstyles from '../screens/workorder/workorder/WorkorderStyles';
 import Strings from './Strings';
-
+import WorkOrderErrorModal from '../screens/workorder/workorder/modals/WorkOrderErrorModal';
+ 
 const ReportBug = ({ navigation }) => {
   const orientation = HandleModeChange();
   const [summary, setSummary] = useState('');
@@ -33,41 +32,41 @@ const ReportBug = ({ navigation }) => {
   const [summaryError, setSummaryError] = useState(false);
   const [descriptionError, setDescriptionError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-    const [reportId, setreportId] = useState({});
-
+ 
+  const [errorModal, setErrorModal] = useState(false);
+  const [modalErrors, setModalErrors] = useState([]);
+  const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
+ 
   const isLandscape = orientation === 'LANDSCAPE';
   const containerWidth =  '95%';
   const inputHeight = isLandscape ? 40 : 50;
-
+ 
 async function uriToAttachment(uri, name, index) {
   try {
     let ext = '';
     if (name && name.includes('.')) {
       ext = name.substring(name.lastIndexOf('.')).toLowerCase();
     } else {
-      ext = '.bin'; // fallback for unknown files
+      ext = '.bin';
     }
-
-    // Build filename
+ 
     const filename = `attachment_${index + 1}${ext}`;
-
-    // Convert to base64
     const base64 = await RNFS.readFile(uri, 'base64');
-
+ 
     return { filename, base64 };
   } catch (error) {
     console.error('Error converting file to base64:', error);
     return null;
   }
 }
-
+ 
 async function preparePayload(summary, description, uploadedFiles) {
   const attachments = await Promise.all(
     uploadedFiles.map((file, index) =>
       uriToAttachment(file.uri, file.name, index)
     )
   );
-
+ 
   return {
     summary: summary.trim(),
     description: description.trim(),
@@ -75,7 +74,7 @@ async function preparePayload(summary, description, uploadedFiles) {
     attachments: attachments.filter(Boolean),
   };
 }
-
+ 
 const handleImageUpload = async () => {
   try {
     const results = await pick({
@@ -90,13 +89,13 @@ const handleImageUpload = async () => {
       ],
       allowMultiSelection: true,
     });
-
+ 
     const files = results.map(res => ({
       uri: res.uri || res.fileCopyUri,
       name: res.name || 'unknown',
       type: res.type || 'unknown',
     }));
-
+ 
     setUploadedImages(prev => [...prev, ...files]);
     setUploadError('');
   } catch (err) {
@@ -108,23 +107,39 @@ const handleImageUpload = async () => {
     }
   }
 };
-
-
-
+ 
   const handleRemoveImage = index => {
     setUploadedImages(prev => prev.filter((_, i) => i !== index));
   };
-
-  // Remove all images
+ 
   const handleRemoveAllImages = () => {
     setUploadedImages([]);
     setUploadError('');
   };
-
+ 
+  const HandleCloseErrorModal = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+    setDynamicFieldErrors({});
+  };
+ 
+  const handleErrorPress = (errorField) => {
+  setErrorModal(false);
+ 
+  if (errorField === 'Summary') {
+    setSummaryError(true);
+  }
+ 
+  if (errorField === 'Description') {
+    setDescriptionError(true);
+  }
+};
+ 
+ 
   const uploadBug = async () => {
     const trimmedSummary = summary.trim();
     const trimmedDescription = description.trim();
-
+ 
     let hasError = false;
     if (!trimmedSummary) {
       setSummaryError(true);
@@ -139,19 +154,35 @@ const handleImageUpload = async () => {
       setDescriptionError(false);
     }
     if (hasError) {
-      setShowMessage('Please fill all required fields.');
-      setMessageModalVisible(true);
+      const errors = {};
+ 
+      if (!trimmedSummary) {
+        errors.summary = 'Summary';
+      }
+ 
+      if (!trimmedDescription) {
+        errors.description = 'Description';
+      }
+ 
+      setDynamicFieldErrors(errors);
+      setModalErrors(Object.values(errors));
+ 
+      setErrorModal(true);
       return;
     }
     try {
        setIsSubmitting(true);
-      const payload = await preparePayload(trimmedSummary, trimmedDescription, uploadedImages);
+      const payload = await
+       preparePayload(
+          trimmedSummary,
+          trimmedDescription,
+          uploadedImages,
+        );
       const response = await reportBugApi(payload);
       if (response.success) {
-         const bugId = response?.data?.key; 
+         const bugId = response?.data?.key;
          setShowMessage(`Bug reported successfully!\nID: ${bugId}`);
-      } 
-      else {
+      } else {
         throw new Error(response.message || 'API error');
       }
       setMessageModalVisible(true);
@@ -164,39 +195,33 @@ const handleImageUpload = async () => {
       const errorMsg = error.message || 'Failed to submit bug report.';
       setShowMessage(errorMsg);
       setMessageModalVisible(true);
-    }
-    finally {
+    } finally {
     setIsSubmitting(false);
   }
   };
-
+ 
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Pressable onPress={() => navigation.goBack()}>
             <Icon name="close" size={24} color={Colors.black} style={{ paddingHorizontal: 10 }} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={styles.title}>Report Technical Problem</Text>
-          <TouchableOpacity onPress={uploadBug} disabled={isSubmitting}>
+          <Pressable onPress={uploadBug} disabled={isSubmitting}>
             {isSubmitting ? (
               <ActivityIndicator size="small" color={Colors.blue7} style={{ paddingHorizontal: 10 }} />
             ) : (
               <Icon name="send" size={20} color={Colors.black} style={{ paddingHorizontal: 10 }} />
             )}
-          </TouchableOpacity>
+          </Pressable>
         </View>
-
+ 
         <View style={[styles.form, { width: containerWidth }]}>
           <View style={styles.field}>
-            <View style={{ flexDirection: 'row' }}>
-              <Text style={styles.label}>
-                Summary
-                <Text style={{ color: Colors.red }}> *</Text>
-              </Text>
-            </View>
-
-           
+            <Text style={styles.label}>
+              Summary <Text style={{ color: Colors.red }}>*</Text>
+            </Text>
             <TextInput
               style={[
                 styles.input,
@@ -210,16 +235,13 @@ const handleImageUpload = async () => {
                 setSummaryError(false);
               }}
               maxLength={100}
-               editable={!isSubmitting} 
+              editable={!isSubmitting}
             />
           </View>
           <View style={styles.field}>
-              <View style={{ flexDirection: 'row' }}>
-              <Text style={styles.label}>
-                Description
-                <Text style={{ color: Colors.red }}> *</Text>
-              </Text>
-            </View>
+            <Text style={styles.label}>
+              Description <Text style={{ color: Colors.red }}>*</Text>
+            </Text>
             <TextInput
               style={[
                 styles.textarea,
@@ -236,7 +258,7 @@ const handleImageUpload = async () => {
               onContentSizeChange={e =>
                 setDescHeight(Math.max(100, e.nativeEvent.contentSize.height))
               }
-               editable={!isSubmitting} 
+              editable={!isSubmitting}
             />
           </View>
           <View style={styles.uploadSection}>
@@ -246,10 +268,13 @@ const handleImageUpload = async () => {
               <View style={styles.imageList}>
                 {uploadedImages.map((file, index) => {
                   let preview;
-
+ 
                   if (file.type?.startsWith('image/')) {
                     preview = (
-                      <Image source={{ uri: file.uri }} style={{ width: 60, height: 60, borderRadius: 8 }} />
+                      <Image
+                        source={{ uri: file.uri }}
+                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                      />
                     );
                   } else if (file.type?.startsWith('video/')) {
                     preview = (
@@ -273,12 +298,12 @@ const handleImageUpload = async () => {
                   } else {
                     preview = <Text style={{ fontSize: 28 }}>📎</Text>;
                   }
-
+ 
                   return (
                     <View key={index} style={{ margin: 5 }}>
-                      <View style={{ position: 'relative', alignItems: 'center', justifyContent: 'center' }}>
+                      <View style={{ position: 'relative', alignItems: 'center' }}>
                         {preview}
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => handleRemoveImage(index)}
                           style={{
                             position: 'absolute',
@@ -289,32 +314,26 @@ const handleImageUpload = async () => {
                             padding: 2,
                           }}>
                           <Icon name="close" size={14} color="white" />
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     </View>
                   );
                 })}
-
-
               </View>
             )}
-            <TouchableOpacity style={styles.uploadButton} onPress={handleImageUpload}>
+            <Pressable style={styles.uploadButton} onPress={handleImageUpload}>
               <Text style={styles.uploadButtonText}>Upload Images</Text>
               <Icon name="attach" size={16} color={Colors.black} />
-            </TouchableOpacity>
-
+            </Pressable>
+ 
             {uploadedImages.length > 0 && (
-              <TouchableOpacity onPress={handleRemoveAllImages} style={styles.clearAllBtn}>
+              <Pressable onPress={handleRemoveAllImages} style={styles.clearAllBtn}>
                 <Text style={styles.clearAllText}>Remove All</Text>
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
-
-
-          {/* <TouchableOpacity style={styles.submitButton} onPress={uploadBug}>
-            <Text style={styles.submitButtonText}>Submit</Text>
-          </TouchableOpacity> */}
         </View>
+        {/* Success Message Modal */}
         <ShowMessageModal
           handleMessageModal={() => {
             setMessageModalVisible(false);
@@ -325,6 +344,17 @@ const handleImageUpload = async () => {
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
         />
+ 
+        {/* Dynamic Error Modal */}
+        {errorModal && (
+          <WorkOrderErrorModal
+            errorModal={errorModal}
+            HandleCloseErrorModal={HandleCloseErrorModal}
+            dynamicFieldErrors={dynamicFieldErrors}
+            modalErrors={modalErrors}
+            onErrorPress={handleErrorPress}
+          />
+        )}
       </ScrollView>
     </View>
   );
@@ -332,11 +362,11 @@ const handleImageUpload = async () => {
 export default ReportBug;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.white },
-  scrollContent: { flexGrow: 1,  },
+  scrollContent: { flexGrow: 1, },
   header: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderBottomWidth: 2,
     borderBottomColor: Colors.blue7,
     width: '100%',
@@ -352,7 +382,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     backgroundColor: Colors.white,
-    width:'100%'
+    width:'100%',
   },
   textarea: {
     borderWidth: 1,
@@ -365,20 +395,6 @@ const styles = StyleSheet.create({
   },
   uploadSection: { marginTop: 16 },
   imageList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  imageContainer: { position: 'relative', width: 100, height: 100 },
-  previewImage: { width: '100%', height: '100%', borderRadius: 8, backgroundColor: Colors.gray1 },
-  removeBtn: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.red2,
-    justifyContent:JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    elevation: 3,
-  },
   uploadButton: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
@@ -395,17 +411,5 @@ const styles = StyleSheet.create({
   clearAllBtn: { marginTop: 8, alignSelf: 'flex-end' },
   clearAllText: { fontSize: 12, color: Colors.gray5, textDecorationLine: 'underline' },
   errorText: { color: Colors.red2, fontSize: 12, marginTop: 4 },
-  submitButton: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems:  alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    borderWidth: 1,
-    borderColor: Colors.blue7,
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    backgroundColor: Colors.blue7,
-    marginTop: 16,
-  },
-  submitButtonText: { fontSize: 16, fontWeight: '600', color: Colors.white },
 });
+ 

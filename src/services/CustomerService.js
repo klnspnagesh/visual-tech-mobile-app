@@ -3,6 +3,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
+  CUSTOMER_SEARCH_API_KEY_MAP,
   notesTagsTypes,
   TOKEN,
 } from '../utils/constants';
@@ -105,6 +106,55 @@ export const getAllCustomersList = async (
     return resJson;
   } catch (error) {
     console.error('getAllCustomersList error:', error);
+    throw error;
+  }
+};
+
+export const getAllCustomersSearch = async (
+  value,
+  searchType,
+  pageNo = 1,
+  pageSize = 30,
+) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+ 
+    const apiObj = {
+      customer_no: '',
+      customer_name: '',
+      customer_address: '',
+      customer_phone: '',
+      email: '',
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(searchType && {
+        [CUSTOMER_SEARCH_API_KEY_MAP[searchType]]: value,
+      }),
+    };
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/searchcustomer`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body: JSON.stringify(apiObj),
+      },
+    );
+ 
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch customers: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getAllCustomersSearch error:', error);
     throw error;
   }
 };
@@ -1536,6 +1586,38 @@ export const customerCommonDataDownload = async (item) => {
     return resJson;
   } catch (error) {
     console.error('getCustomerContactsOnlineAsync error:', error);
+    throw error;
+  }
+};
+
+export const customerInsertInLocalServer = async (item) => {
+  try {
+    if (!item) {
+      throw new Error('Customer ID is required');
+    }
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/add/update/customer`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body: JSON.stringify(item),
+      },
+    );
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch contacts: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
     throw error;
   }
 };

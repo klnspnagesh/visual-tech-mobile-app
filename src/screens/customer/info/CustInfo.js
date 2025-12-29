@@ -17,6 +17,7 @@ import {
   PREFERENCES,
   getCountryCodeFromName,
   ContactDisplayFields,
+  BOTTOM_TAB_NAVIGATION,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -664,7 +665,15 @@ const fetchFormattedPhone = async (contactList) => {
   throw new Error('Unable to make phone call');
 }
 };
-
+const navigateToCommuncation = () => {
+        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+          screen: Strings.COMMUNICATION,
+          params: {
+            ConArr: [],
+            sono: sono,
+          },
+        })
+  }
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -739,6 +748,7 @@ const fetchFormattedPhone = async (contactList) => {
                         )}
                         {communicationEnable === true && (
                           <Pressable style={{ marginRight: 3 }}
+                           onPress={navigateToCommuncation}
                              hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
                             <View style={styles.imageicons}>
                               <ChatIcon

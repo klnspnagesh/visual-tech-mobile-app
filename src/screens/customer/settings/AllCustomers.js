@@ -19,8 +19,10 @@ import {
 } from '../../../utils/Values';
 import {
   customerCommonDataDownload,
+  customerInsertInLocalServer,
   getAllCustomersCount,
   getAllCustomersList,
+  getAllCustomersSearch,
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
   getTagsNotesRecentViewsByReferenceId,
@@ -29,8 +31,8 @@ import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
-import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
+import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
+import {CustomerSearchOptions, Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
   getAllExistedCustomers,
@@ -46,6 +48,8 @@ import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyle
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import Icon from 'react-native-vector-icons/Ionicons';
+import SearchOptionsModal from './SearchOptionsModal';
 
 
 const AllCustomers = ({ route, navigation }) => {
@@ -61,15 +65,17 @@ const [pageNo, setPageNo] = useState(1);
 const [totalCount, setTotalCount] = useState(0);
 const [hasMore, setHasMore] = useState(true);
 const [loadingMore, setLoadingMore] = useState(false);
+const [menuVisible, setMenuVisible] = useState(false);
+const [searchType, setSearchType] = useState('name');
+const [onCustomerPress, setOnCustomerPress] = useState(false);
   const orientation = HandleModeChange();
 
  const getCustomersList = async () => {
-  if (!isConnected) return;
-
   setLoading(true);
 
   try {
-    const res = await getAllCustomersList('', 1, PAGE_SIZE);
+    if(isConnected){
+    const res = await getAllCustomersSearch('', searchType, 1, PAGE_SIZE);
     setCustomerList(res?.data || []);
     setFilteredCustomerList(res?.data || []);
       setLoading(false);
@@ -81,6 +87,11 @@ const [loadingMore, setLoadingMore] = useState(false);
 
 
     setPageNo(2); // next page
+  }else{
+    const response = await getAllExistedCustomers();
+     setCustomerList(response);
+     setFilteredCustomerList(response);
+  }
   } catch (e) {
     console.error('Initial customer load error:', e);
   } finally {
@@ -127,21 +138,26 @@ useEffect(() => {
     setSearchTerm(text);
     if(textLength === 0 && valid){
       setCustSearchLoad(true);
+      setHasMore(true);
       setFilteredCustomerList(customerList);
       setCustSearchLoad(false);
     }
   };
 
 const getCustomerOnSearch = async value => {
+  if (!value) return;
   setCustSearchLoad(true);
   setPageNo(1);
-  setHasMore(true);
-
-  const res = await getAllCustomersList(value, 1, PAGE_SIZE);
+  
+  // const res = await getAllCustomersList(value, 1, PAGE_SIZE);
+  const res = await getAllCustomersSearch(
+    value,
+    searchType,
+    1,
+    PAGE_SIZE
+  );
   setFilteredCustomerList(res?.data || []);
-  setCustomerList(res?.data || []);
-  setTotalCount(res?.total_count || 0);
-
+  setHasMore(res?.count >= PAGE_SIZE);
   setCustSearchLoad(false);
 };
 
@@ -151,8 +167,9 @@ const loadMoreCustomers = async () => {
   setLoadingMore(true);
 
   try {
-    const res = await getAllCustomersList(
+    const res = await getAllCustomersSearch(
       searchTerm,
+      searchType,
       pageNo,
       PAGE_SIZE,
     );
@@ -161,7 +178,7 @@ const loadMoreCustomers = async () => {
 
 
     setFilteredCustomerList(prev => [...prev, ...newData]);
-    setCustomerList(prev => [...prev, ...newData]);
+    // setCustomerList(prev => [...prev, ...newData]);
 
    const totalPages = Math.ceil(totalCount / PAGE_SIZE);
     const nextPage = pageNo + 1;
@@ -182,33 +199,44 @@ const loadMoreCustomers = async () => {
 
   const handleCustomerPress = useCallback(
     async item => {
-      setLoading(true);
-      const exists = await customerExistorNot(item);
-      await insertOneCustomerOnSelect(item);
+      // setLoading(true);
+      setOnCustomerPress(true);
+      const custResponse = await customerInsertInLocalServer(item);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const updated_customer = {
+        ...item,
+        customer_id: custResponse?.customer_id,
+        interface_number: custResponse?.interface_number,
+        contact_id: custResponse?.contact_id,
+        sponsor_id: loggedInSponsor
+      }
+      const exists = await customerExistorNot(updated_customer);
+      await insertOneCustomerOnSelect(updated_customer);
       if (exists) {
         try {
-          await customerCommonDataDownload(item);
-          const response = await getCustomerContactsOnlineAsync(
-            Number(item.customer_id),
+
+          await customerCommonDataDownload(updated_customer);
+          const contactResponse = await getCustomerContactsOnlineAsync(
+            Number(updated_customer.customer_id),
           );
-          const insert_body = {
-            objects: response?.data,
+          const contact_insert_body = {
+            objects: contactResponse?.data,
             tableName: 'contact',
           };
-          await insertOrReplaceBulkObjects(insert_body);
+          await insertOrReplaceBulkObjects(contact_insert_body);
           const customerData = [
             {
               Customer: {
-                id: Number(item.customer_id),
+                id: Number(updated_customer.customer_id),
               },
             },
           ];
-          const custData = await getCustOriginalEquip(customerData);
-          await insertOrReplaceBulkObjects(custData);
+          const custEquipments = await getCustOriginalEquip(customerData);
+          await insertOrReplaceBulkObjects(custEquipments);
 
           const tagNoteMemoryData =
             await getTagsNotesRecentViewsByReferenceId(
-              MathTruncHandler(item.customer_id),
+              MathTruncHandler(updated_customer.customer_id),
             );
           const tagData = {
             objects: tagNoteMemoryData?.tags,
@@ -233,21 +261,22 @@ const loadMoreCustomers = async () => {
 
       try {
         const primaryById = await getCustomerPrimaryContactbyId(
-          item.customer_id,
+          updated_customer.customer_id,
         );
         const primaryContactData = primaryById[0].contact_id || [];
         const contactToSave = primaryContactData || null;
         await Promise.all([
-          saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
+          saveUserInLocalStorageAsync(updated_customer?.customer_id, 'CUST_ID'),
           saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
         ]);
 
-        route?.params?.getUserFromStorage(item);
+        route?.params?.getUserFromStorage(updated_customer);
         navigation.goBack();
       } catch (error) {
         Alert.alert('An error occurred while processing your request.');
       } finally {
-        setLoading(false);
+        // setLoading(false);
+        setOnCustomerPress(false);
       }
     },
     [route.params, navigation],
@@ -347,8 +376,33 @@ const loadMoreCustomers = async () => {
     </View>
   );
 
+  const openSearchModal = () => {
+   setMenuVisible(true);
+  };
+  
+  const closeSearchModal = () => {
+   setMenuVisible(false);
+  };
+
+  const getSearchPlaceholder = () => {
+    switch (searchType) {
+      case 'address':
+        return 'Type address';
+      case 'name':
+        return 'Type name';
+      case 'phone':
+        return 'Type phone';
+      case 'email':
+        return 'Type email';
+      case 'custId':
+        return 'Type customer id';
+      default:
+        return 'Search customer';
+    }
+  };
+
   return (
-    <View style={styles.safeView} pointerEvents={custSearchLoad ? 'none' : 'auto'}>
+    <View style={styles.safeView} pointerEvents={(custSearchLoad || onCustomerPress) ? 'none' : 'auto'}>
       <View style={styles.secondView}>
         <Pressable
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
@@ -366,6 +420,11 @@ const loadMoreCustomers = async () => {
         <View style={styles.addcust}>
           <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
         </View>
+        <View style={styles.preogressIndicator}>
+          {onCustomerPress &&
+            <ActivityIndicator size="small" color={Colors.blue7} />
+          }
+        </View>
       </View>
 
       <View style={styles.blueLine} />
@@ -373,8 +432,8 @@ const loadMoreCustomers = async () => {
       <View style={styles.searchView}>
         <Search
           onChangeText={handleSearchChange}
-          placeholder={Strings.SEARCHDYNAMICCUST}
-          width={'80%'}
+          placeholder={getSearchPlaceholder()}
+          width={'74%'}
           height={SearchDimensions.HEIGHT}
           inputStyle={styles.searchInputStyle}
           borderBottomWidth={3}
@@ -386,6 +445,12 @@ const loadMoreCustomers = async () => {
           iconColor={Colors.iconColor}
           automationTestId={WorkOrderTestIds.allCustSearchInput}
         />
+
+        <View style={{ justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3 }}>
+          <Pressable onPress={openSearchModal}>
+            <Icon name="options-outline" size={26} color={Colors.black} />
+          </Pressable>
+        </View>
 
         <Pressable testID={WorkOrderTestIds.allCustSearchButton} onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad}>
           {!custSearchLoad ? (
@@ -412,7 +477,7 @@ const loadMoreCustomers = async () => {
           data={filteredCustomerList.sort((a, b) =>
             a?.name?.localeCompare(b?.name),
           )}
-          keyExtractor={item => String(item.customer_id || item.field_id)}
+          keyExtractor={(_,i) => i.toString()}
           renderItem={renderCustomer}
           showsVerticalScrollIndicator={true}
           initialNumToRender={30}
@@ -431,6 +496,15 @@ ListFooterComponent={
 }
 />
 )}
+      <SearchOptionsModal
+        modalVisible={menuVisible}
+        closeModal={closeSearchModal}
+        onSelectingOption={(key) => {
+          setSearchType(key);
+        }}
+        searchOptions={CustomerSearchOptions}
+        selectedOption={searchType}
+      />
     </View>
   );
 };
@@ -549,5 +623,10 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
-  })
+  }),
+  preogressIndicator: {
+    width: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+  }
 });

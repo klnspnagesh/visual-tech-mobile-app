@@ -8,11 +8,12 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {upsertDivision} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 export const useSocketInit = onUpdateEvent => {
   // ✅ Converted to custom hook
   const socketRef = useRef(null);
-
+  const{setShowHideFields} = useTabData();
   const initializeSocket = useCallback(
     async token => {
       const network = await InternetConnectionCheck();
@@ -61,6 +62,11 @@ export const useSocketInit = onUpdateEvent => {
             const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
             if (storedDivisionId === incomingDivisionId) {
               try {
+                if (data[0]?.preference_type === 'workorder') {
+                  // state update
+                  const filteredParse = data[0]?.objects[0]?.work_order_preferences?.filter(item => !item?.additional);
+                  setShowHideFields(filteredParse);
+                }
                 const result = await upsertDivision(
                   data[0]?.objects[0],
                   data[0]?.preference_type,
