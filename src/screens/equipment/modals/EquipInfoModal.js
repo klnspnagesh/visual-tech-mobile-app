@@ -22,7 +22,7 @@ import { EMP_NAME } from '../../../utils/constants';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
-import EqptIcon from '../../../assets/Images/EqptOutline.svg';
+import EqptIcon from '../../../assets/Images/equipment.svg';
 const InfoRow = React.memo(({ label, value }) => (
   <View style={styles.row}>
     <Text style={styles.label}>{label}</Text>

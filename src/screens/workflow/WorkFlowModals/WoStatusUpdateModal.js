@@ -417,7 +417,7 @@ const WoStatusUpdateModal = ({
                     numColumns={numColumns}
                     keyExtractor={(item, index) => index.toString()}
                     contentContainerStyle={{
-                      paddingBottom: 80,
+                      paddingBottom: 16,
                       flexGrow: 1,
                     }}
                     ListEmptyComponent={renderEmptyList}

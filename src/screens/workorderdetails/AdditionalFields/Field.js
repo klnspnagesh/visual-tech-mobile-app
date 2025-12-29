@@ -52,7 +52,7 @@ const Field = ({field}) => {
           }}>
           <View style={styles.extraField(orientation)}>
               <Text style={styles.subTitle(fontSize)}>
-                {field.name}
+                {field.name}{' '}:
               </Text>
 
            

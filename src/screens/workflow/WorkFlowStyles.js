@@ -56,7 +56,8 @@ export const WorkFlowStyles = StyleSheet.create({
      paddingHorizontal: 10,
     paddingVertical: 0,
     // margin:2
-     marginBottom: 4
+     marginBottom: 4,
+     color: Colors.black,
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
