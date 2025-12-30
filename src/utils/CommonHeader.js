@@ -11,7 +11,7 @@ import {WINDOWWIDTH} from './constants';
 import {useFontSize} from '../components/FontSizeContext';
 import Colors from './Colors';
 
-const CommonHeader = ({title, onBackPress, loading}) => {
+const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave}) => {
   const {fontSize, iconSize} = useFontSize();
   const BACK_ICON = require('../assets/Images/Backimg.png');
   return (
@@ -24,11 +24,17 @@ const CommonHeader = ({title, onBackPress, loading}) => {
       <View style={styles.titileView}>
         <Text style={styles.titleColor(fontSize)}>{title}</Text>
       </View>
-      <View style={styles.loaderView}>
-        {loading && (
-          <ActivityIndicator size="small" color={Colors.blue7} />
+      {action !== 'view' &&
+      <View style={styles.saveButton}>
+        {!loading ? (
+          <Pressable onPress={handlePdfSave}>
+            <Text style={styles.searchButtonText}>Save</Text>
+          </Pressable>
+        ) : (
+          <ActivityIndicator size="small" color={Colors.white} />
         )}
       </View>
+      }
     </View>
   );
 };
@@ -46,12 +52,14 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   backButtonView: {
-    width: '8%',
+    flex: 1,
     alignItems: 'flex-start',
   },
   loaderView: {
-    width: '8%',
+    width: '10%',
     alignItems: 'flex-end',
+    backgroundColor: Colors.blue7,
+    height: 38,
   },
   backButtonText: {
     fontSize: 18,
@@ -59,23 +67,33 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    width: (WINDOWWIDTH * 80) / 100,
+    width: (WINDOWWIDTH * 70) / 100,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
   },
   titileView: {
-    width: '80%',
+    flex: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
-    marginLeft: 15,
   },
   titleColor: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
+  saveButton: {
+    flex: 1,
+    height: 38,
+    backgroundColor: Colors.blue7,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchButtonText: {
+    textAlign: 'center',
+    color: Colors.white
+  },
 });
 
 export default CommonHeader;
