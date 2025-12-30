@@ -101,14 +101,16 @@ const Workorder = ({navigation, route}) => {
   };
 
 
-
+   
 const searchFilterFunction = (text = '') => {
   const searchText = text.trim().toLowerCase();
-
+ 
+  
+  // ✅ Always use original list as source
   const sourceList =
     woListforFilter?.WorkOrderList ?? woListforFilter ?? [];
  
-
+  // 🔄 Reset when search is cleared
   if (!searchText) {
     setWorkOrderList(sourceList);
     setSearch(text);
@@ -120,7 +122,8 @@ const searchFilterFunction = (text = '') => {
  
     const address = item?.woAdress || {};
  
-   const valuesToSearch = [
+    // Collect all searchable values
+    const valuesToSearch = [
       item?.interfacenumber,
       item?.id,
       item?.description,
@@ -132,22 +135,21 @@ const searchFilterFunction = (text = '') => {
       address?.zip || item?.zip_code,
     ];
  
-
+    // Check normal fields
     const fieldMatch = valuesToSearch.some(value =>
       value?.toString().toLowerCase().includes(searchText)
     );
-
+    // Check tags
     const tagMatch = item?.tags?.some(tag =>
       tag?.name?.toLowerCase().includes(searchText)
     );
  
     return fieldMatch || tagMatch;
   });
- 
   setWorkOrderList(searchResults);
   setSearch(text);
 };
-
+ 
   const getWorkOrdersList = useCallback(async () => {
     // Call immediately
     filterWorkOrdersByDateRange();
