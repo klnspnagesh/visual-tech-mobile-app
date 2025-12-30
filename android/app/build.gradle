@@ -27,20 +27,6 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2025053206
         versionName "1.10.2"
-
-        // Optimize dex
-        multiDexEnabled true
-
-        // Optimize NDK builds
-        ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
-        }
-    }
-
-    // Build performance optimizations
-    dexOptions {
-        javaMaxHeapSize "4g"
-        preDexLibraries true
     }
 
     packagingOptions {
@@ -76,38 +62,19 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
-            // Speed up debug builds
-            minifyEnabled false
-            shrinkResources false
-        }
+        }     
         release {
-            resValue "string", "app_name",
+            resValue "string", "app_name", 
             project.hasProperty("MY_ENV") &&
-            project.MY_ENV == "staging" ? "VTM-QA" :
-            project.hasProperty("MY_ENV") &&
+            project.MY_ENV == "staging" ? "VTM-QA" : 
+            project.hasProperty("MY_ENV") && 
             project.MY_ENV == "dev" ? "VTM-Dev" :
             "Visual Tech"
             signingConfig signingConfigs.release
             shrinkResources true
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-
-            // Enable full R8 optimization
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
-
-            // Disable debug info for faster builds
-            debuggable false
         }
-    }
-
-    // Kotlin compile options for better performance
-    kotlinOptions {
-        jvmTarget = '11'
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
     }
     externalNativeBuild {
         cmake {
