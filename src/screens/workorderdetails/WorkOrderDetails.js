@@ -1171,7 +1171,7 @@ const CONTACT_SIZE = { avatar: 30 };
                   }}>
                   {isWoNameVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
-                      <View style={{ width: (WINDOWWIDTH * 70) / 100 }}>
+                      <View>
                         <Text
                           style={WoDetailsStyles.servicetypeText(fontSize)}>
                           {WoData?.WorkOrderDetails?.name}
@@ -1181,9 +1181,8 @@ const CONTACT_SIZE = { avatar: 30 };
                   )}
                   {isCustomerNameVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
-                      <View style={{ width: (WINDOWWIDTH * 70) / 100 }}>
+                      <View>
                         <Text
-                          numberOfLines={1}
                           style={WoDetailsStyles.servicetypeText(fontSize)}>
                           {customerName}
                         </Text>

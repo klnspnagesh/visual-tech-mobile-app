@@ -1429,7 +1429,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           CPDFToolbarAction.MENU
         ],
         availableMenus: [
-          CPDFToolbarMenuAction.SAVE,
+          // CPDFToolbarMenuAction.SAVE,
           CPDFToolbarMenuAction.DOCUMENT_INFO,
           CPDFToolbarMenuAction.SHARE,
           CPDFToolbarMenuAction.VIEW_SETTINGS,
@@ -1491,6 +1491,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     setDiscardModalVisible(false);
   };
 
+  const handlePdfSave = async () => {
+    await readerRef.current?.save();
+  }
+
   if (!isInitialized || !filedPath) {
     return (
       <View
@@ -1509,6 +1513,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
         }
         onBackPress={handleBackButton}
         loading={loading}
+        action={route?.params?.action}
+        handlePdfSave={handlePdfSave}
       />
       <CPDFReaderView
         ref={readerRef}
