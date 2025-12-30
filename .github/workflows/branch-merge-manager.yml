@@ -8,7 +8,7 @@ on:
         required: true
         type: choice
         options:
-          - 'To Feature_merge_Release'
+          - 'To Feature-Release-Merge'
           - 'To Release'
           - 'To Release_Merge_Main'
           - 'To Main'
@@ -54,15 +54,15 @@ jobs:
           MERGE_TARGET="${{ github.event.inputs.merge_target }}"
 
           case "$MERGE_TARGET" in
-            "To Feature_merge_Release")
-              TARGET="Feature_merge_Release"
+            "To Feature-Release-Merge")
+              TARGET="Feature-Release-Merge"
               SOURCE="Feature"
               MERGE_TYPE="feature_to_feature_merge"
               BUMP_VERSION="false"
               ;;
             "To Release")
               TARGET="Release"
-              SOURCE="Feature_merge_Release"
+              SOURCE="Feature-Release-Merge"
               MERGE_TYPE="release"
               BUMP_VERSION="true"
               ;;
