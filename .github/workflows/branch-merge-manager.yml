@@ -140,6 +140,9 @@ jobs:
     needs: validate-and-setup
     if: needs.validate-and-setup.outputs.merge_type == 'release'
     runs-on: ubuntu-latest
+    outputs:
+      pr_branch: ${{ steps.create_pr_branch.outputs.pr_branch }}
+      new_version: ${{ steps.bump_version.outputs.new_version }}
 
     steps:
       - name: Checkout repository
@@ -152,20 +155,6 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Merge to Release
-        run: |
-          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
-          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
-
-          git fetch origin "$SOURCE:$SOURCE"
-          git fetch origin "$TARGET:$TARGET"
-          git checkout "$TARGET"
-          git pull --rebase origin "$TARGET"
-          git merge --no-ff "$SOURCE" -m "chore: merge $SOURCE into $TARGET"
-          git push origin "$TARGET"
-
-          echo "Successfully merged $SOURCE into $TARGET"
 
       - name: Read current version
         id: get_version
@@ -189,38 +178,86 @@ jobs:
           echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
           echo "Bumped version from $VERSION to $NEW_VERSION"
 
-      - name: Update version in .env
+      - name: Create PR branch with version bump and merge
+        id: create_pr_branch
         run: |
-          sed -i "s/^VERSION=.*/VERSION=${{ steps.bump_version.outputs.new_version }}/" .env
-          cat .env | grep VERSION
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="auto-merge/${SOURCE}-to-${TARGET}-${TIMESTAMP}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
 
-      - name: Commit version bump
-        run: |
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest branches
+          git fetch origin "$SOURCE:$SOURCE"
+          git fetch origin "$TARGET:$TARGET"
+
+          # Create PR branch from target
+          git checkout "$TARGET"
+          git checkout -b "$PR_BRANCH"
+
+          # Merge source into PR branch
+          git merge --no-ff "$SOURCE" -m "chore: merge $SOURCE into $TARGET"
+
+          # Update version in .env on PR branch
+          sed -i "s/^VERSION=.*/VERSION=$NEW_VERSION/" .env
           git add .env
-          git commit -m "chore: bump minor version to ${{ steps.bump_version.outputs.new_version }}" || echo "No changes to commit"
-          git push origin Release
+          git commit -m "chore: bump minor version to $NEW_VERSION" || echo "No changes to commit"
 
-      - name: Sync version to Feature branch
-        run: |
-          git fetch origin Feature:Feature
-          git checkout Feature
-          sed -i "s/^VERSION=.*/VERSION=${{ steps.bump_version.outputs.new_version }}/" .env
-          git add .env
-          git commit -m "chore: sync version to ${{ steps.bump_version.outputs.new_version }}" || echo "No changes to commit"
-          git push origin Feature || echo "No changes to push"
-
-      - name: Create and push Git tag
-        run: |
-          git checkout Release
-          TAG_NAME="V${{ steps.bump_version.outputs.new_version }}"
-
+          # Create and add tag
+          TAG_NAME="V$NEW_VERSION"
           if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
             echo "Tag $TAG_NAME already exists"
           else
-            git tag -a "$TAG_NAME" -m "Release Version ${{ steps.bump_version.outputs.new_version }}"
-            git push origin "$TAG_NAME"
+            git tag -a "$TAG_NAME" -m "Release Version $NEW_VERSION"
             echo "Created tag: $TAG_NAME"
           fi
+
+          # Push PR branch and tag
+          git push origin "$PR_BRANCH"
+          git push origin "$TAG_NAME" --force
+
+          echo "Created PR branch: $PR_BRANCH"
+
+      - name: Create Pull Request
+        id: create_pr
+        env:
+          GH_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+
+          PR_URL=$(gh pr create \
+            --base "$TARGET" \
+            --head "$PR_BRANCH" \
+            --title "Auto merge: $SOURCE → $TARGET (V$NEW_VERSION)" \
+            --body "## Automated Merge to Release
+
+          This PR was automatically created by the Branch Merge Manager workflow.
+
+          - **Source Branch**: \`$SOURCE\`
+          - **Target Branch**: \`$TARGET\`
+          - **New Version**: \`$NEW_VERSION\`
+          - **Tag Created**: \`V$NEW_VERSION\`
+          - **Triggered by**: @${{ github.actor }}
+
+          ### Changes
+          - Merged \`$SOURCE\` into \`$TARGET\`
+          - Bumped version to \`$NEW_VERSION\`
+          - Created tag \`V$NEW_VERSION\`
+
+          ### Next Steps
+          After this PR is merged:
+          - Web and API repositories will be triggered to merge their Feature_Merge_Release to Release branches
+          - APK/AAB build will be triggered
+
+          Please review and merge when ready.")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
 
       - name: Trigger Web Repo Merge (Feature_Merge_Release to Release)
         uses: actions/github-script@v7
