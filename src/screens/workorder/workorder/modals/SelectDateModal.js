@@ -224,6 +224,25 @@ const SelectDateModal = ({...props}) => {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleEW}
                         mode={Strings.DATEE}
+                        modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+                         backdropStyleIOS={{
+   width:'auto',
+  }}
+                                                         pickerStyleIOS={{
+                                    alignSelf: 'center',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                   pickerContainerStyleIOS={{
+                                    flexDirection:
+                                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                                    justifyContent: 'center',
+                        
+                                  }}
+                                  pickerComponentStyleIOS={{
+                                    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+                        
+                                  }}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
                         display="inline"
@@ -234,6 +253,25 @@ const SelectDateModal = ({...props}) => {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleLS}
                         mode={Strings.DATEE}
+                        modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+                         backdropStyleIOS={{
+   width:'auto',
+  }}
+                                                         pickerStyleIOS={{
+                                    alignSelf: 'center',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                   pickerContainerStyleIOS={{
+                                    flexDirection:
+                                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                                    justifyContent: 'center',
+                        
+                                  }}
+                                  pickerComponentStyleIOS={{
+                                    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+                        
+                                  }}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
                         display="inline"

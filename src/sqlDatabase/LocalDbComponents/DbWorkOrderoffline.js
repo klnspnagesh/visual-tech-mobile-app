@@ -604,6 +604,38 @@ export const getadditionalFields = (wono, additionalFields) => {
   });
 };
 
+export const getStatusData = async (newStatus) => {
+  return new Promise((resolve, reject) => {
+    if (!newStatus) {
+      resolve([]);
+      return;
+    }
+
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM status WHERE status = ?',
+        [newStatus],
+        (_tx, results) => {
+          if (results.rows.length > 0) {
+            const data = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              data.push(results.rows.item(i));
+            }
+            console.log(data[0],'data[0]data[0]')
+            resolve(data[0]);
+          } else {
+            resolve([]);
+          }
+        },
+        (_tx, error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
 const customerContactDetail = async contactId => {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -676,6 +708,9 @@ export async function fetchDetails(
       workorder,
       additional_fields,
     );
+console.log(resAdditional,'getStatusDatagetStatusData')
+    const getStatusDataObj = await getStatusData(assignmentStatus || woDetails[0]?.status);
+console.log(getStatusData,'getStatusDatagetStatusData')
     const serviceOrder = {
       id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
       interfacenumber: MathTruncHandler(woDetails[0]?.interface_number) || '',
@@ -686,6 +721,7 @@ export async function fetchDetails(
       request_date: woDetails[0]?.work_order_date || '',
       problem_code: woDetails[0]?.reason || '',
       status: assignmentStatus || woDetails[0]?.status || '',
+      status_data:getStatusDataObj,
       branch: woDetails[0]?.customers?.city || '',
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,
@@ -732,6 +768,7 @@ export async function fetchDetails(
           country: woDetails[0]?.country || '',
       }
     };
+    console.log(serviceOrder,'serviceOrder')
     return serviceOrder;
   } catch (error) {
     throw error;

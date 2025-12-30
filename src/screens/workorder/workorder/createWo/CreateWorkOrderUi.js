@@ -3644,6 +3644,25 @@ const closeSyncErrorModal = () => {
         <DateTimePickerModal
           isVisible={datePickerStatus}
           mode={Strings.DATEE}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+           backdropStyleIOS={{
+   width:'auto',
+  }}
+                                           pickerStyleIOS={{
+                      alignSelf: 'center',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                     pickerContainerStyleIOS={{
+                      flexDirection:
+                        orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                      justifyContent: 'center',
+          
+                    }}
+                    pickerComponentStyleIOS={{
+                      height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          
+                    }}
           onConfirm={handleDateConfirm}
           date={new Date(workOrderData?.scheduled || previousDate)}
           onCancel={() => handleDatePickerModal()}
@@ -3654,8 +3673,26 @@ const closeSyncErrorModal = () => {
       {timePickerStatus && (
         <DateTimePickerModal
           isVisible={timePickerStatus}
-          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
           mode={Strings.TIME}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+           backdropStyleIOS={{
+   width:'auto',
+  }}
+                                           pickerStyleIOS={{
+                      alignSelf: 'center',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                     pickerContainerStyleIOS={{
+                      flexDirection:
+                        orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                      justifyContent: 'center',
+          
+                    }}
+                    pickerComponentStyleIOS={{
+                      height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          
+                    }}
           is24Hour={false}
           date={new Date(prevTime)}
           onConfirm={handleTimeConfirm}
@@ -3667,6 +3704,25 @@ const closeSyncErrorModal = () => {
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
+          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+           backdropStyleIOS={{
+   width:'auto',
+  }}
+                                           pickerStyleIOS={{
+                      alignSelf: 'center',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                     pickerContainerStyleIOS={{
+                      flexDirection:
+                        orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                      justifyContent: 'center',
+          
+                    }}
+                    pickerComponentStyleIOS={{
+                      height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          
+                    }}
           minimumDate={new Date()}
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}

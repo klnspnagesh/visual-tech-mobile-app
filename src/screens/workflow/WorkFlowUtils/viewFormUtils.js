@@ -240,19 +240,19 @@ export const getPdfmapping_fields = async (
       sponsorData,
     ] = await Promise.all([
       getOne('SELECT * FROM work_order WHERE work_order_id = ?', [
-        workorderId,
+        Number(workorderId),
       ]),
       getAll(
         'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-        [workorderId, workorder_workflow_id],
+        [Number(workorderId) ? Number(workorderId) : 0, Number(workorder_workflow_id) ? Number(workorder_workflow_id) : 0],
       ),
       getOne('SELECT * FROM workflow_step WHERE workflow_step_id = ?', [
-        step,
+        step ? step : 0,
       ]),
       getOne('SELECT * FROM assignment WHERE technician_code = ?', [
-        techCode,
+        techCode ? techCode : 0,
       ]),
-      getOne('SELECT * FROM sponsor WHERE sponsor_id = ?', [sponsor_id]),
+      getOne('SELECT * FROM sponsor WHERE sponsor_id = ?', [sponsor_id ? sponsor_id : 0]),
     ]);
 
     const {
@@ -277,16 +277,16 @@ export const getPdfmapping_fields = async (
       noteSummary,
     ] = await Promise.all([
       getOne('SELECT * FROM customer WHERE customer_id = ?', [
-        workOrder.customer_id,
+        workOrder.customer_id ? workOrder.customer_id : 0,
       ]),
       getOne('SELECT * FROM contact WHERE contact_id = ?', [
-        workOrder.contact_id,
+        workOrder.contact_id ? workOrder.contact_id : 0,
       ]),
       getOne(
         `SELECT e.* FROM work_order_workflow wow
          JOIN equipment e ON wow.equipment_id = e.equipment_id
          WHERE wow.work_order_workflow_id = ? LIMIT 1`,
-        [workorder_workflow_id],
+        [Number(workorder_workflow_id) ? Number(workorder_workflow_id) : 0],
       ),
       getOne('SELECT * FROM technician WHERE technician_code = ?', [
         techCode,
@@ -294,7 +294,7 @@ export const getPdfmapping_fields = async (
       getOne('SELECT * FROM division WHERE division_id = ?', [
         division_id,
       ]),
-      getAll('SELECT * FROM note WHERE work_order_id = ?', [workorderId]),
+      getAll('SELECT * FROM note WHERE work_order_id = ?', [Number(workorderId) ? Number(workorderId) : 0]),
     ]);
 
     const manufacturerData = equipmentData

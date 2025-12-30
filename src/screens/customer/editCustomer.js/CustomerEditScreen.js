@@ -1330,6 +1330,25 @@ const fetchFormattedPhone = async (contactList) => {
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         mode={Strings.DATEE}
+        modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+         backdropStyleIOS={{
+   width:'auto',
+  }}
+                                         pickerStyleIOS={{
+                    alignSelf: 'center',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                   pickerContainerStyleIOS={{
+                    flexDirection:
+                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                    justifyContent: 'center',
+        
+                  }}
+                  pickerComponentStyleIOS={{
+                    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        
+                  }}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}

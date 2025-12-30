@@ -135,6 +135,25 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                 <DateTimePickerModal
                   isVisible={isDatePickerVisible}
                   mode={Strings.DATE}
+                  modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+                   backdropStyleIOS={{
+   width:'auto',
+  }}
+                                                   pickerStyleIOS={{
+                              alignSelf: 'center',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                             pickerContainerStyleIOS={{
+                              flexDirection:
+                                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                              justifyContent: 'center',
+                  
+                            }}
+                            pickerComponentStyleIOS={{
+                              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+                  
+                            }}
                   onCancel={hideDatePicker}
                   onConfirm={handleConfirm}
                   display="inline"

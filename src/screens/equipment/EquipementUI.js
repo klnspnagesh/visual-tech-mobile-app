@@ -2496,6 +2496,9 @@ const handleNoteChange = (text) => {
           <DateTimePickerModal
             isVisible={datePickerModalVisible}
             modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+             backdropStyleIOS={{
+   width:'auto',
+  }}
             pickerStyleIOS={{
               alignSelf: 'center',
               alignItems: 'center',
@@ -2528,6 +2531,9 @@ const handleNoteChange = (text) => {
           <DateTimePickerModal
             isVisible={warrantyDatePickerModalVisible}
             modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+             backdropStyleIOS={{
+   width:'auto',
+  }}
             pickerStyleIOS={{
               alignSelf: 'center',
               alignItems: 'center',
@@ -2559,6 +2565,9 @@ const handleNoteChange = (text) => {
           <DateTimePickerModal
             isVisible={addfieldsDatePickerStatus}
             modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+             backdropStyleIOS={{
+   width:'auto',
+  }}
             pickerStyleIOS={{
               alignSelf: 'center',
               alignItems: 'center',
