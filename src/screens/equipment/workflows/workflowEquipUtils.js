@@ -22,17 +22,17 @@ export const createWorkflowEquipFun = async (
   const workflowSteps = await getWorkflowStepsForEquipment(item?.equipment_id, woWfId, sono);
     if (!workflowSteps.length) {
       updateWorkflowArray(
-        woWfId,
-        "Equipments",
-        list => [...list, item]
-      );
+      woWfId,
+      "Equipments",
+      () => [item]
+    );
       return;
     }
     const workorder_step_id = workflowSteps?.[0]?.work_order_workflow_step_id;
     updateWorkflowArray(
       woWfId,
       "Equipments",
-      list => [...list, item]
+      () => [item]
     );
     let specificStep = {...stepsById[workorder_step_id], step_complete: 1};
    
