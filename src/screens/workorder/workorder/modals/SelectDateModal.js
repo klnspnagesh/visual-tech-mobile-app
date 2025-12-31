@@ -5,6 +5,7 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
 import {SelectDateModalStyles} from './SelectDateModalStyles';
 import {

@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import Header from '../../../components/molecules/Header';
 import {FontsValues, IconSizes, SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
