@@ -69,7 +69,7 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
       } else if (
         Array.isArray(workOrderData[0]) &&
         firstItem?.tableName === 'work_order_workflow' &&
-        firstItem?.operation === 'UPDATE'
+        firstItem?.operation === 'UPDATE' && workOrderData[0]?.length <= 1
       ) {
 
         const workflowUpdates = [];
@@ -85,8 +85,9 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
             workflow_note: obj.note || '',
             line_number: obj.line_number ?? null,
             workflow_complete: Number(obj.workflow_complete) || 0,
-            equipment_id: obj.equipment_id,
-            attribute: obj.attribute,
+            Equipments : obj.equipment_id == null ? [] : [{ equipment_id: obj.equipment_id }],
+            // equipment_id: obj.equipment_id,
+            // attribute: obj.attribute,
             // Add any fields you want merged
           });
         });
