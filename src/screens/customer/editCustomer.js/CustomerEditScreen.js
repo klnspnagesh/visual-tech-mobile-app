@@ -1330,25 +1330,11 @@ const fetchFormattedPhone = async (contactList) => {
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         mode={Strings.DATEE}
-        modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-         backdropStyleIOS={{
-   width:'auto',
-  }}
-                                         pickerStyleIOS={{
-                    alignSelf: 'center',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                   pickerContainerStyleIOS={{
-                    flexDirection:
-                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                    justifyContent: 'center',
-        
-                  }}
-                  pickerComponentStyleIOS={{
-                    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-        
-                  }}
+        modalPropsIOS={styles.modalPropsIosStyle}
+         backdropStyleIOS={styles.iosBackdropstyle}
+                                         pickerStyleIOS={styles.pickerIosStyle}
+                   pickerContainerStyleIOS={styles.pickerContainerIosStyle}
+                  pickerComponentStyleIOS={styles.pickerComponentIosStyle}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
@@ -1391,6 +1377,16 @@ const fetchFormattedPhone = async (contactList) => {
 export default CustomerEditScreen;
 
 const styles = StyleSheet.create({
+  modalPropsIosStyle: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
+  pickerComponentIosStyle: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
+  pickerContainerIosStyle: {flexDirection:
+                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                         justifyContent: 'center',  },
+  pickerIosStyle: {alignSelf: 'center',
+                         alignItems: 'center',
+                         justifyContent: 'center',  },
+  iosBackdropstyle: {width:'auto',  },
   textsView: {marginLeft: 5},
   UserIconView: {marginTop: 3},
   cardFlexRow: {flexDirection: 'row'},

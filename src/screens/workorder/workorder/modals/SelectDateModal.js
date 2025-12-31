@@ -224,25 +224,11 @@ const SelectDateModal = ({...props}) => {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleEW}
                         mode={Strings.DATEE}
-                        modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-                         backdropStyleIOS={{
-   width:'auto',
-  }}
-                                                         pickerStyleIOS={{
-                                    alignSelf: 'center',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                  }}
-                                   pickerContainerStyleIOS={{
-                                    flexDirection:
-                                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                                    justifyContent: 'center',
-                        
-                                  }}
-                                  pickerComponentStyleIOS={{
-                                    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-                        
-                                  }}
+                        modalPropsIOS={styles.modalPropsIOS}
+                        backdropStyleIOS={styles.backdropStyleIOS}
+                        pickerStyleIOS={styles.pickerStyleIOS}
+                        pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
                         display="inline"
@@ -253,25 +239,11 @@ const SelectDateModal = ({...props}) => {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleLS}
                         mode={Strings.DATEE}
-                        modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-                         backdropStyleIOS={{
-   width:'auto',
-  }}
-                                                         pickerStyleIOS={{
-                                    alignSelf: 'center',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                  }}
-                                   pickerContainerStyleIOS={{
-                                    flexDirection:
-                                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                                    justifyContent: 'center',
-                        
-                                  }}
-                                  pickerComponentStyleIOS={{
-                                    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-                        
-                                  }}
+                        modalPropsIOS={styles.modalPropsIOS}
+                        backdropStyleIOS={styles.backdropStyleIOS}
+                        pickerStyleIOS={styles.pickerStyleIOS}
+                        pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
                         display="inline"
@@ -309,3 +281,16 @@ const SelectDateModal = ({...props}) => {
 };
 
 export default SelectDateModal;
+
+const styles = StyleSheet.create({
+  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
+  pickerContainerStyleIOS: {flexDirection:
+                                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                                         justifyContent: 'center',  },
+  pickerStyleIOS: {alignSelf: 'center',
+                                         alignItems: 'center',
+                                         justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
+})

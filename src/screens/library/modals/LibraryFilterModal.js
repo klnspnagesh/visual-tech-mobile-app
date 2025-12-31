@@ -132,32 +132,18 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   />
                 </View>
 
-                <DateTimePickerModal
-                  isVisible={isDatePickerVisible}
-                  mode={Strings.DATE}
-                  modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-                   backdropStyleIOS={{
-   width:'auto',
-  }}
-                                                   pickerStyleIOS={{
-                              alignSelf: 'center',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                             pickerContainerStyleIOS={{
-                              flexDirection:
-                                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                              justifyContent: 'center',
-                  
-                            }}
-                            pickerComponentStyleIOS={{
-                              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-                  
-                            }}
-                  onCancel={hideDatePicker}
-                  onConfirm={handleConfirm}
-                  display="inline"
-                />
+                    <DateTimePickerModal
+                      isVisible={isDatePickerVisible}
+                      mode={Strings.DATE}
+                      modalPropsIOS={styles.modalPropsIOS}
+                      backdropStyleIOS={styles.backdropStyleIOS}
+                      pickerStyleIOS={styles.pickerStyleIOS}
+                      pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+                      pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+                      onCancel={hideDatePicker}
+                      onConfirm={handleConfirm}
+                      display="inline"
+                    />
 
                 <View style={styles.filterMainView1}>
                   <View>
@@ -656,6 +642,16 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
 
 export default LibraryFilterModal;
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
+  pickerContainerStyleIOS: {flexDirection:
+                                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                                   justifyContent: 'center',  },
+  pickerStyleIOS: {alignSelf: 'center',
+                                   alignItems: 'center',
+                                   justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   modalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

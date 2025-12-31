@@ -621,7 +621,6 @@ export const getStatusData = async (newStatus) => {
             for (let i = 0; i < results.rows.length; i++) {
               data.push(results.rows.item(i));
             }
-            console.log(data[0],'data[0]data[0]')
             resolve(data[0]);
           } else {
             resolve([]);
@@ -690,16 +689,16 @@ export async function fetchDetails(
       getWoAdditionalFieldsAync(workorder),
     ]);
 
-
+const woDetailsObj = woDetails[0];
     const wotechnician =
       woDetails.length > 0
-        ? await fetchTechnicians(woDetails[0].technician_code, workorder)
+        ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
         : [];
 
     const contactDetailItem =
-      woDetails[0]?.contact_id > 0
+      woDetailsObj?.contact_id > 0
         ? 
-        await customerContactDetail(woDetails[0]?.contact_id)
+        await customerContactDetail(woDetailsObj?.contact_id)
             .then(Contactitem => [Contactitem[0]])
             .catch(() => [])
         : [];
@@ -708,26 +707,24 @@ export async function fetchDetails(
       workorder,
       additional_fields,
     );
-console.log(resAdditional,'getStatusDatagetStatusData')
-    const getStatusDataObj = await getStatusData(assignmentStatus || woDetails[0]?.status);
-console.log(getStatusData,'getStatusDatagetStatusData')
+    const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
     const serviceOrder = {
-      id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
-      interfacenumber: MathTruncHandler(woDetails[0]?.interface_number) || '',
-      contact_id: woDetails[0]?.contact_id || '',
-      description: woDetails[0]?.description || '',
-      reason: woDetails[0]?.reason || '',
-      name: woDetails[0]?.name || '',
-      request_date: woDetails[0]?.work_order_date || '',
-      problem_code: woDetails[0]?.reason || '',
-      status: assignmentStatus || woDetails[0]?.status || '',
+      id: MathTruncHandler(woDetailsObj?.work_order_id) || '',
+      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || '',
+      contact_id: woDetailsObj?.contact_id || '',
+      description: woDetailsObj?.description || '',
+      reason: woDetailsObj?.reason || '',
+      name: woDetailsObj?.name || '',
+      request_date: woDetailsObj?.work_order_date || '',
+      problem_code: woDetailsObj?.reason || '',
+      status: assignmentStatus || woDetailsObj?.status || '',
       status_data:getStatusDataObj,
-      branch: woDetails[0]?.customers?.city || '',
+      branch: woDetailsObj?.customers?.city || '',
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,
       workflow_count: woWorkflowResponse.length,
       Customer: {
-        id: woDetails[0]?.customer_id || '',
+        id: woDetailsObj?.customer_id || '',
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',
@@ -755,20 +752,19 @@ console.log(getStatusData,'getStatusDatagetStatusData')
       Technician: wotechnician,
       additional_fields: resAdditional,
       contact: contactDetailItem[0] || [],
-      work_order_type: woDetails[0]?.work_order_type || '',
-      work_comment:woDetails[0]?.work_comment,
-      bill_comment:woDetails[0]?.bill_comment,
-      call_type_code: woDetails[0]?.call_type_code || '',
+      work_order_type: woDetailsObj?.work_order_type || '',
+      work_comment:woDetailsObj?.work_comment,
+      bill_comment:woDetailsObj?.bill_comment,
+      call_type_code: woDetailsObj?.call_type_code || '',
       woAdress: {
-          street_1: woDetails[0]?.address || '',
-          street_2: woDetails[0]?.address2 || '',
-          city: woDetails[0]?.city || '',
-          state: woDetails[0]?.state || '',
-          zip: woDetails[0]?.zip_code || '',
-          country: woDetails[0]?.country || '',
+          street_1: woDetailsObj?.address || '',
+          street_2: woDetailsObj?.address2 || '',
+          city: woDetailsObj?.city || '',
+          state: woDetailsObj?.state || '',
+          zip: woDetailsObj?.zip_code || '',
+          country: woDetailsObj?.country || '',
       }
     };
-    console.log(serviceOrder,'serviceOrder')
     return serviceOrder;
   } catch (error) {
     throw error;

@@ -325,7 +325,6 @@ const [showDots, setShowDots] = React.useState(false);
 
   const bgColor =
     item?.status_data?.color;
-console.log(bgColor,'bgColorbgColorbgColorbgColor',item?.status,item?.id)
   const textColor = getContrastTextColor(bgColor);
 
   const formatViewDate = dateStr => {

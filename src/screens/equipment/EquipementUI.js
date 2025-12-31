@@ -2495,26 +2495,11 @@ const handleNoteChange = (text) => {
           </View>
           <DateTimePickerModal
             isVisible={datePickerModalVisible}
-            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-             backdropStyleIOS={{
-   width:'auto',
-  }}
-            pickerStyleIOS={{
-              alignSelf: 'center',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            pickerContainerStyleIOS={{
-              flexDirection:
-                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-              alignItems: 'center',
-              justifyContent: 'space-evenly',
-            }}
-            pickerComponentStyleIOS={{
-              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            modalPropsIOS={styles.modalPropsIOS}
+             backdropStyleIOS={styles.backdropStyleIOS}
+            pickerStyleIOS={styles.pickerStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+            pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
             mode={Strings.DATEE}
             // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
@@ -2530,26 +2515,11 @@ const handleNoteChange = (text) => {
 
           <DateTimePickerModal
             isVisible={warrantyDatePickerModalVisible}
-            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-             backdropStyleIOS={{
-   width:'auto',
-  }}
-            pickerStyleIOS={{
-              alignSelf: 'center',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            pickerContainerStyleIOS={{
-              flexDirection:
-                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-              alignItems: 'center',
-              justifyContent: 'space-evenly',
-            }}
-            pickerComponentStyleIOS={{
-              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            modalPropsIOS={styles.modalPropsIOS}
+             backdropStyleIOS={styles.backdropStyleIOS}
+            pickerStyleIOS={styles.pickerStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+            pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
             mode={Strings.DATEE}
             onConfirm={handleDateConfirmWarranty}
             date={new Date(warrantyDate || previousWarrentyDate)}
@@ -2564,26 +2534,11 @@ const handleNoteChange = (text) => {
           />
           <DateTimePickerModal
             isVisible={addfieldsDatePickerStatus}
-            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-             backdropStyleIOS={{
-   width:'auto',
-  }}
-            pickerStyleIOS={{
-              alignSelf: 'center',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            pickerContainerStyleIOS={{
-              flexDirection:
-                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-              alignItems: 'center',
-              justifyContent: 'space-evenly',
-            }}
-            pickerComponentStyleIOS={{
-              height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+             modalPropsIOS={styles.modalPropsIOS}
+             backdropStyleIOS={styles.backdropStyleIOS}
+            pickerStyleIOS={styles.pickerStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+            pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
             mode={Strings.DATEE}
             minimumDate={new Date()}
             display="inline"
@@ -2650,6 +2605,19 @@ const handleNoteChange = (text) => {
 export default EquipementUI;
 
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+                   alignItems: 'center',
+                   justifyContent: 'center',  },
+  pickerContainerStyleIOS: {flexDirection:
+                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                   alignItems: 'center',
+                   justifyContent: 'space-evenly',  },
+  pickerStyleIOS: {alignSelf: 'center',
+                   alignItems: 'center',
+                   justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,

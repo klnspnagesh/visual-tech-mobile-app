@@ -1728,23 +1728,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
               {startDateModalIsVisible && (<DateTimePickerModal
                         isVisible={startDateModalIsVisible}
                         mode={'date'}
-                         modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-                          backdropStyleIOS={{
-   width:'auto',
-  }}
-                                 pickerStyleIOS={{
-            alignSelf: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-           pickerContainerStyleIOS={{
-            flexDirection:
-              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-            justifyContent: 'center',
-          }}
-          pickerComponentStyleIOS={{
-            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-          }}
+                         modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
                         date={(() => {
                           try {
                             if (item.content_note && item.content_note !== null) {
@@ -1775,25 +1763,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                       {endDateModalIsVisible && (<DateTimePickerModal
                                 isVisible={endDateModalIsVisible}
                                 mode={'date'}
-                                 modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-                                  backdropStyleIOS={{
-   width:'auto',
-  }}
-                                 pickerStyleIOS={{
-            alignSelf: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-           pickerContainerStyleIOS={{
-            flexDirection:
-              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-            justifyContent: 'center',
-
-          }}
-          pickerComponentStyleIOS={{
-            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-
-          }}
+                                 modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
                                 // minimumDate={new Date()}
                                 date={(() => {
                                   try {
@@ -1845,25 +1819,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         {startTimeModalIsVisible && (<DateTimePickerModal
                   isVisible={startTimeModalIsVisible}
                   mode={'time'}
-                  modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-                   backdropStyleIOS={{
-   width:'auto',
-  }}
-                                 pickerStyleIOS={{
-            alignSelf: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-           pickerContainerStyleIOS={{
-            flexDirection:
-              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-            justifyContent: 'center',
-
-          }}
-          pickerComponentStyleIOS={{
-            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-
-          }}
+                  modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
                   date={(() => {
                     const timeStr = localDateAndTime?.selectedStartTime?.[0];
                     if (timeStr) {
@@ -1883,23 +1843,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                 
                 {endTimeModalIsVisible && (<DateTimePickerModal
                   isVisible={endTimeModalIsVisible}
-                  modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-                   backdropStyleIOS={{
-   width:'auto',
-  }}
-                   pickerStyleIOS={{
-            alignSelf: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-           pickerContainerStyleIOS={{
-            flexDirection:
-              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-            justifyContent: 'center',
-          }}
-          pickerComponentStyleIOS={{
-            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-          }}
+                  modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
                   mode={'time'}
                   date={(() => {
                     const timeStr = localDateAndTime?.selectedEndTime?.[0];
@@ -1929,23 +1877,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
           isVisible={seperateTimeModalIsVisible}
-          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape']}}
-           backdropStyleIOS={{
-   width:'auto',
-  }}
-          pickerStyleIOS={{
-            alignSelf: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          pickerContainerStyleIOS={{
-            flexDirection:
-              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-            justifyContent: 'center',
-          }}
-          pickerComponentStyleIOS={{
-            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-          }}
+          modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
           mode={'time'}
           date={
             item.content_note !== '' && item.content_note !== null
@@ -1964,6 +1900,16 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 export default React.memo(NumericTypeComponent)
 
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
+  pickerContainerStyleIOS: {flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                 justifyContent: 'center',  },
+  pickerStyleIOS: {alignSelf: 'center',
+                 alignItems: 'center',
+                 justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   ViewFlex: {
     flex: 1
   },
