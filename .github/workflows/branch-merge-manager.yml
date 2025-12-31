@@ -223,7 +223,7 @@ jobs:
       - name: Create Pull Request
         id: create_pr
         env:
-          GH_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
         run: |
           PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
           TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
