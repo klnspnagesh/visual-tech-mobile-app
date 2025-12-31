@@ -1352,6 +1352,11 @@ const fetchFormattedPhone = async (contactList) => {
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         mode={Strings.DATEE}
+        modalPropsIOS={styles.modalPropsIosStyle}
+         backdropStyleIOS={styles.iosBackdropstyle}
+                                         pickerStyleIOS={styles.pickerIosStyle}
+                   pickerContainerStyleIOS={styles.pickerContainerIosStyle(orientation)}
+                  pickerComponentStyleIOS={styles.pickerComponentIosStyle(orientation)}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
@@ -1402,6 +1407,16 @@ const fetchFormattedPhone = async (contactList) => {
 export default CustomerEditScreen;
 
 const styles = StyleSheet.create({
+  modalPropsIosStyle: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
+  pickerComponentIosStyle:(orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerIosStyle: (orientation)=> ({flexDirection:
+                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                         justifyContent: 'center',  }),
+  pickerIosStyle: {alignSelf: 'center',
+                         alignItems: 'center',
+                         justifyContent: 'center',  },
+  iosBackdropstyle: {width:'auto',  },
   textsView: {marginLeft: 5},
   UserIconView: {marginTop: 3},
   cardFlexRow: {flexDirection: 'row'},

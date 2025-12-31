@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import Header from '../../../components/molecules/Header';
 import {FontsValues, IconSizes, SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
@@ -32,6 +32,7 @@ import {
 } from '../../../utils/constants';
 import {readMailsFromCust} from '../../../services/AuthService';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const SupportChats = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -44,6 +45,7 @@ const SupportChats = ({route, navigation}) => {
   const [communicationList, setCommunicationList] = useState([]);
   const [filteredConv, setFilteredConv] = useState([]);
   const [noCoverstaions, setnoCoverstaions] = useState(false);
+const orientation = HandleModeChange();
 
   const sortByDateList = list => {
     setLoading(true);
@@ -232,6 +234,11 @@ const SupportChats = ({route, navigation}) => {
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode={Strings.DATE}
+        modalPropsIOS={styles.modalPropsIOS}
+         backdropStyleIOS={styles.backdropStyleIOS}
+                                         pickerStyleIOS={styles.pickerStyleIOS}
+                   pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                  pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
         onCancel={hideDatePicker}
         onConfirm={handleConfirm}
         display="inline"
@@ -249,3 +256,16 @@ const SupportChats = ({route, navigation}) => {
   );
 };
 export default SupportChats;
+
+const styles = StyleSheet.create({
+  pickerComponentStyleIOS:(orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=> ({flexDirection:
+                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                         justifyContent: 'center',  }),
+  pickerStyleIOS: {alignSelf: 'center',
+                         alignItems: 'center',
+                         justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
+})
