@@ -190,15 +190,15 @@ jobs:
           echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
 
           # Fetch latest branches
-          git fetch origin "$SOURCE:$SOURCE"
-          git fetch origin "$TARGET:$TARGET"
+          git fetch origin "$SOURCE"
+          git fetch origin "$TARGET"
 
           # Create PR branch from target
-          git checkout "$TARGET"
+          git checkout "origin/$TARGET"
           git checkout -b "$PR_BRANCH"
 
           # Merge source into PR branch
-          git merge --no-ff "$SOURCE" -m "chore: merge $SOURCE into $TARGET"
+          git merge --no-ff "origin/$SOURCE" -m "chore: merge $SOURCE into $TARGET"
 
           # Update version in .env on PR branch
           sed -i "s/^VERSION=.*/VERSION=$NEW_VERSION/" .env
