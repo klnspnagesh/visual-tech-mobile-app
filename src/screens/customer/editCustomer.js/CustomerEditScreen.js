@@ -72,6 +72,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import CreateWoSaveDiscardModal from '../../workorder/workorder/modals/CreateWoSaveDiscardModal';
+import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -111,6 +112,9 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [dataChanged, setdataChanged] = useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [errorModal, setErrorModal] = useState(false);
+    const [modalErrors, setModalErrors] = useState([]);
+    const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -454,7 +458,13 @@ const onChangeTextHandler = (text, item) => {
     // ✅ always stop spinner, whether success or error
     setSpinnerSave(false);
   }
-}
+ } else {
+   const errorKeys = Object.entries(newValidationErrors)
+     .filter(([_, value]) => value === true)
+     .map(([key]) => key);
+   setModalErrors(errorKeys);
+   setErrorModal(true);
+ }
 
   };
 
@@ -751,6 +761,18 @@ const fetchFormattedPhone = async (contactList) => {
 
   const closeDiscardModal = () => {
     setDiscardModalVisible(false);
+  };
+
+  const HandleCloseErrorModal = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+    setDynamicFieldErrors({});
+  };
+
+  const handleErrorPress = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+    setDynamicFieldErrors({});
   };
 
   return (
@@ -1369,6 +1391,14 @@ const fetchFormattedPhone = async (contactList) => {
           handleDiscardButton={handleDiscardButton}
         />
       )}
+      {errorModal && (
+          <WorkOrderErrorModal
+            errorModal={errorModal}
+            HandleCloseErrorModal={HandleCloseErrorModal}
+            modalErrors={modalErrors}
+            onErrorPress={handleErrorPress}
+          />
+        )}
     </KeyboardAvoidingView>
     </View>
   );
