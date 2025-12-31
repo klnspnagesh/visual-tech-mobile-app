@@ -3644,18 +3644,27 @@ const closeSyncErrorModal = () => {
         <DateTimePickerModal
           isVisible={datePickerStatus}
           mode={Strings.DATEE}
+          modalPropsIOS={styles.modalPropsIOS}
+          backdropStyleIOS={styles.backdropStyleIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           onConfirm={handleDateConfirm}
           date={new Date(workOrderData?.scheduled || previousDate)}
           onCancel={() => handleDatePickerModal()}
           minimumDate={new Date()}
-          // onReset={() => handleDateConfirm(new Date())}
+        // onReset={() => handleDateConfirm(new Date())}
         />
       )}
       {timePickerStatus && (
         <DateTimePickerModal
           isVisible={timePickerStatus}
-          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
           mode={Strings.TIME}
+           modalPropsIOS={styles.modalPropsIOS}
+          backdropStyleIOS={styles.backdropStyleIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           is24Hour={false}
           date={new Date(prevTime)}
           onConfirm={handleTimeConfirm}
@@ -3667,6 +3676,11 @@ const closeSyncErrorModal = () => {
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
+           modalPropsIOS={styles.modalPropsIOS}
+          backdropStyleIOS={styles.backdropStyleIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           minimumDate={new Date()}
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
@@ -3707,6 +3721,16 @@ const closeSyncErrorModal = () => {
 export default CreateWorkOrderUi;
 
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+                        orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                           justifyContent: 'center',  }),
+  pickerStyleIOS: {alignSelf: 'center',
+                           alignItems: 'center',
+                           justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   fieldDisable: (value) => ({
      backgroundColor: value ? Colors.gray5 : '',
     }),
