@@ -18,7 +18,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../../utils/Colors';
-import {FilterDate} from '../../../../utils/constants';
+import {FilterDate, Varaitions} from '../../../../utils/constants';
 import {
   getUserFromStorageAsync,
   removeUserFromStorageAsync,

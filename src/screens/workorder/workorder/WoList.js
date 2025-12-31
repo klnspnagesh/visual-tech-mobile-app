@@ -447,9 +447,10 @@ const [showDots, setShowDots] = React.useState(false);
               )}
 
               <View>
+                {console.log(bgColor,'akjsflksdksahdflgkhsflgkbgColor',item?.status,item?.status_data)}
                 <View
                   style={{
-                    backgroundColor: bgColor,
+                    backgroundColor: bgColor?.length > 0  ? bgColor : '#4A90E2',
                     marginLeft: 3,
                     height: 20,
                     paddingHorizontal: 10,
