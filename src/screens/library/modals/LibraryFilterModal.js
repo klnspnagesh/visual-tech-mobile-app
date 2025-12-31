@@ -11,7 +11,7 @@ import {
   Keyboard
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import CustomButton from '../../../components/atoms/CustomButton';
 
 import {

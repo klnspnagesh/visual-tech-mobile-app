@@ -29,6 +29,7 @@ import {
   TODAY,
   YESTERDAY,
   EMAILS,
+  Varaitions,
 } from '../../../utils/constants';
 import {readMailsFromCust} from '../../../services/AuthService';
 import {useFontSize} from '../../../components/FontSizeContext';

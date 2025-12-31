@@ -22,6 +22,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { ReusalbeComponentTestIds } from '../../../utils/AutomationTestId';
+import { Varaitions } from '../../../utils/constants';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
