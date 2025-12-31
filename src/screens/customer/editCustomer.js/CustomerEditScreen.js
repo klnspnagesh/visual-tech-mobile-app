@@ -1355,8 +1355,8 @@ const fetchFormattedPhone = async (contactList) => {
         modalPropsIOS={styles.modalPropsIosStyle}
          backdropStyleIOS={styles.iosBackdropstyle}
                                          pickerStyleIOS={styles.pickerIosStyle}
-                   pickerContainerStyleIOS={styles.pickerContainerIosStyle}
-                  pickerComponentStyleIOS={styles.pickerComponentIosStyle}
+                   pickerContainerStyleIOS={styles.pickerContainerIosStyle(orientation)}
+                  pickerComponentStyleIOS={styles.pickerComponentIosStyle(orientation)}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
@@ -1409,10 +1409,10 @@ export default CustomerEditScreen;
 const styles = StyleSheet.create({
   modalPropsIosStyle: {supportedOrientations: ['portrait',
      'landscape'] ,  },
-  pickerComponentIosStyle: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
-  pickerContainerIosStyle: {flexDirection:
+  pickerComponentIosStyle:(orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerIosStyle: (orientation)=> ({flexDirection:
                       orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                         justifyContent: 'center',  },
+                         justifyContent: 'center',  }),
   pickerIosStyle: {alignSelf: 'center',
                          alignItems: 'center',
                          justifyContent: 'center',  },

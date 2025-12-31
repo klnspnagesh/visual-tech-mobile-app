@@ -2498,8 +2498,8 @@ const handleNoteChange = (text) => {
             modalPropsIOS={styles.modalPropsIOS}
              backdropStyleIOS={styles.backdropStyleIOS}
             pickerStyleIOS={styles.pickerStyleIOS}
-            pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-            pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+            pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
             mode={Strings.DATEE}
             // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
@@ -2518,8 +2518,8 @@ const handleNoteChange = (text) => {
             modalPropsIOS={styles.modalPropsIOS}
              backdropStyleIOS={styles.backdropStyleIOS}
             pickerStyleIOS={styles.pickerStyleIOS}
-            pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-            pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+            pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
             mode={Strings.DATEE}
             onConfirm={handleDateConfirmWarranty}
             date={new Date(warrantyDate || previousWarrentyDate)}
@@ -2537,8 +2537,8 @@ const handleNoteChange = (text) => {
              modalPropsIOS={styles.modalPropsIOS}
              backdropStyleIOS={styles.backdropStyleIOS}
             pickerStyleIOS={styles.pickerStyleIOS}
-            pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-            pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+            pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
             mode={Strings.DATEE}
             minimumDate={new Date()}
             display="inline"
@@ -2605,13 +2605,13 @@ const handleNoteChange = (text) => {
 export default EquipementUI;
 
 const styles = StyleSheet.create({
-  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+  pickerComponentStyleIOS: (orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
                    alignItems: 'center',
-                   justifyContent: 'center',  },
-  pickerContainerStyleIOS: {flexDirection:
+                   justifyContent: 'center',  }),
+  pickerContainerStyleIOS: (orientation)=> ({flexDirection:
                 orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
                    alignItems: 'center',
-                   justifyContent: 'space-evenly',  },
+                   justifyContent: 'space-evenly',  }),
   pickerStyleIOS: {alignSelf: 'center',
                    alignItems: 'center',
                    justifyContent: 'center',  },

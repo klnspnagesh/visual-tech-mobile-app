@@ -1731,8 +1731,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                          modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
                                  pickerStyleIOS={styles.pickerStyleIOS}
-           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         date={(() => {
                           try {
                             if (item.content_note && item.content_note !== null) {
@@ -1766,8 +1766,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                  modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
                                  pickerStyleIOS={styles.pickerStyleIOS}
-           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                                 // minimumDate={new Date()}
                                 date={(() => {
                                   try {
@@ -1822,8 +1822,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                   modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
                                  pickerStyleIOS={styles.pickerStyleIOS}
-           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                   date={(() => {
                     const timeStr = localDateAndTime?.selectedStartTime?.[0];
                     if (timeStr) {
@@ -1846,8 +1846,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                   modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
                                  pickerStyleIOS={styles.pickerStyleIOS}
-           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                   mode={'time'}
                   date={(() => {
                     const timeStr = localDateAndTime?.selectedEndTime?.[0];
@@ -1880,8 +1880,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
           modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
                                  pickerStyleIOS={styles.pickerStyleIOS}
-           pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-          pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           mode={'time'}
           date={
             item.content_note !== '' && item.content_note !== null
@@ -1900,10 +1900,10 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 export default React.memo(NumericTypeComponent)
 
 const styles = StyleSheet.create({
-  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
-  pickerContainerStyleIOS: {flexDirection:
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
               orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                 justifyContent: 'center',  },
+                 justifyContent: 'center',  }),
   pickerStyleIOS: {alignSelf: 'center',
                  alignItems: 'center',
                  justifyContent: 'center',  },

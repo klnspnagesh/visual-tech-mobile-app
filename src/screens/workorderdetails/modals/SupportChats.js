@@ -235,8 +235,8 @@ const SupportChats = ({route, navigation}) => {
         modalPropsIOS={styles.modalPropsIOS}
          backdropStyleIOS={styles.backdropStyleIOS}
                                          pickerStyleIOS={styles.pickerStyleIOS}
-                   pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-                  pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+                   pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                  pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
         onCancel={hideDatePicker}
         onConfirm={handleConfirm}
         display="inline"
@@ -256,10 +256,10 @@ const SupportChats = ({route, navigation}) => {
 export default SupportChats;
 
 const styles = StyleSheet.create({
-  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
-  pickerContainerStyleIOS: {flexDirection:
+  pickerComponentStyleIOS:(orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=> ({flexDirection:
                       orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                         justifyContent: 'center',  },
+                         justifyContent: 'center',  }),
   pickerStyleIOS: {alignSelf: 'center',
                          alignItems: 'center',
                          justifyContent: 'center',  },

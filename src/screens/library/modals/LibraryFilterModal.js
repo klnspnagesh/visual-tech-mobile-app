@@ -36,12 +36,13 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {FilterStyles} from '../../workorder/filters/FilterStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 const CloseImg = '../../../assets/Images/close.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
 
 const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
-
+const orientation = HandleModeChange();
   const [checkedAll, setCheckedAll] = React.useState(false);
   const [checkedOpen, setCheckedOpen] = React.useState(false);
   const [checkedRequired, setCheckedRequired] = React.useState(false);
@@ -138,8 +139,8 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       modalPropsIOS={styles.modalPropsIOS}
                       backdropStyleIOS={styles.backdropStyleIOS}
                       pickerStyleIOS={styles.pickerStyleIOS}
-                      pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-                      pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+                      pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                      pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                       onCancel={hideDatePicker}
                       onConfirm={handleConfirm}
                       display="inline"
@@ -642,10 +643,10 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
 
 export default LibraryFilterModal;
 const styles = StyleSheet.create({
-  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
-  pickerContainerStyleIOS: {flexDirection:
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
                                 orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                                   justifyContent: 'center',  },
+                                   justifyContent: 'center',  }),
   pickerStyleIOS: {alignSelf: 'center',
                                    alignItems: 'center',
                                    justifyContent: 'center',  },

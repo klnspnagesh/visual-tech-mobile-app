@@ -227,8 +227,8 @@ const SelectDateModal = ({...props}) => {
                         modalPropsIOS={styles.modalPropsIOS}
                         backdropStyleIOS={styles.backdropStyleIOS}
                         pickerStyleIOS={styles.pickerStyleIOS}
-                        pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+                        pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
                         display="inline"
@@ -242,8 +242,8 @@ const SelectDateModal = ({...props}) => {
                         modalPropsIOS={styles.modalPropsIOS}
                         backdropStyleIOS={styles.backdropStyleIOS}
                         pickerStyleIOS={styles.pickerStyleIOS}
-                        pickerContainerStyleIOS={styles.pickerContainerStyleIOS}
-                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS}
+                       pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
                         display="inline"
@@ -283,10 +283,10 @@ const SelectDateModal = ({...props}) => {
 export default SelectDateModal;
 
 const styles = StyleSheet.create({
-  pickerComponentStyleIOS: {height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  },
-  pickerContainerStyleIOS: {flexDirection:
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
                                       orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                                         justifyContent: 'center',  },
+                                         justifyContent: 'center',  }),
   pickerStyleIOS: {alignSelf: 'center',
                                          alignItems: 'center',
                                          justifyContent: 'center',  },
