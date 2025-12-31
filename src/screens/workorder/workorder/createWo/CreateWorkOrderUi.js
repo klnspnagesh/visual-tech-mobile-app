@@ -2173,14 +2173,14 @@ const closeSyncErrorModal = () => {
                                 <Pressable
                                   tesID={WorkOrderTestIds.WoCustomer}
                                   onPress={handlePressAllCustomers}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={route?.params?.type === 'Edit' || Boolean(activeDropdownId)}>
                                   <View
                                     style={[CreateWoUiStyles.custnameInputView(
                                       validationErrors.customer_NameErr,
                                       customerInputHeights,
                                       orientation,
                                     ),
-                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME))
+                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit')
                                     ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>

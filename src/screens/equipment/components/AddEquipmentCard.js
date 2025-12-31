@@ -78,6 +78,7 @@ const AddEquipmentCard = ({
               setWorkOrderList,
               sono,
             );
+        await deleteEquipmentByIdLocal(String(item?.equipment_id), woWfId, [woWfId], sono, route?.params?.custNo || route?.params?.custItem,);
         await getWoWfEquipmentList();
         await getCustomerEquipmentList(route);
          removeFromCurrentEquipments(item); 

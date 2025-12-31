@@ -6,6 +6,7 @@ import {
   Alert,
   FlatList,
   Pressable,
+  Platform,
 } from 'react-native';
 import {
   increaseFontSize,
@@ -145,21 +146,71 @@ useEffect(() => {
   };
 
 const getCustomerOnSearch = async value => {
-  if (!value) return;
+  if (!value || !value.trim()) return;
+
   setCustSearchLoad(true);
   setPageNo(1);
-  
-  // const res = await getAllCustomersList(value, 1, PAGE_SIZE);
-  const res = await getAllCustomersSearch(
-    value,
-    searchType,
-    1,
-    PAGE_SIZE
-  );
-  setFilteredCustomerList(res?.data || []);
-  setHasMore(res?.count >= PAGE_SIZE);
-  setCustSearchLoad(false);
+
+  const isOnlyNumbers = /^[0-9]+$/.test(value);
+  const hasAlpha = /[a-zA-Z]/.test(value);
+
+  let combinedData = [];
+  let effectiveSearchType = 'name'; // default for pagination
+
+  try {
+    /* ===============================
+       🔢 ONLY NUMBERS → PHONE
+       =============================== */
+    if (isOnlyNumbers) {
+      effectiveSearchType = 'phone';
+
+      const res = await getAllCustomersSearch(
+        value,
+        'phone',
+        1,
+        PAGE_SIZE
+      );
+
+      combinedData = res?.data || [];
+      setHasMore(res?.count >= PAGE_SIZE);
+    }
+
+    /* ===============================
+       🔤 ALPHA / ALPHANUMERIC → NAME + ADDRESS
+       =============================== */
+    else if (hasAlpha) {
+      // pagination will continue using NAME
+      effectiveSearchType = 'name';
+
+      const [nameRes, addressRes] = await Promise.all([
+        getAllCustomersSearch(value, 'name', 1, PAGE_SIZE),
+        getAllCustomersSearch(value, 'address', 1, PAGE_SIZE),
+      ]);
+
+      const nameData = nameRes?.data || [];
+      const addressData = addressRes?.data || [];
+
+      // merge + de-duplicate
+      combinedData =[...nameData, ...addressData];
+
+      setHasMore(
+        nameData.length === PAGE_SIZE ||
+        addressData.length === PAGE_SIZE
+      );
+    }
+
+    // 🔑 store for pagination
+    setSearchType(effectiveSearchType);
+    setFilteredCustomerList(combinedData);
+  } catch (e) {
+    console.error('Search error:', e);
+  } finally {
+    setCustSearchLoad(false);
+  }
 };
+
+
+
 
 const loadMoreCustomers = async () => {
   if (loadingMore) return;
@@ -580,8 +631,9 @@ const styles = StyleSheet.create({
   searchView: {
     marginTop: 4,
     flexDirection: 'row',
-    paddingHorizontal: 4,
-    alignSelf:'center'
+    width:'95%',
+    justifyContent:'space-between',
+    alignSelf:'center',
   },
   row: {
     flexDirection: 'row',

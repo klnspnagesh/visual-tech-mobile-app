@@ -29,13 +29,9 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StepTableComponent from '../../../utils/StepTableComponent';
  
 const RequiredStepsExistModal = ({ ...props }) => {
+
   const { fontSize, iconSize } = useFontSize();
- 
- 
   const orientation = HandleModeChange();
-  
- 
- 
   const iconSizeValue = increaseIconSize(24, iconSize);
  
  
@@ -47,18 +43,10 @@ const RequiredStepsExistModal = ({ ...props }) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.onVisible}>
-
           <View  style={CustomerModalStyles.mainView}>
               <View style={CustomerModalStyles.newView(orientation)}>
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      padding: 5,
-                      backgroundColor: Colors.blue7,
-                      borderTopRightRadius: 8,
-                      borderTopLeftRadius: 8
-                    }}>
+                    style={styles.headerText}>
                     <View>
                       <Text style={styles.titleOfModal(fontSize)}>
                         {props?.requiredCountWorkflow > 0
@@ -79,14 +67,7 @@ const RequiredStepsExistModal = ({ ...props }) => {
                   </View>
             <StepTableComponent tableData={props?.workflowStepType} />
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'center', // centers items in the row
-                      alignItems: 'center',
-                      marginTop: 10,
-                      paddingHorizontal: 10,
-                      gap: 20
-                    }}>
+                    style={styles.stepTable}>
                     <View style={styles.remainSteps}>
                         <Pressable
                           disabled={props?.requiredCountWorkflow === null}
@@ -139,7 +120,6 @@ const RequiredStepsExistModal = ({ ...props }) => {
                 </View>
               </View>
           </View>
-
       </Modal>
     </View>
   );
@@ -148,13 +128,6 @@ const RequiredStepsExistModal = ({ ...props }) => {
 export default RequiredStepsExistModal;
  
 const styles = StyleSheet.create({
-  confirmNoBlurTxt: fontSize => ({
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    letterSpacing: 0.5,
-    color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  }),
   confirmNoBlur: {
     height: 30,
     width: WINDOWWIDTH * 0.3,
@@ -167,30 +140,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     alignSelf: 'center'
-    // backgroundColor: Colors.E9EBEC,
   },
   confirmIconStyles: { left: 5, marginTop: 2 },
-  confirmText: fontSize => ({
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.5,
-    // color: Colors.G979797,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-  }),
-  confirmSub: {
-    height: 30,
-    borderWidth: 1,
-    borderRadius: 6,
-    borderColor: Colors.gray4,
-    borderBottomWidth: 3,
-    marginBottom: 8,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    alignSelf: 'center'
-    // backgroundColor: Colors.E9EBEC,
-  },
-  closeIcon: { marginTop: 2, marginLeft: 4 },
   cancelTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -198,52 +149,15 @@ const styles = StyleSheet.create({
     color: Colors.INBLACK,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
-  cancelModalSub: {
-    height: 30,
-    width: '90%',
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderBottomWidth: 3,
-    marginBottom: 8,
-    borderRadius: 6,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    alignSelf: 'center',
-  },
-  concelModal: {
-    width: '90%',
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // alignSelf:'center'
-  },
-  remainStepsTxt: fontSize => ({
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.INBLACK,
-  }),
- 
-  remainStepsTxt2: fontSize => ({
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.G979797,
-  }),
- 
   remainStepsSub: {
     height: 30,
-    //  width: (WINDOWWIDTH * 40) / 100,
-    //  paddingHorizontal:20,
     borderWidth: 1,
-    // width: WINDOWWIDTH * 0.25,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
     borderBottomColor: Colors.gray4,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
-    // marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     alignSelf: alignProps.ITEMSCENTER,
@@ -255,9 +169,26 @@ const styles = StyleSheet.create({
   },
   titleOfModal: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color: Colors.white,
+    paddingHorizontal:5,
+    color: Colors.black3,
+
   }),
+  stepTable: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+    paddingHorizontal: 10,
+    gap: 20
+  },
+  headerText: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 5,
+    borderTopRightRadius: 8,
+    borderTopLeftRadius: 8
+  }
 });
  

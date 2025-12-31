@@ -147,16 +147,12 @@ const PdfComView = ({route, navigation}) => {
   ) => {
     const stepsById = useWorkflowDataStore.getState().stepsById;
     try {
-      const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-      const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
       try {
         // Execute main database fetches in parallel
         const [
           workOrder,
           workOrderWorkflowStep,
           workflowStepDetails,
-          assignmentData,
-          sponsorData,
         ] = await Promise.all([
           new Promise((resolve, reject) => {
             db.transaction(tx => {
@@ -188,61 +184,11 @@ const PdfComView = ({route, navigation}) => {
               );
             });
           }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM assignment WHERE technician_code = ?',
-                [techCode],
-                (_, results) => resolve(results.rows.item(0)),
-                (_, err) => reject(err),
-              );
-            });
-          }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM sponsor WHERE sponsor_id = ?',
-                [sponsor_id],
-                (_, results) => resolve(results.rows.item(0)),
-                (_, err) => reject(err),
-              );
-            });
-          }),
         ]);
         const workflowSteps = workOrderWorkflowStep?.map(item => {
           const attribute = JSON.parse(item?.attribute);
           return attribute[0];
         });
-
-        // Fetch customer and contact data in parallel
-        const [customerData, contactData] = await Promise.all([
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM customer WHERE customer_id = ?',
-                [workOrder.customer_id],
-                (_, result) =>
-                  result.rows.length > 0
-                    ? resolve(result.rows.item(0))
-                    : reject([]),
-                error => reject(error),
-              );
-            });
-          }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM contact WHERE contact_id = ?',
-                [workOrder.contact_id],
-                (_, result) =>
-                  result.rows.length > 0
-                    ? resolve(result.rows.item(0))
-                    : resolve([]),
-                error => reject(error),
-              );
-            });
-          }),
-        ]);
 
         // Fetch choices and notes data in parallel
         const [noteSummary] = await Promise.all([
@@ -293,10 +239,10 @@ const PdfComView = ({route, navigation}) => {
           const fieldType = field.constructor.name;
           return fieldType === 'PDFDropdown';
         });
-
+        let groupedyesnoFieldsObj;
         // Defending multiple checks for yes/no fields
         try {
-          const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
+          groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
             const actual_name = field.getName();
             const parts = actual_name.split('.');
             const stepname = parts[0];
@@ -1483,7 +1429,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           CPDFToolbarAction.MENU
         ],
         availableMenus: [
-          CPDFToolbarMenuAction.SAVE,
+          // CPDFToolbarMenuAction.SAVE,
           CPDFToolbarMenuAction.DOCUMENT_INFO,
           CPDFToolbarMenuAction.SHARE,
           CPDFToolbarMenuAction.VIEW_SETTINGS,
@@ -1545,6 +1491,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     setDiscardModalVisible(false);
   };
 
+  const handlePdfSave = async () => {
+    await readerRef.current?.save();
+  }
+
   if (!isInitialized || !filedPath) {
     return (
       <View
@@ -1563,6 +1513,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
         }
         onBackPress={handleBackButton}
         loading={loading}
+        action={route?.params?.action}
+        handlePdfSave={handlePdfSave}
       />
       <CPDFReaderView
         ref={readerRef}
