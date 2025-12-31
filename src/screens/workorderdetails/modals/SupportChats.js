@@ -32,6 +32,7 @@ import {
 } from '../../../utils/constants';
 import {readMailsFromCust} from '../../../services/AuthService';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const SupportChats = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -44,6 +45,7 @@ const SupportChats = ({route, navigation}) => {
   const [communicationList, setCommunicationList] = useState([]);
   const [filteredConv, setFilteredConv] = useState([]);
   const [noCoverstaions, setnoCoverstaions] = useState(false);
+const orientation = HandleModeChange();
 
   const sortByDateList = list => {
     setLoading(true);
