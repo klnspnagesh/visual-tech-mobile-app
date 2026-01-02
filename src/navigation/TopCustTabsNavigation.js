@@ -68,61 +68,59 @@ const Tab = createMaterialTopTabNavigator();
 
 
 
-const renderCustInfo = (route, navigation, info) => (
-  <CustInfo route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation} data={info} />
+const renderCustInfo = (route, navigation) => (
+  <CustInfo route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation}
+   />
 );
 
-const renderCustLibrary = (route, navigation, info) => (
-  <CustLibrary route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation} data={info} />
+const renderCustLibrary = (route, navigation) => (
+  <CustLibrary route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation}/>
 );
-const renderSettings = (route, navigation, info) => (
+const renderSettings = (route, navigation) => (
   <CustSettings route={route?.params?.params !== undefined ? route?.params : route}
  navigation={navigation}
- data={info}
   />
 );
 
-const renderCustEquipments = (route, navigation, info) => (
+const renderCustEquipments = (route, navigation) => (
   <CustEquipments
     route={route?.params?.params !== undefined ? route?.params : route}
     navigation={navigation}
-    data={info}
   />
 );
 
 const TopCustTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(route?.params?.custItem?.Customer?.name);
-  const [info, setInfo] = React.useState('');
 
     const { width } = useWindowDimensions();
   const IS_LARGE_SCREEN = width > 500;
 
-  const MemoCustInfoComponent = React.memo(({route, navigation, info}) => {
+  const MemoCustInfoComponent = React.memo(({route, navigation}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderCustInfo(route, navigation, info) : null;
+    return shouldRender ? renderCustInfo(route, navigation) : null;
   });
 
-  const MemoCustWorkOrderComponent = React.memo(({route, navigation, info}) => {
+  const MemoCustWorkOrderComponent = React.memo(({route, navigation}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderSettings(route, navigation, info) : null;
+    return shouldRender ? renderSettings(route, navigation) : null;
   });
 
-  const MemoCustEquipmentComponent = React.memo(({route, navigation, info}) => {
+  const MemoCustEquipmentComponent = React.memo(({route, navigation}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderCustEquipments(route, navigation, info) : null;
+    return shouldRender ? renderCustEquipments(route, navigation) : null;
   });
 
-  const MemoCustLibraryComponent = React.memo(({route, navigation, info}) => {
+  const MemoCustLibraryComponent = React.memo(({route, navigation}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderCustLibrary(route, navigation, info) : null;
+    return shouldRender ? renderCustLibrary(route, navigation) : null;
   });
 
   return (
@@ -168,7 +166,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             <MemoCustInfoComponent
               route={route}
               navigation={navigation}
-              info={info}
+
             />
           )}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
@@ -184,7 +182,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
               : styles.tabItemPortrait,
             unmountOnBlur: true,
           }}
-          children={() => <MemoCustWorkOrderComponent route={route} navigation={navigation} info={info} />}
+          children={() => <MemoCustWorkOrderComponent route={route} navigation={navigation} />}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
         <Tab.Screen
@@ -197,7 +195,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
               : styles.tabItemPortrait,
             unmountOnBlur: true,
           }}
-          children={() => <MemoCustEquipmentComponent route={route} navigation={navigation} info={info} />}
+          children={() => <MemoCustEquipmentComponent route={route} navigation={navigation} />}
           listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
         />
         <Tab.Screen
@@ -210,7 +208,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
               : styles.tabItemPortrait,
             unmountOnBlur: true,
           }}
-          children={() => <MemoCustLibraryComponent route={route} navigation={navigation} info={info} />}
+          children={() => <MemoCustLibraryComponent route={route} navigation={navigation} />}
           listeners={() => setTitle(Strings.TITLELIBRARY)}
         />
       </Tab.Navigator>
