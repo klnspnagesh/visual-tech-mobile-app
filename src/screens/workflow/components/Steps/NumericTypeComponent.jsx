@@ -30,6 +30,7 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import StepNameIconsHeader from './StepNameIconsHeader';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -636,36 +637,12 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     <>
     
               <View style={WorkFlowStyles.addInpt}>
-                <View style={WorkFlowStyles.mainItemView}>
-                  <View style={WorkflowLatestStyles.ImageNameView}>
-                    <View style={WorkFlowStyles.titleSubView}>
-                      <CheildIcon width={30} height={30} />
-  
-                   
-                        <RenderStepNameView
-                      item={item}
-
-                    />
-                     
-                    </View>
-  
-                    <View style={WorkFlowStyles.stepsIconsContainer}>
-                     <RenderAttachmentIconButton
-                        item={item}
-                      />
-                      <RenderNoteIconButton
-                        item={item}
-                        
-                      />   
-                        <CheckMarakIconComponent
-                                             item={item}
-                                             handleCheckbox={handleCheckbox}
-                                         />
-                    </View>
-                  </View>
-                </View>
-  
-                
+                <StepNameIconsHeader
+                  item={item}
+                  IconComponent={CheildIcon}
+                  iconSize={30}
+                  handleCheckbox={handleCheckbox}
+                />
                  <StepInstruction item={item}/>
   
                 <View>

@@ -18,6 +18,7 @@ import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import StepNameIconsHeader from './StepNameIconsHeader';
 
 const CompleteFormComponent = ({ item, route, sono,
     navigation
@@ -88,27 +89,12 @@ const CompleteFormComponent = ({ item, route, sono,
 
     return (
         <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-            <View style={WorkFlowStyles.mainItemView}>
-                <View style={WorkflowLatestStyles.ImageNameView}>
-                    <View style={WorkFlowStyles.titleSubView}>
-                        <TouchableOpacity>
-                            <FormIcon width={30} height={30} />
-                        </TouchableOpacity>
-
-                        <RenderStepNameView item={item} />
-
-                    </View>
-
-                    <View style={WorkFlowStyles.stepsIconsContainer}>
-
-
-                        <CheckMarakIconComponent
-                            item={item}
-                            handleCheckbox={handleCheckbox}
-                        />
-                    </View>
-                </View>
-            </View>
+            <StepNameIconsHeader
+                item={item}
+                IconComponent={FormIcon}
+                iconSize={30}
+                handleCheckbox={handleCheckbox}
+            />
             <StepInstruction item={item} />
 
             <View>
