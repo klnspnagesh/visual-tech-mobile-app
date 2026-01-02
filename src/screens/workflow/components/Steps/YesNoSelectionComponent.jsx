@@ -18,6 +18,7 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import StepNameIconsHeader from './StepNameIconsHeader';
 
 const YesNoSelectionComponent = ({ item, 
     navigation,
@@ -108,48 +109,31 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
 
         
   return (
-          <View style={[
-            item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView,
-            // {borderColor: borderColor}
-            ]}>
-              <Pressable
-              // activeOpacity={0.8}
-              onPress={onHeaderPress}
-              disabled={item?.children?.length <= 0}
-              >
-              <View style={WorkFlowStyles.mainItemView}>
-                <View style={WorkflowLatestStyles.ImageNameView}>
-                  <View style={WorkFlowStyles.titleSubView}>
-                    <YesNofill width={30} height={30} />
-                      <RenderStepNameView
-                    item={item}
-                  />
-                  </View>
-
-                  <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <RenderAttachmentIconButton
-                        item={item}
-                    />
-                  <RenderNoteIconButton
-                      item={item}
+    <View style={[
+      item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView,
+      // {borderColor: borderColor}
+    ]}>
+      <Pressable
+        // activeOpacity={0.8}
+        onPress={onHeaderPress}
+        disabled={item?.children?.length <= 0}
+      >
+        <StepNameIconsHeader
+          item={item}
+          IconComponent={YesNofill} 
+          iconSize={30}
+          handleCheckbox={handleCheckbox}
+        />
+      </Pressable>
 
 
-                    />  
-                    <CheckMarakIconComponent
-                    item={item}
-                    handleCheckbox={handleCheckbox}
-                    />
-                  </View>
-                </View>
-              </View>
-              </Pressable>
-          <StepInstruction item={item}/>
+      <StepInstruction item={item} />
 
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Content :
-                </Text>
-              </View>
+      <View>
+        <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+          Content :
+        </Text>
+      </View>
 
       <RadioFormComponent
         isMultiForm={false}
@@ -182,9 +166,9 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
           woId={sono}
         />
       )}
-             
-            </View>
-            )
+
+    </View>
+  )
 }
 
 export default React.memo(YesNoSelectionComponent);

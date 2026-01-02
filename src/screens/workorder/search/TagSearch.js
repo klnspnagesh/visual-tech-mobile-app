@@ -22,6 +22,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { ReusalbeComponentTestIds } from '../../../utils/AutomationTestId';
+import { Varaitions } from '../../../utils/constants';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
@@ -116,6 +117,11 @@ const TagSearch = ({navigation, route}) => {
             <DateTimePickerModal
               isVisible={isDatePickerVisible}
               mode="date"
+              modalPropsIOS={styles.modalPropsIOS}
+              backdropStyleIOS={styles.backdropStyleIOS}
+              pickerStyleIOS={styles.pickerStyleIOS}
+              pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+              pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
               onConfirm={handleConfirm}
               onCancel={hideDatePicker}
               display="inline"
@@ -199,6 +205,16 @@ const TagSearch = ({navigation, route}) => {
 export default TagSearch;
 
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+                            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                               justifyContent: 'center',  }),
+  pickerStyleIOS: {alignSelf: 'center',
+                               alignItems: 'center',
+                               justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   tagsearchInput: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     height: 42,

@@ -176,33 +176,33 @@ const [showDots, setShowDots] = React.useState(false);
     });
   }, []);
 
-  const getStatusData = React.useCallback(newStatus => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM status WHERE status = ?',
-        [newStatus],
-        async (_, results) => {
-          if (results.rows.length > 0) {
-            const statusData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              statusData.push(results.rows.item(i));
-            }
-            setStatusData(statusData[0]);
-          } else {
-            setStatusData({});
-          }
-        },
-        (_, error) => {
-          return true;
-        },
-      );
-    });
-  }, []);
+  // const getStatusData = React.useCallback(newStatus => {
+  //   db.transaction(tx => {
+  //     tx.executeSql(
+  //       'SELECT * FROM status WHERE status = ?',
+  //       [newStatus],
+  //       async (_, results) => {
+  //         if (results.rows.length > 0) {
+  //           const statusData = [];
+  //           for (let i = 0; i < results.rows.length; i++) {
+  //             statusData.push(results.rows.item(i));
+  //           }
+  //           setStatusData(statusData[0]);
+  //         } else {
+  //           setStatusData({});
+  //         }
+  //       },
+  //       (_, error) => {
+  //         return true;
+  //       },
+  //     );
+  //   });
+  // }, []);
 
   React.useEffect(() => {
     getMemoryInfo();
-    getStatusData(item?.status);
-  }, [getMemoryInfo, getStatusData, item?.status]);
+    // getStatusData(item?.status);
+  }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
@@ -323,8 +323,7 @@ const [showDots, setShowDots] = React.useState(false);
     : item?.Technician?.scheduled || '';
 
   const bgColor =
-    item?.status_data?.color || statusData?.color || Colors.todostatusbgColor;
-
+    item?.status_data?.color ?? '#4A90E2';
   const textColor = getContrastTextColor(bgColor);
 
   const formatViewDate = dateStr => {
@@ -447,11 +446,10 @@ const [showDots, setShowDots] = React.useState(false);
               )}
 
               <View>
+
                 <View
                   style={{
-                    backgroundColor: bgColor
-                      ? bgColor
-                      : item?.status_data?.color,
+                    backgroundColor: bgColor?.length > 0  ? bgColor : '#4A90E2',
                     marginLeft: 3,
                     height: 20,
                     paddingHorizontal: 10,

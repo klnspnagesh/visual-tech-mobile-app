@@ -69,7 +69,7 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
       } else if (
         Array.isArray(workOrderData[0]) &&
         firstItem?.tableName === 'work_order_workflow' &&
-        firstItem?.operation === 'UPDATE'
+        firstItem?.operation === 'UPDATE' && workOrderData[0]?.length <= 1
       ) {
 
         const workflowUpdates = [];
@@ -85,8 +85,9 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
             workflow_note: obj.note || '',
             line_number: obj.line_number ?? null,
             workflow_complete: Number(obj.workflow_complete) || 0,
-            equipment_id: obj.equipment_id,
-            attribute: obj.attribute,
+            Equipments : obj.equipment_id == null ? [] : [{ equipment_id: obj.equipment_id }],
+            // equipment_id: obj.equipment_id,
+            // attribute: obj.attribute,
             // Add any fields you want merged
           });
         });
@@ -430,11 +431,20 @@ async function handleWorkOrderOperation(
     );
 
     updateStep(refId, step => {
+      const existing = Array.isArray(step.attachment_list)
+        ? step.attachment_list
+        : [];
+
+      const newOnes = attachSocket.filter(att =>
+        !existing.some(e => (e.filename || e.attachment_name) === att.filename)
+      );
+
+      // nothing new → return same reference (prevents re-render)
+      if (newOnes.length === 0) return step;
+
       return {
         ...step,
-        attachment_list: Array.isArray(step.attachment_list)
-          ? [...step.attachment_list, ...attachSocket]
-          : [...attachSocket],
+        attachment_list: [...existing, ...newOnes],
       };
     });
   } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
@@ -532,5 +542,12 @@ async function handleSingleWorkOrderObject(record, setServiceOrderNotes, setWork
       );
     }); 
   }
-}
+  } else if (operation === 'DELETE' && tableName === 'recent_view') {
+    if (obj?.reference_type === notesTagsTypes.work_order_work_flow) {
+      const { updateWorkflowArray } = useWorkflowDataStore.getState();
+      updateWorkflowArray(obj?.reference_id, "isInMemoryBoard", () =>
+        false
+      );
+    }
+  }
 };

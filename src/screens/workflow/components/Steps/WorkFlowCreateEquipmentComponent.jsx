@@ -24,6 +24,7 @@ import { itemValidation } from '../utils/workflowStepUtils'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
+import StepNameIconsHeader from './StepNameIconsHeader'
 
 
 const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
@@ -146,39 +147,13 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
 
     return (
               <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-                <View style={WorkFlowStyles.mainItemView}>
-                  <View style={WorkflowLatestStyles.ImageNameView}>
-                    <View style={WorkFlowStyles.titleSubView}>
-                        <View>
-                          <EquipmentIcon
-                            width={25}
-                            height={25}
-                            style={styles.ml3}
-                          />
-                        </View>           
-                        <RenderStepNameView
-                      item={item}
-                    />
-                    
-                    </View>
-  
-                    <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <RenderAttachmentIconButton
-                        item={item}
-                      />
-                        <RenderNoteIconButton
-                              item={item}
-                              
-                            />  
-                       
-                        <CheckMarakIconComponent
-                            item={item}
-                            section={EquipmentSection}
-                            handleCheckbox={handleCheckbox}
-                            />
-                    </View>
-                  </View>
-                </View>
+                  <StepNameIconsHeader
+                    item={item}
+                    IconComponent={EquipmentIcon}
+                    iconSize={25}
+                    handleCheckbox={handleCheckbox}
+                  // section={EquipmentSection}
+                  />
   
                   <StepInstruction item={item}/>
 
