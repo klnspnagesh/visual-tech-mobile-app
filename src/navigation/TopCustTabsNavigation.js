@@ -9,10 +9,7 @@ import {
   FontsFamily,
   increaseFontSize,
 } from '../utils/Values';
-import {
-  StyleSheet,
-  View,
-} from 'react-native';
+import {StyleSheet,View,useWindowDimensions} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
@@ -27,8 +24,6 @@ import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
 import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
-import {HandleModeChange} from '../utils/OrientationChange';
- 
 const Tab = createMaterialTopTabNavigator();
 
 
@@ -74,27 +69,33 @@ const Tab = createMaterialTopTabNavigator();
 
 
 const renderCustInfo = (route, navigation, info) => (
-  <CustInfo route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
+  <CustInfo route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation} data={info} />
 );
 
 const renderCustLibrary = (route, navigation, info) => (
-  <CustLibrary route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
+  <CustLibrary route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation} data={info} />
 );
- 
 const renderSettings = (route, navigation, info) => (
-  <CustSettings route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
+  <CustSettings route={route?.params?.params !== undefined ? route?.params : route}
+ navigation={navigation}
+ data={info}
+  />
 );
 
 const renderCustEquipments = (route, navigation, info) => (
-  <CustEquipments route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
+  <CustEquipments
+    route={route?.params?.params !== undefined ? route?.params : route}
+    navigation={navigation}
+    data={info}
+  />
 );
 
 const TopCustTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(route?.params?.custItem?.Customer?.name);
   const [info, setInfo] = React.useState('');
-  const orientation = HandleModeChange();
 
- 
+    const { width } = useWindowDimensions();
+  const IS_LARGE_SCREEN = width > 500;
 
   const MemoCustInfoComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
@@ -126,15 +127,23 @@ const TopCustTabsNavigation = ({route, navigation}) => {
 
   return (
     <View style={styles.MainView}>
-      <CustDynamicHeader title={_title} route={route.params} navigation={navigation} reload={''} />
+      <CustDynamicHeader
+        title={_title}
+        route={route?.params}
+        navigation={navigation}
+        reload={''}
+      />
       <Tab.Navigator
         screenOptions={{
-          tabBarLabelPosition: orientation === Varaitions.LANDSCAPE ? 'beside-icon' : 'below-icon',
+          tabBarLabelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
           tabBarItemStyle: [
             styles.tabBarItemStyle,
-            orientation === Varaitions.LANDSCAPE && styles.landscapeTabItem,
+            IS_LARGE_SCREEN && styles.tabItemLandscape,
           ],
-          tabBarLabelStyle: styles.tabBarLabelStyle,
+          tabBarLabelStyle: [
+            styles.tabBarLabelStyle,
+            { fontSize: IS_LARGE_SCREEN ? 14 : 12 },
+          ],
           tabBarActiveTintColor: '#050709',
           tabBarInactiveTintColor: '#ccc',
           tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
@@ -150,15 +159,18 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           options={{
             tabBarIcon: ({ focused }) =>
               getLabelIcon('Details', focused),
-
-            tabBarItemStyle:
-              orientation === Varaitions.LANDSCAPE
-                ? styles.tabItemLandscape
-                : styles.tabItemPortrait,
-
+            tabBarItemStyle:IS_LARGE_SCREEN
+              ? styles.tabItemLandscape
+              : styles.tabItemPortrait,
             unmountOnBlur: true,
           }}
-          children={() => <MemoCustInfoComponent route={route} navigation={navigation} info={info} />}
+          children={() => (
+            <MemoCustInfoComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
+          )}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
 
@@ -167,12 +179,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           options={{
             tabBarIcon: ({ focused }) =>
               getLabelIcon(Strings.TITLECUSTSETTINGS, focused),
-
-            tabBarItemStyle:
-              orientation === Varaitions.LANDSCAPE
-                ? styles.tabItemLandscape
-                : styles.tabItemPortrait,
-
+            tabBarItemStyle: IS_LARGE_SCREEN
+              ? styles.tabItemLandscape
+              : styles.tabItemPortrait,
             unmountOnBlur: true,
           }}
           children={() => <MemoCustWorkOrderComponent route={route} navigation={navigation} info={info} />}
@@ -183,12 +192,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           options={{
             tabBarIcon: ({ focused }) =>
               getLabelIcon(Strings.TITLECUSTEQUIPMENTS, focused),
-
-            tabBarItemStyle:
-              orientation === Varaitions.LANDSCAPE
-                ? styles.tabItemLandscape
-                : styles.tabItemPortrait,
-
+            tabBarItemStyle: IS_LARGE_SCREEN
+              ? styles.tabItemLandscape
+              : styles.tabItemPortrait,
             unmountOnBlur: true,
           }}
           children={() => <MemoCustEquipmentComponent route={route} navigation={navigation} info={info} />}
@@ -199,11 +205,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           options={{
             tabBarIcon: ({ focused }) =>
               getLabelIcon(Strings.TITLELIBRARY, focused),
-            tabBarItemStyle:
-              orientation === Varaitions.LANDSCAPE
-                ? styles.tabItemLandscape
-                : styles.tabItemPortrait,
-
+            tabBarItemStyle: IS_LARGE_SCREEN
+              ? styles.tabItemLandscape
+              : styles.tabItemPortrait,
             unmountOnBlur: true,
           }}
           children={() => <MemoCustLibraryComponent route={route} navigation={navigation} info={info} />}
@@ -221,38 +225,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-tabContainer: (isLargeScreen, orientation) => ({
-  flex: 1,                    // ✅ distribute tabs evenly
-  alignItems: 'center',
-  justifyContent: 'center',
-  paddingVertical: 6,
-  paddingHorizontal: 4,
-  flexDirection:
-    orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-}),
-  detailsText: (focused, fontSize, isLargeScreen) => ({
-    textAlign: isLargeScreen ? 'left' : 'center',
-    marginLeft: isLargeScreen ? 6 : 0,
-    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: focused ? Colors.black : Colors.grey35,
-    marginTop: isLargeScreen ? 0 : 2,
-  }),
     tabBarItemStyle: {
       // padding: 0,
       // paddingVertical: 2,
     },
     tabBarLabelStyle:{
-      fontSize: 14,
+      // fontSize: 14,
       letterSpacing: 0.1,
-      // lineHeight: 20,
-      fontWeight: "700",
-      fontFamily: "Roboto",
-      textAlign: "center"
-    },
-    tabBarIndicatorStyle: { backgroundColor: Colors.LibText },
-      iconStyle: {
-  padding:0
+       fontWeight:'700',
+      fontFamily: 'Roboto',
+      textAlign: 'center',
+  },
+    tabBarIndicatorStyle: {
+    backgroundColor: Colors.LibText,
   },
     tabItemPortrait: {
     flexDirection: 'column',
