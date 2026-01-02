@@ -18,6 +18,7 @@ import { itemValidation } from '../utils/workflowStepUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import StepNameIconsHeader from './StepNameIconsHeader';
 
 const SignatureComponent = ({ item,
   route, sono, navigation
@@ -92,36 +93,13 @@ const SignatureComponent = ({ item,
 
   return (
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-      <View style={WorkFlowStyles.mainItemView}>
-        <View style={WorkflowLatestStyles.ImageNameView}>
-          <View style={WorkFlowStyles.titleSubView}>
-
-            <SignatureIcon width={30} height={30} />
-
-            <RenderStepNameView
-              item={item}
-            />
-          </View>
-          <View style={WorkFlowStyles.stepsIconsContainer}>
-            <RenderAttachmentIconButton
-              item={item}
-            />
-            <RenderNoteIconButton
-              item={item}
-
-            />
-            <CheckMarakIconComponent
-              item={item}
-              handleCheckbox={handleCheckbox}
-            />
-          </View>
-        </View>
-      </View>
-
+      <StepNameIconsHeader
+        item={item}
+        IconComponent={SignatureIcon}
+        iconSize={30}
+        handleCheckbox={handleCheckbox}
+      />
       <StepInstruction item={item} />
-
-
-
       <View>
         <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
           Content :

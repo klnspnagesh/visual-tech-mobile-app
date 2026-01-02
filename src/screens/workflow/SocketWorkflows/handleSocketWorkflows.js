@@ -533,5 +533,12 @@ async function handleSingleWorkOrderObject(record, setServiceOrderNotes, setWork
       );
     }); 
   }
-}
+  } else if (operation === 'DELETE' && tableName === 'recent_view') {
+    if (obj?.reference_type === notesTagsTypes.work_order_work_flow) {
+      const { updateWorkflowArray } = useWorkflowDataStore.getState();
+      updateWorkflowArray(obj?.reference_id, "isInMemoryBoard", () =>
+        false
+      );
+    }
+  }
 };

@@ -19,6 +19,7 @@ import { areAllStepsCompleted, itemValidation } from '../utils/workflowStepUtils
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
+import StepNameIconsHeader from './StepNameIconsHeader'
 
 const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
@@ -203,62 +204,36 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
     setWorkflowStepType([]);
   };
 
-   return (
-              <View>
-                <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-                  <View style={WorkFlowStyles.mainItemView}>
-                    <View style={WorkflowLatestStyles.ImageNameView}>
-                      <View style={WorkFlowStyles.titleSubView}>
-                        <View>
-                          <MenuIcon
-                            width={30}
-                            height={30}
-                            style={styles.ml3}
-                          />
-                        </View>
-                   
-                          <RenderStepNameView
-                      item={item}
-                    />
-                      
-                      </View>
-  
-                      <View style={WorkFlowStyles.stepsIconsContainer}>
-                        <RenderAttachmentIconButton
-                        item={item}
-                      />
-                          <RenderNoteIconButton
-                              item={item}
-                              
-                          />    
-                    <CheckMarakIconComponent
-                        item={item}
-                        handleCheckbox={handleCheckbox}
-                    />
-                      </View>
-                    </View>
-                  </View>
-  
-                   <StepInstruction item={item}/>
+  return (
+    <View>
+      <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
+        <StepNameIconsHeader
+          item={item}
+          IconComponent={MenuIcon}
+          iconSize={30}
+          handleCheckbox={handleCheckbox}
+        />
 
-         <RenderNoteComponent
-           completeStepLevel={completeStepLevel}
-           item={item}
-           route={route}
-           sono={sono}
-         />
+        <StepInstruction item={item} />
 
-         <RenderWorkFlowAttachments
-           navigation={navigation}
-           route={route}
-           sono={sono}
-           completeStepLevel={completeStepLevel}
-           item={item}
-         />
+        <RenderNoteComponent
+          completeStepLevel={completeStepLevel}
+          item={item}
+          route={route}
+          sono={sono}
+        />
 
-                </View>
+        <RenderWorkFlowAttachments
+          navigation={navigation}
+          route={route}
+          sono={sono}
+          completeStepLevel={completeStepLevel}
+          item={item}
+        />
 
-                      {errorModal.visible && (
+      </View>
+
+      {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}
           props3={errorModal.visible}
@@ -267,25 +242,25 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
         />
       )}
 
-       {RequiredStepExistModalVisible &&
-         requiredCountWorkflow !== null &&
-         Array.isArray(workflowStepType) &&
-         workflowStepType.length > 0 && (
-           <RequiredStepsExistModal
-             onClose={resetReqStepModal}
-             onVisible={RequiredStepExistModalVisible}
-             viewRemaingOpenStepsFun={viewRemainingOpenSteps}
-             forciblyCompletes={forciblyCompletes}
-             isAllRequiredStepsAreDone={isAllRequiredStepsAreDone}
-             isAllNonRequiredStepsAreDone={isAllNonRequiredStepsAreDone}
-             getIsReqWWID={getIsReqWWID}
-             requiredCountWorkflow={requiredCountWorkflow}
-             allStepsChecked={allStepsChecked}
-             workflowStepType={workflowStepType}
-           />
-         )}
-              </View>
-            )
+      {RequiredStepExistModalVisible &&
+        requiredCountWorkflow !== null &&
+        Array.isArray(workflowStepType) &&
+        workflowStepType.length > 0 && (
+          <RequiredStepsExistModal
+            onClose={resetReqStepModal}
+            onVisible={RequiredStepExistModalVisible}
+            viewRemaingOpenStepsFun={viewRemainingOpenSteps}
+            forciblyCompletes={forciblyCompletes}
+            isAllRequiredStepsAreDone={isAllRequiredStepsAreDone}
+            isAllNonRequiredStepsAreDone={isAllNonRequiredStepsAreDone}
+            getIsReqWWID={getIsReqWWID}
+            requiredCountWorkflow={requiredCountWorkflow}
+            allStepsChecked={allStepsChecked}
+            workflowStepType={workflowStepType}
+          />
+        )}
+    </View>
+  )
 }
 
 export default React.memo(CreateSeriesComponent)
