@@ -431,11 +431,20 @@ async function handleWorkOrderOperation(
     );
 
     updateStep(refId, step => {
+      const existing = Array.isArray(step.attachment_list)
+        ? step.attachment_list
+        : [];
+
+      const newOnes = attachSocket.filter(att =>
+        !existing.some(e => (e.filename || e.attachment_name) === att.filename)
+      );
+
+      // nothing new → return same reference (prevents re-render)
+      if (newOnes.length === 0) return step;
+
       return {
         ...step,
-        attachment_list: Array.isArray(step.attachment_list)
-          ? [...step.attachment_list, ...attachSocket]
-          : [...attachSocket],
+        attachment_list: [...existing, ...newOnes],
       };
     });
   } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
