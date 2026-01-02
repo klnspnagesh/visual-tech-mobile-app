@@ -75,7 +75,6 @@ import ContactCard from '../../workorder/workorder/createWo/CustomCreateUICompon
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const CustInfo = ({ route, navigation, data }) => {
-  console.log(data,'asdkjhaskjdh')
   const sono = route?.params?.wonum;
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
