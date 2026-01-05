@@ -74,7 +74,7 @@ import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
-const CustInfo = ({ route, navigation, data }) => {
+const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
@@ -101,7 +101,7 @@ const CustInfo = ({ route, navigation, data }) => {
   const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [serviceId, setServiceId] = React.useState('');
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [equipTags, setEquipTags] = React.useState(data?.tags || []);
+  const [equipTags, setEquipTags] = React.useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
@@ -900,10 +900,7 @@ const navigateToCommuncation = () => {
                           <TagItems
                             key={it.id}
                             it={it}
-                            item={data}
-                            handlerClick={handlerClick}
                             handlerLongClick={handlerLongClick}
-                            isEquipmentTag={true}
                           />
                         ))}
                       </View>

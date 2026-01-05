@@ -172,7 +172,8 @@ const getCustomerOnSearch = async value => {
       );
 
       combinedData = res?.data || [];
-      setHasMore(res?.count >= PAGE_SIZE);
+      // setHasMore(res?.count >= PAGE_SIZE);
+      setHasMore(false)
     }
 
     /* ===============================
@@ -193,10 +194,11 @@ const getCustomerOnSearch = async value => {
       // merge + de-duplicate
       combinedData =[...nameData, ...addressData];
 
-      setHasMore(
-        nameData.length === PAGE_SIZE ||
-        addressData.length === PAGE_SIZE
-      );
+      // setHasMore(
+      //   nameData.length === PAGE_SIZE ||
+      //   addressData.length === PAGE_SIZE
+      // );
+      setHasMore(false)
     }
 
     // 🔑 store for pagination
