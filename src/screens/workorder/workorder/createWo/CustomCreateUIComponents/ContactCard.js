@@ -176,7 +176,7 @@ const handlePhoneIcon = async () => {
             </View>
 
             <View style={styles.contactDetailsView}>
-              {(item?.name || item?.first_name) && (
+              {(item?.name?.trim() || item?.first_name?.trim()) && (
                 <Text
                   style={[
                     CreateWoUiStyles.contactMainText(fontSize),

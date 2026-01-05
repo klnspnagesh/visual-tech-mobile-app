@@ -525,12 +525,9 @@ const handleContactData = (res) => {
         showWorkOrderDetailsHandle(_newStatus);
       },
     );
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
+
     return () => { 
         EventRegister.removeEventListener(showInst);
-        sub?.remove();
     };
   }, []);
 
@@ -719,7 +716,7 @@ const isFieldVisible = fieldName =>
   const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
   const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
-    const [orientationKey, setOrientationKey] = useState(0);
+
 
 
   const handleEquipmentNavigation = () => {
@@ -1404,7 +1401,7 @@ const CONTACT_SIZE = { avatar: 30 };
                       <View onLayout={(e) => {
                         const totalWidth = e.nativeEvent.layout.width;
                         setShowDots(totalWidth > scrollWidth);
-                      }} key={orientationKey}
+                      }}
                         style={{
                           flexDirection: 'row',
                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
