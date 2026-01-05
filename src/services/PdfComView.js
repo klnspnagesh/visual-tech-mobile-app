@@ -742,7 +742,6 @@ const PdfComView = ({route, navigation}) => {
           pdf: pdfContent,
           // field_values: pdfMappingFields,
         });
-        console.log(mappingsFields, "mappingFields...........")
         // Step 5: Return the extracted field values as an array
         return {success: true, data: mappingsFields};
       } catch (error) {
@@ -798,27 +797,20 @@ const PdfComView = ({route, navigation}) => {
           original_file_path: `file://${filedPath}`,
           file_type: attachmentPayload.file_type,
         };
-// setTimeout(async()=>{
-  await fetchWorkflows(MathTruncHandler(workorder));
-  await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
-  allowNavigationRef.current = true;
-  await navigateBack();
 
-// },3000)
+        await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
+        fetchWorkflows(MathTruncHandler(workorder));
+        allowNavigationRef.current = true;
+        navigation.goBack();
       }
     } catch (error) {
     } finally {
-      // setLoading(false);
-      //   navigation.setOptions({
-        //   gestureEnabled: true,
-        // });
-      }
-    };
-    
-    const navigateBack = () => {
-    setLoading(false);
-    navigation.goBack();
-  }
+      setLoading(false);
+    //   navigation.setOptions({
+    //   gestureEnabled: true,
+    // });
+    }
+  };
 
   async function updatePdfmapping_fields(
     workorderId,
