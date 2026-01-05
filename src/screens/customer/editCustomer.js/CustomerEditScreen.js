@@ -76,6 +76,7 @@ import ContactCard from '../../workorder/workorder/createWo/CustomCreateUICompon
 import CreateWoSaveDiscardModal from '../../workorder/workorder/modals/CreateWoSaveDiscardModal';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import { loadAllDropdownData } from '../../equipment/components/EquipDropDownAPI';
+import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -119,6 +120,9 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [countryArry, setCountryArry] =  useState([]);
   const [CountryTypeObj, setCountryTypeObj] = useState({});
     const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
+  const [errorModal, setErrorModal] = useState(false);
+    const [modalErrors, setModalErrors] = useState([]);
+    const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -482,7 +486,13 @@ const onChangeTextHandler = (text, item) => {
     // ✅ always stop spinner, whether success or error
     setSpinnerSave(false);
   }
-}
+ } else {
+   const errorKeys = Object.entries(newValidationErrors)
+     .filter(([_, value]) => value === true)
+     .map(([key]) => key);
+   setModalErrors(errorKeys);
+   setErrorModal(true);
+ }
 
   };
 
@@ -815,6 +825,17 @@ const fetchFormattedPhone = async (contactList) => {
     });
   };
 
+  const HandleCloseErrorModal = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+    setDynamicFieldErrors({});
+  };
+
+  const handleErrorPress = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+    setDynamicFieldErrors({});
+  };
 
   return (
     
@@ -1447,6 +1468,11 @@ const fetchFormattedPhone = async (contactList) => {
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         mode={Strings.DATEE}
+        modalPropsIOS={styles.modalPropsIosStyle}
+         backdropStyleIOS={styles.iosBackdropstyle}
+                                         pickerStyleIOS={styles.pickerIosStyle}
+                   pickerContainerStyleIOS={styles.pickerContainerIosStyle(orientation)}
+                  pickerComponentStyleIOS={styles.pickerComponentIosStyle(orientation)}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
@@ -1481,6 +1507,14 @@ const fetchFormattedPhone = async (contactList) => {
           handleDiscardButton={handleDiscardButton}
         />
       )}
+      {errorModal && (
+          <WorkOrderErrorModal
+            errorModal={errorModal}
+            HandleCloseErrorModal={HandleCloseErrorModal}
+            modalErrors={modalErrors}
+            onErrorPress={handleErrorPress}
+          />
+        )}
     </KeyboardAvoidingView>
     </View>
   );
@@ -1489,6 +1523,16 @@ const fetchFormattedPhone = async (contactList) => {
 export default CustomerEditScreen;
 
 const styles = StyleSheet.create({
+  modalPropsIosStyle: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
+  pickerComponentIosStyle:(orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerIosStyle: (orientation)=> ({flexDirection:
+                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                         justifyContent: 'center',  }),
+  pickerIosStyle: {alignSelf: 'center',
+                         alignItems: 'center',
+                         justifyContent: 'center',  },
+  iosBackdropstyle: {width:'auto',  },
   textsView: {marginLeft: 5},
   UserIconView: {marginTop: 3},
   cardFlexRow: {flexDirection: 'row'},

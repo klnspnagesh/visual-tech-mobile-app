@@ -11,7 +11,7 @@ import {
   Keyboard
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import CustomButton from '../../../components/atoms/CustomButton';
 
 import {
@@ -36,12 +36,13 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {FilterStyles} from '../../workorder/filters/FilterStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 const CloseImg = '../../../assets/Images/close.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
 
 const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
-
+const orientation = HandleModeChange();
   const [checkedAll, setCheckedAll] = React.useState(false);
   const [checkedOpen, setCheckedOpen] = React.useState(false);
   const [checkedRequired, setCheckedRequired] = React.useState(false);
@@ -132,13 +133,18 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   />
                 </View>
 
-                <DateTimePickerModal
-                  isVisible={isDatePickerVisible}
-                  mode={Strings.DATE}
-                  onCancel={hideDatePicker}
-                  onConfirm={handleConfirm}
-                  display="inline"
-                />
+                    <DateTimePickerModal
+                      isVisible={isDatePickerVisible}
+                      mode={Strings.DATE}
+                      modalPropsIOS={styles.modalPropsIOS}
+                      backdropStyleIOS={styles.backdropStyleIOS}
+                      pickerStyleIOS={styles.pickerStyleIOS}
+                      pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                      pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
+                      onCancel={hideDatePicker}
+                      onConfirm={handleConfirm}
+                      display="inline"
+                    />
 
                 <View style={styles.filterMainView1}>
                   <View>
@@ -637,6 +643,16 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
 
 export default LibraryFilterModal;
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+                                orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                                   justifyContent: 'center',  }),
+  pickerStyleIOS: {alignSelf: 'center',
+                                   alignItems: 'center',
+                                   justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   modalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

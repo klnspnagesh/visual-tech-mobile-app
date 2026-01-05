@@ -5,6 +5,7 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
 import {SelectDateModalStyles} from './SelectDateModalStyles';
 import {
@@ -17,7 +18,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../../utils/Colors';
-import {FilterDate} from '../../../../utils/constants';
+import {FilterDate, Varaitions} from '../../../../utils/constants';
 import {
   getUserFromStorageAsync,
   removeUserFromStorageAsync,
@@ -224,6 +225,11 @@ const SelectDateModal = ({...props}) => {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleEW}
                         mode={Strings.DATEE}
+                        modalPropsIOS={styles.modalPropsIOS}
+                        backdropStyleIOS={styles.backdropStyleIOS}
+                        pickerStyleIOS={styles.pickerStyleIOS}
+                        pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
                         display="inline"
@@ -234,6 +240,11 @@ const SelectDateModal = ({...props}) => {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleLS}
                         mode={Strings.DATEE}
+                        modalPropsIOS={styles.modalPropsIOS}
+                        backdropStyleIOS={styles.backdropStyleIOS}
+                        pickerStyleIOS={styles.pickerStyleIOS}
+                       pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
                         display="inline"
@@ -271,3 +282,16 @@ const SelectDateModal = ({...props}) => {
 };
 
 export default SelectDateModal;
+
+const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+                                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                                         justifyContent: 'center',  }),
+  pickerStyleIOS: {alignSelf: 'center',
+                                         alignItems: 'center',
+                                         justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
+})

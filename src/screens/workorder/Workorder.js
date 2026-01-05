@@ -406,7 +406,7 @@ const formattedDateHandler = async() => {
 
     if (
       typeof workOrderData === 'object' &&
-      workOrderData?.tableName === 'work_order_workflow' &&
+      (workOrderData?.tableName === 'work_order_workflow' || workOrderData?.tableName === 'recent_view') &&
       workOrderData?.operation === 'DELETE'
     ) {
       try {
