@@ -1330,6 +1330,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
                                       keyboardType="numeric"
+                                      returnKeyType='done'
                                       onChangeText={text => {
                                         const sanitized = text.replace(/[^0-9]/g, "");
                                         handleTextChange(sanitized.toString(), item, "");
@@ -1877,16 +1878,16 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 export default React.memo(NumericTypeComponent)
 
 const styles = StyleSheet.create({
-  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto' }),
   pickerContainerStyleIOS: (orientation)=>({flexDirection:
               orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                 justifyContent: 'center',  }),
+                 justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
   pickerStyleIOS: {alignSelf: 'center',
                  alignItems: 'center',
-                 justifyContent: 'center',  },
+                 justifyContent: 'center'},
   backdropStyleIOS: {width:'auto',  },
   modalPropsIOS: {supportedOrientations: ['portrait',
-     'landscape'] ,  },
+     'landscape']},
   ViewFlex: {
     flex: 1
   },

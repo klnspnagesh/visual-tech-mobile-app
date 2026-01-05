@@ -646,7 +646,7 @@ const styles = StyleSheet.create({
   pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
   pickerContainerStyleIOS: (orientation)=>({flexDirection:
                                 orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                                   justifyContent: 'center',  }),
+                                   justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
   pickerStyleIOS: {alignSelf: 'center',
                                    alignItems: 'center',
                                    justifyContent: 'center',  },

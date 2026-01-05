@@ -151,64 +151,16 @@ const getCustomerOnSearch = async value => {
   setCustSearchLoad(true);
   setPageNo(1);
 
-  const isOnlyNumbers = /^[0-9]+$/.test(value);
-  const hasAlpha = /[a-zA-Z]/.test(value);
+ const res = await getAllCustomersSearch(
+    value,
+    searchType,
+    1,
+    PAGE_SIZE
+  );
+  setFilteredCustomerList(res?.data || []);
+  setHasMore(res?.count >= PAGE_SIZE);
+  setCustSearchLoad(false);
 
-  let combinedData = [];
-  let effectiveSearchType = 'name'; // default for pagination
-
-  try {
-    /* ===============================
-       🔢 ONLY NUMBERS → PHONE
-       =============================== */
-    if (isOnlyNumbers) {
-      effectiveSearchType = 'phone';
-
-      const res = await getAllCustomersSearch(
-        value,
-        'phone',
-        1,
-        PAGE_SIZE
-      );
-
-      combinedData = res?.data || [];
-      // setHasMore(res?.count >= PAGE_SIZE);
-      setHasMore(false)
-    }
-
-    /* ===============================
-       🔤 ALPHA / ALPHANUMERIC → NAME + ADDRESS
-       =============================== */
-    else if (hasAlpha) {
-      // pagination will continue using NAME
-      effectiveSearchType = 'name';
-
-      const [nameRes, addressRes] = await Promise.all([
-        getAllCustomersSearch(value, 'name', 1, PAGE_SIZE),
-        getAllCustomersSearch(value, 'address', 1, PAGE_SIZE),
-      ]);
-
-      const nameData = nameRes?.data || [];
-      const addressData = addressRes?.data || [];
-
-      // merge + de-duplicate
-      combinedData =[...nameData, ...addressData];
-
-      // setHasMore(
-      //   nameData.length === PAGE_SIZE ||
-      //   addressData.length === PAGE_SIZE
-      // );
-      setHasMore(false)
-    }
-
-    // 🔑 store for pagination
-    setSearchType(effectiveSearchType);
-    setFilteredCustomerList(combinedData);
-  } catch (e) {
-    console.error('Search error:', e);
-  } finally {
-    setCustSearchLoad(false);
-  }
 };
 
 
@@ -482,42 +434,48 @@ const loadMoreCustomers = async () => {
 
       <View style={styles.blueLine} />
 
-      <View style={styles.searchView}>
-        <Search
-          onChangeText={handleSearchChange}
-          placeholder={getSearchPlaceholder()}
-          width={'74%'}
-          height={SearchDimensions.HEIGHT}
-          inputStyle={styles.searchInputStyle}
-          borderBottomWidth={3}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-          borderWidth={1}
-          backgroundColor={Colors.white}
-          borderColor={Colors.gray4}
-          iconColor={Colors.iconColor}
-          automationTestId={WorkOrderTestIds.allCustSearchInput}
-        />
+   <View style={styles.searchView}>
+  {/* Search input - should EXPAND */}
+  <View style={styles.searchInputWrapper}>
+    <Search
+      onChangeText={handleSearchChange}
+      placeholder={getSearchPlaceholder()}
+      width={'100%'}
+      height={SearchDimensions.HEIGHT}
+      inputStyle={styles.searchInputStyle}
+      borderBottomWidth={3}
+      borderBottomColor={Colors.shadowColor}
+      isIconVisible={true}
+      borderWidth={1}
+      backgroundColor={Colors.white}
+      borderColor={Colors.gray4}
+      iconColor={Colors.iconColor}
+      automationTestId={WorkOrderTestIds.allCustSearchInput}
+    />
+  </View>
 
-        <View style={{ justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3 }}>
-          <Pressable onPress={openSearchModal}>
-            <Icon name="options-outline" size={26} color={Colors.black} />
-          </Pressable>
-        </View>
+  {/* Filter icon */}
+  <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
+    <Icon name="options-outline" size={26} color={Colors.black} />
+  
+  </Pressable>
 
-        <Pressable testID={WorkOrderTestIds.allCustSearchButton} onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad}>
-          {!custSearchLoad ? (
-            <View style={styles.searchButton}>
-              <Text style={styles.searchButtonText}>Search</Text>
-            </View>
-          ) : (
-            <View style={styles.searchButton}>
-              <ActivityIndicator size="small" color={Colors.white} />
-            </View>
-          )}
-        </Pressable>
- 
-      </View>
+  {/* Search button */}
+  <Pressable
+    testID={WorkOrderTestIds.allCustSearchButton}
+    onPress={() => getCustomerOnSearch(searchTerm)}
+    disabled={custSearchLoad}
+    style={styles.searchBtnWrapper}
+  >
+    <View style={styles.searchButton}>
+      {!custSearchLoad ? (
+        <Text style={styles.searchButtonText}>Search</Text>
+      ) : (
+        <ActivityIndicator size="small" color={Colors.white} />
+      )}
+    </View>
+  </Pressable>
+</View>
 
       {loading ? (
         <WorkOrderSkeleton />
@@ -549,7 +507,7 @@ ListFooterComponent={
 }
 />
 )}
-      <SearchOptionsModal
+ <SearchOptionsModal
         modalVisible={menuVisible}
         closeModal={closeSearchModal}
         onSelectingOption={(key) => {
@@ -616,41 +574,44 @@ const styles = StyleSheet.create({
     color: Colors.black,
     marginTop: 10,
   }),
-  searchButton: {
-    padding: 8,
-    backgroundColor: Colors.blue7,
-    borderRadius: 8,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 5,
-    minWidth: '15%',
-  },
+searchButton: {
+  paddingHorizontal: 14,
+  backgroundColor: Colors.blue7,
+  borderRadius: 8,
+  height: 40,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
   searchButtonText: {
     textAlign: 'center',
     color: Colors.white
   },
-  searchView: {
-    marginTop: 4,
-    flexDirection: 'row',
-    width:'95%',
-    justifyContent:'space-between',
-    alignSelf:'center',
-  },
+searchView: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '95%',
+  // paddingHorizontal: 8,
+  marginTop:5,
+  alignSelf:'center'
+},
+searchInputWrapper: {
+  flex: 1,              
+  marginRight: 6,
+},
   row: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   avatar: {
-    backgroundColor: Colors.tochableColor ,// customize color
+    backgroundColor: Colors.tochableColor ,
     height:30,width:30
   },
-  nameText: {
-    fontWeight: '600',
-    color: '#222',
-    marginLeft: 5,
-    flexShrink: 1,
-  },
+  // nameText: {
+  //   fontWeight: '600',
+  //   color: '#222',
+  //   marginLeft: 5,
+  //   flexShrink: 1,
+  // },
   avatarView: {
     flex: 1,
     padding: 3,
@@ -666,12 +627,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  searchInputStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
-    height: 42,
-    marginTop: 2,
-  },
+searchInputStyle: {
+  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  fontSize: 15,
+  height: 42,
+},
   mainView2:{ flexDirection: 'row', alignItems: 'center' },
   addressCity:(orientation)=>({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
@@ -682,5 +642,14 @@ const styles = StyleSheet.create({
     width: 30,
     justifyContent: 'center',
     alignItems: 'center',
-  }
+  },
+  iconWrapper: {
+  paddingHorizontal: 6,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+searchBtnWrapper: {
+  marginLeft: 6,
+},
 });

@@ -377,6 +377,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
  
                     </Text>
                   )}
+                  returnKeyType='done'
                 />
  
                 {renderCustomNumberPad()}

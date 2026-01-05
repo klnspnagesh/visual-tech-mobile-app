@@ -203,6 +203,7 @@ const getSponsercontryDetails = async () => {
                   {'●'}
                 </Text>
               )}
+              returnKeyType='done'
             />
 
             {renderCustomNumberPad()}
