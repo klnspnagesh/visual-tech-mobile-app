@@ -4,16 +4,11 @@ import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
 import Strings from '../utils/Strings';
-import {
-  FontsValues,
-  FontsFamily,
-  increaseFontSize,
-} from '../utils/Values';
+
 import {StyleSheet,View,useWindowDimensions} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {Varaitions} from '../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
 
 import FileIcon from '../assets/Images/File.svg';

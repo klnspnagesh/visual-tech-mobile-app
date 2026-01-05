@@ -36,7 +36,7 @@ import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
-const CustSettings = ({route, navigation, data}) => {
+const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [loading, setLoading] = React.useState(false);
