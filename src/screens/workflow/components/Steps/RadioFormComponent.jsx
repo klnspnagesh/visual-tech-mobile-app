@@ -1,22 +1,21 @@
-import { View, Text, TouchableOpacity, Keyboard, StyleSheet, Alert, InteractionManager } from 'react-native'
-import React, { useCallback, useEffect, useState } from 'react'
+import { View, Text, Pressable, Keyboard, StyleSheet, InteractionManager } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'react-native-simple-radio-button';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
-import { ContentTypes, Varaitions } from '../../../../utils/constants';
+import { Varaitions } from '../../../../utils/constants';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { automationWorkflowsApiCall, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
+import {  deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, woFlowResponse } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
-import db from '../../../../sqlDatabase/SqliteMainDb';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -369,7 +368,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       animation={true}
       style={WorkFlowStyles.topview}>
       {item?.step_choice.map((obj, i) => (
-        <TouchableOpacity
+        <Pressable
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
           onPress={() => {
                   handleChangeRadioEventsInAutomation(obj, item);
@@ -405,7 +404,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               </Text>
             </RadioButton>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       ))}
     </RadioForm>)
   } else {
@@ -417,7 +416,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       {[...(item?.step_choice || [])]
         .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
         .map((obj, i) => (
-          <TouchableOpacity
+          <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
             onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
           >
@@ -465,7 +464,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
                 )}
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         ))}
     </RadioForm>
   )

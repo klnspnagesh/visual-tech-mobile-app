@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalStyles';
 import {
@@ -21,11 +21,9 @@ import {
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {SubNavigation} from '../../../navigation/SubNavigation';
-import CustomButton from '../../../components/atoms/CustomButton';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {Image} from 'react-native';
+
 
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
@@ -58,7 +56,7 @@ const EquipmentCannotBeSavedModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
-        <TouchableOpacity
+        <Pressable
   activeOpacity={1}
   style={[
     EquipmentCannotBeSavedModalStyles.mainView,
@@ -104,15 +102,15 @@ const EquipmentCannotBeSavedModal = ({
                 </View>
 
                 <View style={styles.buttons}>
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.cancelButton}
                     onPress={onClose}>
                     <Text style={styles.buttonText2(fontSize)}>
                       Continue Editing
                     </Text>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
-                   <TouchableOpacity
+                  </Pressable>
+                   <Pressable
                     style={styles.saveButton}
                     onPress={handleDiscard}>
                     <Text style={styles.buttonText(fontSize)}>
@@ -122,11 +120,11 @@ const EquipmentCannotBeSavedModal = ({
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </TouchableWithoutFeedback>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

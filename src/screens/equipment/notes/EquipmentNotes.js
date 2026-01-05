@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, Text, FlatList} from 'react-native';
+import {View, Image, Text, FlatList,Pressable} from 'react-native';
 import {IconSizes, increaseIconSize} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {
@@ -96,7 +96,7 @@ const EquipmentNotes = ({route, navigation}) => {
         onToggle={isExpanded => setNotesExpanded(isExpanded)}>
         <CollapseHeader>
           <View style={WoDetailsStyles.notes}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => funExpand(Strings.WODETAILSNOTES)}
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -121,7 +121,7 @@ const EquipmentNotes = ({route, navigation}) => {
                 </View>
                 <View>
                   <View style={WoDetailsStyles.communicationadd}>
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => {
                         SubNavigation({
                           to: ADDEDITNOTE,
@@ -148,11 +148,11 @@ const EquipmentNotes = ({route, navigation}) => {
                         color={Colors.shadow}
                         style={WoDetailsStyles.iconStyle}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </CollapseHeader>
         <CollapseBody>

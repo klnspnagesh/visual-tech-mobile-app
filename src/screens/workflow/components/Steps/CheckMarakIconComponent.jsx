@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, InteractionManager, Pressable, StyleSheet } from 'react-native';
+import { View, InteractionManager, Pressable, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values';

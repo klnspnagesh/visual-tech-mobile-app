@@ -2,12 +2,14 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   Image,
   Text,
   ScrollView,
   Alert,
   Platform,
+  Keyboard,
+  Pressable,
+  TouchableWithoutFeedback
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -16,11 +18,11 @@ import {
   IconSizes,
   ModalPositions,
   increaseIconSize,
+  IconNames
 } from '../../../utils/Values';
 import RNFS from 'react-native-fs';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
-import {IconNames} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import Loader from '../../../utils/Loader';
@@ -31,8 +33,6 @@ import {notesTagsTypes} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { TouchableWithoutFeedback } from 'react-native';
-import { Keyboard } from 'react-native';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -216,17 +216,17 @@ const AttachMediaModal = ({
                     txtStyle={WorkFlowModalStyles.headertextaddnote(fontSize)}
                     text={Strings.ATTACHMEDIAANDNOTE}
                   />
-                  <TouchableOpacity onPress={handleAttachMediaModal}>
+                  <Pressable onPress={handleAttachMediaModal}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
                       style={WorkFlowModalStyles.closeImgaddnote(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
                 <View>
                   <View style={WorkFlowModalStyles.photovideoattachIcon}>
-                    <TouchableOpacity
+                    <Pressable
                       onPress={handleNextPageNavigation}
                       hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>
@@ -243,9 +243,9 @@ const AttachMediaModal = ({
                           {Strings.TAKEPHOTO}
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
 
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => {
                         setSelectedDocPickerModalVisible(true, workordStepId);
                       }}
@@ -264,9 +264,9 @@ const AttachMediaModal = ({
                           {Strings.ATTACHDOCUMENT}
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={handleVideoPageNavigation}
                         hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         {/* handleVideoPageNavigation */}
@@ -278,7 +278,7 @@ const AttachMediaModal = ({
                         <Text style={WorkFlowModalStyles.recrdTxt(fontSize)}>
                           {Strings.RECORD}
                         </Text>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
@@ -299,7 +299,7 @@ const AttachMediaModal = ({
                                 {combinedImages.map(
                                   (item, index) =>
                                     item?.uri?.length > 0 && (
-                                      <TouchableOpacity>
+                                      <Pressable>
                                         <Image
                                           source={{
                                             uri:
@@ -311,7 +311,7 @@ const AttachMediaModal = ({
                                             iconSize,
                                           )}
                                         />
-                                      </TouchableOpacity>
+                                      </Pressable>
                                     ),
                                 )}
                               </View>
@@ -323,7 +323,7 @@ const AttachMediaModal = ({
                 </View>
 
                 <View style={WorkFlowModalStyles.saveandclosebtnsView}>
-                  <TouchableOpacity
+                  <Pressable
                     style={WorkFlowModalStyles.addnotecustomButton2}
                     onPress={handleSaveNoteAndAttachment}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
@@ -336,8 +336,8 @@ const AttachMediaModal = ({
                       style={WorkFlowModalStyles.addnotebuttonText2(fontSize)}>
                       {Strings.SAVE}
                     </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     style={WorkFlowModalStyles.addnotecustomButton2}
                     onPress={handleAttachMediaModal}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
@@ -350,7 +350,7 @@ const AttachMediaModal = ({
                       style={WorkFlowModalStyles.addnotebuttonText2(fontSize)}>
                       {Strings.CANCEL}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             ) : (

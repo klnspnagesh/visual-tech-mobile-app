@@ -1,5 +1,4 @@
 import {
-  TouchableOpacity,
   Linking,
   View,
   Image,
@@ -636,12 +635,13 @@ const [showDots, setShowDots] = React.useState(false);
                                       </View>
                                     )}
                                     {expanded && (
-                                      <TouchableOpacity
+                                      <Pressable
+                                        hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
                                         onPress={() => setExpanded(false)}
                                         style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
                                       >
                                         <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                      </TouchableOpacity>
+                                      </Pressable>
                                     )}
                </View>
 

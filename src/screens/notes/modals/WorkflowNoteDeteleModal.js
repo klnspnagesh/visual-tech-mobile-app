@@ -3,10 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
 } from 'react-native';
-import NoteDelete2Styles from './NoteDeleteModalStyles';
 import {
   deleteNoteAsync,
   deleteNoteOffline,
@@ -17,10 +16,8 @@ import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalSt
 import CustomButton from '../../../components/atoms/CustomButton';
 import {ModalPositions} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
-import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { Varaitions } from '../../../utils/constants';
 
@@ -50,7 +47,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
       transparent={true}
       propagateSwipe={true}
       visible={props.props3}>
-      <TouchableOpacity onPress={props.props} style={WorkFlowModalStyles.modalfirst}>
+      <Pressable onPress={props.props} style={WorkFlowModalStyles.modalfirst}>
         <View style={WorkFlowModalStyles.centeredView}>
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView(orientation)}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
@@ -111,7 +108,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
             </View>
           </TouchableWithoutFeedback>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };

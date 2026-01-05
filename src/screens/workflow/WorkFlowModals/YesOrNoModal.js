@@ -1,11 +1,11 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo } from 'react';
 import {
   Modal,
   View,
   Text,
   StyleSheet,
   ActivityIndicator,
-  TouchableOpacity,
+  Pressable,
 } from 'react-native';
 import {Varaitions, WINDOWHEIGHT} from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -45,9 +45,9 @@ const YesOrNoModal = memo(() => {
                 />
               </View>
 
-              <TouchableOpacity onPress={modalCloseHandler} style={styles.closeButton}>
+              <Pressable onPress={modalCloseHandler} style={styles.closeButton}>
                 <Text style={styles.closeText}>Close</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </View>

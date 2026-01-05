@@ -1,4 +1,4 @@
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {
@@ -643,7 +643,8 @@ const AddEquipment = ({route, navigation}) => {
         creation_type={route?.params.creation_type}
       />
       <View style={{height: 37, marginTop: 10}}>
-        <TouchableOpacity
+        <Pressable
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={EquipmentTestIds.createNewEquipButton}
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
@@ -657,7 +658,7 @@ const AddEquipment = ({route, navigation}) => {
               <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
       {pageName === 'workflows' && route?.params.creation_type !== 'Duplicate' && (
         <View>

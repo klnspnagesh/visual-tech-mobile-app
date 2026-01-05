@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 import {
   alignProps,
   FlexProps,
@@ -28,7 +28,7 @@ useEffect(() => {
     handlerClick(it, it.checked);
   }, []);
   return (
-    <TouchableOpacity onPress={handleCheckboxPress} style={styles.main}>
+    <Pressable onPress={handleCheckboxPress} style={styles.main}>
       <View style={styles.second}>
         <View style={styles.imageText}>
           <View style={styles.image}>
@@ -53,7 +53,7 @@ useEffect(() => {
           />
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

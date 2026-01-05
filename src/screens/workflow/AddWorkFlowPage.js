@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   Alert,
   TextInput,
   StyleSheet,
@@ -993,7 +993,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   }
 
   const renderWoAddItem = ({ item }) => (
-    <TouchableOpacity
+    <Pressable
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       onPress={async () => {
         if (existById(item?.workflow_id)) {
           setOptinalSelected(item);
@@ -1021,7 +1022,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           {item?.workflow_name}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 
   const renderItem = ({ item, drag, isActive }) => {
@@ -1062,21 +1063,23 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     : styles.inputNoteNoblur;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onLongPress={drag}
       disabled={isActive}
       style={{ backgroundColor: isActive ? 'gray' : 'white' }}
     >
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
-          <TouchableOpacity onPress={onDelete}>
+          <Pressable 
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={onDelete}>
             <Icon
               name="trash"
               size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={iconColor}
               style={trashIconStyle}
             />
-          </TouchableOpacity>
+          </Pressable>
           <View>
           <Text key={labelText} style={labelStyle}>
             {labelText}
@@ -1107,7 +1110,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           />
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
@@ -1170,7 +1173,7 @@ const handleBackButton = () => {
               <View style={styles.subView}>
                 {/* LEFT ICONS */}
                 <View style={styles.leftIcons}>
-                  <TouchableOpacity 
+                  <Pressable 
                     testID={WorkflowsTestIds.addWorkflowsBackButton}
                     disabled={spinnerSave}
                     onPress={handleBackButton}
@@ -1178,7 +1181,7 @@ const handleBackButton = () => {
                     <View style={{ opacity: spinnerSave ? 0.2 : 1 }}>
                       <ArrowIcon width={26} height={26} />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
                   {!isConnected && <CommonSyncIcon
                     SyncErrorMsgModal={handleSyncPress}
@@ -1192,9 +1195,9 @@ const handleBackButton = () => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <TouchableOpacity testID='WorkFlowSaveClick' onPress={handleButtonClick}>
+                  <Pressable testID='WorkFlowSaveClick' onPress={handleButtonClick}>
                     <SaveIcon width={26} height={26} />
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
             ) : (

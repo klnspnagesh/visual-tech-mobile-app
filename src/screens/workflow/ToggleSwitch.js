@@ -3,7 +3,7 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
+  Pressable,
   Animated,
   Image,
 } from 'react-native';
@@ -106,7 +106,7 @@ export default class ToggleSwitch extends React.Component {
             {this.props.label}
           </Text>
         ) : null}
-        <TouchableOpacity
+        <Pressable
           disabled={this.props.disabled}
           style={this.createToggleSwitchStyle()}
           activeOpacity={0.8}
@@ -129,7 +129,7 @@ export default class ToggleSwitch extends React.Component {
               </View>
             )}
           </Animated.View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   }

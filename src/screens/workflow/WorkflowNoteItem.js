@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
-  Image,
+  Pressable,
   StyleSheet,
   Vibration,
 } from 'react-native';
@@ -123,7 +122,7 @@ const WorkflowNoteItem = ({
           WoDetailsStyles.NotesWorkflowDisplayMainView,
           styles.SelectedNote,
         ]}>
-        <TouchableOpacity
+        <Pressable
           onLongPress={() => handleLongPress(item)}
           onPressOut={handlePressOut}
           onPress={() => {
@@ -185,7 +184,7 @@ const WorkflowNoteItem = ({
                 </View>
 
                 {showDeleteIcon && (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
@@ -193,7 +192,7 @@ const WorkflowNoteItem = ({
                       color={Colors.shadow}
                       style={styles.mT5}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
             </View>
@@ -222,7 +221,7 @@ const WorkflowNoteItem = ({
               </View>
             </View>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {notesHistoryModalVisible && selectedItemId === item?.id  && (

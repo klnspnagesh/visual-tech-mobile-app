@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Modal, TouchableOpacity} from 'react-native';
+import {View, Text, Modal,Pressable} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {ADDEDITNOTE} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
@@ -47,8 +47,8 @@ const NoteEditDeleteModal = ({
   const actionStyles = action ? styles.modalContent5 : styles.modalContent6;
   return (
     <View>
-      <Modal visible={visible} animationType="fade" transparent supportedOrientations={['portrait', 'landscape']}s>
-        <TouchableOpacity
+      <Modal visible={visible} animationType="fade" transparent supportedOrientations={['portrait', 'landscape']}>
+        <Pressable
           activeOpacity={1}
           style={styles.modalContainer5}
           onPress={onClose}>
@@ -64,7 +64,7 @@ const NoteEditDeleteModal = ({
               },
             ]}>
             {userID === item?.owner && (
-              <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+              <Pressable hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 onPress={() => {
                   const {date_created, ...newItem} = item;
                   SubNavigation({
@@ -89,10 +89,10 @@ const NoteEditDeleteModal = ({
                     {Strings.EDITION}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             )}
             {userID === item?.owner && (
-              <TouchableOpacity onPress={() => setNoteDeleteModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+              <Pressable onPress={() => setNoteDeleteModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <View style={WoDetailsStyles.iconandText}>
                   <Icon
                     name="trash"
@@ -102,10 +102,10 @@ const NoteEditDeleteModal = ({
                     {Strings.DELETION}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             )}
 
-            <TouchableOpacity onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+            <Pressable onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <View style={WoDetailsStyles.iconandText3}>
                 <Icon
                   name="book"
@@ -116,9 +116,9 @@ const NoteEditDeleteModal = ({
                   {Strings.HISTORY}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         <NotesHistoryModal
         handleNotesHistoryModal={() => {
           handleCloseFun();

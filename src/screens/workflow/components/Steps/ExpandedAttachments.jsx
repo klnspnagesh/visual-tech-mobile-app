@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { View, TouchableOpacity, Image } from "react-native";
+import { View, Image, Pressable } from "react-native";
 import Workorderstyles from "../../../workorder/workorder/WorkorderStyles";
 import { IconNames, IconSizes, increaseIconSize } from "../../../../utils/Values";
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -28,20 +28,22 @@ const ExpandedAttachments = ({
         <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
           {chunk.map(it => (
             <View style={Workorderstyles.specificImg} key={it.ID}>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => NavigateToImage(it)}
                 onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={{ uri: it.thumbnail }}
                   style={Workorderstyles.imageStyle(iconSize)}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           ))}
         </View>
       ))}
 
-      <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
+      <Pressable
+      hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }} 
+      onPress={() => setimageViewExpanded(false)}>
         <Icon
 
           name={IconNames.CHEVRONUPOUTLINE}
@@ -49,7 +51,7 @@ const ExpandedAttachments = ({
           color={Colors.black2}
           style={Workorderstyles.imgLstIcon}
         />
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };

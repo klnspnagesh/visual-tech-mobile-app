@@ -3,12 +3,12 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   Image,
   StyleSheet,
   Platform,
   NativeModules,
   useWindowDimensions,
+  Pressable,
 } from 'react-native';
 import {
   increaseIconSize,
@@ -401,9 +401,9 @@ const name = JsonAttribute[0].step_name
         <View style={WoListImgModalStyles.headerRow}>
           <View style={styles.headerMainView}>
             <View style={styles.backButtonView}>
-              <TouchableOpacity onPress={ImageModal}>
+              <Pressable onPress={ImageModal}   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <ArrowIcon width={25} height={25} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             <View style={styles.headerCenterTextView}>
@@ -413,21 +413,21 @@ const name = JsonAttribute[0].step_name
             </View>
 
             <View style={styles.multipleIcons}>
-              <TouchableOpacity
+              <Pressable
                 style={WoListImgModalStyles.padding}
                 onPress={() => HandleAttachmentDeleteModal(activeObject)}>
                 <DeleteIcon width={20} height={20} />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={WoListImgModalStyles.padding}
                 onPress={() => attachmentDownload()}>
                 <DownloadIcon width={20} height={20} />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={WoListImgModalStyles.padding}
                 onPress={ImageModal}>
                 <CloseRoundIcon width={20} height={20} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </View>
@@ -460,7 +460,7 @@ const name = JsonAttribute[0].step_name
                     maxHeight:orientation === Varaitions.LANDSCAPE ? '60%' : '80%',
                   },
                 ]}>
-                <TouchableOpacity
+                <Pressable
                   onPress={handlePrevious}
                   disabled={Index <= 0}
                   style={[
@@ -468,14 +468,14 @@ const name = JsonAttribute[0].step_name
                     Index <= 0 && styles.disabledButton,
                   ]}>
                   <RightChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Video Container */}
 
                 <VideoComponent activeObject={activeObject} />
 
                 {/* Next Button */}
-                <TouchableOpacity
+                <Pressable
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
                   style={[
@@ -483,7 +483,7 @@ const name = JsonAttribute[0].step_name
                     Index >= lastIndex && styles.disabledButton,
                   ]}>
                   <LeftChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
             ) : isImage(activeObject?.file_type) ? (
               <View
@@ -499,7 +499,7 @@ const name = JsonAttribute[0].step_name
                 ]}>
                 {/* Show nav buttons only if NOT in full screen */}
                
-                <TouchableOpacity
+                <Pressable
                   onPress={handlePrevious}
                   disabled={Index <= 0}
                   style={[
@@ -507,7 +507,7 @@ const name = JsonAttribute[0].step_name
                     Index <= 0 && styles.disabledButton,
                   ]}>
                   <RightChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Image Container */}
                 <View
@@ -555,7 +555,7 @@ const name = JsonAttribute[0].step_name
                 </View>
 
                 {/* Show next button only if NOT in full screen */}
-                <TouchableOpacity
+                <Pressable
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
                   style={[
@@ -563,13 +563,13 @@ const name = JsonAttribute[0].step_name
                     Index >= lastIndex && styles.disabledButton,
                   ]}>
                   <LeftChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
 
               </View>
             ) : isAudio(activeObject?.file_type) ? (
               <View style={styles.audioContainer}>
                 <View style={styles.controls}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={playPauseToggle}
                     style={styles.controlButton}>
                     <Icon
@@ -577,7 +577,7 @@ const name = JsonAttribute[0].step_name
                       size={30}
                       color="#fff"
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={styles.progressView}>
                   <ProgressBar
@@ -619,7 +619,7 @@ const name = JsonAttribute[0].step_name
 
             {/* Footer Info */}
             <View style={styles.footer}>
-              <TouchableOpacity
+              <Pressable
                 style={[
                   styles.footerItem,
                   {borderWidth: 1, borderColor: Colors.gray4},
@@ -663,7 +663,7 @@ const name = JsonAttribute[0].step_name
                       'Unknown'}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
               <View style={{paddingHorizontal: 10}}>
                 <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>

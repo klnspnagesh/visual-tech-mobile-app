@@ -1,5 +1,5 @@
 import React, { memo, useState } from "react";
-import { View, TouchableOpacity, Image, Text, StyleSheet } from "react-native";
+import { View, Pressable, Image, Text, StyleSheet } from "react-native";
 import { WorkflowsTestIds } from "../../../../../utils/AutomationTestId";
 import WoStatusUpdateModal2 from "../../../WorkFlowModals/WoStatusUpdateModal2";
 import { useFontSize } from "../../../../../components/FontSizeContext";
@@ -31,7 +31,7 @@ function WorkflowFooterSection({
     >
       <View style={WorkFlowStyles.cmpltBtnMainView}>
         <View style={WorkFlowStyles.cmpltBtnSubView}>
-          <TouchableOpacity
+          <Pressable
             testID={WorkflowsTestIds.wfUpdateWoStatus}
             onPress={() =>
               setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
@@ -45,7 +45,7 @@ function WorkflowFooterSection({
             <Text style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
               Update Work Order Status
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 

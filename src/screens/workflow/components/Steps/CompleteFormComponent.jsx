@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
+import { View, Text, Pressable, StyleSheet } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ContentTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
@@ -8,7 +8,6 @@ import RenderStepNameView from './RenderStepNameView';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import Colors from '../../../../utils/Colors';
-import EyeIcon from '../../../../assets/Images/Eye.svg';
 import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';

@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet,TouchableOpacity, ActivityIndicator, Keyboard, Modal, Alert, } from 'react-native'
+import { View, Text, StyleSheet,Pressable, ActivityIndicator, Keyboard, Modal } from 'react-native'
 import React,{useCallback, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
 import { checkStepRules } from '../../CheckStepRules';
-import { ContentTypes, notesTagsTypes, PDFCOMVIEW } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
@@ -13,17 +13,12 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
-import db from '../../../../sqlDatabase/SqliteMainDb';
-import RNFS from 'react-native-fs';
-import { PDFDocument } from 'pdf-lib';
-import { collectCompleteFormSteps, formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
+
+import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
-import { Buffer } from 'buffer';
-import RNFetchBlob from 'rn-fetch-blob';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
@@ -563,7 +558,7 @@ const getCachedSplitFields = async () => {
   const ViewFormComponent = () => {
     if (loading) {
       return (
-        <TouchableOpacity>
+        <Pressable>
           <View
             style={styles.signatureLoadingContainer}>
             <View
@@ -571,12 +566,12 @@ const getCachedSplitFields = async () => {
               <ActivityIndicator size="small" color={Colors.blue7} />
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       )
     } else {
       return (
         <View>
-          <TouchableOpacity
+          <Pressable
             onPress={() => onFormSubmit([])}>
             <View
               style={styles.viewFormBtnContainer}>
@@ -594,7 +589,7 @@ const getCachedSplitFields = async () => {
 
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       )
     }
@@ -609,7 +604,7 @@ const getCachedSplitFields = async () => {
           </View>
         }
         <View>
-          <TouchableOpacity
+          <Pressable
             disabled={loading}
             onPress={() => handleSignatureButtonPress(item)}>
             <View
@@ -633,7 +628,7 @@ const getCachedSplitFields = async () => {
                 </View>
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     )

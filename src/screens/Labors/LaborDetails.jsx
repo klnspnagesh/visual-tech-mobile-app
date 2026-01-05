@@ -3,11 +3,10 @@ import React from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Dimensions,
-  TouchableOpacity,
   FlatList,
+  Pressable
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../utils/Values';
 import Colors from '../../utils/Colors';

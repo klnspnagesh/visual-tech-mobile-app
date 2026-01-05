@@ -3,11 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   StyleSheet,
   Alert,
   ScrollView,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {
@@ -218,7 +218,7 @@ const DuplicateWoCreationModal = ({
              
 
                 <View style={{}}>
-                  <TouchableOpacity disabled={loading}
+                  <Pressable disabled={loading}
                     onPress={() => {
                       handleDuplicateModal();
                     }}
@@ -233,7 +233,7 @@ const DuplicateWoCreationModal = ({
                       <View>
                         <CloseIcon width={20} height={20} />
                       </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
                  </View>
@@ -379,7 +379,7 @@ const DuplicateWoCreationModal = ({
                 </ScrollView>
                 <View style={styles.footerViewMedia}>
                   <View style={{width: '50%'}}>
-                    <TouchableOpacity
+                    <Pressable
                       style={[styles.customBtn, loading && {opacity: 0.6}]}
                       onPress={handleDuplicateModal}
                       disabled={loading}>
@@ -390,7 +390,7 @@ const DuplicateWoCreationModal = ({
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                   <View
                     style={{
@@ -399,7 +399,7 @@ const DuplicateWoCreationModal = ({
                       alignItems: 'center',
                       width: '50%',
                     }}>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.customBtn}
                       onPress={handleConform}
                       disabled={loading} // optional: disable while loading
@@ -421,7 +421,7 @@ const DuplicateWoCreationModal = ({
                           />
                         </View>
                       )}
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
