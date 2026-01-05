@@ -7,6 +7,7 @@ export const insertWOinAssignmentTable = async (
   scheduled,
   scheduled_time,
   technician,
+  assignment_id
 ) => {
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -30,7 +31,7 @@ export const insertWOinAssignmentTable = async (
                   (updatetx, result) => {
                     let techassignmentId = result.rows.item(0).assignment_id;
                     updatetx.executeSql(
-                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id = ?',
+                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id = ? AND assignment_id = ?',
                       [
                         loggedInSponsor,
                         presentWorkOrder.status,
@@ -41,6 +42,7 @@ export const insertWOinAssignmentTable = async (
                         'test',
                         presentWorkOrder.interface_number,
                         presentWorkOrder.work_order_id,
+                        assignment_id
                       ],
                       (updateinnertx, updateResults) => {
                         handlePostUpdate(
@@ -68,7 +70,7 @@ export const insertWOinAssignmentTable = async (
                 );
               } else {
                 innertx.executeSql(
-                  'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                  'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id,assignment_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
                   [
                     loggedInSponsor,
                     presentWorkOrder.status,
@@ -80,6 +82,7 @@ export const insertWOinAssignmentTable = async (
                     techCode,
                     presentWorkOrder.interface_number,
                     presentWorkOrder.work_order_id,
+                    assignment_id
                   ],
                   (innertx, insertResults) => {
                     handlePostUpdate(innertx, insertResults, techCode);
