@@ -457,6 +457,15 @@ const loadMoreCustomers = async () => {
   {/* Filter icon */}
   <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
     <Icon name="options-outline" size={26} color={Colors.black} />
+  <SearchOptionsModal
+  modalVisible={true}
+  closeModal={closeSearchModal}
+  onSelectingOption={(key) => {
+    setSearchType(key);
+  }}
+  searchOptions={CustomerSearchOptions}
+  selectedOption={searchType}
+/>
   </Pressable>
 
   {/* Search button */}
@@ -506,15 +515,7 @@ ListFooterComponent={
 }
 />
 )}
-      <SearchOptionsModal
-        modalVisible={menuVisible}
-        closeModal={closeSearchModal}
-        onSelectingOption={(key) => {
-          setSearchType(key);
-        }}
-        searchOptions={CustomerSearchOptions}
-        selectedOption={searchType}
-      />
+
     </View>
   );
 };
@@ -646,6 +647,7 @@ searchInputStyle: {
   paddingHorizontal: 6,
   justifyContent: 'center',
   alignItems: 'center',
+    position:"relative"
 },
 
 searchBtnWrapper: {
