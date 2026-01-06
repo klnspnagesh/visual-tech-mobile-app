@@ -74,10 +74,12 @@ import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
-  const {statusData,setStatusData,showHideFields} = useTabData();
+  const {showHideFields} = useTabData();
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
   const contactPreference =

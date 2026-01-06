@@ -56,6 +56,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const EquipmentWorkFlows = ({
   route,
@@ -63,7 +64,8 @@ const EquipmentWorkFlows = ({
   handleWoStatusFun,
   jobStatus,
 }) => {
-  const {saveFlagForTabRender,statusData} = useTabData();
+  const {saveFlagForTabRender} = useTabData();
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const sono = EquipmentWorkFlows_Values.Static_SONO;

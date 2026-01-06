@@ -185,20 +185,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
   // React.useEffect(() => {
-  //   const zoneWoStatusListener = EventRegister.addEventListener(
-  //     EquipmentWorkFlows_Values.eventListener,
-  //     _newStatus => {
-  //       setCompleteWoFun();
-  //     },
-  //   );
-  //   return () => {
-  //     EventRegister.removeEventListener(zoneWoStatusListener);
-  //   };
-  // }, [setCompleteWoFun]);
-
-
-
-  // React.useEffect(() => {
   //   const expanded = EventRegister.addEventListener(
   //     'EXPANDED_ALL_WORKFLOWS',
   //     async () => {
