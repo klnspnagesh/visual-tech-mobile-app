@@ -238,13 +238,14 @@ const [scrollToTop, setScrollToTop] = useState(null);
           return sanitized;
         };
         const sanitizedInpObj = sanitizeInput(inpObj);
-
+console.log(sanitizedInpObj,'sanitizedInpObj')
         const resOfAddEquip = await addEquipmentFun(
           user,
           sono,
           work_order_workflow_id,
           sanitizedInpObj,
         );
+        console.log(resOfAddEquip,'sanitizedInpObj')
 
         if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;

@@ -45,7 +45,7 @@ import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {getImageUri} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {getImageUri, isAtleastOneRequiredAdditionalField} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getSponsorCountry, getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
@@ -1325,9 +1325,11 @@ const fetchFormattedPhone = async (contactList) => {
               <Text style={styles.addTextStyles(fontSize)}>
                 Additional Fields:
               </Text>
-              <View style={styles.MarginProp}>
+              {isAtleastOneRequiredAdditionalField(filteredAdditionalFields) && (
+                <View style={styles.MarginProp}>
                 <Text style={styles.StarMandate}> *</Text>
               </View>
+              )}
             </View>
           </Pressable>)}
 

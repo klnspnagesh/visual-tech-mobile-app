@@ -18,6 +18,7 @@ import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';
 import {
+  EQUIPMENTMODELS,
   GEMINI_VERSION,
   GoogleGenerativeAI_KEY,
   ORIGINALEQPTMASTERFIELDS,
@@ -87,6 +88,8 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
+import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getEquipmentModelNumers } from '../../services/EquipmentServices';
 
 const EquipementUI = ({
   data,
@@ -123,6 +126,7 @@ const EquipementUI = ({
   const dropdownRefs = {
     equipmentType: useRef(null),
     manufacturer: useRef(null),
+    model: useRef(null),
     status: useRef(null),
     additionalField: useRef(new Map()),
   };
@@ -141,6 +145,9 @@ const EquipementUI = ({
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [tempScanAttachments, setTempScanAttachments] = useState([]);
   const [manfArr, setManfArr] = useState([]);
+  const [equipModels, setEquipModels] = useState([]);
+  const [modelNumber, setModelNumber] = useState({});
+  const [pageNo, setPageNo] = useState(1);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
@@ -168,6 +175,7 @@ const EquipementUI = ({
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const [equiScanModal, setEquiScanModal] = useState(false);
   const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
+  const [isPageApiCalling, setIsPageApiCalling] = useState(false);
 
   const uuid = Uuid();
 
@@ -456,7 +464,7 @@ const EquipementUI = ({
         equipment_type: equipType?.equipment_code || undefined,
         location: equipLoc,
         manufacturer_code: manufactureID?.manufacturer_code || undefined,
-        model_number: equipModel,
+        model_number: modelNumber?.model,
         note: equipNote,
         sequence_id: 0,
         serial_number: equipSeqNo,
@@ -474,7 +482,7 @@ const EquipementUI = ({
     addtionalFields,
     equipID,
     equipLoc,
-    equipModel,
+    modelNumber,
     equipNote,
     equipObject?.customer_id,
     equipObject?.manufacturer_code,
@@ -675,14 +683,21 @@ const EquipementUI = ({
   };
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
+    console.log("USEEFFECT","___________________________")
     const manfandEquipTypeData = await getManfAndEquipTypesFromDb();
+    const modalsResponse = await getEquipmentModelNumers(EQUIPMENTMODELS);
+    setEquipModels(modalsResponse);
     setEquipTypeArr(manfandEquipTypeData?.equipTypes);
     setManfArr(manfandEquipTypeData?.manufacturers);
-
+console.log(equipObject,'yrgfygefugeuf')
     if (data?.equipObj) {
+      const getOneModalUrl = `${EQUIPMENTMODELS}?mfgcode=${equipObject?.manufacturer_code}&model=${encodeURIComponent(equipObject?.model_number)}&equipmentType=${equipObject?.equipment_type}&pageSize=${1}`
+      const singleModal = await getEquipmentModelNumers(getOneModalUrl);
+      console.log(singleModal,getOneModalUrl,'hrfgvhgrdfuhgdurhurd')
       setGetData(data?.equipObj);
       setEquipLoc(equipObject?.location);
       setEquipModel(equipObject?.model_number);
+      setModelNumber(singleModal[0] || {});
       setEquipSeqNo(equipObject?.serial_number);
       setEquipNote(equipObject?.note);
       setManfactureID(
@@ -1554,6 +1569,41 @@ const handleNoteChange = (text) => {
       it => it?.manufacturer_id !== manufactureID?.manufacturer_id
     );
   }, [manufactureID,manfArr]);
+
+  const onSelectEquipTypeOrManufacturer = async (item, type) => {
+    console.log("onSelect", "_________________________________")
+    const dynamicUrl = `${EQUIPMENTMODELS}?` +
+      (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE
+        ? `equipmentType=${item?.equipment_code}`
+        : `mfgcode=${item?.manufacturer_code}`);
+
+      const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+      setEquipModels(modalsResponse);
+      setModelNumber(modalsResponse[0]);
+    if(type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE){
+      const equiType = equipTypeArr?.find(it => it?.equipment_code === modalsResponse[0]?.equip_type)
+      setEquipType(equiType || {});
+    }else{
+      const manfCode = manfArr?.find(it => it?.manufacturer_code === modalsResponse[0]?.brand)
+      setManfactureID(manfCode || {});
+    }
+    setEquipNote(modalsResponse[0]?.equip_type_desc || '');
+  };
+
+  const PaginationHanlder = async () => {
+    if(isPageApiCalling) return;
+    console.log("pagination", "_____________________________________")
+    setIsPageApiCalling(true);
+    const pageNum = pageNo + 1;
+    const dynamicUrl = `${EQUIPMENTMODELS}?pageNo=${pageNum}`
+    const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+    console.log(modalsResponse, pageNum, dynamicUrl)
+    if(Array.isArray(modalsResponse)) {
+    setEquipModels(prev => [...prev, ...modalsResponse]);
+    setPageNo(pageNum);
+    }
+    setIsPageApiCalling(false);
+  }
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? "padding" : 'height'}
@@ -1641,6 +1691,7 @@ const handleNoteChange = (text) => {
                         );
                         setHighlightedFields(higlitField);
                         setEquipType(item);
+                        onSelectEquipTypeOrManufacturer(item,ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
                       }}
                       pointerEvents={Boolean(activeDropdownId)}
                       dropdownMargin={4}
@@ -1796,14 +1847,72 @@ const handleNoteChange = (text) => {
                         );
                         setHighlightedFields(higlitField);
                         setManfactureID(item);
+                        onSelectEquipTypeOrManufacturer(item,ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
                       }}
                       isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
                     />
                   </View>
                 )}
 
-                {/* ...............modal................... */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
+                 
+                    <CustomSearchDropdown
+                      isLabelRequired={true}
+                      ref={dropdownRefs.model}
+                      data={equipModels}
+                      dropDownLabel={getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                          equipementUI_keys.Model_Number,
+                        )}
+                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMODAL}
+                      dropdownIdLabel={'model'}
+                      dropdownNameLabel={'model'}
+                      isHighlight={highlightedFields.includes(
+                        equipementUI_keys.Model_Number,
+                      )}
+                      isRequired={isFieldRequired(
+                        ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                      )}
+                      value={
+                        modelNumber?.['model']
+                      }
+                      placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                      activeDropdownId={activeDropdownId}
+                      setActiveDropdownId={setActiveDropdownId}
+                      pointerEvents={Boolean(activeDropdownId)}
+                      openAbove={
+                        openAboveMap[equipementUI_keys.Model_Number]
+                      } // Pass it in
+                      onDropDownActive={label => {
+                        handleBgColorForDropDown(label);
+                        if (!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
+                        handleDropdownOpen(label, dropdownRefs.model);
+                      }}
+                      dropdownMargin={4}
+                      onItemSelect={item => {
+                        console.log(item,'hscygudycudgu')
+                        setHasEdited(true);
+                        const higlitField = highlightedFields.filter(
+                          value =>
+                            value !== equipementUI_keys.Model_Number,
+                        );
+                        setHighlightedFields(higlitField);
+                        setModelNumber(item);
+                        setEquipNote(item?.equip_type_desc);
+                        const equiType = equipTypeArr?.find(it => it?.equipment_code === item?.equip_type)
+                        setEquipType(equiType || {});
+                        const manfCode = manfArr?.find(it => it?.manufacturer_code === item?.brand)
+                        setManfactureID(manfCode || {});
+                      }}
+                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
+                      PaginationHanlder={PaginationHanlder}
+                    />
+                )}
+
+                {/* ...............modal................... */}
+                {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
                   <View
                     onLayout={event => {
                       fieldRefs.current[
@@ -1881,7 +1990,7 @@ const handleNoteChange = (text) => {
                       </View>
                     </View>
                   </View>
-                )}
+                )} */}
 
                 {/* ....................serial.................. */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
@@ -2288,9 +2397,11 @@ const handleNoteChange = (text) => {
                 <Text style={styles.addTextStyles(fontSize)}>
                   Additional Fields:
                 </Text>
-                <View style={styles.MarginProp}>
+                {isAtleastOneRequiredAdditionalField(filteredAdditionalFields) && (
+                  <View style={styles.MarginProp}>
                   <Text style={styles.StarMandate}> *</Text>
                 </View>
+                )}
               </View>
             </Pressable>)}
 

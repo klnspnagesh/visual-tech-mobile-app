@@ -688,3 +688,32 @@ export const getCustomerEquipmentCount = custId => {
     });
   });
 };
+
+export const getEquipmentModelNumers = async (url) => {
+  console.log("sdfjhgfdsmjfdsfhgdsfghgfdfgnfdg", "_____________________________")
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `${url}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    console.log(response,'dhgfhgryfgrdg')
+    if (!response.ok) {
+      // throw new Error('Failed to fetch contacts');
+      return {data: "Records not found"}
+    }
+    
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};

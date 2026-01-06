@@ -1,4 +1,5 @@
 import React, { useState, useRef, forwardRef, useEffect } from 'react';
+import { FlashList } from "@shopify/flash-list";
 import {
   View,
   Text,
@@ -9,6 +10,7 @@ import {
   Pressable,
   useWindowDimensions,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import Colors from '../utils/Colors';
 import {
@@ -53,6 +55,7 @@ const CustomSearchDropdown = forwardRef(
       openAbove,
       heightHandlerValues,
       isDisabled,
+      PaginationHanlder,
     },
     ref,
   ) => {
@@ -64,6 +67,7 @@ const CustomSearchDropdown = forwardRef(
     const [filteredData, setFilteredData] = useState(data);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
+    const [loadingMore, setLoadingMore] = useState(false);
 
     useEffect(() => {
       setTextInput(value);
@@ -123,6 +127,16 @@ const CustomSearchDropdown = forwardRef(
     const handleFocus = () => {
       if (textInputRef?.current) {
         textInputRef.current?.focus();
+      }
+    };
+
+    const loadMoreOnScroll = () => {
+      if(PaginationHanlder) {
+        setLoadingMore(true);
+        PaginationHanlder();
+        setTimeout(()=>{
+          setLoadingMore(false);
+        },1000)
       }
     };
 
@@ -187,7 +201,7 @@ const CustomSearchDropdown = forwardRef(
 
         {handleDropdown && (
           <View style={{ position: 'relative' }}>
-            <FlatList
+            <FlashList
               data={textInput ? filteredData : data}
               renderItem={({ item }) => (
                 <Pressable
@@ -197,7 +211,7 @@ const CustomSearchDropdown = forwardRef(
                   {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                 </Pressable>
               )}
-              keyExtractor={item => item[dropdownIdLabel].toString()}
+              keyExtractor={item => item[dropdownIdLabel]?.toString()}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled={false}
               style={styles.dropdownContainer(
@@ -206,10 +220,18 @@ const CustomSearchDropdown = forwardRef(
                 heightHandlerValues,
                 isLabelRequired,
               )}
-              maxToRenderPerBatch={20}
+              initialNumToRender={30}
+              maxToRenderPerBatch={30}
               keyboardShouldPersistTaps={'handled'}
               ListEmptyComponent={() =>
                 EmptyListComponent(filteredData, textInput,data)
+              }
+              onEndReached={loadMoreOnScroll}
+              onEndReachedThreshold={0.7}
+              ListFooterComponent={
+                loadingMore && (
+                  <ActivityIndicator style={{ marginVertical: 10 }} />
+                )
               }
             />
           </View>
