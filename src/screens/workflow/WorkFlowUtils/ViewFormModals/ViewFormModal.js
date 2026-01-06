@@ -1,18 +1,16 @@
 
-import React, { useMemo, useState, useCallback } from 'react';
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Modal, Platform, Pressable } from 'react-native';
+import React, {useState, useCallback } from 'react';
+import { View, StyleSheet, ActivityIndicator, Modal, Platform, Pressable } from 'react-native';
 import { Menu, Divider } from 'react-native-paper';
 import NetInfo from '@react-native-community/netinfo';
 import ViewFormIcon from '../../../../assets/Images/View_Form_Icon.svg';
 import ViewFormIconRed from '../../../../assets/Images/ViewFormIconRed.svg';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
-import { checkStepRules } from '../../CheckStepRules';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { getPdfmapping_fields } from '../viewFormUtils';
-import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
+import { notesTagsTypes } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import Colors from '../../../../utils/Colors';

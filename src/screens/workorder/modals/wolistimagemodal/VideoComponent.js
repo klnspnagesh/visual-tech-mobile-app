@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
-  TouchableOpacity,
   Image,
   StatusBar,
   Dimensions,
@@ -139,12 +138,12 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
 
       {/* Double-tap overlay */}
       <View style={styles.doubleTapContainer} pointerEvents="box-none">
-        <TouchableOpacity
+        <Pressable
           activeOpacity={1}
           style={styles.leftHalf}
           onPress={() => handleDoubleTap('left')}
         />
-        <TouchableOpacity
+        <Pressable
           activeOpacity={1}
           style={styles.rightHalf}
           onPress={() => handleDoubleTap('right')}
@@ -153,7 +152,7 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
 
       {/* Controls */}
       <View style={styles.controlOverlay} pointerEvents="box-none">
-        <TouchableOpacity
+        <Pressable
           style={styles.playPauseButton}
           onPress={() => {
             if (videoEnded) {
@@ -173,7 +172,7 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
             }
             style={styles.playPauseIcon}
           />
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.bottomControls}>
           <Text style={styles.timeText}>{formatTime(videoProgress)}</Text>
@@ -204,7 +203,7 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
 
           <Text style={styles.timeText}>{formatTime(videoDuration)}</Text>
 
-          <TouchableOpacity
+          <Pressable
             onPress={() => {
               onFullScreen();
             }}
@@ -213,7 +212,7 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
               source={require('../../../../assets/Images/expand.png')}
               style={styles.fullscreenIcon}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </View>
@@ -238,7 +237,7 @@ const VideoFullScreenModal = ({ activeObject, onClose }) => {
       <View style={[styles.fullScreenVideo, { width: dimensions.width, height: dimensions.height }]}>
         <StatusBar hidden />
 
-        <TouchableOpacity
+        <Pressable
           activeOpacity={1}
           style={styles.fullVideoWrapper}
           onPress={() => setPaused((prev) => !prev)}
@@ -255,9 +254,9 @@ const VideoFullScreenModal = ({ activeObject, onClose }) => {
             volume={1}
             ignoreSilentSwitch="ignore"
           />
-        </TouchableOpacity>
+        </Pressable>
 
-        <TouchableOpacity
+        <Pressable
           style={styles.fullPlayPauseButton}
           onPress={() => setPaused((prev) => !prev)}
         >
@@ -269,11 +268,11 @@ const VideoFullScreenModal = ({ activeObject, onClose }) => {
             }
             style={styles.playPauseIcon}
           />
-        </TouchableOpacity>
+        </Pressable>
 
-        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+        <Pressable onPress={onClose} style={styles.closeButton}>
           <Text style={{ color: 'white', fontSize: 18 }}>✕</Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </Modal>
   );

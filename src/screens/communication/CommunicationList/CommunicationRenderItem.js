@@ -1,4 +1,4 @@
-import {Text, TouchableOpacity, View, Image} from 'react-native';
+import {Text, View,  Pressable} from 'react-native';
 import React from 'react';
 import moment from 'moment/moment';
 import {CommunicationRenderItemStyle} from './CommunicationRenderItemStyle';
@@ -19,9 +19,6 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {YEARMONTHDATE} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-// const USER_ICON = require('../../../assets/Images/UserCircle.png');
-// const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
-// const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
 const CommunicationRenderItem = ({navigation, item, page}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -93,7 +90,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
   return (
     <View>
       {item?.from !== undefined ? (
-        <TouchableOpacity
+        <Pressable
           style={CommunicationRenderItemStyle.coversationCardView(page)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
@@ -143,9 +140,9 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       ) : (
-        <TouchableOpacity
+        <Pressable
           style={CommunicationRenderItemStyle.coversationCardView(page)}
           onPress={() => navigateToChatScreen(item.sid)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>
@@ -212,7 +209,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       )}
     </View>
   );

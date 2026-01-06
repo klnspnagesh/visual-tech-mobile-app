@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   Image,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 
 import {
@@ -158,7 +158,7 @@ export const EqptImageModal = ({
               </Text>
             </View>
 
-            <TouchableOpacity onPress={ImageModal}>
+            <Pressable onPress={ImageModal}>
               <View style={{padding: 10}}>
                 <Image
                   source={require(closeImg)}
@@ -166,16 +166,9 @@ export const EqptImageModal = ({
                   style={WoListImgModalStyles.closeIcon(iconSize)}
                 />
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
-          {/* <TouchableOpacity onPress={ImageModal}>
-            <Image
-              source={require(closeImg)}
-              resizeMode={AttachmentDimensions.RESIZEMODE}
-              style={WoListImgModalStyles.closeIcon(iconSize)}
-            />
-          </TouchableOpacity> */}
         </View>
         <View style={WoListImgModalStyles.mainView}>
           <View>
@@ -312,7 +305,7 @@ export const EqptImageModal = ({
                   flexDirection: 'row',
                   justifyContent: 'space-around',
                 }}>
-                <TouchableOpacity
+                <Pressable
                   onPress={ImageModal}
                   style={{
                     height: 30,
@@ -345,7 +338,7 @@ export const EqptImageModal = ({
                       </Text>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </View>
           </View>

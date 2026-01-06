@@ -1022,6 +1022,7 @@ const handleLastNameChange = text => {
                               setPhNum(text); // Update state immediately
                               formatPhone(text); // Format & validate live
                             }}
+                            returnKeyType='done'
                           />
                         </View>
                       </View>

@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Image,
   StyleSheet,
+  Pressable
 } from 'react-native';
 import {
   Collapse,
@@ -350,7 +350,7 @@ const removeAttachment = (attachName, options) => {
             isExpanded={GalleryExpanded}
             onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View>
                   <View style={LibraryStyles.iconTxt}>
@@ -366,7 +366,7 @@ const removeAttachment = (attachName, options) => {
                     </View>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -378,7 +378,7 @@ const removeAttachment = (attachName, options) => {
                         key={
                           data?.attachment_name || parseInt(data?.attachment_id)
                         }>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
                           {isImage(data?.file_type) ? (
@@ -462,7 +462,7 @@ const removeAttachment = (attachName, options) => {
                               ]}
                             />
                           ) : ''}
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     ))}
                   </View>
@@ -481,7 +481,7 @@ const removeAttachment = (attachName, options) => {
                               <View
                                 style={Workorderstyles.newSubView}
                                 key={it.ID}>
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={() =>
                                     NavigateToImage(it, startIndex + index)
                                   }
@@ -522,7 +522,7 @@ const removeAttachment = (attachName, options) => {
                                   ) : (
                                     ''
                                   )}
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             ))}
                           </View>
@@ -531,7 +531,7 @@ const removeAttachment = (attachName, options) => {
                     )}
 
                     {imageViewExpanded === true && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}
                         hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
@@ -541,7 +541,7 @@ const removeAttachment = (attachName, options) => {
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
                   </View>
                 )}
@@ -553,7 +553,7 @@ const removeAttachment = (attachName, options) => {
             isExpanded={dExpanded}
             onToggle={isExpanded => setdExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={LibraryStyles.mainIconTxt}>
                   <View style={LibraryStyles.iconTxt}>
@@ -569,7 +569,7 @@ const removeAttachment = (attachName, options) => {
                     </View>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -581,7 +581,7 @@ const removeAttachment = (attachName, options) => {
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() => NavigateToImage(data, index)}
                               onLongPress={() =>
                                 HandleAttachmentDeleteModal(data)
@@ -592,7 +592,7 @@ const removeAttachment = (attachName, options) => {
                                   iconSize,
                                 )}
                               />
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         ))}
                       </View>
@@ -610,7 +610,7 @@ const removeAttachment = (attachName, options) => {
                             <View
                               style={Workorderstyles.newSubView}
                               key={it.ID}>
-                              <TouchableOpacity
+                              <Pressable
                                 onPress={() => NavigateToImage(it, index)}
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
@@ -621,14 +621,14 @@ const removeAttachment = (attachName, options) => {
                                     iconSize,
                                   )}
                                 />
-                              </TouchableOpacity>
+                              </Pressable>
                             </View>
                           ))}
                         </View>
                       ),
                     )}
                     {imageViewExpanded === true && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}
                         hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
@@ -638,7 +638,7 @@ const removeAttachment = (attachName, options) => {
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
                   </View>
                 )}

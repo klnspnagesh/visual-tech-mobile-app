@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   useWindowDimensions,
@@ -51,7 +50,7 @@ const [user, setUser] = useState("");
   loadUser();
 }, []);
   // Modal sizing
-  const modalWidth = orientation === 'LANDSCAPE' ? width * 0.55 : width * 0.95;
+  const modalWidth = orientation === 'LANDSCAPE' ? '55%' : width * 0.95;
   const modalHeight = orientation === 'LANDSCAPE' ? height * 0.85 : height * 0.75;
  
   // Header + footer estimated heights (tweak if your styles differ)
@@ -98,7 +97,7 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
       <View style={WorkFlowModalStyles.modalfirst}>
  
         {/* Close on outside press */}
-        <TouchableOpacity
+        <Pressable
           style={StyleSheet.absoluteFill}
           onPress={handlecloseModal} activeOpacity={1}
         />
@@ -213,8 +212,8 @@ const styles = StyleSheet.create({
   value: {
     fontSize: 13,
     color: '#333',
-    width: '55%',
-    flexWrap: 'wrap',
+    // width: '55%',
+    // flexWrap: 'wrap',
     fontFamily:FontsFamily.SOFIAPROREGULAR,
     letterSpacing:0.5
   },
@@ -264,7 +263,7 @@ const styles = StyleSheet.create({
   },
   createdByStyle:{ 
     width: '100%',
-    alignItems: 'flex-end',
-    paddingHorizontal: 10 
+    alignItems: 'flex-start',
+    paddingHorizontal: 15 
 }
 });

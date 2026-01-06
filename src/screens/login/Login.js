@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
   View,
-  TouchableOpacity,
+  Pressable,
   Text,
   Image,
   Platform,
@@ -454,7 +454,7 @@ console.log(queryPromises,'anflksdglksdglkjs')
             </View>
             {true && (
               <View>
-                <TouchableOpacity
+                <Pressable
                   disabled={isLoading}
                   onPress={() => {
                     handleHideResetPin();
@@ -468,7 +468,7 @@ console.log(queryPromises,'anflksdglksdglkjs')
                     txtStyle={LoginStyles.pin(fontSize)}
                     text={Strings.PINLOGIN}
                   />
-                </TouchableOpacity>
+                </Pressable>
               </View>
             )}
           </View>
@@ -492,7 +492,7 @@ console.log(queryPromises,'anflksdglksdglkjs')
               )}
             </View>
 
-          <TouchableOpacity
+          <Pressable
             disabled={isLoading}
             onPress={() => {
               SubNavigation({
@@ -504,13 +504,13 @@ console.log(queryPromises,'anflksdglksdglkjs')
             <Text style={LoginStyles.fogotpasTxt(fontSize)}>
               {Strings.FORGOTPASSWORD}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={LoginStyles.poweredByStyles}>
           <Text style={{textAlign: 'center'}}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
-          <TouchableOpacity
+          <Pressable
             testID={LoginTestIds.ninePackLogo}
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             onLongPress={() => setShowModal(true)}
@@ -522,7 +522,7 @@ console.log(queryPromises,'anflksdglksdglkjs')
               style={{height: 80, width: 100}}
               resizeMode="contain"
             />
-            </TouchableOpacity>
+            </Pressable>
             <Image
               source={require('../../assets/Images/vtLogo.png')}
               size={10}

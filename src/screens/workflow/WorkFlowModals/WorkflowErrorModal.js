@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   ScrollView,
   Image,
@@ -38,7 +38,7 @@ const WorkflowErrorModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleAddWorkFlowCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleAddWorkFlowModal}
           style={WorkflowErrorModalStyles.wfaddHeadermodalfirst}>
           <View>
@@ -51,21 +51,21 @@ const WorkflowErrorModal = ({
                       <Text style={styles.mainHeaderText(fontSize)}>
                         Please complete below workflows steps.
                       </Text>
-                      <TouchableOpacity onPress={handleAddWorkFlowModal}>
+                      <Pressable onPress={handleAddWorkFlowModal}>
                         <Image
                           source={require(ForwardImg)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
                           style={styles.ForwardIconStyle(iconSize)}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
 
                     <View style={styles.workFlowView}>
                       <ScrollView scrollEnabled={true}>
-                        <TouchableOpacity>
+                        <Pressable>
                           <View style={styles.worlFlowSubview}>
                             {requiredSteps.map(workflow => (
-                              <TouchableOpacity>
+                              <Pressable>
                                 <View style={styles.workFlowCardView}>
                                   <View
                                     key={workflow.work_order_workflow_id}
@@ -93,11 +93,11 @@ const WorkflowErrorModal = ({
                                     </View>
                                   </View>
                                 </View>
-                              </TouchableOpacity>
+                              </Pressable>
                             ))}
                           </View>
                           <View style={styles.workFlowBottomView} />
-                        </TouchableOpacity>
+                        </Pressable>
                       </ScrollView>
                     </View>
                   </View>
@@ -105,7 +105,7 @@ const WorkflowErrorModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

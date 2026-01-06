@@ -40,10 +40,9 @@ const BUFFER = width *0.02;
     return (
 
         <>
-          <Text 
-          // style={isChildren ? ChildSerisStepsStyles.StepName(fontSize) : WorkflowLatestStyles.StepName(fontSize)}
+        <Text
           style={[WorkflowLatestStyles.StepName(fontSize), {}]}
-          >
+        >
             {item?.name} : 
             {item?.step_required && (
               <Text 

@@ -2611,7 +2611,7 @@ const styles = StyleSheet.create({
   pickerContainerStyleIOS: (orientation)=> ({flexDirection:
                 orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
                    alignItems: 'center',
-                   justifyContent: 'space-evenly',  }),
+                   justifyContent: 'space-evenly',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
   pickerStyleIOS: {alignSelf: 'center',
                    alignItems: 'center',
                    justifyContent: 'center',  },

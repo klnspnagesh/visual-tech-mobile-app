@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   Image,
 } from 'react-native';
@@ -24,7 +24,7 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleWoCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleCompleteWoModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -35,12 +35,12 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
                     txtStyle={WorkFlowModalStyles.headertext(fontSize)}
                     text={Strings.UPDATEWOSTATUS}
                   />
-                  <TouchableOpacity onPress={handleCompleteWoModal}>
+                  <Pressable onPress={handleCompleteWoModal}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
                       style={WorkFlowModalStyles.closeImg(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.completeWoTxt(fontSize)}>
@@ -65,7 +65,7 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

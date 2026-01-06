@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
   View,
-  TouchableOpacity,
+  Pressable,
   Image,
   StyleSheet,
   useWindowDimensions,
@@ -13,7 +13,6 @@ import {
   IconNames,
   IconSizes,
   increaseIconSize,
-  FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
@@ -250,7 +249,7 @@ const handleCloseImageModal = () => {
       {/* FIRST ROW */}
       <View style={styles.rowFirst}>
         {firstRow?.map((it, index) => (
-          <TouchableOpacity
+          <Pressable
             key={parseInt(it.attachment_name) || index}
             onPress={() => NavigateToImage(it, index)}
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
@@ -258,17 +257,17 @@ const handleCloseImageModal = () => {
               source={getImageSource(it?.thumbnail)}
               style={styles.imgStyle(iconSize)}
             />
-          </TouchableOpacity>
+          </Pressable>
         ))}
 
         {!imageViewExpanded && hasRemaining && (
-          <TouchableOpacity  style={{width:45}}
+          <Pressable  style={{width:45}}
           onPress={handleImageExpand}>
             <Image
               source={require('../../assets/Images/elipsehorizontal.png')}
               style={Workorderstyles.imgthreedots(iconSize)}
             />
-          </TouchableOpacity>
+          </Pressable>
         )}
       </View>
 
@@ -287,7 +286,7 @@ const handleCloseImageModal = () => {
           return (
             <View key={rowIndex} style={styles.rowWrap}>
               {rowItems.map((it, index) => (
-                <TouchableOpacity
+                <Pressable
                   key={parseInt(it.attachment_name) || index}
                   onPress={() =>
                     NavigateToImage(it, firstRowCount + start + index)
@@ -297,18 +296,18 @@ const handleCloseImageModal = () => {
                     source={getImageSource(it?.thumbnail)}
                     style={styles.imgStyle(iconSize)}
                   />
-                </TouchableOpacity>
+                </Pressable>
               ))}
 
               {isLastRow && (
-                <TouchableOpacity onPress={() => setImageViewExpanded(false)}>
+                <Pressable onPress={() => setImageViewExpanded(false)}>
                   <Icon
                     name={IconNames.CHEVRONUPOUTLINE}
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     color={Colors.black2}
                     style={Workorderstyles.imgLstIcon}
                   />
-                </TouchableOpacity>
+                </Pressable>
               )}
             </View>
           );

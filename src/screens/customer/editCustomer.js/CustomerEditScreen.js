@@ -329,6 +329,7 @@ const onChangeTextHandler = (text, item) => {
                   placeholderTextColor={Colors.black}
                   value={item?.value}
                   onChangeText={text => onChangeTextHandler(text, item)}
+                  returnKeyType='done'
                 />
               )}
           </>
@@ -1003,6 +1004,7 @@ const fetchFormattedPhone = async (contactList) => {
                             onChangeText={(text) =>
                                 handleInputChange(text, 'telephone')
                             }
+                            returnKeyType='done'
                           />
                         </View>
                       </View>
@@ -1528,7 +1530,7 @@ const styles = StyleSheet.create({
   pickerComponentIosStyle:(orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
   pickerContainerIosStyle: (orientation)=> ({flexDirection:
                       orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                         justifyContent: 'center',  }),
+                         justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
   pickerIosStyle: {alignSelf: 'center',
                          alignItems: 'center',
                          justifyContent: 'center',  },

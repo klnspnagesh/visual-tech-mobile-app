@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, Text, Pressable, StyleSheet } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT } from '../../../../utils/constants'
 import { WorkFlowStyles } from '../../WorkFlowStyles'
@@ -189,7 +189,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                     </View>
                   ) : (
                       <View style={WorkFlowStyles.reconizeFromCamView}>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={addEquipmentHandler}
                           style={styles.mb1}>
                           <View style={WorkFlowStyles.galleryView}>
@@ -205,7 +205,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                               Add Equipment
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
 
                       </View>
                   )}

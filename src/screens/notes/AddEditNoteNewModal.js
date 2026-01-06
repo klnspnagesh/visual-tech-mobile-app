@@ -2,7 +2,6 @@ import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   StyleSheet,
   TextInput,
   Alert,
@@ -10,7 +9,7 @@ import {
   ActivityIndicator,
   Keyboard,
   Text,
-  useColorScheme,
+  Pressable,
   useWindowDimensions
 } from 'react-native';
 import {
@@ -652,7 +651,7 @@ const getEnablevalues = async () => {
 
 
                 <View style={styles.buttons}>
-                  <TouchableOpacity
+                  <Pressable
                     testID='cancelNote'
                     onPress={handleCancelButton}
                     style={styles.cancelButton}>
@@ -666,14 +665,14 @@ const getEnablevalues = async () => {
                         height={iconSizeValue}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
                   {noteLoading ? (
                     <View style={styles.saveButton}>
                       <ActivityIndicator size={'small'} color={Colors.blue7} />
                     </View>
                   ) : (
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.saveButton}
                       disabled={aiLoading}
                       onPress={
@@ -687,7 +686,7 @@ const getEnablevalues = async () => {
                         {Strings.SAVE}
                       </Text>
                       <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
                 </View>
               </View>

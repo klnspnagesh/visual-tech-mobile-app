@@ -3,11 +3,11 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
   TextInput,
   Platform,
+  Pressable,
 } from 'react-native';
 import React, {useState} from 'react';
 import {
@@ -63,7 +63,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <TouchableOpacity
+        <Pressable
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -74,12 +74,13 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                     <Text style={styles.headerText(fontSize)}>Add Tag</Text>
                   </View>
 
-                  <TouchableOpacity onPress={closeModalAndNavigateBack}>
+                  <Pressable onPress={closeModalAndNavigateBack}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                     <Image
                       source={require('../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
                 {/* Create Contact first name view */}
@@ -122,7 +123,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </Modal>

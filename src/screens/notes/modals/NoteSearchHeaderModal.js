@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Modal, TouchableOpacity, Image} from 'react-native';
+import {View, Text, Modal, Pressable, Image} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {ADDEDITNOTE} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
@@ -23,12 +23,12 @@ const NoteSearchHeaderModal = ({
   return (
     <View>
       <Modal visible={visible} animationType="fade" transparent supportedOrientations={['portrait', 'landscape']}>
-        <TouchableOpacity
+        <Pressable
           activeOpacity={1}
           style={styles.modalContainer3}
           onPress={onClose}>
           <View style={[styles.modalContent4, {top: modalTopPosition}]}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 SubNavigation({
                   to: ADDEDITNOTE,
@@ -45,9 +45,9 @@ const NoteSearchHeaderModal = ({
                   {Strings.ADDTION}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

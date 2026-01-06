@@ -3,9 +3,9 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {
   FontsFamily,
@@ -37,11 +37,11 @@ const EquipmentAlert = ({isVisible, message, onClose}) => {
               {EquipmentAlert_Values.Required_Feilds}
             </Text>
             <Text style={styles.requiredFields(fontSize)}>{message}</Text>
-            <TouchableOpacity onPress={onClose} style={styles.okButton}>
+            <Pressable onPress={onClose} style={styles.okButton}>
               <Text style={styles.okText(fontSize)}>
                 {EquipmentAlert_Values.OK}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </TouchableWithoutFeedback>

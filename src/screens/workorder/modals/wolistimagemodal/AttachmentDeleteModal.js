@@ -3,10 +3,10 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
+  Pressable,
 } from 'react-native';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
@@ -91,7 +91,7 @@ const AttachmentDeleteModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={deleteModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={AttachmentCloseModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -164,7 +164,7 @@ const AttachmentDeleteModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

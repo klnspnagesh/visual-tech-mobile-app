@@ -44,7 +44,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
               onChangeText={(text)=>handleManualChange(item, text)}
               keyboardType="number-pad"
               maxLength={3}
-              
+              returnKeyType='done'
             />
             <Pressable
               onPress={()=>handleIncrement(item)}

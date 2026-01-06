@@ -1,11 +1,11 @@
 import React, {useState} from 'react';
 import {
-  TouchableOpacity,
   View,
   Text,
   Image,
   ScrollView,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import Workorderstyles from '../workorder/WorkorderStyles';
 import Search from './Search';
@@ -97,23 +97,23 @@ const TagSearch = ({navigation, route}) => {
     <View style={Workorderstyles.mainView}>
       <View style={TagSearchStyles.searchHeaderView}>
         <View style={TagSearchStyles.imgView}>
-          <TouchableOpacity testID={ReusalbeComponentTestIds.tagSearchBackButton} onPress={() => navigation.goBack()}>
+          <Pressable testID={ReusalbeComponentTestIds.tagSearchBackButton} onPress={() => navigation.goBack()}>
             <Image
               source={require(BackArrow)}
               style={TagSearchStyles.img(iconSize)}
             />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={TagSearchStyles.text(fontSize)}>
             {Strings.TAGSEARCH}
           </Text>
           <View style={TagSearchStyles.imgView2}>
-            <TouchableOpacity onPress={showDatePicker}>
+            <Pressable onPress={showDatePicker}>
               <Image
                 source={require(FilterMain)}
                 style={TagSearchStyles.img2(iconSize)}
                 color={Colors.shadow}
               />
-            </TouchableOpacity>
+            </Pressable>
             <DateTimePickerModal
               isVisible={isDatePickerVisible}
               mode="date"
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
   pickerContainerStyleIOS: (orientation)=>({flexDirection:
                             orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                               justifyContent: 'center',  }),
+                               justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
   pickerStyleIOS: {alignSelf: 'center',
                                alignItems: 'center',
                                justifyContent: 'center',  },

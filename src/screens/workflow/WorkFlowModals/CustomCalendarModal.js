@@ -3,12 +3,10 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
-  Dimensions,
   FlatList,
   InteractionManager,
-  Platform,
 } from 'react-native';
 import {
   daysOfMonth,
@@ -19,7 +17,6 @@ import {
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
-const WINDOWWIDTH = Dimensions.get('window').width;
 
 const ITEM_HEIGHT = 40;
 
@@ -81,7 +78,7 @@ const ScrollPicker = ({
           : undefined
       }
       renderItem={({item}) => (
-        <TouchableOpacity
+        <Pressable
           onPress={() => onValueChange(item)}
           style={[
             isCalendarGrid && styles.calendarCell,
@@ -94,7 +91,7 @@ const ScrollPicker = ({
             ]}>
             {item}
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
     />
   );
@@ -248,17 +245,17 @@ const CustomCalendarModal = ({
           </View>
 
           <View style={styles.buttonRow}>
-            <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
+            <Pressable onPress={onClose} style={styles.cancelButton}>
               <Text style={styles.buttonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               onPress={() => {
                 onConfirm(allDays, day, month, year);
                 onClose();
               }}
               style={styles.confirmButton}>
               <Text style={styles.buttonText}>Done</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>

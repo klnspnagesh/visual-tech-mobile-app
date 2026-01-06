@@ -3,11 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
   ScrollView,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {
   AttachmentDimensions,
@@ -173,7 +173,7 @@ export const OriginalandCompressedModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleImage}>
-        <TouchableOpacity
+        <Pressable
           onPress={ImageModal}
           style={WoListImgModalStyles.mainView}>
           <TouchableWithoutFeedback>
@@ -182,13 +182,13 @@ export const OriginalandCompressedModal = ({
                 <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
                   {Strings.IMAGEGALLERY}
                 </Text>
-                <TouchableOpacity onPress={ImageModal}>
+                <Pressable onPress={ImageModal}>
                   <Image
                     source={require(closeImg)}
                     resizeMode={AttachmentDimensions.RESIZEMODE}
                     style={WoListImgModalStyles.closeIcon(iconSize)}
                   />
-                </TouchableOpacity>
+                </Pressable>
               </View>
               <View style={WoListImgModalStyles.mainImgView}>
                 {loading ? (
@@ -262,7 +262,7 @@ export const OriginalandCompressedModal = ({
                       ) : workOrderAttachImage.file_type?.startsWith(
                           Strings.AUDIOSLASH,
                         ) ? (
-                        <TouchableOpacity>
+                        <Pressable>
                           <View style={styles.webViewaudioStyle}>
                             <WebView
                               ref={webviewRef}
@@ -272,7 +272,7 @@ export const OriginalandCompressedModal = ({
                             `}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       ) : (
                         <View>
                           <Text>{Strings.UNKNOWNFILE}</Text>
@@ -284,7 +284,7 @@ export const OriginalandCompressedModal = ({
               </View>
             </View>
           </TouchableWithoutFeedback>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

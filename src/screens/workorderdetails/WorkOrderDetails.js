@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Linking,
   StyleSheet,
   RefreshControl,
@@ -63,7 +62,7 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import { useUuid } from '../../services/Uuid';
+
 
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -73,7 +72,6 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { useWebSocket } from '../WebSocket/WebSocketContext';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
@@ -94,7 +92,6 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
 import { mapsNavigation } from '../../config/Environment';
 import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
@@ -1521,7 +1518,8 @@ const CONTACT_SIZE = { avatar: 30 };
                     </View>
                   </View>
 
-                    <TouchableOpacity
+                    <Pressable
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={addContactHandler}>
                       <View style={WoDetailsStyles.eqptViewlatest}>
                         <Icon
@@ -1531,7 +1529,7 @@ const CONTACT_SIZE = { avatar: 30 };
                           style={WoDetailsStyles.iconView}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   {/* )} */}
                 </View>
               </Pressable>

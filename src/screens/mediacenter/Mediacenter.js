@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   RefreshControl,
+  Pressable
 } from 'react-native';
 import {
   Collapse,
@@ -237,7 +237,7 @@ const Mediacenter = ({ route, navigation }) => {
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity
+            <Pressable
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={MediacenterStyles.MainIconsContainer}>
                 <View style={MediacenterStyles.iconTxt}>
@@ -247,7 +247,7 @@ const Mediacenter = ({ route, navigation }) => {
                   </Text>
                 </View>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </CollapseHeader>
 
           <CollapseBody>

@@ -2,9 +2,9 @@ import React from 'react';
 import {
   Modal,
   View,
-  TouchableOpacity,
   Text,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
@@ -26,13 +26,13 @@ const EquipAttachmentModal = ({
       transparent
       animationType="slide"
       onRequestClose={onClose}>
-      <TouchableOpacity
+      <Pressable
         style={styles.modalOverlay}
         activeOpacity={1}
         onPress={onClose}>
         <View style={styles.modalContent}>
           <View style={styles.optionContainer}>
-            <TouchableOpacity onPress={onCameraPress} style={styles.option}>
+            <Pressable onPress={onCameraPress} style={styles.option}>
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.CAMERA}
@@ -41,9 +41,9 @@ const EquipAttachmentModal = ({
                 />
               </View>
                <Text style={styles.optionText(fontSize)}>Camera</Text>
-            </TouchableOpacity>
+            </Pressable>
 
-            <TouchableOpacity onPress={onGalleryPress} style={styles.option}>
+            <Pressable onPress={onGalleryPress} style={styles.option}>
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.DOCUMENT}
@@ -52,10 +52,10 @@ const EquipAttachmentModal = ({
                 />
               </View>
               <Text style={styles.optionText(fontSize)}>Gallery</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };

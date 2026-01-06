@@ -4,7 +4,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
 } from 'react-native';
 import { Varaitions } from '../../../utils/constants';
 import { HandleModeChange } from '../../../utils/OrientationChange';
@@ -14,7 +14,6 @@ import {
   FontsFamily,
   JustifyContentProps,
 } from '../../../utils/Values';
-import { useFontSize } from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
@@ -42,7 +41,7 @@ const RemoveYesNoWorkFlows = memo(() => {
               <View>
                 <Text style={styles.modalText}>Remove Workflow?</Text>
               </View>
-              <TouchableOpacity style={styles.closeMain}
+              <Pressable style={styles.closeMain}
                 onPress={()=>{
                   // runModalCancelCallback()
                   onModalClose()
@@ -50,7 +49,7 @@ const RemoveYesNoWorkFlows = memo(() => {
                 <View>
                   <CloseIcon width={23} height={23} style={{ marginRight: 5 }} />
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
              <View style={{ paddingHorizontal:8 }}>
@@ -70,7 +69,7 @@ const RemoveYesNoWorkFlows = memo(() => {
 
           <View
             style={[styles.buttonView]}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 onModalClose()
               }}
@@ -82,8 +81,8 @@ const RemoveYesNoWorkFlows = memo(() => {
                   Undo
                 </Text>
               </View>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               onPress={() => {
                 runModalProceedCallback()
                 onModalClose()
@@ -96,7 +95,7 @@ const RemoveYesNoWorkFlows = memo(() => {
                   Proceed
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>

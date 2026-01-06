@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   ScrollView,
 } from 'react-native';
@@ -54,7 +54,7 @@ const ErrorMsgModal = ({...props}) => {
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity
+                      <Pressable
                         style={{}}
                         onPress={props.props}
                         hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
@@ -62,8 +62,7 @@ const ErrorMsgModal = ({...props}) => {
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
-                       
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
