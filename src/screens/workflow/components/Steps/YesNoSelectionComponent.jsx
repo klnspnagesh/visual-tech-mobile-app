@@ -1,13 +1,9 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View, Text,  TouchableOpacity, } from 'react-native';
-import { WorkFlowStyles } from '../../WorkFlowStyles';
+import React, { useCallback, useState } from 'react';
+import { View, Text, Pressable, } from 'react-native';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import { ContentTypes, yesornodummydata } from '../../../../utils/constants';
+import { ContentTypes } from '../../../../utils/constants';
 import YesNofill from '../../../../assets/Images/YesNofill';
-import RenderAttachmentIconButton from './RenderAttachmentIconButton';
-import RenderNoteIconButton from './RenderNoteIconButton';
 import { useFontSize } from '../../../../components/FontSizeContext';
-import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import RadioFormComponent from './RadioFormComponent';
@@ -112,7 +108,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
       item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView,
       // {borderColor: borderColor}
     ]}>
-      <TouchableOpacity
+      <Pressable
         // activeOpacity={0.8}
         onPress={onHeaderPress}
         disabled={item?.children?.length <= 0}
@@ -123,7 +119,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
           iconSize={30}
           handleCheckbox={handleCheckbox}
         />
-      </TouchableOpacity>
+      </Pressable>
 
 
       <StepInstruction item={item} />
