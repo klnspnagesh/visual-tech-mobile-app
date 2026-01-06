@@ -1210,6 +1210,69 @@ console.log(equipObject,'yrgfygefugeuf')
       setSerial(resultObject['Serial Number'] || '');
       setEquipLoc(resultObject['Location'] || '');
 
+      // Match AI extracted data with dropdown options using LIKE operator logic
+      const aiManufacturer = resultObject['Manufacturer'] || '';
+      const aiEquipmentType = resultObject['Type'] || '';
+      const aiModelNumber = resultObject['Model Number'] || '';
+
+      // Helper function to perform case-insensitive partial matching (LIKE operator)
+      const matchLike = (searchValue, targetValue) => {
+        if (!searchValue || !targetValue) return false;
+        const search = searchValue.toLowerCase().trim();
+        const target = targetValue.toLowerCase().trim();
+        return target.includes(search) || search.includes(target);
+      };
+
+      // Match Manufacturer
+      if (aiManufacturer) {
+        const matchedManufacturer = manfArr?.find(mfg =>
+          matchLike(aiManufacturer, mfg?.manufacturer_code)
+        );
+        if (matchedManufacturer) {
+          setManfactureID(matchedManufacturer);
+        }
+      }
+
+      // Match Equipment Type (match with equipment_code field based on Type/description)
+      if (aiEquipmentType) {
+        const matchedEquipType = equipTypeArr?.find(eqType =>
+          matchLike(aiEquipmentType, eqType?.equipment_code)
+        );
+        if (matchedEquipType) {
+          setEquipType(matchedEquipType);
+        }
+      }
+
+      // Match Model Number from equipModels array
+      if (aiModelNumber) {
+        const matchedModel = equipModels?.find(model =>
+          matchLike(aiModelNumber, model?.model)
+        );
+        if (matchedModel) {
+          setModelNumber(matchedModel);
+          // Also update equipment type and manufacturer from the matched model
+          if (matchedModel?.equip_type) {
+            const equiTypeFromModel = equipTypeArr?.find(
+              it => it?.equipment_code === matchedModel?.equip_type
+            );
+            if (equiTypeFromModel) {
+              setEquipType(equiTypeFromModel);
+            }
+          }
+          if (matchedModel?.brand) {
+            const manfCodeFromModel = manfArr?.find(
+              it => it?.manufacturer_code === matchedModel?.brand
+            );
+            if (manfCodeFromModel) {
+              setManfactureID(manfCodeFromModel);
+            }
+          }
+          if (matchedModel?.equip_type_desc) {
+            setEquipNote(matchedModel?.equip_type_desc);
+          }
+        }
+      }
+
       let EquipmentImage = await getUserFromStorageAsync(
         Strings.EQUIPMENTIMAGE,
       );
