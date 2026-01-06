@@ -5,10 +5,6 @@ import { WorkFlowStyles } from '../../WorkFlowStyles'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
 import { SubNavigation } from '../../../../navigation/SubNavigation'
 import EquipmentIcon from '../../../../assets/Images/equipment.svg';
-import RenderStepNameView from './RenderStepNameView'
-import RenderAttachmentIconButton from './RenderAttachmentIconButton'
-import RenderNoteIconButton from './RenderNoteIconButton'
-import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import { equipmentDeleteProp, IconSizes, increaseIconSize } from '../../../../utils/Values'
@@ -25,6 +21,7 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import StepNameIconsHeader from './StepNameIconsHeader'
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 
 const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
@@ -34,6 +31,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
   const workflowsById = useWorkflowDataStore(state => state.workflowsById);
   const EquipmentSection = workflowsById[MathTruncHandler(item.work_order_workflow_id)] || [];
   const updateStep = useWorkflowDataStore(state => state.updateStep);
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const [errorModal, setErrorModal] = useState({
     visible: false,
     message: []
@@ -191,6 +189,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                       <View style={WorkFlowStyles.reconizeFromCamView}>
                         <Pressable
                           onPress={addEquipmentHandler}
+                          disabled={statusData?.complete_status == 1}
                           style={styles.mb1}>
                           <View style={WorkFlowStyles.galleryView}>
                             <Icon

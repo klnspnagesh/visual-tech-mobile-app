@@ -1,9 +1,8 @@
-import React, { useCallback, useState } from 'react';
-import { View, Text,  Pressable } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { View, Text,  TouchableOpacity, } from 'react-native';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import RenderStepNameView from './RenderStepNameView';
-import { ContentTypes } from '../../../../utils/constants';
+import { ContentTypes, yesornodummydata } from '../../../../utils/constants';
 import YesNofill from '../../../../assets/Images/YesNofill';
 import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
@@ -113,7 +112,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
       item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView,
       // {borderColor: borderColor}
     ]}>
-      <Pressable
+      <TouchableOpacity
         // activeOpacity={0.8}
         onPress={onHeaderPress}
         disabled={item?.children?.length <= 0}
@@ -124,7 +123,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
           iconSize={30}
           handleCheckbox={handleCheckbox}
         />
-      </Pressable>
+      </TouchableOpacity>
 
 
       <StepInstruction item={item} />

@@ -14,6 +14,7 @@ const useWorkflowUIStore = create(set => ({
     type: null,
     woStepId: null,
   },
+  statusData: {},
 
 
   setLoading: (loading) => set({ loading }),
@@ -56,6 +57,10 @@ const useWorkflowUIStore = create(set => ({
         type,
         woStepId,
       },
+    }),
+  setStatusData: (data) =>
+    set({
+      statusData: data,
     }),
 
   closeAttachNoteModal: () =>
