@@ -233,7 +233,8 @@ export const updateAssignments = async (asigData, client_id) => {
                uuid_id = ?, 
                technician_code = ?, 
                interface_number = ?, 
-               work_order_id = ?
+               work_order_id = ?,
+               assignment_id = ?
              WHERE 
                work_order_id = ?`,
             [
@@ -247,6 +248,7 @@ export const updateAssignments = async (asigData, client_id) => {
               assignment.technician_code,
               assignment.interface_number,
               assignment.work_order_id,
+              assignment?.assignment_id,
               client_id, // WHERE condition
             ],
             () => {

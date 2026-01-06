@@ -40,6 +40,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
 ) => {
+  console.log(data,'datadatadatadatadata')
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
       await UpdateTransactionFun(

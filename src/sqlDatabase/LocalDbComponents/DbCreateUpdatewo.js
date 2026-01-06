@@ -292,6 +292,7 @@ export const insertWorkOrderOfflineDb = (
   scheduled,
   scheduled_time,
   technician_code,
+  assignment_id
 ) => {
   try {
     return new Promise(async (resolve, reject) => {
@@ -369,7 +370,7 @@ export const insertWorkOrderOfflineDb = (
                           scheduled,
                           scheduled_time,
                           technician_code,
-                          // assignment_id
+                          assignment_id
                         );
                         resolve(dataObj);
                       },
@@ -457,7 +458,7 @@ export const insertWorkOrderOfflineDb = (
                             scheduled,
                             scheduled_time,
                             technician_code,
-                            // assignment_id
+                            assignment_id
                             
                           );
                           resolve(dataObj);
