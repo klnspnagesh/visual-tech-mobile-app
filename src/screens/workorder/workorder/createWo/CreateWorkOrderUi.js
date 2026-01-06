@@ -2649,19 +2649,7 @@ const closeSyncErrorModal = () => {
 
                             {/* type view */}
                             {isWoTypeFieldVisible && (
-                              <View
-                              style={{zIndex: zIndexHandler(getFieldLabel(
-                                    ORIGINALWOMASTERFIELDS.WOTYPE,
-                                    createworkorderUI_keys.WorkOrder_Type,
-                                  ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WOTYPE,
-                                      createworkorderUI_keys.WorkOrder_Type,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
+                       
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.workOrderType}
@@ -2719,24 +2707,11 @@ const closeSyncErrorModal = () => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOTYPE)}
                                 />
-                              </View>
                             )}
 
                             {/* Status view */}
                             {isStatusFieldVisible && (
-                              <View
-                                style={{zIndex:zIndexHandler(getFieldLabel(
-                                    ORIGINALWOMASTERFIELDS.WOSTATUS,
-                                    createworkorderUI_keys.WorkOrder_Status,
-                                  ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WOSTATUS,
-                                      createworkorderUI_keys.WorkOrder_Status,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
+                              
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.status}
@@ -2794,24 +2769,11 @@ const closeSyncErrorModal = () => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOSTATUS)}
                                 />
-                              </View>
                             )}
 
                             {/* calltypestatus */}
                             {isCallTypeFieldVisible && (
-                              <View
-                                style={{zIndex:zIndexHandler(getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                                      createworkorderUI_keys.WorkOrder_CallTypes,
-                                    ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                                      createworkorderUI_keys.WorkOrder_CallTypes,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
+                              
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.callType}
@@ -2870,7 +2832,6 @@ const closeSyncErrorModal = () => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CALLTYPECODE)}
                                 />
-                              </View>
                             )}
                             {/* {reason view} */}
                             {isReasonFieldVisible && (

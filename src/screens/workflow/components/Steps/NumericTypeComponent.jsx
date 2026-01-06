@@ -31,6 +31,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -42,6 +43,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
     message: []
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);  
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
 
 
@@ -661,6 +663,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={styles.genericFeildContainer}>
                             <Pressable
+                              disabled= {statusData?.complete_status == 1}
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -695,6 +698,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             style={styles.dateTimeContainerView}>
   
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setCalendarModalVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -718,6 +722,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             style={styles.dateTimeContainerView}>
   
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setCalendarModalVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -741,6 +746,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         <View
                           style={styles.monthYearContainer}>
                           <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -760,6 +766,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         <View
                           style={styles.monthYearContainer}>
                           <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -788,6 +795,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             style={styles.monthYearContainer}>
   
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setCalendarModalVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -808,6 +816,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={styles.monthYearContainer}>
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setStartTimeModalIsVisible(true)}>
                               <View
                                 style={styles.dateLongShort}>
@@ -852,6 +861,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             <View
                               style={styles.contentCenterWithRowML}>
                               <Pressable
+                                disabled={statusData?.complete_status == 1}
                                 onPress={() => setStartDateModalIsVisible(true)}>
                                 <View
                                   style={styles.startDateContainer}>
@@ -882,6 +892,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={styles.multipleDatesContainer}>
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setStartTimeModalIsVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -927,6 +938,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={styles.contentCenterWithRowMT}>
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
                                 style={styles.selectStartDate}>
@@ -951,6 +963,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               </Text>
                             </View>
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setEndDateModalIsVisible(true)}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
@@ -978,6 +991,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         <View
                           style={styles.dateRangeContainer}>
                           <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
                               style={styles.dateLongShort}>
@@ -1018,6 +1032,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             </Text>
                           </View>
                           <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setEndTimeModalIsVisible(true)}>
                             <View
                               style={styles.dateLongShort}>
@@ -1287,6 +1302,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={WorkFlowStyles.dateTimeMainView}>
                             <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setEndDateModalIsVisible(true)}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
@@ -1355,6 +1371,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       }}
                                     >
                                       <Pressable
+                                        disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
                                           let num = item?.content_note ? Number(item?.content_note) + 1 : 1;
@@ -1365,6 +1382,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       </Pressable>
    
                                       <Pressable
+                                        disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
                                           let num = item?.content_note ? Number(item?.content_note) - 1 : 1;
@@ -1382,7 +1400,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 style={WorkFlowStyles.timeFrameView}>
                                 {/* Start Time */}
                                 <View style={styles.timeFrameInnerView}>
-                                  <Pressable onPress={() => setStartTimeModalIsVisible(true)}>
+                                  <Pressable disabled={statusData?.complete_status == 1} onPress={() => setStartTimeModalIsVisible(true)}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedStartTime?.length === 2 ? (
@@ -1419,7 +1437,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
    
                                 {/* End Time */}
                                 <View style={styles.flexRowAlignCenter}>
-                                  <Pressable onPress={() => setEndTimeModalIsVisible(true)}>
+                                  <Pressable disabled={statusData?.complete_status == 1} onPress={() => setEndTimeModalIsVisible(true)}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedEndTime?.length === 2 ? (
@@ -1459,6 +1477,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               <TextInput
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
+                                // editable={statusData?.complete_status != 1}
                                 pointerEvents="none"
                                 value={item?.content_note || ''}
                                 placeholder="Enter Time"
@@ -1476,6 +1495,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
                               ref={minInputRef}
+                              editable={statusData?.complete_status != 1}
                               style={
                                 WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Min Value"
@@ -1514,6 +1534,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   
                             <TextInput
                               ref={maxInputRef}
+                              editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Max Value"
                               placeholderTextColor="#CCCCCC"
@@ -1548,15 +1569,15 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         </View>
                       ) : (
                         <View>
-                          
                       <TextInput
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
                         disableFullscreenUI={true}
-                        editable={true}
+                        // editable={true}
                         onFocus={() => {
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }}
+                        editable={statusData?.complete_status != 1}
                         onBlur={() => {
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.delete(id);

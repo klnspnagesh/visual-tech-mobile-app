@@ -32,6 +32,7 @@ const SectionHeaderItems = ({
     ) : null;
     const { fontSize } = useFontSize();
     const { setWorkOrderList } = useTabData();
+    const statusData = useWorkflowUIStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
     );
@@ -186,6 +187,7 @@ const SectionHeaderItems = ({
                 completeStepLevel={completeStepLevel}
                 navigation={navigation}
                 sono={sono}
+                statusData={statusData}
             />
 
             <View style={WorkFlowStyles.workorderLabelView}>
@@ -196,7 +198,7 @@ const SectionHeaderItems = ({
                 </View>
                 <View
                     pointerEvents={
-                        workflowHeaderRouteParams?.jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                        statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
                     }
                     style={WorkFlowStyles.addTagView}>
                     <View style={WorkFlowStyles.addTagsecondView}>
@@ -218,7 +220,7 @@ const SectionHeaderItems = ({
             </View>
             <View
                 pointerEvents={
-                    workflowHeaderRouteParams?.jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                    statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
                 }>
                 <View style={WorkFlowStyles.tagsView}>
                     <View
