@@ -1204,6 +1204,8 @@ const EquipementUI = ({
       const aiManufacturer = resultObject['Manufacturer'] || '';
       const aiEquipmentType = resultObject['Type'] || '';
       const aiModelNumber = resultObject['Model Number'] || '';
+      let aiEquipmentTypeMatched = false;
+      let aiManufacturerMatched = false;
 
       // Helper function to perform case-insensitive partial matching (LIKE operator)
       const matchLike = (searchValue, targetValue) => {
@@ -1220,6 +1222,7 @@ const EquipementUI = ({
         );
         if (matchedManufacturer) {
           setManfactureID(matchedManufacturer);
+          aiManufacturerMatched = true;
         }
       }
 
@@ -1230,6 +1233,7 @@ const EquipementUI = ({
         );
         if (matchedEquipType) {
           setEquipType(matchedEquipType);
+          aiEquipmentTypeMatched = true;
         }
       }
 
@@ -1258,8 +1262,8 @@ const EquipementUI = ({
           setModelNumber({
             model: aiModelNumber,
           });
-          setEquipType({});
-          setManfactureID({});
+          !aiEquipmentTypeMatched && setEquipType({});
+          !aiManufacturerMatched && setManfactureID({});
           setEquipNote('');
         }
       }
