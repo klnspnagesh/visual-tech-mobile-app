@@ -685,11 +685,12 @@ const EquipementUI = ({
     setEquipTypeArr(manfandEquipTypeData?.equipTypes);
     setManfArr(manfandEquipTypeData?.manufacturers);
     if (data?.equipObj) {
-      const getOneModalUrl = `${EQUIPMENTMODELS}?mfgcode=${equipObject?.manufacturer_code}&model=${encodeURIComponent(equipObject?.model_number)}&equipmentType=${equipObject?.equipment_type}&pageSize=${1}`
-      const singleModal = await getEquipmentModelNumers(getOneModalUrl);
+      // const getOneModalUrl = `${EQUIPMENTMODELS}?mfgcode=${equipObject?.manufacturer_code}&model=${encodeURIComponent(equipObject?.model_number)}&pageSize=${1}`
+      // const singleModal = await getEquipmentModelNumers(getOneModalUrl);
       setGetData(data?.equipObj);
       setEquipLoc(equipObject?.location);
-      singleModal?.length > 0 ? setModelNumber(singleModal[0]) : setModelNumber({model: equipObject?.model_number});
+      // singleModal?.length > 0 ? setModelNumber(singleModal[0]) : 
+      setModelNumber({model: equipObject?.model_number});
       setEquipSeqNo(equipObject?.serial_number);
       setEquipNote(equipObject?.note);
       setManfactureID(
