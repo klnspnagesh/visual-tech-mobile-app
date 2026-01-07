@@ -1595,6 +1595,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
       dropdownErrorModalScroll(dropdownRefs?.manufacturer?.current)
 
     }
+    else if(errorFieldName === "Model Number") {
+      dropdownErrorModalScroll(dropdownRefs?.model?.current)
+
+    }
     else {
     setTimeout(() => {
       const fieldRef = fieldRefs.current[errorFieldName];
@@ -1936,7 +1940,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
                     />
                 )}
-
+                {/*............. MODEL NUMBER.......... */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
                  
                     <CustomSearchDropdown
@@ -1978,89 +1982,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
                       PaginationHanlder={PaginationHanlder}
                       getModelOnSearch={getModelOnSearch}
+                      isApiSearch={true}
                     />
                 )}
-
-                {/* ...............modal................... */}
-                {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                          equipementUI_keys.Model_Number,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View
-                      style={EquipmentUiStyles.EquipView(orientation)}
-                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) ? 'none' : 'auto'}
-                    >
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                            equipementUI_keys.Model_Number,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-                      <View
-                        style={[EquipmentUiStyles.custnamescanInputView(
-                          highlightedFields,
-                          equipementUI_keys.Model_Number,
-                          model,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL))
-                        ]}>
-                        <View style={EquipmentUiStyles.textinputIcon}>
-                          <TextInput
-                          testID={EquipmentTestIds.equipModal}
-                            editable={!Boolean(activeDropdownId)}
-                            style={[
-                              EquipmentUiStyles.eqptIdView(fontSize),
-                              { height: equipmentModelHeights },
-                              {
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALL,
-                                  fontSize,
-                                ),
-                                color: Colors.black,
-                                // paddingVertical: 0,
-                                // paddingTop: 10,
-                              },
-                            ]}
-                            multiline={true}
-                            maxLength={50}
-                            placeholder={
-                              equipementUI_keys.ModelNumber_Placeholder
-                            }
-                            placeholderTextColor={Colors.black}
-                            value={model || String(equipModel)}
-                            onChangeText={handleModelNumberChange}
-                            onContentSizeChange={e => {
-                              if (equipModel?.length > 50) {
-                                setEquipmentModelHeights(
-                                  0 + e.nativeEvent.contentSize.height,
-                                );
-                              } else {
-                                setEquipmentModelHeights(36);
-                              }
-                            }}
-                          />
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                )} */}
 
                 {/* ....................serial.................. */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (

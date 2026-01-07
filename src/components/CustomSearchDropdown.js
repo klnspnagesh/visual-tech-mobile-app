@@ -57,6 +57,7 @@ const CustomSearchDropdown = forwardRef(
       isDisabled,
       PaginationHanlder,
       getModelOnSearch,
+      isApiSearch,
     },
     ref,
   ) => {
@@ -88,7 +89,7 @@ const CustomSearchDropdown = forwardRef(
       }
       setTextInput(text);
 
-      if (dropdownIdLabel !== 'model') {
+      if (!isApiSearch) {
         const lowerText = text.toLowerCase();
         const filtered = data.filter(item => {
           const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
