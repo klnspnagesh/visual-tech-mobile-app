@@ -381,6 +381,7 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
+      console.log(sanitizedInpObj,'sanitizedInpObjsanitizedInpObj')
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
@@ -603,6 +604,7 @@ const roundUpToNextHalfHour = timeString => {
   };
 
     const getCountryName = (field_setup, resType) => {
+      console.log(field_setup, resType,'fieldTypeeeeeeeeee')
     const typeObj = resType?.find(
       item => item?.country_name === field_setup,
     );
@@ -863,9 +865,12 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
               address: workOrderDetails.cust_address,
-              city: resolveCity(workOrderDetails.cust_city),
-              country: resolveCountry(workOrderDetails.cust_country),
-              state: resolveState(workOrderDetails.cust_state),
+              // city: resolveCity(workOrderDetails.cust_city),
+              // country: resolveCountry(workOrderDetails.cust_country),
+              // state: resolveState(workOrderDetails.cust_state),
+              country: getCountryName(workOrderDetails?.cust_country, allCountries),
+              state: getState(workOrderDetails?.cust_state, allStates),
+              city: getCity(workOrderDetails?.cust_city, allCities),
               zip_code: workOrderDetails.cust_zip_code,
               reason: resolveReasonType(workOrderDetails?.reason),
               work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
@@ -972,37 +977,90 @@ const fetchFormattedPhone = async (contactList) => {
     setdataChanged(true);
   });
 
-  const getUserFromStorage = async item => {
-    const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-    const res = await getDbContactdata(contactstoredId);
-    setWorkOrderData(prev => ({
-      ...prev,
-      address: item?.address,
-      city: item?.city,
-      state: item?.state,
-      zip_code: item?.zip_code,
-      country: item?.country,
-      contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
-    }));
-    setCustomerId(item.customer_id);
-    setcustomerContact(res[0]);
-    setcustomerName(item.name);
-    setiscontactEmpty(false);
-    setvalidationErrors(prevState => ({
-      ...prevState,
-      customer_NameErr: false,
-    }));
-    setvalidationErrors(prevState => ({
-      ...prevState,
-      address_Err: false,
-      country_Err: false,
-      state_Err: false,
-      city_Err: false,
-      zip_code_Err: false,
-    }));
-    setdataChanged(true);
-  };
+  // const getUserFromStorage = async item => {
+  //   console.log(item,'askjdhakjsdh')
+  //   const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
+  //   const res = await getDbContactdata(contactstoredId);
+  //   setWorkOrderData(prev => ({
+  //     ...prev,
+  //     address: item?.address,
+  //     city: item?.city,
+  //     state: item?.state,
+  //     zip_code: item?.zip_code,
+  //     country: item?.country,
+  //     contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
+  //   }));
+  //   setCustomerId(item.customer_id);
+  //   setcustomerContact(res[0]);
+  //   setcustomerName(item.name);
+  //   setiscontactEmpty(false);
+  //   setvalidationErrors(prevState => ({
+  //     ...prevState,
+  //     customer_NameErr: false,
+  //   }));
+  //   setvalidationErrors(prevState => ({
+  //     ...prevState,
+  //     address_Err: false,
+  //     country_Err: false,
+  //     state_Err: false,
+  //     city_Err: false,
+  //     zip_code_Err: false,
+  //   }));
+  //   setdataChanged(true);
+  // };
 
+
+  const getUserFromStorage = async (item) => {
+  console.log(item, 'askjdhakjsdh');
+
+  // Set basic data
+  setCustomerId(item.customer_id);
+  setcustomerName(item.name);
+  setiscontactEmpty(false);
+  setdataChanged(true);
+
+  // Update workOrderData with raw string values
+  setWorkOrderData(prev => ({
+    ...prev,
+    address: item?.address || '',
+    city: item?.city || '',
+    state: item?.state || '',
+    zip_code: item?.zip_code || '',
+    country: item?.country || '',
+  }));
+
+  // 🔥 Now resolve the matching dropdown objects
+
+  // 1. Country
+  console.log(countryArry,'countryArry')
+  const matchedCountry = countryArry.find(c => 
+    c.country_name?.toLowerCase() === (item?.country || '').toLowerCase()
+  );
+  setCountryTypeObj(matchedCountry || {});
+
+  // 2. State
+  const matchedState = stateArry.find(s => 
+    s.state_name?.toLowerCase() === (item?.state || '').toLowerCase()
+  );
+  setStateTypeObj(matchedState || {});
+
+  // 3. City (note: city may depend on state/country; ensure cityArry is loaded)
+  const matchedCity = cityArry.find(ct => 
+    ct.city_name?.toLowerCase() === (item?.city || '').toLowerCase()
+  );
+  setCityTypeObj(matchedCity || {});
+
+  // Clear validation errors
+  setvalidationErrors(prev => ({
+    ...prev,
+    customer_NameErr: false,
+    address_Err: false,
+    country_Err: false,
+    state_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
+  }));
+};
   const getTechFromStorage = items => {
     if (items?.length === 0) {
       setTechnicianName('');
@@ -1409,6 +1467,7 @@ const handleChangeText = (value, item) => {
       return Errormsg;
     } else {
       const res = await CreateWoFun();
+      console.log(res,'aksdajsdasdjasd')
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
@@ -2106,64 +2165,75 @@ const closeSyncErrorModal = () => {
 
 const handleCountrySelect = async (item) => {
   setCountryTypeObj(item);
+
   setWorkOrderData(prev => ({
     ...prev,
     country: item?.country_name,
+    state: '',
+    city: '',
+    zip_code: '',
   }));
+
   setvalidationErrors(prev => ({
     ...prev,
-
     country_Err: false,
+    state_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
   }));
+
+  setStateTypeObj(null);
+  setCityTypeObj(null);
+  setCityArry([]);
   setdataChanged(true);
+
   try {
     const stateList = await getStatesByCountry(item?.country_id);
     setStateArry(stateList);
-    setCityArry([]);
-    setStateTypeObj(null);
-    setCityTypeObj(null);
   } catch (e) {
-    console.log("State fetch error:", e);
+    console.log('State fetch error:', e);
   }
 };
 
-
 const handleStateSelect = async (item) => {
   setStateTypeObj(item);
+
   setWorkOrderData(prev => ({
     ...prev,
     state: item?.state_name,
+    city: '',
+    zip_code: '',
   }));
+
   setvalidationErrors(prev => ({
     ...prev,
     state_Err: false,
-    country_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
   }));
+
+  setCityTypeObj(null);
+  setCityArry([]);
   setdataChanged(true);
+
   try {
     const cityList = await getCitiesByStateId(item?.state_id);
     setCityArry(cityList);
-    const countryList = await getCountryById(item?.country_id);
-    if (countryList?.length > 0) {
-      setCountryTypeObj(countryList[0]);
-      setWorkOrderData(prev => ({
-        ...prev,
-        country: countryList[0].country_name,
-      }));
-    }
   } catch (err) {
-    console.log("Error fetching cities:", err);
+    console.log('Error fetching cities:', err);
   }
 };
 
 
 const handleCitySelect = async (item) => {
   setCityTypeObj(item);
+
   setWorkOrderData(prev => ({
     ...prev,
     city: item?.city_name,
     zip_code: item?.zip_code,
   }));
+
   setvalidationErrors(prev => ({
     ...prev,
     city_Err: false,
@@ -2171,18 +2241,23 @@ const handleCitySelect = async (item) => {
     country_Err: false,
     zip_code_Err: false,
   }));
+
   setdataChanged(true);
+
   try {
     const stateList = await getStateById(item?.state_id);
     const selectedState = stateList?.[0];
+
     if (selectedState) {
       setStateTypeObj(selectedState);
       setWorkOrderData(prev => ({
         ...prev,
         state: selectedState.state_name,
       }));
+
       const countryList = await getCountryById(selectedState.country_id);
       const selectedCountry = countryList?.[0];
+
       if (selectedCountry) {
         setCountryTypeObj(selectedCountry);
         setWorkOrderData(prev => ({
@@ -2192,29 +2267,18 @@ const handleCitySelect = async (item) => {
       }
     }
   } catch (err) {
-    console.log("Error fetching state/country:", err);
+    console.log('Error fetching state/country:', err);
   }
 };
 
 
-const handleZipSelect = (item) => {
-  console.log('Selected zip item:', item);
 
-  setCityTypeObj(item);
 
-  setWorkOrderData(prev => ({
-    ...prev,
-    zipCode: item?.zip_code,
-  }));
 
-  setvalidationErrors(prev => ({
-    ...prev,
-    zip_code_Err: false,
-     city_Err: false,
-  }));
 
-  setdataChanged(true);
-};
+
+
+
 
 
 const handleZipBasedcityStateSelect = async (item) => {
@@ -2695,7 +2759,7 @@ const handleZipBasedcityStateSelect = async (item) => {
 
 
 
-
+<View><Text>{workOrderData?.country}  {workOrderData?.state} {workOrderData?.city} {workOrderData?.zip_code}</Text></View>
 
 
 
@@ -2732,11 +2796,12 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                           ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
                         )}
-                        value={
-                          CountryTypeObj?.[
-                          'country_name'
-                          ]
-                        }
+                        // value={
+                        //   CountryTypeObj?.[
+                        //   'country_name'
+                        //   ]
+                        // }
+                        value={CountryTypeObj?.country_name || workOrderData?.country}
                         placeholder={
                           createworkorderUI_keys.Country
                         }
@@ -2801,11 +2866,12 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                            ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
                         )}
-                        value={
-                          StateTypeObj?.[
-                          'state_name'
-                          ]
-                        }
+                        // value={
+                        //   StateTypeObj?.[
+                        //   'state_name'
+                        //   ]
+                        // }
+                           value={StateTypeObj?.state_name || workOrderData?.state}
                         placeholder={
                           createworkorderUI_keys.State
                         }
@@ -2834,7 +2900,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                     </View>
                   )}
 
-
+{console.log(workOrderData,'mainobject',CityTypeObj,)}
                   {isCustCityFieldVisible && (
                     <View
                       style={{
@@ -2868,11 +2934,13 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                            ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
                         )}
-                        value={
-                          CityTypeObj?.[
-                          'city_name'
-                          ]
-                        }
+                        // value={
+                        //   CityTypeObj?.[
+                        //   'city_name'
+                        //   ]
+                        // }
+                        
+                          value={CityTypeObj?.city_name || workOrderData?.city}
                         placeholder={
                           createworkorderUI_keys.City
                         }
@@ -2920,7 +2988,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                       }}>
                       <CustomSearchDropdown
                         isLabelRequired={true}
-                        ref={dropdownRefs.city}
+                        ref={dropdownRefs.zipCode}
                         data={cityArry}
                         dropDownLabel={getFieldLabel(
                           'zipCode',
@@ -2935,11 +3003,13 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                           'zip_code',
                         )}
-                        value={
-                          CityTypeObj?.[
-                          'zip_code'
-                          ]
-                        }
+                        // value={
+                        //   CityTypeObj?.[
+                        //   'zip_code'
+                        //   ]
+                        // }
+
+                        value={CityTypeObj?.zip_code || workOrderData?.zip_code}
                         placeholder={
                           createworkorderUI_keys.Zip
                         }
@@ -2960,7 +3030,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                             dropdownRefs.zipCode,
                           );
                         }}
-                        onItemSelect={handleZipBasedcityStateSelect}
+                        onItemSelect={handleCitySelect}
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('zip_code')}
