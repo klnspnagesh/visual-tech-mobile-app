@@ -56,6 +56,7 @@ const CustomSearchDropdown = forwardRef(
       heightHandlerValues,
       isDisabled,
       PaginationHanlder,
+      getModelOnSearch,
     },
     ref,
   ) => {
@@ -67,10 +68,10 @@ const CustomSearchDropdown = forwardRef(
     const [filteredData, setFilteredData] = useState(data);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
-    const [loadingMore, setLoadingMore] = useState(false);
+    const debounceRef = useRef(null);
 
     useEffect(() => {
-      setTextInput(value);
+      setTextInput(value || "");
       setFilteredData(data);
     }, [value, data]);
 
@@ -87,14 +88,22 @@ const CustomSearchDropdown = forwardRef(
       }
       setTextInput(text);
 
-      const lowerText = text.toLowerCase();
-      const filtered = data.filter(item => {
-        const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
-        const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
-        return nameMatch || descriptionMatch;
-      });
-
-      setFilteredData(filtered);
+      if (dropdownIdLabel !== 'model') {
+        const lowerText = text.toLowerCase();
+        const filtered = data.filter(item => {
+          const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
+          const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
+          return nameMatch || descriptionMatch;
+        });
+        setFilteredData(filtered);
+      } else {
+        if (debounceRef.current) {
+          clearTimeout(debounceRef.current);
+        }
+        debounceRef.current = setTimeout(() => {
+          getModelOnSearch(text);
+        }, 1200);
+      }
     };
 
     const itemSelectHandler = item => {
@@ -131,12 +140,8 @@ const CustomSearchDropdown = forwardRef(
     };
 
     const loadMoreOnScroll = () => {
-      if(PaginationHanlder) {
-        setLoadingMore(true);
+      if(PaginationHanlder && (!debounceRef.current || textInput === '')) {
         PaginationHanlder();
-        setTimeout(()=>{
-          setLoadingMore(false);
-        },1000)
       }
     };
 
@@ -176,13 +181,14 @@ const CustomSearchDropdown = forwardRef(
               setActiveDropdownId(dropDownLabel);
               onDropDownActive(dropDownLabel);
             }}
-            // onBlur={() => {
-            //   if (value !== undefined && value !== textInput) {
-            //     setTextInput(value);
-            //   }
-            //   setActiveDropdownId(null);
-            //   onDropDownActive(null);
-            // }}
+            onBlur={() => {
+              if (value !== undefined && value !== textInput) {
+                // setTextInput(value);
+                onItemSelect({})
+              }
+              // setActiveDropdownId(null);
+              // onDropDownActive(null);
+            }}
             pointerEvents="box-none"
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
@@ -220,19 +226,17 @@ const CustomSearchDropdown = forwardRef(
                 heightHandlerValues,
                 isLabelRequired,
               )}
-              initialNumToRender={30}
-              maxToRenderPerBatch={30}
+              // initialNumToRender={30}
+              maxItemsInRecyclePool={100}
+              // maxToRenderPerBatch={30}
+              scrollEventThrottle={16}
+              estimatedItemSize={68}
               keyboardShouldPersistTaps={'handled'}
               ListEmptyComponent={() =>
                 EmptyListComponent(filteredData, textInput,data)
               }
               onEndReached={loadMoreOnScroll}
               onEndReachedThreshold={0.7}
-              ListFooterComponent={
-                loadingMore && (
-                  <ActivityIndicator style={{ marginVertical: 10 }} />
-                )
-              }
             />
           </View>
         )}

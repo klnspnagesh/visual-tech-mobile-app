@@ -135,7 +135,6 @@ const EquipementUI = ({
   const [showHideFields, setShowHideFields] = useState([]);
   const [equipID, setEquipID] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
-  const [equipModel, setEquipModel] = useState('');
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
@@ -146,6 +145,7 @@ const EquipementUI = ({
   const [tempScanAttachments, setTempScanAttachments] = useState([]);
   const [manfArr, setManfArr] = useState([]);
   const [equipModels, setEquipModels] = useState([]);
+  const [backupEquipModels, setBackupEquipModels] = useState([]);
   const [modelNumber, setModelNumber] = useState({});
   const [pageNo, setPageNo] = useState(1);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
@@ -154,7 +154,6 @@ const EquipementUI = ({
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const IsConnected = useIsConnected();
-  const [model, setModel] = React.useState('');
   const [serial, setSerial] = React.useState('');
   const [installDate, setInstallDate] = useState('');
   const [datePickerModalVisible, setDatePicketModalVisible] = useState(false);
@@ -187,9 +186,6 @@ const EquipementUI = ({
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
     React.useState(equipLoc?.length ?? 36);
   const [inputHeight, setInputHeight] = useState(0);
-  const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
-    equipModel?.length ?? 36,
-  );
   const [equipmentSerialHeights, setEquipmentSerialHeights] = React.useState(
     equipSeqNo?.length ?? 36,
   );
@@ -548,11 +544,6 @@ const EquipementUI = ({
             i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
           )?.default_value || '',
         );
-        setEquipModel(
-          originalFields?.find(
-            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-          )?.default_value || '',
-        );
         setEquipSeqNo(
           originalFields?.find(
             i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
@@ -683,21 +674,22 @@ const EquipementUI = ({
   };
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
-    console.log("USEEFFECT","___________________________")
     const manfandEquipTypeData = await getManfAndEquipTypesFromDb();
     const modalsResponse = await getEquipmentModelNumers(EQUIPMENTMODELS);
-    setEquipModels(modalsResponse);
+    if(modalsResponse?.length > 0){
+      setEquipModels(modalsResponse)
+      setBackupEquipModels(modalsResponse)
+    } else{
+      setEquipModels([]);
+    }
     setEquipTypeArr(manfandEquipTypeData?.equipTypes);
     setManfArr(manfandEquipTypeData?.manufacturers);
-console.log(equipObject,'yrgfygefugeuf')
     if (data?.equipObj) {
       const getOneModalUrl = `${EQUIPMENTMODELS}?mfgcode=${equipObject?.manufacturer_code}&model=${encodeURIComponent(equipObject?.model_number)}&equipmentType=${equipObject?.equipment_type}&pageSize=${1}`
       const singleModal = await getEquipmentModelNumers(getOneModalUrl);
-      console.log(singleModal,getOneModalUrl,'hrfgvhgrdfuhgdurhurd')
       setGetData(data?.equipObj);
       setEquipLoc(equipObject?.location);
-      setEquipModel(equipObject?.model_number);
-      setModelNumber(singleModal[0] || {});
+      singleModal?.length > 0 ? setModelNumber(singleModal[0]) : setModelNumber({model: equipObject?.model_number});
       setEquipSeqNo(equipObject?.serial_number);
       setEquipNote(equipObject?.note);
       setManfactureID(
@@ -1204,8 +1196,6 @@ console.log(equipObject,'yrgfygefugeuf')
 
       setAdditionalFields(mergedAdditionalFields);
 
-      setEquipModel(resultObject['Model Number'] || '');
-      setModel(resultObject['Model Number'] || '');
       setEquipSeqNo(resultObject['Serial Number'] || '');
       setSerial(resultObject['Serial Number'] || '');
       setEquipLoc(resultObject['Location'] || '');
@@ -1220,7 +1210,7 @@ console.log(equipObject,'yrgfygefugeuf')
         if (!searchValue || !targetValue) return false;
         const search = searchValue.toLowerCase().trim();
         const target = targetValue.toLowerCase().trim();
-        return target.includes(search) || search.includes(target);
+        return search === target;
       };
 
       // Match Manufacturer
@@ -1245,31 +1235,32 @@ console.log(equipObject,'yrgfygefugeuf')
 
       // Match Model Number from equipModels array
       if (aiModelNumber) {
-        const matchedModel = equipModels?.find(model =>
-          matchLike(aiModelNumber, model?.model)
-        );
-        if (matchedModel) {
-          setModelNumber(matchedModel);
+        const dynamicUrl = `${EQUIPMENTMODELS}?model=${aiModelNumber}`
+        const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+
+        if (modalsResponse?.length > 0) {
+          setModelNumber(modalsResponse[0]);
           // Also update equipment type and manufacturer from the matched model
-          if (matchedModel?.equip_type) {
+          if (modalsResponse[0]?.equip_type) {
             const equiTypeFromModel = equipTypeArr?.find(
-              it => it?.equipment_code === matchedModel?.equip_type
+              it => it?.equipment_code === modalsResponse[0]?.equip_type
             );
-            if (equiTypeFromModel) {
-              setEquipType(equiTypeFromModel);
-            }
+              setEquipType(equiTypeFromModel || {});
           }
-          if (matchedModel?.brand) {
+          if (modalsResponse[0]?.brand) {
             const manfCodeFromModel = manfArr?.find(
-              it => it?.manufacturer_code === matchedModel?.brand
+              it => it?.manufacturer_code === modalsResponse[0]?.brand
             );
-            if (manfCodeFromModel) {
-              setManfactureID(manfCodeFromModel);
-            }
+              setManfactureID(manfCodeFromModel || {});
           }
-          if (matchedModel?.equip_type_desc) {
-            setEquipNote(matchedModel?.equip_type_desc);
-          }
+            setEquipNote(matchedModel?.equip_type_desc || '');
+        }else{
+          setModelNumber({
+            model: aiModelNumber,
+          });
+          setEquipType({});
+          setManfactureID({});
+          setEquipNote('');
         }
       }
 
@@ -1480,8 +1471,6 @@ console.log(equipObject,'yrgfygefugeuf')
     );
     setHasEdited(true);
     setHighlightedFields(higlitField);
-    setEquipModel(formattedText);
-    setModel(formattedText);
   };
 
 
@@ -1636,38 +1625,83 @@ const handleNoteChange = (text) => {
   }, [manufactureID,manfArr]);
 
   const onSelectEquipTypeOrManufacturer = async (item, type) => {
-    console.log("onSelect", "_________________________________")
     const dynamicUrl = `${EQUIPMENTMODELS}?` +
       (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE
         ? `equipmentType=${item?.equipment_code}`
         : `mfgcode=${item?.manufacturer_code}`);
 
       const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
-      setEquipModels(modalsResponse);
+    if (modalsResponse?.length > 0) {
       setModelNumber(modalsResponse[0]);
-    if(type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE){
-      const equiType = equipTypeArr?.find(it => it?.equipment_code === modalsResponse[0]?.equip_type)
-      setEquipType(equiType || {});
+      setEquipModels(modalsResponse);
+      if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
+        const equiType = equipTypeArr?.find(it => it?.equipment_code === modalsResponse[0]?.equip_type)
+        setEquipType(equiType || {});
+      } else {
+        const manfCode = manfArr?.find(it => it?.manufacturer_code === modalsResponse[0]?.brand)
+        setManfactureID(manfCode || {});
+      }
+      setEquipNote(modalsResponse[0]?.equip_type_desc || '');
     }else{
-      const manfCode = manfArr?.find(it => it?.manufacturer_code === modalsResponse[0]?.brand)
-      setManfactureID(manfCode || {});
+      setEquipModels([]);
+      setModelNumber({});
+      setEquipNote('');
+      if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
+        setEquipType({});
+      } else {
+        setManfactureID({});
+      }
     }
-    setEquipNote(modalsResponse[0]?.equip_type_desc || '');
   };
 
   const PaginationHanlder = async () => {
     if(isPageApiCalling) return;
-    console.log("pagination", "_____________________________________")
     setIsPageApiCalling(true);
     const pageNum = pageNo + 1;
     const dynamicUrl = `${EQUIPMENTMODELS}?pageNo=${pageNum}`
     const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
-    console.log(modalsResponse, pageNum, dynamicUrl)
-    if(Array.isArray(modalsResponse)) {
+    if(modalsResponse?.length > 0) {
     setEquipModels(prev => [...prev, ...modalsResponse]);
+    setBackupEquipModels(prev => [...prev, ...modalsResponse])
     setPageNo(pageNum);
     }
     setIsPageApiCalling(false);
+  }
+
+  const getModelOnSearch = async (text) => {
+    if(text?.trim()?.length <= 0){
+      setModelNumber({
+        model: text,
+      })
+      setEquipModels(backupEquipModels);
+      return;
+    }
+    const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(text)}`
+    const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+    if (modalsResponse?.length > 0) {
+      setEquipModels(modalsResponse);
+    }else{
+      setModelNumber({
+        model: text,
+      });
+      setEquipModels([]);
+    }
+  };
+
+  const OnModelItemSelect = (item) => {
+    setHasEdited(true);
+    const higlitField = highlightedFields.filter(
+      value =>
+        value !== equipementUI_keys.Model_Number,
+    );
+    setHighlightedFields(higlitField);
+    setModelNumber(item);
+    setEquipNote(item?.equip_type_desc);
+    const equiType = equipTypeArr?.find(it => it?.equipment_code === item?.equip_type)
+    setEquipType(equiType || {});
+    const manfCode = manfArr?.find(it => it?.manufacturer_code === item?.brand)
+    setManfactureID(manfCode || {});
+    setEquipModels(backupEquipModels);
   }
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
@@ -1956,23 +1990,10 @@ const handleNoteChange = (text) => {
                         handleDropdownOpen(label, dropdownRefs.model);
                       }}
                       dropdownMargin={4}
-                      onItemSelect={item => {
-                        console.log(item,'hscygudycudgu')
-                        setHasEdited(true);
-                        const higlitField = highlightedFields.filter(
-                          value =>
-                            value !== equipementUI_keys.Model_Number,
-                        );
-                        setHighlightedFields(higlitField);
-                        setModelNumber(item);
-                        setEquipNote(item?.equip_type_desc);
-                        const equiType = equipTypeArr?.find(it => it?.equipment_code === item?.equip_type)
-                        setEquipType(equiType || {});
-                        const manfCode = manfArr?.find(it => it?.manufacturer_code === item?.brand)
-                        setManfactureID(manfCode || {});
-                      }}
+                      onItemSelect={item => OnModelItemSelect(item)}
                       isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
                       PaginationHanlder={PaginationHanlder}
+                      getModelOnSearch={getModelOnSearch}
                     />
                 )}
 

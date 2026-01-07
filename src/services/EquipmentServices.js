@@ -690,7 +690,6 @@ export const getCustomerEquipmentCount = custId => {
 };
 
 export const getEquipmentModelNumers = async (url) => {
-  console.log("sdfjhgfdsmjfdsfhgdsfghgfdfgnfdg", "_____________________________")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
@@ -705,11 +704,6 @@ export const getEquipmentModelNumers = async (url) => {
         },
       },
     );
-    console.log(response,'dhgfhgryfgrdg')
-    if (!response.ok) {
-      // throw new Error('Failed to fetch contacts');
-      return {data: "Records not found"}
-    }
     
     const resJson = await response.json();
     return resJson;
