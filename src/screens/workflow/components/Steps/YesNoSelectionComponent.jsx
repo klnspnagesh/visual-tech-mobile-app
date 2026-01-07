@@ -1,14 +1,9 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text,  Pressable } from 'react-native';
-import { WorkFlowStyles } from '../../WorkFlowStyles';
+import { View, Text, Pressable, } from 'react-native';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import RenderStepNameView from './RenderStepNameView';
 import { ContentTypes } from '../../../../utils/constants';
 import YesNofill from '../../../../assets/Images/YesNofill';
-import RenderAttachmentIconButton from './RenderAttachmentIconButton';
-import RenderNoteIconButton from './RenderNoteIconButton';
 import { useFontSize } from '../../../../components/FontSizeContext';
-import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import RadioFormComponent from './RadioFormComponent';

@@ -635,7 +635,7 @@ const roundUpToNextHalfHour = timeString => {
 
   const getStatusType = (field_setup, resType) => {
     const typeObj = resType?.find(item => item?.status === field_setup);
-    typeObj === undefined ? setStatusTypeObj() : setStatusTypeObj(typeObj);
+    typeObj === undefined ? setStatusTypeObj({}) : setStatusTypeObj(typeObj);
     return typeObj?.status;
   };
 

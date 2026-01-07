@@ -182,7 +182,10 @@ console.log(queryPromises,'anflksdglksdglkjs')
       const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
-
+      InteractionManager.runAfterInteractions(()=>{
+        localdbMultiplePdfs(1);
+        localdbMultiplePdfs(2);
+      })
       await Promise.all([              
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
@@ -190,7 +193,6 @@ console.log(queryPromises,'anflksdglksdglkjs')
         downloadMasterFields(),
         localdbSponsor(),
         downloadTagsBasedOnSponsor(),
-        localdbMultiplePdfs(),
         initialBrowseData(),
       ]);
     } catch (err) {

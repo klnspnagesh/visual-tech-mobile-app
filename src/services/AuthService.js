@@ -1227,21 +1227,21 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
   }
 };
 
-export const getMultiplePdfs = async () => {
+export const getMultiplePdfs = async (flagValue) => {
   const token = await getUserFromStorageAsync(TOKEN);
 
   // Fetch the list of PDFs
   const pdfres = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(APIMETHODS.GET, Environment.ninePackUrl + `/pdf/masterform_fields`, {
+    .fetch(APIMETHODS.GET, Environment.middleWareUrl + `/Maintenance/get/masterformsids?flag=${flagValue}`, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
-      return resJson.data;
+      return resJson;
     })
     .catch(_err => {
       return []; // return an empty array in case of error

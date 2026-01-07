@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { use } from 'react';
 import { StyleSheet, View } from 'react-native';
 import RenderStepNameView from './RenderStepNameView';
 import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const StepNameIconsHeader = ({
   item,
@@ -11,6 +12,7 @@ const StepNameIconsHeader = ({
   iconSize = 30,
   handleCheckbox,
 }) => {
+  const statusData = useWorkflowUIStore((state) => state.statusData);
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
       
@@ -23,16 +25,16 @@ const StepNameIconsHeader = ({
       </View>
 
       <View style={styles.stepRightSideIcons}>
-        {item?.type !== 'Complete Form' &&
+        {(item?.type !== 'Complete Form' && statusData?.complete_status == 0) &&
           <>
             <RenderAttachmentIconButton item={item} />
             <RenderNoteIconButton item={item} />
           </>
         }
-        <CheckMarakIconComponent
+        {statusData?.complete_status == 0 && <CheckMarakIconComponent
           item={item}
           handleCheckbox={handleCheckbox}
-        />
+        />}
       </View>
     </View>
   );

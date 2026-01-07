@@ -8,6 +8,7 @@ export const createandUpdateWoFn = async (
   scheduled,
   scheduled_time,
   technicinan_code,
+  assignment_id
 ) => {
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -89,6 +90,7 @@ export const createandUpdateWoFn = async (
                           scheduled,
                           scheduled_time,
                           technicinan_code,
+                          assignment_id
                         );
 
                         const updatedWorkOrder = {
@@ -182,6 +184,7 @@ export const createandUpdateWoFn = async (
                         scheduled,
                         scheduled_time,
                         technicinan_code,
+                        assignment_id
                       );
                     } else {
                     }
@@ -289,6 +292,7 @@ export const insertWorkOrderOfflineDb = (
   scheduled,
   scheduled_time,
   technician_code,
+  assignment_id
 ) => {
   try {
     return new Promise(async (resolve, reject) => {
@@ -366,6 +370,7 @@ export const insertWorkOrderOfflineDb = (
                           scheduled,
                           scheduled_time,
                           technician_code,
+                          assignment_id
                         );
                         resolve(dataObj);
                       },
@@ -453,6 +458,8 @@ export const insertWorkOrderOfflineDb = (
                             scheduled,
                             scheduled_time,
                             technician_code,
+                            assignment_id
+                            
                           );
                           resolve(dataObj);
                         },

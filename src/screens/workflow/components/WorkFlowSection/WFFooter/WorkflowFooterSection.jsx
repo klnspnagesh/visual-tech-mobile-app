@@ -7,6 +7,7 @@ import { WorkFlowStyles } from "../../../WorkFlowStyles";
 import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
 import { FlexProps, increaseIconSize } from "../../../../../utils/Values";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
+import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 
 function WorkflowFooterSection({
   workflows,
@@ -16,7 +17,8 @@ function WorkflowFooterSection({
   handleWoStatusFun,
 }) {
     const { fontSize, iconSize } = useFontSize();
-    const {statusData,showHideFields} = useTabData();
+    const {showHideFields} = useTabData();
+    const statusData = useWorkflowUIStore(state => state.statusData);
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
     if (!workflows || workflows.length === 0) return null;
     const statusPreference =
@@ -28,6 +30,7 @@ function WorkflowFooterSection({
     {statusPreference?.view &&   
     <View
       pointerEvents={isCompleted ? Status.NONE : Status.AUTO}
+      style={{opacity: isCompleted ? 0.5 : 1}}
     >
       <View style={WorkFlowStyles.cmpltBtnMainView}>
         <View style={WorkFlowStyles.cmpltBtnSubView}>
