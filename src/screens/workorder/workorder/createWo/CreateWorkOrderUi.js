@@ -381,7 +381,6 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      console.log(sanitizedInpObj,'sanitizedInpObjsanitizedInpObj')
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
@@ -604,7 +603,6 @@ const roundUpToNextHalfHour = timeString => {
   };
 
     const getCountryName = (field_setup, resType) => {
-      console.log(field_setup, resType,'fieldTypeeeeeeeeee')
     const typeObj = resType?.find(
       item => item?.country_name === field_setup,
     );
@@ -871,7 +869,7 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
               country: getCountryName(workOrderDetails?.cust_country, allCountries),
               state: getState(workOrderDetails?.cust_state, allStates),
               city: getCity(workOrderDetails?.cust_city, allCities),
-              zip_code: workOrderDetails.cust_zip_code,
+              zip_code:  MathTruncHandler(workOrderDetails?.cust_zip_code),
               reason: resolveReasonType(workOrderDetails?.reason),
               work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
               scheduled: moment(workOrderDetails.scheduled).local().format('YYYY-MM-DD'),
@@ -977,41 +975,9 @@ const fetchFormattedPhone = async (contactList) => {
     setdataChanged(true);
   });
 
-  // const getUserFromStorage = async item => {
-  //   console.log(item,'askjdhakjsdh')
-  //   const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-  //   const res = await getDbContactdata(contactstoredId);
-  //   setWorkOrderData(prev => ({
-  //     ...prev,
-  //     address: item?.address,
-  //     city: item?.city,
-  //     state: item?.state,
-  //     zip_code: item?.zip_code,
-  //     country: item?.country,
-  //     contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
-  //   }));
-  //   setCustomerId(item.customer_id);
-  //   setcustomerContact(res[0]);
-  //   setcustomerName(item.name);
-  //   setiscontactEmpty(false);
-  //   setvalidationErrors(prevState => ({
-  //     ...prevState,
-  //     customer_NameErr: false,
-  //   }));
-  //   setvalidationErrors(prevState => ({
-  //     ...prevState,
-  //     address_Err: false,
-  //     country_Err: false,
-  //     state_Err: false,
-  //     city_Err: false,
-  //     zip_code_Err: false,
-  //   }));
-  //   setdataChanged(true);
-  // };
 
 
   const getUserFromStorage = async (item) => {
-  console.log(item, 'askjdhakjsdh');
 
   // Set basic data
   setCustomerId(item.customer_id);
@@ -1032,7 +998,6 @@ const fetchFormattedPhone = async (contactList) => {
   // 🔥 Now resolve the matching dropdown objects
 
   // 1. Country
-  console.log(countryArry,'countryArry')
   const matchedCountry = countryArry.find(c => 
     c.country_name?.toLowerCase() === (item?.country || '').toLowerCase()
   );
@@ -1176,7 +1141,6 @@ const handleChangeText = (value, item) => {
         : (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE)
           ? item?.edit && item?.required
           : false;
-          console.log(check,'checkcheckcheck')
     return check;
   };
 
@@ -1467,7 +1431,6 @@ const handleChangeText = (value, item) => {
       return Errormsg;
     } else {
       const res = await CreateWoFun();
-      console.log(res,'aksdajsdasdjasd')
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
@@ -1725,14 +1688,28 @@ const scheduledTimeFun = () => {
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
     if(errorFieldName === "Work Order Type") {
-      dropdownErrorModalScroll(dropdownRefs.workOrderType.current)
+      dropdownErrorModalScroll(dropdownRefs?.workOrderType.current)
     }
     else if(errorFieldName === "Status") {
-      dropdownErrorModalScroll(dropdownRefs.status.current)
+      dropdownErrorModalScroll(dropdownRefs?.status.current)
     }
     else if(errorFieldName === "Call Type") {
-      dropdownErrorModalScroll(dropdownRefs.callType.current)
-    } else {
+      dropdownErrorModalScroll(dropdownRefs?.callType.current)
+    } 
+    else if(errorFieldName === "Country") {
+      dropdownErrorModalScroll(dropdownRefs?.country.current)
+    }
+    else if(errorFieldName === "State") {
+      dropdownErrorModalScroll(dropdownRefs?.state.current)
+    } 
+    else if(errorFieldName === "City") {
+      dropdownErrorModalScroll(dropdownRefs?.city.current)
+    }
+    else if(errorFieldName === "Zip") {
+      dropdownErrorModalScroll(dropdownRefs?.zipCode.current)
+    } 
+    
+    else {
       setTimeout(() => {
         const fieldRef = fieldRefs.current[errorFieldName];
         if (fieldRef && scrollRef.current) {
@@ -2209,7 +2186,6 @@ const handleCountrySelect = async (item) => {
     const stateList = await getStatesByCountry(item?.country_id);
     setStateArry(stateList);
   } catch (e) {
-    console.log('State fetch error:', e);
   }
 };
 
@@ -2708,95 +2684,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                 </View>
                               </View>
                             )} 
-                            <View style={{marginHorizontal:8}}>
-                              {/* <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
-                                labelKey="city_Err"
-                                placeholder="City"
-                                value={workOrderData?.city}
-                                onChangeText={text => handleFieldChange('city', text, 'city_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustCityFieldVisible} 
-                              /> */}
-
-                              {/* <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERSTATE}
-                                labelKey="state_Err"
-                                placeholder="State"
-                                value={workOrderData?.state}
-                                onChangeText={text => handleFieldChange('state', text, 'state_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustStateFieldVisible}
-                              /> */}
-
-                              {/* <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY}
-                                labelKey="country_Err"
-                                placeholder="Country"
-                                value={workOrderData?.country}
-                                onChangeText={text => handleFieldChange('country', text, 'country_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustCountryFieldVisible}
-                              /> */}
-
-                              {/* <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE}
-                                labelKey="zip_code_Err"
-                                placeholder="Zip"
-                                value={workOrderData?.zip_code}
-                                onChangeText={text => handleFieldChange('zip_code', text, 'zip_code_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustZipCodeFieldVisible}
-                              /> */}
-                            </View>
-
-
-
-
-<View><Text>{workOrderData?.country}  {workOrderData?.state} {workOrderData?.city} {workOrderData?.zip_code}</Text></View>
-
-
-
                 {isCustCountryFieldVisible && (
-                    <View
-                      style={{
-                        zIndex: zIndexHandler(getFieldLabel(
-                          ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
-                          createworkorderUI_keys.Country,
-                        ))
-                      }}
-                      onLayout={event => {
-                        fieldRefs.current[
-                          getFieldLabel(
-                            'country_name',
-                            createworkorderUI_keys.Country,
-                          )
-                        ] = event.nativeEvent.layout;
-                      }}>
                       <CustomSearchDropdown
                         isLabelRequired={true}
                         ref={dropdownRefs.country}
@@ -2814,11 +2702,6 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                           ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
                         )}
-                        // value={
-                        //   CountryTypeObj?.[
-                        //   'country_name'
-                        //   ]
-                        // }
                         value={CountryTypeObj?.country_name || workOrderData?.country}
                         placeholder={
                           createworkorderUI_keys.Country
@@ -2845,28 +2728,12 @@ const handleZipBasedcityStateSelect = async (item) => {
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('country_name')}
                       />
-                    </View>
                   )}
 
             
 
 
                 {isCustStateFieldVisible && (
-                    <View
-                      style={{
-                        zIndex: zIndexHandler(getFieldLabel(
-                          ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
-                          createworkorderUI_keys.State,
-                        ))
-                      }}
-                      onLayout={event => {
-                        fieldRefs.current[
-                          getFieldLabel(
-                            'state_name',
-                            createworkorderUI_keys.State,
-                          )
-                        ] = event.nativeEvent.layout;
-                      }}>
                       <CustomSearchDropdown
                         isLabelRequired={true}
                         ref={dropdownRefs.state}
@@ -2884,12 +2751,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                            ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
                         )}
-                        // value={
-                        //   StateTypeObj?.[
-                        //   'state_name'
-                        //   ]
-                        // }
-                           value={StateTypeObj?.state_name || workOrderData?.state}
+                        value={StateTypeObj?.state_name || workOrderData?.state}
                         placeholder={
                           createworkorderUI_keys.State
                         }
@@ -2915,26 +2777,9 @@ const handleZipBasedcityStateSelect = async (item) => {
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('state_name')}
                       />
-                    </View>
                   )}
 
-{console.log(workOrderData,'mainobject',CityTypeObj,)}
                   {isCustCityFieldVisible && (
-                    <View
-                      style={{
-                        zIndex: zIndexHandler(getFieldLabel(
-                          ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
-                          createworkorderUI_keys.City,
-                        ))
-                      }}
-                      onLayout={event => {
-                        fieldRefs.current[
-                          getFieldLabel(
-                            'city_name',
-                            createworkorderUI_keys.City,
-                          )
-                        ] = event.nativeEvent.layout;
-                      }}>
                       <CustomSearchDropdown
                         isLabelRequired={true}
                         ref={dropdownRefs.city}
@@ -2952,13 +2797,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                            ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
                         )}
-                        // value={
-                        //   CityTypeObj?.[
-                        //   'city_name'
-                        //   ]
-                        // }
-                        
-                          value={CityTypeObj?.city_name || workOrderData?.city}
+                        value={CityTypeObj?.city_name || workOrderData?.city}
                         placeholder={
                           createworkorderUI_keys.City
                         }
@@ -2985,25 +2824,9 @@ const handleZipBasedcityStateSelect = async (item) => {
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('city_name')}
                       />
-                    </View>
                   )}
 
                   {isCustZipCodeFieldVisible && (
-                    <View
-                      style={{
-                        zIndex: zIndexHandler(getFieldLabel(
-                          ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE,
-                          createworkorderUI_keys.Zip,
-                        ))
-                      }}
-                      onLayout={event => {
-                        fieldRefs.current[
-                          getFieldLabel(
-                            'zip_code',
-                            createworkorderUI_keys.Zip,
-                          )
-                        ] = event.nativeEvent.layout;
-                      }}>
                       <CustomSearchDropdown
                         isLabelRequired={true}
                         ref={dropdownRefs.zipCode}
@@ -3021,12 +2844,6 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                           'zip_code',
                         )}
-                        // value={
-                        //   CityTypeObj?.[
-                        //   'zip_code'
-                        //   ]
-                        // }
-
                         value={CityTypeObj?.zip_code || workOrderData?.zip_code}
                         placeholder={
                           createworkorderUI_keys.Zip
@@ -3053,7 +2870,6 @@ const handleZipBasedcityStateSelect = async (item) => {
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('zip_code')}
                       />
-                    </View>
                   )}
 
                             {/* //Date View  */}
