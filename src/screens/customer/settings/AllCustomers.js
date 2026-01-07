@@ -206,14 +206,19 @@ const loadMoreCustomers = async () => {
     async item => {
       // setLoading(true);
       setOnCustomerPress(true);
+      let updated_customer;
+      if(isConnected){
       const custResponse = await customerInsertInLocalServer(item);
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-      const updated_customer = {
+      updated_customer = {
         ...item,
         customer_id: custResponse?.customer_id,
         interface_number: custResponse?.interface_number,
         contact_id: custResponse?.contact_id,
         sponsor_id: loggedInSponsor
+      }
+    }else{
+      updated_customer = item;
       }
       const exists = await customerExistorNot(updated_customer);
       await insertOneCustomerOnSelect(updated_customer);

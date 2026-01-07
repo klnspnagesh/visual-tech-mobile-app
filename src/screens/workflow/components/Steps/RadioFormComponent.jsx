@@ -21,6 +21,7 @@ import { emailValidation, mobileNumberValidation } from '../../../../utils/Mobil
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -34,6 +35,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     setExpandedSteps,
     expandedSteps,
   } = useTabData();
+    const statusData = useWorkflowUIStore((state) => state.statusData);
   const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
   useEffect(() => {
     if(item?.step_choice?.length > 0) {
@@ -370,6 +372,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       {item?.step_choice.map((obj, i) => (
         <Pressable
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
+          disabled= {statusData?.complete_status == 1}
           onPress={() => {
                   handleChangeRadioEventsInAutomation(obj, item);
           }}>
@@ -419,6 +422,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
             onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+            disabled= {statusData?.complete_status == 1}
           >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
               <RadioButton labelVertical={true} >

@@ -6,9 +6,10 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 
-export const localdbMultiplePdfs = async () => {
+export const localdbMultiplePdfs = async (flagValue) => {
+  //here flag=0 means all master form pdf will download, flag=1 means scheduled master form pdf will download, and flag=2 means all master form pdf will download apart from scheduled master form pdf's
   try {
-    const allPdfs = await getMultiplePdfs();
+    const allPdfs = await getMultiplePdfs(flagValue);
     allPdfs?.forEach(async item => {
       // Destructure and check values to ensure they exist
       const masterFormId = item?.master_form_id;

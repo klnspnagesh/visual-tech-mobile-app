@@ -22,6 +22,7 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
 
@@ -33,6 +34,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
       const isConnected = useIsConnected();
+        const statusData = useWorkflowUIStore((state) => state.statusData);
   const handleSignatureSave = async (signatureData) => {
     let matchedWorkflowSteps;
     try {
@@ -572,6 +574,7 @@ const getCachedSplitFields = async () => {
       return (
         <View>
           <Pressable
+            disabled={statusData?.complete_status == 1}
             onPress={() => onFormSubmit([])}>
             <View
               style={styles.viewFormBtnContainer}>
@@ -605,7 +608,7 @@ const getCachedSplitFields = async () => {
         }
         <View>
           <Pressable
-            disabled={loading}
+            disabled={statusData?.complete_status == 1 || loading}
             onPress={() => handleSignatureButtonPress(item)}>
             <View
               style={styles.signOffWorkflowContainer(loading)}>

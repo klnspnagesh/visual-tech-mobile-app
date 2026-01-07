@@ -17,6 +17,8 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 // Contexts
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
+import { EventRegister } from "react-native-event-listeners";
+import { EquipmentWorkFlows_Values } from "../../../../../utils/constants";
 
 
 
@@ -32,6 +34,7 @@ export default function WorkflowModalHost({
   const [nonRequiredCount, setNonRequiredCount] = useState(null);
   const [RequiredStepExistAllModalVisible, setRequiredStepExistAllModalVisible] =
     useState(false);
+  const [workFlowStatus, setWorkFlowStatus] = useState(null);
   const [isAllStepsChecked, setIsAllStepsChecked] = useState(false);
   const [CompleteWoModalVisible, setCompleteWoModalVisible] = useState(false);
 
@@ -45,6 +48,20 @@ export default function WorkflowModalHost({
       handleWorkFlowModalClose();
     }
   }, [workFlowModal, handleWorkFlowModalClose]);
+
+
+    React.useEffect(() => {
+    const zoneWoStatusListener = EventRegister.addEventListener(
+      EquipmentWorkFlows_Values.eventListener,
+      _newStatus => {
+        setWorkFlowStatus(_newStatus);
+        setCompleteWoFun();
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(zoneWoStatusListener);
+    };
+  }, [setCompleteWoFun]);
 
   // ------------- Functions -------------
     const setCompleteWoFun = useCallback(async () => {
@@ -137,16 +154,16 @@ export default function WorkflowModalHost({
             forciblyCompletesAll={forciblyCompletesAll}
             wflows={workflows}
             work_order_id={sono}
-            status={"COMPLETED"}
+            status={workFlowStatus}
           />
         )}
 
-        {CompleteWoModalVisible && (
+        {/* {CompleteWoModalVisible && (
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}
           />
-        )}
+        )} */}
       </>
     );
   }, [

@@ -1578,8 +1578,24 @@ const handleNoteChange = (text) => {
     return (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (!item?.edit && item?.view));
   };
 
+const dropdownErrorModalScroll = (fieldRef) => {
+          setTimeout(() => {
+              if (fieldRef && scrollRef.current && typeof fieldRef?.measureLayout === 'function') {
+                  fieldRef.measureLayout(scrollRef.current, (_, y,) => scrollRef.current.scrollTo({ y, animated: true }));
+              }
+          },300)
+  }
+
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
+    if(errorFieldName === "Type"){
+      dropdownErrorModalScroll(dropdownRefs?.equipmentType?.current)
+    }
+    else if(errorFieldName === "Manufacturer") {
+      dropdownErrorModalScroll(dropdownRefs?.manufacturer?.current)
+
+    }
+    else {
     setTimeout(() => {
       const fieldRef = fieldRefs.current[errorFieldName];
       if (fieldRef && scrollRef.current) {
@@ -1592,6 +1608,7 @@ const handleNoteChange = (text) => {
         }
       }
     }, 300);
+  }
   };
 
 
@@ -1732,22 +1749,7 @@ const handleNoteChange = (text) => {
                 ]}>
                 {/* EQUIPMENT TYPE DROPDOWN */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
-                  <View
-                    style={
-                      {
-                        zIndex: 999,
-                        width: '100%',
-                        alignSelf: 'center',
-                      }
-                    }
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-                          equipementUI_keys.Equipment_Type,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
+                  
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.equipmentType}
@@ -1796,7 +1798,6 @@ const handleNoteChange = (text) => {
                       dropdownMargin={4}
                       isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
                     />
-                  </View>
                 )}
 
                 {/* .............Location............ */}
@@ -1883,22 +1884,6 @@ const handleNoteChange = (text) => {
 
                 {/*............. MANUFACTURER.......... */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
-                  <View
-                    style={
-                      {
-                        zIndex: 998,
-                        width: '100%',
-                        alignSelf: 'center',
-                      }
-                    }
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                          equipementUI_keys.Equipment_Manufacturer,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.manufacturer}
@@ -1950,7 +1935,6 @@ const handleNoteChange = (text) => {
                       }}
                       isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
                     />
-                  </View>
                 )}
 
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
