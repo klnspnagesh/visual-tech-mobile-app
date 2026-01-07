@@ -20,6 +20,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import StepNameIconsHeader from './StepNameIconsHeader'
+import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 
 const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
@@ -89,7 +90,7 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
       const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
       const updateStep = useWorkflowDataStore.getState().updateStep;
       const WoWfId = typeof key === "object"
-        ? key.work_order_workflow_id
+        ? MathTruncHandler(key.work_order_workflow_id)
         : key;
 
       const WoWfSpId = typeof key === "object"
