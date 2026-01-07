@@ -15,6 +15,7 @@ export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
 export const GETALLCOUNTRIES = '/Maintenance/search/countries';
 export const GETALLSTATES = '/Maintenance/search/states';
 export const GETALLCITIES = '/Maintenance/search/cities';
+export const EQUIPMENTMODELS = '/Manuals/GetModels';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
@@ -498,7 +499,7 @@ export const equipementUI_keys = {
   Equipment_Status: 'Status',
   Manufacturer_Placeholder: 'Please select Manufacturers.',
   Model_Number: 'Model Number',
-  ModelNumber_Placeholder: 'Please enter Model Number.',
+  ModelNumber_Placeholder: 'Please select Model Number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter Serial Number.',
   Install_Date: 'Install Date',

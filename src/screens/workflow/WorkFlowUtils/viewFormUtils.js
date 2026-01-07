@@ -22,12 +22,12 @@ const executeSql = (query, params = []) =>
     });
   });
 
-const getOne = async (query, params = []) => {
+export const getOne = async (query, params = []) => {
   const res = await executeSql(query, params);
   return res.rows.length ? res.rows.item(0) : null;
 };
 
-const getAll = async (query, params = []) => {
+export const getAll = async (query, params = []) => {
   const res = await executeSql(query, params);
   return res.rows.raw();
 };

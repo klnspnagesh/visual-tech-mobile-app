@@ -78,6 +78,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import Colors from '../../../../utils/Colors';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
+import { getImageUri, isAtleastOneRequiredAdditionalField } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import { GoogleGenAI } from '@google/genai';
@@ -3627,11 +3628,15 @@ const handleZipBasedcityStateSelect = async (item) => {
                                     style={CreateWoUiStyles.InfoText(fontSize)}>
                                     Contacts:
                                   </Text>
+                                  {isFieldRequired(
+                                    ORIGINALWOMASTERFIELDS.CONTACT,
+                                  ) && (
                                   <View style={CreateWoUiStyles.MarginProp}>
                                     <Text style={CreateWoUiStyles.starfields}>
                                       *
                                     </Text>
                                   </View>
+                                  )}
                                 </View>
                               </View>
                             </Pressable>
@@ -3724,11 +3729,13 @@ const handleZipBasedcityStateSelect = async (item) => {
                               <Text style={CreateWoUiStyles.InfoText(fontSize)}>
                                 {createworkorderUI_keys.Additional_Fields}:
                               </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
+                              {isAtleastOneRequiredAdditionalField(filteredAdditionalFields) &&
+                              (<View style={CreateWoUiStyles.MarginProp}>
                                 <Text style={CreateWoUiStyles.StarMandate}>
                                   *
                                 </Text>
                               </View>
+                              )}
                             </View>
                           </Pressable>
                         )}
