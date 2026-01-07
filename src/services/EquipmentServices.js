@@ -364,10 +364,10 @@ export const updateWoWfEquipment = async inputObj => {
     const token = await getUserFromStorageAsync(TOKEN);
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    await addTransactionInUUID(inputObj, uuidNo);
+    addTransactionInUUID(inputObj, uuidNo);
     const requestUrl =
       Environment.ninePackUrl + `/equipment/equipments/upDateworkflowEquipment`;
-    await insertTransactionFun(
+    insertTransactionFun(
       'updateWoWfEquipment',
       'Put',
       0, // Zero
@@ -380,7 +380,7 @@ export const updateWoWfEquipment = async inputObj => {
 
     const transId = await getTransactionIdFun(uuidNo);
 
-    await UpdateTransactionIdInUUID(
+    UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
       uuidNo,
     );

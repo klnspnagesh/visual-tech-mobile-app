@@ -23,7 +23,8 @@ export const getWorkflowStepsForEquipment = async (equipmentId, workflowId, sono
       tx.executeSql(
         `
         SELECT 
-          wos.work_order_workflow_step_id
+          wos.work_order_workflow_step_id,
+          wos.attribute
         FROM work_order_workflow_step wos
         WHERE wos.work_order_id = ?
           AND wos.work_order_workflow_id = ?
@@ -36,33 +37,44 @@ export const getWorkflowStepsForEquipment = async (equipmentId, workflowId, sono
                 AND wow.equipment_id = ?
                 AND wow.sponsor_id = ?
           )
-          AND EXISTS (
-              SELECT 1
-              FROM json_each(wos.attribute)
-              WHERE json_extract(value, '$.step_type') = 'Create Equipment'
-          )
+          -- coarse filter to reduce rows; final check done in JS
+          AND (wos.attribute IS NOT NULL AND wos.attribute LIKE '%"step_type"%')
+        ORDER BY wos.work_order_workflow_step_id ASC
         `,
         [
-          MathTruncStringHandler(sono),          // wos.work_order_id
-          MathTruncStringHandler(workflowId),    // wos.work_order_workflow_id
-          Number(sponsorId),     // wos.sponsor_id
+          MathTruncStringHandler(sono),        // wos.work_order_id
+          MathTruncStringHandler(workflowId),  // wos.work_order_workflow_id
+          Number(sponsorId),                   // wos.sponsor_id
 
-          MathTruncStringHandler(sono),          // wow.work_order_id
-          MathTruncStringHandler(workflowId),    // wow.work_order_workflow_id
-          Number(equipmentId),   // wow.equipment_id
-          Number(sponsorId),     // wow.sponsor_id
+          MathTruncStringHandler(sono),        // wow.work_order_id
+          MathTruncStringHandler(workflowId),  // wow.work_order_workflow_id
+          Number(equipmentId),                 // wow.equipment_id
+          Number(sponsorId),                   // wow.sponsor_id
         ],
-
-        (tx, results) => {
+        (_tx, results) => {
           const steps = [];
+
           for (let i = 0; i < results.rows.length; i++) {
-            steps.push(results.rows.item(i));
+            const row = results.rows.item(i);
+
+            // Parse attribute safely (object or array[0])
+            let attr = {};
+            try {
+              const parsed = JSON.parse(row.attribute);
+              attr = Array.isArray(parsed) ? (parsed[0] ?? {}) : (parsed ?? {});
+            } catch {
+              continue; // skip invalid JSON
+            }
+
+            const type = String(attr?.step_type ?? '').trim();
+            if (type.toUpperCase() !== 'CREATE EQUIPMENT') continue;
+
+            steps.push({ work_order_workflow_step_id: row.work_order_workflow_step_id });
           }
+
           resolve(steps);
         },
-
-        (tx, error) => {
-          console.log("SQL Error:", error);
+        (_tx, error) => {
           reject(error);
         }
       );

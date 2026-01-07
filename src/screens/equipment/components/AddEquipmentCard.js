@@ -130,8 +130,6 @@ const AddEquipmentCard = ({
         reference_type: notesTagsTypes.work_order_work_flow,
       };
   
-      await updateWoWfEquipment(request_body);
-  
 
       // Update workflow and insert into work_order_equipment if needed
       await new Promise((resolve, reject) => {
@@ -181,6 +179,8 @@ const AddEquipmentCard = ({
         item,
         sono,
       );
+      
+      updateWoWfEquipment(request_body);
   
       navigation.goBack();
       return { success: true, message: 'Workflow updated' };

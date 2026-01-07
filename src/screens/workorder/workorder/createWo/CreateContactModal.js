@@ -175,7 +175,6 @@ const CreateContactModal = ({
     const rawNumber = text.replace(/[^\d+]/g, '');
     try {
       const sponsorCountry = await getSponsorCountry()
-      setCountryCode(sponsorCountry?.callingCode || '1');
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
         getCountryCodeFromName(sponsorCountry?.country) || country
@@ -185,13 +184,14 @@ const CreateContactModal = ({
         setvalidationErrors(prev => ({ ...prev, PhoneErr: false }));
       } else {
         setPhNum(rawNumber);
+        setvalidationErrors(prev => ({ ...prev, PhoneErr: true }));
       }
     } catch (error) {
       console.error('Error formatting phone number:>>>>>>', error);
       setPhNum(rawNumber);
     }
   }, 150),
-    [country]
+    []
   );
 
 
@@ -237,13 +237,13 @@ const CreateContactModal = ({
     const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
-    if (!isPhoneFilled) {
-      phoneError = handleMatchedMasterFieldValidation('telephone');
-      if (phoneError) isValid = false;
-    } else if (!isPhoneValid) {
-      phoneError = true;
-      isValid = false;
-    }
+    // if (!isPhoneFilled) {
+    //   phoneError = handleMatchedMasterFieldValidation('telephone');
+    //   if (phoneError) isValid = false;
+    // } else if (!isPhoneValid) {
+    //   phoneError = true;
+    //   isValid = false;
+    // }
 
     if (!isEmailFilled) {
       emailError = handleMatchedMasterFieldValidation('email');
@@ -259,7 +259,7 @@ const CreateContactModal = ({
       FirstNamErr: firstNameErr,
       LastNamErr: lastNameErr,
       descriptionErr: descriptionErr,
-      PhoneErr: phoneError,
+      // PhoneErr: phoneError,
       EmailErr: emailError,
     }));
 
@@ -454,7 +454,9 @@ const CreateContactModal = ({
       .catch(error => { });
   };
 
-  useEffect(() => {
+  useEffect(async () => {
+    const sponsorCountry = await getSponsorCountry()
+    setCountryCode(sponsorCountry?.callingCode || '1');
     if (editContactModal === true) {
       const data = {
         name: editData?.name,
