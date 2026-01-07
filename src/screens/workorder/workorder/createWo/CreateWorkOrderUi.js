@@ -1714,20 +1714,38 @@ const scheduledTimeFun = () => {
   const datePickerFun = () => {
     handleDatePickerModal();
   };
+  const dropdownErrorModalScroll = (fieldRef) => {
+          setTimeout(() => {
+              if (fieldRef && scrollRef.current && typeof fieldRef?.measureLayout === 'function') {
+                  fieldRef.measureLayout(scrollRef.current, (_, y,) => scrollRef.current.scrollTo({ y, animated: true }));
+              }
+          },300)
+  }
+
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
-    setTimeout(() => {
-      const fieldRef = fieldRefs.current[errorFieldName];
-      if (fieldRef && scrollRef.current) {
-        if (typeof fieldRef.measure === 'function') {
-          fieldRef.measure((fx, fy, width, height, px, py) => {
-            scrollRef.current.scrollTo({ y: py, animated: true });
-          });
-        } else if (fieldRef.y !== undefined) {
-          scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
+    if(errorFieldName === "Work Order Type") {
+      dropdownErrorModalScroll(dropdownRefs.workOrderType.current)
+    }
+    else if(errorFieldName === "Status") {
+      dropdownErrorModalScroll(dropdownRefs.status.current)
+    }
+    else if(errorFieldName === "Call Type") {
+      dropdownErrorModalScroll(dropdownRefs.callType.current)
+    } else {
+      setTimeout(() => {
+        const fieldRef = fieldRefs.current[errorFieldName];
+        if (fieldRef && scrollRef.current) {
+          if (typeof fieldRef.measure === 'function') {
+            fieldRef.measure((fx, fy, width, height, px, py) => {
+              scrollRef.current.scrollTo({ y: py, animated: true });
+            });
+          } else if (fieldRef.y !== undefined) {
+            scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
+          }
         }
-      }
     }, 300);
+  }
   };
 
   const getPlaceholder = controlType => {
@@ -3209,19 +3227,6 @@ const handleZipBasedcityStateSelect = async (item) => {
 
                             {/* type view */}
                             {isWoTypeFieldVisible && (
-                              <View
-                              style={{zIndex: zIndexHandler(getFieldLabel(
-                                    ORIGINALWOMASTERFIELDS.WOTYPE,
-                                    createworkorderUI_keys.WorkOrder_Type,
-                                  ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WOTYPE,
-                                      createworkorderUI_keys.WorkOrder_Type,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.workOrderType}
@@ -3279,24 +3284,10 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOTYPE)}
                                 />
-                              </View>
                             )}
 
                             {/* Status view */}
                             {isStatusFieldVisible && (
-                              <View
-                                style={{zIndex:zIndexHandler(getFieldLabel(
-                                    ORIGINALWOMASTERFIELDS.WOSTATUS,
-                                    createworkorderUI_keys.WorkOrder_Status,
-                                  ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WOSTATUS,
-                                      createworkorderUI_keys.WorkOrder_Status,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.status}
@@ -3354,24 +3345,10 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOSTATUS)}
                                 />
-                              </View>
                             )}
 
                             {/* calltypestatus */}
                             {isCallTypeFieldVisible && (
-                              <View
-                                style={{zIndex:zIndexHandler(getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                                      createworkorderUI_keys.WorkOrder_CallTypes,
-                                    ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                                      createworkorderUI_keys.WorkOrder_CallTypes,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.callType}
@@ -3430,7 +3407,6 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CALLTYPECODE)}
                                 />
-                              </View>
                             )}
 
                             {/* {reason view} */}
