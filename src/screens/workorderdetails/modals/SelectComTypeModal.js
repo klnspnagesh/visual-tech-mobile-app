@@ -84,7 +84,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
+                      btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.CALL}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.CALL)}
@@ -92,7 +92,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                       iconStyle={styles.iconViewStyle}
                     />
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
+                      btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.CHAT}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.CHAT)}
@@ -100,7 +100,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                       iconStyle={styles.iconViewStyle}
                     />
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
+                      btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.EMAILS}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.EMAILS)}
@@ -150,6 +150,7 @@ const styles = StyleSheet.create({
   iconViewStyle: {
     width: 15,
     height: 15,
+    marginLeft:3,
     resizeMode: 'contain',
   },
 });

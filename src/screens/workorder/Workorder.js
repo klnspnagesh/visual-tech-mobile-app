@@ -116,8 +116,8 @@ const searchFilterFunction = (text = '') => {
     setSearch(text);
     return;
   }
- 
   const searchResults = sourceList.filter(item => {
+    
     if (!item) return false;
  
     const address = item?.woAdress || {};
@@ -128,11 +128,13 @@ const searchFilterFunction = (text = '') => {
       item?.id,
       item?.description,
       item?.name,
+      item?.Customer?.name,
       address.street_1,
       address?.city || item?.city,
       address?.state || item?.state,
       address?.country || item?.country,
       address?.zip || item?.zip_code,
+      
     ];
  
     // Check normal fields
