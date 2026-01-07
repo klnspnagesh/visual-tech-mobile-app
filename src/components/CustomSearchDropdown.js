@@ -162,13 +162,14 @@ const CustomSearchDropdown = forwardRef(
               setActiveDropdownId(dropDownLabel);
               onDropDownActive(dropDownLabel);
             }}
-            // onBlur={() => {
-            //   if (value !== undefined && value !== textInput) {
+            onBlur={() => {
+              if (value !== undefined && value !== textInput) {
             //     setTextInput(value);
-            //   }
+            onItemSelect({})
+              }
             //   setActiveDropdownId(null);
             //   onDropDownActive(null);
-            // }}
+            }}
             pointerEvents="box-none"
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
