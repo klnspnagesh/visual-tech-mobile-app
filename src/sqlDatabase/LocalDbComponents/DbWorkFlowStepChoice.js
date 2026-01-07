@@ -42,7 +42,7 @@ export const localdbStepChoice = async (stepChoice) => {
     workflow_step_choice_id: item.workflow_step_choice_id ?? 0,
     response: item.response ?? '',
     contact_list: item.contact_list ?? '',
-    response_workflow_id: JSON.stringify(item.response_workflow_id ?? []),
+    response_workflow_id: JSON.stringify(item?.reference_object ?? item.response_workflow_id ?? []),
     created_by: item.created_by ?? 0,
     modified_by: item.modified_by ?? 0,
     created_date: item.created_date ?? new Date().toISOString(),
