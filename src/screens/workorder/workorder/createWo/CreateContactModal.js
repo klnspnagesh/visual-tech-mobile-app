@@ -453,8 +453,7 @@ const CreateContactModal = ({
       .then(images => { })
       .catch(error => { });
   };
-
-  useEffect(async () => {
+const setContactInfoHandler = async ()=>{
     const sponsorCountry = await getSponsorCountry()
     setCountryCode(sponsorCountry?.callingCode || '1');
     if (editContactModal === true) {
@@ -483,6 +482,9 @@ const CreateContactModal = ({
       setdescription(editData?.note ?? '');
       setThumbnail(editData?.picture ?? '');
     }
+}
+  useEffect(() => {
+  setContactInfoHandler()
   }, [
     editContactModal,
     editData?.first_name,
