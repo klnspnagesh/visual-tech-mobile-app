@@ -175,9 +175,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     } else {
       const image = isImage(AttachObj?.file_type)
       const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type)
-      const attachIndex = attachmentsFromDB?.findIndex(item => item?.reference_id == AttachObj?.reference_id)
+      const attachIndex = attachmentsFromDB?.findIndex(item => item?.id == AttachObj?.id)
       if (image) {
-        SetWoImage(attachmentsFromDB[attachIndex]);
+        SetWoImage(attachmentsFromDB[attachIndex] || AttachObj);
         setImageindex(attachIndex);
         setImageModalVisible(true);
       } else if(pdf){
