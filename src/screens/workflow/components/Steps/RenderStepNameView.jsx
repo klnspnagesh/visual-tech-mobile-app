@@ -1,5 +1,5 @@
 import React, {memo} from 'react'
-import { Text, StyleSheet } from 'react-native'
+import { Text, StyleSheet, View } from 'react-native'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
@@ -52,19 +52,25 @@ const BUFFER = width *0.02;
             {item?.type === ContentTypes.CREATESERIES && 
             (<Text style={{ color: Colors.gray10,fontSize:12}}>{' '}({completed}/{total})</Text>)
             }
-          </Text>
-          {item?.resallowCustomerView && (
+             {item?.resallowCustomerView && (
+              <View>
             <EyeIcon
               width={20}
               height={20}
-              style={styles.eyeIcon} // Space and vertical alignment
+              style={styles.eyeWrapper} // Space and vertical alignment
             />
+            </View>
           )}
+          </Text>
+         
         </>
     
     );
   };
 export default memo(RenderStepNameView)
   const styles = StyleSheet.create({
-    eyeIcon: { marginLeft: 5, alignSelf: 'center' },
+     eyeWrapper: {
+    marginLeft: 5,
+    transform: [{ translateY: 3 }],
+  },
   })
