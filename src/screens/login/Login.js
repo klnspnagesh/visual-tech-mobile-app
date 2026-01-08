@@ -140,7 +140,6 @@ const Login = ({ navigation, EsLintIssues }) => {
           ...maintenancequeries.map(executeQuery),
           ...transactionqueries.map(executeQuery),
         ];
-
         Promise.all(queryPromises).then(resolve).catch(reject);
       });
     });

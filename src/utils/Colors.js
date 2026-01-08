@@ -130,11 +130,13 @@ export const getLuminance = ({r, g, b}) => {
 };
 
 export const getContrastTextColor = hex => {
-    if (!hex || hex.length === 0) {
+  if (!hex || hex.length === 0) {
     return '#FFFFFF';
   }
 
   const rgb = hexToRgb(hex);
   const luminance = getLuminance(rgb);
+
   return luminance > 0.6 ? '#000000' : '#FFFFFF';
 };
+
