@@ -175,7 +175,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     } else {
       const image = isImage(AttachObj?.file_type)
       const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type)
-      const attachIndex = attachmentsFromDB?.findIndex(item => item?.id == AttachObj?.id)
+      const attachIndex = attachmentsFromDB?.findIndex(item => item?.id == AttachObj?.id || item?.id == AttachObj?.attachment_id)
       if (image) {
         SetWoImage(attachmentsFromDB[attachIndex] || AttachObj);
         setImageindex(attachIndex);
