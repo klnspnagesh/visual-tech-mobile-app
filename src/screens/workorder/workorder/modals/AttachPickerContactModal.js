@@ -1,6 +1,12 @@
 import React from 'react';
 import {View, Modal, Text, StyleSheet, Alert,Pressable} from 'react-native';
-import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
+import {
+  pick,
+  pickImages,
+  keepLocalCopy,
+  types,
+} from '@react-native-documents/picker';
+import { launchImageLibrary } from 'react-native-image-picker';
 import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
@@ -51,49 +57,51 @@ const openDocumentPicker = async type => {
         handleNextPageNavigation();
         break;
 
-      case PickerTypes.DOCUMENT:
-        // ✅ Only allow image files
-        res = await pick({
-          type: [types.images],
-        });
+case PickerTypes.DOCUMENT: {
+  try {
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: 1, // set >1 for multiple
+      quality: 1,
+    });
 
-        if (!res?.length) return; // user cancelled
+    if (result.didCancel) return;
 
-        const file = res[0];
+    if (result.errorCode) {
+      Alert.alert(
+        'Error',
+        result.errorMessage || 'Image picker error',
+      );
+      return;
+    }
 
-        // ✅ Create local copy for RNFS/compression
-        const [localCopy] = await keepLocalCopy({
-          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
-          destination: 'cachesDirectory',
-        });
+    console.log(result, 'launchImageLibrary result');
 
-        // --- ✅ Validation: ensure it's a valid image ---
-        const mimeType = file.type || '';
-        const extension = file.name?.split('.').pop()?.toLowerCase();
+    const asset = result.assets?.[0];
+    if (!asset?.uri) return;
 
-        const allowedExtensions = ['jpg', 'jpeg', 'png', 'heic', 'webp'];
-        const isValid =
-          mimeType.startsWith('image/') ||
-          (extension && allowedExtensions.includes(extension));
+    // Normalize file object
+    const file = {
+      uri: asset.uri,
+      name:
+        asset.fileName ??
+        `image_${Date.now()}.${asset.type?.split('/')[1] || 'jpg'}`,
+      type: asset.type || 'image/jpeg',
+      size: asset.fileSize,
+      fileCopyUri: asset.uri,
+    };
 
-        if (!isValid) {
-          Alert.alert(
-            'Unsupported file type',
-            `The selected file "${file.name}" is not an image.\n\nPlease choose a JPG, PNG, or HEIC file.`,
-          );
-          return;
-        }
-        // ✅ Upload/Store image
-        await PostAttachmentMedia(
-          {
-            ...file,
-            uri: localCopy.localUri, // for RNFS.readFile
-            fileCopyUri: localCopy.localUri, // for compression
-          },
-          companyId,
-        );
+    await PostAttachmentMedia(file, companyId);
+  } catch (error) {
+    console.error('Image picker exception:', error);
+    Alert.alert(
+      'Unexpected error',
+      'Something went wrong while selecting the image. Please try again.',
+    );
+  }
 
-        break;
+  break;
+}
 
       default:
         console.warn('Unknown picker type:', type);

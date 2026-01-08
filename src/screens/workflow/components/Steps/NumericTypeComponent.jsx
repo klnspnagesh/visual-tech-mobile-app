@@ -1345,18 +1345,18 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
-                                      keyboardType="numeric"
+                                      keyboardType='numeric'
                                       returnKeyType='done'
                                       onChangeText={text => {
-                                        const sanitized = text.replace(/[^0-9]/g, "");
+                                       const sanitized = text.replaceAll(/[^0-9.,/]/g, '');
                                         handleTextChange(sanitized.toString(), item, "");
                                       }}
                                       placeholder="Enter Value"
                                       placeholderTextColor="#CCCCCC"
                                       onBlur={() => {
                                          const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
-                                        const sanitizedText = bufferText.replace(/[^0-9]/g, "");
-                                        debouncedAddInputFunction(item, sanitizedText, "");
+                                        const sanitized = bufferText.replace(/[^0-9.,/]/g, '');
+                                        debouncedAddInputFunction(item, sanitized, "");
                                       }}
                                     />
    
@@ -1602,25 +1602,28 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           debouncedAddInputFunction(item, sanitizedText, '');
                         }}
                         onChangeText={(txt) => {
-                          const isNumberPad =
-                            item?.numeric_type !== 'General Fields' ||
-                            (item?.numeric_type === 'General Fields' &&
-                              item?.numeric_unit !== 'Text Input' &&
-                              item?.numeric_unit !== 'Email input');
+  const isNumberPad =
+    item?.numeric_type !== 'General Fields' ||
+    (item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit !== 'Text Input' &&
+      item?.numeric_unit !== 'Email input');
 
-                          const sanitizedText = isNumberPad ? (txt?.replace(/[^0-9]/g, '') ?? '') : (txt ?? '');
-                          handleTextChange(
-                            sanitizedText,
-                            item,
-                            getShorterForm(item?.numeric_type, item?.numeric_unit)
-                          );
-                        }}
+  const sanitizedText = isNumberPad
+    ? (txt?.replace(/[^0-9.,/]/g, '') ?? '')
+    : (txt ?? '');
+
+  handleTextChange(
+    sanitizedText,
+    item,
+    getShorterForm(item?.numeric_type, item?.numeric_unit)
+  );
+}}
                         value={getDisplayValue(item)}
                         keyboardType={
                           item?.numeric_type === 'General Fields' &&
                             (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
                             ? 'default'
-                            : 'number-pad'
+                            : 'numeric'
                         }
                         placeholder={
                           item?.numeric_type === 'General Fields'
