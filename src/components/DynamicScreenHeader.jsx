@@ -107,21 +107,17 @@ useEffect(() => {
         interface_number: route.params?.interfacenumber ? route.params?.interfacenumber : ""
       };
 
-      // Call API in parallel
-      await Promise.all(
-          Object.entries(cartCounter).map(([part_number, item]) => {
-
-            if(item?.isChange) {             
-              addPartToCartApi({
-                itemno:part_number,
+        for (const [part_number, item] of Object.entries(cartCounter)) {
+            if (item?.isChange) {
+              const res = await addPartToCartApi({
+                itemno: part_number,
                 qtyshipped: item.count,
                 description: item.description,
                 ...apiCommonData,
-              })
+              });
+              console.log(`Added part ${part_number}:`, res);
             }
           }
-          )
-        ); 
     } catch (err) {
       console.log(err)
     } finally {
