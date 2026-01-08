@@ -29,8 +29,9 @@ export const initialState = {
     isOpen: false,
     isLoadingOrCheck: false,
     isAddOrRemoveText: false,
+    workFlowAdding: null,
   },
-  yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false},
+  yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false, workFlowAdding:null},
   isInMemoryBoard:false,
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////

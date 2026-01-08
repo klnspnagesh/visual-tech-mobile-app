@@ -23,15 +23,14 @@ const StepNameIconsHeader = ({
       <View style={{ flex: 1, justifyContent:"center"}}>
         <RenderStepNameView item={item} />
       </View>
-
       <View style={styles.stepRightSideIcons}>
-        {(item?.type !== 'Complete Form' && statusData?.complete_status == 0) &&
+        {(item?.type !== 'Complete Form' && statusData?.complete_status !== 1) &&
           <>
             <RenderAttachmentIconButton item={item} />
             <RenderNoteIconButton item={item} />
           </>
         }
-        {statusData?.complete_status == 0 && <CheckMarakIconComponent
+        {statusData?.complete_status !== 1 && <CheckMarakIconComponent
           item={item}
           handleCheckbox={handleCheckbox}
         />}
