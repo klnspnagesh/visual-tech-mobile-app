@@ -1328,7 +1328,7 @@ const fetchFormattedPhone = async (contactList) => {
       {/* </ScrollView> */}
       </KeyboardAwareScrollView>
 
-      <CreateContactModal
+      {editContactModal && <CreateContactModal
         handleModalContact={() => {
           setEditContactModal(false);
         }}
@@ -1337,7 +1337,7 @@ const fetchFormattedPhone = async (contactList) => {
         setNewContact={setNewContact}
         editContactModal={editContactModal}
         editData={editData}
-      />
+      />}
 
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}

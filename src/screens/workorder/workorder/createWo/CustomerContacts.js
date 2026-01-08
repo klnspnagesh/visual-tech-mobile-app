@@ -265,7 +265,7 @@ try {
         )}
       />
 
-      <CreateContactModal
+    { (createContactModal || editContactModal) && <CreateContactModal
          handleModalContact={() => {
             setCreateContactModal(false);
             setEditContactModal(false);
@@ -278,7 +278,7 @@ try {
          navigation={navigation}
          handlenewPrimaryContact={createContactModal ? route?.params?.newPrimaryContact : null}
          woNo={route?.params?.woNo}
-      />
+      />}
       <View style={{ marginTop: 10 }}></View>
     </View>
   );
