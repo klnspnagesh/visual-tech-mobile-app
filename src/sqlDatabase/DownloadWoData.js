@@ -1,16 +1,15 @@
-import {InteractionManager} from 'react-native';
+import { InteractionManager } from 'react-native';
 import db from './SqliteMainDb';
-import {EventRegister} from 'react-native-event-listeners';
+import { EventRegister } from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
-  console.log(tableData,'tableDatatableData')
   const indTable = Array.isArray(tableData) ? tableData : [tableData];
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
-          for (const {tableName, objects} of indTable) {
+          for (const { tableName, objects } of indTable) {
             if (objects !== null) {
               if (
                 objects?.length &&
@@ -28,14 +27,13 @@ const insertOrReplaceBulkObjects = async tableData => {
                   sql: insertOrReplaceQuery,
                   args: Object.values(object),
                 }));
-                console.log(insertOrReplaceQuery,'queriesqueriesqueries')
                 // Execute queries in batch
                 await executeBatch(tx, queries, tableName);
               }
             }
           }
         });
-      } catch (error) {}
+      } catch (error) { }
     });
 
     return true; // Immediately return to unblock UI
@@ -67,21 +65,18 @@ const executeTransaction = callback => {
 const executeBatch = (tx, queries, tableName) => {
   return new Promise((resolve, reject) => {
     try {
-      queries.forEach(({sql, args}) => {
+      queries.forEach(({ sql, args }) => {
         tx.executeSql(
           sql,
           args,
           (tx, results) => {
-            console.log(results,'executeBatch')
           },
           (tx, error) => {
-console.log(error,'executeBatch')
           },
         );
       });
       resolve();
     } catch (error) {
-      console.log('Error in executeBatch:', error);
       reject(error);
     }
   });
