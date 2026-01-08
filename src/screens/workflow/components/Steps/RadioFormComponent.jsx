@@ -158,6 +158,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       handleYesOrNoModalData({
         isAddOrRemoveText: currentChoiceId === item.choice_result,
+        workFlowAdding: '',
       });
     }
 
@@ -166,7 +167,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
       item.automation_work_flow_ids?.length > 0
     ) {
-      handleYesOrNoModalData({ isAddOrRemoveText: true });
+      handleYesOrNoModalData({ isAddOrRemoveText: true, workFlowAdding: '' });
     }
 
     // If automation workflows exist → open modal
@@ -208,7 +209,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
         const choiceId = obj.choice_id
-        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
+        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '' });
         const choiceStepItem = await handleRadioYesNoButtonPress(
           choiceId,
           uuidNo,
@@ -234,6 +235,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               updateReqStatus?.data?.choice_result?.workflows_name,
           };
             await completeStepLevel(stepToUpdate);
+            handleYesOrNoModalData({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name});
           // item.image_required = matchedChoice?.image_required ?? item?.image_required;
           // item.note_required = matchedChoice?.note_required ?? item?.note_required;
         }
@@ -243,15 +245,14 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         ) {
           for (const id of item.automation_work_flow_ids) {
             // const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
-            const resdel = await deleteWorkFlowAsync(
+            await deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
+            const resdel =  deleteWorkFlowAsync(
               0,
               id,
               sono,
               uuidNo,
               isConnected,
             );
-
-            deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
           }
         }
 

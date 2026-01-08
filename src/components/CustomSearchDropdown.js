@@ -115,6 +115,10 @@ const CustomSearchDropdown = forwardRef(
       textInputRef.current?.blur();
       setAllowKeyboard(false);
       setFilteredData(data);
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
     };
 
     const dropDownHandler = () => {

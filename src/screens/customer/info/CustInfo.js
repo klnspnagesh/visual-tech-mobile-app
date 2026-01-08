@@ -1134,7 +1134,7 @@ const navigateToCommuncation = () => {
               tagupdate={value => tagUpdated(value)}
             />
 
-            <CreateContactModal
+            {(createContactModal || editContactModal) && <CreateContactModal
               handleModalContact={() => {
                 setCreateContactModal(false);
                 setEditContactModal(false);
@@ -1145,7 +1145,7 @@ const navigateToCommuncation = () => {
               editContactModal={editContactModal}
               editData={editData}
               navigation={navigation}
-            />
+            />}
 
             <ColorModal
               handlecolorModal={() => setColorModalVisible(false)}
