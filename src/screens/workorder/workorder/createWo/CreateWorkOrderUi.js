@@ -109,6 +109,7 @@ import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteMo
 import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
+import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 
 
 let previousDate = new Date();
@@ -2160,6 +2161,7 @@ const closeSyncErrorModal = () => {
 
 
 const handleCountrySelect = async (item) => {
+  const countryId = item?.country_id;
   setCountryTypeObj(item);
 
   setWorkOrderData(prev => ({
@@ -2184,7 +2186,15 @@ const handleCountrySelect = async (item) => {
   setdataChanged(true);
 
   try {
-    const stateList = await getStatesByCountry(item?.country_id);
+    let stateList = await getStatesByCountry(countryId);
+
+
+    if (!stateList || stateList.length === 0) {
+      await localdbAllStates(countryId);
+
+      stateList = await getStatesByCountry(countryId);
+    }
+
     setStateArry(stateList);
   } catch (e) {
   }
@@ -2212,7 +2222,14 @@ const handleStateSelect = async (item) => {
   setdataChanged(true);
 
   try {
-    const cityList = await getCitiesByStateId(item?.state_id);
+    let cityList = await getCitiesByStateId(item?.state_id);
+
+        if (!cityList || cityList?.length === 0) {
+      await localdbAllCities(item?.state_id);
+
+      cityList = await getCitiesByStateId(item?.state_id);
+    }
+
     setCityArry(cityList);
   } catch (err) {
     console.log('Error fetching cities:', err);

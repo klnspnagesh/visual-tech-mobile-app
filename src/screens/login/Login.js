@@ -67,6 +67,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { LoginTestIds } from '../../utils/AutomationTestId';
+import {localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -193,6 +194,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         localdbSponsor(),
         downloadTagsBasedOnSponsor(),
         initialBrowseData(),
+        localdbAllCountries(),
       ]);
     } catch (err) {
       throw err;

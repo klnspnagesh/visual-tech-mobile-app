@@ -355,7 +355,6 @@ paddingHorizontal:4,
     backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
-    // height: 36,
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
@@ -363,6 +362,7 @@ paddingHorizontal:4,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center',
     paddingVertical: Platform.OS === 'ios' ? 6 : 4,
+    minHeight:36
   }),
 
   dropdownItem: {
