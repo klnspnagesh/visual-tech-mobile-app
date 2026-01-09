@@ -4,8 +4,6 @@ import {
   Text,
   StyleSheet,
   TextInput,
-  ScrollView,
-  Image,
   InteractionManager,
   Platform,
   useWindowDimensions,
@@ -17,7 +15,6 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconSizes,
   JustifyContentProps,
   alignProps,
   increaseFontSize,
@@ -28,7 +25,6 @@ import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
 import EquipmentUiStyles from '../../equipment/EquipmentUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
-  createworkorderUI_keys,
   getCountryCodeFromName,
   ORIGINALCUSTOMERMASTERFIELDS,
   PREFERENCES,
@@ -37,7 +33,6 @@ import {
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
-import {WoDetailsStyles} from '../info/CustInfoStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader';
@@ -46,7 +41,7 @@ import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {getImageUri, isAtleastOneRequiredAdditionalField} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {isAtleastOneRequiredAdditionalField} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getSponsorCountry, getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
@@ -73,8 +68,9 @@ import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import CreateWoSaveDiscardModal from '../../workorder/workorder/modals/CreateWoSaveDiscardModal';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
-import { loadAllDropdownData } from '../../equipment/components/EquipDropDownAPI';
+import { getCitiesByStateId, getStatesByCountry, loadAllDropdownData } from '../../equipment/components/EquipDropDownAPI';
 import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
+import { localdbAllCities, localdbAllStates } from '../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -148,25 +144,9 @@ const CustomerEditScreen = ({route, navigation}) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
-  // --- Resolvers ---
-  const getCountryName = (field_setup, resType) => {
-    const typeObj = resType?.find(item => item?.country_name === field_setup);
-    typeObj === undefined ? setCountryTypeObj({}) : setCountryTypeObj(typeObj);
-    return typeObj?.country_name;
-  };
-  const getStateName = (field_setup, resType) => {
-    const typeObj = resType?.find(item => item?.state_name === field_setup);
-    typeObj === undefined ? setStateTypeObj({}) : setStateTypeObj(typeObj);
-    return typeObj?.state_name;
-  };
-  const getCityName = (field_setup, resType) => {
-    const typeObj = resType?.find(item => item?.city_name === field_setup);
-    typeObj === undefined ? setCityTypeObj({}) : setCityTypeObj(typeObj);
-    return typeObj?.city_name;
-  };
 
   // --- ✅ CASCADING HANDLERS WITH IN-MEMORY FILTERING ---
-  const handleCountrySelect = (item) => {
+  const handleCountrySelect = async (item) => {
     setCountryTypeObj(item);
     setCustomerData(prev => ({
       ...prev,
@@ -187,12 +167,27 @@ const CustomerEditScreen = ({route, navigation}) => {
     setdataChanged(true);
 
     // ✅ Filter states by country_id from full list
-    const filteredStates = allStatesRef.current.filter(s => s.country_id === item?.country_id);
+    // const filteredStates = allStatesRef.current.filter(s => s.country_id === item?.country_id);
+
+    try {
+        let stateList = await getStatesByCountry(item?.country_id);
+
+        if (!stateList || stateList.length === 0) {
+          await localdbAllStates(countryId);
+    
+          stateList = await getStatesByCountry(item?.country_id);
+        }
+    
+        setStateArry(stateList);
+    
+      } catch (e) {
+        console.log('Error loading states', e);
+      }
     setStateArry(filteredStates);
     setCityArry([]); // Clear cities
   };
 
-  const handleStateSelect = (item) => {
+  const handleStateSelect = async (item) => {
     setStateTypeObj(item);
     setCustomerData(prev => ({
       ...prev,
@@ -210,8 +205,25 @@ const CustomerEditScreen = ({route, navigation}) => {
     setdataChanged(true);
 
     // ✅ Filter cities by state_id from full list
-    const filteredCities = allCitiesRef.current.filter(c => c.state_id === item?.state_id);
-    setCityArry(filteredCities);
+    // const filteredCities = allCitiesRef.current.filter(c => c.state_id === item?.state_id);
+    // setCityArry(filteredCities);
+  try {
+    let cityList = await getCitiesByStateId(item?.state_id);
+
+        if (!cityList || cityList?.length === 0) {
+      await localdbAllCities(item?.state_id);
+
+      cityList = await getCitiesByStateId(item?.state_id);
+    }
+
+    setCityArry(cityList);
+  } catch (err) {
+    console.log('Error fetching cities:', err);
+  }
+
+
+
+
   };
 
   const handleCitySelect = (item) => {
