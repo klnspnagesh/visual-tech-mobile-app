@@ -288,11 +288,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
                   resolve({success: true});
                 }
               } else {
-                reject(
-                  new Error(
-                    'No work_order_workflow rows affected by deletion.',
-                  ),
-                );
+                resolve({ success: true, skipped: true })
               }
             },
             (_tx, error) => {
