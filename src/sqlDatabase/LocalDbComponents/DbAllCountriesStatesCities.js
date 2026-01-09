@@ -7,7 +7,6 @@ import insertOrReplaceBulkObjects from '../DownloadWoData';
 export const localdbAllCountries = async () => {
   try {
     const allCountries = await getCountriesAync();
-    console.log(allCountries, 'allCountriesallCountries')
     if (!allCountries?.length) {
       return;
     }
