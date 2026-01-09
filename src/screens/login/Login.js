@@ -183,10 +183,11 @@ const Login = ({ navigation, EsLintIssues }) => {
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
       InteractionManager.runAfterInteractions(()=>{
-        localdbMultiplePdfs(1);
+        // localdbMultiplePdfs(1);
         localdbMultiplePdfs(2);
       })
-      await Promise.all([              
+      await Promise.all([   
+        localdbMultiplePdfs(1),           
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
