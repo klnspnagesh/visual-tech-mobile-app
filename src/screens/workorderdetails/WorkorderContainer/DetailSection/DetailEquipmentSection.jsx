@@ -1,5 +1,5 @@
 import React, { memo, useLayoutEffect, useRef, useCallback, useMemo, useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import {
   Collapse,
   CollapseHeader,
@@ -21,18 +21,50 @@ import { EquipmentTestIds } from '../../../../utils/AutomationTestId';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { getCustomerEquipmentCount } from '../../../../services/EquipmentServices';
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
+import EquipmentCard from '../../../equipment/components/EquipmentCard';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 
 const DetailEquipmentSection = memo(({ route, navigation, id }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
-  const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
+    const {
+      serviceOrderNotes,
+      setServiceOrderNotes,
+      woDetails,
+      setWoDetails,
+      WoData,
+      setWoData,
+      WoTechinicians,
+      setWoTechinicians,
+      workOrderList,
+      setWorkOrderList,
+      getFlagForTabRender,
+      resetFlagForTabRender,
+      additionalFieldsRes,
+      setAdditionalFieldsRes,
+      contactDisplayObj,
+      setcontactDisplayObj,
+      statusData,
+      additionalContacts,
+      setAdditionalContacts,
+      woScheduledDate,
+      setwoScheduledDate,
+      workodrDetailsTags,
+      setworkodrDetailsTags,
+      selectedItem,
+      setSelectedItem,
+      showHideFields,
+      setShowHideFields
+    } = useTabData();
+  // const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-  const woDetails = workOrder?.WorkOrderDetails || {};
-  const woEquipment = woDetails?.equipment || [];
-  const statusData = woDetails?.StatusData || {};
+  // const woDetails = workOrder?.WorkOrderDetails || {};
+  console.log(woDetails, 'woDetailswoDetailswoDetails>>>>>>');
+  const woEquipment = woDetails?.equipments || [];
+  // const statusData = woDetails?.StatusData || {};
 
   
   useEffect(() => {
@@ -132,6 +164,12 @@ const DetailEquipmentSection = memo(({ route, navigation, id }) => {
     }
   };
 
+    const handlerLongClick = tag => {
+    setDeleteTagModalVisible(true);
+    SetDeleteTag(tag);
+  };
+
+
 
 
   return (
@@ -139,101 +177,101 @@ const DetailEquipmentSection = memo(({ route, navigation, id }) => {
       <Collapse
         isExpanded={!collapseStates.equipments}
         onToggle={() => toggleCollapse('equipments')}>
-        <CollapseHeader>
-          <TouchableOpacity
-            onPress={() => toggleCollapse('equipments')}
-            style={WoDetailsStyles.collapseHeaderView}>
-            <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-              <View style={WoDetailsStyles.iconTxtView}>
-                <TouchableOpacity
-                  testID='EqptList'
-                  onPress={navigateToEquipmentScreen}>
-                  <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
-                    <EquipIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
-                  </View>
-                </TouchableOpacity>
-                <View>
-                  <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                    {Strings.EQUIPMENTS}{' '}
+                  <CollapseHeader>
+                    <Pressable
+                      onPress={() => toggleCollapse('equipments')}
+                      style={WoDetailsStyles.collapseHeaderView}>
+                      <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                        <View style={WoDetailsStyles.iconTxtView}>
+                          <Pressable
+                            testID='EqptList'
+                            onPress={navigateToEquipmentScreen}>
+                            <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
+                              <EquipIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                              />
+                            </View>
+                          </Pressable>
+                          <View>
+                            <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                              {Strings.EQUIPMENTS}{' '}
                     {woEquipment &&
                       woEquipment.length > 0 &&
                       ` (${woEquipment.length})`}
-                  </Text>
-                </View>
-              </View>
-              {statusData?.complete_status == 1 ? (
-                ''
-              ) : (
-                <View style={WoDetailsStyles.eqptViewlatest}>
-                  {createEqpenable === true && (
-                    <TouchableOpacity testID={EquipmentTestIds.woEquipmentPlus}
-                      onPress={handleEquipmentNavigation}>
-                      <Icon
-                        name={Strings.ADDPLUS}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                        color={Colors.shadow}
-                        style={WoDetailsStyles.iconStyle}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </View>
-          </TouchableOpacity>
-        </CollapseHeader>
-        <CollapseBody>
-          <View style={WoDetailsStyles.searchTop}></View>
-
+                            </Text>
+                          </View>
+                        </View>
+                        {statusData?.complete_status == 1 ? (
+                          ''
+                        ) : (
+                          <View style={WoDetailsStyles.eqptViewlatest}>
+                            {createEqpenable === true && (
+                              <Pressable testID={EquipmentTestIds.woEquipmentPlus}
+                                onPress={handleEquipmentNavigation}>
+                                <Icon
+                                  name={Strings.ADDPLUS}
+                                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                                  color={Colors.shadow}
+                                  style={WoDetailsStyles.iconStyle}
+                                />
+                              </Pressable>
+                            )}
+                          </View>
+                        )}
+                      </View>
+                    </Pressable>
+                  </CollapseHeader>
+                  <CollapseBody>
+                    <View style={WoDetailsStyles.searchTop}></View>
+      
           {woDetails && woEquipment?.length > 0 ? (
-            <View>
+                      <View>
               {(woEquipment?.slice(-3) || [])
-                .reverse()
-                .map((item, index) => (
-                  <EquipmentCard
-                    key={index}
-                    item={item}
-                    index={index} woViewExpanded
-
-                    handlerLongClick={handlerLongClick}
-                    navigation={navigation}
-                    woId={sono}
-                    uId={id}
-                    route={{
-                      ...route,
-                      params: {
-                        ...route?.params,
-                        pageName: 'workorder',
-                      },
-                    }}
-                    mBoardProps={{
+                          .reverse()
+                          .map((item, index) => (
+                            <EquipmentCard
+                              key={index}
+                              item={item}
+                              index={index}
+                              woViewExpanded
+                              handlerLongClick={handlerLongClick}
+                              navigation={navigation}
+                              woId={route?.params?.sono}
+                              uId={id}
+                              route={{
+                                ...route,
+                                params: {
+                                  ...route?.params,
+                                  pageName: 'workorder',
+                                },
+                              }}
+                              mBoardProps={{
                       sono: woDetails?.id,
                       custNo: woDetails?.Customer?.id,
-                      customerName:
+                                customerName:
                         woDetails?.Customer?.name,
                       customerDesc: woDetails?.description,
-                      interfacenumber:
+                                interfacenumber:
                         woDetails?.interfacenumber,
-                      WoData: workOrder,
-                      work_order_workflow_id:
-                        route?.params?.work_order_workflow_id || 0,
-                    }}
-                    pageName={'workorder'}
-                    equipmentUpdate={equipmentUpdate}
-                    taglistupdate={value => tagUpdated(value)}
-                    deleteProp={equipmentDeleteProp?.workorder}
-                  />
-                ))}
-            </View>
-          ) : (
-            <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-              {Strings.NOEQUIPMENTS}
-            </Text>
-          )}
-        </CollapseBody>
-      </Collapse>
+                      WoData: woDetails,
+                                work_order_workflow_id:
+                                  route?.params?.work_order_workflow_id || 0,
+                              }}
+                              pageName={'workorder'}
+                              equipmentUpdate={equipmentUpdate}
+                              taglistupdate={value => tagUpdated(value)}
+                              deleteProp={equipmentDeleteProp?.workorder}
+                            />
+                          ))}
+                      </View>
+                    ) : (
+                      <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+                        {Strings.NOEQUIPMENTS}
+                      </Text>
+                    )}
+                  </CollapseBody>
+                </Collapse>
 
     </>
   );

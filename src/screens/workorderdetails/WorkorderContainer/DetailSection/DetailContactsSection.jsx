@@ -1,5 +1,5 @@
 import React, { memo, useLayoutEffect, useRef, useCallback, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
 import {
     Collapse,
     CollapseHeader,
@@ -23,9 +23,39 @@ import { deleteWoAssignment } from '../../../../sqlDatabase/LocalDbComponents/Db
 import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 
 const DetailContactsSection = memo((sono, navigation, custNo) => {
     const { fontSize, iconSize } = useFontSize();
+    const {
+            serviceOrderNotes,
+            setServiceOrderNotes,
+            woDetails,
+            setWoDetails,
+            WoData,
+            setWoData,
+            WoTechinicians,
+            setWoTechinicians,
+            workOrderList,
+            setWorkOrderList,
+            getFlagForTabRender,
+            resetFlagForTabRender,
+            additionalFieldsRes,
+            setAdditionalFieldsRes,
+            // contactDisplayObj,
+            setcontactDisplayObj,
+            statusData,
+            additionalContacts,
+            setAdditionalContacts,
+            woScheduledDate,
+            setwoScheduledDate,
+            workodrDetailsTags,
+            setworkodrDetailsTags,
+            selectedItem,
+            setSelectedItem,
+            showHideFields,
+            setShowHideFields
+          } = useTabData();
     const iconSizeValue = increaseIconSize(20, iconSize);
     const [contactDeleteItem, setContactDeleteItem] = useState({});
     const [contactDeleteModal, setContactDeleteModal] = useState(false);
@@ -34,14 +64,14 @@ const DetailContactsSection = memo((sono, navigation, custNo) => {
     const [editContactData, setEditContactData] = useState({});
     const [messageModalVisible, setMessageModalVisible] = useState(false);
     const [showMessage, setShowMessage] = useState('');
-    const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
+    // const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
     const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
     const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-    const additionalContacts = useWorkOrderDetailsStore(state => state.additionalContacts);
-    const woScheduledDate = useWorkOrderDetailsStore(state => state.woScheduledDate);
-    const woTechnicians = useWorkOrderDetailsStore(state => state.woTechnicians);
-    const setWoTechnicians = useWorkOrderDetailsStore(state => state.setWoTechnicians);
-    const woDetails = workOrder?.WorkOrderDetails || {};
+    // const additionalContacts = useWorkOrderDetailsStore(state => state.additionalContacts);
+    // const woScheduledDate = useWorkOrderDetailsStore(state => state.woScheduledDate);
+    // const woTechnicians = useWorkOrderDetailsStore(state => state.woTechnicians);
+    // const setWoTechnicians = useWorkOrderDetailsStore(state => state.setWoTechnicians);
+    // const woDetails = workOrder?.WorkOrderDetails || {};
     const contactDisplayObj = woDetails?.contact || {};
 
     const addContactHandler = () => {
@@ -163,87 +193,87 @@ const DetailContactsSection = memo((sono, navigation, custNo) => {
             <Collapse
                 isExpanded={!collapseStates.contacts}
                 onToggle={() => toggleCollapse('contacts')}>
-                <CollapseHeader>
-                    <TouchableOpacity
-                        onPress={() => toggleCollapse('contacts')}
-                        style={WoDetailsStyles.collapseHeaderView}>
-                        <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                            <View style={WoDetailsStyles.iconTxtView}>
+                        <CollapseHeader>
+                          <Pressable
+                            onPress={() => toggleCollapse('contacts')}
+                            style={WoDetailsStyles.collapseHeaderView}>
+                            <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                              <View style={WoDetailsStyles.iconTxtView}>
                                 <View style={styles.customerDetails(iconSize)}>
-                                    <PersonsIcon
-                                        height={iconSizeValue}
-                                        width={iconSizeValue}
-                                    />
+                                  <PersonsIcon
+                                    height={iconSizeValue}
+                                    width={iconSizeValue}
+                                  />
                                 </View>
-
+            
                                 <View>
-                                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                                        {Strings.CONTACTS}
-                                    </Text>
+                                  <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                                    {Strings.CONTACTS}
+                                  </Text>
                                 </View>
-                            </View>
-
-                            <TouchableOpacity
-                                onPress={addContactHandler}>
-                                <View style={WoDetailsStyles.eqptViewlatest}>
+                              </View>
+            
+                                <TouchableOpacity
+                                  onPress={addContactHandler}>
+                                  <View style={WoDetailsStyles.eqptViewlatest}>
                                     <Icon
-                                        name={Strings.ADDPLUS}
-                                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                                        color={Colors.shadow}
-                                        style={WoDetailsStyles.iconView}
+                                      name={Strings.ADDPLUS}
+                                      size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                                      color={Colors.shadow}
+                                      style={WoDetailsStyles.iconView}
                                     />
-                                </View>
-                            </TouchableOpacity>
-                            {/* )} */}
-                        </View>
-                    </TouchableOpacity>
-                </CollapseHeader>
-                <CollapseBody>
-                    <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
-                        Primary Contact:
-                    </Text>
-                    {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 &&
-                        (ContactDisplayFields.some(key => contactDisplayObj?.[key]?.trim())) ? (
-                        <View style={{ paddingHorizontal: 4 }}>
-                            <ContactCard
+                                  </View>
+                                </TouchableOpacity>
+                              {/* )} */}
+                            </View>
+                          </Pressable>
+                        </CollapseHeader>
+                          <CollapseBody>
+                            <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
+                              Primary Contact:
+                            </Text>
+                            {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 &&
+                            (ContactDisplayFields.some(key => contactDisplayObj?.[key]?.trim())) ? (
+                              <View style={{paddingHorizontal: 4}}>
+                              <ContactCard
                                 item={contactDisplayObj}
-                                size={{ avatar: 30, icon: 22 }}
+                                size={{avatar: 30,icon: 22}}
                                 // communicationEnable={communicationEnable}
                                 onPressEdit={editContactHandler}
                                 onLongPressDelete={deleteContactHandler}
                                 navigation={navigation}
                                 disabled={false}
-                            />
-                        </View>
-                    ) : (
-                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
-                                No primary contact available
+                              />
+                              </View>
+                            ) : (
+                              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                                <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
+                                  No primary contact available 
+                                </Text>
+                              </View>
+                            )}
+            
+                            <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize),{marginTop: 5}]}>
+                              {`Additional Contacts(${additionalContacts?.length})`}:
                             </Text>
-                        </View>
-                    )}
-
-                    <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
-                        {`Additional Contacts(${additionalContacts?.length})`}:
-                    </Text>
-                    {additionalContacts?.length > 0 ? (
-                        additionalContacts?.filter(item =>
-                            ContactDisplayFields.some(key => item?.[key]?.trim()))
+                            {additionalContacts?.length > 0 ? (
+                              additionalContacts?.filter(item =>
+                                ContactDisplayFields.some(key => item?.[key]?.trim()))
                             .slice(0, 3)
                             .map(item => (
-                                <RenderContactItem
-                                    key={item.contact_id}
-                                    item={item}
+                                <RenderContactItem 
+                                key={item.contact_id}
+                                  item={item}
                                 />
                             ))
-                    ) : (
-                        <View style={styles.noContactsView}>
+                        ) : (
+                          <View style={styles.noContactsView}>
                             <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
-                        </View>
-                    )}
-
-                </CollapseBody>
-            </Collapse>
+                          </View>
+                        )}
+            
+                          </CollapseBody>
+                      </Collapse>
 
 
             {contactDeleteModal && (<ContactDeleteModal

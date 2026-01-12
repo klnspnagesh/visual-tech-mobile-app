@@ -1,4 +1,4 @@
-import React, { use, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -27,13 +27,19 @@ import Colors from '../../utils/Colors';
 import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
+  EQUIPMENT,
   NOTES,
+  BOTTOM_TAB_NAVIGATION,
   Status,
+  WINDOWWIDTH,
   notesTagsTypes,
+  CREATEEQUIPMENT,
   Varaitions,
   PREFERENCES,
   ORIGINALWOMASTERFIELDS,
   getCountryCodeFromName,
+  ADDEQUIPMENT,
+  ContactDisplayFields,
 } from '../../utils/constants';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -57,6 +63,7 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
+import { useUuid } from '../../services/Uuid';
 
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -66,6 +73,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
@@ -80,10 +88,13 @@ import PhoneIcon from '../../assets/Images/phone.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import EquipIcon from '../../assets/Images/equipment.svg';
+import ClipBoardIcon from '../../assets/Images/list.svg';
+import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
 import { mapsNavigation } from '../../config/Environment';
 import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
@@ -92,12 +103,10 @@ import ContactCard from '../workorder/workorder/createWo/CustomCreateUIComponent
 import ContactDeleteModal from './modals/ContactDeleteModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
-import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import DetailInfoSection from './WorkorderContainer/DetailSection/DetailInfoSection';
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEquipmentSection';
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
-
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -123,7 +132,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = useState(false);
-  
+  const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [equipmentId, setEquipmentId] = useState('');
   const [serviceId, setServiceId] = useState('');
   const [workflowId, setWorkflowId] = useState('');
@@ -134,48 +143,40 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [DeleteTag, SetDeleteTag] = useState({});
 
   const {
-    // serviceOrderNotes,
-    // setServiceOrderNotes,
-    // woDetails,
-    // setWoDetails,
-    // WoData,
-    // setWoData,
+    serviceOrderNotes,
+    setServiceOrderNotes,
+    woDetails,
+    setWoDetails,
+    WoData,
+    setWoData,
     WoTechinicians,
-    // setWoTechnicians,
-    // workOrderList,
-    // setWorkOrderList,
+    setWoTechinicians,
+    workOrderList,
+    setWorkOrderList,
     getFlagForTabRender,
     resetFlagForTabRender,
-    // additionalFieldsRes,
-    // setAdditionalFieldsRes,
-    // contactDisplayObj,
+    additionalFieldsRes,
+    setAdditionalFieldsRes,
+    contactDisplayObj,
     setcontactDisplayObj,
-    // statusData,
-    // additionalContacts,
-    // setAdditionalContacts,
+    statusData,
+    additionalContacts,
+    setAdditionalContacts,
     woScheduledDate,
     setwoScheduledDate,
-    // workorderDetailsTags,
-    // setworkorderDetailsTags,
+    workodrDetailsTags,
+    setworkodrDetailsTags,
     selectedItem,
     setSelectedItem,
+    showHideFields,
+    setShowHideFields
   } = useTabData();
 
 
-  const setWorkOrder = useWorkOrderDetailsStore(state => state.setWorkOrder);
-  const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
-  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
-  const setShowHideFields = useWorkOrderDetailsStore(state => state.setShowHideFields);
-  const setWoTechnicians = useWorkOrderDetailsStore(state => state.setWoTechnicians);
-  const setAdditionalContacts = useWorkOrderDetailsStore(state => state.setAdditionalContacts);
-  const woDetails = workOrder?.WorkOrderDetails || {};
-  const additionalFieldsRes = woDetails?.AdditionalFields || [];
-  const contactDisplayObj = woDetails?.contact || {};
-  const statusData = woDetails?.StatusData || {};
-  const serviceOrderNotes = workOrder?.notes || [];
   const [initialLoading, setInitialLoading] = useState(false);
 
   const [additionalFields, setAdditionalFields] = useState(false);
+  const [equipList, setEquipList] = useState(0);
 
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
@@ -194,7 +195,9 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setSelectedNoteId2(noteId);
   };
 
+    const avatariconSizeValue = increaseIconSize(30, iconSize);
   const [selComTypeModal, setSelComTypeModal] = useState(false);
+  const [createEqpenable, setCreateEqpenable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
@@ -204,7 +207,31 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [editContactModal, setEditContactModal] = useState(false);
   const [editContactData, setEditContactData] = useState({});
   const scrollRef = useRef(null);
+  const rightViewRef = useRef(null);
+  const tagsViewRef = useRef(null);
+  const reasonViewRef = useRef(null);
+  const descViewRef = useRef(null);
+  const [rightEndY, setRightEndY] = useState(0);
+  const [tagsStartY, setTagsStartY] = useState(0);
+  const [reasonStartY, setReasonStartY] = useState(0);
+  const [descStartY, setDescStartY] = useState(0);
+  const isFocused = useIsFocused();
+const [expanded, setExpanded] = useState(false);
+const [showDots, setShowDots] = useState(false);
+ const containerWidth =
+    tagsStartY <= rightEndY - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
 
+  const scrollWidth = containerWidth * 0.8;
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -268,7 +295,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
     });
   };
 
-
+  const handleNewTagPush = async tag => {
+    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
+    setServiceId('');
+  };
 
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
@@ -280,11 +310,16 @@ const WorkOrderDetails = ({ route, navigation }) => {
   };
 
 
+  const handleClearAction = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+  };
 
 
   const tagUpdated = value => {
     const tagId = value?.id ? MathTruncHandler(value?.id) : MathTruncHandler(value?.tag_id);
-    const updateTagArr = workorderDetailsTags?.filter(
+    const updateTagArr = workodrDetailsTags?.filter(
       it => MathTruncHandler(it.id) !== tagId,
     );
     setworkodrDetailsTags(updateTagArr);
@@ -337,9 +372,16 @@ const WorkOrderDetails = ({ route, navigation }) => {
         name: primary?.name,
       }));
     }
-  }, [contactDisplayObj]);
+  }, [contactDisplayObj, showHideFields]);
 
-
+  const deleteTechFormDetails = async () => {
+    const removeDetailsTech = await deleteWoAssignment(techId, sono);
+    if (removeDetailsTech > 0) {
+      const deletedTech = WoTechinicians.filter(item => item.id !== techId);
+      setWoTechinicians(deletedTech);
+      setTechnicianModalVisible(false);
+    }
+  };
 
   const toggleModal = () => {
     setNoteModalVisible(!isNoteModalVisible);
@@ -357,7 +399,7 @@ const handleTechinicainData = async(res) => {
         const uniqueArray = Array.from(
           new Map(workordertechs.map(tech => [tech.technician_id, tech])).values(),
         );
-        setWoTechnicians(uniqueArray);
+        setWoTechinicians(uniqueArray);
 }
 
 const handleContactData = (res) => {
@@ -369,30 +411,55 @@ const handleContactData = (res) => {
           })
 }
 
-
-
   const getWorkOrdersDetails = useCallback(async () => {
     try {
       
 
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
-
       const parsed = JSON.parse(response[0].work_order_preferences);
       const filteredParse = parsed?.filter(item => !item?.additional);
       setShowHideFields(filteredParse);
       const additional_fields = parsed?.filter(item => item?.additional);
 
-  const serviceOrder = await getWorkorderDetailsasync(
-    sono,
-    id,
-    custNo,
-    additional_fields
-  );
+      const res = await getWorkorderDetailsasync(
+        sono,
+        id,
+        custNo,
+        additional_fields,
+      );
+      if (res) {
+        setWoData(res)
+        setWoDetails(res?.WorkOrderDetails)
+        handleTechinicainData(res)
+        handleContactData(res)
+        handleAdditionalContactsData(res)
+        getCustomerEquipmentList();
+        selectassignment()
+          setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields)
+          setWorkOrderList(res?.WorkOrderDetails?.equipments)
+          setworkodrDetailsTags(res?.WorkOrderDetails?.tags)
+          setServiceOrderNotes(res?.WorkOrderDetails?.notes)
+          setPrevStatus(res?.WorkOrderDetails?.status)
+        
 
-setWorkOrder(serviceOrder);
-handleAdditionalContactsData(serviceOrder);
-handleTechinicainData(serviceOrder);
-
+        setTimeout(() => {
+     rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+       setRightEndY(pageY + height);
+     });
+  
+     tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+       setTagsStartY(pageY);
+     });
+  
+     reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+       setReasonStartY(pageY);
+     });
+  
+     descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+       setDescStartY(pageY);
+     });
+   }, 100);
+      }
     } catch (error) {
     } finally {
       setInitialLoading(false);
@@ -478,21 +545,20 @@ handleTechinicainData(serviceOrder);
   const checkAndUpdateData = useCallback(async () => {
 
     const tabFlag = await getFlagForTabRender();
-    if (!workOrder || tabFlag) {
+    if (!WoData || tabFlag || isFocused) {
       triggerApiIfNeeded();
-    } else {
-      setInitialLoading(false);
-
     }
 
     if (tabFlag) resetFlagForTabRender();
-  }, []);
+  }, [ triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
       'communication_enable',
     );
     setCommunicationenable(communication_enable);
+    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+    setCreateEqpenable(equipment_enable);
   };
   useFocusEffect(
     useCallback(() => {
@@ -519,6 +585,9 @@ handleTechinicainData(serviceOrder);
   };
 
   const triggerApiIfNeeded = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
 
     getWorkOrdersDetails();
     setSelectedNoteId2(selectedNoteId);
@@ -552,7 +621,9 @@ handleTechinicainData(serviceOrder);
     }
   };
 
-
+  const refreshnewEquipment = _equipement => {
+    navigation.goBack();
+  };
 
 
   function mapSourceToTarget(sourceObj) {
@@ -574,26 +645,26 @@ handleTechinicainData(serviceOrder);
     };
     return targetObj;
   }
-
+  
 
 
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
   const isCustomerNameVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
-    !!woDetails?.Customer?.name;
+    !!WoData?.WorkOrderDetails?.Customer?.name;
    const isWoNameVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
-    !!woDetails?.name;
+    !!WoData?.WorkOrderDetails?.name;
   const isAddressVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
-    !!woDetails?.woAdress;
+    !!WoData?.WorkOrderDetails?.woAdress;
   const isReasonVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
-    !!woDetails?.reason?.length;
+    !!WoData?.WorkOrderDetails?.reason?.length;
   const isDescriptionVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
-    !!woDetails?.description?.length;
+    !!WoData?.WorkOrderDetails?.description?.length;
   const shouldShowWorkOrderType =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
     !!woDetails?.work_order_type;
@@ -630,11 +701,154 @@ const isFieldVisible = fieldName =>
     return dateStr;
   };
 
+  const detailsInfo = woDetails?.woAdress
+  const fullAddress = [
+    detailsInfo?.street_1,
+    detailsInfo?.street_2,
+    detailsInfo?.city,
+    detailsInfo?.state,
+    detailsInfo?.zip,
+    detailsInfo?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
+  const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
     const [orientationKey, setOrientationKey] = useState(0);
 
 
+  const handleEquipmentNavigation = () => {
+    if (workOrderList?.length > 0 || equipList > 0) {
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id: 0,
+          workorder_step_id: 0,
+          pageName: 'workorder',
+          onPressing: Strings.CURRENT_EQUIPMENT,
+        },
+      })
+    } else {
+      SubNavigation({
+        to: CREATEEQUIPMENT,
+        navigation: navigation,
+        params: {
+          equipment_id: 0,
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber:
+            route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id:
+            route?.params?.work_order_workflow_id || 0,
+          workorder_step_id: 0,
+          type: 'Add',
+          refreshnewEquipment: refreshnewEquipment,
+          pageName: route?.params?.pageName
+            ? route?.params?.pageName
+            : 'workorder',
+        },
+      });
+    }
+  };
 
+
+
+
+  const getNameInitials = (name) => {
+    if (!name) return '';
+    const nameArray = name.trim().toUpperCase().split(/\s+/);
+    if (nameArray.length > 1) {
+      // Take first letter of first two words
+      return `${nameArray[0][0]}${nameArray[1][0]}`;
+    } else {
+      // Take first two letters of single word
+      return nameArray[0].substring(0, 2);
+    }
+  };
+
+const CONTACT_SIZE = { avatar: 30 };
+
+    const RenderContactItem = React.memo(({ item }) => {
+      const handleEdit = () => handleContactEdit(item);
+      const handleDelete = () => itemToBeDeleted(item, false);
+
+      return (
+        <View style={{ paddingHorizontal: 4 }}>
+          <ContactCard
+            item={item}
+            size={CONTACT_SIZE} // memoized constant
+            communicationEnable={communicationEnable}
+            onPressEdit={handleEdit}
+            onLongPressDelete={handleDelete}
+            navigation={navigation}
+            disabled={false}
+          />
+        </View>
+      );
+    });
+
+
+  const itemToBeDeleted = (item,primaryContact) => {
+    setContactDeleteItem({
+      item: item,
+      isPrimary: primaryContact,
+    })
+    openContactDeleteModal();
+  };
+
+  const handleContactEdit = (item) => {
+    setEditContactModal(!editContactModal);
+    setEditContactData(item);
+  };
+
+  const openContactDeleteModal = () => {
+    setContactDeleteModal(true);
+  }
+
+  const closeContactDeleteModal = () => {
+    setContactDeleteModal(false);
+    setContactDeleteItem({});
+  }
+
+  const handleDeleteCustomerContact = async () => {
+    setContactDelete(true);
+    const deleteResponse = await customerContactDelete(
+      contactDeleteItem?.item?.customer_id,
+      contactDeleteItem?.item?.contact_id,
+    );
+    if (!deleteResponse?.success) {
+      setContactDeleteModal(false);
+      setContactDelete(true);
+      setMessageModalVisible(true);
+      setShowMessage(deleteResponse?.reason);
+      return;
+    }
+    await customerContactDeleteInLocalDb(
+      contactDeleteItem?.item?.customer_id,
+      contactDeleteItem?.item?.contact_id,
+    );
+    if (contactDeleteItem?.isPrimary) {
+      setcontactDisplayObj({});
+    } else {
+      setAdditionalContacts(prev =>
+        prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
+      );
+    }
+    setContactDelete(true);
+    setContactDeleteModal(false);
+  }
 
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
@@ -646,9 +860,8 @@ const isFieldVisible = fieldName =>
     if (item?.contact_id == contactDisplayObj?.contact_id) {
       setcontactDisplayObj(item);
     } else {
-      setAdditionalContacts( prevContacts =>
-        prevContacts
-        .map(contact =>
+      setAdditionalContacts(
+        additionalContacts.map(contact =>
           contact.contact_id === item.contact_id ? item : contact
         )
       );
@@ -663,7 +876,70 @@ const isFieldVisible = fieldName =>
     setDetailsExpanded(isExpanded)
   }
 
+  const navigateToCommuncation = () => {
+        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+          screen: Strings.COMMUNICATION,
+          params: {
+            ConArr: [],
+            sono: sono,
+          },
+        })
+  }
 
+  const phoneLink = async () => {
+  try {
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+    const rawPhone = WoData?.WorkOrderDetails?.Customer?.phone
+
+    if (!rawPhone) {
+      return;
+    }
+    const cleaned = rawPhone.replace(/\D/g, "");
+    const fullNumber = `tel:+${callingCode}${cleaned}`;
+
+    Linking.openURL(fullNumber);
+  } catch (error) {
+  throw new Error('Unable to make phone call');
+}
+
+};
+
+  const mapUrlHandler = () => {
+    Linking.openURL(mapUrl)
+  }
+  const memoryBoardToggleHandler = () => {
+                            setMemoryBoardPreview(!MemoryBoardPreview);
+                            setSelectedItem({
+                              ...WoData.WorkOrderDetails,
+                              type: 'WORKORDER',
+                            });
+                          
+  }
+  
+  const addMeomoryboardHandler = () => {
+      setAddMemoryBoardModalVisible(true);
+    }
+
+  const addTagHandler = () => {
+    
+  setColorModalVisible(true);
+  setServiceId(sono);
+                    
+  }
+
+  const expandImagesHandler = () => {
+    setExpanded(true)
+  }
+  const collapseImagesHandler = () => {
+    setExpanded(false)
+  }
+
+  const handleTechnicianModal = (item) => {
+    setTechnicianModalVisible(true);
+    setTechName(item?.name);
+    setTechId(item.id);                          
+  }
 
   const toggleContactExpand = (isExpanded) => {
     setContactsExpanded(isExpanded)
@@ -673,6 +949,27 @@ const isFieldVisible = fieldName =>
     funExpand(Strings.CONTACTS)
   }
 
+  const addContactHandler = () => {
+       SubNavigation({
+                          to: 'CustomerContacts',
+                          navigation: navigation,
+                          customerIdforContact: route?.params?.custNo,
+                          params: {
+                            // getContactFromStorage,
+                            customerIdforContact: route?.params?.custNo,
+                            newPrimaryContact: handleNewPrimaryContact,
+                            woNo: sono
+                          },
+                        });
+  }
+
+  const editContactHandler = () => {
+    handleContactEdit(contactDisplayObj)
+  }
+
+  const deleteContactHandler = () => {
+      itemToBeDeleted(contactDisplayObj, true)
+  }
 
   const equipmentExpandHandler = () => {
     funExpand(Strings.WODETAILSEQUIPMENTS)
@@ -729,7 +1026,7 @@ const isFieldVisible = fieldName =>
             statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
           <DetailInfoSection sono={sono} customerName ={customerName} navigation={navigation} />
-      
+
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} />}
           <AdditionalFields
             additionalFields={additionalFields}
