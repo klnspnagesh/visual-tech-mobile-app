@@ -3,13 +3,13 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   StyleSheet,
   TextInput,
   Alert,
   Platform,
   Keyboard,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 import {
@@ -279,7 +279,7 @@ const AddMemoryBoardNote = ({
 
                 {/* Buttons */}
                 <View style={styles.buttons}>
-                  <TouchableOpacity style={styles.cancelButton}
+                  <Pressable style={styles.cancelButton}
                     onPress={handleCancelButton}
                   >
                     <View style={styles.closeSaveBtn}>
@@ -289,9 +289,9 @@ const AddMemoryBoardNote = ({
                         height={iconSizeValue}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.saveButton}
                     onPress={async () => {
                       const uuidNo = await generateUuidGlobal();
@@ -317,7 +317,7 @@ const AddMemoryBoardNote = ({
                         </>
                       )}
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </View>
@@ -330,6 +330,8 @@ const AddMemoryBoardNote = ({
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
         />
         )}
       </Modal>

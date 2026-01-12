@@ -1,25 +1,27 @@
-import { View, Text, TouchableOpacity, Keyboard, StyleSheet, Alert, InteractionManager } from 'react-native'
-import React, { useCallback, useEffect, useState } from 'react'
+import { View, Text, Pressable, Keyboard, StyleSheet, InteractionManager } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'react-native-simple-radio-button';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
-import { ContentTypes, Varaitions } from '../../../../utils/constants';
+import { Varaitions } from '../../../../utils/constants';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { automationWorkflowsApiCall, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
+import {  deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, woFlowResponse } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
-import db from '../../../../sqlDatabase/SqliteMainDb';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
+import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -28,14 +30,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const { fontSize } = useFontSize()
   const isConnected = useIsConnected();
   const {
-    setworkflows,
-    workflows,
     handleRemovedWorkflowData,
     handleYesOrNoModalData,
     setExpandedSteps,
     expandedSteps,
   } = useTabData();
-  
+    const statusData = useWorkflowUIStore((state) => state.statusData);
+  const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
   useEffect(() => {
     if(item?.step_choice?.length > 0) {
       const result = item.step_choice.find((obj)=> obj.choice_id === item?.choice_result)
@@ -47,7 +48,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     }
   }, [
     item?.choice_result
-
   ]);
 
     const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
@@ -111,6 +111,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         } else {
           stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
         }
+        await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
         // item.step_complete = stepComplete;
         if (isDropdown && !isSyncApi) {
           stepUpdate = {...stepUpdate, step_complete: stepComplete};
@@ -120,30 +121,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             step_complete: stepComplete,
           });
         }
-        await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
   
-  
-        const allowStepContent =
-          stepUpdate?.type == ContentTypes.YESNO ||
-          stepUpdate?.type == ContentTypes.MULTIPLECHOICE;
-        if (!allowStepContent) {
-          UpdateWorkorderstep({
-            workorder_step_id: stepUpdate.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: stepUpdate.work_order_workflow_id,
-            content_note: contentNote,
-            choice_result: choiceResult,
-            uuid_id: uuidNO,
-          });
-          await updateLocalDbWorkOrderStep(
-            stepUpdate?.workorder_step_id,
-            contentNote,
-            choiceResult,
-            isConnected,
-          );
-        }
         if (
-          allowStepContent &&
           isSyncApi &&
           (stepUpdate?.automation_work_flow_ids == null ||
             stepUpdate.automation_work_flow_ids.length === 0)
@@ -160,7 +139,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             stepUpdate?.workorder_step_id,
             '',
             choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
-            isConnected,
           );
         }
         const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
@@ -180,6 +158,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       handleYesOrNoModalData({
         isAddOrRemoveText: currentChoiceId === item.choice_result,
+        workFlowAdding: '',
       });
     }
 
@@ -188,7 +167,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
       item.automation_work_flow_ids?.length > 0
     ) {
-      handleYesOrNoModalData({ isAddOrRemoveText: true });
+      handleYesOrNoModalData({ isAddOrRemoveText: true, workFlowAdding: '' });
     }
 
     // If automation workflows exist → open modal
@@ -229,9 +208,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
-        let allWfls = null;
         const choiceId = obj.choice_id
-        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
+        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '' });
         const choiceStepItem = await handleRadioYesNoButtonPress(
           choiceId,
           uuidNo,
@@ -256,34 +234,25 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             automation_workflows_name:
               updateReqStatus?.data?.choice_result?.workflows_name,
           };
-          allWfls = await completeStepLevel(stepToUpdate);
+            await completeStepLevel(stepToUpdate);
+            handleYesOrNoModalData({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name});
           // item.image_required = matchedChoice?.image_required ?? item?.image_required;
           // item.note_required = matchedChoice?.note_required ?? item?.note_required;
         }
-        let updatedWorkflows =
-          Array.isArray(allWfls) && allWfls.length > 0
-            ? allWfls
-            : [...workflows];
         if (
           item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
             // const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
-            updatedWorkflows = updatedWorkflows.filter(
-              wf =>
-                MathTruncHandler(wf.work_order_workflow_id).toString() !==
-                MathTruncHandler(id).toString(),
-            );
-            const resdel = await deleteWorkFlowAsync(
+            await deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
+            const resdel =  deleteWorkFlowAsync(
               0,
               id,
               sono,
               uuidNo,
               isConnected,
             );
-
-            deleteWorkorderWorkflowBasedOnId(id, 0, false);
           }
         }
 
@@ -291,41 +260,17 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           updateReqStatus,
           item,
         );
-        const mergedWorkflows = [
-          ...updatedWorkflows,
-          ...(insertWorkFlowForYesData?.result?.updatedWorkflows || []),
-        ];
-        const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
-
-        // Build a lookup map for faster access (O(1))
-        const updatedMap = new Map(
-          updated.map(MapItem => [
-            Number(MapItem.work_order_workflow_id),
-            MapItem.line_number,
-          ]),
-        );
-
-        const finalWorkflows = mergedWorkflows.map(workflowItem => ({
-          ...workflowItem,
-          line_number:
-            updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
-            workflowItem.line_number,
-        }));
-
-        let initialExpandedSteps = { ...expandedSteps };
-        finalWorkflows?.forEach(workflow => {
-          workflow?.Workflows_steps?.forEach(step => {
-            if (step?.children?.length > 0) {
-              initialExpandedSteps[step.workorder_step_id] = true;
-            }
-          });
+        
+        const newWorkflowIds = insertWorkFlowForYesData?.newWFData?.map(wf => wf.newWorkflowId) || [];
+        const removeIds = item.automation_work_flow_ids || [];
+        await batchUpdateWorkflows({
+          sono,
+          newWorkflowIds,
+          preNotesEdit: {},
+          combinedLineData: [],
+          removeIds
         });
-        await saveUserInLocalStorageAsync(
-          initialExpandedSteps,
-          'expandedSteps',
-        );
-        setExpandedSteps(initialExpandedSteps);
-        setworkflows(finalWorkflows);
+
         handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
       } else {
@@ -358,7 +303,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         choice_result: item?.choice_result || null,
       };
       if (!isConnected) return;
-      const response = await automationWorkflowsApiCall(request_body);
+      const response = await UpdateWorkorderstep(request_body);
 
       return response;
     } catch (err) {
@@ -376,7 +321,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
-            isConnected,
           );
           await bulkUpdateUsers(response?.updated_workflows);
           // item.automation_work_flow_ids =
@@ -387,7 +331,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
           );
-          return { result, updatedWorkflows: response?.updated_workflows };
+          return { updatedWorkflows: response?.updated_workflows , newWFData: result?.results};
         }
       } else {
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -406,13 +350,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         await Promise.all(
           result?.workflowData.map(async workflowData => {
             try {
-              const addedWorkflow = await woFlowResponse(
+              const addedWorkflow = await fetchSingleNormalizedWorkflow(
                 sono,
                 workflowData?.work_order_workflow_id,
               );
-              if (addedWorkflow?.length > 0) {
-                updatedWorkflows.push(addedWorkflow[0]);
-              }
             } catch (err) {
               console.error('Offline workflow error:', err);
             }
@@ -429,9 +370,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       formHorizontal={false}
       animation={true}
       style={WorkFlowStyles.topview}>
-      {item.step_choice.map((obj, i) => (
-        <TouchableOpacity
+      {item?.step_choice.map((obj, i) => (
+        <Pressable
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
+          disabled= {statusData?.complete_status == 1}
           onPress={() => {
                   handleChangeRadioEventsInAutomation(obj, item);
           }}>
@@ -466,7 +408,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               </Text>
             </RadioButton>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       ))}
     </RadioForm>)
   } else {
@@ -475,15 +417,14 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       formHorizontal={true}
       animation={true}
       style={WorkFlowStyles.topradio}>
-      {item.step_choice
+      {[...(item?.step_choice || [])]
         .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
         .map((obj, i) => (
-          <TouchableOpacity
+          <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
-            onPress={() => {
-               handleChangeRadioEventsInAutomation(obj, item);
-            }}
-            >
+            onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+            disabled= {statusData?.complete_status == 1}
+          >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
               <RadioButton labelVertical={true} >
                 <RadioButtonInput
@@ -528,7 +469,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
                 )}
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         ))}
     </RadioForm>
   )

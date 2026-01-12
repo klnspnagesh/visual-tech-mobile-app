@@ -77,16 +77,22 @@
 // };
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../utils/constants';
+import { getChildrenStepCompletionList } from './components/utils/WFDbUtils/woFlowDbUtils';
+import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 
 export const checkStepRules = ({
   item,
-  flag,
-  replaceWorkflowStep,
-  it,
   autoCheck,
-  isConnected,
 }) => {
-  
+  let Equipments = [];
+
+  // ⚡ Lazy-load store ONLY if needed
+  if (item.type === ContentTypes.CREATEEQUIPMENT) {
+    const workflowsById = useWorkflowDataStore.getState().workflowsById;
+    Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
+  }
+
+
   const choiceId = item?.choice_result
   const matchedChoice = item?.step_choice.find(
   (item) => item.choice_id === choiceId)
@@ -97,14 +103,12 @@ export const checkStepRules = ({
     (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item.image_required === true || item.image_required === 1;
 
   // Helper function to recursively check children
-  const areChildrenValid = children => {
-    const childrenStepCheck = children.every(
+  const areChildrenValid = async childrenIds => {
+
+    const allChildValid = await getChildrenStepCompletionList(childrenIds);
+    const childrenStepCheck = allChildValid.every(
       child => child.step_complete === 1,
     );
-
-    // updateStepComplete(item?.workorder_step_id, !childrenStepCheck);
-    // item.step_complete = childrenStepCheck ? 1 : 0;
-
     return childrenStepCheck;
   };
 
@@ -113,16 +117,20 @@ export const checkStepRules = ({
     ? item.notes?.workorder_workflow_step_notes?.length > 0
     : true;
 
-  const isImageValid = imageRequired ? item.attachment_list?.length > 0 : true;
+  const isFormValid = item.attachment_list?.some(att =>
+    att?.attachment_name?.toLowerCase().endsWith('.pdf') ||
+    att?.filename?.toLowerCase().endsWith('.pdf')
+  );
 
+  const isImageValid = imageRequired ? item.attachment_list?.length > 0 : true;
   // Content validity check based on item type
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note) ||
     (item.type === ContentTypes.CREATEEQUIPMENT &&
-      it?.Equipments?.length > 0) ||
+      Equipments?.length > 0) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
-    (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
+    (item.type === ContentTypes.COMPLETEFORM && isFormValid ) ||
     (item.type === ContentTypes.CREATESERIES && isImageValid && isNoteValid) ||
     (item.type === ContentTypes.TABLE &&
       item.attachment_list?.length > 0 &&
@@ -143,15 +151,12 @@ export const checkStepRules = ({
   // Step is required and all validations pass
   if (stepRequired) {
     if (isNoteValid && isImageValid && isContentValid) {
-      if (flag) {
         if (
           item.type === ContentTypes.CREATESERIES &&
-          item.children?.length > 0
+          item.childrenIds.length > 0
         ) {
-          return areChildrenValid(item.children);
+          return areChildrenValid(item.childrenIds);
         }
-        replaceWorkflowStep(it, item);
-      }
       return true;
     }
   }
@@ -163,8 +168,8 @@ export const checkStepRules = ({
 
   // Step not required, but notes or images are required and valid
   if (!stepRequired && isNoteValid && isImageValid  && isContentValid) {
-    if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
-      return areChildrenValid(item.children);
+    if (item?.type === ContentTypes.CREATESERIES && item?.childrenIds.length > 0) {
+      return areChildrenValid(item.childrenIds);
     }
     if (autoCheck) {
       return true;

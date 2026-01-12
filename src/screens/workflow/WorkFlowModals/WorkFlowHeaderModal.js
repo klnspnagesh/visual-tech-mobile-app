@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable
 } from 'react-native';
 import {
   ModalPositions,
@@ -17,7 +17,7 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
-import {Status, TAGSEARCH} from '../../../utils/constants';
+import {ORIGINALWOMASTERFIELDS, Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
@@ -38,6 +38,7 @@ import RequiredIcon from '../../../assets/Images/Required.svg';
 import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -49,6 +50,7 @@ const WorkFlowHeaderModal = ({
   handleNewStatusPush,
   EsLintIssues,
   title,
+  showHideFields,
 }) => {
   let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
@@ -64,6 +66,8 @@ const WorkFlowHeaderModal = ({
   const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = useState('');
   const [sharingModal, setSharingModal] = useState(false);
+  const statusPreference =
+          showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   EsLintIssues && handleClick;
   const handleClick = () => {
     handleWorkFlowHeaderModal();
@@ -113,6 +117,7 @@ const WorkFlowHeaderModal = ({
     const User = await getUserFromStorageAsync('EmpID');
     const Password = await getUserFromStorageAsync('pswd');
     const company =await getUserFromStorageAsync('companyId')
+    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
     const secretKeyforPin = secretKeys.secretPin;
 
@@ -129,9 +134,12 @@ const WorkFlowHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
     const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
+          const enabledTraining =
+     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+
     const Url =
       Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${company}/1`;
+      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
 
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
@@ -145,51 +153,45 @@ const WorkFlowHeaderModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleWorkflowHeaderCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleWorkFlowHeaderModal}
           style={ToggleSwitchStyles.wfHeadermodalfirst}>
           <View style={ToggleSwitchStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
-                <View
-                  pointerEvents={
-                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
-                  }>
-                  <TouchableOpacity onPress={handleUpdateStatus}>
-                    <View style={ToggleSwitchStyles.headerModal}>
-                      <View>
-                        {JobStatusValue === Status.COMPLETED ? (
-                          <GreytatusIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        ) : (
-                          <StatusIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        )}
-                      </View>
+                {statusPreference?.view &&
+                  (
+                    <View
+                      pointerEvents={
+                        (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
+                      }>
+                      <Pressable onPress={handleUpdateStatus}
+                        style={{ opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1 }}
+                      >
+                        <View style={ToggleSwitchStyles.headerModal}>
+                          <View>
+                            <StatusIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                            />
+                          </View>
 
-                      <Text
-                        style={
-                          JobStatusValue === Status.COMPLETED
-                            ? ToggleSwitchStyles.sharetxtNext(fontSize)
-                            : styles.shareText(fontSize)
-                        }>
-                        Update Status
-                      </Text>
+                          <Text style={styles.shareText(fontSize)}>
+                            Update Status
+                          </Text>
+                        </View>
+                      </Pressable>
                     </View>
-                  </TouchableOpacity>
-                </View>
+                  )
+                }
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={
-                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
+                    JobStatusValue?.complete_status == 1 ? 'none' : 'auto'
                   }>
-                  <TouchableOpacity
+                  <Pressable
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
@@ -202,13 +204,13 @@ const WorkFlowHeaderModal = ({
                         ? 'Enable Instructions'
                         : 'Disable Instructions'}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
-                  pointerEvents={JobStatusValue === Status.COMPLETED ? 'none' : 'auto'}>
-                  <TouchableOpacity
+                  pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
+                  <Pressable
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
 
@@ -241,13 +243,13 @@ const WorkFlowHeaderModal = ({
                           ? 'Show All Steps'
                           : 'Show Required Steps'}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
 
 
              
 
-                <TouchableOpacity
+                <Pressable
                   onPress={() => {
                     shareOptionModalFun(item);
                     handleWorkFlowHeaderModal();
@@ -256,9 +258,9 @@ const WorkFlowHeaderModal = ({
                     <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={styles.shareText(fontSize)}>Share</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
 
-                <TouchableOpacity
+                <Pressable
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
@@ -275,11 +277,11 @@ const WorkFlowHeaderModal = ({
 
                     <Text style={styles.shareText(fontSize)}>Search</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* <AddWorkFlowModal
         handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
@@ -289,15 +291,15 @@ const WorkFlowHeaderModal = ({
         route={route}
       /> */}
       </Modal>
-      <WoStatusUpdateModal
+      {workFlowStatusModalVisible && <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
-        status={route?.jobStatus}
+        status={status?.status}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
+      />}
       <SharingOptionsModal
         visible={sharingModal}
         close={() => setSharingModal(false)}

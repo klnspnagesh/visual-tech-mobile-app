@@ -3,6 +3,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
+  CUSTOMER_SEARCH_API_KEY_MAP,
   notesTagsTypes,
   TOKEN,
 } from '../utils/constants';
@@ -63,19 +64,22 @@ export const getCustomersOnlineAsync = async () => {
   }
 };
 
-export const getAllCustomersList = async (custName) => {
+export const getAllCustomersList = async (
+  custName = '',
+  pageNo = 1,
+  pageSize = 30,
+) => {
   try {
-
     const token = await getUserFromStorageAsync(TOKEN);
 
     const inputObj = {
-      custnameOrId: custName ? custName : "",
-      tags: "",
-      city: "",
-      contact: "",
-      page_no: 1,
-      count: 2000,
-    }
+      custnameOrId: custName,
+      tags: '',
+      city: '',
+      contact: '',
+      page_no: pageNo,   // ✅ dynamic page number
+      count: pageSize,   // ✅ load 30 every time
+    };
 
     const response = await fetch(
       `${Environment.middleWareUrl}/VTSCustomer/GetCustomersList`,
@@ -86,7 +90,7 @@ export const getAllCustomersList = async (custName) => {
           Accept: ACCEPT,
           Authorization: `${BEARER_VALUE} ${token}`,
         },
-        body : JSON.stringify(inputObj)
+        body: JSON.stringify(inputObj),
       },
     );
 
@@ -98,9 +102,89 @@ export const getAllCustomersList = async (custName) => {
     }
 
     const resJson = await response.json();
+
     return resJson;
   } catch (error) {
     console.error('getAllCustomersList error:', error);
+    throw error;
+  }
+};
+
+export const getAllCustomersSearch = async (
+  value,
+  searchType,
+  pageNo = 1,
+  pageSize = 30,
+) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+ 
+    const apiObj = {
+      customer_no: '',
+      customer_name: '',
+      customer_address: '',
+      customer_phone: '',
+      email: '',
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(searchType && {
+        [CUSTOMER_SEARCH_API_KEY_MAP[searchType]]: value,
+      }),
+    };
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/searchcustomer`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body: JSON.stringify(apiObj),
+      },
+    );
+ 
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch customers: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getAllCustomersSearch error:', error);
+    throw error;
+  }
+};
+
+export const getAllCustomersCount = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/customer/count`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch customer count: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson?.customerscount || 0;
+  } catch (error) {
+    console.error('getAllCustomersCount error:', error);
     throw error;
   }
 };
@@ -1505,3 +1589,80 @@ export const customerCommonDataDownload = async (item) => {
     throw error;
   }
 };
+
+export const customerInsertInLocalServer = async (item) => {
+  try {
+    if (!item) {
+      throw new Error('Customer ID is required');
+    }
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/add/update/customer`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body: JSON.stringify(item),
+      },
+    );
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch contacts: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const customerContactDelete = async (custId,contactId) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    const url =
+      Environment.ninePackUrl + `/customer/delete/customer/${custId}/contact/${contactId}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.DELETE,
+      headers: headers,
+    });
+
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const customerContactDeleteInLocalDb = async (custId, contactId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM contact WHERE customer_id = ? AND contact_id = ?`,
+        [custId, contactId],
+        (_tx, result) => {
+
+          if (result.rowsAffected > 0) {
+            resolve(true);   // delete success
+          } else {
+            resolve(false);  // record not found
+          }
+        },
+        error => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+

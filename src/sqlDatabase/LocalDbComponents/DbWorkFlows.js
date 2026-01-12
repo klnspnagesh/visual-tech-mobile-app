@@ -6,7 +6,7 @@ import {
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
 import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 
 export const insertWorkFlowlistFn = async (workflows) => {
   let workflowRes = {};
@@ -260,7 +260,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
   work_order_workflow_id,
   equipId,
   setWorkOrderList,
-  sono,
+  sono
 ) => {
   try {
     return await new Promise((resolve, reject) => {
@@ -268,7 +268,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
         tx => {
           tx.executeSql(
             'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
-            [MathTruncHandler(work_order_workflow_id)],
+            [MathTruncStringHandler(work_order_workflow_id)],
             async (_tx, result) => {
               if (result.rowsAffected > 0) {
                 if (equipId > 0) {
@@ -277,11 +277,8 @@ export const deleteWorkorderWorkflowBasedOnId = async (
                     deleteWorkflowEquipFun(
                       equipId,
                       work_order_workflow_id,
-                      null,
                       setWorkOrderList,
-                      null,
-                      null,
-                      null,
+                      sono
                     );
                     resolve({success: true});
                   } catch (equipErr) {
@@ -291,11 +288,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
                   resolve({success: true});
                 }
               } else {
-                reject(
-                  new Error(
-                    'No work_order_workflow rows affected by deletion.',
-                  ),
-                );
+                resolve({ success: true, skipped: true })
               }
             },
             (_tx, error) => {

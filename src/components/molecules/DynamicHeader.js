@@ -2,7 +2,6 @@ import React, {useState,useEffect} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Pressable,
   Alert,
@@ -18,7 +17,6 @@ import {
   IconSizes,
   IconNames,
   AttachmentDimensions,
-  SearchDimensions,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -30,7 +28,6 @@ import {
   DYNAMICHEADER,
   WINDOWWIDTH,
   Status,
-  Varaitions,
   notesTagsTypes,
   TOP_CUST_TABS_NAVIGATION,
   DocumentPickerTabs,
@@ -43,7 +40,7 @@ import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
-import {useIsFocused} from '@react-navigation/native';
+import {StackActions, useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 import {EventRegister} from 'react-native-event-listeners';
@@ -67,22 +64,26 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
-
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from '../organisms/DataSyncModal';
+import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 const DynamicHeader = ({
   route,
   navigation,
-
   title,
   handleWoStatusFun,
-  
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
+  const {woDetails,setWoDetails,showHideFields} = useTabData();
+  const setStatusData = useWorkflowUIStore(state => state.setStatusData);
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
@@ -90,14 +91,15 @@ const DynamicHeader = ({
   const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
   const [cameraModalVisible, setcameraModalVisible] = useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] = useState(false);
-  const [statusData, setStatusData] = useState('');
   const [cameraLoading, setcameraLoading] = useState(false);
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState(route?.woName)
-
+  const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
+   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+ 
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
@@ -117,9 +119,10 @@ const DynamicHeader = ({
             for (let i = 0; i < results.rows.length; i++) {
               statusData.push(results.rows.item(i));
             }
-            setStatusData(statusData[0]?.color);
+            setStatusData(statusData[0]);
+            setWoDetails({...woDetails, status: statusData[0]?.status})
           } else {
-            setStatusData('');
+            setStatusData({});
           }
         },
         (_, error) => {
@@ -130,10 +133,19 @@ const DynamicHeader = ({
     });
   };
 
-useEffect(() => {
-    getStatusData(route?.jobStatus);
+  useEffect(() => {
+    getStatusData(woDetails?.status || route?.jobStatus);
     fetchWoName(route?.interfacenumber || route?.sono);
-  }, [route?.jobStatus]);
+    const listener = EventRegister.addEventListener(
+      'Wo status change',
+      (updatedStatus) => {
+        getStatusData(updatedStatus);
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, [route,woDetails?.status]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -161,7 +173,8 @@ useEffect(() => {
   };
 
   const expandAllWorkOrderDetailsHandle = async () => {
-    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', true);
+    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', detailsFieldsExpand);
+    setDetailsFieldsExpand(!detailsFieldsExpand)
   };
     const expandAllMediaHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_MEDIA', true);
@@ -424,8 +437,6 @@ useEffect(() => {
 const getTitleConfig = () => {
   const interfaceNumber = `${route?.interfacenumber ? route?.interfacenumber : route?.sono}`;
   const woName = workOrderName ?? '';
-  const maxPrefixLength = 15; // Tweak as needed
-
   let onPressHandler = null;
 
   switch (title) {
@@ -447,16 +458,11 @@ const getTitleConfig = () => {
 
   // Build prefix: use woName if available, else fallback
   const rawPrefix =  woName  || `${Strings.WORKORDER4}`;
-  // Truncate prefix if needed
-  const truncatedPrefix =
-    rawPrefix.length > maxPrefixLength
-      ? `${rawPrefix.substring(0, maxPrefixLength)}...`
-      : rawPrefix;
 
   return {
     onPress: onPressHandler,
-    labelPrefix:` ${truncatedPrefix} #`,
-    labelSuffix: interfaceNumber,
+    labelPrefix:` ${rawPrefix}`,
+    labelSuffix: `#${interfaceNumber}`,
   };
 };
   const fetchWoName = async (interfaceNumber) => {
@@ -501,34 +507,41 @@ const navigateToCustomerScreen = () => {
 
   const RenderTitleAction = () => {
 
-    if (route?.jobStatus === Status.COMPLETED) return <View />;
+    if (statusData?.complete_status == 1) return <View />;
 
     switch (title) {
       case Strings.WODETAIL:
         return (
           <View style={styles.buttonContainerStyle}>
-            <TouchableOpacity testID={WorkOrderTestIds.WoEdit} onPress={navigateToEditWorkOrderHandler}>
+            <Pressable      
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+            testID={WorkOrderTestIds.WoEdit}
+             onPress={navigateToEditWorkOrderHandler}
+             >
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 style={styles.ellipsStyle(iconSize)} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         );
 
       case Strings.MEDIACENTER2:
         return (
           <View style={styles.buttonContainerStyle}>
-            <TouchableOpacity testID={WorkOrderTestIds.woHeaderAttachmentAddIcon} onPress={handleAttachModal}>
+            <Pressable
+             hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+             testID={WorkOrderTestIds.woHeaderAttachmentAddIcon}
+              onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         );
       
       case Strings.WORKFLOW:
         return (
            <View
-              pointerEvents={route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'}
-              style={{ opacity: route?.jobStatus === Status.COMPLETED ? 0.5 : 1 }}>
-              <TouchableOpacity
+              pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}
+              style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
+              <Pressable
                 testID={WorkflowsTestIds.addWorkflowsButton}
                 onPress={navigateToAddWorkflowScreen}
                 style={{ paddingRight: 7 }}>
@@ -538,10 +551,10 @@ const navigateToCustomerScreen = () => {
                   color={Colors.shadow}
                   style={styles.filterMain(
                     iconSize,
-                    route?.jobStatus === Status.COMPLETED
+                    statusData?.complete_status == 1
                   )}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
         )
 
@@ -552,101 +565,79 @@ const navigateToCustomerScreen = () => {
 
 
  const backNavigationHandler = () => {
-    if (route.screen === Strings.CUSTOMER) {
-                navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
-                  screen: 'Work Orders',
-                  custItem: route?.route?.custItem || route?.route?.custNo,
-                  wonum: route?.route?.wonum || route?.route?.sono,
-                  status: route?.route?.status,
-                  interfacenumber:
-                    route?.route?.interfacenumber ||
-                    route?.route?.interface_number,
-                  custName: route?.route?.custName,
-                  params: {
-                    screen: 'Work Orders',
-                    custItem: route?.route?.custItem || route?.route?.custNo,
-                    wonum: route?.route?.wonum || route?.route?.sono,
-                    status: route?.route?.status,
-                    interfacenumber:
-                      route?.route?.interfacenumber ||
-                      route?.route?.interface_number,
-                    custName: route?.route?.custName,
-                    from_screen: route?.from_screen,
-                    woName: route?.woName || ''
-                  },
-                  navigation: navigation,
-                });
-              } else if (route.screen === Strings.EQUIPMENT_WORKORDERS) {
-                SubNavigation({
-                  to: Strings.TOP_EQUIP_TABS_NAVIGATION,
-                  navigation: navigation,
-                  params: {
-                    screen: 'Work Orders',
-                    custItem: route?.route?.custNo || route?.route?.custItem,
-                    equipmentName: route?.route?.equipmentName,
-                    equipmentId: route?.route?.equipmentId,
-                    id: route?.route?.id,
-                    route: {...route?.route, screen: ''},
-                    equipObj: route?.route?.equipObj,
-                    editable: false,
-                    sono: route?.route?.sono,
-                    pageName: route?.route?.pageName,
-                    from_screen: route?.from_screen,
-                    interfacenumber: route?.route?.interfacenumber,
-                    customerDesc: route?.route?.customerDesc,
-                    jobStatus: route?.route?.status,
-                    custName: route?.route?.custName,
-                  },
-                });
-              } else {
-                navigation.navigate('BottomtabsNavigation', {
-                  screen: 'work order',
-                  params: {},
-                  navigation: navigation,
-                });
-              }
+   navigation.dispatch(StackActions.popToTop());
   }
-  
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <>
+    <View>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
-          <TouchableOpacity 
-            testID='WoDetails'
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-            onPress={backNavigationHandler}>
+            <Pressable
+              testID='WoDetails'
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              onPress={backNavigationHandler}
+              style={({ pressed }) => [
+                {
+                  opacity: pressed ? 0.5 : 1,   // 🔥 opacity effect
+                }
+              ]}
+            >
             <ArrowIcon width={28} height={28} />
-          </TouchableOpacity>
+          </Pressable>
+            {!isConnected && <CommonSyncIcon
+              SyncErrorMsgModal={handleSyncPress}
+            />}   
         </View>
-        <View style={styles.titileView}>    
-        {config && (
-          <TouchableOpacity testID={WorkOrderTestIds.woNameOnHeader} onPress={config.onPress}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.titleColor(fontSize, orientation),
-                  { flexShrink: 1 },
-                ]}
-              >
-                {config.labelPrefix}
-              </Text>
-              <Text
-                style={[
-                  styles.titleColor(fontSize, orientation)
-                ]}
-              >
-                {config.labelSuffix}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
-        </View>
-        <View style={styles.filterMainTop}>   
+         
+        <View style={styles.titileView}> 
+         
+   {config && (
+  <Pressable
+    testID={WorkOrderTestIds.woNameOnHeader}
+    onPress={config.onPress}
+    style={styles.mainNameView}   // 🔥 prevents overflow
+  >
+    <View
+      style={styles.prefixView}
+    >
+      <Text
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        style={[
+          styles.titleColor(fontSize, orientation),
+          { flexShrink: 1, maxWidth: '90%' }, // 🔥 prefix constrained
+        ]}
+      >
+        {config.labelPrefix}
+      </Text>
 
+      <Text
+        numberOfLines={1}
+        style={[
+          styles.titleColor(fontSize, orientation),
+          { flexShrink: 0 }, // suffix stays visible
+        ]}
+      >
+        {config.labelSuffix}
+      </Text>
+    </View>
+  </Pressable>
+)}
+
+        </View>
+        
+        <View style={styles.filterMainTop}>
         <RenderTitleAction/>
-   
-          <Pressable onPress={getActionOnHeader}  testID={WorkflowsTestIds.wfActionHeaderDots}>
+          <Pressable 
+           hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
+          onPress={getActionOnHeader} 
+          testID={WorkflowsTestIds.wfActionHeaderDots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -658,15 +649,16 @@ const navigateToCustomerScreen = () => {
 
       <View style={styles.woView}>
         <View style={styles.direction}>
-          <TouchableOpacity
+          <Pressable
+          hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
           testID={WorkOrderTestIds.woHeaderCustName}
-            onPress={navigateToCustomerScreen}>
+          onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>
               {route?.customerName || route?.custName}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View>
           <Text
@@ -675,13 +667,14 @@ const navigateToCustomerScreen = () => {
               marginRight: 1,
               marginTop: 3,
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: !statusData ? Colors.blue7 : statusData,
+              color: !statusData?.color ? Colors.blue7 : statusData?.color,
             }}>
-            {route?.jobStatus}
+            {woDetails?.status || statusData?.status}
           </Text>
         </View>
       </View>
       <View style={[styles.bottomLine(orientation)]} />
+      </View>
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
@@ -705,10 +698,11 @@ const navigateToCustomerScreen = () => {
         handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
         navigation={navigation}
         route={route}
-        status={route?.jobStatus}
+        status={statusData}
         sono={route?.sono}
         title={title}
         handleNewStatusPush={handleNewStatusPush}
+        showHideFields={showHideFields}
       />
       <DetailHeaderModal
         handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
@@ -721,6 +715,8 @@ const navigateToCustomerScreen = () => {
         title={title}
         reference_type={notesTagsTypes.work_order}
         reference_id={route?.sono}
+        status={statusData}
+        showHideFields={showHideFields}
       />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal
@@ -765,6 +761,10 @@ const navigateToCustomerScreen = () => {
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </>
   );
 }
@@ -787,55 +787,69 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? SearchDimensions.WIDTHAUTO
-        : (WINDOWWIDTH * 65) / 100,
   }),
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    width:'100%'
   },
   titleColor: (fontSize, _orientation) => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  direction: {flexDirection: FlexProps.DIRECTIONROW},
+  direction: {flexDirection: FlexProps.DIRECTIONROW,width:'78%'},
 
-  threeViews: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 5,
-    marginTop: 2,
-  }),
+threeViews: orientation => ({
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '100%',
+  paddingHorizontal: 5,
+}),
   filterMain: (iconSize, flag) => ({
-    // marginTop: 4,
     marginRight: 3,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     tintColor: flag && Colors.G979797,
   }),
-  filterMainTop: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 10) / 100,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
-  },
-  titileView: {
-    width: (WINDOWWIDTH * 75) / 100,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-  },
+filterMainTop: {
+  width: 60,            // 🔒 fixed
+  minWidth: 60,
+  maxWidth: 60,
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+  alignItems: 'center',
+},
+
+backButtonView: {
+  width: 60,            // 🔒 fixed
+  minWidth: 60,
+  maxWidth: 60,
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+titileView: {
+  flex: 1,
+  minWidth: 0,
+  overflow: 'hidden',
+  justifyContent: 'center',
+  alignItems:'center',
+  // paddingHorizontal:4
+},
+
   buttonContainerStyle: {   
       flexDirection: 'row',
-      marginRight: 10,
-    }
+       marginRight: 10,
+    },
+  prefixView : {
+     flexDirection: 'row',
+        alignItems: 'center',
+        maxWidth: '100%',
+  },
+  mainNameView : {
+    maxWidth:'100%'
+  }
 });

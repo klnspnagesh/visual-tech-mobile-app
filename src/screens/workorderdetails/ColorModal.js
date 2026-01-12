@@ -2,7 +2,6 @@ import React, {useCallback,useState,useEffect,useRef} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   StyleSheet,
   Platform,
   ActivityIndicator,
@@ -11,6 +10,7 @@ import {
   Text,
   FlatList,
   Keyboard,
+  Pressable,
 } from 'react-native';
 import Colors, { getContrastTextColor } from '../../utils/Colors';
 import {
@@ -146,7 +146,7 @@ const ColorModal = ({
 
         const fakeRes = {
           referenceType: referenceType,
-          referenceId: equipmentId || serviceId,
+          referenceId: equipmentId || workorderworkflowId || custNo || serviceId,
           name: title,
           color: oldColor,
           uuid: uuid,
@@ -296,11 +296,14 @@ const ColorModal = ({
                     text={'Add Tag'}
                   />
                 </View>
-                <TouchableOpacity testID={ModalTestIds.tagModalCloseIcon} onPress={handleCancelColor}>
+                <Pressable 
+                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
+                testID={ModalTestIds.tagModalCloseIcon} 
+                onPress={handleCancelColor}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
 
               <View>
@@ -363,7 +366,7 @@ const ColorModal = ({
                             const textColor = getContrastTextColor(bgColor);
 
                             return (
-                              <TouchableOpacity
+                              <Pressable
                                 style={styles.dropdownItem}
                                 onPress={() => {
                                   setTitle(item?.tag_data);
@@ -387,7 +390,7 @@ const ColorModal = ({
                                     {/* Extra content can go here */}
                                   </View>
                                 </View>
-                              </TouchableOpacity>
+                              </Pressable>
                             );
                           }}
                         />
@@ -402,7 +405,7 @@ const ColorModal = ({
                 </View>
 
                 <View style={styles.buttons}>
-                  <TouchableOpacity
+                  <Pressable
                     testID='tagCancel'
                     style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
                     onPress={!isTagSaving ? handleCancelColor : undefined}
@@ -416,14 +419,14 @@ const ColorModal = ({
                         height={iconSizeValue}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
                       <ActivityIndicator size={'small'} color={Colors.blue7} />
                     </View>
                   ) : (
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.saveButton}
                       onPress={handleSaveColor}>
                       <Text style={styles.buttonText(fontSize)}>
@@ -431,7 +434,7 @@ const ColorModal = ({
                       </Text>
 
                       <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
                 </View>
               </View>
@@ -452,6 +455,8 @@ const ColorModal = ({
         }}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
+        multipleActions={false}
+        primaryResponseButton={Strings.BTNPOSITIVE}
       />)}
     </Modal>
   );

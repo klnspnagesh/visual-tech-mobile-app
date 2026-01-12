@@ -3,11 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
   Linking,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
@@ -23,7 +23,7 @@ import Strings from '../../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {getSponsorCountry, getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
 import {getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
@@ -109,6 +109,21 @@ const CustomerModal = ({
  
 
   const iconSizeValue = increaseIconSize(20, iconSize);
+  const phoneLink = async (telephone) => {
+  try {
+    if (!telephone) return;
+
+    const sponsorCountry = await getSponsorCountry();
+    const callingCode = sponsorCountry?.callingCode || "";
+
+    const cleaned = telephone.replace(/\D/g, "");
+    const fullNumber = `tel:+${callingCode}${cleaned}`;
+
+    Linking.openURL(fullNumber);
+  }  catch (error) {
+  throw new Error('Unable to make phone call');
+}
+};
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -117,12 +132,12 @@ const CustomerModal = ({
       onRequestClose={closeCustomerModal}
       propagateSwipe={true}
       visible={custModalVisible}>
-      <TouchableOpacity
+      <Pressable
         style={CustomerModalStyles.mainView}
         onPress={closeCustomerModal}>
-        <View style={{width: '100%'}}>
+        <View style={{width: '100%',alignItems:'center',justifyContent:'center'}}>
           <TouchableWithoutFeedback
-            style={{width: '100%'}}>
+            style={{width: '100%',alignItems:'center',justifyContent:'center'}}>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>
@@ -163,10 +178,11 @@ const CustomerModal = ({
                     />
                   </View>
                   <View style={{marginTop: 3}}>
-                    <TouchableOpacity
+                    <Pressable
+                      hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
                       onPress={() => handleCustomerCloseModal()}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
                 {primaryContact_note?.note?.trim()?.length > 0 && (
@@ -189,15 +205,13 @@ const CustomerModal = ({
                       marginTop: 4,
                     }}>
                     {communicationEnable === true && (
-                      <TouchableOpacity
-                        onPress={() => {
-                          Linking.openURL(`tel:${telephone?.telephone}`);
-                        }}>
+                      <Pressable
+                        onPress={() => phoneLink(telephone?.telephone)}>
                         <View
                           style={{
                             height: 30,
                             paddingHorizontal:
-                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                             orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: Colors.gray4,
@@ -218,10 +232,10 @@ const CustomerModal = ({
                             style={{marginLeft: 4}}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
                     {communicationEnable === true && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                             screen: Strings.COMMUNICATION,
@@ -252,9 +266,9 @@ const CustomerModal = ({
                             style={{marginLeft: 4}}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => {
                         closeCustomerModal();
                         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -292,14 +306,14 @@ const CustomerModal = ({
                           style={{marginLeft: 8}}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </View>
           </TouchableWithoutFeedback>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };
@@ -323,5 +337,4 @@ const styles = StyleSheet.create({
   lableStyles: {
     color: Colors.black,
   }
- 
 });

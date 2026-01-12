@@ -56,7 +56,8 @@ export const WorkFlowStyles = StyleSheet.create({
      paddingHorizontal: 10,
     paddingVertical: 0,
     // margin:2
-     marginBottom: 4
+     marginBottom: 4,
+     color: Colors.black,
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
@@ -73,7 +74,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   addedEquip: { height: 30 },
   addedEquipCard: {
-    minHeight: (WINDOWHEIGHT * 10) / 100,
+    // minHeight: (WINDOWHEIGHT * 10) / 100,
   },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
@@ -131,11 +132,12 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 23,
   },
   stepsIconsContainer: {
-    flexDirection: 'row',
-    //  backgroundColor: 'orange',
-    // alignItems: 'center',
-    marginRight: 5,
-  },
+  flexDirection: FlexProps.DIRECTIONROW,
+  alignItems: alignProps.ITEMSCENTER,
+  justifyContent: JustifyContentProps.FLEXEND,
+  flexShrink: 1,
+  marginRight: 2,
+},
   descView: { paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW },
   descTxt: {
     fontSize: FontsValues.SEMISMALL,

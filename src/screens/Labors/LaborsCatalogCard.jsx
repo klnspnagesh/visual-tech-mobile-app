@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   Dimensions,
-  TouchableOpacity,
+  Pressable,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import { SubNavigation } from '../../navigation/SubNavigation';
@@ -36,7 +36,7 @@ const LaborsCatalogCard = ({ product, navigation }) => {
     });
   }
   return (
-    <TouchableOpacity onPress={handleLaborDetails}>
+    <Pressable onPress={handleLaborDetails}>
       <View style={styles.card}>
 
         <View style={styles.content}>
@@ -68,7 +68,7 @@ const LaborsCatalogCard = ({ product, navigation }) => {
           </Text>
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

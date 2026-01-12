@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   Modal,
   StyleSheet,
   TouchableWithoutFeedback,
+  Pressable,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setEnvironmentMode } from '../config/Environment';
@@ -14,6 +14,7 @@ import { FlexProps, FontsFamily, JustifyContentProps } from '../utils/Values';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import Strings from '../utils/Strings';
 import { VERSION } from '@env';
+import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 const MODES = [
   {
@@ -36,6 +37,7 @@ const MODES = [
 const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
   const [showEnvOptions, setShowEnvOptions] = useState(false);
   const [currentMode, setCurrentMode] = useState('production');
+   const {handleResetAppContext} = UseAppContext()
 
   useEffect(() => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
@@ -48,6 +50,7 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
     setCurrentMode(mode);
     onSelectMode(mode)
     alert(`Switched to ${mode} mode`);
+    handleResetAppContext()
     onClose();
   };
 
@@ -60,13 +63,13 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
             <View style={styles.bottomSheet}>
               <View style={styles.header}>
                 <Text style={styles.title}>Mode Switch</Text>
-                <TouchableOpacity onPress={onClose}>
+                <Pressable onPress={onClose}>
                   <CloseIcon width={20} height={20} style={{ color: Colors.black }} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
                 <View style={styles.envRow}>
                   {availableModes.map(env => (
-                    <TouchableOpacity
+                    <Pressable
                       key={env.key}
                       style={styles.envCard}
                       onPress={() => handleModeChange(env.key)}
@@ -74,7 +77,7 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
                       <Text style={styles.modeTitle}>{env.title}</Text>
                       <Text style={styles.modeDesc}>{env.desc}</Text>
                       <Text style={styles.versionText}>V{VERSION}</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   ))}
                 </View>
               <View style={{padding:5}}><Text style={styles.copyRight}>{Strings.COPYRIGHT}</Text></View>

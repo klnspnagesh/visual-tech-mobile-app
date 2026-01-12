@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -9,8 +9,10 @@ import {
 } from '../utils/Values';
 import {
   StyleSheet,
+  useWindowDimensions,
+  View,
 } from 'react-native';
-import { WORK_ORDER_DETAILS, MEDIA_CENTER } from '../utils/constants';
+import { WORK_ORDER_DETAILS } from '../utils/constants'; // Removed unused Varaitions
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 
@@ -20,19 +22,19 @@ import WfWrenchIcon from '../assets/Images/WfWrench.svg';
 import WrenchOutLineIcon from '../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../assets/Images/bookOutline.svg';
 import ManualsIcon from '../assets/Images/Manuals.svg';
-import RegistryActive from "../assets/Images/RegistryActive.svg"
-import RegistryInActive from "../assets/Images/RegistryInActive.svg"
+import RegistryActive from "../assets/Images/RegistryActive.svg";
+import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 
 import { useFontSize } from '../components/FontSizeContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
+import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 const Tab = createMaterialTopTabNavigator();
-const WorkdetailsComponent = ({ route, navigation }) => {
+const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
   const params = route?.params?.params ?? route;
-  return <WorkOrderDetails route={params} navigation={navigation} />;
+  return <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />;
 };
 
 
@@ -40,11 +42,11 @@ const WorkFlowComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
   const jobStatus = params?.jobStatus;
 
-  const handleWoStatusFun = (res) => {
+  const handleWoStatusFun = React.useCallback((res) => {
     if (res?.data?.status) {
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
+      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
-  };
+  }, []);
 
   return (
     <WorkFlow
@@ -64,43 +66,60 @@ const LibraryComponent = ({ route, navigation }) => {
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
-  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle }
-  const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = React.useState({});
+  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle };
+  const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
+  const [params, setParams] = useState({});
+
+  // ✅ Width-based logic (replaces orientation)
+  const { width } = useWindowDimensions();
+  const IS_LARGE_SCREEN = width > 500;
 
   useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
-  const WoStatusFun = res => {
-    if (res?.data?.status) {
-      setParams({ ...params, jobStatus: res?.data?.status });
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
-    }
-  };
+  const WoStatusFun = useCallback(
+    (res) => {
+      if (res?.data?.status) {
+        setParams(prev => ({
+          ...prev,
+          jobStatus: res.data.status,
+        }));
+
+        saveUserInLocalStorageAsync(res.data.status, 'PrevS');
+      }
+    },
+    []
+  );
+
   return (
-   <SafeAreaView style={styles.MainView} edges={['top']}>
+   <View style={styles.MainView}>
     <DynamicHeader
         title={_title}
         route={params}
         navigation={navigation}
         handleWoStatusFun={WoStatusFun}
       />
-        <Tab.Navigator
-            
-          screenOptions={{
-              tabBarItemStyle: styles.tabBarItemStyle,
-              tabBarLabelStyle: styles.tabBarLabelStyle,
-              tabBarActiveTintColor: "#050709",
-              tabBarInactiveTintColor: "#ccc",
-              tabBarIndicatorStyle: styles.tabBarIndicatorStyle
-            }}
+       
 
-          screenListeners={({route})=>{
+          <Tab.Navigator
+        screenOptions={{
+          tabBarLabelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
+          tabBarItemStyle: [
+            styles.tabBarItemStyle,
+            IS_LARGE_SCREEN && styles.landscapeTabItem,
+          ],
+          tabBarLabelStyle: styles.tabBarLabelStyle,
+          tabBarActiveTintColor: '#050709',
+          tabBarInactiveTintColor: '#ccc',
+          tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
+          lazy: true,
+        }}
+         screenListeners={({route})=>{
               setTitle(route.name)
 
           }}  
-        >
+      >
           <Tab.Screen
             name={Strings.DETAILS}
             component={WorkdetailsComponent}
@@ -115,7 +134,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <FileOutlineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -132,7 +152,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <WrenchOutLineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -149,28 +170,35 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <MediaIcon
                   {...tabIconDimensions}
                 />
-              )
-            }}
-          />
-          {/* The Following Condtion is using for temp, will remove in future*/}
-          {Environment.ninePackUrl === "https://vtapi-dev.azurewebsites.net" && <Tab.Screen
+              ),
+            unmountOnBlur: true,
+          }}
+        />
+
+        {Environment.ninePackUrl !== "https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net  " && (
+          <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}
             component={Registry}
             options={{
-              tabBarIcon: ({ focused }) => focused ? (
-                <RegistryActive
-                  {...tabIconDimensions}
-                />
-              ) : (
-                <RegistryInActive
-                  {...tabIconDimensions}
-                />
-              )
+              tabBarIcon: ({ focused }) =>
+                focused ? (
+                  <RegistryActive {...tabIconDimensions} />
+                ) : (
+                  <RegistryInActive {...tabIconDimensions} />
+                ),
             }}
-          />}
-        </Tab.Navigator>
-  </SafeAreaView>
+          />
+        )}
+      </Tab.Navigator>
+
+      {params && (
+        <TopSocketSyncHandler
+          sono={params?.sono}
+          customerId={params?.custNo}
+        />
+      )}
+    </View>
   );
 };
 
@@ -178,22 +206,28 @@ export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
     flex: 1,
-    backgroundColor:Colors.white
+    backgroundColor:Colors.white,
   },
   iconStyle: {
-    marginTop: 4
+    padding: 0,
   },
   tabBarItemStyle: {
     padding: 0,
-    marginBottom: 2
+    paddingVertical: 2,
   },
-  tabBarLabelStyle:{
+  tabBarLabelStyle: {
     fontSize: 14,
     letterSpacing: 0.1,
     lineHeight: 20,
-    fontWeight: "700",
-    fontFamily: "Roboto",
-    textAlign: "center"
+    fontWeight: '700',
+    fontFamily: 'Roboto',
+    textAlign: 'center',
   },
-  tabBarIndicatorStyle: { backgroundColor: "#0045e8" }
+  tabBarIndicatorStyle: { backgroundColor: Colors.LibText },
+  landscapeTabItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: 6, // Optional: adds clean spacing between icon and text
+  },
 });

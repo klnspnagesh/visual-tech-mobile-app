@@ -78,7 +78,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
     height: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
-    width: (WINDOWWIDTH * 94) / 100,
+    width: (WINDOWWIDTH * 96) / 100,
     borderRadius: 10,
     maxHeight: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
   }),
@@ -154,6 +154,19 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.gray4,
     paddingHorizontal: 15,
+    borderBottomWidth: 3,
+  },
+   customButtonCommunication: {
+    height: 35,
+     width: '30%',
+      marginTop: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    paddingHorizontal: 5,
     borderBottomWidth: 3,
   },
   customButton2: {

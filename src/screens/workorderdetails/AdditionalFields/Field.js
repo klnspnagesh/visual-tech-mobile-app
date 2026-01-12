@@ -51,11 +51,11 @@ const Field = ({field}) => {
                 : WINDOWWIDTH,
           }}>
           <View style={styles.extraField(orientation)}>
-            <Text style={styles.subTitle(fontSize)}>{field.name}</Text>
-            <Text> : </Text>
-            {field?.additional === true && field?.required === true && (
-              <Text style={{color: 'red', marginLeft: 3}}>* </Text>
-            )}
+              <Text style={styles.subTitle(fontSize)}>
+                {field.name}{' '}:
+              </Text>
+
+           
             <View style={styles.selfTextField(orientation)}>
               {field?.control_type === 'Date' ? (
                 <Text style={styles.keyFieldInput(orientation, fontSize)}>

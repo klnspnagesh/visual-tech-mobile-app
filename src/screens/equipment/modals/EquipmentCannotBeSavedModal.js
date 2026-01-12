@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalStyles';
 import {
@@ -21,11 +21,9 @@ import {
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {SubNavigation} from '../../../navigation/SubNavigation';
-import CustomButton from '../../../components/atoms/CustomButton';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {Image} from 'react-native';
+
 
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
@@ -47,36 +45,7 @@ const EquipmentCannotBeSavedModal = ({
     setEquipObj(equipObj);
     onClose();
 
-    if (route?.params?.type === 'Edit' && screen !== 'Duplicate_Equipment') {
-      SubNavigation({
-        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
-        screen: Strings.EQUIPMENT_INFO,
-        navigation: navigation,
-        params: {
-          custNo: route?.params?.custNo,
-          equipmentName: equipObj?.equipment_type,
-          equipmentId: equipObj?.equipment_id,
-          id: equipObj?.id,
-          route: route,
-          equipObj: equipObj,
-          editable: false,
-          sono: route?.params?.sono,
-          pageName: route?.params?.pageName,
-          interfacenumber: route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          jobStatus: route?.params?.jobStatus
-            ? route?.params?.jobStatus
-            : route?.params?.status,
-          custName: route?.params?.custName
-            ? route?.params?.custName
-            : route.params.customerName,
-          route: route?.params,
-          from_screen: route?.params?.from_screen,
-        },
-      });
-    } else {
       navigation.goBack();
-    }
   };
 
   return (
@@ -87,7 +56,7 @@ const EquipmentCannotBeSavedModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
-        <TouchableOpacity
+        <Pressable
   activeOpacity={1}
   style={[
     EquipmentCannotBeSavedModalStyles.mainView,
@@ -133,15 +102,15 @@ const EquipmentCannotBeSavedModal = ({
                 </View>
 
                 <View style={styles.buttons}>
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.cancelButton}
                     onPress={onClose}>
                     <Text style={styles.buttonText2(fontSize)}>
                       Continue Editing
                     </Text>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
-                   <TouchableOpacity
+                  </Pressable>
+                   <Pressable
                     style={styles.saveButton}
                     onPress={handleDiscard}>
                     <Text style={styles.buttonText(fontSize)}>
@@ -151,11 +120,11 @@ const EquipmentCannotBeSavedModal = ({
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </TouchableWithoutFeedback>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

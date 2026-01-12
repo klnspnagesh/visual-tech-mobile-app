@@ -3,11 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import { VERSION } from '@env';
 import {
@@ -60,23 +60,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
   const [logoutModal, setLogoutModal] = React.useState(false);
   const [transData, setTransData] = useState([]);
-  const [techData, setTechData] = useState({});
   const [progress, setProgress] = useState(0);
   const [currentMode, setCurrentMode] = useState('production');
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
-  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin, handlePinVerification,handleIsFromPinManager} =
+  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin, handlePinVerification,handleIsFromPinManager,userDetails} =
     state;
 
   const orientation = HandleModeChange();
 
   const getUserFromStorage = async () => {
    const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
-    const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-    const resp = await getSpecificUserDetails(techId);
-    setTechData(resp);
-    setCurrentMode(appMode);
+   setCurrentMode(appMode);
   };
 
   React.useEffect(() => {
@@ -144,6 +140,10 @@ handleIsFromPinManager(true)
     }, 0);
   };
 
+  const handleOpenTextManagerModal = () => {
+  setTextManagerModal(true);
+};
+
   useEffect(() => {
     getTransData();
   }, [ModalVisible]);
@@ -174,40 +174,46 @@ handleIsFromPinManager(true)
             : styles.modalContainerPortrait,
         ]}
       >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
+
           {/* HEADER */}
           <View style={styles.settingstxtView}>
             <CustomText
               txtStyle={styles.headertext(fontSize)}
               text={settingsTechName(
-                `${techData?.first_name} ${techData?.last_name?.trim()}`,
+                `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
               )}
             />
-            <TouchableOpacity
+            <Pressable
+             hitSlop={styles.hitSlopAvatar}
+              style={({ pressed }) => ({
+    opacity: pressed ? 0.5 : 1,
+  })}
               onPress={handleModal}
-              style={{marginTop: 2}}
+              // style={{marginTop: 2}}
             >
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* PROFILE INFO */}
-          {techData && Object.keys(techData).length > 0 && (
+          {userDetails && Object.keys(userDetails).length > 0 && (
             <View style={styles.profileView}>
               <Text style={styles.profileInfo(fontSize)}>
-                Phone Number: {techData?.telephone}
+                Phone Number: {userDetails?.telephone}
               </Text>
               <Text style={styles.profileInfo(fontSize)}>
-                Email: {techData?.email}
+                Email: {userDetails?.email}
               </Text>
             </View>
           )}
-
+       <ScrollView
+  contentContainerStyle={styles.scrollContent}
+  showsVerticalScrollIndicator={false}
+  bounces={false}                    // 🔥 stops overscroll bounce in iOS
+  alwaysBounceVertical={false}      // 🔥 prevents bounce even when content is smaller
+>
           {/* OPTIONS */}
-          <TouchableOpacity
+          <Pressable
             onPress={() => {
               handleModal();
               SubNavigation({
@@ -223,47 +229,49 @@ handleIsFromPinManager(true)
                 text={Strings.CHANGEPSWD}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={transactionFun}>
+          <Pressable onPress={transactionFun}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.TRANSACTIONLOG}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={reportBugFun}>
+          <Pressable onPress={reportBugFun}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.REPORTABUG}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={() => setTextManagerModal(true)}>
+          <Pressable 
+          onPress={handleOpenTextManagerModal}
+          >
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.TEXT_ICON_SETTING}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity onPress={handlePinManager}>
+          <Pressable onPress={handlePinManager}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.PIN_MANAGER_MODAL}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
           {/* Sync Offline */}
           {workOrderState.transactionProcess === false ? (
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 handleSyncOfflineTransactionsButtonClick();
                 handleSyncInProgress();
@@ -282,9 +290,9 @@ handleIsFromPinManager(true)
                   text="Sync Offline Transactions"
                 />
               </View>
-            </TouchableOpacity>
+            </Pressable>
           ) : (
-            <TouchableOpacity disabled>
+            <Pressable disabled>
               <View style={styles.firstView}>
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
@@ -292,17 +300,17 @@ handleIsFromPinManager(true)
                 />
                 <ActivityIndicator size="small" style={{marginLeft: 10}} />
               </View>
-            </TouchableOpacity>
+            </Pressable>
           )}
 
-          <TouchableOpacity testID={ReusalbeComponentTestIds.logoutButton} onPress={handleLogoutModal}>
+          <Pressable testID={ReusalbeComponentTestIds.logoutButton} onPress={handleLogoutModal}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.LOGOUT}
               />
             </View>
-          </TouchableOpacity>
+          </Pressable>
 
           {/* VERSION */}
                 <View style={styles.versionView}>
@@ -405,4 +413,5 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginRight: 10,
   },
+  hitSlopAvatar:{ top: 20, bottom: 20, left: 20, right: 20}
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Modal, Text, TouchableOpacity, Image, Platform, TouchableWithoutFeedback, Keyboard} from 'react-native';
+import {View, Modal, Text, Pressable, Image, Platform, TouchableWithoutFeedback, Keyboard} from 'react-native';
 import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -65,12 +65,12 @@ const NotesSearchModal = ({
                     txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISEARCH}
                   />
-                  <TouchableOpacity onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
+                  <Pressable onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
                     <Image
                       source={require(CloseImg)}
                       style={styles.img2(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={NotesStyles.searchTop2}>
                   <Search
@@ -86,13 +86,13 @@ const NotesSearchModal = ({
                   />
                 </View>
                 <View style={NoteDelete2Styles.buttonsMainView5}>
-                  <TouchableOpacity>
+                  <Pressable>
                     <View style={NoteDelete2Styles.button2View5}>
                       <Text style={NoteDelete2Styles.button2Text(fontSize)}>
                         SAVE
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </View>

@@ -2,26 +2,20 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
-  TouchableOpacity,
-  Image,
   TextInput,
   TouchableWithoutFeedback,
   Alert,
   InteractionManager,
   useWindowDimensions,
   Platform,
-  KeyboardAvoidingView,
   Keyboard,
   StyleSheet,
   Linking,
-  ActivityIndicator,
+  Pressable,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import UserAvatar from 'react-native-user-avatar';
 import {
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
@@ -58,7 +52,6 @@ import { EventRegister } from 'react-native-event-listeners';
 import CreateContactModal from './CreateContactModal';
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 
-import { WoDetailsStyles } from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
 import {
@@ -73,6 +66,10 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 import {
+  getCitiesByStateId,
+  getCountryById,
+  getStateById,
+  getStatesByCountry,
   loadAllDropdownData,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
@@ -81,20 +78,17 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import Colors from '../../../../utils/Colors';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
-import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
+import { getImageUri, isAtleastOneRequiredAdditionalField } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import { GoogleGenAI } from '@google/genai';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
-import MoleculeIcon from '../../../../assets/Images/Molecule.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import ListIcon from '../../../../assets/Images/list.svg';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
-import ChatIcon from '../../../../assets/Images/chat.svg';
-import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
@@ -105,59 +99,70 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import CustomAddressField from './CustomCreateUIComponents/CustomAddressField';
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
 import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
+import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
+import ContactCard from './CustomCreateUIComponents/ContactCard';
+import CommonSyncIcon from './CommonSyncIcon';
+import DataSyncModal from '../../../../components/organisms/DataSyncModal';
+import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 
 
 let previousDate = new Date();
 
 const CreateWorkOrderUi = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
-  const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
-  const [AddFieldsExpanded, setAddFieldsExpanded] = React.useState(true);
-  const [isVisible, setVisible] = React.useState(false);
-  const [dataChanged, setdataChanged] = React.useState(false);
-  const [getAddFields, setgetAddFields] = React.useState([]);
-  const [getWoType, setgetWoType] = React.useState([]);
-  const [statusType, setstatusType] = React.useState([]);
-  const [woCallType, setwoCallType] = React.useState([]);
-    const [woReasonType, setwoReasonType] =  
-    React.useState([]);
-  const [customername, setcustomerName] = React.useState('');
-  const [Technicianname, setTechnicianName] = React.useState('');
-  const [customerContact, setcustomerContact] = React.useState('');
-  const [spinnerSave, setSpinnerSave] = React.useState(false);
+  const [InfoViewExpanded, setInfoViewExpanded] = useState(true);
+  const [ContactsViewExpanded, setContactsViewExpanded] = useState(true);
+  const [AddFieldsExpanded, setAddFieldsExpanded] = useState(true);
+  const [isVisible, setVisible] = useState(false);
+  const [dataChanged, setdataChanged] = useState(false);
+  const [getAddFields, setgetAddFields] = useState([]);
+  const [getWoType, setgetWoType] = useState([]);
+  const [statusType, setstatusType] = useState([]);
+  const [woCallType, setwoCallType] = useState([]);
+  const [woReasonType, setwoReasonType] = useState([]);
+  const [customername, setcustomerName] = useState('');
+  const [Technicianname, setTechnicianName] = useState('');
+  const [customerContact, setcustomerContact] = useState('');
+  const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
-  const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
-  const [StatusTypeObj, setStatusTypeObj] = React.useState({});
-  const [CallTypeObj, setCallTypeObj] = React.useState({});
-  const [ReasonTypeObj, setReasonTypeObj] = React.useState({});
-  const [CustomerId, setCustomerId] = React.useState(0);
-  const [cidNo, setCIdNo] = React.useState(null);
-  const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
-  const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
+  const [WorkOrderTypeObj, setWorkOrderTypeObj] = useState({});
+  const [StatusTypeObj, setStatusTypeObj] = useState({});
+  const [CallTypeObj, setCallTypeObj] = useState({});
+  const [ReasonTypeObj, setReasonTypeObj] = useState({});
+  const [CustomerId, setCustomerId] = useState(0);
+  const [cidNo, setCIdNo] = useState(null);
+  const [dynamicFieldErrors, setDynamicFieldErrors] = useState({});
+  const [iscontactEmpty, setiscontactEmpty] = useState(false);
   const [contData, setContData] = useState([]);
-  const [customerAllContactsList, setcustomerAllContactsList] =
-    React.useState('');
+  const [customerAllContactsList, setcustomerAllContactsList] = useState('');
   const [assignmentsarary, setassignmentsarary] = useState([]);
   const [defaultDropDownValues, setdefaultDropDownValues] = useState({});
-  const [editContactModal, setEditContactModal] = React.useState(false);
-  const [contactObj, setContactObj] = React.useState({});
-  const [inputHeight, setInputHeight] = React.useState(36);
-  const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
+  const [editContactModal, setEditContactModal] = useState(false);
+  const [contactObj, setContactObj] = useState({});
+  const [inputHeight, setInputHeight] = useState(36);
+  const [selectedAddFieldDate, setSelectedAddFieldDate] = useState({});
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
   const [aiEnable, setAienable] = useState(false);
-  const ContextData = WorkOrderUseContext();
+  const [communicationEnable, setCommunicationenable] = useState(false);
+  const [contactDeleteModal, setContactDeleteModal] = useState(false);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [countryArry, setCountryArry] =  useState([]);
+  const [CountryTypeObj, setCountryTypeObj] = useState({});
+  const [stateArry, setStateArry] =  useState([]);
+  const [StateTypeObj, setStateTypeObj] = useState({});
+  const [cityArry, setCityArry] =  useState([]);
+  const [CityTypeObj, setCityTypeObj] = useState({});
 
+  const ContextData = WorkOrderUseContext();
  
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
@@ -253,6 +258,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     callType: useRef(null),
     reason:useRef(null),
     additionalField: useRef(new Map()),
+    country:useRef(null),
+    state:useRef(null),
+    city:useRef(null),
+    zipCode:useRef(null),
   };
   const [creationType, setCreationType] = useState(route?.params?.creation_type || '')
 
@@ -353,7 +362,9 @@ const roundUpToNextHalfHour = timeString => {
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
-        contact_id: customerContact.contact_id,
+        contact_id: isFieldEnabled(ORIGINALWOMASTERFIELDS.CONTACT)
+          ? customerContact?.contact_id ?? 0
+          : 0,
         uuid_id: uuid,
         show_on_grid: true,
         work_order_type:
@@ -372,7 +383,6 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
@@ -485,11 +495,11 @@ const roundUpToNextHalfHour = timeString => {
       return res;
     } catch (error) {
       setSpinnerSave(false);
-      if (customerContact?.contact_id === undefined) {
-        Alert.alert('Contact is required');
-      } else {
-        Alert.alert(error.message);
-      }
+    if (!customerContact?.contact_id && customerContact?.contact_id !== 0) {
+  Alert.alert('Contact is required');
+} else {
+  Alert.alert(error.message);
+}
     }
   };
 
@@ -594,9 +604,40 @@ const roundUpToNextHalfHour = timeString => {
     return typeObj?.work_order_type_code;
   };
 
+    const getCountryName = (field_setup, resType) => {
+    const typeObj = resType?.find(
+      item => item?.country_name === field_setup,
+    );
+    typeObj === undefined
+      ? setCountryTypeObj({})
+      : setCountryTypeObj(typeObj);
+    return typeObj?.country_name;
+  };
+
+
+      const getState = (field_setup, resType) => {
+    const typeObj = resType?.find(
+      item => item?.state_name === field_setup,
+    );
+    typeObj === undefined
+      ? setStateTypeObj({})
+      : setStateTypeObj(typeObj);
+    return typeObj?.state_name;
+  };
+   
+      const getCity = (field_setup, resType) => {
+    const typeObj = resType?.find(
+      item => item?.city_name === field_setup,
+    );
+    typeObj === undefined
+      ? setCityTypeObj({})
+      : setCityTypeObj(typeObj);
+    return typeObj?.city_name;
+  };
+
   const getStatusType = (field_setup, resType) => {
     const typeObj = resType?.find(item => item?.status === field_setup);
-    typeObj === undefined ? setStatusTypeObj() : setStatusTypeObj(typeObj);
+    typeObj === undefined ? setStatusTypeObj({}) : setStatusTypeObj(typeObj);
     return typeObj?.status;
   };
 
@@ -681,19 +722,27 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
 
   const getAdditionalFields = React.useCallback(async () => {
   try {
- const res = await getWoAdditionalFieldsAync();
-    // 1️⃣ Load user & dropdown data
+  const res = await getWoAdditionalFieldsAync();
+
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     const data = await loadAllDropdownData();
     const workOrderTyperes = data?.allWorkOrderTypes || [];
     const statusTypeRes = data?.allStatus || [];
     const callTyperes = data?.allCallTypes || [];
     const reasonTyperes = data?.woReasons || [];
+    const allCountries = data?.allCountries || [];
+    const allStates = data?.allStates || [];
+    const allCities = data?.allCities || [];
+
  
     setgetWoType(workOrderTyperes);
     setstatusType(statusTypeRes);
     setwoCallType(callTyperes);
     setwoReasonType(reasonTyperes);
+    setCountryArry(allCountries);
+    setStateArry(allStates);
+    setCityArry(allCities)
+
     const defaultDuplicateStatus = statusTypeRes?.find(
       item => ['to do', 'todo'].includes(item?.status?.trim().toLowerCase()));
     const resolveStatus = (statusValue) => {
@@ -709,10 +758,25 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
       const resolvecallType = (field_setup) => {
       return getCallTypeName(field_setup, callTyperes);
     };
-    // getWoReasonType
+
        const resolveReasonType = (field_setup) => {
       return getWoReasonType(field_setup, reasonTyperes);
     };
+
+     const resolveCountry = (field_setup) => {
+      return getCountryName(field_setup, countryArry);
+    };
+
+
+      const resolveState = (field_setup) => {
+      return getState(field_setup, stateArry);
+    };
+
+      const resolveCity = (field_setup) => {
+      return getCity(field_setup, cityArry);
+    };
+ 
+ 
  
     
  
@@ -801,10 +865,13 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
               address: workOrderDetails.cust_address,
-              city: workOrderDetails.cust_city,
-              country: workOrderDetails.cust_country,
-              state: workOrderDetails.cust_state,
-              zip_code: workOrderDetails.cust_zip_code,
+              // city: resolveCity(workOrderDetails.cust_city),
+              // country: resolveCountry(workOrderDetails.cust_country),
+              // state: resolveState(workOrderDetails.cust_state),
+              country: getCountryName(workOrderDetails?.cust_country, allCountries),
+              state: getState(workOrderDetails?.cust_state, allStates),
+              city: getCity(workOrderDetails?.cust_city, allCities),
+              zip_code:  MathTruncHandler(workOrderDetails?.cust_zip_code),
               reason: resolveReasonType(workOrderDetails?.reason),
               work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
               scheduled: moment(workOrderDetails.scheduled).local().format('YYYY-MM-DD'),
@@ -910,37 +977,57 @@ const fetchFormattedPhone = async (contactList) => {
     setdataChanged(true);
   });
 
-  const getUserFromStorage = async item => {
-    const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-    const res = await getDbContactdata(contactstoredId);
-    setWorkOrderData(prev => ({
-      ...prev,
-      address: item?.address,
-      city: item?.city,
-      state: item?.state,
-      zip_code: item?.zip_code,
-      country: item?.country,
-      contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
-    }));
-    setCustomerId(item.customer_id);
-    setcustomerContact(res[0]);
-    setcustomerName(item.name);
-    setiscontactEmpty(false);
-    setvalidationErrors(prevState => ({
-      ...prevState,
-      customer_NameErr: false,
-    }));
-    setvalidationErrors(prevState => ({
-      ...prevState,
-      address_Err: false,
-      country_Err: false,
-      state_Err: false,
-      city_Err: false,
-      zip_code_Err: false,
-    }));
-    setdataChanged(true);
-  };
 
+
+  const getUserFromStorage = async (item) => {
+
+  // Set basic data
+  setCustomerId(item.customer_id);
+  setcustomerName(item.name);
+  setiscontactEmpty(false);
+  setdataChanged(true);
+
+  // Update workOrderData with raw string values
+  setWorkOrderData(prev => ({
+    ...prev,
+    address: item?.address || '',
+    city: item?.city || '',
+    state: item?.state || '',
+    zip_code: item?.zip_code || '',
+    country: item?.country || '',
+  }));
+
+  // 🔥 Now resolve the matching dropdown objects
+
+  // 1. Country
+  const matchedCountry = countryArry.find(c => 
+    c.country_name?.toLowerCase() === (item?.country || '').toLowerCase()
+  );
+  setCountryTypeObj(matchedCountry || {});
+
+  // 2. State
+  const matchedState = stateArry.find(s => 
+    s.state_name?.toLowerCase() === (item?.state || '').toLowerCase()
+  );
+  setStateTypeObj(matchedState || {});
+
+  // 3. City (note: city may depend on state/country; ensure cityArry is loaded)
+  const matchedCity = cityArry.find(ct => 
+    ct.city_name?.toLowerCase() === (item?.city || '').toLowerCase()
+  );
+  setCityTypeObj(matchedCity || {});
+
+  // Clear validation errors
+  setvalidationErrors(prev => ({
+    ...prev,
+    customer_NameErr: false,
+    address_Err: false,
+    country_Err: false,
+    state_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
+  }));
+};
   const getTechFromStorage = items => {
     if (items?.length === 0) {
       setTechnicianName('');
@@ -1317,7 +1404,7 @@ const handleChangeText = (value, item) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (workOrderData.contact_id === 0) {
+    if (workOrderData.contact_id === 0 && woShowHideValidation(ORIGINALWOMASTERFIELDS.CONTACT)) {
       setiscontactEmpty(true);
       setModalErrors(prevState => [...prevState, 'Contact']);
       Errormsg = Errormsg + 1;
@@ -1439,6 +1526,10 @@ scrollToOriginal();
     const fetchData = async () => {
       const create_contact = await getUserFromStorageAsync('create_contact');
       setCreateCnctenable(create_contact);
+      const communication_enable = await getUserFromStorageAsync(
+        'communication_enable',
+      );
+      setCommunicationenable(communication_enable);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
         if (cusID) {
@@ -1566,12 +1657,12 @@ const scheduledTimeFun = () => {
       const data = JSON.parse(jsonString);
       setWorkOrderData(prev => ({
         ...prev,
-        name: data['name'],
+        name: workOrderData?.name?.length > 0 ? workOrderData?.name : data['name'],
         reason: data['reason'],
         description: data['description'],
       }));
-    } catch (e) {
-      console.error('AI error:', e);
+    } catch (errorMessage) {
+      Alert.alert('AI Error', JSON.stringify(errorMessage));
     } finally {
       setaiLoading(false); // Hide loader after response/error
     }
@@ -1588,20 +1679,52 @@ const scheduledTimeFun = () => {
   const datePickerFun = () => {
     handleDatePickerModal();
   };
+  const dropdownErrorModalScroll = (fieldRef) => {
+          setTimeout(() => {
+              if (fieldRef && scrollRef.current && typeof fieldRef?.measureLayout === 'function') {
+                  fieldRef.measureLayout(scrollRef.current, (_, y,) => scrollRef.current.scrollTo({ y, animated: true }));
+              }
+          },300)
+  }
+
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
-    setTimeout(() => {
-      const fieldRef = fieldRefs.current[errorFieldName];
-      if (fieldRef && scrollRef.current) {
-        if (typeof fieldRef.measure === 'function') {
-          fieldRef.measure((fx, fy, width, height, px, py) => {
-            scrollRef.current.scrollTo({ y: py, animated: true });
-          });
-        } else if (fieldRef.y !== undefined) {
-          scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
+    if(errorFieldName === "Work Order Type") {
+      dropdownErrorModalScroll(dropdownRefs?.workOrderType.current)
+    }
+    else if(errorFieldName === "Status") {
+      dropdownErrorModalScroll(dropdownRefs?.status.current)
+    }
+    else if(errorFieldName === "Call Type") {
+      dropdownErrorModalScroll(dropdownRefs?.callType.current)
+    } 
+    else if(errorFieldName === "Country") {
+      dropdownErrorModalScroll(dropdownRefs?.country.current)
+    }
+    else if(errorFieldName === "State") {
+      dropdownErrorModalScroll(dropdownRefs?.state.current)
+    } 
+    else if(errorFieldName === "City") {
+      dropdownErrorModalScroll(dropdownRefs?.city.current)
+    }
+    else if(errorFieldName === "Zip") {
+      dropdownErrorModalScroll(dropdownRefs?.zipCode.current)
+    } 
+    
+    else {
+      setTimeout(() => {
+        const fieldRef = fieldRefs.current[errorFieldName];
+        if (fieldRef && scrollRef.current) {
+          if (typeof fieldRef.measure === 'function') {
+            fieldRef.measure((fx, fy, width, height, px, py) => {
+              scrollRef.current.scrollTo({ y: py, animated: true });
+            });
+          } else if (fieldRef.y !== undefined) {
+            scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
+          }
         }
-      }
     }, 300);
+  }
   };
 
   const getPlaceholder = controlType => {
@@ -1636,6 +1759,7 @@ const handleBackButtonModal = () => {
 };
 
   const handleDiscardButton = () => {
+    setVisible(false);
     if (route?.params?.from_screen === WORK_ORDER_DETAILS) {
       navigateToWoDetails();
     } else {
@@ -1869,6 +1993,15 @@ const handleBackButtonModal = () => {
     }
   }, [route?.params?.type, fetchPreferences]);
 
+  const isFieldEnabled = fieldName =>
+    showHideWoFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+        (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit))),
+    );
+ 
+
   const isFieldVisible = fieldName =>
     showHideWoFields?.some(
       item =>
@@ -2008,17 +2141,211 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
     );
   }, [CallTypeObj]);
 
+  const handleContactDeleteModal = () => {
+    setContactDeleteModal(!contactDeleteModal);
+  }
+
+  const deletePrimaryContact = () => {
+    setcustomerContact('');
+    setWorkOrderData({...workOrderData, contact_id: 0});
+    handleContactDeleteModal();
+    setdataChanged(true);
+  }
+  const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
+
+
+
+const handleCountrySelect = async (item) => {
+  const countryId = item?.country_id;
+  setCountryTypeObj(item);
+
+  setWorkOrderData(prev => ({
+    ...prev,
+    country: item?.country_name,
+    state: '',
+    city: '',
+    zip_code: '',
+  }));
+
+  setvalidationErrors(prev => ({
+    ...prev,
+    country_Err: false,
+    state_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
+  }));
+
+  setStateTypeObj(null);
+  setCityTypeObj(null);
+  setCityArry([]);
+  setdataChanged(true);
+
+  try {
+    let stateList = await getStatesByCountry(countryId);
+
+
+    if (!stateList || stateList.length === 0) {
+      await localdbAllStates(countryId);
+
+      stateList = await getStatesByCountry(countryId);
+    }
+
+    setStateArry(stateList);
+  } catch (e) {
+  }
+};
+
+const handleStateSelect = async (item) => {
+  setStateTypeObj(item);
+
+  setWorkOrderData(prev => ({
+    ...prev,
+    state: item?.state_name,
+    city: '',
+    zip_code: '',
+  }));
+
+  setvalidationErrors(prev => ({
+    ...prev,
+    state_Err: false,
+    city_Err: false,
+    zip_code_Err: false,
+  }));
+
+  setCityTypeObj(null);
+  setCityArry([]);
+  setdataChanged(true);
+
+  try {
+    let cityList = await getCitiesByStateId(item?.state_id);
+
+        if (!cityList || cityList?.length === 0) {
+      await localdbAllCities(item?.state_id);
+
+      cityList = await getCitiesByStateId(item?.state_id);
+    }
+
+    setCityArry(cityList);
+  } catch (err) {
+    console.log('Error fetching cities:', err);
+  }
+};
+
+
+const handleCitySelect = async (item) => {
+  setCityTypeObj(item);
+
+  setWorkOrderData(prev => ({
+    ...prev,
+    city: item?.city_name,
+    zip_code: item?.zip_code,
+  }));
+
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    country_Err: false,
+    zip_code_Err: false,
+  }));
+
+  setdataChanged(true);
+
+  try {
+    const stateList = await getStateById(item?.state_id);
+    const selectedState = stateList?.[0];
+
+    if (selectedState) {
+      setStateTypeObj(selectedState);
+      setWorkOrderData(prev => ({
+        ...prev,
+        state: selectedState.state_name,
+      }));
+
+      const countryList = await getCountryById(selectedState.country_id);
+      const selectedCountry = countryList?.[0];
+
+      if (selectedCountry) {
+        setCountryTypeObj(selectedCountry);
+        setWorkOrderData(prev => ({
+          ...prev,
+          country: selectedCountry.country_name,
+        }));
+      }
+    }
+  } catch (err) {
+    console.log('Error fetching state/country:', err);
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+const handleZipBasedcityStateSelect = async (item) => {
+  setCityTypeObj(item);
+  setWorkOrderData(prev => ({
+    ...prev,
+    city: item?.city_name,
+    zip_code: item?.zip_code,
+  }));
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    country_Err: false,
+    zip_code_Err: false,
+  }));
+  setdataChanged(true);
+  try {
+    const stateList = await getStateById(item?.state_id);
+    const selectedState = stateList?.[0];
+    if (selectedState) {
+      setStateTypeObj(selectedState);
+      setWorkOrderData(prev => ({
+        ...prev,
+        state: selectedState.state_name,
+      }));
+      const countryList = await getCountryById(selectedState.country_id);
+      const selectedCountry = countryList?.[0];
+      if (selectedCountry) {
+        setCountryTypeObj(selectedCountry);
+        setWorkOrderData(prev => ({
+          ...prev,
+          country: selectedCountry.country_name,
+        }));
+      }
+    }
+  } catch (err) {
+    console.log("Error fetching state/country:", err);
+  }
+};
+
+
+
 
   return (
     <>
-      <SafeAreaView
+      <View
         style={{
           flex: 1,
           backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
         }}>
         <View style={CreateWoUiStyles.mainView}>
-          <TouchableOpacity
+          <Pressable
             testID='createWoBackArrow'
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
             <View
@@ -2028,14 +2355,17 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
               ]}>
               <ArrowIcon width={28} height={28} />
             </View>
-          </TouchableOpacity>
 
+          </Pressable>
+          {!isConnected && <CommonSyncIcon
+            SyncErrorMsgModal={handleSyncPress}
+          />}   
           <View style={CreateWoUiStyles.woNumView}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => expandAllWoSectionsHandle()}
               disabled={Boolean(activeDropdownId)}>
               <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           <View style={CreateWoUiStyles.moleculeIcon}>
@@ -2051,12 +2381,12 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
 
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
-              <TouchableOpacity
+              <Pressable
                 testID={WorkOrderTestIds.createWoSave}
                 onPress={woValidationFun}
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
-              </TouchableOpacity>
+              </Pressable>
             ) : (
               <WorkflowSaveLoader />
             )}
@@ -2070,11 +2400,11 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                   extraHeight={150}
                   scrollEnabled={!dropdownScrollDisable}
                   style={CreateWoUiStyles.scrollTopView}
-                  nestedScrollEnabled={!dropdownScrollDisable}
+                   nestedScrollEnabled={!dropdownScrollDisable}
                   ref={scrollRef}>
                     <TouchableWithoutFeedback>
                       <View>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={WoExpandedFun}
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.InfoView}>
@@ -2088,7 +2418,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                               {createworkorderUI_keys.Info}
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                         {InfoViewExpanded === true && (
                           <View
                             style={[
@@ -2096,7 +2426,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                 zIndex: dropdownZIndex ? 0 : 999,
                               },
                             ]}>
-                            {isCustNameFieldVisible && (
+                             {isCustNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) ? 'none' : 'auto'}
@@ -2129,17 +2459,17 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     </View>
                                   )}
                                 </View>
-                                <TouchableOpacity
+                                <Pressable
                                   tesID={WorkOrderTestIds.WoCustomer}
                                   onPress={handlePressAllCustomers}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={route?.params?.type === 'Edit' || Boolean(activeDropdownId)}>
                                   <View
                                     style={[CreateWoUiStyles.custnameInputView(
                                       validationErrors.customer_NameErr,
                                       customerInputHeights,
                                       orientation,
                                     ),
-                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME))
+                                    styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit')
                                     ]}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
@@ -2194,12 +2524,12 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
-                            )}
+                            )} 
 
-                            {/* Workorder name view/ */}
-                            {isWoNameFieldVisible && (
+                            {/* { Workorder name view/ */} 
+                             {isWoNameFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ? 'none' : 'auto'}
@@ -2277,10 +2607,10 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   </View>
                                 </View>
                               </View>
-                            )}
+                            )} 
 
                             {/* address View */}
-                            {isAddressFieldVisible && (
+                             {isAddressFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
                                 pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS) ? 'none' : 'auto'}
@@ -2371,72 +2701,195 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   </View>
                                 </View>
                               </View>
-                            )}
-                            <View style={{marginHorizontal:8}}>
-                              <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCITY}
-                                labelKey="city_Err"
-                                placeholder="City"
-                                value={workOrderData?.city}
-                                onChangeText={text => handleFieldChange('city', text, 'city_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustCityFieldVisible} 
-                              />
+                            )} 
+                {isCustCountryFieldVisible && (
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.country}
+                        data={countryArry}
+                        dropDownLabel={getFieldLabel(
+                          'country_name',
+                          createworkorderUI_keys.Country,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'country_name'}
+                        dropdownNameLabel={
+                          'country_name'
+                        }
+                        isHighlight={validationErrors.country_Err}
+                        isRequired={isFieldRequired(
+                          ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
+                        )}
+                        value={CountryTypeObj?.country_name || workOrderData?.country}
+                        placeholder={
+                          createworkorderUI_keys.Country
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.Country
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.country,
+                          );
+                        }}
+                        onItemSelect={handleCountrySelect}
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('country_name')}
+                      />
+                  )}
 
-                              <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERSTATE}
-                                labelKey="state_Err"
-                                placeholder="State"
-                                value={workOrderData?.state}
-                                onChangeText={text => handleFieldChange('state', text, 'state_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustStateFieldVisible}
-                              />
+            
 
-                              <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY}
-                                labelKey="country_Err"
-                                placeholder="Country"
-                                value={workOrderData?.country}
-                                onChangeText={text => handleFieldChange('country', text, 'country_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustCountryFieldVisible}
-                              />
 
-                              <CustomAddressField
-                                fieldKey={ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE}
-                                labelKey="zip_code_Err"
-                                placeholder="Zip"
-                                value={workOrderData?.zip_code}
-                                onChangeText={text => handleFieldChange('zip_code', text, 'zip_code_Err')}
-                                fontSize={fontSize}
-                                orientation={orientation}
-                                validationErrors={validationErrors}
-                                activeDropdownId={activeDropdownId}
-                                handleMatchedMasterField={handleMatchedMasterField}
-                                isFieldRequired={isFieldRequired}
-                                handleDisabledField={handleDisabledField}
-                                visible={isCustZipCodeFieldVisible}
-                              />
-                            </View>
+                {isCustStateFieldVisible && (
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.state}
+                        data={stateArry}
+                        dropDownLabel={getFieldLabel(
+                          'state_name',
+                          createworkorderUI_keys.State,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'state_name'}
+                        dropdownNameLabel={
+                          'state_name'
+                        }
+                        isHighlight={validationErrors.state_Err}
+                        isRequired={isFieldRequired(
+                           ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
+                        )}
+                        value={StateTypeObj?.state_name || workOrderData?.state}
+                        placeholder={
+                          createworkorderUI_keys.State
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.State
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.state,
+                          );
+                        }}
+                       onItemSelect={handleStateSelect}
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('state_name')}
+                      />
+                  )}
+
+                  {isCustCityFieldVisible && (
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.city}
+                        data={cityArry}
+                        dropDownLabel={getFieldLabel(
+                          'city_name',
+                          createworkorderUI_keys.City,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'city_name'}
+                        dropdownNameLabel={
+                          'city_name'
+                        }
+                        isHighlight={validationErrors.city_Err}
+                        isRequired={isFieldRequired(
+                           ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
+                        )}
+                        value={CityTypeObj?.city_name || workOrderData?.city}
+                        placeholder={
+                          createworkorderUI_keys.City
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.City
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.city,
+                          );
+                        }}
+                       onItemSelect={handleCitySelect}
+
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('city_name')}
+                      />
+                  )}
+
+                  {isCustZipCodeFieldVisible && (
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.zipCode}
+                        data={cityArry}
+                        dropDownLabel={getFieldLabel(
+                          'zipCode',
+                          createworkorderUI_keys.Zip,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'zip_code'}
+                        dropdownNameLabel={
+                          'zip_code'
+                        }
+                        isHighlight={validationErrors.zip_code_Err}
+                        isRequired={isFieldRequired(
+                          'zip_code',
+                        )}
+                        value={CityTypeObj?.zip_code || workOrderData?.zip_code}
+                        placeholder={
+                          createworkorderUI_keys.Zip
+                        }
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.Zip
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.zipCode,
+                          );
+                        }}
+                        onItemSelect={handleCitySelect}
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('zip_code')}
+                      />
+                  )}
+
                             {/* //Date View  */}
                             {isWoDateFieldVisible && (
                               <View
@@ -2473,7 +2926,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   )}
                                 </View>
 
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={datePickerFun}
                                   disabled={Boolean(activeDropdownId)}>
                                   <View
@@ -2517,7 +2970,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             )}
 
@@ -2556,7 +3009,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     </View>
                                   )}
                                 </View>
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={() => {
                                     handleTimePickerModal();
                                   }}
@@ -2602,25 +3055,12 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             )}
 
                             {/* type view */}
                             {isWoTypeFieldVisible && (
-                              <View
-                              style={{zIndex: zIndexHandler(getFieldLabel(
-                                    ORIGINALWOMASTERFIELDS.WOTYPE,
-                                    createworkorderUI_keys.WorkOrder_Type,
-                                  ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WOTYPE,
-                                      createworkorderUI_keys.WorkOrder_Type,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.workOrderType}
@@ -2629,6 +3069,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     ORIGINALWOMASTERFIELDS.WOTYPE,
                                     createworkorderUI_keys.WorkOrder_Type,
                                   )}
+                                  dropDownDescription={ORIGINALWOMASTERFIELDS.WOTYPEDESCRIPTION}
                                   dropdownIdLabel={'work_order_type_id'}
                                   dropdownNameLabel={'work_order_type_code'}
                                   isHighlight={
@@ -2677,24 +3118,10 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOTYPE)}
                                 />
-                              </View>
                             )}
 
                             {/* Status view */}
                             {isStatusFieldVisible && (
-                              <View
-                                style={{zIndex:zIndexHandler(getFieldLabel(
-                                    ORIGINALWOMASTERFIELDS.WOSTATUS,
-                                    createworkorderUI_keys.WorkOrder_Status,
-                                  ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WOSTATUS,
-                                      createworkorderUI_keys.WorkOrder_Status,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.status}
@@ -2752,24 +3179,10 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOSTATUS)}
                                 />
-                              </View>
                             )}
 
                             {/* calltypestatus */}
                             {isCallTypeFieldVisible && (
-                              <View
-                                style={{zIndex:zIndexHandler(getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                                      createworkorderUI_keys.WorkOrder_CallTypes,
-                                    ))}}
-                                onLayout={event => {
-                                  fieldRefs.current[
-                                    getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                                      createworkorderUI_keys.WorkOrder_CallTypes,
-                                    )
-                                  ] = event.nativeEvent.layout;
-                                }}>
                                 <CustomSearchDropdown
                                   isLabelRequired={true}
                                   ref={dropdownRefs.callType}
@@ -2778,6 +3191,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     ORIGINALWOMASTERFIELDS.CALLTYPECODE,
                                     createworkorderUI_keys.WorkOrder_CallTypes,
                                   )}
+                                  dropDownDescription={ORIGINALWOMASTERFIELDS.CALLTYPENAME}
                                   dropdownIdLabel={'call_type_id'}
                                   dropdownNameLabel={
                                     ORIGINALWOMASTERFIELDS.CALLTYPECODE
@@ -2827,8 +3241,8 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   dropdownMargin={8}
                                   isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CALLTYPECODE)}
                                 />
-                              </View>
                             )}
+
                             {/* {reason view} */}
                             {isReasonFieldVisible && (
                               <View
@@ -2852,6 +3266,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     ORIGINALWOMASTERFIELDS.WOREASON,
                                     createworkorderUI_keys.Reason,
                                   )}
+                                  dropDownDescription={ORIGINALWOMASTERFIELDS.WOREASON}
                                   dropdownIdLabel={'request_code'}
                                   dropdownNameLabel={
                                     'request_code'
@@ -3159,7 +3574,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                   )}
                                 </View>
 
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={handleAllTechnicians}
                                   disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}>
                                   <View
@@ -3199,7 +3614,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       </View>
                                     </View>
                                   </View>
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             )}
                             <View style={CreateWoUiStyles.bottomView} />
@@ -3214,7 +3629,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                               event.nativeEvent.layout;
                           }}>
                           <View style={CreateWoUiStyles.InfoView1}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() =>
                                 setContactsViewExpanded(!ContactsViewExpanded)
                               }
@@ -3230,19 +3645,24 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                     style={CreateWoUiStyles.InfoText(fontSize)}>
                                     Contacts:
                                   </Text>
+                                  {isFieldRequired(
+                                    ORIGINALWOMASTERFIELDS.CONTACT,
+                                  ) && (
                                   <View style={CreateWoUiStyles.MarginProp}>
                                     <Text style={CreateWoUiStyles.starfields}>
                                       *
                                     </Text>
                                   </View>
+                                  )}
                                 </View>
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                             {createCnctenable === true && (
                               <View style={CreateWoUiStyles?.contactPlus}>
                                 {CustomerId ? (
                                   <View>
-                                    <TouchableOpacity
+                                    <Pressable
+                                       hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
                                       testID="ACC"
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
@@ -3250,7 +3670,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                         width={iconSizeValue}
                                         height={iconSizeValue}
                                       />
-                                    </TouchableOpacity>
+                                    </Pressable>
                                   </View>
                                 ) : (
                                   ''
@@ -3283,8 +3703,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                       style={CreateWoUiStyles.headingText(
                                         fontSize,
                                       )}>
-                                      Please input a customer in order to pull
-                                      up any data or input a new contact.
+                                      No Primary Contact Available.
                                     </Text>
                                   </View>
                                 )}
@@ -3292,147 +3711,16 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                             </View>
 
                             <View style={CreateWoUiStyles.marginView}>
-                              {customerContact ? (
-                                <View style={CreateWoUiStyles.custContact}>
-                                  <View
-                                    style={CreateWoUiStyles.custContactBorderView(
-                                      orientation
-                                    )}>
-                                    <View>
-                                      <View style={CreateWoUiStyles.contactRow}>
-                                        <View style={CreateWoUiStyles.rowView}>
-                                          <TouchableOpacity
-                                            onPress={handleAllContactModal}
-                                            disabled={Boolean(
-                                              activeDropdownId,
-                                            )}>
-                                            <View
-                                              style={CreateWoUiStyles.iconImg}>
-                                              {(customerContact?.picture && customerContact?.picture !== "null") ? (
-                                                <Image
-                                                  source={{
-                                                    uri: getImageUri(
-                                                      customerContact?.picture,
-                                                    ),
-                                                  }}
-                                                  style={WoDetailsStyles.contactUserPic(
-                                                    iconSize,
-                                                  )}
-                                                />
-                                              ) : (
-                                                <View
-                                                  style={{
-                                                    height: 40,
-                                                    width: 40,
-                                                    justifyContent: 'center',
-                                                    alignItems: 'center',
-                                                  }}>
-                                                  <View
-                                                    style={{
-                                                      flexDirection: 'row',
-                                                      alignItems: 'center',
-                                                    }}>
-                                                    <UserAvatar
-                                                      size={30}
-                                                      name={getAvatarInitials(
-                                                        customerContact,
-                                                      )}
-                                                      bgColor="#dddddd"
-                                                      textColor="black"
-                                                      style={{marginRight: 8}}
-                                                    />
-                                                  </View>
-                                                </View>
-                                              )}
-                                            </View>
-                                          </TouchableOpacity>
-                                          <View
-                                            style={
-                                              CreateWoUiStyles.customerNameView
-                                            }>
-                                            <View style={{width: '60%'}}>
-                                              <Text
-                                                style={CreateWoUiStyles.headingTextNAME(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.name
-                                                  ? customerContact?.name
-                                                  : `${customerContact.first_name} ${customerContact.last_name}`}
-                                              </Text>
-                                            </View>
-                                            {customerContact?.telephone && (
-                                              <Text
-                                                style={CreateWoUiStyles.headingPhoneText(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.telephone}
-                                              </Text>
-                                            )}
-
-                                            {customerContact?.email && (
-                                              <Text
-                                                numberOfLines={1}
-                                                style={CreateWoUiStyles.headingEmailText(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.email}
-                                              </Text>
-                                            )}
-                                            {customerContact?.note && (
-                                              <Text
-                                                numberOfLines={1}
-                                                style={CreateWoUiStyles.headingEmailText(
-                                                  fontSize,
-                                                )}>
-                                                {customerContact?.note}
-                                              </Text>
-                                            )}
-                                          </View>
-                                        </View>
-                                        <View
-                                          style={
-                                            CreateWoUiStyles.mainContactView
-                                          }>
-                                          {customerContact?.telephone ? (
-                                            <TouchableOpacity onPress={handleCall}>
-                                            <PhoneIcon
-                                              width={iconSizeValue}
-                                              height={iconSizeValue}
-                                              style={{marginRight:
-                                                10}}
-                                            />
-                                            </TouchableOpacity>
-                                          ) : (
-                                            // <Image
-                                            //   resizeMode="contain"
-                                            //   source={require('../../../../assets/Images/Callimg.png')}
-                                            //   style={CreateWoUiStyles.callImg(
-                                            //     iconSize,
-                                            //   )}
-                                            // />
-                                            <View>
-                                              <Icon
-                                                name={'call'}
-                                                size={increaseIconSize(
-                                                  IconSizes.SMALL,
-                                                  iconSize,
-                                                )}
-                                                color={Colors.shadow}
-                                                style={WoDetailsStyles.callusericonImg(
-                                                  iconSize,
-                                                )}
-                                              />
-                                            </View>
-                                          )}
-                                          <ChatIcon
-                                            width={iconSizeValue}
-                                            height={iconSizeValue}
-                                          />
-                                        </View>
-                                      </View>
-                                    </View>
-                                  </View>
-                                </View>
+                        {customerContact ? (
+                          <ContactCard
+                            item={customerContact}
+                            size={{ avatar: 30, icon: 22, }}
+                            communicationEnable={communicationEnable}
+                            onPressEdit={handleAllContactModal}
+                            onLongPressDelete={handleContactDeleteModal}
+                            navigation={navigation}
+                            disabled={Boolean(activeDropdownId)}
+                          />
                               ) : (
                                 ''
                               )}
@@ -3443,7 +3731,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                       )}
 
                         {filteredAdditionalFields?.length > 0 && (
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() =>
                               setAddFieldsExpanded(!AddFieldsExpanded)
                             }
@@ -3458,13 +3746,15 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                               <Text style={CreateWoUiStyles.InfoText(fontSize)}>
                                 {createworkorderUI_keys.Additional_Fields}:
                               </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
+                              {isAtleastOneRequiredAdditionalField(filteredAdditionalFields) &&
+                              (<View style={CreateWoUiStyles.MarginProp}>
                                 <Text style={CreateWoUiStyles.StarMandate}>
                                   *
                                 </Text>
                               </View>
+                              )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         )}
                         {AddFieldsExpanded === true && (
                           <View>
@@ -3576,6 +3866,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                             heightHandlerValues
                                           }
                                           isDisabled={handleDisabledAdditionalField(item)}
+                                          setdataChanged={setdataChanged}
                                         />
                                       </View>
                                     ) : (
@@ -3629,7 +3920,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                               onSubmitEditing={() => Keyboard.dismiss()}
                                               />
                                             ) : (
-                                              <TouchableOpacity
+                                              <Pressable
                                                 testID="addFieldsWoDate"
                                                 onPress={() =>
                                                   showDatePicker(
@@ -3674,7 +3965,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                                                     )}
                                                   </Text>
                                                 </View>
-                                              </TouchableOpacity>
+                                              </Pressable>
                                             )}
                                           </View>
                                         </View>
@@ -3692,7 +3983,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
                     </TouchableWithoutFeedback>
 
         </KeyboardAwareScrollView>
-      </SafeAreaView>
+      </View>
 
       {isVisible && (
         <CreateWoSaveDiscardModal
@@ -3730,18 +4021,27 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         <DateTimePickerModal
           isVisible={datePickerStatus}
           mode={Strings.DATEE}
+          modalPropsIOS={styles.modalPropsIOS}
+          backdropStyleIOS={styles.backdropStyleIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           onConfirm={handleDateConfirm}
           date={new Date(workOrderData?.scheduled || previousDate)}
           onCancel={() => handleDatePickerModal()}
           minimumDate={new Date()}
-          // onReset={() => handleDateConfirm(new Date())}
+        // onReset={() => handleDateConfirm(new Date())}
         />
       )}
       {timePickerStatus && (
         <DateTimePickerModal
           isVisible={timePickerStatus}
-          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
           mode={Strings.TIME}
+           modalPropsIOS={styles.modalPropsIOS}
+          backdropStyleIOS={styles.backdropStyleIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           is24Hour={false}
           date={new Date(prevTime)}
           onConfirm={handleTimeConfirm}
@@ -3753,6 +4053,11 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
+           modalPropsIOS={styles.modalPropsIOS}
+          backdropStyleIOS={styles.backdropStyleIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           minimumDate={new Date()}
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
@@ -3774,6 +4079,18 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
           editData={contactObj}
         />
       )}
+      {contactDeleteModal && (<ContactDeleteModal
+        isDeleteModal={contactDeleteModal}
+        closeModal={handleContactDeleteModal}
+        handleDeleteItem={deletePrimaryContact}
+        deleteText={'Are you sure you want to remove the contact?'}
+        deleteButtonText={Strings.REMOVE}
+        deleteProgressButtonText={Strings.REMOVE1}
+      />)}
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </>
   );
 };
@@ -3781,6 +4098,16 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
 export default CreateWorkOrderUi;
 
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+                        orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                           justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
+  pickerStyleIOS: {alignSelf: 'center',
+                           alignItems: 'center',
+                           justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   fieldDisable: (value) => ({
      backgroundColor: value ? Colors.gray5 : '',
     }),

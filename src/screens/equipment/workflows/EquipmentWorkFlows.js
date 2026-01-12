@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Alert,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
@@ -56,6 +56,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const EquipmentWorkFlows = ({
   route,
@@ -64,6 +65,7 @@ const EquipmentWorkFlows = ({
   jobStatus,
 }) => {
   const {saveFlagForTabRender} = useTabData();
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
@@ -362,7 +364,7 @@ const EquipmentWorkFlows = ({
         const stepsMissing = workflow.Workflows_steps.filter(
           step =>
             step.required &&
-            !checkStepRules({item: step, isConnected: isConnected}),
+            !checkStepRules({item: step}),
         ).map(step => step.name);
 
         return {
@@ -424,7 +426,7 @@ const EquipmentWorkFlows = ({
           <Loader />
         </View>
       ) : (
-        <View>
+        <View style={{marginTop:5}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -439,9 +441,9 @@ const EquipmentWorkFlows = ({
             isIconVisible={true}
           />
           {workflows?.length > 0 ? (
-            <View style={{marginTop: 5, flex: 1}}>
+            <View style={{flex: 1}}>
               {workflows.map((it, index) => (
-                <TouchableOpacity
+                <Pressable
                   style={{width: '100%'}}
                   onPress={() => {
                     saveFlagForTabRender(true);
@@ -534,11 +536,11 @@ const EquipmentWorkFlows = ({
                       </View>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ))}
               <View
                 pointerEvents={
-                  jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+                  statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
                 }>
                 <View style={WorkFlowStyles.bottomView} />
               </View>
@@ -617,33 +619,6 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
   },
-
-  woNameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
-    marginLeft: 5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    width: (WINDOWWIDTH * 30) / 100,
-  }),
-  woNameTextmain: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
-    marginLeft: 5,
-    width: '100%',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    backgroundColor: 'orange',
-  }),
-  woNameTextsubmain: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
-    marginLeft: 5,
-    width: '100%',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    backgroundColor: 'orange',
-  }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,

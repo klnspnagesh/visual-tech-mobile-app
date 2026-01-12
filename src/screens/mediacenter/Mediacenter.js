@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   RefreshControl,
+  Pressable
 } from 'react-native';
 import {
   Collapse,
@@ -43,7 +43,6 @@ import { useFontSize } from '../../components/FontSizeContext';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const Mediacenter = ({ route, navigation }) => {
@@ -115,24 +114,23 @@ const Mediacenter = ({ route, navigation }) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-          [String(user_id), loggedInSponsor],
+          [String(MathTruncHandler(user_id)), loggedInSponsor],
           async (_, results) => {
             try {
-              if (results.rows.length > 0) {
+              // if (results.rows.length > 0) {    
                 let memoryNoteData = [];
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
                 }
-
                 setLoading(true);
 
                 const filteredData = memoryNoteData;
                 let res = await fetchSingeResultSet(filteredData);
                 setmemoryBoardNote(res);
                 setLoading(false);
-              } else {
-                console.log('No records found in recent_view');
-              }
+              // } else {
+              //   console.log('No records found in recent_view');
+              // }
             } catch (innerErr) {
               console.error('Error inside SQL success callback:', innerErr);
               setLoading(false);
@@ -216,7 +214,7 @@ const Mediacenter = ({ route, navigation }) => {
 
   const iconSizeValue = increaseIconSize(24, iconSize);
   return (
-    <SafeAreaView style={MediacenterStyles.mainView}>
+    <View style={MediacenterStyles.mainView}>
       <Header
         IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -239,7 +237,7 @@ const Mediacenter = ({ route, navigation }) => {
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity
+            <Pressable
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={MediacenterStyles.MainIconsContainer}>
                 <View style={MediacenterStyles.iconTxt}>
@@ -249,7 +247,7 @@ const Mediacenter = ({ route, navigation }) => {
                   </Text>
                 </View>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </CollapseHeader>
 
           <CollapseBody>
@@ -290,7 +288,7 @@ const Mediacenter = ({ route, navigation }) => {
         handleImageIndex={handleImageIndex}
       />}
       <View style={MediacenterStyles.bottomLine} />
-    </SafeAreaView>
+    </View>
   );
 };
 

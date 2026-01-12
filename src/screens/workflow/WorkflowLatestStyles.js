@@ -43,7 +43,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
   },
   nameTextView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width:0.6*WINDOWWIDTH,
+    // width:'80%',
     // width:
     //   orientation === Varaitions.LANDSCAPE
     //     ? WINDOWWIDTH

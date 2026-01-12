@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Dimensions,
   ScrollView,
   BackHandler,
-  Platform,
+  Pressable
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import LoginHeader from '../../components/organisms/LoginHeader';
@@ -19,9 +18,7 @@ import {
 import { useFontSize } from '../../components/FontSizeContext';
 import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import { scheduleUploadTransactions } from '../../services/CustomisedBGActions.android';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
@@ -113,7 +110,6 @@ const getSponsercontryDetails = async () => {
             await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             routeCallBack(true, undefined)
             handleIsFromPinManager(false)
-            scheduleUploadTransactions();
           } else {
             seterrTxt('Passcode did not match');
             setSubterrTxt('Please try again.');
@@ -163,14 +159,14 @@ const getSponsercontryDetails = async () => {
               justifyContent: 'center',
             }}>
             {row.map(num => (
-              <TouchableOpacity
+              <Pressable
                 key={num}
                 style={styles.numPadStyle}
                 onPress={() => setValue(prev => prev + num.toString())}>
                 <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
                   {num}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         ))}
@@ -179,7 +175,7 @@ const getSponsercontryDetails = async () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, }} edges={["bottom,left,right"]} >
+    <View style={{ flex: 1, }} edges={["bottom,left,right"]} >
       <ScrollView
         scrollEnabled={isLandscape}
         contentContainerStyle={[
@@ -207,6 +203,7 @@ const getSponsercontryDetails = async () => {
                   {'●'}
                 </Text>
               )}
+              returnKeyType='done'
             />
 
             {renderCustomNumberPad()}
@@ -217,21 +214,21 @@ const getSponsercontryDetails = async () => {
             <View style={styles.footerContainer(orientation)}>
               <View>
                 {showNewPinMessage && (
-                  <TouchableOpacity onPress={handleSetNewPin}>
+                  <Pressable onPress={handleSetNewPin}>
                     <Text style={{color:Colors.black}}>Input new passcode</Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
               <View>
-                <TouchableOpacity onPress={handleDelete}>
+                <Pressable onPress={handleDelete}>
                   <Text style={{color:Colors.black}}>Delete</Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </View>
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

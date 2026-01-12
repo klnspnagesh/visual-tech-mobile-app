@@ -2,7 +2,7 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   Image,
   Platform,
@@ -337,7 +337,7 @@ const AddNoteModal = ({
              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <TouchableOpacity
+        <Pressable
           onPress={addNoteModalPropHandler}
           style={WorkFlowModalStyles.modalfirstaddnote}>
           <View style={WorkFlowModalStyles.centeredViewaddnote}>
@@ -349,12 +349,14 @@ const AddNoteModal = ({
                     txtStyle={WorkFlowModalStyles.headertextaddnote(fontSize)}
                     text={noteState ? Strings.EDITNOTE : Strings.NEWNOTE}
                   />
-                  <TouchableOpacity onPress={addNoteModalPropHandler}>
+                  <Pressable
+                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                  onPress={addNoteModalPropHandler}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
                       style={WorkFlowModalStyles.closeImgaddnote(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 {isvalid === true && (
                   <View style={LoginStyles.errorTextView}>
@@ -402,7 +404,7 @@ const AddNoteModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </Modal>

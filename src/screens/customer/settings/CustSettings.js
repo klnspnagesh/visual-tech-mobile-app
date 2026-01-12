@@ -1,11 +1,10 @@
 import React, {useState} from 'react';
 import {
   View,
-  SafeAreaView,
   StyleSheet,
   Text,
   ScrollView,
-  TouchableOpacity,
+  Pressable
 } from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
@@ -37,7 +36,7 @@ import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
-const CustSettings = ({route, navigation, data}) => {
+const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [loading, setLoading] = React.useState(false);
@@ -135,8 +134,9 @@ const CustSettings = ({route, navigation, data}) => {
   }, [getCustomerWoInfo]);
 
   return (
-    <SafeAreaView style={Workorderstyles.mainView}>
+    <View style={Workorderstyles.mainView}>
       {woListforFilter?.length > 0 && (
+        <View style={{marginTop:8}}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={'Search'}
@@ -157,8 +157,9 @@ const CustSettings = ({route, navigation, data}) => {
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
         />
+        </View>
       )}
-      <ScrollView style={{flex: 1, marginTop: 10}}>
+      <ScrollView style={{flex: 1, marginTop: 2}}>
         <View>
           <View>
             {loading ? (
@@ -169,7 +170,7 @@ const CustSettings = ({route, navigation, data}) => {
               </Text>
             ) : (
               customerWorkOrders?.map((item, index) => (
-                <TouchableOpacity
+                <Pressable
                   key={item.id}
                   style={[styles.centeredView]}
                   onPress={() => {
@@ -225,13 +226,13 @@ const CustSettings = ({route, navigation, data}) => {
                       </View>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ))
             )}
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

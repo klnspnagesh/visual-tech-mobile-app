@@ -156,7 +156,7 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  mainElseView: {paddingHorizontal: 5, marginTop: 5},
+  mainElseView: {paddingHorizontal: 5,},
   eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
@@ -244,8 +244,9 @@ export const EquipmentStyles = StyleSheet.create({
   memoView: {
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    right: 6,
-    top: -3,
+    paddingHorizontal:5
+    // right: 6,
+    // top: -3,
   },
   tagImgTxt: fontSize => ({
     color: Colors.white,

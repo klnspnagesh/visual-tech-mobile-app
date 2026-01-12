@@ -9,7 +9,9 @@ export const initialState = {
   WoTechinicians: [],
   workOrderList: [],
   additionalFieldsRes: [],
+  statusData: {},
   contactDisplayObj: {},
+  additionalContacts: [],
   woScheduledDate: [],
   workodrDetailsTags: [],
   memoryBoardNote: [],
@@ -27,8 +29,9 @@ export const initialState = {
     isOpen: false,
     isLoadingOrCheck: false,
     isAddOrRemoveText: false,
+    workFlowAdding: null,
   },
-  yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false},
+  yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false, workFlowAdding:null},
   isInMemoryBoard:false,
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
@@ -60,7 +63,8 @@ export const tabDataReducer = (state, action) => {
 
     case 'SET_SELECTED_ITEM':
       return {...state, selectedItem: action.payload};
-
+    case 'SET_STATUS_DATA':
+      return {...state, statusData: action.payload};
     case 'SET_WO_TECHNICIANS':
       return {...state, WoTechinicians: action.payload};
     case 'SET_WORK_ORDER_LIST':
@@ -73,6 +77,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, additionalFieldsRes: action.payload};
     case 'SET_CONTACT_DISPLAY_OBJ':
       return {...state, contactDisplayObj: action.payload};
+    case 'SET_ADDITIONAL_CONTACTS':
+      return {...state, additionalContacts: action.payload};
     case 'SET_MEMORY_BOARD_NOTE':
       return {...state, memoryBoardNote: action.payload};
     case 'SET_SHOW_HIDE_FIELDS':
@@ -100,7 +106,10 @@ export const tabDataReducer = (state, action) => {
     case 'SET_EQUP_ATTACH':
       return {...state, eqptWoAttachments: action.payload};
     case 'RESET_STATE':
-      return initialState; // Reset state to initial state
+      return {
+        ...initialState,
+        showHideFields: state.showHideFields, // keep the existing value
+      };;
     
     case 'SET_IS_IN_MEMORY_BOARD':
       return {...state, isInMemoryBoard: action.payload};

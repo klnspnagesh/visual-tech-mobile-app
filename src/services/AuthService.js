@@ -21,6 +21,7 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
+  BottomTabValues,
 } from '../utils/constants';
 import {
   getLoginTimeStampStorageAsync,
@@ -210,7 +211,11 @@ export const resetPasswordApi = async (email, newName) => {
 export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const token = await getUserFromStorageAsync(TOKEN);
+    const device_id = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+    
     const response = await fetch(requestUrl, {
       method: 'POST',
       headers: {
@@ -222,6 +227,10 @@ export const reportBugApi = async (payload) => {
         summary: payload.summary,
         description: payload.description,
         mode: "MOBILE",
+        sponsor_id: String(sponsor_id),
+        device_id: String(device_id),
+        user_id : String(user_id),
+        page: 'Work Order',
         attachments: payload.attachments,
       }),
     });
@@ -1087,10 +1096,6 @@ export const downloadAttachmentsAsync = async requestData => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-
-    // Store downloaded attachments in AsyncStorage
-
-    // configureBackgroundFetch(requestData);
     return responseJson?.data;
   } catch (error) {
     throw error;
@@ -1100,6 +1105,15 @@ export const downloadAttachmentsAsync = async requestData => {
 export const getWoThumbnails = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+         const TechncianDate = await getLoginTimeStampStorageAsync(
+      Strings.FORMATTEDLOGINDATE,
+    );
+    let modifiedDate = ''
+    if(TechncianDate) {
+      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
+    } else {
+      modifiedDate = ""
+    }
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
@@ -1107,7 +1121,7 @@ export const getWoThumbnails = async woNo => {
     };
 
     let url =
-      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
+      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}${modifiedDate}`; // TODO : WO should consider
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1117,9 +1131,6 @@ export const getWoThumbnails = async woNo => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-
-    // Store downloaded attachments in AsyncStorage
-    // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {
     throw error;
@@ -1129,6 +1140,15 @@ export const getWoThumbnails = async woNo => {
 export const getWoOriginalImages = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+         const TechncianDate = await getLoginTimeStampStorageAsync(
+      Strings.FORMATTEDLOGINDATE,
+    );
+    let modifiedDate = null
+    if(TechncianDate) {
+      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
+    } else {
+      modifiedDate = ""
+    }
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
@@ -1137,7 +1157,7 @@ export const getWoOriginalImages = async woNo => {
 
     let url =
       Environment.ninePackUrl +
-      `/attachment/getoriginalattachment/${Number(woNo)}`;
+      `/attachment/getoriginalattachment/${Number(woNo)}${modifiedDate}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1207,21 +1227,21 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
   }
 };
 
-export const getMultiplePdfs = async () => {
+export const getMultiplePdfs = async (flagValue) => {
   const token = await getUserFromStorageAsync(TOKEN);
 
   // Fetch the list of PDFs
   const pdfres = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(APIMETHODS.GET, Environment.ninePackUrl + `/pdf/masterform_fields`, {
+    .fetch(APIMETHODS.GET, Environment.middleWareUrl + `/Maintenance/get/masterformsids?flag=${flagValue}`, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
-      return resJson.data;
+      return resJson;
     })
     .catch(_err => {
       return []; // return an empty array in case of error

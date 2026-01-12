@@ -364,10 +364,10 @@ export const updateWoWfEquipment = async inputObj => {
     const token = await getUserFromStorageAsync(TOKEN);
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    await addTransactionInUUID(inputObj, uuidNo);
+    addTransactionInUUID(inputObj, uuidNo);
     const requestUrl =
       Environment.ninePackUrl + `/equipment/equipments/upDateworkflowEquipment`;
-    await insertTransactionFun(
+    insertTransactionFun(
       'updateWoWfEquipment',
       'Put',
       0, // Zero
@@ -380,7 +380,7 @@ export const updateWoWfEquipment = async inputObj => {
 
     const transId = await getTransactionIdFun(uuidNo);
 
-    await UpdateTransactionIdInUUID(
+    UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
       uuidNo,
     );
@@ -687,4 +687,27 @@ export const getCustomerEquipmentCount = custId => {
       );
     });
   });
+};
+
+export const getEquipmentModelNumers = async (url) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `${url}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
 };

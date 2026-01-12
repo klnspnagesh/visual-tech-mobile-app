@@ -48,6 +48,10 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'SET_WO_TECHNICIANS', payload: WoTechinicians});
   };
 
+  const setStatusData = data => {
+    dispatch({type: 'SET_STATUS_DATA', payload: data});
+  };
+
   const setWorkOrderList = workOrderList => {
     if (typeof workOrderList === 'function') {
       dispatch({
@@ -106,6 +110,9 @@ const setcontactDisplayObj = contactDisplayObj => {
   }
 };
 
+  const setAdditionalContacts = contacts => {
+    dispatch({type: 'SET_ADDITIONAL_CONTACTS', payload: contacts});
+  };
   const setmemoryBoardNote = memoryBoardNote => {
     dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
   };
@@ -217,9 +224,11 @@ const contextValue = {
       setWoDetails,
       setWoData,
       setWoTechinicians,
+      setStatusData,
       setWorkOrderList,
       setAdditionalFieldsRes,
       setcontactDisplayObj,
+      setAdditionalContacts,
       setmemoryBoardNote,
       setShowHideFields,
       setwoScheduledDate,

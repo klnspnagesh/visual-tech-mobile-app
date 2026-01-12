@@ -3,30 +3,19 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
-  StyleSheet,
-  Image,
   Alert,
+  Pressable
 } from 'react-native';
 import { DetailModalStyles } from './DetailModalStyles';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  AttachmentDimensions,
-  FontsFamily,
-  IconNames,
-  IconSizes,
-  JustifyContentProps,
-  LettersSpacing,
   ModalPositions,
-  alignProps,
   increaseIconSize,
 } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { TAGSEARCH, Status, DocumentPickerTabs } from '../../../utils/constants';
+import { TAGSEARCH,DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
-import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
 import { useFontSize } from '../../../components/FontSizeContext';
 import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
@@ -39,7 +28,7 @@ import {
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { PostAttachMediaAsync } from '../../../services/WorkFlowService';
-const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
+
 import RNFS from 'react-native-fs';
 import { Video } from 'react-native-compressor';
 import { EventRegister } from 'react-native-event-listeners';
@@ -56,7 +45,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
-import AddIcons from '../../../assets/Images/plus.svg';
+
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -71,16 +60,14 @@ const DetailHeaderModal = ({
   reference_type,
   wonum,
   attachmentPicker,
+  status,
+  showHideFields,
 }) => {
   let orientation = HandleModeChange();
   const { handleAttachmentTable } = WorkOrderUseContext();
   const { fontSize, iconSize } = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
-  const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
-  const [custName, setCustName] = React.useState('');
-  const [custId, setCustId] = React.useState('');
-  const [custDesc, setCustDesc] = React.useState('');
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
@@ -101,7 +88,8 @@ const DetailHeaderModal = ({
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
   );
-
+  const statusPreference =
+        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
 
@@ -385,6 +373,9 @@ const DetailHeaderModal = ({
     const User = await getUserFromStorageAsync('EmpID');
     const Password = await getUserFromStorageAsync('pswd');
     const Company = await getUserFromStorageAsync('companyId');
+    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+
+
     const secretKeyforPin = secretKeys.secretPin;
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
@@ -399,9 +390,13 @@ const DetailHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
     const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
+
+     const enabledTraining =
+     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+
     const Url =
       Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1`;
+      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };
@@ -413,40 +408,41 @@ const DetailHeaderModal = ({
         propagateSwipe={true}
         supportedOrientations={['portrait', 'landscape']}
         visible={handleWorkflowHeaderCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleWorkFlowHeaderModal}
           style={DetailModalStyles.wfHeadermodalfirst}>
           <View style={DetailModalStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                {route?.jobStatus === Status.COMPLETED ? (
-                  <View style={DetailModalStyles.headerModal}>
-                    <GreytatusIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
-
-                    <Text style={DetailModalStyles.sharetxtcomplete(fontSize)}>
-                      Update Status
-                    </Text>
-                  </View>
-                ) : (
-                  <TouchableOpacity onPress={handleUpdateStatus}>
+                {statusPreference?.view && (
+                  status?.complete_status == 1 ? (
                     <View style={DetailModalStyles.headerModal}>
-                      <StatusIcon
+                      <GreytatusIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                      <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      <Text style={DetailModalStyles.sharetxtcomplete(fontSize)}>
                         Update Status
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  ) : (
+                    <Pressable onPress={handleUpdateStatus}>
+                      <View style={DetailModalStyles.headerModal}>
+                        <StatusIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                        <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                          Update Status
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )
                 )}
 
                 <View style={DetailModalStyles.headerModal}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       shareOptionModalFun(item);
                       handleWorkFlowHeaderModal();
@@ -456,54 +452,10 @@ const DetailHeaderModal = ({
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Share
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
-                {/* {title === 'Media Center' ? (
-                  <View style={DetailModalStyles.headerModal}>
-                    {route?.jobStatus === Status.COMPLETED ? (
-                      <View>
-                        <View style={DetailModalStyles.headerModal}>
-                          <Icon
-                            name={IconNames.Add}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            style={DetailModalStyles.addCompletedIcon}
-                          />
-                          <Text
-                            style={DetailModalStyles.sharecompletedtxt(
-                              fontSize,
-                            )}>
-                            Add Media
-                          </Text>
-                        </View>
-                      </View>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={handleAttachModal}
-                        style={DetailModalStyles.headerModal}>
-                        <AddIcons
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-
-                        <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                          Add Media
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                ) : title === 'Library' ? (
-                  <TouchableOpacity
-                    onPress={handleAttachModal}
-                    style={DetailModalStyles.headerModal}>
-                    <AddIcons width={iconSizeValue} height={iconSizeValue} />
-                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                      Add Media
-                    </Text>
-                  </TouchableOpacity>
-                ) : (
-                  ''
-                )} */}
-                <TouchableOpacity
+             
+                <Pressable
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
@@ -521,11 +473,11 @@ const DetailHeaderModal = ({
                       Search
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         <CameraModal
           handleCameraModal={() => {
             setcameraModalVisible(false);
@@ -579,7 +531,7 @@ const DetailHeaderModal = ({
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
-        status={route?.jobStatus}
+        status={status?.status}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
@@ -595,39 +547,4 @@ const DetailHeaderModal = ({
 };
 export default DetailHeaderModal;
 
-const styles = StyleSheet.create({
-  updateImage: iconSize => ({
-    marginLeft: 3,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-  }),
-  updateImagecomplete: iconSize => ({
-    marginLeft: 3,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-    tintColor: '#979797',
-  }),
-  iconStyle: {
-    width: '10%',
-    justifyContent: JustifyContentProps.FLEXEND,
-  },
-  headerTextStyle: (textColor, textSize) => ({
-    color: textColor,
-    fontSize: textSize,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.NORMAL,
-  }),
-  headerVTStyle: {
-    width: '85%',
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.FLEXEND,
-  },
-  settingsIcon: iconSize => ({
-    marginLeft: 7,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-  }),
-});
+

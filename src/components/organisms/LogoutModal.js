@@ -2,11 +2,10 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
-  Platform,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -22,30 +21,21 @@ import {
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {SubNavigation, LogoutNavigation} from '../../navigation/SubNavigation';
-import {dropqueries} from '../../sqlDatabase/Script.json';
-import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {
-  getUserFromStorageAsync,
   removeUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import {
   ENTERPASSCODE,
-  Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import CheckRingIcon from '../../assets/Images/CheckRing.svg';
 import {CommonActions, useNavigation} from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 const LogoutModal = ({
   handlePswdModal,
@@ -65,7 +55,6 @@ const LogoutModal = ({
     handleShowResetPin,
     handleClearPassword,
     handlePinVerification,
-    handleEnabledTraining
   } = state;
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -86,7 +75,6 @@ const LogoutModal = ({
 
       handleCloseLogoutModal();
       handleHideResetPin();
-      handleEnabledTraining(false)
       // if (hasPin && usePasswordLogin) {
 
       //   // SubNavigation({
@@ -141,7 +129,7 @@ const LogoutModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={visible}>
-        <TouchableOpacity
+        <Pressable
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -163,7 +151,7 @@ const LogoutModal = ({
                 <View style={styles.buttonsView}>
                   <View
                     style={{alignItems: 'center', justifyContent: 'center'}}>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.cancelView}
                       onPress={() => {
                         handlePswdModal();
@@ -177,10 +165,10 @@ const LogoutModal = ({
                           height={iconSizeValue}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                   <View>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.cancelView}
                       onPress={() => {
                         handleSettingsModal?.();
@@ -194,13 +182,13 @@ const LogoutModal = ({
                           height={iconSizeValue}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
   View,
-  TouchableOpacity,
+  Pressable,
   Text,
   Image,
   Platform,
@@ -57,15 +57,8 @@ import {
   downloadTagsBasedOnSponsor,
   initialBrowseData,
 } from '../../services/WorkOrderService';
-import {
-  CustomisedBGActions,
-  scheduleLoginSuccess,
-  stopBackgroundTasks,
-} from '../../services/CustomisedBGActions.android';
-
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { alignProps, FontsFamily } from '../../utils/Values';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
@@ -74,6 +67,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { LoginTestIds } from '../../utils/AutomationTestId';
+import {localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -90,12 +84,13 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [isvalid, setisvalid] =useState(false);
   const [errTxt, seterrTxt] =useState('');
   const [isLoading, setIsLoading] =useState(false);
+  const [signInLoad, setSignInLoad] = useState(false);
   const [internetConnection, setinternetConnection] =useState(false);
   const [isChecked, setIsChecked] =useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const state = UseAppContext();
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining } =
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining,setUserDetails, handleCommunicationTab } =
     state;
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -106,7 +101,6 @@ const Login = ({ navigation, EsLintIssues }) => {
     storedCompanyId;
 
   useEffect(() => {
-    stopBackgroundTasks();
     fetchNetInfo();  
     getUserId();
     createQueryTables();
@@ -147,7 +141,6 @@ const Login = ({ navigation, EsLintIssues }) => {
           ...maintenancequeries.map(executeQuery),
           ...transactionqueries.map(executeQuery),
         ];
-
         Promise.all(queryPromises).then(resolve).catch(reject);
       });
     });
@@ -161,6 +154,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
+      setUserDetails(response.data);
       insertUser(response.data);
     } catch (error) {}
   };
@@ -188,16 +182,20 @@ const Login = ({ navigation, EsLintIssues }) => {
       const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
-
-      await Promise.all([              
+      InteractionManager.runAfterInteractions(()=>{
+        // localdbMultiplePdfs(1);
+        localdbMultiplePdfs(2);
+      })
+      await Promise.all([   
+        localdbMultiplePdfs(1),           
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
         downloadTagsBasedOnSponsor(),
-        localdbMultiplePdfs(),
         initialBrowseData(),
+        localdbAllCountries(),
       ]);
     } catch (err) {
       throw err;
@@ -257,6 +255,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   // 🔹 update context
   handleSetInitialLogin(isFirstLogin);
   handleEnabledTraining(responseData?.enabled_training === '1');
+  handleCommunicationTab(String(responseData?.communication_enable) === '1')
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
@@ -312,7 +311,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     }
 
     try {
-      setIsLoading(true);
+      setSignInLoad(true);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
       const uuidNo = await generateUuiduuidv4();
       const res = await LoginValidation(
@@ -322,6 +321,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         uuidNo,
         traningCheck
       );
+      setIsLoading(true);
       if (internetConnection) {
         await onlineLoginHandler(res);
       } else {
@@ -330,6 +330,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     } catch (error) {
     } finally {
       setIsLoading(false);
+      setSignInLoad(false);
     }
   };
 
@@ -362,8 +363,23 @@ const Login = ({ navigation, EsLintIssues }) => {
     handleClearPassword();
   };
 
+  const onChangeUserName = (text) => {
+    setUsername(text);
+    handleemptyErrors();
+  };
+
+  const onChangePassword = (text) => {
+    setPassword(text);
+    handleemptyErrors();
+  };
+
+  const handleemptyErrors = () =>{
+    setisvalid(false);
+    seterrTxt('');
+  };
+
   return (
-    <SafeAreaView style={{flex: 1,}} edges={['left', 'right',]}>
+    <View style={{flex: 1,}} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
           style={{flex: 1}}
@@ -407,10 +423,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 value={username}
                 isUserIcon={true}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => {
-                  setUsername(text);
-                  setisvalid(false);
-                }}
+                onChangeText={onChangeUserName}
                 imageurl={require('../../assets/Images/User_main_fill.png')}
                 editable={!isLoading}
               />
@@ -420,10 +433,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 placeholder={Strings.PASSWORD}
                 value={password}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => {
-                  setPassword(text);
-                  setisvalid(false);
-                }}
+                onChangeText={onChangePassword}
                 imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
@@ -448,7 +458,7 @@ const Login = ({ navigation, EsLintIssues }) => {
             </View>
             {true && (
               <View>
-                <TouchableOpacity
+                <Pressable
                   disabled={isLoading}
                   onPress={() => {
                     handleHideResetPin();
@@ -462,26 +472,31 @@ const Login = ({ navigation, EsLintIssues }) => {
                     txtStyle={LoginStyles.pin(fontSize)}
                     text={Strings.PINLOGIN}
                   />
-                </TouchableOpacity>
+                </Pressable>
               </View>
             )}
           </View>
-          {!isLoading ? (
             <View style={LoginStyles.signinbutton}>
-              <CustomButton
-                btnStyle={LoginStyles.customButton}
-                text={Strings.SIGNIN}
-                textStyle={LoginStyles.buttonText(fontSize)}
-                onClick={handleButton}
-              />
+              {!signInLoad ? (
+                <CustomButton
+                  btnStyle={LoginStyles.customButton}
+                  text={Strings.SIGNIN}
+                  textStyle={LoginStyles.buttonText(fontSize)}
+                  onClick={handleButton}
+                />
+              ) : (
+                <ActivityIndicator
+                  size={Strings.SMALL}
+                  color={Colors.white}
+                  backgroundColor={Colors.blue7}
+                  width={SearchDimensions.WIDTH100}
+                  height={40}
+                  borderRadius={8}
+                />
+              )}
             </View>
-          ) : (
-            <View
-              style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-              <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
-            </View>
-          )}
-          <TouchableOpacity
+
+          <Pressable
             disabled={isLoading}
             onPress={() => {
               SubNavigation({
@@ -493,13 +508,13 @@ const Login = ({ navigation, EsLintIssues }) => {
             <Text style={LoginStyles.fogotpasTxt(fontSize)}>
               {Strings.FORGOTPASSWORD}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={LoginStyles.poweredByStyles}>
           <Text style={{textAlign: 'center'}}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
-          <TouchableOpacity
+          <Pressable
             testID={LoginTestIds.ninePackLogo}
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             onLongPress={() => setShowModal(true)}
@@ -511,7 +526,7 @@ const Login = ({ navigation, EsLintIssues }) => {
               style={{height: 80, width: 100}}
               resizeMode="contain"
             />
-            </TouchableOpacity>
+            </Pressable>
             <Image
               source={require('../../assets/Images/vtLogo.png')}
               size={10}
@@ -578,7 +593,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         onSelectMode={handleSelectMode}
       />
     )}
-    </SafeAreaView>
+    </View>
   );
 };
 

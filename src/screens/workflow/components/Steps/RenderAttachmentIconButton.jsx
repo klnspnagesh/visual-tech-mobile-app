@@ -1,5 +1,5 @@
-import React from "react";
-import { View, TouchableOpacity, StyleSheet } from "react-native";
+import React, { useCallback } from "react";
+import { View, StyleSheet, Pressable } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
 import { increaseIconSize } from "../../../../utils/Values";
 import GalleryIcon from '../../../../assets/Images/ImageGallery.svg';
@@ -7,10 +7,11 @@ import GalleryAddIcon from '../../../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../../../assets/Images/ReqGallery.svg';
 import Colors from "../../../../utils/Colors";
 import { useFontSize } from "../../../../components/FontSizeContext";
-import { EventRegister } from "react-native-event-listeners";
+import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 
 const RenderAttachmentIconButton = ({ item }) => {
     const { iconSize } = useFontSize();
+    const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
     const hasAttachments = item?.attachment_list?.length > 0;
     const choiceId = item?.choice_result
     const matchedChoice = item?.step_choice.find((item) => item.choice_id === choiceId)
@@ -19,12 +20,13 @@ const RenderAttachmentIconButton = ({ item }) => {
 
     const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     const iconSizeValue = increaseIconSize(24, iconSize);
-    const handleAttachments = ()=>{
-      EventRegister.emit('AttachmentModalHandler', { visible: true, woStepId: item.workorder_step_id });
-    }
+    const handleAttachments = useCallback(() => {
+    openAttachNoteModal("attachment", item.workorder_step_id);
+    }, [item.workorder_step_id]);
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>
-            <TouchableOpacity onPress={handleAttachments}>
+            <Pressable onPress={handleAttachments}  
+              hitSlop={styles.hitSlopStyleAttachment}>
                 <View
                     style={styles.marginRight3}
                 >
@@ -33,7 +35,7 @@ const RenderAttachmentIconButton = ({ item }) => {
                         height={iconSizeValue}
                     />
                 </View>
-            </TouchableOpacity>
+            </Pressable>
         </View>
     );
 };
@@ -57,4 +59,5 @@ const styles = StyleSheet.create({
         }
     },
     marginRight3: { marginRight: 3 },
+    hitSlopStyleAttachment: {top: 10, bottom: 10, left: 10, right: 0}
 })

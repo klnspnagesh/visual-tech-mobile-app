@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Image,
   useWindowDimensions,
+  Pressable
 } from 'react-native';
 import {
   Collapse,
@@ -30,8 +30,10 @@ import Loader from '../../../utils/Loader';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import FileOutlineIcon from '../../../assets/Images/File.svg';
 import { SubNavigation } from '../../../navigation/SubNavigation';
+import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import FileViewer from 'react-native-file-viewer';
 
-const CustLibrary = ({ route, navigation, data }) => {
+const CustLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const ContextData = WorkOrderUseContext();
@@ -235,9 +237,13 @@ const CustLibrary = ({ route, navigation, data }) => {
   }
 
   const NavigateToImage = (attachment, fullIndex) => {
-    if (attachment?.file_type?.startsWith('application/')) {
+    if (isPdf(attachment.file_type)) {
       setImageModalVisible(false);
       showPdfFun(attachment);
+    } else if (isText(attachment.file_type) || isDoc(attachment?.file_type)) {
+      FileViewer.open(attachment?.original_file_path)
+        .then(() => { })
+        .catch(error => { });
     } else {
       setImageModalVisible(true);
       setImageindex(fullIndex);
@@ -322,7 +328,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
             isExpanded={GalleryExpanded}
             onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
@@ -333,7 +339,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -349,7 +355,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                             paddingHorizontal: 10,
                           }}>
                           {row.map((attachment, colIndex) => (
-                            <TouchableOpacity
+                            <Pressable
                               key={colIndex}
                               onPress={() =>
                                 NavigateToImage(
@@ -360,12 +366,9 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                               onLongPress={() =>
                                 HandleAttachmentDeleteModal(attachment)
                               }>
-                              {!attachment?.file_type.startsWith(
-                                APPLICATIONSLASH,
-                              ) && (
+                              {!isPdf(attachment?.file_type) && (
                                   <View style={{ flex: 1, paddingHorizontal: 3 }}>
-                                    {attachment?.attachment_type?.includes('image') || 
-                                    attachment?.attachment_type?.includes(SIGNATURE) ? (
+                                    {isImage(attachment?.attachment_type) ? (
                                       <Image
                                         source={{
                                           uri: attachment?.file_path?.includes(
@@ -378,9 +381,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                           iconSize,
                                         )}
                                       />
-                                    ) : attachment?.attachment_type?.includes(
-                                      'video',
-                                    ) ? (
+                                    ) : isVideo(attachment?.attachment_type) ? (
                                       <Image
                                         source={require('../../../assets/Images/videoimage.png')}
                                         style={[
@@ -390,9 +391,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                           { transform: [{ rotate: '0deg' }] },
                                         ]}
                                       />
-                                    ) : attachment?.attachment_type?.includes(
-                                      'audio',
-                                    ) ? (
+                                    ) : isAudio(attachment?.attachment_type) ? (
                                       <Image
                                         source={require('../../../assets/Images/audio.png')}
                                         style={[
@@ -407,7 +406,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                     )}
                                   </View>
                                 )}
-                            </TouchableOpacity>
+                            </Pressable>
                           ))}
                         </View>
                       ),
@@ -422,7 +421,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
             isExpanded={dExpanded}
             onToggle={isExpanded => setdExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
@@ -435,7 +434,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -448,10 +447,8 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                           docAttachItem?.attachment_name ||
                           parseInt(docAttachItem?.attachment_id)
                         }>
-                        {docAttachItem?.attachment_type?.startsWith(
-                          'application/pdf',
-                        ) && (
-                            <TouchableOpacity
+                        {isPdf(docAttachItem?.attachment_type) && (
+                            <Pressable
                               onPress={() =>
                                 NavigateToImage(docAttachItem, index)
                               }
@@ -466,7 +463,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                 source={PdfIcon}
                                 style={Workorderstyles.mediaImageStyle(iconSize)}
                               />
-                            </TouchableOpacity>
+                            </Pressable>
                           )}
                       </View>
                     ))}

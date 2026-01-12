@@ -9,7 +9,7 @@ import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
   try {
@@ -289,7 +289,7 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
              FROM work_order_workflow wo_wf
              INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
              WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
-            [MathTruncHandler(workorderId), loggedInSponsor],
+            [MathTruncStringHandler(workorderId), loggedInSponsor],
             async (_, res) => {
               const woWorkflowResponse = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -604,6 +604,37 @@ export const getadditionalFields = (wono, additionalFields) => {
   });
 };
 
+export const getStatusData = async (newStatus) => {
+  return new Promise((resolve, reject) => {
+    if (!newStatus) {
+      resolve([]);
+      return;
+    }
+
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM status WHERE status = ?',
+        [newStatus],
+        (_tx, results) => {
+          if (results.rows.length > 0) {
+            const data = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              data.push(results.rows.item(i));
+            }
+            resolve(data[0]);
+          } else {
+            resolve([]);
+          }
+        },
+        (_tx, error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
 const customerContactDetail = async contactId => {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -658,16 +689,16 @@ export async function fetchDetails(
       getWoAdditionalFieldsAync(workorder),
     ]);
 
-
+const woDetailsObj = woDetails[0];
     const wotechnician =
       woDetails.length > 0
-        ? await fetchTechnicians(woDetails[0].technician_code, workorder)
+        ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
         : [];
 
     const contactDetailItem =
-      woDetails[0]?.contact_id > 0
+      woDetailsObj?.contact_id > 0
         ? 
-        await customerContactDetail(woDetails[0]?.contact_id)
+        await customerContactDetail(woDetailsObj?.contact_id)
             .then(Contactitem => [Contactitem[0]])
             .catch(() => [])
         : [];
@@ -676,22 +707,24 @@ export async function fetchDetails(
       workorder,
       additional_fields,
     );
+    const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
     const serviceOrder = {
-      id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
-      interfacenumber: MathTruncHandler(woDetails[0]?.interface_number) || '',
-      contact_id: woDetails[0]?.contact_id || '',
-      description: woDetails[0]?.description || '',
-      reason: woDetails[0]?.reason || '',
-      name: woDetails[0]?.name || '',
-      request_date: woDetails[0]?.work_order_date || '',
-      problem_code: woDetails[0]?.reason || '',
-      status: assignmentStatus || woDetails[0]?.status || '',
-      branch: woDetails[0]?.customers?.city || '',
+      id: MathTruncHandler(woDetailsObj?.work_order_id) || '',
+      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || '',
+      contact_id: woDetailsObj?.contact_id || '',
+      description: woDetailsObj?.description || '',
+      reason: woDetailsObj?.reason || '',
+      name: woDetailsObj?.name || '',
+      request_date: woDetailsObj?.work_order_date || '',
+      problem_code: woDetailsObj?.reason || '',
+      status: assignmentStatus || woDetailsObj?.status || '',
+      status_data:getStatusDataObj,
+      branch: woDetailsObj?.customers?.city || '',
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,
       workflow_count: woWorkflowResponse.length,
       Customer: {
-        id: woDetails[0]?.customer_id || '',
+        id: woDetailsObj?.customer_id || '',
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',
@@ -719,17 +752,17 @@ export async function fetchDetails(
       Technician: wotechnician,
       additional_fields: resAdditional,
       contact: contactDetailItem[0] || [],
-      work_order_type: woDetails[0]?.work_order_type || '',
-      work_comment:woDetails[0]?.work_comment,
-      bill_comment:woDetails[0]?.bill_comment,
-      call_type_code: woDetails[0]?.call_type_code || '',
+      work_order_type: woDetailsObj?.work_order_type || '',
+      work_comment:woDetailsObj?.work_comment,
+      bill_comment:woDetailsObj?.bill_comment,
+      call_type_code: woDetailsObj?.call_type_code || '',
       woAdress: {
-          street_1: woDetails[0]?.address || '',
-          street_2: woDetails[0]?.address2 || '',
-          city: woDetails[0]?.city || '',
-          state: woDetails[0]?.state || '',
-          zip: woDetails[0]?.zip_code || '',
-          country: woDetails[0]?.country || '',
+          street_1: woDetailsObj?.address || '',
+          street_2: woDetailsObj?.address2 || '',
+          city: woDetailsObj?.city || '',
+          state: woDetailsObj?.state || '',
+          zip: woDetailsObj?.zip_code || '',
+          country: woDetailsObj?.country || '',
       }
     };
     return serviceOrder;

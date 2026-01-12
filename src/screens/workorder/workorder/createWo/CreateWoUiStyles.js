@@ -133,7 +133,7 @@ const CreateWoUiStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    width: '10%',
+    width:30,
   },
 
   eqmodalno: {
@@ -560,7 +560,6 @@ const CreateWoUiStyles = StyleSheet.create({
   },
 
   InfoView1: {
-    display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
     // marginTop: 10,

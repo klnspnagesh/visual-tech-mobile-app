@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Dimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -21,6 +20,7 @@ const { width } = Dimensions.get('window');
 const PartsDetails = ({ navigation, route }) => {
 
   const partDetails = route?.params
+  console.log(partDetails,'partDetailspartDetails')
   const { iconSize } = useFontSize();
   const btnSizeValue = increaseIconSize(20, iconSize);
 
@@ -28,9 +28,8 @@ const PartsDetails = ({ navigation, route }) => {
   const fontSize = isSmallScreen ? 14 : 16;
   const sectionTitleSize = isSmallScreen ? 16 : 18;
 
-
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <DynamicScreenHeader navigation={navigation} headerTitle={'Part Details'}/>
      <>
       <View style={styles.imageContainer}>
@@ -51,8 +50,9 @@ const PartsDetails = ({ navigation, route }) => {
           { label: 'Part Number', value: partDetails?.part_number },
           { label: 'Description', value: partDetails?.description },
           { label: 'Manufacturer Code', value: partDetails?.manufacturer_code },
-           { label: 'Manufacturer Description', value: partDetails?.manufacturer_description },
-          { label: 'Unit Price', value: `US$${partDetails?.unit_price}` },
+          { label: 'Manufacturer Description', value: partDetails?.manufacturer_description },
+          { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
+          { label: 'Extended Price', value: `US$${partDetails?.extended_price ?? 0}` },
           { label: 'Quantity On Hand', value: `${partDetails?.quantity_on_hand} in Stock` },
         ].map((field, index) => (
           <View key={index} style={styles.fieldRow}>
@@ -141,7 +141,7 @@ const PartsDetails = ({ navigation, route }) => {
         </View>
       </TouchableOpacity> */}
 
-    </SafeAreaView>
+    </View>
   );
 };
 

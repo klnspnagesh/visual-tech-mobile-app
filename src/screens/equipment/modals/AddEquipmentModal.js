@@ -3,10 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  Image,
+  Pressable,
 } from 'react-native';
 import {increaseIconSize, ModalPositions} from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
@@ -41,7 +40,7 @@ const AddEquipmentModal = ({
       onDismiss={HandleModalClose}
       visible={addEquipmentModal}>
       <View style={WorkFlowModalStyles.modalfirst}>
-        <TouchableOpacity
+        <Pressable
           style={StyleSheet.absoluteFill}
           onPress={HandleModalClose}
           activeOpacity={1}
@@ -63,13 +62,14 @@ const AddEquipmentModal = ({
                   {Strings.ADD_EQUIPMENT_TITLE}
                 </Text>
 
-                <TouchableOpacity onPress={HandleModalClose}>
+                <Pressable onPress={HandleModalClose}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                   <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
 
               <View style={WorkFlowModalStyles.buttons}>
-                <TouchableOpacity
+                <Pressable
                   style={WorkFlowModalStyles.customButtonEqpt(orientation)}
                   activeOpacity={0.7}
                   onPress={() => {
@@ -100,9 +100,9 @@ const AddEquipmentModal = ({
                     height={iconSizeValue}
                     style={{marginLeft: 4}}
                   />
-                </TouchableOpacity>
+                </Pressable>
 
-                <TouchableOpacity
+                <Pressable
                   style={WorkFlowModalStyles.customButtonEqpt(orientation)}
                   activeOpacity={0.7}
                   onPress={() => {
@@ -132,7 +132,7 @@ const AddEquipmentModal = ({
                     {Strings.CREATE_NEW}
                   </Text>
                   <AddIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </View>
           </TouchableWithoutFeedback>

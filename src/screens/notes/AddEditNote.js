@@ -2,11 +2,11 @@ import React, {useState, useEffect, useRef} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   TextInput,
   StyleSheet,
   Dimensions,
   Alert,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
@@ -50,7 +50,6 @@ import NetInfo from '@react-native-community/netinfo';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const AddEditNote = ({navigation, route}) => {
@@ -601,10 +600,10 @@ const AddEditNote = ({navigation, route}) => {
   }
 
   return (
-    <SafeAreaView style={NotesStyles.mainView}>
+    <View style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
         <View style={NotesStyles.arrowMargin3}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
             <Icon
@@ -612,7 +611,7 @@ const AddEditNote = ({navigation, route}) => {
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               color={Colors.shadow}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {newFigmaScreens && <View style={styles.noViewDisplay(orientation)} />}
@@ -684,7 +683,7 @@ const AddEditNote = ({navigation, route}) => {
                 <View style={styles.inlineissue} />
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -694,11 +693,11 @@ const AddEditNote = ({navigation, route}) => {
                         color={flag ? Colors.shadow : Colors.red}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 )
               ) : (
                 newFigmaScreens && (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -708,14 +707,14 @@ const AddEditNote = ({navigation, route}) => {
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 )
               )}
 
               {route.params.isWorkflowsAdd ? (
                 route.params.isWorkflows ? (
                   !noteLoading ? (
-                    <TouchableOpacity
+                    <Pressable
                       onPress={forWorkflowAddNote}
                       hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                       <Icon
@@ -723,12 +722,12 @@ const AddEditNote = ({navigation, route}) => {
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                   ) : (
                     <NoteSaveLoader />
                   )
                 ) : !noteLoading ? (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={addEditNoteFun}
                     hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                     <Icon
@@ -736,13 +735,13 @@ const AddEditNote = ({navigation, route}) => {
                       size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                       color={flag ? Colors.shadow : Colors.gray1}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 ) : (
                   <NoteSaveLoader />
                 )
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={forWorkflowEditNote}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
@@ -752,12 +751,12 @@ const AddEditNote = ({navigation, route}) => {
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 ) : (
                   <NoteSaveLoader />
                 )
               ) : !noteLoading ? (
-                <TouchableOpacity
+                <Pressable
                   onPress={addEditNoteFun}
                   hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
@@ -767,7 +766,7 @@ const AddEditNote = ({navigation, route}) => {
                       color={flag ? Colors.shadow : Colors.gray1}
                     />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ) : (
                 <NoteSaveLoader />
               )}
@@ -778,7 +777,7 @@ const AddEditNote = ({navigation, route}) => {
                 <View style={styles.inlineissue} />
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -788,11 +787,11 @@ const AddEditNote = ({navigation, route}) => {
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 )
               ) : (
                 newFigmaScreens && (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -802,14 +801,14 @@ const AddEditNote = ({navigation, route}) => {
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 )
               )}
 
               {route.params.isWorkflowsAdd ? (
                 route.params.isWorkflows ? (
                   !noteLoading ? (
-                    <TouchableOpacity
+                    <Pressable
                       onPress={forWorkflowAddNote}
                       hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View>
@@ -819,12 +818,12 @@ const AddEditNote = ({navigation, route}) => {
                           color={flag ? Colors.shadow : Colors.gray1}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   ) : (
                     <NoteSaveLoader />
                   )
                 ) : !noteLoading ? (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={addEditNoteFun}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
@@ -834,13 +833,13 @@ const AddEditNote = ({navigation, route}) => {
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 ) : (
                   <NoteSaveLoader />
                 )
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={forWorkflowEditNote}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
@@ -850,12 +849,12 @@ const AddEditNote = ({navigation, route}) => {
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 ) : (
                   <NoteSaveLoader />
                 )
               ) : !noteLoading ? (
-                <TouchableOpacity
+                <Pressable
                   onPress={addEditNoteFun}
                   hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
@@ -865,7 +864,7 @@ const AddEditNote = ({navigation, route}) => {
                       color={flag ? Colors.shadow : Colors.gray1}
                     />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ) : (
                 <NoteSaveLoader />
               )}
@@ -960,7 +959,7 @@ const AddEditNote = ({navigation, route}) => {
         navigation={navigation}
         navBack={true}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -11,6 +11,7 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
+import { isTablet } from 'react-native-device-info';
 
 export const DetailModalStyles = StyleSheet.create({
   modalfirst: {
@@ -34,11 +35,44 @@ export const DetailModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  wfHeadercenteredView: orientation => ({
+ wfHeadercenteredView: orientation => {
+  const isIOS = Platform.OS === 'ios';
+  const tablet = isTablet();
+  const isLandscape = orientation === Varaitions.LANDSCAPE;
+ 
+  const marginTopMap = {
+    ios: {
+      phone: {
+        landscape: -20,
+        portrait: 20,
+      },
+      tablet: {
+        landscape: 0,
+        portrait: 0,
+      },
+    },
+    android: {
+      phone: {
+        landscape: 30,
+        portrait: 30,
+      },
+      tablet: {
+        landscape: -20,
+        portrait: -20,
+      },
+    },
+  };
+ 
+  const platformKey = isIOS ? 'ios' : 'android';
+  const deviceKey = tablet ? 'tablet' : 'phone';
+  const orientationKey = isLandscape ? 'landscape' : 'portrait';
+ 
+  return {
     flex: 1,
-    marginTop: orientation === Varaitions.LANDSCAPE ? 30 : 30,
-    marginRight: orientation === Varaitions.LANDSCAPE ? 15 : 10,
-  }),
+    marginTop: marginTopMap[platformKey][deviceKey][orientationKey],
+    marginRight: isIOS && !tablet && isLandscape ? 60 : 10,
+  };
+},
   AddworkflowcenteredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -46,6 +80,7 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
+   marginTop:Platform.OS === 'ios' || isTablet() ? 50 : 0,
     // paddingVertical: '2%',
     width: '50%',
     padding: 7,

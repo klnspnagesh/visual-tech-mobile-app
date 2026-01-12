@@ -8,7 +8,6 @@ import {
   Easing,
   Pressable,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
@@ -28,6 +27,7 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
+ const [partDelLoader, setPartDelLoader] = useState(false);
   const [scannedBarcode, setScannedBarcode] = useState(null);
 
 
@@ -79,19 +79,27 @@ const prepopulateCart = (apiData) => {
       setLoading(true);
       startRotation();
       const res = await getPartsDataAync(PartsObj);
-      if(res?.length > 0) {
-        setFilteredData(res);
-        prepopulateCart(res);
-      } else {
-        setFilteredData([]);
-        handleBulkDataCartCounter({type:"RESET_CART"})
-      }
+      await handleCartResponse(res)
     } catch (error) {
     } finally {
       setLoading(false);
       stopRotation();
     }
   }, []);
+
+  const handleCartResponse =(res) =>{
+ if(res?.length > 0) {
+  console.log(res, "sadffdjhdshfindskfhsanfkdsgfhn")
+        setFilteredData(res);
+        prepopulateCart(res);
+      } else {
+        setFilteredData([]);
+        handleBulkDataCartCounter({type:"RESET_CART"})
+      }
+  }
+
+
+  
 
   // Call API on initial load without search
   useEffect(() => {
@@ -125,14 +133,12 @@ const handleDecrement = useCallback((item) => {
 
 
 const handleDelete = useCallback(async(item) => {
- 
       const delObj = {
         wono: route?.params.sono,
         itemNo:item?.part_number,
         reference_id: route?.params.sono,
         reference_type:notesTagsTypes.work_order,
       }
-
 
       const deleteApiObj = await deletePartApi(delObj)
       if(Boolean(deleteApiObj)){
@@ -160,32 +166,41 @@ const handleDelete = useCallback(async(item) => {
     }
   },[]);
 
-  const handleBarcodeScanned = useCallback((barcode) => {
+  // const handleBarcodeScanned = useCallback((barcode) => {
+  //   setScannedBarcode(barcode);
+  //   // Optionally, you can also use the barcode to filter/search
+  //   // setSearch(barcode);
+  //   // getPartsList(barcode);
+  // }, []);
+
+
+    const handleBarcodeValue = (barcode) => {
+    setSearch(barcode);
     setScannedBarcode(barcode);
+}
+  const handleBarcodeScanned = useCallback(async(barcode) => {
+      getPartsList(barcode);
+     handleBarcodeValue(barcode);
     // Optionally, you can also use the barcode to filter/search
-    // setSearch(barcode);
+    // await handleSearch()
     // getPartsList(barcode);
   }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <DynamicScreenHeader 
-        navigation={navigation} 
-        headerTitle={'Parts Catalog'} 
-        onBackPress={() => {
-          navigation.goBack();
-        }}
-        onBarcodeScanned={handleBarcodeScanned}
-      />
-
-      {/* Display scanned barcode label */}
-      {scannedBarcode && (
+    <View style={styles.container}>
+      <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}   onBackPress={() => {
+    navigation.goBack();
+  }} 
+  onBarcodeScanned={handleBarcodeScanned}
+  
+  />
+{/* Display scanned barcode label */}
+      {/* {scannedBarcode && (
         <View style={styles.barcodeContainer}>
           <Text style={styles.barcodeLabel}>Scanned Barcode:</Text>
           <Text style={styles.barcodeValue}>{scannedBarcode}</Text>
         </View>
-      )}
-
+      )} */}
       <View style={styles.searchView}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
@@ -239,6 +254,8 @@ const handleDelete = useCallback(async(item) => {
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
               value={cartCounter[item.part_number]?.["count"] || 0}
+               partDelLoader={partDelLoader}
+              setPartDelLoader={setPartDelLoader}
             />
           )}
           contentContainerStyle={styles.contantStyle}
@@ -255,7 +272,7 @@ const handleDelete = useCallback(async(item) => {
           setfilterModal={setfilterModal}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

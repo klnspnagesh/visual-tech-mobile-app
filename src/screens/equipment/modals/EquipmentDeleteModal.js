@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {ModalPositions} from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
@@ -39,7 +39,7 @@ const EquipmentDeleteModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={eqpDeletemodalVisible}>
-        <TouchableOpacity
+        <Pressable
           onPress={HandleModalClose}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -92,13 +92,16 @@ const EquipmentDeleteModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         <ShowMessageModal
           handleMessageModal={handleMessageModal}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
           type={type}
           closeModal={closeModal}
+          multipleActions={true}
+          primaryResponseButton={Strings.REMOVE}
+          secondaryResponseButton={Strings.BTNNEGITIVE}
         />
       </Modal>
     </View>

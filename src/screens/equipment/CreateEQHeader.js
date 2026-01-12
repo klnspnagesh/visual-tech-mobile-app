@@ -1,6 +1,5 @@
-import React from 'react';
-
-import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, Alert, ActivityIndicator, Dimensions, Pressable } from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -12,7 +11,7 @@ import {
   IconSizes,
   increaseFontSize,
 } from '../../utils/Values';
-import { Varaitions} from '../../utils/constants';
+import { WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
@@ -22,9 +21,9 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import SaveIcon from '../../assets/Images/save.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
-import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-
+import DataSyncModal from '../../components/organisms/DataSyncModal';
+import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 const CreateEQHeader = ({
   route,
   title,
@@ -37,10 +36,16 @@ const CreateEQHeader = ({
    const { eqptScanLoading} = useTabData();
   const { fontSize, iconSize } = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
+    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   let orientation = HandleModeChange();
 
   const isConnected = useIsConnected();
+const { width } = Dimensions.get("window");
 
+// Icon boxes scale by screen width automatically
+const ICON_BOX = Math.min(Math.max(width * 0.08, 36), 52); // 8% width, min 36 max 52
+const ICON_GAP = ICON_BOX * 0.3; // proportional gap
+const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP; 
   const getcustName = async () => {
     try {
       const customerNameFromDb = await getCustomerDataFromDb(
@@ -53,7 +58,12 @@ const CreateEQHeader = ({
   React.useEffect(() => {
     getcustName();
   }, []);
-
+   const handleSyncPress = () => {
+  setDataSyncModalVisible(true);
+};
+const closeSyncErrorModal = () => {
+  setDataSyncModalVisible(false)
+}
   return (
     <View style={{ width: '100%' }}>
       <View
@@ -63,11 +73,21 @@ const CreateEQHeader = ({
           <View style={styles.leftSideView}>
             <View
               pointerEvents={spinnerSave ? 'none' : 'auto'}
-              style={{ opacity: spinnerSave ? 0.5 : 1 }} 
+              style={{ opacity: spinnerSave ? 0.5 : 1,flexDirection:'row' }} 
             >
-              <TouchableOpacity testID='createEqpt' onPress={handleBackFun} disabled={eqptScanLoading}>
+              <Pressable
+                testID='createEqpt'
+                onPress={handleBackFun}
+                disabled={eqptScanLoading}
+                style={({ pressed }) => ({
+                  opacity: pressed ? 0.6 : 1,
+                })}
+                hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <ArrowIcon width={28} height={28} />
-              </TouchableOpacity>
+              </Pressable>
+               {!isConnected&&<CommonSyncIcon
+                          SyncErrorMsgModal={handleSyncPress}
+                        /> }   
             </View>
           </View>
 
@@ -97,26 +117,31 @@ const CreateEQHeader = ({
                 <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                   <ActivityIndicator size="small" color={Colors.blue7} />
                 </View> :
-                <TouchableOpacity onPress={() => {
+                <Pressable onPress={() => {
                   if (!isConnected) {
                     Alert.alert('Network unavailable');
                   } else {
                     handleScanDataFun();
                   }
                 }}
+                   hitSlop={{ top:10, bottom: 10, left: 10, right: 0 }}
                   style={styles.rightSideViewStyle}>
                   <CameraIcon width={28} height={28} />
-                </TouchableOpacity>}
+                </Pressable>}
             </View>
             <View style={styles.rightSideButton}>
               { !spinnerSave ? (
-                <TouchableOpacity testID='EquipSave' onPress={handleSaveFun} disabled={eqptScanLoading}>
+                <Pressable
+                 testID='EquipSave'
+                  onPress={handleSaveFun}
+                   disabled={eqptScanLoading}
+                    hitSlop={{ top:10, bottom: 10, left: 0, right: 10 }}>
                   <SaveIcon
                     width={26}
                     height={26}
                     style={styles.backbuttonsave(iconSize)}
                   />
-                </TouchableOpacity>
+                </Pressable>
               ) : (
                 <View style={styles.saveLoader}>
                   <WorkflowSaveLoader />
@@ -132,6 +157,10 @@ const CreateEQHeader = ({
         </View>
         <View style={styles.bottomLine(orientation)} />
       </View>
+       {DataSyncModalVisible &&<DataSyncModal
+        ModalVisible={closeSyncErrorModal}
+        handleModal={DataSyncModalVisible}
+      />}
     </View>
   );
 };
@@ -139,24 +168,21 @@ export default CreateEQHeader;
 
 const styles = StyleSheet.create({
   rightSideButton: {
-    width: '2%',
+     width: 35,
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: '20%',
   },
 
   rightSideIconButton: {
-    width: '2%',
+     width: 35,
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: '70%',
-    flexDirection: 'row',
   },
   leftSideView: {
-    width: '10%',
-    paddingLeft: 5,
+    // width: 35,
+    flexDirection:'row'
   },
   rightSideViewStyle: { marginRight: 0 },
   bottomLine: orientation => ({
@@ -167,11 +193,11 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.FLEXEND,
     marginTop: 5,
-    marginLeft: 5,
+    paddingHorizontal:5
   },
   titleView: {
     flexDirection: 'row',
-    width: '75%',
+    width: 30 - WINDOWWIDTH - 70,
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
@@ -180,19 +206,15 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.INBLACK,
-    paddingHorizontal: 5,
   }),
   titleColor: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
-    marginLeft: 30,
   }),
   direction: { flexDirection: FlexProps.DIRECTIONROW },
-  backbuttonsave: iconSize => ({
-    marginTop: 2,
+  backbuttonsave: iconSize => ({   
     resizeMode: 'contain',
-    marginRight: 12,
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
@@ -202,21 +224,19 @@ const styles = StyleSheet.create({
   threeViews: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: 1,
-    width: '100%',
-    alignSelf: 'center',
-    alignItems: 'center',
+    paddingHorizontal:5,
+    // width: '100%',
+    // alignSelf: 'center',
+    // alignItems: 'center',
   }),
   saveLoader: {
     flex: 1,
     marginTop: 3,
-    marginRight: 10,
   },
   rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '10%',
-    width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
-    alignSelf: 'center',
-    justifyContent: 'space-around',
+     width: 70,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems:'center'
   }),
 });

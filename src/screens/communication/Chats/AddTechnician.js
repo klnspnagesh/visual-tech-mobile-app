@@ -2,7 +2,6 @@ import React, {useCallback, useEffect, useState} from 'react';
 import CustomText from '../../../components/atoms/CustomText';
 import TopTabs from './TopTabs/TopTabs';
 import {AddTechnicianStyles} from './AddTechnicianStyles';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../workorder/search/Search';
 import {SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
@@ -282,7 +281,7 @@ const AddTechnician = ({navigation, route}) => {
     }
   };
   return (
-    <SafeAreaView style={AddTechnicianStyles.container}>
+    <View style={AddTechnicianStyles.container}>
       <TopTabs
         addMemembers={addMemembers}
         recentCalls={recentCalls}
@@ -340,7 +339,7 @@ const AddTechnician = ({navigation, route}) => {
         typeOfCommunication={route.params.type}
         Participant_Count={selectedCallList.length}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

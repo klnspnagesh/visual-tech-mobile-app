@@ -12,6 +12,10 @@ export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
+export const GETALLCOUNTRIES = '/Maintenance/search/countries';
+export const GETALLSTATES = '/Maintenance/search/states';
+export const GETALLCITIES = '/Maintenance/search/cities';
+export const EQUIPMENTMODELS = '/Manuals/GetModels';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
@@ -78,7 +82,90 @@ export const PICK_MEDIA = {
   AUDIO: 'audio/',
   TEXT: 'text/',
   AUDIOMP3: 'audio/',
+  ONLYPNG: '.png',
 };
+export const IMAGE_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+  "image/gif",
+  "image/bmp",
+  "image/svg+xml",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".bmp",
+  ".svg",
+  "Signature",
+];
+export const VIDEO_TYPES = [
+  "video/mp4",
+  "video/mpeg",
+  "video/webm",
+  "video/ogg",
+  "video/3gpp",
+  "video/3gpp2",
+  ".mp4",
+  ".mpeg",
+  ".webm",
+  ".ogg",
+  ".3gp",
+  ".3g2",
+];
+export const AUDIO_TYPES = [
+  "audio/mp3",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/ogg",
+  "audio/aac",
+  "audio/flac",
+  ".mp3",
+  ".wav",
+  ".ogg",
+  ".aac",
+  ".flac",
+];
+export const PDF_TYPES = [
+  "application/pdf",
+  ".pdf",
+];
+export const TEXT_TYPES = [
+  "text/plain",
+  "text/csv",
+  "text/html",
+  "text/xml",
+  ".txt",
+  ".csv",
+  ".html",
+  ".xml",
+];
+export const XML_TYPES = [
+  "text/xml",
+  "application/xml",
+  ".xml",
+];
+export const DOCUMENT_TYPES = [
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".doc",
+  ".docx",
+  ".xls",
+  ".xlsx",
+];
+
+export const ContactDisplayFields = [
+  "name",
+  "first_name",
+  "last_name",
+  "telephone",
+  "email",
+  "note"
+];
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
 export const Status = {
@@ -89,6 +176,7 @@ export const Status = {
   NONE: 'none',
   AUTO: 'auto',
 };
+export const completedStatus = ['Completed','COMPL'];
 export const BASE64 = 'base64';
 export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
@@ -373,6 +461,19 @@ export const allReasonsAsssignArr = async data => {
 export const allWorkOrderTypesAssignArr = async data => {
   all_WorkOrdertypes = [...data];
 };
+
+export const allCountriesAssignArr = async data => {
+  all_Countries = [...data];
+};
+
+
+export const allCitiesAssignArr = async data => {
+  all_Cities = [...data];
+};
+
+export const allStatesAssignArr = async data => {
+  all_States = [...data];
+};
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
@@ -398,7 +499,7 @@ export const equipementUI_keys = {
   Equipment_Status: 'Status',
   Manufacturer_Placeholder: 'Please select Manufacturers.',
   Model_Number: 'Model Number',
-  ModelNumber_Placeholder: 'Please enter Model Number.',
+  ModelNumber_Placeholder: 'Please select Model Number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter Serial Number.',
   Install_Date: 'Install Date',
@@ -421,7 +522,10 @@ export const equipementUI_keys = {
 export const createworkorderUI_keys = {
   Customer_Name: 'Customer Name',
   Address: 'Address',
-  Country: 'Country:',
+  Country: 'Country',
+  Zip:'Zip',
+  City:'City',
+  State: 'State',
   Date: 'Date',
   Scheduled_Date: 'Scheduled Date:',
   Time: 'Time',
@@ -431,7 +535,7 @@ export const createworkorderUI_keys = {
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description',
   Name: 'Work Order Name',
-  Reason: 'Reason',
+  Reason: 'Please select Reason',
   Technicians: 'Technicians',
   Info: 'Info',
   Additional_Fields: 'Additional Fields',
@@ -935,8 +1039,10 @@ export const ORIGINALWOMASTERFIELDS = {
   WODATE: 'work_order_date',
   WOTIME: 'scheduled_time',
   WOTYPE: 'work_order_type',
+  WOTYPEDESCRIPTION: 'work_order_type_description',
   WOSTATUS: 'status',
   CALLTYPECODE: 'call_type_code',
+  CALLTYPENAME: 'call_type_name',
   WOREASON: 'reason',
   WODESCRIPTION: 'description',
   WOTECHNICIAN: 'technician_code',
@@ -1023,6 +1129,23 @@ export const loadingMessages = [
 ];
 
 export const appLoginMode = {
+  training: 'training',
   live: 'live',
   both: 'both',
 }
+
+export const CUSTOMER_SEARCH_API_KEY_MAP = {
+  custId: 'customer_no',
+  name: 'customer_name',
+  address: 'customer_address',
+  phone: 'customer_phone',
+  email: 'email',
+};
+
+export const CustomerSearchOptions = [
+  { id: '1', label: 'Name', key: 'name' },
+  { id: '2', label: 'Customer Id', key: 'custId' },
+  { id: '3', label: 'Address', key: 'address' },
+  { id: '4', label: 'Phone Number', key: 'phone' },
+  { id: '5', label: 'Email', key: 'email' },
+];

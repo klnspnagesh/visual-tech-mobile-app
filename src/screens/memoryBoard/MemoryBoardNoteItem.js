@@ -1,21 +1,17 @@
 import React from 'react';
-import {View, Text, Image, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, Image,Pressable,StyleSheet} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
-  IconSizes,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
 import {
   notesTagsTypes,
-  TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import MemoryBoardModalPreview from './MemoryBoardModalPreview';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -23,6 +19,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import EquipIcon from '../../assets/Images/equipment.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import ClipBoardIcon from '../../assets/Images/clipboard.svg';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -33,15 +30,12 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
-  const [mbeqptnote, setmbeqptnote] = React.useState('');
 
-  const [workflowflag, setworkflowflag] = React.useState(false);
-  const [eqptflag, seteqptflag] = React.useState(false);
 
   const renderNoteType = () => {
     if (item.type === 'WORKORDER') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -62,7 +56,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                   color: 'black',
                   paddingHorizontal: 5,
                 }}>
-                Work Order #{item.interface_number}
+                Work Order #{MathTruncHandler(item.interface_number) || MathTruncHandler(item.work_order_id)}
               </Text>
             </View>
             <View>
@@ -102,11 +96,11 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else if (item?.type === 'EQUIPMENT') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -193,11 +187,11 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else if (item?.type === 'WORKFLOW') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -259,11 +253,11 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else if (item?.type === 'CUSTOMER') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -330,7 +324,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else {
       return null; // Handle other types if necessary

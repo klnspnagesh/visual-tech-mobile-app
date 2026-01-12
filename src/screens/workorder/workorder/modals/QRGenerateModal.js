@@ -2,12 +2,12 @@ import React, {useRef, useState} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   Text,
   StyleSheet,
   Platform,
   TouchableWithoutFeedback,
   Image,
+  Pressable,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
 import {makeImageFromView} from '@shopify/react-native-skia';
@@ -103,7 +103,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       transparent={true}
       visible={isVisible}
       onRequestClose={closeModal}>
-      <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
+      <Pressable style={styles.maindateView} onPress={closeModal}>
         <TouchableWithoutFeedback>
           <View style={styles.mainView}>
             <View style={styles.modalView}>
@@ -118,9 +118,10 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                   </Text>
                 </View>
 
-                <TouchableOpacity onPress={closeModal}>
+                <Pressable onPress={closeModal}
+                   hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
                   <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
               <View style={styles.qrImageView}>
                 <Image
@@ -131,19 +132,19 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                 />
               </View>
               <View style={styles.buttonsView}>
-                <TouchableOpacity style={styles.btnView} onPress={closeModal}>
+                <Pressable style={styles.btnView} onPress={closeModal}>
                   <Text style={styles.textStyle}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
+                </Pressable>
+                <Pressable
                   style={styles.btnView}
                   onPress={downloadQRCode}>
                   <Text style={styles.textStyle}>Download</Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </View>
           </View>
         </TouchableWithoutFeedback>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };

@@ -19,12 +19,13 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
 import {Video} from 'react-native-compressor';
-import { EventRegister } from 'react-native-event-listeners';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 
 const RenderWorkFlowAttachments = ({route,
-   navigation, sono, item,replaceWorkflowStep,it,
+   navigation, sono, item,
   completeStepLevel,  }) => {
-    const [attachPickerModal, setAttachPickerModal] = useState(false)
+    const isConnected = useIsConnected()
     const [workOrderAttachments, setWorkOrderAttachments] = useState([]);
       const [cameraModalVisible, setcameraModalVisible] = useState(false);
       const [videoModalVisible, setvideoModalVisible] = useState(false);
@@ -34,8 +35,13 @@ const RenderWorkFlowAttachments = ({route,
             const [RecVideo, setRecVideo] = useState(false);
   const [showwoListModal, setShowWoListModal] = useState(false);
   const [activeAttachment, setActiveAttachment] = useState('');
-
-      const isConnected = useIsConnected()
+  const closeAttachNoteModal = useWorkflowUIStore((s) => s.closeAttachNoteModal);
+  const attachPickerModal = useWorkflowUIStore(
+    (state) =>
+      state.attachNoteModal.type === 'attachment' &&
+      state.attachNoteModal.woStepId === item.workorder_step_id &&
+      state.attachNoteModal.visible
+  ) || false;
 
 
   useEffect(() => {
@@ -43,100 +49,91 @@ const RenderWorkFlowAttachments = ({route,
       setWorkOrderAttachments(attachments);
   }, [item?.attachment_list]);
 
-      useEffect(() => {
-     const showInst = EventRegister.addEventListener(
-       'AttachmentModalHandler',
-       newStatus => {
-        if(item.workorder_step_id === newStatus.woStepId){
-         setAttachPickerModal(newStatus.visible);
-        }
-       },
-     );
-     return () => {
-       EventRegister.removeEventListener(showInst);
-     };
-   }, []);
-    const handleCloseModal = ()=> {
-      setAttachPickerModal(false)
-    }
-    const handleCloseCameraModal = () => {
-      setcameraModalVisible(false)
-    }
- const handleCloseVideoModal = () => {
-      setvideoModalVisible(false)
-    }
-      const handleimgChange = async (
-        img,
-        inpObj,
-        selectedStep,
-        localinpObj,
-        companyId,
-      ) => {
-        const newObj = {
-          ...inpObj,
-          created_by: localinpObj?.technician,
-          modified_by: localinpObj?.technician,
-          created_date: '',
-          modified_date: '',
-        };
-        // item.resallowAttachment = true;
-        // item?.attachment_list?.push(img);
-        const stepUpdate = {
-          ...item,
-          resallowAttachment: true,
-          attachment_list: [...(item.attachment_list || []), img],
-        };
-        setWorkOrderAttachments(stepUpdate?.attachment_list);
-        const dataFlag = checkStepRules({
-          item: stepUpdate,
-          flag: true,
-          replaceWorkflowStep: replaceWorkflowStep,
-          it: it,
-          autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
-        });
-    
-        if (dataFlag) {
-          const {numeric_unit, content_note, workorder_step_id} = stepUpdate;
-          const trimmedNote = content_note?.trim() || '';
-          let isValid = false;
-    
-          if (numeric_unit === 'Phone number input') {
-            isValid = await mobileNumberValidation(trimmedNote);
-          } else if (numeric_unit === 'Email input') {
-            isValid = emailValidation(trimmedNote);
-          } else {
-            isValid = true; // Default case: assume valid
-          }
-    
-          if (isValid) {
-            // item.step_complete = 1;
-            const updatedItem = {
-              ...stepUpdate, // Spread the updated step
-              step_complete: 1,
-            };
-            await completeStepLevel(updatedItem);
-            await updateStepComplete(workorder_step_id, false);
-          }
-        } else {
-          await completeStepLevel(stepUpdate);
-        }
-    
-        // setWorkOrderAttachments(item?.attachment_list);
-        setAttachPickerModal(false)
-        item?.type === 'Signature' ? await PostAttachMediaAsync({...inpObj,...img}) : await PostAttachMediaAsync(inpObj);
-      };
 
-       const handleTakeaPhoto = async() => {
-          if (Platform.OS === 'ios') {
-            setTimeout(() => {
-              setcameraModalVisible(!cameraModalVisible);
-            }, 1)
-          } else {
-            setcameraModalVisible(!cameraModalVisible);
-          }
-          setAttachPickerModal(false)
+  const handleCloseModal = useCallback(() => {
+    closeAttachNoteModal()
+    // setAttachPickerModal(false)
+  }, []);
+
+  const handleCloseCameraModal = useCallback(() => {
+    setcameraModalVisible(false)
+  }, []);
+
+  const handleCloseVideoModal = useCallback(() => {
+    setvideoModalVisible(false)
+  }, []);
+
+
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
+    localinpObj,
+    companyId,
+  ) => {
+    const newObj = {
+      ...inpObj,
+      created_by: localinpObj?.technician,
+      modified_by: localinpObj?.technician,
+      created_date: '',
+      modified_date: '',
+    };
+    // item.resallowAttachment = true;
+    // item?.attachment_list?.push(img);
+    const stepUpdate = {
+      ...item,
+      resallowAttachment: true,
+      attachment_list: [...(item.attachment_list || []), img],
+    };
+    setWorkOrderAttachments(stepUpdate?.attachment_list);
+    const dataFlag = await checkStepRules({
+      item: stepUpdate,
+      autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+
+    if (dataFlag) {
+      const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
+
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
+      } else {
+        isValid = true; // Default case: assume valid
+      }
+
+      if (isValid) {
+        // item.step_complete = 1;
+        const updatedItem = {
+          ...stepUpdate, // Spread the updated step
+          step_complete: 1,
         };
- const handleTakeaVideo = async () => {
+        await updateStepComplete(workorder_step_id, false);
+        await completeStepLevel(updatedItem);
+      }
+    } else {
+      await completeStepLevel(stepUpdate);
+    }
+
+    // setWorkOrderAttachments(item?.attachment_list);
+    handleCloseModal()
+    item?.type === 'Signature' ? await PostAttachMediaAsync({ ...inpObj, ...img }) : await PostAttachMediaAsync(inpObj);
+  };
+
+  const handleTakeaPhoto = async () => {
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        setcameraModalVisible(!cameraModalVisible);
+      }, 1)
+    } else {
+      setcameraModalVisible(!cameraModalVisible);
+    }
+    handleCloseModal()
+  };
+
+  const handleTakeaVideo = async () => {
     if (Platform.OS === 'ios') {
       setTimeout(() => {
         setvideoModalVisible(!videoModalVisible);
@@ -144,169 +141,165 @@ const RenderWorkFlowAttachments = ({route,
     } else {
       setvideoModalVisible(!videoModalVisible);
     }
-        setAttachPickerModal(false)
+    handleCloseModal()
   };
 
-   const takePicture = async photo => {
-      if (photo) {
-        try {
-          const uri = photo.path;
-          const base64Compressed = await compressImagefun(uri);
-          const base64Original = await originalImageCompressFun(uri);
-          const reqBody = {
-            ...photo,
-            base64: base64Original?.base64_original,
-            base64Compressed: base64Compressed?.base64,
-            uri: photo.path,
-          };
-  
-          await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-          setcameraModalVisible(false);
-        } catch (error) {}
-      }
-    };
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
+        const base64Original = await originalImageCompressFun(uri);
+        const reqBody = {
+          ...photo,
+          base64: base64Original?.base64_original,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
 
-     const PostAttachmentMedia = async (data, type) => {
-        if (!data || Object.keys(data).length === 0) {
-          return; // Exit function if data is null, undefined, or empty
-        }
-    
-        try {
-          const uuidNo = await generateUuidGlobal();
-          const conpanyId = await getUserFromStorageAsync('companyId');
-    
-          // Ensure `data.uri` is valid before using it
-          if (!data.uri) {
-            return;
-          }
-    
-          const fileName = data.uri.split('/').pop();
-          const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    
-          const imageObj = {
-            base64: data.base64 || '', // Ensure base64 exists, otherwise default to empty string
-            fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-            fileName: fileName,
-          };
-    
-          if (!imageObj.base64) {
-            return;
-          }
-    
-          const inpObj = {
-            file_type: imageObj.fileType,
-            filename:
-              MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
-            content: imageObj.base64,
-            work_order_id: sono,
-            reference_id: MathTruncHandler(item?.workorder_step_id),
-            reference_type: notesTagsTypes.work_order_step,
-            uuid_uuid: uuidNo,
-            id: uuidNo,
-            isConnected: isConnected,
-                  created_date:`${new Date()}`
-          };
-          const ifFileExists = await checkWorkOrderAttachmentExists(
-            inpObj.reference_id,
-            inpObj.filename,
-          );
-          if (ifFileExists) {
-            return;
-          } else {
-            const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-              'original_' + inpObj.filename,
-              inpObj.content,
-            );
-            const localfileattachmentscompressed =
-              await storeLocalDeviceAttachments(
-                inpObj.filename,
-                data.base64Compressed,
-              );
-    
-            let attachmentData = {
-              ...inpObj,
-              thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-              'thumbnail-name': inpObj.filename,
-              // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-              attachment_name: inpObj.filename,
-              file_path: localfileattachmentscompressed,
-              original_file_path: localfileattachmentsoriginal,
-            };
-    
-            handlenoteImageFun(
-              attachmentData,
-              item,
-              localfileattachmentscompressed,
-              localfileattachmentsoriginal,
-              conpanyId,
-            );
-          }
-        } catch (error) {}
+        await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+        setcameraModalVisible(false);
+      } catch (error) { }
+    }
+  };
+
+  const PostAttachmentMedia = async (data, type) => {
+    if (!data || Object.keys(data).length === 0) {
+      return; // Exit function if data is null, undefined, or empty
+    }
+
+    try {
+      const uuidNo = await generateUuidGlobal();
+      const conpanyId = await getUserFromStorageAsync('companyId');
+
+      // Ensure `data.uri` is valid before using it
+      if (!data.uri) {
+        return;
+      }
+
+      const fileName = data.uri.split('/').pop();
+      const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+
+      const imageObj = {
+        base64: data.base64 || '', // Ensure base64 exists, otherwise default to empty string
+        fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+        fileName: fileName,
       };
 
-      const handlenoteImageFun = async (
-          img,
+      if (!imageObj.base64) {
+        return;
+      }
+
+      const inpObj = {
+        file_type: imageObj.fileType,
+        filename:
+          MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
+        content: imageObj.base64,
+        work_order_id: sono,
+        reference_id: MathTruncHandler(item?.workorder_step_id),
+        reference_type: notesTagsTypes.work_order_step,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: isConnected,
+        created_date: `${new Date()}`
+      };
+      const ifFileExists = await checkWorkOrderAttachmentExists(
+        inpObj.reference_id,
+        inpObj.filename,
+      );
+      if (ifFileExists) {
+        return;
+      } else {
+        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+          'original_' + inpObj.filename,
+          inpObj.content,
+        );
+        const localfileattachmentscompressed =
+          await storeLocalDeviceAttachments(
+            inpObj.filename,
+            data.base64Compressed,
+          );
+
+        let attachmentData = {
+          ...inpObj,
+          thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+          'thumbnail-name': inpObj.filename,
+          // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+          attachment_name: inpObj.filename,
+          file_path: localfileattachmentscompressed,
+          original_file_path: localfileattachmentsoriginal,
+        };
+
+        handlenoteImageFun(
+          attachmentData,
           item,
           localfileattachmentscompressed,
           localfileattachmentsoriginal,
           conpanyId,
-        ) => {
-          // item?.attachment_list?.push(img);
-          const stepUpdate = {
-            ...item,
-            resallowAttachment: true,
-            attachment_list: [...(item.attachment_list || []), img],
-          };
-          setWorkOrderAttachments(stepUpdate?.attachment_list);
-      
-          const checkFlag = checkStepRules({
-            item: stepUpdate,
-            flag: true,
-            replaceWorkflowStep: replaceWorkflowStep,
-            it: it,
-            autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-            isConnected: isConnected,
-          });
-          if (checkFlag) {
-            const {numeric_unit, content_note, workorder_step_id} = item;
-            const trimmedNote = content_note?.trim() || '';
-            let isValid = false;
-      
-            if (numeric_unit === 'Phone number input') {
-              isValid = await mobileNumberValidation(trimmedNote);
-            } else if (numeric_unit === 'Email input') {
-              isValid = emailValidation(trimmedNote);
-            } else {
-              isValid = true; // Default case: assume valid
-            }
-      
-            if (isValid) {
-              // item.step_complete = 1;
-              const updatedItem = {
-                ...stepUpdate, // ✅ Spread the updated step
-                step_complete: 1,
-              };
-              await completeStepLevel(updatedItem);
-              await updateStepComplete(workorder_step_id, false);
-            }
-          } else {
-            await completeStepLevel(stepUpdate);
-          }
-          
-         
-          setcameraModalVisible(false);
-          setvideoModalVisible(false);
-          setcameraLoading(false);
-          executeInBackground(
-            stepUpdate,
-            img,
-            localfileattachmentscompressed,
-            localfileattachmentsoriginal,
-            conpanyId,
-          );
-      
-          setcameraModalVisible(false);
+        );
+      }
+    } catch (error) { }
+  };
+
+  const handlenoteImageFun = async (
+    img,
+    item,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    // item?.attachment_list?.push(img);
+    const stepUpdate = {
+      ...item,
+      resallowAttachment: true,
+      attachment_list: [...(item.attachment_list || []), img],
+    };
+    setWorkOrderAttachments(stepUpdate?.attachment_list);
+
+    const checkFlag = await checkStepRules({
+      item: stepUpdate,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+    if (checkFlag) {
+      const { numeric_unit, content_note, workorder_step_id } = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
+
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
+      } else {
+        isValid = true; // Default case: assume valid
+      }
+
+      if (isValid) {
+        // item.step_complete = 1;
+        const updatedItem = {
+          ...stepUpdate, // ✅ Spread the updated step
+          step_complete: 1,
         };
+        await updateStepComplete(workorder_step_id, false);
+        await completeStepLevel(updatedItem);
+      }
+    } else {
+      await completeStepLevel(stepUpdate);
+    }
+
+
+    setcameraModalVisible(false);
+    setvideoModalVisible(false);
+    setcameraLoading(false);
+    executeInBackground(
+      stepUpdate,
+      img,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId,
+    );
+
+    setcameraModalVisible(false);
+  };
 
       const executeInBackground = async (
           item,
@@ -398,25 +391,30 @@ const RenderWorkFlowAttachments = ({route,
   const deleteAttachment = useCallback(
       async attachName => {
         if (!attachName) return;
+
+        const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
+        if (!step) return;
+
   
         const normalizedId = attachName?.toString();
         const currentIndex = workOrderAttachments.findIndex(
-          item =>
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId,
+          AttachItem =>
+            AttachItem?.attachment_name?.toString() === normalizedId ||
+            AttachItem?.filename?.toString() === normalizedId,
         );
   
         const afterDeleteNote = workOrderAttachments.filter(
-          item =>
+          AttachItem =>
             !(
-              item?.attachment_name?.toString() === normalizedId ||
-              item?.filename?.toString() === normalizedId
+              AttachItem?.attachment_name?.toString() === normalizedId ||
+              AttachItem?.filename?.toString() === normalizedId
             ),
         );
-  
-        const stepUpdate = {...item, attachment_list: [...afterDeleteNote]};
+      const stepUpdate = {
+        ...step,
+        attachment_list: afterDeleteNote,
+      };
 
-  
         const choiceId = stepUpdate?.choice_result;
         const matchedChoice = stepUpdate?.step_choice.find(
           choiceObj => choiceObj.choice_id === choiceId,
@@ -445,22 +443,22 @@ const RenderWorkFlowAttachments = ({route,
                 matchedChoice?.image_required ?? item?.image_required,
             }),
           };
-          await completeStepLevel(updatedItem);
           await updateStepComplete(item?.workorder_step_id, true);
+          await completeStepLevel(updatedItem);
         } else {
           await completeStepLevel(stepUpdate);
         }
-        if (item?.attachment_list?.length === 0) {
+        // if (item?.attachment_list?.length === 0) {
           setShowWoListModal(false);
           setActiveAttachment(null);
-        } else {
-          const nextIndex =
-            currentIndex >= afterDeleteNote.length
-              ? currentIndex - 1
-              : currentIndex;
+        // } else {
+        //   const nextIndex =
+        //     currentIndex >= afterDeleteNote.length
+        //       ? currentIndex - 1
+        //       : currentIndex;
   
-          setActiveAttachment(nextIndex);
-        }
+        //   setActiveAttachment(nextIndex);
+        // }
         setWorkOrderAttachments([...afterDeleteNote]);
       },
       [workOrderAttachments],
@@ -475,6 +473,7 @@ const RenderWorkFlowAttachments = ({route,
         <View style={WorkFlowStyles.attachmentView}>
          
             {workOrderAttachments.length > 0  && (<WorkFlowAttachments
+              key={workOrderAttachments?.filename || workOrderAttachments?.attachment_name}
               showwoListModal={showwoListModal}
               media={workOrderAttachments}
               route={route}

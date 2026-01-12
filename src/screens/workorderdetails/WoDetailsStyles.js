@@ -68,7 +68,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 8,
     alignItems: 'center',
   },
-  collapseHeaderView: { marginTop: 5 },
+  collapseHeaderView: { marginTop: 5, alignItems: 'center',},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -80,7 +80,7 @@ export const WoDetailsStyles = StyleSheet.create({
   iconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    // alignItems: 'center',
+     alignItems: 'center',
   },
   calluserImg: iconSize => ({
     marginTop: 3,
@@ -125,6 +125,13 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
   }),
+  subHeaderTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_10,
+    margin: 1,
+  }),
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SMALL,
@@ -138,7 +145,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 5,
-    marginTop: 5,
+     marginTop: 2,
     alignSelf: 'center',
   }),
   lineView: {
@@ -538,7 +545,7 @@ descriptionTxt: fontSize => ({
   modalView: { flexDirection: FlexProps.DIRECTIONROW },
   modalRightView: { flexDirection: FlexProps.DIRECTIONROW },
   upicon: { marginTop: 28, marginLeft: 5 },
-  spacingView: { marginTop: 10 },
+  spacingView: { marginTop: 10,marginBottom:20 },
   pencil: {
     paddingHorizontal: 3,
     marginTop: 2,
@@ -879,7 +886,7 @@ descriptionTxt: fontSize => ({
     resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
-    marginTop: 5,
+    // marginTop: 5,
     marginLeft: 8,
     // marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),

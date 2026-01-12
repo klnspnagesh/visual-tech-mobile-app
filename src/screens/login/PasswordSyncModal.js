@@ -3,7 +3,7 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   TouchableWithoutFeedback,
   ActivityIndicator,
@@ -11,10 +11,18 @@ import {
 import { FontsFamily } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import { appLoginMode } from '../../utils/constants';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
   const [selectedOption, setSelectedOption] = useState(appLoginMode.both);
+  const {isenabledTraining} = UseAppContext();
+  const secondOptionMode = isenabledTraining
+  ? appLoginMode.training
+  : appLoginMode.live;
 
+  const handleSelectedOption = (type) => {
+   setSelectedOption(type);
+  };
   return (
     <Modal
       visible={visible}
@@ -33,25 +41,44 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
 
           {/* Radio Options */}
             <View style={styles.radioGroup}>
-            <TouchableOpacity
+
+              {/* BOTH OPTION */}
+              <Pressable
                 style={styles.optionRow}
-                onPress={() => setSelectedOption(appLoginMode.both)}
-            >
-                <View style={[styles.radioOuter, selectedOption === appLoginMode.both && styles.radioSelected]}>
-                {selectedOption === appLoginMode.both && <View style={styles.radioInner} />}
+                onPress={() => handleSelectedOption(appLoginMode.both)}
+              >
+                <View
+                  style={[
+                    styles.radioOuter,
+                    selectedOption === appLoginMode.both && styles.radioSelected,
+                  ]}
+                >
+                  {selectedOption === appLoginMode.both && (
+                    <View style={styles.radioInner} />
+                  )}
                 </View>
                 <Text style={styles.optionText}>Both Live and Training</Text>
-            </TouchableOpacity>
+              </Pressable>
 
-            <TouchableOpacity
+              {/* SECOND OPTION: LIVE or TRAINING */}
+              <Pressable
                 style={styles.optionRow}
-                onPress={() => setSelectedOption(appLoginMode.live)}
-            >
-                <View style={[styles.radioOuter, selectedOption === appLoginMode.live && styles.radioSelected]}>
-                {selectedOption === appLoginMode.live && <View style={styles.radioInner} />}
+                onPress={() => handleSelectedOption(secondOptionMode)}
+              >
+                <View
+                  style={[
+                    styles.radioOuter,
+                    selectedOption === secondOptionMode && styles.radioSelected,
+                  ]}
+                >
+                  {selectedOption === secondOptionMode && (
+                    <View style={styles.radioInner} />
+                  )}
                 </View>
-                <Text style={styles.optionText}>Just Live</Text>
-            </TouchableOpacity>
+                <Text style={styles.optionText}>
+                  {isenabledTraining ? "Just Training" : "Just Live"}
+                </Text>
+              </Pressable>
             </View>
 
           {/* Button */}
@@ -64,12 +91,12 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
                 />
               ) :
               (
-                <TouchableOpacity
+                <Pressable
                   style={styles.button}
                   onPress={() => onConfirm(selectedOption)}
                 >
                   <Text style={styles.buttonText}>Change Updates</Text>
-                </TouchableOpacity>
+                </Pressable>
               )
             }
         </View>

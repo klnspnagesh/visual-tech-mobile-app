@@ -28,6 +28,7 @@ export default {
   gray9: '#898F95',
   gray_10: '#C4C4C4',
   blue_1: '#D1E9FF',
+  blue_5: '#61acf2ff',
   blue_6: '#3582CC',
   blue7: '#1A60A3',
   blue_8: '#07427A',
@@ -129,7 +130,13 @@ export const getLuminance = ({r, g, b}) => {
 };
 
 export const getContrastTextColor = hex => {
+  if (!hex || hex.length === 0) {
+    return '#FFFFFF';
+  }
+
   const rgb = hexToRgb(hex);
   const luminance = getLuminance(rgb);
+
   return luminance > 0.6 ? '#000000' : '#FFFFFF';
 };
+

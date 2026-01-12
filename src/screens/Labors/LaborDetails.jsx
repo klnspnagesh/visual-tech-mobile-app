@@ -3,11 +3,10 @@ import React from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Dimensions,
-  TouchableOpacity,
   FlatList,
+  Pressable
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../utils/Values';
 import Colors from '../../utils/Colors';
@@ -16,7 +15,6 @@ import Strings from '../../utils/Strings';
 import LaborIcon from '../../assets/Images/Technician.svg';
 import MiscIcon from '../../assets/Images/miscoutline.svg';
 import { useFontSize } from '../../components/FontSizeContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import DynamicButton from '../../components/DynamicButton';
 
 const { width } = Dimensions.get('window');
@@ -157,7 +155,7 @@ const LaborDetails = ({ navigation }) => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
 
       <DynamicScreenHeader navigation={navigation} headerTitle={'Labor Details'} />
 
@@ -169,7 +167,7 @@ const LaborDetails = ({ navigation }) => {
         contentContainerStyle={{ paddingHorizontal: 16 }}
         ListEmptyComponent={<View />}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

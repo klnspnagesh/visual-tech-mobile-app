@@ -1,7 +1,6 @@
-import React from 'react';
-import {
-  ContentTypes,
-} from '../../utils/constants';
+import React, { useCallback } from 'react';
+import { shallow } from 'zustand/shallow';
+import {ContentTypes} from '../../utils/constants';
 import YesNoSelectionComponent from './components/Steps/YesNoSelectionComponent';
 import ContentTypeComponent from './components/Steps/ContentTypeComponent';
 import CompleteFormComponent from './components/Steps/CompleteFormComponent';
@@ -13,155 +12,154 @@ import CreateSeriesComponent from './components/Steps/CreateSeriesComponent';
 import SignatureComponent from './components/Steps/SignatureComponent';
 import NoRelatedSteps from './components/Steps/NoRelatedSteps';
 import NumericTypeComponent from './components/Steps/NumericTypeComponent';
+import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
+
+const WorkFlowSteps = React.memo(
+  ({
+    stepId,
+    navigation,
+    route,
+    sono,
+  }) => {
+    const step = useWorkflowDataStore(
+      useCallback(
+        (state) => state.stepsById[stepId] || null,
+        [stepId]
+      ),
+      shallow
+    );
 
 
+    if (!step) return null;
 
-const WorkFlowSteps = ({item,
-  selectedSection,
-  handleCheckbox,
-  navigation,
-  route,
-  sono,
-  completeStepLevel,
-  replaceWorkflowStep,
-  completeworkflowLevel,
- }) => {
-  const { CONTENT_TYPE, NUMERIC, COMPLETEFORM, TABLE, MULTIPLECHOICE, YESNO, CREATEEQUIPMENT, CHECKBOX, CREATESERIES, SIGNATURE } = ContentTypes
-  switch (item.type) {
-    case CONTENT_TYPE:
-      return <ContentTypeComponent
-        handleCheckbox={handleCheckbox}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        replaceWorkflowStep={replaceWorkflowStep}
+    const {
+      CONTENT_TYPE,
+      NUMERIC,
+      COMPLETEFORM,
+      TABLE,
+      MULTIPLECHOICE,
+      YESNO,
+      CREATEEQUIPMENT,
+      CHECKBOX,
+      CREATESERIES,
+      SIGNATURE,
+    } = ContentTypes;
 
+    switch (step.type) {
+      case CONTENT_TYPE:
+        return (
+          <ContentTypeComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case NUMERIC:
+        return (
+          <NumericTypeComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case COMPLETEFORM:
+        return (
+          <CompleteFormComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case TABLE:
+        return (
+          <TableComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case MULTIPLECHOICE:
+        return (
+          <MultipleChoiceComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case YESNO:
+        return (
+          <YesNoSelectionComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case CREATEEQUIPMENT:
+        return (
+          <WorkFlowCreateEquipmentComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case CHECKBOX:
+        return (
+          <CheckBoxTypeComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case CREATESERIES:
+        return (
+          <CreateSeriesComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono
+            }}
+          />
+        );
+      case SIGNATURE:
+        return (
+          <SignatureComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono,
+            }}
+          />
+        );
+      default:
+        return <NoRelatedSteps />;
+    }
+  },
+);
 
-      />
-    case NUMERIC:
-      return <NumericTypeComponent
-
-        handleCheckbox={handleCheckbox}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        replaceWorkflowStep={replaceWorkflowStep}
-
-
-      />
-    case COMPLETEFORM:
-      return <CompleteFormComponent
-        handleCheckbox={handleCheckbox}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        replaceWorkflowStep={replaceWorkflowStep}
-
-      />
-    case TABLE:
-
-      return <TableComponent
-        handleCheckbox={handleCheckbox}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        replaceWorkflowStep={replaceWorkflowStep}
-
-      />
-    case MULTIPLECHOICE:
-      return <MultipleChoiceComponent
-        completeStepLevel={completeStepLevel}
-        handleCheckbox={handleCheckbox}
-        it={selectedSection}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        replaceWorkflowStep={replaceWorkflowStep}
-
-
-      />
-    case YESNO:
-
-      return <YesNoSelectionComponent
-
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        item={item}
-        handleCheckbox={handleCheckbox}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        replaceWorkflowStep={replaceWorkflowStep}
-      />
-    case CREATEEQUIPMENT:
-      return <WorkFlowCreateEquipmentComponent
-        handleCheckbox={handleCheckbox}
-        it={selectedSection}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        replaceWorkflowStep={replaceWorkflowStep}
-
-      />
-    case CHECKBOX:
-
-      return <CheckBoxTypeComponent
-        handleCheckbox={handleCheckbox}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        replaceWorkflowStep={replaceWorkflowStep}
-
-      />
-    case CREATESERIES:
-      return <CreateSeriesComponent
-        handleCheckbox={handleCheckbox}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        replaceWorkflowStep={replaceWorkflowStep}
-
-      />
-    case SIGNATURE:
-
-      return <SignatureComponent
-        handleCheckbox={handleCheckbox}
-        item={item}
-        navigation={navigation}
-        route={route}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        it={selectedSection}
-        replaceWorkflowStep={replaceWorkflowStep}
-        completeworkflowLevel={completeworkflowLevel}
-
-      />
-
-    default:
-      return <NoRelatedSteps />
-  }
-
-}
-
-export default React.memo(WorkFlowSteps);
+export default WorkFlowSteps;

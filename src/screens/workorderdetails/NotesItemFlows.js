@@ -2,10 +2,10 @@ import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   Image,
   StyleSheet,
   Vibration,
+  Pressable,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -93,7 +93,7 @@ const NotesItemFlows = ({
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
-        <TouchableOpacity
+        <Pressable
           onLongPress={() => handleLongPress(item.id)}
           onPressOut={handlePressOut}
           onPress={() => {
@@ -147,13 +147,13 @@ const NotesItemFlows = ({
                 </View>
 
                 {showDeleteIcon && (
-                  <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
+                  <Pressable onPress={() => handleDeletenote(item.id)}>
                     <Icon
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
             </View>
@@ -182,7 +182,7 @@ const NotesItemFlows = ({
               </View>
             </View>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {lock ? (

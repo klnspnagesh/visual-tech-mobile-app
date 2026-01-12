@@ -3,9 +3,8 @@ import {
   View,
   FlatList,
   Text,
-  TouchableOpacity,
   StyleSheet,
-  TouchableWithoutFeedback,
+  Pressable,
 } from 'react-native';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
@@ -13,10 +12,8 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {
-  IconSizes,
   SearchDimensions,
   FontsFamily,
   NoteDifferentiation,
@@ -24,20 +21,17 @@ import {
   FontWeight,
   FontsValues,
   alignProps,
-  increaseIconSize,
   increaseFontSize,
   FlexProps,
 } from '../../utils/Values';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
-import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 import {NOTES, TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AddEditNoteNewModal from './AddEditNoteNewModal';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
@@ -402,17 +396,19 @@ const Notes = ({route, navigation}) => {
     }
   };
   return (
-    <SafeAreaView style={NotesStyles.mainView}>
+    <View style={NotesStyles.mainView}>
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Pressable onPress={() => navigation.goBack()}
+             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
               <ArrowIcon width={28} height={28} />
-            </TouchableOpacity>
+            </Pressable>
           ) : (
-            <TouchableOpacity testID='notesPage' onPress={handleBackNavigation}>
+            <Pressable testID='notesPage' onPress={handleBackNavigation}
+               hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
               <ArrowIcon width={28} height={28} />
-            </TouchableOpacity>
+            </Pressable>
           )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText(fontSize)}>
@@ -420,7 +416,7 @@ const Notes = ({route, navigation}) => {
             </Text>
           </View>
 
-          <TouchableOpacity
+          <Pressable
             testID='noteAdd'
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
@@ -429,14 +425,14 @@ const Notes = ({route, navigation}) => {
             <View style={NotesStyles.iconViewTopMargin}>
               <AddIcon width={28} height={28} />
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
             {/* {isCustomerNotes === true ? ( */}
               <View>
-              <TouchableOpacity
+              <Pressable
               onPress={navigateToCustomerScreen}
               disabled={isCustomerNotes}
               >
@@ -451,7 +447,7 @@ const Notes = ({route, navigation}) => {
                     )}>{`#${route?.params?.interface_number || route?.params?.custNo}`}</Text>
                   )}
                 </View>
-              </TouchableOpacity>
+              </Pressable>
               </View>
           </View>
           {!isCustomerNotes && (<View>
@@ -557,7 +553,7 @@ const Notes = ({route, navigation}) => {
         isDetailsNotes={isDetailsNotes}
         handleCustomerSelectedNoteId={handleCustSelectedNoteId}
       />)}
-    </SafeAreaView>
+    </View>
   );
 };
 

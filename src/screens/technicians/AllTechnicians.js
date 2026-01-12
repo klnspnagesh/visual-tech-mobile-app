@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   FlatList,
+  Pressable,
 } from 'react-native';
-import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   FlexProps,
   FontsFamily,
@@ -157,28 +157,45 @@ const AllTechnicians = ({route, navigation}) => {
   });
 };
 
+
+const handleGoBack = () => {
+  navigation.goBack();
+};
+
 const dataToRender =
   searchText.length > 0
     ? uniqueTechnicians(filteredTechnicianList)
     : uniqueTechnicians(technicianList);
 
 return (
-  <SafeAreaView style={styles.safeView}>
+  <View style={styles.safeView}>
 
     <View>
       <View style={styles.secondView(orientation)}>
         <View style={styles.iconView}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Pressable onPress={handleGoBack}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+             style={({ pressed }) => [
+            {
+              opacity: pressed ? 0.5 : 1, // 👈 opacity effect
+            },
+          ]}>
             <ArrowIcon width={28} height={28} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View style={styles.addcust(orientation)}>
           <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
         </View>
         <View style={{ width: '5%', alignItems: 'flex-end' }}>
-          <TouchableOpacity onPress={handleTechSave}>
+          <Pressable onPress={handleTechSave} 
+             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+              style={({ pressed }) => [
+            {
+              opacity: pressed ? 0.5 : 1, // 👈 opacity effect
+            },
+          ]}>
             <SaveIcon width={26} height={26} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 
@@ -215,7 +232,7 @@ return (
 
     <FlatList
       data={dataToRender}
-      keyExtractor={item => item?.technician_id.toString()}
+      keyExtractor={item => item?.technician_id?.toString()}
       renderItem={({ item }) => (
         <View key={item?.technician_id} style={styles.main}>
           <TechsUi it={item} handlerClick={handleCustomerPress} />
@@ -234,7 +251,7 @@ return (
       }
       contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
     />
-  </SafeAreaView>
+  </View>
 );
 
 };

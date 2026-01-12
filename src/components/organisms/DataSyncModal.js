@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   StyleSheet,
 } from 'react-native';
@@ -28,7 +28,7 @@ import {useFontSize} from '../FontSizeContext';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
-const DataSyncModal = ({ModalVisible, handleModal, navigation}) => {
+const DataSyncModal = ({ModalVisible, handleModal}) => {
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
   return (
@@ -39,7 +39,7 @@ const DataSyncModal = ({ModalVisible, handleModal, navigation}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+        <Pressable onPress={ModalVisible} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
@@ -49,12 +49,12 @@ const DataSyncModal = ({ModalVisible, handleModal, navigation}) => {
                     txtStyle={styles.headertext(fontSize)}
                     text={`Data Sync Error`}
                   />
-                  <TouchableOpacity onPress={ModalVisible}>
+                  <Pressable onPress={ModalVisible}>
                     <CustomIcon
                       imageUrl={CloseImg}
                       imageStyle={styles.closeImgStyle(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View>
                   <Text style={styles.profileInfo(fontSize)}>
@@ -64,7 +64,7 @@ const DataSyncModal = ({ModalVisible, handleModal, navigation}) => {
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );
@@ -92,10 +92,10 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '20%',
+    // height: orientation === Varaitions.LANDSCAPE ? '50%' : '20%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '88%',
     paddingHorizontal: 10,
-    padding: '3%',
+    padding: 10,
     borderRadius: 10,
     overflow: 'hidden',
   }),
@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    
   },
   profileInfo: fontSize => ({
     marginTop: 5,

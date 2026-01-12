@@ -1,14 +1,13 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect} from 'react';
 import {
   StatusBar,
   StyleSheet,
-  TouchableOpacity,
+  Pressable
 } from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
-import {SafeAreaView} from 'react-native-safe-area-context';
 
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
@@ -39,6 +38,7 @@ import RNShake from "react-native-shake";
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
 import {
+  memoryBoardDeleteFunction,
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
@@ -83,16 +83,23 @@ const handleBIcon = (focused, tabName, iconSize) => {
 
 const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
-  const [communicationEnable, setCommunicationenable] = useState(false);
 
-  const {handleIconStatusHide} = UseAppContext();
+  const {handleIconStatusHide,isCommunicationTabEnable} = UseAppContext();
 
   const {saveFlagForSocketRender} = useWebSocket();
 
   const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
     let socketData = false;
     if (typeof data === 'object' && data?.operation === 'DELETE') {
-      await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+      if(data?.tableName === 'recent_view'){
+        await memoryBoardDeleteFunction(
+          data,
+          data?.objects[0]?.recent_view_id,
+          saveFlagForSocketRender,
+        );
+      }else{
+        await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+      }
     } else if (
       data[0].length > 0 && // Ensure the nested array has data
       data[0][0]?.tableName === 'work_order_workflow'
@@ -146,13 +153,6 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       }, [shakeEnabled]);
 
   useEffect(() => {
-    const updateCommunication = async () => {
-      const communication_enable = await getUserFromStorageAsync(
-        'communication_enable',
-      );
-      setCommunicationenable(communication_enable);
-    };
-    updateCommunication();
     const setupSocket = async () => {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
       if (token) {
@@ -163,7 +163,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   }, []);
 
   return (
-    // <SafeAreaView style={styles.bottomTabContainer}>
+  
 <>
     <Tab.Navigator
       sceneContainerStyle={{marginBottom: '-8.5%'}}
@@ -189,7 +189,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           headerShown: false,
           tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
           tabBarButton: props => (
-            <TouchableOpacity
+            <Pressable
               {...props}
               onPress={() => {
                 SubNavigation({
@@ -205,7 +205,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           ),
         }}
       />
-        {communicationEnable === true && (
+        {isCommunicationTabEnable  && (
           <Tab.Screen
             name={Strings.COMMUNICATION}
             component={Communication}
@@ -215,7 +215,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
               tabBarIcon: ({focused}) =>
                 handleBIcon(focused, COMMUNICATION, iconSize),
               tabBarButton: props => (
-                <TouchableOpacity
+                <Pressable
                   {...props}
                   onPress={() => {
                     SubNavigation({
@@ -240,7 +240,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE, iconSize),
             tabBarButton: props => (
-              <TouchableOpacity
+              <Pressable
                 {...props}
                 onPress={() => {
                   SubNavigation({

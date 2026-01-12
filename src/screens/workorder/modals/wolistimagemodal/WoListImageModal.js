@@ -3,12 +3,12 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   Image,
   StyleSheet,
   Platform,
   NativeModules,
   useWindowDimensions,
+  Pressable,
 } from 'react-native';
 import {
   increaseIconSize,
@@ -29,7 +29,7 @@ import {
   notesTagsTypes,
 } from '../../../../utils/constants';
 import RNFS from 'react-native-fs';
-import CameraRoll from '@react-native-camera-roll/camera-roll';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
@@ -47,6 +47,7 @@ import VideoComponent from './VideoComponent';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { isTablet } from 'react-native-device-info';
+import { isAudio, isImage, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 
 
 export const WoListImageModal = ({
@@ -110,7 +111,6 @@ const getReferenceTypeNameofAttach = () => {
         async (_, results) => {
           if (results.rows.length > 0) {
             const name = results.rows.item(0).name;
-            console.log('Work Order Name:', name);
             // You can use or set the name here
             setReferenceTypeName(name);
           } else {
@@ -134,7 +134,6 @@ const getReferenceTypeNameofAttach = () => {
             const Attribute = results.rows.item(0).attribute;
             const JsonAttribute = JSON.parse(Attribute)
 const name = JsonAttribute[0].step_name
-            console.log('Work Order Name:', name);
             // You can use or set the name here
              setReferenceTypeName(name);
           } else {
@@ -157,7 +156,6 @@ const name = JsonAttribute[0].step_name
         async (_, results) => {
           if (results.rows.length > 0) {
             const name = results.rows.item(0).equipment_type;
-            console.log('Work Order Name:', name);
             // You can use or set the name here
             setReferenceTypeName(name);
           } else {
@@ -333,8 +331,24 @@ const name = JsonAttribute[0].step_name
           NativeModules.MediaScannerConnection?.scanFile(downloadPath, `image/${fileExtension}`);
           showToast(`Success: File saved as ${downloadPath.split('/').pop()}`);
         } else {
-          await CameraRoll.save(downloadPath, { type: fileExtension.includes('jpg') ? 'photo' : 'video' });
-          showToast('Success: File saved to Photos!');
+          try {
+    const tempPath = `${RNFS.TemporaryDirectoryPath}${fileName}`;
+
+    await RNFS.copyFile(downloadPath, tempPath);
+
+    const iosPath = tempPath.startsWith('file://')
+      ? tempPath
+      : `file://${tempPath}`;
+
+    const result = await CameraRoll.saveAsset(iosPath, {
+      type: fileExtension.match(/jpg|jpeg|png/i) ? 'photo' : 'video',
+    });
+
+    showToast('Success: File saved to Photos!');
+  } catch (error) {
+   
+    showToast(`iOS Save error: ${error?.message}`);
+  }
         }
       } else {
         showToast('Error: Failed to save the file.');
@@ -387,9 +401,9 @@ const name = JsonAttribute[0].step_name
         <View style={WoListImgModalStyles.headerRow}>
           <View style={styles.headerMainView}>
             <View style={styles.backButtonView}>
-              <TouchableOpacity onPress={ImageModal}>
+              <Pressable onPress={ImageModal}   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <ArrowIcon width={25} height={25} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             <View style={styles.headerCenterTextView}>
@@ -399,21 +413,21 @@ const name = JsonAttribute[0].step_name
             </View>
 
             <View style={styles.multipleIcons}>
-              <TouchableOpacity
+              <Pressable
                 style={WoListImgModalStyles.padding}
                 onPress={() => HandleAttachmentDeleteModal(activeObject)}>
                 <DeleteIcon width={20} height={20} />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={WoListImgModalStyles.padding}
                 onPress={() => attachmentDownload()}>
                 <DownloadIcon width={20} height={20} />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={WoListImgModalStyles.padding}
                 onPress={ImageModal}>
                 <CloseRoundIcon width={20} height={20} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </View>
@@ -435,7 +449,7 @@ const name = JsonAttribute[0].step_name
             </View>
 
             {/* Media Viewer */}
-            {activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+            {isVideo(activeObject?.file_type) ? (
               <View
                 style={[
                   styles.imageContainer,
@@ -446,7 +460,7 @@ const name = JsonAttribute[0].step_name
                     maxHeight:orientation === Varaitions.LANDSCAPE ? '60%' : '80%',
                   },
                 ]}>
-                <TouchableOpacity
+                <Pressable
                   onPress={handlePrevious}
                   disabled={Index <= 0}
                   style={[
@@ -454,14 +468,14 @@ const name = JsonAttribute[0].step_name
                     Index <= 0 && styles.disabledButton,
                   ]}>
                   <RightChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Video Container */}
 
                 <VideoComponent activeObject={activeObject} />
 
                 {/* Next Button */}
-                <TouchableOpacity
+                <Pressable
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
                   style={[
@@ -469,10 +483,9 @@ const name = JsonAttribute[0].step_name
                     Index >= lastIndex && styles.disabledButton,
                   ]}>
                   <LeftChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ||
-                activeObject?.file_type?.includes(PICK_MEDIA.SIGNATURE) ? (
+            ) : isImage(activeObject?.file_type) ? (
               <View
                 style={[
                   styles.imageContainer,
@@ -486,7 +499,7 @@ const name = JsonAttribute[0].step_name
                 ]}>
                 {/* Show nav buttons only if NOT in full screen */}
                
-                <TouchableOpacity
+                <Pressable
                   onPress={handlePrevious}
                   disabled={Index <= 0}
                   style={[
@@ -494,7 +507,7 @@ const name = JsonAttribute[0].step_name
                     Index <= 0 && styles.disabledButton,
                   ]}>
                   <RightChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Image Container */}
                 <View
@@ -542,7 +555,7 @@ const name = JsonAttribute[0].step_name
                 </View>
 
                 {/* Show next button only if NOT in full screen */}
-                <TouchableOpacity
+                <Pressable
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
                   style={[
@@ -550,13 +563,13 @@ const name = JsonAttribute[0].step_name
                     Index >= lastIndex && styles.disabledButton,
                   ]}>
                   <LeftChevronIcon width={28} height={28} />
-                </TouchableOpacity>
+                </Pressable>
 
               </View>
-            ) : activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
+            ) : isAudio(activeObject?.file_type) ? (
               <View style={styles.audioContainer}>
                 <View style={styles.controls}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={playPauseToggle}
                     style={styles.controlButton}>
                     <Icon
@@ -564,7 +577,7 @@ const name = JsonAttribute[0].step_name
                       size={30}
                       color="#fff"
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={styles.progressView}>
                   <ProgressBar
@@ -584,7 +597,7 @@ const name = JsonAttribute[0].step_name
             )}
 
 
-            {activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) && (
+            {isImage(activeObject?.file_type) && (
               <View
                 style={{
                   justifyContent: 'center',
@@ -606,7 +619,7 @@ const name = JsonAttribute[0].step_name
 
             {/* Footer Info */}
             <View style={styles.footer}>
-              <TouchableOpacity
+              <Pressable
                 style={[
                   styles.footerItem,
                   {borderWidth: 1, borderColor: Colors.gray4},
@@ -650,7 +663,7 @@ const name = JsonAttribute[0].step_name
                       'Unknown'}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
               <View style={{paddingHorizontal: 10}}>
                 <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>

@@ -10,7 +10,6 @@ import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item   }) => {
-
   return (
     <View style={styles.container}>
       <View style={styles.floatingContainer}>
@@ -25,15 +24,17 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
           <View
             style={styles.qtyInner}
           >
-            <Pressable
-          onPress={()=>handleDelete(item)}
-              style={styles.qtyButtonFull}
-            >
+              <Pressable
+                onPress={() => handleDelete(item)}
+                style={styles.qtyButtonFull}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+              >
               <Icon name="trash-outline" size={18} color={Colors.blue7}  />
             </Pressable>
             <Pressable
               onPress={()=>handleDecrement(item)}
               style={styles.qtyButtonFull}
+               hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
             >
               <Icon name="remove" size={22} color={Colors.blue7} />
             </Pressable>
@@ -43,11 +44,12 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
               onChangeText={(text)=>handleManualChange(item, text)}
               keyboardType="number-pad"
               maxLength={3}
-              
+              returnKeyType='done'
             />
             <Pressable
               onPress={()=>handleIncrement(item)}
               style={styles.qtyButtonFull}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Icon name="add" size={22} color={Colors.blue7} />
             </Pressable>
@@ -92,7 +94,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   qtyInput: {
-    width: 48,
+    width: 30,
     textAlign: 'center',
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,

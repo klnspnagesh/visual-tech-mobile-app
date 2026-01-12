@@ -3,14 +3,14 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   TextInput,
   Alert,
   Keyboard,
   ActivityIndicator,
-  Platform
+  Platform,
+  Pressable
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -254,7 +254,7 @@ useEffect(() => {
 
       if (result.success) {
         if (pageName === 'MediaCenter') {
-          onRefresh({
+          onRefresh?.({
             ...result?.data,
             recent_view_note: description,
             // Assign the `note` field to `recent_view_note`
@@ -458,7 +458,7 @@ useEffect(() => {
 
                   <View>
                     <View style={styles.removebtnView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -482,22 +482,22 @@ useEffect(() => {
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
 
                     <View>
                       <View style={styles.btnsView}>
                         {wodetails === true ? (
-                          <TouchableOpacity
+                          <Pressable
                             style={styles.newsecondbtn3}
                             onPress={handleCancelButton}>
                             <CancelButtonContent
                               fontSize={fontSize}
                               iconSizeValue={iconSizeValue}
                             />
-                          </TouchableOpacity>
+                          </Pressable>
                         ) : (
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => {
                               handleCancelButton();
                               SubNavigation({
@@ -535,10 +535,10 @@ useEffect(() => {
                                 height={iconSizeValue}
                               />
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         )}
 
-                        <TouchableOpacity
+                        <Pressable
                           style={styles.firstBtn}
                           disabled={loading || isRemoveProgress || aiLoading}
                           onPress={async () => {
@@ -556,7 +556,7 @@ useEffect(() => {
                               iconSizeValue={iconSizeValue}
                             />
                           )}
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     </View>
                   </View>
@@ -649,7 +649,7 @@ useEffect(() => {
 
                   <View>
                     <View style={styles.removebtnView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -673,22 +673,22 @@ useEffect(() => {
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
 
                     <View>
                       <View style={styles.btnsView}>
                         {workflowpreview === true ? (
-                          <TouchableOpacity
+                          <Pressable
                             style={styles.newsecondbtn3}
                             onPress={handleCancelButton}>
                             <CancelButtonContent
                               fontSize={fontSize}
                               iconSizeValue={iconSizeValue}
                             />
-                          </TouchableOpacity>
+                          </Pressable>
                         ) : (
-                          <TouchableOpacity
+                          <Pressable
                             style={styles.secondbtn}
                             onPress={() => {
                               handleCancelButton();
@@ -720,10 +720,10 @@ useEffect(() => {
                                 style={{marginLeft: 4}}
                               />
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         )}
 
-                        <TouchableOpacity
+                        <Pressable
                           style={styles.firstBtn}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
@@ -740,7 +740,7 @@ useEffect(() => {
                               iconSizeValue={iconSizeValue}
                             />
                           )}
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     </View>
                   </View>
@@ -839,7 +839,7 @@ useEffect(() => {
                   </View>
                   <View style={{flex: 1}}>
                     <View style={styles.removebtnView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -859,21 +859,21 @@ useEffect(() => {
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
 
                     <View style={styles.btnsView}>
                       {eqptinfo === true ? (
-                        <TouchableOpacity
+                        <Pressable
                           style={styles.newsecondbtn3}
                           onPress={handleCancelButton}>
                           <CancelButtonContent
                             fontSize={fontSize}
                             iconSizeValue={iconSizeValue}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       ) : (
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => {
                             navigation.navigate(
                               Strings.TOP_EQUIP_TABS_NAVIGATION,
@@ -912,10 +912,10 @@ useEffect(() => {
                               style={{marginLeft: 4}}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
 
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.firstBtn}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
@@ -932,7 +932,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         )}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
@@ -1032,7 +1032,7 @@ useEffect(() => {
 
                   <View>
                     <View style={styles.removebtnView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -1052,21 +1052,21 @@ useEffect(() => {
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
 
                     <View style={styles.btnsView}>
                       {custtype === true ? (
-                        <TouchableOpacity
+                        <Pressable
                           style={styles.newsecondbtn3}
                           onPress={handleCancelButton}>
                           <CancelButtonContent
                             fontSize={fontSize}
                             iconSizeValue={iconSizeValue}
                           />
-                        </TouchableOpacity>
+                        </Pressable>
                       ) : (
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => {
                             navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                               screen: 'INFO_CUSTOMER',
@@ -1090,10 +1090,10 @@ useEffect(() => {
                               style={{marginLeft: 4}}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       )}
 
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.firstBtn}
                         disabled={aiLoading}
                         onPress={async () => {
@@ -1111,7 +1111,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         )}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
@@ -1128,6 +1128,8 @@ useEffect(() => {
         }}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
+        multipleActions={false}
+        primaryResponseButton={Strings.BTNPOSITIVE}
       />)}
     </Modal>
     

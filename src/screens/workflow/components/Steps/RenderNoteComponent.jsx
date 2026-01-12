@@ -1,5 +1,5 @@
 import { View, Text, Alert } from 'react-native'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, use, useCallback } from 'react'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { useIsFocused } from '@react-navigation/native';
 import WorkflowNoteItem from '../../WorkflowNoteItem';
@@ -7,20 +7,29 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
-import { EventRegister } from 'react-native-event-listeners';
 import { newFigmaScreens } from '../../../../utils/Values';
 import { checkStepRules } from '../../CheckStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { ContentTypes } from '../../../../utils/constants';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
-const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replaceWorkflowStep }) => {
+const RenderNoteComponent = ({ item, route, sono, completeStepLevel}) => {
   const [localdbnotes, setlocaldbnotes] = useState([])
   const { fontSize } = useFontSize();
   const isFocused = useIsFocused()
   const isConnected = useIsConnected();
-  const [noteModal, setNoteModal] = useState(false)
+
+  const noteModal = useWorkflowUIStore(
+    (state) =>
+      state.attachNoteModal.type === 'note' &&
+      state.attachNoteModal.woStepId === item.workorder_step_id &&
+      state.attachNoteModal.visible
+  ) || false;
+
+  const closeAttachNoteModal = useWorkflowUIStore((s) => s.closeAttachNoteModal);
+
   // const { setnoteModal, noteModal } = useTabData();
   const noteDataSetHandler = (notes) => {
     setlocaldbnotes(notes);
@@ -34,19 +43,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
 
   }, [item?.notes?.workorder_workflow_step_notes]);
 
-     useEffect(() => {
-     const showInst = EventRegister.addEventListener(
-       'NoteModalHandler',
-       newStatus => {
-        if(item.workorder_step_id === newStatus.woStepId){
-         setNoteModal(newStatus.visible);
-        }
-       },
-     );
-     return () => {
-       EventRegister.removeEventListener(showInst);
-     };
-   }, []);
+
 
   const removeNoteForStep = async (
     noteId,
@@ -95,8 +92,8 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
         step_complete: 0,
         note_required: matchedChoice?.note_required ?? stepUpdate?.note_required,
       };
-      await completeStepLevel(updatedItem);
       await updateStepComplete(updatedItem?.workorder_step_id, true);
+      await completeStepLevel(updatedItem);
     } else {
       await completeStepLevel(stepUpdate);
     }
@@ -104,9 +101,10 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
     // forwardworkflowfun(it);
   };
 
-  const closeNoteModal = () => {
-    setNoteModal(false)
-  }
+  const closeNoteModal = useCallback(() => {
+    closeAttachNoteModal()
+    // setNoteModal(false)
+  }, []);
 
   const addNoteForStepSoftReload = async res => {
 
@@ -122,13 +120,9 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
       },
     };
     noteDataSetHandler(stepUpdate?.notes?.workorder_workflow_step_notes);
-    const checkFlag = checkStepRules({
+    const checkFlag = await checkStepRules({
       item: stepUpdate,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
       autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
-      isConnected: isConnected,
     });
     if (checkFlag) {
       const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
@@ -149,8 +143,8 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
           ...stepUpdate, // ✅ Spread the updated step
           step_complete: 1,
         };
-        await completeStepLevel(updatedItem);
         await updateStepComplete(workorder_step_id, false);
+        await completeStepLevel(updatedItem);
       }
     } else {
       await completeStepLevel(stepUpdate);
@@ -208,7 +202,6 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
       </View>)}
       {noteModal && (
         <AddEditNoteNewModal
-
           NoteModalVisible={noteModal}
           handleNoteModal={closeNoteModal}
           isEdited={localdbnotes?.length !== 0}
@@ -220,7 +213,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
           navigateTwoStop={true}
           handleDetailsSelectedNoteId={null}
           newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-          when={() => { }}
+          when={() => {}}
           isWorkflows={true}
           isWorkflowsAdd={localdbnotes?.length === 0}
           sono={sono}
@@ -229,7 +222,6 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel, it, replace
           addNoteForStepSoftReload={addNoteForStepSoftReload}
           selectedWorkflowstepItem={localdbnotes?.length === 0 ? item : item?.notes?.workorder_workflow_step_notes[0]}
           editNoteForStepSoftReload={editNoteForStepSoftReload}
-          
         />
       )}
     </>

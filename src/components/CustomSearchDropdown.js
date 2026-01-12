@@ -1,4 +1,5 @@
 import React, { useState, useRef, forwardRef, useEffect } from 'react';
+import { FlashList } from "@shopify/flash-list";
 import {
   View,
   Text,
@@ -6,10 +7,10 @@ import {
   TextInput,
   StyleSheet,
   Keyboard,
-  TouchableOpacity,
   Pressable,
   useWindowDimensions,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import Colors from '../utils/Colors';
 import {
@@ -23,8 +24,11 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import { WINDOWHEIGHT } from '../utils/constants';
 
-const EmptyListComponent = (filteredData, textInput) => {
-  if (filteredData?.length === 0 && textInput?.length > 0) {
+const EmptyListComponent = (filteredData, textInput,originalData) => {
+   if (originalData.length === 0) {
+    return <Text style={{ textAlign: 'center' }}>No Data Available</Text>;
+  }
+  else if (filteredData?.length === 0 && textInput?.length > 0) {
     return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
   }
 };
@@ -51,6 +55,9 @@ const CustomSearchDropdown = forwardRef(
       openAbove,
       heightHandlerValues,
       isDisabled,
+      PaginationHanlder,
+      getModelOnSearch,
+      isApiSearch,
     },
     ref,
   ) => {
@@ -62,9 +69,10 @@ const CustomSearchDropdown = forwardRef(
     const [filteredData, setFilteredData] = useState(data);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
+    const debounceRef = useRef(null);
 
     useEffect(() => {
-      setTextInput(value);
+      setTextInput(value || "");
       setFilteredData(data);
     }, [value, data]);
 
@@ -81,14 +89,22 @@ const CustomSearchDropdown = forwardRef(
       }
       setTextInput(text);
 
-      const lowerText = text.toLowerCase();
-      const filtered = data.filter(item => {
-        const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
-        const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
-        return nameMatch || descriptionMatch;
-      });
-
-      setFilteredData(filtered);
+      if (!isApiSearch) {
+        const lowerText = text.toLowerCase();
+        const filtered = data.filter(item => {
+          const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
+          const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
+          return nameMatch || descriptionMatch;
+        });
+        setFilteredData(filtered);
+      } else {
+        if (debounceRef.current) {
+          clearTimeout(debounceRef.current);
+        }
+        debounceRef.current = setTimeout(() => {
+          getModelOnSearch(text);
+        }, 1200);
+      }
     };
 
     const itemSelectHandler = item => {
@@ -99,6 +115,10 @@ const CustomSearchDropdown = forwardRef(
       textInputRef.current?.blur();
       setAllowKeyboard(false);
       setFilteredData(data);
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
     };
 
     const dropDownHandler = () => {
@@ -121,6 +141,12 @@ const CustomSearchDropdown = forwardRef(
     const handleFocus = () => {
       if (textInputRef?.current) {
         textInputRef.current?.focus();
+      }
+    };
+
+    const loadMoreOnScroll = () => {
+      if(PaginationHanlder && (!debounceRef.current || textInput === '')) {
+        PaginationHanlder();
       }
     };
 
@@ -160,13 +186,14 @@ const CustomSearchDropdown = forwardRef(
               setActiveDropdownId(dropDownLabel);
               onDropDownActive(dropDownLabel);
             }}
-            // onBlur={() => {
-            //   if (value !== undefined && value !== textInput) {
-            //     setTextInput(value);
-            //   }
-            //   setActiveDropdownId(null);
-            //   onDropDownActive(null);
-            // }}
+            onBlur={() => {
+              if (value !== undefined && value !== textInput) {
+                onItemSelect({})
+                // setTextInput(value);
+              }
+              // setActiveDropdownId(null);
+              // onDropDownActive(null);
+            }}
             pointerEvents="box-none"
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
@@ -185,17 +212,17 @@ const CustomSearchDropdown = forwardRef(
 
         {handleDropdown && (
           <View style={{ position: 'relative' }}>
-            <FlatList
+            <FlashList
               data={textInput ? filteredData : data}
               renderItem={({ item }) => (
-                <TouchableOpacity
+                <Pressable
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
                   <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
                   {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
-                </TouchableOpacity>
+                </Pressable>
               )}
-              keyExtractor={item => item[dropdownIdLabel].toString()}
+              keyExtractor={item => item[dropdownIdLabel]?.toString()}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled={false}
               style={styles.dropdownContainer(
@@ -204,11 +231,17 @@ const CustomSearchDropdown = forwardRef(
                 heightHandlerValues,
                 isLabelRequired,
               )}
-              maxToRenderPerBatch={20}
+              // initialNumToRender={30}
+              maxItemsInRecyclePool={100}
+              // maxToRenderPerBatch={30}
+              scrollEventThrottle={16}
+              estimatedItemSize={68}
               keyboardShouldPersistTaps={'handled'}
               ListEmptyComponent={() =>
-                EmptyListComponent(filteredData, textInput)
+                EmptyListComponent(filteredData, textInput,data)
               }
+              onEndReached={loadMoreOnScroll}
+              onEndReachedThreshold={0.7}
             />
           </View>
         )}

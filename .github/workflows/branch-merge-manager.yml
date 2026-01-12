@@ -1,0 +1,579 @@
+name: Branch Merge Manager
+
+on:
+  push:
+    branches:
+      - Feature
+  workflow_dispatch:
+    inputs:
+      merge_target:
+        description: 'Select merge target'
+        required: true
+        type: choice
+        options:
+          - 'To Feature-Release-Merge'
+          - 'To Release'
+          - 'To Release_Merge_Main'
+          - 'To Main'
+      trigger_apk_build:
+        description: 'Trigger APK Generator (for Main merge)'
+        required: false
+        type: boolean
+        default: false
+      trigger_aab_build:
+        description: 'Trigger AAB Generator (for Main merge)'
+        required: false
+        type: boolean
+        default: false
+      trigger_play_store:
+        description: 'Trigger Play Store Upload (for Main merge)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+jobs:
+  auto-pr-on-feature-push:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Feature'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Read current version from Feature branch
+        id: get_version
+        run: |
+          git checkout Feature
+          CURRENT_VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          echo "Current version on Feature: $CURRENT_VERSION"
+
+      - name: Increment micro (patch) version
+        id: bump_version
+        run: |
+          VERSION=${{ steps.get_version.outputs.current_version }}
+          IFS='.' read -r major minor patch <<< "$VERSION"
+
+          # Increment patch (micro) version
+          patch=$((patch + 1))
+
+          NEW_VERSION="$major.$minor.$patch"
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "Bumped micro version from $VERSION to $NEW_VERSION"
+
+      - name: Create PR branch with version bump
+        id: create_pr_branch
+        run: |
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="auto-version-bump/feature-${TIMESTAMP}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest Feature branch
+          git fetch origin Feature
+
+          # Create PR branch from Feature
+          git checkout Feature
+          git checkout -b "$PR_BRANCH"
+
+          # Update version in .env on PR branch
+          sed -i "s/^VERSION=.*/VERSION=$NEW_VERSION/" .env
+          git add .env
+          git commit -m "chore: bump micro version to $NEW_VERSION [auto-generated]"
+
+          # Push PR branch
+          git push origin "$PR_BRANCH"
+
+          echo "Created PR branch: $PR_BRANCH"
+
+      - name: Create Pull Request for micro version bump
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+          COMMIT_SHA="${{ github.sha }}"
+          COMMIT_MSG=$(git log -1 --pretty=%B $COMMIT_SHA)
+
+          PR_URL=$(gh pr create \
+            --base "Feature" \
+            --head "$PR_BRANCH" \
+            --title "chore: Auto version bump to $NEW_VERSION" \
+            --body "## Automatic Micro Version Bump
+
+          This PR was automatically created after code was pushed to the Feature branch.
+
+          - **New Version**: \`$NEW_VERSION\`
+          - **Version Type**: Micro (Patch) increment
+          - **Triggered by**: @${{ github.actor }}
+          - **Trigger Commit**: \`${COMMIT_SHA:0:7}\`
+
+          ### Latest Commit
+          \`\`\`
+          $COMMIT_MSG
+          \`\`\`
+
+          ### Changes
+          - Updated \`.env\` VERSION to \`$NEW_VERSION\`
+
+          ### Next Steps
+          - Review and merge this PR to Feature branch
+          - Then proceed with normal merge flow to Feature-Release-Merge")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
+
+  validate-and-setup:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      source_branch: ${{ steps.determine-branches.outputs.source_branch }}
+      target_branch: ${{ steps.determine-branches.outputs.target_branch }}
+      merge_type: ${{ steps.determine-branches.outputs.merge_type }}
+      should_bump_version: ${{ steps.determine-branches.outputs.should_bump_version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Determine branches and merge type
+        id: determine-branches
+        run: |
+          MERGE_TARGET="${{ github.event.inputs.merge_target }}"
+
+          case "$MERGE_TARGET" in
+            "To Feature-Release-Merge")
+              TARGET="Feature-Release-Merge"
+              SOURCE="Feature"
+              MERGE_TYPE="feature_to_feature_merge"
+              BUMP_VERSION="false"
+              ;;
+            "To Release")
+              TARGET="Release"
+              SOURCE="Feature-Release-Merge"
+              MERGE_TYPE="release"
+              BUMP_VERSION="true"
+              ;;
+            "To Release_Merge_Main")
+              TARGET="Release_Merge_Main"
+              SOURCE="Release"
+              MERGE_TYPE="release_to_release_merge"
+              BUMP_VERSION="false"
+              ;;
+            "To Main")
+              TARGET="Main"
+              SOURCE="Release_Merge_Main"
+              MERGE_TYPE="main"
+              BUMP_VERSION="false"
+              ;;
+            *)
+              echo "Invalid merge target"
+              exit 1
+              ;;
+          esac
+
+          echo "source_branch=$SOURCE" >> $GITHUB_OUTPUT
+          echo "target_branch=$TARGET" >> $GITHUB_OUTPUT
+          echo "merge_type=$MERGE_TYPE" >> $GITHUB_OUTPUT
+          echo "should_bump_version=$BUMP_VERSION" >> $GITHUB_OUTPUT
+
+          echo "Merge configuration:"
+          echo "  Source: $SOURCE"
+          echo "  Target: $TARGET"
+          echo "  Type: $MERGE_TYPE"
+          echo "  Bump Version: $BUMP_VERSION"
+
+      - name: Validate branches exist
+        run: |
+          SOURCE="${{ steps.determine-branches.outputs.source_branch }}"
+          TARGET="${{ steps.determine-branches.outputs.target_branch }}"
+
+          echo "Validating branches..."
+          git fetch origin "$SOURCE" || { echo "Source branch $SOURCE not found"; exit 1; }
+          git fetch origin "$TARGET" || { echo "Target branch $TARGET not found"; exit 1; }
+          echo "Both branches validated successfully"
+
+  merge-to-feature-merge-release:
+    needs: validate-and-setup
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'feature_to_feature_merge'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge to Feature_merge_Release
+        run: |
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+
+          git fetch origin "$SOURCE:$SOURCE"
+          git fetch origin "$TARGET:$TARGET"
+          git checkout "$TARGET"
+          git pull --rebase origin "$TARGET"
+          git merge --no-ff "$SOURCE" -m "chore: merge $SOURCE into $TARGET"
+          git push origin "$TARGET"
+
+          echo "Successfully merged $SOURCE into $TARGET"
+
+  merge-to-release:
+    needs: validate-and-setup
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'release'
+    runs-on: ubuntu-latest
+    outputs:
+      pr_branch: ${{ steps.create_pr_branch.outputs.pr_branch }}
+      new_version: ${{ steps.bump_version.outputs.new_version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Read current version
+        id: get_version
+        run: |
+          git checkout Release
+          CURRENT_VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          echo "Current version: $CURRENT_VERSION"
+
+      - name: Increment minor version
+        id: bump_version
+        run: |
+          VERSION=${{ steps.get_version.outputs.current_version }}
+          IFS='.' read -r major minor patch <<< "$VERSION"
+
+          # Increment minor version
+          minor=$((minor + 1))
+          patch=0
+
+          NEW_VERSION="$major.$minor.$patch"
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "Bumped version from $VERSION to $NEW_VERSION"
+
+      - name: Create PR branch with version bump and merge
+        id: create_pr_branch
+        run: |
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="auto-merge/${SOURCE}-to-${TARGET}-${TIMESTAMP}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest branches
+          git fetch origin "$SOURCE"
+          git fetch origin "$TARGET"
+
+          # Create PR branch from target
+          git checkout "origin/$TARGET"
+          git checkout -b "$PR_BRANCH"
+
+          # Merge source into PR branch
+          git merge --no-ff "origin/$SOURCE" -m "chore: merge $SOURCE into $TARGET"
+
+          # Update version in .env on PR branch
+          sed -i "s/^VERSION=.*/VERSION=$NEW_VERSION/" .env
+          git add .env
+          git commit -m "chore: bump minor version to $NEW_VERSION" || echo "No changes to commit"
+
+          # Create and add tag
+          TAG_NAME="V$NEW_VERSION"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists"
+          else
+            git tag -a "$TAG_NAME" -m "Release Version $NEW_VERSION"
+            echo "Created tag: $TAG_NAME"
+          fi
+
+          # Push PR branch and tag
+          git push origin "$PR_BRANCH"
+          git push origin "$TAG_NAME" --force
+
+          echo "Created PR branch: $PR_BRANCH"
+
+      - name: Create Pull Request
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+
+          PR_URL=$(gh pr create \
+            --base "$TARGET" \
+            --head "$PR_BRANCH" \
+            --title "Auto merge: $SOURCE → $TARGET (V$NEW_VERSION)" \
+            --body "## Automated Merge to Release
+
+          This PR was automatically created by the Branch Merge Manager workflow.
+
+          - **Source Branch**: \`$SOURCE\`
+          - **Target Branch**: \`$TARGET\`
+          - **New Version**: \`$NEW_VERSION\`
+          - **Tag Created**: \`V$NEW_VERSION\`
+          - **Triggered by**: @${{ github.actor }}
+
+          ### Changes
+          - Merged \`$SOURCE\` into \`$TARGET\`
+          - Bumped version to \`$NEW_VERSION\`
+          - Created tag \`V$NEW_VERSION\`
+
+          ### Next Steps
+          After this PR is merged:
+          - Web and API repositories will be triggered to merge their Feature_Merge_Release to Release branches
+          - APK/AAB build will be triggered
+
+          Please review and merge when ready.")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
+
+      - name: Trigger Web Repo Merge (Feature_Merge_Release to Release)
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.MOBILE_TOLKEN }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: '9packsoftware',
+                repo: 'visual-tech-web',
+                workflow_id: 'Merge-Feature-To-Release.yml',
+                ref: 'main',
+                inputs: {
+                  triggered_by_mobile: 'true'
+                }
+              });
+              console.log('Successfully triggered Merge-Feature-To-Release.yml workflow in visual-tech-web repository');
+            } catch (error) {
+              console.error('Failed to trigger web merge workflow:', error.message);
+              core.setFailed(`Failed to trigger visual-tech-web merge: ${error.message}`);
+            }
+
+      - name: Trigger API Repo Merge (Feature_merge_Release to Release)
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.MOBILE_TOLKEN }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: '9packsoftware',
+                repo: 'visual-tech-api',
+                workflow_id: 'merge-to-release.yml',
+                ref: 'main',
+                inputs: {
+                  triggered_by_mobile: 'true'
+                }
+              });
+              console.log('Successfully triggered merge-to-release.yml workflow in visual-tech-api repository');
+            } catch (error) {
+              console.error('Failed to trigger API merge workflow:', error.message);
+              core.setFailed(`Failed to trigger visual-tech-api merge: ${error.message}`);
+            }
+
+      - name: Trigger Web Repo Tag Sync
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.MOBILE_TOLKEN }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: '9packsoftware',
+                repo: 'visual-tech-web',
+                workflow_id: 'Sync-tag-to-Mobile1.yml',
+                ref: 'main'
+              });
+              console.log('Successfully triggered Sync-tag-to-Mobile1.yml workflow in visual-tech-web repository');
+            } catch (error) {
+              console.error('Failed to trigger workflow:', error.message);
+              core.setFailed(`Failed to trigger visual-tech-web tag sync: ${error.message}`);
+            }
+
+      - name: Validate Web Version
+        run: |
+          echo "Validating web version..."
+          # Add your web version validation logic here
+          # For example: check if package.json version matches .env VERSION
+          if [ -f "package.json" ]; then
+            PACKAGE_VERSION=$(node -p "require('./package.json').version")
+            ENV_VERSION=${{ steps.bump_version.outputs.new_version }}
+            echo "Package.json version: $PACKAGE_VERSION"
+            echo ".env version: $ENV_VERSION"
+            # You can add more validation logic here
+          fi
+
+      - name: Trigger API deployment to Release
+        run: |
+          echo "Triggering API deployment to Release..."
+          # Add your API deployment trigger logic here
+          # Example: curl command to trigger API deployment
+          # curl -X POST -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+          #   https://api.github.com/repos/YOUR_ORG/YOUR_API_REPO/dispatches \
+          #   -d '{"event_type":"deploy-release"}'
+
+      - name: Trigger Web deployment to Release
+        run: |
+          echo "Triggering Web deployment to Release..."
+          # Add your web deployment trigger logic here
+          # Example: curl command to trigger web deployment
+
+      - name: Trigger APK Generator
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'build-android-apk.yml',
+              ref: 'Release'
+            });
+            console.log('APK build triggered');
+
+      - name: Trigger AAB Generator
+        run: |
+          echo "AAB build is included in the APK workflow"
+          # The build-android-apk.yml workflow builds both APK and AAB
+
+      - name: Trigger Play Store Upload
+        run: |
+          echo "Triggering Play Store upload..."
+          # Add your Play Store upload trigger logic here
+          # This typically happens after the AAB is built
+          # You might want to create a separate workflow for this
+
+  merge-to-release-merge-main:
+    needs: validate-and-setup
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'release_to_release_merge'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge to Release_Merge_Main
+        run: |
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+
+          git fetch origin "$SOURCE:$SOURCE"
+          git fetch origin "$TARGET:$TARGET"
+          git checkout "$TARGET"
+          git pull --rebase origin "$TARGET"
+          git merge --no-ff "$SOURCE" -m "chore: merge $SOURCE into $TARGET"
+          git push origin "$TARGET"
+
+          echo "Successfully merged $SOURCE into $TARGET"
+
+  merge-to-main:
+    needs: validate-and-setup
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge to Main
+        run: |
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+
+          git fetch origin "$SOURCE:$SOURCE"
+          git fetch origin "$TARGET:$TARGET"
+          git checkout "$TARGET"
+          git pull --rebase origin "$TARGET"
+          git merge --no-ff "$SOURCE" -m "chore: merge $SOURCE into $TARGET (production release)"
+          git push origin "$TARGET"
+
+          echo "Successfully merged $SOURCE into $TARGET"
+
+      - name: Trigger APK Generator (if requested)
+        if: github.event.inputs.trigger_apk_build == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'build-android-apk.yml',
+              ref: 'Main'
+            });
+            console.log('APK build triggered for Main branch');
+
+      - name: Trigger AAB Generator (if requested)
+        if: github.event.inputs.trigger_aab_build == 'true'
+        run: |
+          echo "AAB build is included in the APK workflow"
+
+      - name: Trigger Play Store Upload (if requested)
+        if: github.event.inputs.trigger_play_store == 'true'
+        run: |
+          echo "Triggering Play Store upload from Main branch..."
+          # Add your Play Store upload trigger logic here
+
+  notify-completion:
+    needs: [validate-and-setup, merge-to-feature-merge-release, merge-to-release, merge-to-release-merge-main, merge-to-main]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Merge completion status
+        run: |
+          echo "Merge workflow completed"
+          echo "Target: ${{ needs.validate-and-setup.outputs.target_branch }}"
+          echo "Source: ${{ needs.validate-and-setup.outputs.source_branch }}"
+          echo "Type: ${{ needs.validate-and-setup.outputs.merge_type }}"

@@ -3,14 +3,11 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-
 import {
   ModalPositions,
-  IconSizes,
   increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
@@ -36,7 +33,7 @@ const WorkflowIsOnWorkOrderModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
-        <TouchableOpacity
+        <Pressable
           style={WorkflowIsOnWorkOrderModalStyles.mainView}
           onPress={onClose}>
           <View>
@@ -80,7 +77,7 @@ const WorkflowIsOnWorkOrderModal = ({
                 <View>
                   <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
                     <View style={WorkflowIsOnWorkOrderModalStyles.button1}>
-                      <TouchableOpacity onPress={onClose}>
+                      <Pressable onPress={onClose}>
                         <View
                           style={
                             WorkflowIsOnWorkOrderModalStyles.buttonDiscard
@@ -97,8 +94,8 @@ const WorkflowIsOnWorkOrderModal = ({
                             width={iconSizeValue}
                           />
                         </View>
-                      </TouchableOpacity>
-                      <TouchableOpacity
+                      </Pressable>
+                      <Pressable
                         onPress={() => {
                           handleOptionSelect(optinalSelected);
                         }}>
@@ -115,14 +112,14 @@ const WorkflowIsOnWorkOrderModal = ({
                             width={iconSizeValue}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

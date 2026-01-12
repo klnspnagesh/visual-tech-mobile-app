@@ -2,10 +2,10 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
   FlatList,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
@@ -20,7 +20,6 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconSizes,
   JustifyContentProps,
   alignProps,
   increaseFontSize,
@@ -30,7 +29,6 @@ import Colors from '../../../utils/Colors';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CommonEquipObj from '../CommonEquipObj';
-import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
@@ -56,10 +54,12 @@ import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
+  const { statusData } = useTabData();
   const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
   const [eqptAdditionalFields, seteqptAdditionalFields] = useState(true);
@@ -261,8 +261,8 @@ const EquipmentInfo = ({route, navigation}) => {
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&(
-              <View style={{flexDirection: 'row'}}>
-                <View style={{flexDirection: 'row'}}>
+              <View style={{flexDirection: 'row',alignItems:'center'}}>
+                <View style={{flexDirection: 'row',alignItems:'center'}}>
                   <Text
                     style={{
                       fontFamily: FontsFamily.SOFIAPRO,
@@ -270,20 +270,13 @@ const EquipmentInfo = ({route, navigation}) => {
                       color: Colors.black3,
                     }}>
                     {item?.name} :
-                    {item?.required === true ? (
-                      <View style={{paddingHorizontal: 3}}>
-                        <Text style={{color: 'red'}}> * </Text>
-                      </View>
-                    ) : (
-                      <Text>{'  '}</Text>
-                    )}
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row'}}>
                   <Text
                     style={{
                       width: '75%',
-                      marginTop: 4,
+                      // marginTop: 4,
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                       color: Colors.black2,
@@ -387,7 +380,7 @@ const EquipmentInfo = ({route, navigation}) => {
       <View style={EquipmentInfoStyles.container}>
         <ScrollView>
           <View>
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 setinfoExpanded(!infoExpanded);
               }}>
@@ -402,10 +395,10 @@ const EquipmentInfo = ({route, navigation}) => {
                 </View>
                 <View
                   pointerEvents={
-                    route?.params?.status === 'Completed' ? 'none' : 'auto'
+                    statusData?.complete_status == 1 ? 'none' : 'auto'
                   }>
                   {isInMemoryBoard ? (
-                    <TouchableOpacity
+                    <Pressable
                       testID='memoryBoardPreview'
                       onPress={() => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
@@ -416,9 +409,9 @@ const EquipmentInfo = ({route, navigation}) => {
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                   ) : (
-                    <TouchableOpacity
+                    <Pressable
                       testID='addToMemoryBoard'
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
@@ -428,11 +421,11 @@ const EquipmentInfo = ({route, navigation}) => {
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
                 </View>
               </View>
-            </TouchableOpacity>
+            </Pressable>
 
             {infoExpanded === true && (
               <View>
@@ -533,9 +526,9 @@ const EquipmentInfo = ({route, navigation}) => {
                     <View
                       style={{ alignItems: 'flex-end' }}
                       pointerEvents={
-                        route?.params?.status === 'Completed' ? 'none' : 'auto'
+                        statusData?.complete_status == 1 ? 'none' : 'auto'
                       }>
-                      <TouchableOpacity
+                      <Pressable
                         testID={EquipmentTestIds.equipInfoTagAdd}
                         onPress={() => {
                           setColorModalVisible(true);
@@ -552,7 +545,7 @@ const EquipmentInfo = ({route, navigation}) => {
                             style={{ color: 'black', marginLeft: 3 }}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                           
@@ -605,12 +598,12 @@ const EquipmentInfo = ({route, navigation}) => {
                                                         </View>
                                                       )}
                                                       {expanded && (
-                                                        <TouchableOpacity
+                                                        <Pressable
                                                           onPress={() => setExpanded(false)}
                                                           style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
                                                         >
                                                           <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                                        </TouchableOpacity>
+                                                        </Pressable>
                                                       )}
                 </View>
                 <View
@@ -637,7 +630,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 </View>
               </View>
             )}
-            {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
+            {filteredAdditionalFields?.length > 0 && (<Pressable
               onPress={() => {
                 seteqptAdditionalFields(!eqptAdditionalFields);
               }}>
@@ -647,13 +640,14 @@ const EquipmentInfo = ({route, navigation}) => {
                   Additional Fields
                 </Text>
               </View>
-            </TouchableOpacity>)}
+            </Pressable>)}
 
             <FlatList
               data={sortedFilteredFields}
               initialNumToRender={5}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
+              contentContainerStyle={{marginTop:5}}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>

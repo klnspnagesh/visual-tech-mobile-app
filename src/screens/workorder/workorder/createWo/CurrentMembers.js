@@ -1,6 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {View, Text,Image, StyleSheet, Pressable} from 'react-native';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {
   FlexProps,
@@ -21,9 +20,9 @@ const CurrentMembers = ({navigation}) => {
   const handleSearchChange = text => {};
 
   return (
-    <SafeAreaView style={styles.safeView}>
+    <View style={styles.safeView}>
       <View style={styles.secondView}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             navigation.goBack();
           }}>
@@ -33,7 +32,7 @@ const CurrentMembers = ({navigation}) => {
               source={require('../../../../assets/Images/BackArrow.png')}
             />
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.addcust}>
           <Text style={styles.addcustText(fontSize)}>
@@ -77,7 +76,7 @@ const CurrentMembers = ({navigation}) => {
       </View>
 
       <View style={styles.main}>
-        <TouchableOpacity>
+        <Pressable>
           <View style={styles.second}>
             <View style={styles.imageText}>
               <View>
@@ -91,9 +90,9 @@ const CurrentMembers = ({navigation}) => {
               </Text>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -42,7 +42,7 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 50) / 100
+        ? '50%'
         : (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
     // backgroundColor: 'red',
@@ -79,7 +79,7 @@ export const CustomerModalStyles = StyleSheet.create({
     paddingTop: 4,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 50) / 100
+        ? '100%'
         : (WINDOWWIDTH * 95) / 100,
   }),
 
@@ -94,7 +94,7 @@ export const CustomerModalStyles = StyleSheet.create({
     // display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    width: '95%',
+    width: '100%',
   }),
   viewAlign3: orientation => ({
     // display: 'flex',
@@ -118,7 +118,7 @@ export const CustomerModalStyles = StyleSheet.create({
 
   fisrtView: orientation => ({
     flexDirection: 'row',
-    width: '100%',
+    width: '85%',
   }),
 
   fisrttechnicianView: orientation => ({
@@ -167,10 +167,11 @@ export const CustomerModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     paddingLeft: 5,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWWIDTH * 90) / 100
-        : (WINDOWWIDTH * 70) / 100,
+     flexShrink: 1, 
+    // width:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? 'auto'
+    //     : (WINDOWWIDTH * 70) / 100,
     marginTop: 5,
   }),
 

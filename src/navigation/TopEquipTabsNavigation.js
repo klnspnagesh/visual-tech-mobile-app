@@ -14,10 +14,11 @@ import {
 import {
   Dimensions,
   StyleSheet,
-  TouchableOpacity,
   Text,
   View,
   Animated,
+  Pressable,
+  useWindowDimensions
 } from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
@@ -32,7 +33,7 @@ import ClipboardIcon from '../assets/Images/clipboard.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -44,14 +45,25 @@ function MyTabBar({
   fontSize,
   iconSize,
 }) {
+  const { width } = useWindowDimensions();
+  const IS_LARGE_SCREEN = width > 500;
+
   const translateX = useRef(new Animated.Value(0)).current;
-  const tabWidth = Dimensions.get('window').width / state.routes.length;
+    const [tabWidth, setTabWidth] = React.useState(width / state.routes.length);
+
+ const onLayout = (event) => {
+      const newWidth = event.nativeEvent.layout.width / state.routes.length;
+  if (newWidth !== tabWidth) {
+    setTabWidth(newWidth);
+  }
+};
+
   useEffect(() => {
     Animated.spring(translateX, {
       toValue: state.index * tabWidth,
       useNativeDriver: true,
     }).start();
-  }, [state.index]);
+  }, [state.index,tabWidth]);
 
   const iconSizeValue = increaseIconSize(24, iconSize);
 
@@ -120,7 +132,9 @@ function MyTabBar({
   };
 
   return (
-    <View style={{flexDirection: 'row', position: 'relative'}}>
+    <View 
+     onLayout={onLayout}
+    style={{flexDirection: 'row', position: 'relative'}}>
       <Animated.View
         style={{
           position: 'absolute',
@@ -161,19 +175,34 @@ function MyTabBar({
         };
 
         return (
-          <TouchableOpacity
+          <Pressable
+            key={route.key}
             accessibilityRole="button"
-            accessibilityState={isFocused ? {selected: true} : {}}
+            accessibilityState={isFocused ? { selected: true} : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={styles.tabContainer(isFocused)}>
+            style={[styles.tabContainer,
+              {flexDirection: IS_LARGE_SCREEN ? 'row' : 'column',
+                justifyContent: IS_LARGE_SCREEN ? 'center' : 'flex-start',
+                alignItems: 'center',
+              },
+            ]}
+          >
             {getLabelIcon(label, isFocused)}
 
-            <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
+            <Text
+              style={[
+                styles.detailsText(isFocused, fontSize),
+                {
+                  marginLeft: IS_LARGE_SCREEN ? 6 : 0,
+                  marginTop: IS_LARGE_SCREEN ? 0 : 2,
+                },
+              ]}
+            >
               {label}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         );
       })}
     </View>
@@ -256,26 +285,9 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     return shouldRender ? renderEquipmentLibrary(route, navigation) : null;
   };
 
-  const getOrientation = () => {
-    const {width, height} = Dimensions.get(Varaitions.WINDOW);
-    if (width > height) {
-      setOrientation(Varaitions.LANDSCAPE);
-    } else {
-      setOrientation(Varaitions.PORTRAIT);
-    }
-  };
-  useFocusEffect(
-    React.useCallback(() => {
-      const onOrientationChange = () => {
-        getOrientation();
-      };
-      Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
-      getOrientation();
-    }, [orientation]),
-  );
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <View style={styles.MainView}>
       <EquipDynamicHeader
         title={_title}
         // route={route.params}
@@ -318,7 +330,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           }}
         />
       </Tab.Navigator>
-    </SafeAreaView>
+    </View>
   );
 };
 export default TopEquipTabsNavigation;
@@ -328,14 +340,13 @@ const styles = StyleSheet.create({
     // width: '100%',
     backgroundColor: Colors.white,
   },
-  tabContainer: isFocused => ({
+  tabContainer: {
     flex: 1,
     marginTop: 8,
     paddingBottom: 2,
-    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-  }),
+  },
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),

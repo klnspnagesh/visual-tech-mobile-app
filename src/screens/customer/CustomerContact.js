@@ -2,7 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   ScrollView,
   Image,
@@ -18,7 +18,6 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getCustomersAync} from '../../services/CustomerService';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -55,27 +54,27 @@ const CustomerContact = ({route, navigation}) => {
     getCustomersList();
   }, [getCustomersList]);
   return (
-    <SafeAreaView style={styles.safeView}>
+    <View style={styles.safeView}>
       <View>
         <View style={styles.secondView}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => {
               navigation.goBack();
             }}>
             <View style={styles.iconView}>
               <Image source={EMAIL_ICON} />
             </View>
-          </TouchableOpacity>
+          </Pressable>
           <View style={styles.addcust}>
             <Text style={styles.addcustText(fontSize)}>
               Please select from below
             </Text>
           </View>
-          <TouchableOpacity>
+          <Pressable>
             <View style={styles.iconView}>
               <Image source={ADD_USER} />
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={styles.borderLine} />
@@ -94,7 +93,7 @@ const CustomerContact = ({route, navigation}) => {
               item =>
                 item?.name && (
                   <View style={styles.main}>
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => handleCustomerPress(item?.telephone)}>
                       <View style={styles.second}>
                         <View style={styles.imageText}>
@@ -109,13 +108,13 @@ const CustomerContact = ({route, navigation}) => {
                           </Text>
                         </View>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 ),
             )}
         </ScrollView>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 export default CustomerContact;

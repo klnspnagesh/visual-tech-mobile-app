@@ -3,7 +3,7 @@ import reducer from './Reducer';
 
 const AppContext = createContext();
 
-const initialState = {
+export const initialState = {
   hasPin: false,
   logoutModalStatus: false,
   resetPin: false,
@@ -13,6 +13,8 @@ const initialState = {
   isFromPinManager:false,
   isInitialLogin: false,
   isenabledTraining: false,
+  userDetails:{},
+  isCommunicationTabEnable:false
 };
 
 const AppProvider = ({children}) => {
@@ -80,6 +82,23 @@ const AppProvider = ({children}) => {
     });
   };
 
+  const setUserDetails = (value) => {
+    dispatch({type: 'SET_USER_DETAILS',
+         payload:value
+    });
+  };
+  const handleCommunicationTab = (isVisible) => {
+    dispatch({type: 'SET_COMMUNICATION_TAB',
+            payload:isVisible
+        });
+  }
+
+  const handleResetAppContext = () => {
+    dispatch({
+      type: 'RESET_APP_CONTEXT_STATE'
+    });
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -97,7 +116,10 @@ const AppProvider = ({children}) => {
         handlePinVerification,
         handleIsFromPinManager,
         handleSetInitialLogin,
-        handleEnabledTraining
+        handleEnabledTraining,
+        setUserDetails,
+        handleCommunicationTab,
+        handleResetAppContext
       }}>
       {children}
     </AppContext.Provider>

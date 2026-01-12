@@ -1,5 +1,4 @@
 import {
-  TouchableOpacity,
   Linking,
   View,
   Image,
@@ -23,6 +22,7 @@ import {
   notesTagsTypes,
   ViewType,
   WINDOWWIDTH,
+  ORIGINALWOMASTERFIELDS,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
@@ -73,11 +73,17 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
+  const {showHideFields} = useTabData();
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
+  const contactPreference =
+        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -98,7 +104,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [statusData, setStatusData] = React.useState('');
   const [attachCount, setAttachCount] = React.useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
@@ -173,33 +178,33 @@ const [showDots, setShowDots] = React.useState(false);
     });
   }, []);
 
-  const getStatusData = React.useCallback(newStatus => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM status WHERE status = ?',
-        [newStatus],
-        async (_, results) => {
-          if (results.rows.length > 0) {
-            const statusData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              statusData.push(results.rows.item(i));
-            }
-            setStatusData(statusData[0]?.color);
-          } else {
-            setStatusData('');
-          }
-        },
-        (_, error) => {
-          return true;
-        },
-      );
-    });
-  }, []);
+  // const getStatusData = React.useCallback(newStatus => {
+  //   db.transaction(tx => {
+  //     tx.executeSql(
+  //       'SELECT * FROM status WHERE status = ?',
+  //       [newStatus],
+  //       async (_, results) => {
+  //         if (results.rows.length > 0) {
+  //           const statusData = [];
+  //           for (let i = 0; i < results.rows.length; i++) {
+  //             statusData.push(results.rows.item(i));
+  //           }
+  //           setStatusData(statusData[0]);
+  //         } else {
+  //           setStatusData({});
+  //         }
+  //       },
+  //       (_, error) => {
+  //         return true;
+  //       },
+  //     );
+  //   });
+  // }, []);
 
   React.useEffect(() => {
     getMemoryInfo();
-    getStatusData(item?.status);
-  }, [getMemoryInfo, getStatusData, item?.status]);
+    // getStatusData(item?.status);
+  }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
@@ -273,6 +278,7 @@ const [showDots, setShowDots] = React.useState(false);
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
       const company = await getUserFromStorageAsync('companyId')
+      const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
       const secretKeyforPin = secretKeys.secretPin;
 
@@ -289,7 +295,11 @@ const [showDots, setShowDots] = React.useState(false);
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
       const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
-      const Url = `${Environment.shareUrl}#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${company}/1`;
+
+      const enabledTraining =
+     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+
+      const Url = `${Environment.shareUrl}#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);
@@ -315,8 +325,7 @@ const [showDots, setShowDots] = React.useState(false);
     : item?.Technician?.scheduled || '';
 
   const bgColor =
-    item?.status_data?.color || statusData || Colors.todostatusbgColor;
-
+    item?.status_data?.color ?? '#4A90E2';
   const textColor = getContrastTextColor(bgColor);
 
   const formatViewDate = dateStr => {
@@ -378,7 +387,7 @@ const [showDots, setShowDots] = React.useState(false);
         }}>
         <View key={item.id}>
           <View style={Workorderstyles.woView}>
-            <TouchableOpacity
+            <Pressable
               style={Workorderstyles.woCustNameMainView}
               onPress={() => setwoViewExpanded(!woViewExpanded)}>
               <View style={Workorderstyles.namenumView}>
@@ -396,9 +405,10 @@ const [showDots, setShowDots] = React.useState(false);
 
               <View
                 style={Workorderstyles.mBordView}
-                pointerEvents={item.status === 'Completed' ? 'none' : 'auto'}>
+                pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
                 {isInMemoryBoard ? (
-                  <TouchableOpacity
+                  <Pressable
+                    hitSlop={Workorderstyles.hitSlopAvatar}
                     testID='woMBoard'
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
@@ -409,9 +419,10 @@ const [showDots, setShowDots] = React.useState(false);
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 ) : (
-                  <TouchableOpacity
+                  <Pressable
+                  hitSlop={Workorderstyles.hitSlopAvatar}
                   testID='woBlueMBoard'
                     style={Workorderstyles.statusTouchableOpacity}
                     onPress={() => setAddMemoryBoardModalVisible(true, item)}
@@ -420,10 +431,10 @@ const [showDots, setShowDots] = React.useState(false);
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
-            </TouchableOpacity>
+            </Pressable>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
               {item?.Customer?.name && (
@@ -431,17 +442,16 @@ const [showDots, setShowDots] = React.useState(false);
                   <CustomText
                     txtStyle={Workorderstyles.customerText(fontSize)}
                     text={item?.Customer?.name}
-                    numberOfLines={1}
+                    numberOfLines={2}
                   />
                 </View>
               )}
 
               <View>
+
                 <View
                   style={{
-                    backgroundColor: bgColor
-                      ? bgColor
-                      : item?.status_data?.color,
+                    backgroundColor: bgColor?.length > 0  ? bgColor : '#4A90E2',
                     marginLeft: 3,
                     height: 20,
                     paddingHorizontal: 10,
@@ -499,7 +509,7 @@ const [showDots, setShowDots] = React.useState(false);
 
             <View style={Workorderstyles.statusMainView}>
               {(scheduledTime?.trim().length > 0 ||
-                scheduledDate.trim().length > 0) && (
+                scheduledDate?.trim().length > 0) && (
                 <View style={Workorderstyles.reqDate}>
                   <View style={{flexDirection: 'row'}}>
                     <CustomText
@@ -524,7 +534,8 @@ const [showDots, setShowDots] = React.useState(false);
               )}
 
               <View style={Workorderstyles.threeIconsRow}>
-                {item?.contact_id === undefined ||
+                {contactPreference?.view &&
+                (item?.contact_id === undefined ||
                 item?.contact_id === 0 ||
                 item?.contact_id === '' ||
                 item?.contact_id === null ||
@@ -539,6 +550,7 @@ const [showDots, setShowDots] = React.useState(false);
                   </View>
                 ) : (
                   <Pressable
+                    hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={() => {
                       setCustomerModalVisible(true, item);
                     }}>
@@ -550,11 +562,13 @@ const [showDots, setShowDots] = React.useState(false);
                       />
                     </View>
                   </Pressable>
-                )}
+                ))
+                }
 
-                <TouchableOpacity
+                <Pressable
+                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                   onPress={() => Linking.openURL(mapUrl)}
-                  disabled={!mapUrl}
+                  disabled={!mapUrl}       
                 >
                   <View style={Workorderstyles.locationIconFigma(iconSize)}>
                     <LocationIcon
@@ -563,12 +577,15 @@ const [showDots, setShowDots] = React.useState(false);
                       style={{ color: iconColor }}
                     />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
 
 
-                <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
-                  <ShareIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                <Pressable 
+                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                onPress={() => shareOptionModalFun(item)}
+                >
+                <ShareIcon width={iconSizeValue} height={iconSizeValue} />
+                </Pressable>
               </View>
             </View>
 
@@ -620,17 +637,19 @@ const [showDots, setShowDots] = React.useState(false);
                                       </View>
                                     )}
                                     {expanded && (
-                                      <TouchableOpacity
+                                      <Pressable
+                                        hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
                                         onPress={() => setExpanded(false)}
                                         style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
                                       >
                                         <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                      </TouchableOpacity>
+                                      </Pressable>
                                     )}
                </View>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
-                  <TouchableOpacity
+                  <Pressable
+                   hitSlop={{top: 10, bottom: 10, left: 10, right: 0}}
                     onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
@@ -692,8 +711,9 @@ const [showDots, setShowDots] = React.useState(false);
                         }  (${item?.workflow_count})`}
                       />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
+                    hitSlop={{top: 10, bottom: 10, left: 0, right: 0}}
                     onPress={() => {
                       SubNavigation({
                         to: EQUIPMENT,
@@ -732,9 +752,10 @@ const [showDots, setShowDots] = React.useState(false);
                         />
                       </View>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
-                  <TouchableOpacity
+                  <Pressable
+                    hitSlop={{top: 10, bottom: 10, left: 0, right: 0}}
                     onPress={() => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
@@ -771,7 +792,7 @@ const [showDots, setShowDots] = React.useState(false);
                         text={`${Strings.MEDIA} (${attachCount})`}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 {item?.description ? (
                   <View style={Workorderstyles.descriptionView}>
@@ -783,7 +804,7 @@ const [showDots, setShowDots] = React.useState(false);
                 ) : (
                   ''
                 )}
-                <View style={{marginTop: 4,paddingHorizontal:10}}>
+                <View style={{marginTop: 4}}>
                   <WoListAttachments
                     attachmentList={item?.attachments}
                     data={item}
@@ -791,6 +812,7 @@ const [showDots, setShowDots] = React.useState(false);
                     setimageViewExpanded={setimageViewExpanded}
                     navigation={navigation}
                     HandleAttachCount={HandleAttachCount}
+
                   />
                 </View>
               </View>

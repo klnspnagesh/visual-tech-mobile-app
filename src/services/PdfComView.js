@@ -1,8 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert} from 'react-native';
+import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
@@ -17,7 +16,6 @@ import {
 } from '../services/Uuid';
 import {ContentTypes, notesTagsTypes} from '../utils/constants';
 import CommonHeader from '../utils/CommonHeader';
-import {useTabData} from '../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../components/atoms/useIsConnected';
 import {
   PostAttachMediaAsync,
@@ -25,12 +23,15 @@ import {
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
-import {getStepComplete, updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
+import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -39,19 +40,22 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    areAllStepsCompleted,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
-  const {saveFlagForTabRender} = useTabData();
+  // const {saveFlagForTabRender} = useTabData();
+  const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const [versionCode, setVersionCode] = useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const [filedPath, setFiledPath] = useState(null);
   const readerRef = useRef();
+  const pendingNavigationRef = useRef(null);
+  const allowNavigationRef = useRef(false);
   const [loading, setLoading] = React.useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
 
   useEffect(() => {
     getVersionCode();
@@ -60,7 +64,9 @@ const PdfComView = ({route, navigation}) => {
 
   useEffect(() => {
     const filePath = route?.params?.filePath;
-
+    navigation.setOptions({
+      gestureEnabled: false,
+    });
     if (filePath) {
       setFiledPath(filePath);
     } else {
@@ -98,20 +104,34 @@ const PdfComView = ({route, navigation}) => {
     }
   };
 
-  // const initialize = async () => {
-  //   try {
-  //     const result = await ComPDFKit.init_(
-  //       'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
-  //     );
-  //     setIsInitialized(true);
-  //   } catch (error) {}
-  // };
+  const onAndroidBackPress = () => {
+    handleBackButton();
+    return true;
+  };
+
+  useEffect(() => {
+    let backHandler;
+
+    // ANDROID
+    if (Platform.OS === 'android') {
+      backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onAndroidBackPress
+      );
+    }
+    return () => {
+      backHandler?.remove();
+    };
+  }, []);
+
 
   const onPageChanged = pageIndex => {};
 
   const saveDocument = async () => {
     // const result = await readerRef.current?.save();
-
+    // navigation.setOptions({
+    //   gestureEnabled: false,
+    // });
     setLoading(true);
     setTimeout(async () => {
       await updateDatabaseFields();
@@ -123,22 +143,16 @@ const PdfComView = ({route, navigation}) => {
     fileName,
     workorderId,
     step,
-    workorder_workflow_id,
-    workflow_id,
-    replaceWorkflowStep,
-    it,
+    workorder_workflow_id
   ) => {
+    const stepsById = useWorkflowDataStore.getState().stepsById;
     try {
-      const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-      const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
       try {
         // Execute main database fetches in parallel
         const [
           workOrder,
           workOrderWorkflowStep,
           workflowStepDetails,
-          assignmentData,
-          sponsorData,
         ] = await Promise.all([
           new Promise((resolve, reject) => {
             db.transaction(tx => {
@@ -170,61 +184,11 @@ const PdfComView = ({route, navigation}) => {
               );
             });
           }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM assignment WHERE technician_code = ?',
-                [techCode],
-                (_, results) => resolve(results.rows.item(0)),
-                (_, err) => reject(err),
-              );
-            });
-          }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM sponsor WHERE sponsor_id = ?',
-                [sponsor_id],
-                (_, results) => resolve(results.rows.item(0)),
-                (_, err) => reject(err),
-              );
-            });
-          }),
         ]);
         const workflowSteps = workOrderWorkflowStep?.map(item => {
           const attribute = JSON.parse(item?.attribute);
           return attribute[0];
         });
-
-        // Fetch customer and contact data in parallel
-        const [customerData, contactData] = await Promise.all([
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM customer WHERE customer_id = ?',
-                [workOrder.customer_id],
-                (_, result) =>
-                  result.rows.length > 0
-                    ? resolve(result.rows.item(0))
-                    : reject([]),
-                error => reject(error),
-              );
-            });
-          }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM contact WHERE contact_id = ?',
-                [workOrder.contact_id],
-                (_, result) =>
-                  result.rows.length > 0
-                    ? resolve(result.rows.item(0))
-                    : resolve([]),
-                error => reject(error),
-              );
-            });
-          }),
-        ]);
 
         // Fetch choices and notes data in parallel
         const [noteSummary] = await Promise.all([
@@ -275,10 +239,10 @@ const PdfComView = ({route, navigation}) => {
           const fieldType = field.constructor.name;
           return fieldType === 'PDFDropdown';
         });
-
+        let groupedyesnoFieldsObj;
         // Defending multiple checks for yes/no fields
         try {
-          const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
+          groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
             const actual_name = field.getName();
             const parts = actual_name.split('.');
             const stepname = parts[0];
@@ -432,27 +396,16 @@ const PdfComView = ({route, navigation}) => {
           try {
             if (fieldType === 'PDFTextField') {
               fieldValue = field.getText() || '';
-              let matched_item = it?.Workflows_steps?.find(
-                item =>
-                  Number(item?.workorder_step_id) ===
-                  Number(woStep?.work_order_workflow_step_id),
-              );
-              if(!matched_item){
-                matched_item = it?.intial_Workflows_steps?.find(
-                item =>
-                  Number(item?.workorder_step_id) ===
-                  Number(woStep?.work_order_workflow_step_id),
-              );
-              }
-              const stepCompleted = await getStepComplete(matched_item?.workorder_step_id);
+              let matched_item = stepsById[woStep?.work_order_workflow_step_id]
+              // const stepCompleted = await getStepComplete(matched_item?.workorder_step_id);
               const checkBoxStep = matched_item?.type === ContentTypes.CHECKBOX
               if (field_stepType === 'Note') {
                 let note;
                 if (woStep) {
                   note = noteSummary?.find(
                     note =>
-                      String(note?.reference_id) ===
-                      String(woStep?.work_order_workflow_step_id),
+                      Number(note?.reference_id) ===
+                      Number(woStep?.work_order_workflow_step_id),
                   );
                 }
                 const inpObj = {title: '', content: fieldValue};
@@ -490,11 +443,7 @@ const PdfComView = ({route, navigation}) => {
                           workorder_workflow_step_notes: [],
                         },
                       },
-                      flag: true,
-                      replaceWorkflowStep: replaceWorkflowStep,
-                      it: it,
                       autoCheck: true,
-                      isConnected: isConnected,
                     });
                     if (!check && !checkBoxStep) {
                       try {
@@ -505,7 +454,7 @@ const PdfComView = ({route, navigation}) => {
                         woStep.step_complete = 1;
                       } catch (error) {}
                     }
-                  } else if (note?.notes != fieldValue) {
+                  } else if (fieldValue !== (note?.note ?? note?.notes)) {
                     await addWorkFlowNotesAsync(
                       note?.note_id,
                       workOrder?.work_order_id,
@@ -554,11 +503,7 @@ const PdfComView = ({route, navigation}) => {
 
               const check = checkStepRules({
                 item: matched_item,
-                flag: true,
-                replaceWorkflowStep: replaceWorkflowStep,
-                it: it,
                 autoCheck: true,
-                isConnected: isConnected,
               });
               if (fieldValue !== '') {
                 if (check) {
@@ -580,27 +525,12 @@ const PdfComView = ({route, navigation}) => {
                 }
               }
             } else if (fieldType === 'PDFCheckBox') {
-              let matched_item = it?.Workflows_steps?.find(
-                item =>
-                  Number(item?.workorder_step_id) ===
-                  Number(woStep?.work_order_workflow_step_id),
-              );
-              if(!matched_item){
-                matched_item = it?.intial_Workflows_steps?.find(
-                item =>
-                  Number(item?.workorder_step_id) ===
-                  Number(woStep?.work_order_workflow_step_id),
-              );
-              }
+              let matched_item = stepsById[woStep?.work_order_workflow_step_id]
 
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
               const check = checkStepRules({
                 item: matched_item,
-                flag: true,
-                replaceWorkflowStep: replaceWorkflowStep,
-                it: it,
                 autoCheck: true,
-                isConnected: isConnected,
               });
 
               let choices;
@@ -632,11 +562,7 @@ const PdfComView = ({route, navigation}) => {
                       ...matched_item,
                       choice_result: String(choices['workflow_step_choice_id']),
                     },
-                    flag: true,
-                    replaceWorkflowStep: replaceWorkflowStep,
-                    it: it,
                     autoCheck: true,
-                    isConnected: isConnected,
                   });
                   check === true
                     ? await updateStepComplete(
@@ -705,11 +631,7 @@ const PdfComView = ({route, navigation}) => {
                   if (allUnchecked) {
                     const check = checkStepRules({
                       item: {...matched_item, choice_result: null},
-                      flag: true,
-                      replaceWorkflowStep: replaceWorkflowStep,
-                      it: it,
                       autoCheck: true,
-                      isConnected: isConnected,
                     });
                     const updatedObject = {
                       ...woStep,
@@ -737,18 +659,7 @@ const PdfComView = ({route, navigation}) => {
               }
             } else if (fieldType === 'PDFDropdown') {
               fieldValue = field.getSelected() || '';
-              let matched_item = it?.Workflows_steps?.find(
-                item =>
-                  Number(item?.workorder_step_id) ===
-                  Number(woStep?.work_order_workflow_step_id),
-              );
-              if(!matched_item){
-                matched_item = it?.intial_Workflows_steps?.find(
-                item =>
-                  Number(item?.workorder_step_id) ===
-                  Number(woStep?.work_order_workflow_step_id),
-              );
-              }
+              let matched_item = stepsById[woStep?.work_order_workflow_step_id]
 
               let choices;
               choices = choicesRes?.find(
@@ -778,11 +689,7 @@ const PdfComView = ({route, navigation}) => {
                     ...matched_item,
                     choice_result: String(choices['workflow_step_choice_id']),
                   },
-                  flag: true,
-                  replaceWorkflowStep: replaceWorkflowStep,
-                  it: it,
                   autoCheck: true,
-                  isConnected: isConnected,
                 });
                 check === true
                   ? await updateStepComplete(
@@ -796,11 +703,7 @@ const PdfComView = ({route, navigation}) => {
               } else if (fieldValue?.length <= 0 || fieldValue === '') {
                 const check = checkStepRules({
                   item: {...matched_item, choice_result: null},
-                  flag: true,
-                  replaceWorkflowStep: replaceWorkflowStep,
-                  it: it,
                   autoCheck: true,
-                  isConnected: isConnected,
                 });
                 const updatedObject = {
                   ...woStep,
@@ -860,9 +763,6 @@ const PdfComView = ({route, navigation}) => {
         workorder,
         workflow_step_id,
         workorder_workflow,
-        workflow_id,
-        route?.params?.replaceWorkflowStep,
-        route?.params?.it,
       );
 
       if (pdfMapping?.success === false) {
@@ -899,13 +799,16 @@ const PdfComView = ({route, navigation}) => {
         };
 
         await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
-
-        saveFlagForTabRender(true);
+        fetchWorkflows(MathTruncHandler(workorder));
+        allowNavigationRef.current = true;
         navigation.goBack();
       }
     } catch (error) {
     } finally {
       setLoading(false);
+    //   navigation.setOptions({
+    //   gestureEnabled: true,
+    // });
     }
   };
 
@@ -1440,7 +1343,6 @@ const PdfComView = ({route, navigation}) => {
 MathTruncHandler(inputitem?.workorder_step_id),
         '',
         res?.data?.choice_result ? res?.data?.choice_result : addInput,
-        isConnected,
       );
 
         const NonReq = NonRequiredStepRules(selectedStep);
@@ -1527,7 +1429,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           CPDFToolbarAction.MENU
         ],
         availableMenus: [
-          CPDFToolbarMenuAction.SAVE,
+          // CPDFToolbarMenuAction.SAVE,
           CPDFToolbarMenuAction.DOCUMENT_INFO,
           CPDFToolbarMenuAction.SHARE,
           CPDFToolbarMenuAction.VIEW_SETTINGS,
@@ -1543,26 +1445,76 @@ MathTruncHandler(inputitem?.workorder_step_id),
       },
     })
 
+  const checkIfPdfModified = async () => {
+    try {
+      const changed = await readerRef.current?.hasChange();
+      return changed;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const handleBackButton = async () => {
+    if(discardModalVisible || loading) return;
+    if (route?.params?.action === 'view') {
+      return handleBackNavigation();
+    }
+    const changed = await checkIfPdfModified();
+    if (changed) {
+      setDiscardModalVisible(true);
+    } else {
+      handleBackNavigation();
+    }
+  };
+
+  const handleBackNavigation = () => {
+    setDiscardModalVisible(false);
+    allowNavigationRef.current = true;
+    if (pendingNavigationRef.current) {
+     const action = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    navigation.dispatch(action);
+    } else {
+      navigation.goBack();
+    }
+    // saveFlagForTabRender(true);
+    allowNavigationRef.current = false;
+  };
+
+  const closeMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+  }
+
+  const closeDiscardModal = () => {
+    pendingNavigationRef.current = null;
+    setDiscardModalVisible(false);
+  };
+
+  const handlePdfSave = async () => {
+    await readerRef.current?.save();
+  }
+
   if (!isInitialized || !filedPath) {
     return (
-      <SafeAreaView
+      <View
         style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
         <Text>Loading PDF...</Text>
-      </SafeAreaView>
+      </View>
     );
   }
   return (
-    <SafeAreaView style={{flex: 1}}>
+    <View style={{flex: 1}} pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title={route?.params?.action === 'view'
           ? route?.params?.fileName
           : 'Pdf Screen'
         }
-        onBackPress={() => {
-          navigation.goBack();
-          saveFlagForTabRender(true);
-        }}
+        onBackPress={handleBackButton}
+        loading={loading}
+        action={route?.params?.action}
+        handlePdfSave={handlePdfSave}
       />
       <CPDFReaderView
         ref={readerRef}
@@ -1573,15 +1525,24 @@ MathTruncHandler(inputitem?.workorder_step_id),
         style={{flex: 1}}
         onError={error => console.error('Error loading PDF:', error)}
       />
-      <ShowMessageModal
-        handleMessageModal={() => {
-          setMessageModalVisible(false);
-          setShowMessage('');
-        }}
+      {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={closeMessageModal}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
-      />
-    </SafeAreaView>
+        multipleActions={false}
+        primaryResponseButton={Strings.BTNPOSITIVE}
+      />)}
+      {discardModalVisible && (
+        <CreateWoSaveDiscardModal
+          isVisible={discardModalVisible}
+          onClose={closeDiscardModal}
+          route={route}
+          navigation={navigation}
+          handleDiscardButton={handleBackNavigation}
+          discardText={'There are unsaved changes within the PDF. Would you like to discard them?'}
+        />
+      )}
+    </View>
   );
 };
 const styles = StyleSheet.create({

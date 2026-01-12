@@ -1,3 +1,4 @@
+import { initialState } from "./LoginAppContext";
 
 const Reducer = (state,action) =>{
     switch (action.type){
@@ -82,6 +83,17 @@ const Reducer = (state,action) =>{
         }
         case 'TRAINING_ENABLED':
           return {...state, isenabledTraining: action.payload};
+
+    case 'SET_USER_DETAILS':
+       return {
+        ...state, userDetails: action.payload
+       };
+    case 'SET_COMMUNICATION_TAB':
+      return {
+        ...state, isCommunicationTabEnable: action.payload
+      }
+    case 'RESET_APP_CONTEXT_STATE':
+      return initialState
         default:
             return state;
     }

@@ -2,7 +2,7 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   StyleSheet,
 } from 'react-native';
@@ -61,7 +61,7 @@ const Emailinstructions = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -91,7 +91,7 @@ const Emailinstructions = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );
