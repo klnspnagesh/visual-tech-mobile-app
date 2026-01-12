@@ -382,7 +382,7 @@ const PdfComView = ({route, navigation}) => {
           }
           return acc;
         }, {});
-        console.log(groupedyesnoFieldsObj,'groupedyesnoFieldsObj')
+
         // Defending multiple checks for yes/no fields
         const validationResult = validateSingleYesNoSelection({
           form,
@@ -410,7 +410,7 @@ const PdfComView = ({route, navigation}) => {
         }
 
         const processedFieldNames = new Set();
-        form.getFields().map(async field => {
+        allFields?.map(async field => {
           let fieldName = field.getName();
           const fieldType = field.constructor.name;
           let fieldValue = '';
