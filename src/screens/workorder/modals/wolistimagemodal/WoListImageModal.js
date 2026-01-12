@@ -8,7 +8,6 @@ import {
   Platform,
   Pressable,
   useWindowDimensions,
-  Animated,
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -167,16 +166,14 @@ export const WoListImageModal = memo((props) => {
   }, []);
 
   /* ---------------------------------- */
-  /* 🔥 MAIN FIX: HANDLE MEDIA CHANGE */
+  /* 🔥 HANDLE MEDIA CHANGE */
   useEffect(() => {
-    // stop anything already playing
     try {
       SoundPlayer.stop();
     } catch (e) {}
 
     setIsPlaying(false);
 
-    // auto play audio when navigated
     if (isAudio(activeObject?.file_type)) {
       setTimeout(() => {
         try {
@@ -208,7 +205,7 @@ export const WoListImageModal = memo((props) => {
 
   const handleSingleTap = () => {
     if (!isLandscape) return;
-    overlayTimerRef.current && clearTimeout(overlayTimerRef.current);
+    if (overlayTimerRef.current) clearTimeout(overlayTimerRef.current);
     setShowOverlays((prev) => !prev);
   };
 
@@ -218,7 +215,9 @@ export const WoListImageModal = memo((props) => {
         setShowOverlays(false);
       }, 3000);
     }
-    return () => overlayTimerRef.current && clearTimeout(overlayTimerRef.current);
+    return () => {
+      if (overlayTimerRef.current) clearTimeout(overlayTimerRef.current);
+    };
   }, [showOverlays, isLandscape]);
 
   const formatedDate = (d) => (d ? new Date(d).toLocaleString() : '');
@@ -243,50 +242,100 @@ export const WoListImageModal = memo((props) => {
           <Loader />
         ) : (
           <Pressable style={{ flex: 1 }} onPress={handleSingleTap}>
+            {/* Portrait-only UI */}
             {!isLandscape && (
-              <IndexSection index={Index} total={workOrderAttachments.length} />
+              <>
+                <IndexSection index={Index} total={workOrderAttachments.length} />
+                {isImage(activeObject?.file_type) && (
+                  <ImageViewer
+                    activeObject={activeObject}
+                    index={Index}
+                    lastIndex={lastIndex}
+                    onNext={() => handleImageIndex(Index + 1)}
+                    onPrev={() => handleImageIndex(Index - 1)}
+                    width={width}
+                    height={height}
+                    orientation={orientation}
+                  />
+                )}
+                {isVideo(activeObject?.file_type) && (
+                  <VideoComponent
+                    activeObject={activeObject}
+                    index={Index}
+                    lastIndex={lastIndex}
+                    onNext={() => handleImageIndex(Index + 1)}
+                    onPrev={() => handleImageIndex(Index - 1)}
+                  />
+                )}
+                {isAudio(activeObject?.file_type) && (
+                  <AudioComponent
+                    activeObject={activeObject}
+                    index={Index}
+                    lastIndex={lastIndex}
+                    onNext={() => handleImageIndex(Index + 1)}
+                    onPrev={() => handleImageIndex(Index - 1)}
+                  />
+                )}
+                <FooterSection
+                  activeObject={activeObject}
+                  userName={userName}
+                  formatedDate={formatedDate}
+                  referenceTypeLabels={referenceTypeLabels}
+                />
+              </>
             )}
 
-            {isImage(activeObject?.file_type) && (
-              <ImageViewer
-                activeObject={activeObject}
-                index={Index}
-                lastIndex={lastIndex}
-                onNext={() => handleImageIndex(Index + 1)}
-                onPrev={() => handleImageIndex(Index - 1)}
-                width={width}
-                height={height}
-                orientation={orientation}
-              />
+            {/* Landscape media (without persistent overlays) */}
+            {isLandscape && (
+              <>
+                {isImage(activeObject?.file_type) && (
+                  <ImageViewer
+                    activeObject={activeObject}
+                    index={Index}
+                    lastIndex={lastIndex}
+                    onNext={() => handleImageIndex(Index + 1)}
+                    onPrev={() => handleImageIndex(Index - 1)}
+                    width={width}
+                    height={height}
+                    orientation={orientation}
+                  />
+                )}
+                {isVideo(activeObject?.file_type) && (
+                  <VideoComponent
+                    activeObject={activeObject}
+                    index={Index}
+                    lastIndex={lastIndex}
+                    onNext={() => handleImageIndex(Index + 1)}
+                    onPrev={() => handleImageIndex(Index - 1)}
+                  />
+                )}
+                {isAudio(activeObject?.file_type) && (
+                  <AudioComponent
+                    activeObject={activeObject}
+                    index={Index}
+                    lastIndex={lastIndex}
+                    onNext={() => handleImageIndex(Index + 1)}
+                    onPrev={() => handleImageIndex(Index - 1)}
+                  />
+                )}
+              </>
             )}
 
-            {isVideo(activeObject?.file_type) && (
-              <VideoComponent
-                activeObject={activeObject}
-                index={Index}
-                lastIndex={lastIndex}
-                onNext={() => handleImageIndex(Index + 1)}
-                onPrev={() => handleImageIndex(Index - 1)}
-              />
-            )}
-
-         {isAudio(activeObject?.file_type) && (
-  <AudioComponent
-    activeObject={activeObject}
-    index={Index}
-    lastIndex={lastIndex}
-    onNext={() => handleImageIndex(Index + 1)}
-    onPrev={() => handleImageIndex(Index - 1)}
-  />
-)}
-
-            {!isLandscape && (
-              <FooterSection
-                activeObject={activeObject}
-                userName={userName}
-                formatedDate={formatedDate}
-                referenceTypeLabels={referenceTypeLabels}
-              />
+            {/* Landscape overlays (shown on tap) */}
+            {isLandscape && showOverlays && (
+              <>
+                <View style={styles.overlayTop}>
+                  <IndexSection index={Index} total={workOrderAttachments.length} />
+                </View>
+                <View style={styles.overlayBottom}>
+                  <FooterSection
+                    activeObject={activeObject}
+                    userName={userName}
+                    formatedDate={formatedDate}
+                    referenceTypeLabels={referenceTypeLabels}
+                  />
+                </View>
+              </>
             )}
           </Pressable>
         )}
@@ -316,7 +365,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: Platform.OS === 'ios' ? 40 : 0,
   },
-  indexWrapper: { alignItems: 'center', padding: 10 },
+  indexWrapper: {
+    alignItems: 'center',
+    padding: 10,
+  },
   indexText: {
     borderWidth: 1,
     borderColor: Colors.gray4,
@@ -330,12 +382,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  navButton: { padding: 8 },
-  zoomView: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  navButton: {
+    padding: 8,
+  },
+  zoomView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   audioContainer: {
     flex: 1,
     backgroundColor: '#282c34',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  // Overlay styles for landscape
+  overlayTop: {
+    position: 'absolute',
+    top: 60, // below status bar + header
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  overlayBottom: {
+    position: 'absolute',
+    bottom: 20,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 20,
+    zIndex: 10,
   },
 });

@@ -10,35 +10,30 @@ import LeftChevronIcon from '../../../../assets/Images/left_chevron.svg';
 import RightChevronIcon from '../../../../assets/Images/right_chevron.svg';
 import { Varaitions } from '../../../../utils/constants';
 
-const VideoComponent = memo(({
-  activeObject,
-  index,
-  lastIndex,
-  onNext,
-  onPrev,
-  orientation,
-}) => {
+const VideoComponent = memo(({ activeObject, index, lastIndex, onNext, onPrev }) => {
   const videoRef = useRef(null);
   const { width, height } = useWindowDimensions();
 
-  const videoWidth =
-    orientation === Varaitions.LANDSCAPE ? width * 0.9 : width * 0.8;
-
-  const videoHeight =
-    orientation === Varaitions.LANDSCAPE ? height * 0.9 : height * 0.45;
+  // Detect orientation based on dimensions (more reliable than external util in some cases)
+  const isLandscape = width > height;
+  
+  // Adjust video size based on orientation
+  const videoWidth = isLandscape ? width * 0.7 : width * 0.7;
+  const videoHeight = isLandscape ? height * 0.7 : height * 0.45; // Increased from 0.90 → 0.75 to avoid overflow + leave space for controls
 
   return (
     <View style={styles.container}>
       {/* LEFT CHEVRON */}
       <Pressable
         onPress={() => index > 0 && onPrev()}
-        style={[styles.navButton, { opacity: index === 0 ? 0.3 : 1 }]}
+        disabled={index === 0}
+        style={[styles.navButton, styles.leftButton, { opacity: index === 0 ? 0.3 : 1 }]}
       >
-        <LeftChevronIcon width={28} height={28} />
+        <LeftChevronIcon width={32} height={32} />
       </Pressable>
 
       {/* VIDEO */}
-      <View style={styles.videoWrapper}>
+      <View style={[styles.videoWrapper, { width: videoWidth, height: videoHeight }]}>
         <Video
           ref={videoRef}
           source={{
@@ -46,10 +41,7 @@ const VideoComponent = memo(({
               ? `file://${activeObject.original_file_path}`
               : activeObject.original_file_path,
           }}
-          style={{
-            width: videoWidth,
-            height: videoHeight,
-          }}
+          style={StyleSheet.absoluteFill}
           resizeMode="contain"
           controls
           paused={false}
@@ -63,12 +55,10 @@ const VideoComponent = memo(({
       {/* RIGHT CHEVRON */}
       <Pressable
         onPress={() => index < lastIndex && onNext()}
-        style={[
-          styles.navButton,
-          { opacity: index === lastIndex ? 0.3 : 1 },
-        ]}
+        disabled={index === lastIndex}
+        style={[styles.navButton, styles.rightButton, { opacity: index === lastIndex ? 0.3 : 1 }]}
       >
-        <RightChevronIcon width={28} height={28} />
+        <RightChevronIcon width={32} height={32} />
       </Pressable>
     </View>
   );
@@ -82,13 +72,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 10, // Prevent edge clipping
   },
   videoWrapper: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    marginHorizontal: 12, // Space between chevrons and video
   },
   navButton: {
-    padding: 8,
+    padding: 12,
+    zIndex: 10,
+  },
+  leftButton: {
+    position: 'absolute',
+    left: 10,
+  },
+  rightButton: {
+    position: 'absolute',
+    right: 10,
   },
 });
