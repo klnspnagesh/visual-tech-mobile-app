@@ -1,6 +1,9 @@
 name: Branch Merge Manager
 
 on:
+  push:
+    branches:
+      - Feature
   workflow_dispatch:
     inputs:
       merge_target:
@@ -31,9 +34,112 @@ on:
 permissions:
   contents: write
   actions: write
+  pull-requests: write
 
 jobs:
+  auto-pr-on-feature-push:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Feature'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Read current version from Feature branch
+        id: get_version
+        run: |
+          git checkout Feature
+          CURRENT_VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          echo "Current version on Feature: $CURRENT_VERSION"
+
+      - name: Increment micro (patch) version
+        id: bump_version
+        run: |
+          VERSION=${{ steps.get_version.outputs.current_version }}
+          IFS='.' read -r major minor patch <<< "$VERSION"
+
+          # Increment patch (micro) version
+          patch=$((patch + 1))
+
+          NEW_VERSION="$major.$minor.$patch"
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "Bumped micro version from $VERSION to $NEW_VERSION"
+
+      - name: Create PR branch with version bump
+        id: create_pr_branch
+        run: |
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="auto-version-bump/feature-${TIMESTAMP}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest Feature branch
+          git fetch origin Feature
+
+          # Create PR branch from Feature
+          git checkout Feature
+          git checkout -b "$PR_BRANCH"
+
+          # Update version in .env on PR branch
+          sed -i "s/^VERSION=.*/VERSION=$NEW_VERSION/" .env
+          git add .env
+          git commit -m "chore: bump micro version to $NEW_VERSION [auto-generated]"
+
+          # Push PR branch
+          git push origin "$PR_BRANCH"
+
+          echo "Created PR branch: $PR_BRANCH"
+
+      - name: Create Pull Request for micro version bump
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+          COMMIT_SHA="${{ github.sha }}"
+          COMMIT_MSG=$(git log -1 --pretty=%B $COMMIT_SHA)
+
+          PR_URL=$(gh pr create \
+            --base "Feature" \
+            --head "$PR_BRANCH" \
+            --title "chore: Auto version bump to $NEW_VERSION" \
+            --body "## Automatic Micro Version Bump
+
+          This PR was automatically created after code was pushed to the Feature branch.
+
+          - **New Version**: \`$NEW_VERSION\`
+          - **Version Type**: Micro (Patch) increment
+          - **Triggered by**: @${{ github.actor }}
+          - **Trigger Commit**: \`${COMMIT_SHA:0:7}\`
+
+          ### Latest Commit
+          \`\`\`
+          $COMMIT_MSG
+          \`\`\`
+
+          ### Changes
+          - Updated \`.env\` VERSION to \`$NEW_VERSION\`
+
+          ### Next Steps
+          - Review and merge this PR to Feature branch
+          - Then proceed with normal merge flow to Feature-Release-Merge")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
+
   validate-and-setup:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     outputs:
       source_branch: ${{ steps.determine-branches.outputs.source_branch }}
@@ -107,7 +213,7 @@ jobs:
 
   merge-to-feature-merge-release:
     needs: validate-and-setup
-    if: needs.validate-and-setup.outputs.merge_type == 'feature_to_feature_merge'
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'feature_to_feature_merge'
     runs-on: ubuntu-latest
 
     steps:
@@ -138,7 +244,7 @@ jobs:
 
   merge-to-release:
     needs: validate-and-setup
-    if: needs.validate-and-setup.outputs.merge_type == 'release'
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'release'
     runs-on: ubuntu-latest
     outputs:
       pr_branch: ${{ steps.create_pr_branch.outputs.pr_branch }}
@@ -374,7 +480,7 @@ jobs:
 
   merge-to-release-merge-main:
     needs: validate-and-setup
-    if: needs.validate-and-setup.outputs.merge_type == 'release_to_release_merge'
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'release_to_release_merge'
     runs-on: ubuntu-latest
 
     steps:
@@ -405,7 +511,7 @@ jobs:
 
   merge-to-main:
     needs: validate-and-setup
-    if: needs.validate-and-setup.outputs.merge_type == 'main'
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'main'
     runs-on: ubuntu-latest
 
     steps:
