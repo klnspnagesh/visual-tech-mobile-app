@@ -1,4 +1,4 @@
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {
@@ -527,7 +527,7 @@ const AddEquipment = ({route, navigation}) => {
         interfacenumber: route?.params?.interfacenumber,
         customerDesc: route?.params?.customerDesc,
         work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-        workorder_step_id: 0,
+        workorder_step_id: route?.params?.workorder_step_id || 0,
         type: 'Add',
         refreshnewEquipment: refreshnewEquipment,
         pageName: pageName,
@@ -553,7 +553,7 @@ const AddEquipment = ({route, navigation}) => {
         interfacenumber: route?.params?.interfacenumber,
         customerDesc: route?.params?.customerDesc,
         work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-        workorder_step_id: 0,
+        workorder_step_id: route?.params?.workorder_step_id || 0,
         equipObj: {...item, serial_number: ''},
         type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
@@ -582,8 +582,6 @@ const AddEquipment = ({route, navigation}) => {
       setGlobalProcessing={setGlobalProcessing}
       type={'custEpmnt'}
       addToCurrentEquipments={addToCurrentEquipments}
-      backWardItem={route?.params?.backWardItem}
-      backwardworkflowfun={route?.params?.backwardworkflowfun}
       creation_type={route?.params.creation_type}
       custNo={route?.params?.custNo}
       getCustomerEquipmentList={getCustomerEquipmentList}
@@ -645,7 +643,8 @@ const AddEquipment = ({route, navigation}) => {
         creation_type={route?.params.creation_type}
       />
       <View style={{height: 37, marginTop: 10}}>
-        <TouchableOpacity
+        <Pressable
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={EquipmentTestIds.createNewEquipButton}
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
@@ -659,7 +658,7 @@ const AddEquipment = ({route, navigation}) => {
               <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
       {pageName === 'workflows' && route?.params.creation_type !== 'Duplicate' && (
         <View>
@@ -753,7 +752,7 @@ const AddEquipment = ({route, navigation}) => {
           <FlatList
             data={filteredEquipments}
             keyExtractor={item => {
-              Number(item.equipment_id);
+              Number(item.equipment_id) ?? Math.random().toString();
             }}
             renderItem={renderEquipItem}
             contentContainerStyle={{paddingBottom: 180}}

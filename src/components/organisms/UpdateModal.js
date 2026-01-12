@@ -2,9 +2,9 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CustomText from '../atoms/CustomText';
@@ -26,7 +26,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
   return (
     <View>
       <Modal animationType="slide" transparent={true} visible={handleModal} supportedOrientations={['portrait', 'landscape']}>
-        <TouchableOpacity onPress={handleUpdateModal} style={styles.mainView}>
+        <Pressable onPress={handleUpdateModal} style={styles.mainView}>
           <View>
             <TouchableWithoutFeedback style={styles.AppUpdatemodalView}>
               <View style={styles.AppUpdatemodalView}>
@@ -60,7 +60,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

@@ -12,6 +12,10 @@ export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
+export const GETALLCOUNTRIES = '/Maintenance/search/countries';
+export const GETALLSTATES = '/Maintenance/search/states';
+export const GETALLCITIES = '/Maintenance/search/cities';
+export const EQUIPMENTMODELS = '/Manuals/GetModels';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
@@ -457,6 +461,19 @@ export const allReasonsAsssignArr = async data => {
 export const allWorkOrderTypesAssignArr = async data => {
   all_WorkOrdertypes = [...data];
 };
+
+export const allCountriesAssignArr = async data => {
+  all_Countries = [...data];
+};
+
+
+export const allCitiesAssignArr = async data => {
+  all_Cities = [...data];
+};
+
+export const allStatesAssignArr = async data => {
+  all_States = [...data];
+};
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
@@ -482,7 +499,7 @@ export const equipementUI_keys = {
   Equipment_Status: 'Status',
   Manufacturer_Placeholder: 'Please select Manufacturers.',
   Model_Number: 'Model Number',
-  ModelNumber_Placeholder: 'Please enter Model Number.',
+  ModelNumber_Placeholder: 'Please select Model Number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter Serial Number.',
   Install_Date: 'Install Date',
@@ -505,7 +522,10 @@ export const equipementUI_keys = {
 export const createworkorderUI_keys = {
   Customer_Name: 'Customer Name',
   Address: 'Address',
-  Country: 'Country:',
+  Country: 'Country',
+  Zip:'Zip',
+  City:'City',
+  State: 'State',
   Date: 'Date',
   Scheduled_Date: 'Scheduled Date:',
   Time: 'Time',
@@ -515,7 +535,7 @@ export const createworkorderUI_keys = {
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description',
   Name: 'Work Order Name',
-  Reason: 'Reason',
+  Reason: 'Please select Reason',
   Technicians: 'Technicians',
   Info: 'Info',
   Additional_Fields: 'Additional Fields',
@@ -1113,3 +1133,19 @@ export const appLoginMode = {
   live: 'live',
   both: 'both',
 }
+
+export const CUSTOMER_SEARCH_API_KEY_MAP = {
+  custId: 'customer_no',
+  name: 'customer_name',
+  address: 'customer_address',
+  phone: 'customer_phone',
+  email: 'email',
+};
+
+export const CustomerSearchOptions = [
+  { id: '1', label: 'Name', key: 'name' },
+  { id: '2', label: 'Customer Id', key: 'custId' },
+  { id: '3', label: 'Address', key: 'address' },
+  { id: '4', label: 'Phone Number', key: 'phone' },
+  { id: '5', label: 'Email', key: 'email' },
+];

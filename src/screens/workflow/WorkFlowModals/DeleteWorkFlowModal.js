@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
 } from 'react-native';
 import CustomButton from '../../../components/atoms/CustomButton';
@@ -28,7 +28,7 @@ const DeleteWorkFlowModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleDeleteWorkflowCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleDeleteWorkFlowModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -62,7 +62,7 @@ const DeleteWorkFlowModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

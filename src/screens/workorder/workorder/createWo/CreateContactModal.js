@@ -3,7 +3,6 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
   TextInput,
@@ -13,7 +12,6 @@ import {
   ScrollView,
   Dimensions,
   Keyboard,
-  Alert,
   Pressable,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
@@ -177,7 +175,6 @@ const CreateContactModal = ({
     const rawNumber = text.replace(/[^\d+]/g, '');
     try {
       const sponsorCountry = await getSponsorCountry()
-      setCountryCode(sponsorCountry?.callingCode || '1');
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
         getCountryCodeFromName(sponsorCountry?.country) || country
@@ -187,13 +184,14 @@ const CreateContactModal = ({
         setvalidationErrors(prev => ({ ...prev, PhoneErr: false }));
       } else {
         setPhNum(rawNumber);
+        setvalidationErrors(prev => ({ ...prev, PhoneErr: true }));
       }
     } catch (error) {
       console.error('Error formatting phone number:>>>>>>', error);
       setPhNum(rawNumber);
     }
   }, 150),
-    [country]
+    []
   );
 
 
@@ -239,13 +237,13 @@ const CreateContactModal = ({
     const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
-    if (!isPhoneFilled) {
-      phoneError = handleMatchedMasterFieldValidation('telephone');
-      if (phoneError) isValid = false;
-    } else if (!isPhoneValid) {
-      phoneError = true;
-      isValid = false;
-    }
+    // if (!isPhoneFilled) {
+    //   phoneError = handleMatchedMasterFieldValidation('telephone');
+    //   if (phoneError) isValid = false;
+    // } else if (!isPhoneValid) {
+    //   phoneError = true;
+    //   isValid = false;
+    // }
 
     if (!isEmailFilled) {
       emailError = handleMatchedMasterFieldValidation('email');
@@ -261,7 +259,7 @@ const CreateContactModal = ({
       FirstNamErr: firstNameErr,
       LastNamErr: lastNameErr,
       descriptionErr: descriptionErr,
-      PhoneErr: phoneError,
+      // PhoneErr: phoneError,
       EmailErr: emailError,
     }));
 
@@ -431,9 +429,9 @@ const CreateContactModal = ({
 
   const renderItem = ({ item }) => {
     return (
-      <TouchableOpacity style={styles.item}>
+      <Pressable style={styles.item}>
         <Text>{item.text}</Text>
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
@@ -455,8 +453,9 @@ const CreateContactModal = ({
       .then(images => { })
       .catch(error => { });
   };
-
-  useEffect(() => {
+const setContactInfoHandler = async ()=>{
+    const sponsorCountry = await getSponsorCountry()
+    setCountryCode(sponsorCountry?.callingCode || '1');
     if (editContactModal === true) {
       const data = {
         name: editData?.name,
@@ -479,10 +478,13 @@ const CreateContactModal = ({
       if (rawPhone) {
          formatPhone(rawPhone);
       }
-      setEmail(editData?.email);
-      setdescription(editData?.note);
-      setThumbnail(editData?.picture);
+      setEmail(editData?.email ?? '');
+      setdescription(editData?.note ?? '');
+      setThumbnail(editData?.picture ?? '');
     }
+}
+  useEffect(() => {
+  setContactInfoHandler()
   }, [
     editContactModal,
     editData?.first_name,
@@ -1024,6 +1026,7 @@ const handleLastNameChange = text => {
                               setPhNum(text); // Update state immediately
                               formatPhone(text); // Format & validate live
                             }}
+                            returnKeyType='done'
                           />
                         </View>
                       </View>
@@ -1233,21 +1236,21 @@ const handleLastNameChange = text => {
 
                 <View style={styles.mediaMainView}>
                   <View style={styles.mediaListView}>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.mediaImageView}
                       onPress={() => {
                         handleCameraOpen();
                       }}>
                       <Text>Camera</Text>
-                    </TouchableOpacity>
+                    </Pressable>
 
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.mediaImageView}
                       onPress={() => {
                         handleGalary();
                       }}>
                       <Text>Image</Text>
-                    </TouchableOpacity>
+                    </Pressable>
 
                     <View style={{ height: '69.5%' }}>
                       <FlatList
@@ -1262,7 +1265,7 @@ const handleLastNameChange = text => {
 
                   <View style={styles.footerViewMedia}>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customBtn}
                         onPress={closeModalAndNavigateBack}
                         activeOpacity={0.7}
@@ -1271,11 +1274,11 @@ const handleLastNameChange = text => {
                         <Text style={styles.buttonText(fontSize)}>
                           {Strings.CANCEL}
                         </Text>
-                      </TouchableOpacity>
+                      </Pressable>
 
                     </View>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customBtn}
                         onPress={handleSaveData}
                         activeOpacity={0.7}
@@ -1284,7 +1287,7 @@ const handleLastNameChange = text => {
                         <Text style={styles.buttonText(fontSize)}>
                           {Strings.SAVE_AND_UPLOAD}
                         </Text>
-                      </TouchableOpacity>
+                      </Pressable>
 
                     </View>
                   </View>

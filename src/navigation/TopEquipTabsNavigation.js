@@ -14,10 +14,11 @@ import {
 import {
   Dimensions,
   StyleSheet,
-  TouchableOpacity,
   Text,
   View,
   Animated,
+  Pressable,
+  useWindowDimensions
 } from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
@@ -44,19 +45,18 @@ function MyTabBar({
   fontSize,
   iconSize,
 }) {
-  const translateX = useRef(new Animated.Value(0)).current;
+  const { width } = useWindowDimensions();
+  const IS_LARGE_SCREEN = width > 500;
 
-    const [tabWidth, setTabWidth] = React.useState(Dimensions.get('window').width / state.routes.length);
+  const translateX = useRef(new Animated.Value(0)).current;
+    const [tabWidth, setTabWidth] = React.useState(width / state.routes.length);
 
  const onLayout = (event) => {
-  const width = event.nativeEvent.layout.width;
-  const newWidth = width / state.routes.length;
- 
+      const newWidth = event.nativeEvent.layout.width / state.routes.length;
   if (newWidth !== tabWidth) {
     setTabWidth(newWidth);
   }
 };
-    const Orientation = HandleModeChange();
 
   useEffect(() => {
     Animated.spring(translateX, {
@@ -175,19 +175,34 @@ function MyTabBar({
         };
 
         return (
-          <TouchableOpacity
+          <Pressable
+            key={route.key}
             accessibilityRole="button"
-            accessibilityState={isFocused ? {selected: true} : {}}
+            accessibilityState={isFocused ? { selected: true} : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={[styles.tabContainer,{flexDirection:Orientation === Varaitions.LANDSCAPE ? 'row' : 'column'}]}>
+            style={[styles.tabContainer,
+              {flexDirection: IS_LARGE_SCREEN ? 'row' : 'column',
+                justifyContent: IS_LARGE_SCREEN ? 'center' : 'flex-start',
+                alignItems: 'center',
+              },
+            ]}
+          >
             {getLabelIcon(label, isFocused)}
 
-            <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
+            <Text
+              style={[
+                styles.detailsText(isFocused, fontSize),
+                {
+                  marginLeft: IS_LARGE_SCREEN ? 6 : 0,
+                  marginTop: IS_LARGE_SCREEN ? 0 : 2,
+                },
+              ]}
+            >
               {label}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         );
       })}
     </View>
@@ -270,23 +285,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     return shouldRender ? renderEquipmentLibrary(route, navigation) : null;
   };
 
-  const getOrientation = () => {
-    const {width, height} = Dimensions.get(Varaitions.WINDOW);
-    if (width > height) {
-      setOrientation(Varaitions.LANDSCAPE);
-    } else {
-      setOrientation(Varaitions.PORTRAIT);
-    }
-  };
-  useFocusEffect(
-    React.useCallback(() => {
-      const onOrientationChange = () => {
-        getOrientation();
-      };
-      Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
-      getOrientation();
-    }, [orientation]),
-  );
 
   return (
     <View style={styles.MainView}>

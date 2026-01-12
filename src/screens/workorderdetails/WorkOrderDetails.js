@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Linking,
   StyleSheet,
   RefreshControl,
@@ -63,7 +62,7 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import { useUuid } from '../../services/Uuid';
+
 
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -73,7 +72,6 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { useWebSocket } from '../WebSocket/WebSocketContext';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
@@ -93,9 +91,7 @@ import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
-import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
 import { mapsNavigation } from '../../config/Environment';
 import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
@@ -104,6 +100,7 @@ import ContactCard from '../workorder/workorder/createWo/CustomCreateUIComponent
 import ContactDeleteModal from './modals/ContactDeleteModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
+import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -115,8 +112,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   } = route?.params;
 
   const orientation = HandleModeChange();
-  const routeDeatils = useRoute()
-  const uuid = useUuid();
   const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
@@ -158,7 +153,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setAdditionalFieldsRes,
     contactDisplayObj,
     setcontactDisplayObj,
-    statusData,
     additionalContacts,
     setAdditionalContacts,
     woScheduledDate,
@@ -167,15 +161,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setworkodrDetailsTags,
     selectedItem,
     setSelectedItem,
-    workflows,
-    setworkflows,
-    expandedSteps,
-    setExpandedSteps,
     showHideFields,
     setShowHideFields
   } = useTabData();
-
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+  const statusData = useWorkflowUIStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -514,6 +503,18 @@ const handleContactData = (res) => {
     const user = await getUserFromStorageAsync(Strings.EMPID)
     setId(user)
   }
+  useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'DETAIL_SYNC_CALL',
+      syncResp => {
+        checkMemoryBoard(syncResp);
+        getWorkOrdersDetails();
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, [getWorkOrdersDetails]);
   
   useEffect(() => {
     userIdHandler()
@@ -524,68 +525,11 @@ const handleContactData = (res) => {
         showWorkOrderDetailsHandle(_newStatus);
       },
     );
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
+
     return () => { 
         EventRegister.removeEventListener(showInst);
-        sub?.remove();
     };
   }, []);
-
-  useEffect(() => {
-    const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    if (fetchFlag && "Details" === routeDeatils.name) {
-      handleSocketUpdate(fetchFlag, workOrderData);
-    }
-  }, [getFlagForSocketRender]);
-
-const handleSocketUpdate = async (shouldFetch, socketPayload) => {
-  try {
-    const isArrayPayload = Array.isArray(socketPayload);
-    const needWoRender = isArrayPayload
-      ? socketPayload.some(item => {
-          const obj = item.objects?.[0];
-          return (
-            item.tableName === 'work_order' ||
-            (item.tableName === 'tag' &&
-              obj?.reference_type === notesTagsTypes.equipment)
-          );
-        })
-      : socketPayload?.tableName === 'tag' &&
-        socketPayload?.objects?.[0]?.reference_type ===
-          notesTagsTypes.equipment;
-
-    const tableName = isArrayPayload
-      ? socketPayload[0]?.tableName
-      : socketPayload?.tableName;
-
-    if (needWoRender) {
-      getWorkOrdersDetails();
-    } else if (tableName === 'recent_view') {
-      if (Number(sono) !== Number(socketPayload[0].work_order_id)) return;
-      checkMemoryBoard();
-       getWorkOrdersDetails();
-    }
-
-
-    await processSocketWorkOrderData({
-      fetchFlag: shouldFetch,
-      workOrderData: socketPayload,
-      sono,
-      workflows,
-      setworkflows,
-      resetFlagForSocketRender,
-      expandedSteps,
-      setExpandedSteps,
-      setWorkOrderList,
-      setServiceOrderNotes,
-      setworkodrDetailsTags,
-    });
-  } catch (error) {
-    console.error('Error in handleSocketUpdate:>>>', error);
-  }
-};
 
 
   const checkAndUpdateData = useCallback(async () => {
@@ -616,14 +560,18 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
   );
 
 
-  const checkMemoryBoard = async () => {
+  const checkMemoryBoard = async (syncResp) => {
     const flag = await findByRecordeRcentViewExists(
       10,
       MathTruncHandler(sono),
       notesTagsTypes?.work_order,
       MathTruncHandler(sono),
     );
-    flag && setIsInMemoryBoard(flag);
+    if(flag){
+      setIsInMemoryBoard(true);
+    }else{
+      setIsInMemoryBoard(syncResp);
+    }
   };
 
   const triggerApiIfNeeded = () => {
@@ -691,9 +639,8 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     deleteWorkflowEquipFun(
       equipId,
       woWfId,
-      setworkflows,
       setWorkOrderList,
-      sono,
+      sono
     );
   };
   const getCustomerEquipmentList = async () => {
@@ -769,7 +716,7 @@ const isFieldVisible = fieldName =>
   const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
   const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
-    const [orientationKey, setOrientationKey] = useState(0);
+
 
 
   const handleEquipmentNavigation = () => {
@@ -1218,7 +1165,7 @@ const CONTACT_SIZE = { avatar: 30 };
                   }}>
                   {isWoNameVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
-                      <View style={{ width: (WINDOWWIDTH * 70) / 100 }}>
+                      <View>
                         <Text
                           style={WoDetailsStyles.servicetypeText(fontSize)}>
                           {WoData?.WorkOrderDetails?.name}
@@ -1228,9 +1175,8 @@ const CONTACT_SIZE = { avatar: 30 };
                   )}
                   {isCustomerNameVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
-                      <View style={{ width: (WINDOWWIDTH * 70) / 100 }}>
+                      <View>
                         <Text
-                          numberOfLines={1}
                           style={WoDetailsStyles.servicetypeText(fontSize)}>
                           {customerName}
                         </Text>
@@ -1455,7 +1401,7 @@ const CONTACT_SIZE = { avatar: 30 };
                       <View onLayout={(e) => {
                         const totalWidth = e.nativeEvent.layout.width;
                         setShowDots(totalWidth > scrollWidth);
-                      }} key={orientationKey}
+                      }}
                         style={{
                           flexDirection: 'row',
                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
@@ -1572,7 +1518,8 @@ const CONTACT_SIZE = { avatar: 30 };
                     </View>
                   </View>
 
-                    <TouchableOpacity
+                    <Pressable
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={addContactHandler}>
                       <View style={WoDetailsStyles.eqptViewlatest}>
                         <Icon
@@ -1582,7 +1529,7 @@ const CONTACT_SIZE = { avatar: 30 };
                           style={WoDetailsStyles.iconView}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   {/* )} */}
                 </View>
               </Pressable>
@@ -1892,7 +1839,6 @@ const CONTACT_SIZE = { avatar: 30 };
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-            uuid={uuid}
             referenceType={notesTagsTypes.work_order}
           />)}
 

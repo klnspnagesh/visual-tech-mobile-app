@@ -1,5 +1,5 @@
-import React, {useRef,useState} from 'react';
-import {View, Modal, TouchableOpacity,StyleSheet, Platform} from 'react-native';
+import React, {useRef} from 'react';
+import {View, Modal,StyleSheet, Platform, Pressable} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -9,7 +9,6 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
-import { useFontSize } from '../../components/FontSizeContext';
 import Exif from 'react-native-exif';
 import ImageResizer from 'react-native-image-resizer';
 import {
@@ -134,24 +133,24 @@ const device = cameraFlip ? frontCamera : backCamera;
             outputOrientation="preview"
             zoom={1}
           />
-         <TouchableOpacity
+         <Pressable
     style={styles.closeButton}
     onPress={() => {
       setcameraSwitch(false);
       handleCameraModal();
     }}>
     <Icon name="close" size={28} color={Colors.white} />
-  </TouchableOpacity>
+  </Pressable>
  
 
-  <TouchableOpacity testID='Capture' style={styles.captureButton} onPress={capturePhoto}>
+  <Pressable testID='Capture' style={styles.captureButton} onPress={capturePhoto}>
     <View style={styles.innerCircle} />
-  </TouchableOpacity>
+  </Pressable>
  
 
-  <TouchableOpacity style={styles.switchButton} onPress={switchCameraFun}>
+  <Pressable style={styles.switchButton} onPress={switchCameraFun}>
     <Icon name="camera-reverse" size={30} color={Colors.white} />
-    </TouchableOpacity>
+    </Pressable>
           {loading && (
             <View style={styles.loaderContainer}>
               <Loader />

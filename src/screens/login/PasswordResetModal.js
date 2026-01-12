@@ -3,12 +3,11 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Image,
   Platform,
+  Pressable,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
@@ -59,13 +58,13 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCa
             your password. Please check your Spam or Junk folder if it doesn't
             appear in your inbox.
           </Text>
-          <TouchableOpacity style={styles.button} onPress={handleLogout}>
+          <Pressable style={styles.button} onPress={handleLogout}>
             <Text style={styles.buttonText}>Return to Login Screen</Text>
             <Image
               source={require('../../assets/Images/Sign_in_circle.png')}
               style={{width: 15, height: 15}}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </Modal>

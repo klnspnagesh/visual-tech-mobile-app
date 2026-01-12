@@ -3,9 +3,9 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import axios from 'axios';
 import {
@@ -194,18 +194,19 @@ const AIModal = ({
         <View style={styles.modalMain}>
           <View style={styles.modalHeader}>
             <Text style={styles.headerText}>AI Changes: {label[aux]}</Text>
-            <TouchableOpacity onPress={onClose}>
+            <Pressable 
+            onPress={onClose}>
               <CustomIcon
                 imageUrl={CloseImg}
                 imageStyle={styles.closeImgStyle(iconSize)}
               />
-            </TouchableOpacity>
+            </Pressable>
           </View>
           <ScrollView style={styles.modalBody}>
             {options ? (
               options.map((option, index) => (
                 <View>
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.radioButtonContainer}
                     onPress={() => handleCardClick(index)}>
                     <Text style={styles.optionTextHeader}>
@@ -214,7 +215,7 @@ const AIModal = ({
                     <Text style={styles.check}>
                       {checkedState[index] ? '●' : '○'}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                   <Text style={styles.optionText}>{option}</Text>
                 </View>
               ))
@@ -223,12 +224,12 @@ const AIModal = ({
             )}
           </ScrollView>
           <View style={styles.buttonContainer}>
-            <TouchableOpacity
+            <Pressable
               style={styles.button}
               onPress={handleDiscardChanges}>
               <Text style={styles.buttonText}>Discard Changes</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.button} onPress={handleSaveAndExit}>
+            </Pressable>
+            <Pressable style={styles.button} onPress={handleSaveAndExit}>
               <View style={styles.iconTextContainer}>
                 <Text style={styles.buttonText}>Save and close</Text>
                 <CustomIcon
@@ -236,8 +237,8 @@ const AIModal = ({
                   imageStyle={styles.closeImgStyle(iconSize)}
                 />
               </View>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               style={styles.button}
               onPress={handleSaveAndContinue}>
               <View style={styles.iconTextContainer}>
@@ -247,7 +248,7 @@ const AIModal = ({
                   imageStyle={styles.closeImgStyle(iconSize)}
                 />
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -263,9 +264,9 @@ const AIModal = ({
             <Text style={styles.title}>Error</Text>
             <Text style={styles.message}>Error. Please try again later.</Text>
             {/* <TouchableOpacity onPress={handleClose} style={styles.closeButton}> */}
-            <TouchableOpacity style={styles.closeButton}>
+            <Pressable style={styles.closeButton}>
               <Text style={styles.closeButtonText}>Cerrar</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </Modal>

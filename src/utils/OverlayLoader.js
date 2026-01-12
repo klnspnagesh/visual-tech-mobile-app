@@ -21,14 +21,14 @@ const OverlayLoader = ({visible}) => {
       visible={visible}
       onRequestClose={() => {}}>
       <View style={styles.modalBackground}>
-        <View style={styles.activityIndicatorWrapper}>
+        {/* <View style={styles.activityIndicatorWrapper}>
           <ActivityIndicator
             animating={visible}
             size="small"
             color={Colors.loader}
           />
           <Text style={Loginstyles.loadingText(fontSize)}>Loading</Text>
-        </View>
+        </View> */}
       </View>
     </Modal>
   );

@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
   View,
-  TouchableOpacity,
+  Pressable,
   Text,
   Image,
   Platform,
@@ -67,6 +67,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { LoginTestIds } from '../../utils/AutomationTestId';
+import {localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -140,7 +141,6 @@ const Login = ({ navigation, EsLintIssues }) => {
           ...maintenancequeries.map(executeQuery),
           ...transactionqueries.map(executeQuery),
         ];
-
         Promise.all(queryPromises).then(resolve).catch(reject);
       });
     });
@@ -182,16 +182,20 @@ const Login = ({ navigation, EsLintIssues }) => {
       const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       equipmentAssignArr(equipAndManufacture.data[0]?.objects);
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
-
-      await Promise.all([              
+      InteractionManager.runAfterInteractions(()=>{
+        // localdbMultiplePdfs(1);
+        localdbMultiplePdfs(2);
+      })
+      await Promise.all([   
+        localdbMultiplePdfs(1),           
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
         downloadTagsBasedOnSponsor(),
-        localdbMultiplePdfs(),
         initialBrowseData(),
+        localdbAllCountries(),
       ]);
     } catch (err) {
       throw err;
@@ -454,7 +458,7 @@ const Login = ({ navigation, EsLintIssues }) => {
             </View>
             {true && (
               <View>
-                <TouchableOpacity
+                <Pressable
                   disabled={isLoading}
                   onPress={() => {
                     handleHideResetPin();
@@ -468,7 +472,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                     txtStyle={LoginStyles.pin(fontSize)}
                     text={Strings.PINLOGIN}
                   />
-                </TouchableOpacity>
+                </Pressable>
               </View>
             )}
           </View>
@@ -492,7 +496,7 @@ const Login = ({ navigation, EsLintIssues }) => {
               )}
             </View>
 
-          <TouchableOpacity
+          <Pressable
             disabled={isLoading}
             onPress={() => {
               SubNavigation({
@@ -504,13 +508,13 @@ const Login = ({ navigation, EsLintIssues }) => {
             <Text style={LoginStyles.fogotpasTxt(fontSize)}>
               {Strings.FORGOTPASSWORD}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={LoginStyles.poweredByStyles}>
           <Text style={{textAlign: 'center'}}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
-          <TouchableOpacity
+          <Pressable
             testID={LoginTestIds.ninePackLogo}
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             onLongPress={() => setShowModal(true)}
@@ -522,7 +526,7 @@ const Login = ({ navigation, EsLintIssues }) => {
               style={{height: 80, width: 100}}
               resizeMode="contain"
             />
-            </TouchableOpacity>
+            </Pressable>
             <Image
               source={require('../../assets/Images/vtLogo.png')}
               size={10}

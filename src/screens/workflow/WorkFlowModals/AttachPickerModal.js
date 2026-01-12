@@ -1,8 +1,8 @@
-import React, {useEffect} from 'react';
+import React  from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
+  Pressable,
   Text,
   StyleSheet,
   Alert,
@@ -19,7 +19,6 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import {WINDOWWIDTH, notesTagsTypes} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
@@ -36,18 +35,12 @@ import {
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import CheckPermissions, { requestPhotoLibraryPermission } from '../../../components/organisms/CheckPermissions';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
-import {
-  PERMISSIONS,
-  RESULTS,
-  check,
-} from 'react-native-permissions';
 import { requestPickerPermission } from '../../../components/Permissions/permissionPickerHelper';
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImageResizer from 'react-native-image-resizer';
-import Exif from 'react-native-exif';
+
  
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -321,7 +314,7 @@ const AttachPickerModal = ({
         supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         animationType={ModalPositions.FADE}>
-        <TouchableOpacity
+        <Pressable
           style={styles.modalContainer}
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
@@ -333,7 +326,7 @@ const AttachPickerModal = ({
                 </View>
               ) : (
                 <View style={styles.mainView}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
@@ -349,8 +342,8 @@ const AttachPickerModal = ({
                         {Strings.CAMERA}
                       </Text>
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
@@ -364,8 +357,8 @@ const AttachPickerModal = ({
                         {Strings.VIDEO}
                       </Text>
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'gallery')}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
@@ -379,8 +372,8 @@ const AttachPickerModal = ({
                         {Strings.GALLERY}
                       </Text>
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Pressable>
+                  <Pressable
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO,'files')}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
@@ -394,22 +387,18 @@ const AttachPickerModal = ({
                         {Strings.FILES}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               )}
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );
 };
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
+
   modalContainer: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
@@ -432,43 +421,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.black3,
     borderRadius: 25,
   },
-  view2Styles: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 20,
-    height: 50,
-    width: 50,
-    backgroundColor: Colors.black3,
-    borderRadius: 25,
-  },
+
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: 'center',
   },
-  SecondmainView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: 20,
-  },
-  SecondviewStyles: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 20,
-    height: 50,
-    width: 50,
-    backgroundColor: Colors.black3,
-    borderRadius: 25,
-    marginLeft: 20,
-  },
   txtStyles: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
   }),
-  lstTxtStyle: {
-    color: Colors.white,
-    textAlign: alignProps.ITEMSCENTER,
-    marginLeft: 20,
-  },
   IconView: {
     alignItems: 'center',
     width: 100,

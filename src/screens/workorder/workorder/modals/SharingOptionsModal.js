@@ -7,7 +7,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   alignProps,
   FontsFamily,
@@ -17,24 +17,21 @@ import {
   ModalPositions,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import {WINDOWWIDTH} from '../../../../utils/constants';
+import { WINDOWWIDTH } from '../../../../utils/constants';
 import QRGenerateModal from './QRGenerateModal';
-import {shareFun} from '../../../../services/WorkOrderService';
+import { shareFun } from '../../../../services/WorkOrderService';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import CustomIcon from '../../../../components/atoms/CustomIcon';
-import {useFontSize} from '../../../../components/FontSizeContext';
+import { useFontSize } from '../../../../components/FontSizeContext';
 import Toast from '../../../../utils/Toast';
 import Workorderstyles from '../WorkorderStyles';
-const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
-
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { ModalTestIds } from '../../../../utils/AutomationTestId';
 
-const SharingOptionsModal = ({visible, close, url, item}) => {
+const SharingOptionsModal = ({ visible, close, url, item }) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const {iconSize, fontSize} = useFontSize();
+  const { iconSize, fontSize } = useFontSize();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -54,6 +51,11 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     setTimeout(() => {
       setToastVisible(false);
     }, 3000);
+  };
+
+
+  const handleQRModalClose = () => {
+    setQRModal(false);
   };
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -102,7 +104,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                   </Pressable>
                   <Pressable
                     onPress={() => handleCopyToClipboard(url)}
-                    style={{alignSelf: 'center'}}>
+                    style={{ alignSelf: 'center' }}>
                     <Icon
                       name={isCopied ? 'check-circle' : 'content-copy'}
                       size={24}
@@ -147,6 +149,17 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
             showToast={showToast}
           />
         )}
+
+        {typeof url === 'string' && url.length > 0 && (
+          <QRGenerateModal
+            isVisible={qrModal}
+            requestClose={handleQRModalClose}
+            url={url}
+            close={close}
+            showToast={showToast}
+          />
+        )}
+
       </Modal>
     </View>
   );
@@ -164,8 +177,6 @@ const styles = StyleSheet.create({
   mainView: {
     width: (WINDOWWIDTH * 90) / 100,
     height: 'auto',
-    // justifyContent: 'center',
-    // alignItems: 'center',
   },
   modalView: {
     width: (WINDOWWIDTH * 90) / 100,
@@ -184,8 +195,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     padding: 3,
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    // textAlign: 'center',
-    // textAlignVertical: 'center',
   }),
   textclipStyle: {
     width: '92%',

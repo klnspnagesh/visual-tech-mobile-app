@@ -1,6 +1,6 @@
 import {isValidPhoneNumber} from 'libphonenumber-js';
 import {fetchSponsorCountryDetails} from '../sqlDatabase/LocalDbComponents/DbSponsor';
-import {countryNameToCodeMap} from './constants';
+import {getCountryCodeFromName} from './constants';
 
 export const mobileNumberValidation = async number => {
   const content = number === null || number === undefined ? '' : number;
@@ -17,13 +17,11 @@ export const mobileNumberValidation = async number => {
         error => reject(error),
       );
     });
-
     countryCode = country || 'US';
   } catch (error) {
     console.error('Error fetching user details:', error);
   }
-
-  const isoCode = countryNameToCodeMap[countryCode] || countryCode;
+  const isoCode = getCountryCodeFromName(countryCode) || 'US';
   const isValid = isValidPhoneNumber(rawNumber, isoCode);
 
   if (content?.trim() !== '' && phoneRegex.test(content) && isValid) {

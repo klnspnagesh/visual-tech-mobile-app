@@ -52,12 +52,7 @@ const Field = ({field}) => {
           }}>
           <View style={styles.extraField(orientation)}>
               <Text style={styles.subTitle(fontSize)}>
-                {field.name}
-                {field?.additional && field?.required && (
-                  <Text style={{ color: 'red', marginLeft: 3 }}>*</Text>
-                )}
-
-                {' : '}
+                {field.name}{' '}:
               </Text>
 
            

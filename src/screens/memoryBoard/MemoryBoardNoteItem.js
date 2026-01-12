@@ -1,21 +1,17 @@
 import React from 'react';
-import {View, Text, Image, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, Image,Pressable,StyleSheet} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
-  IconSizes,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
 import {
   notesTagsTypes,
-  TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import MemoryBoardModalPreview from './MemoryBoardModalPreview';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -34,15 +30,12 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
-  const [mbeqptnote, setmbeqptnote] = React.useState('');
 
-  const [workflowflag, setworkflowflag] = React.useState(false);
-  const [eqptflag, seteqptflag] = React.useState(false);
 
   const renderNoteType = () => {
     if (item.type === 'WORKORDER') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -103,11 +96,11 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else if (item?.type === 'EQUIPMENT') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -194,11 +187,11 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else if (item?.type === 'WORKFLOW') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -260,11 +253,11 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else if (item?.type === 'CUSTOMER') {
       return (
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
@@ -331,7 +324,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     } else {
       return null; // Handle other types if necessary

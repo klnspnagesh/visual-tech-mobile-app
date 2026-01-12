@@ -2,10 +2,10 @@ import {
   Image,
   Modal,
   Text,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -46,7 +46,7 @@ const StatusOptionModal = ({
   };
 
   const renderStatusButton = status => (
-    <TouchableOpacity
+    <Pressable
       style={styles.renderStatusTuchView}
       onPress={() => toggleStatus(status)}>
       <View style={StatusOptionModalStyle.statusView}>
@@ -60,7 +60,7 @@ const StatusOptionModal = ({
           style={StatusOptionModalStyle.statusIcon}
         />
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 
   React.useEffect(() => {
@@ -82,14 +82,14 @@ const StatusOptionModal = ({
         transparent={true}
         visible={Visible}
         onRequestClose={closeModal}>
-        <TouchableOpacity
+        <Pressable
           style={StatusOptionModalStyle.container}
           onPress={closeModal}>
           <View style={StatusOptionModalStyle.mainView}>
             <TouchableWithoutFeedback>
               <View style={StatusOptionModalStyle.modalView}>
                 <View style={StatusOptionModalStyle.modalParent}>
-                  <TouchableOpacity onPress={closeModal}>
+                  <Pressable onPress={closeModal}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText(fontSize)}>
                         Status
@@ -99,7 +99,7 @@ const StatusOptionModal = ({
                         style={StatusOptionModalStyle.statusTextIcon(iconSize)}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
                   {renderStatusButton(Status.TO_DO)}
                   {renderStatusButton(Status.IN_PROGRESS)}
@@ -109,7 +109,7 @@ const StatusOptionModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

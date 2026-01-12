@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Colors from '../utils/Colors';
 import {
   FlexProps,
@@ -17,7 +17,7 @@ const DynamicButton = ({
   style = {}, // 👈 Single style object
 }) => {
   return (
-    <TouchableOpacity
+    <Pressable
       style={[styles.buttonContainer, style.container]}
       onPress={onPress}
       activeOpacity={0.7}
@@ -32,7 +32,7 @@ const DynamicButton = ({
           />
         )}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

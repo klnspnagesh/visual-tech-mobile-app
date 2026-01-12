@@ -1,4 +1,4 @@
-import {View, Text, TouchableOpacity, Image, Linking} from 'react-native';
+import {View, Text, Image, Linking, Pressable} from 'react-native';
 import React, {useEffect, useCallback, useState} from 'react';
 import {ChatScreenHeaderStyle} from './ChatScreenHeaderStyle';
 import Strings from '../../../../utils/Strings';
@@ -35,7 +35,7 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
   return (
     <View style={ChatScreenHeaderStyle.mainRow}>
       <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             navigation.goBack();
           }}
@@ -44,7 +44,7 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
             source={BACK_ARROW}
             style={ChatScreenHeaderStyle.backImageStyle(iconSize)}
           />
-        </TouchableOpacity>
+        </Pressable>
         <View style={ChatScreenHeaderStyle.middleView}>
           <Text style={ChatScreenHeaderStyle.headerTxt(fontSize)}>
             {Strings.SUPPORT_CHAT}
@@ -56,7 +56,7 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
         </View>
       </View>
       <View style={{flexDirection: 'row'}}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             Linking.openURL(Telephone_Link);
           }}>
@@ -66,13 +66,13 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
               style={ChatScreenHeaderStyle.callImageStyle(iconSize)}
             />
           </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={ChatScreenHeaderStyle.ellipseView}>
+        </Pressable>
+        <Pressable style={ChatScreenHeaderStyle.ellipseView}>
           <Image
             source={ELLIPSE}
             style={ChatScreenHeaderStyle.ellipseImageStyle(iconSize)}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   );

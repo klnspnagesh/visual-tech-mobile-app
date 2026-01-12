@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Image,
   StyleSheet,
+  Pressable
 } from 'react-native';
 import {
   Collapse,
@@ -57,10 +57,10 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { useRoute } from '@react-navigation/native';
 import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -83,16 +83,6 @@ const Library = ({ route, navigation }) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-  const routeDeatils = useRoute()
-    const {
-      workflows,
-      setworkflows,
-      expandedSteps,
-      setExpandedSteps,
-      setWorkOrderList,
-      setServiceOrderNotes,
-      setworkodrDetailsTags
-    } = useTabData();
 
   const funExpand = item => {
     switch (item) {
@@ -209,111 +199,6 @@ const showWorkOrderMediaHandle = () => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders, isFocused]);
 
-  React.useEffect(() => {
-    const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    if(routeDeatils.name === "Media Center") {
-      setSocketUpdate(fetchFlag, workOrderData);
-    }
-  }, [getFlagForSocketRender]);
-
-const setSocketUpdate = React.useCallback(
-  async (fetchFlag, workOrderData) => {
-    const sono = Number(route?.params?.sono);
-
-    try {
-      // Handle array payloads
-      if (fetchFlag && Array.isArray(workOrderData) && workOrderData.length > 0) {
-        const [firstEntry] = workOrderData;
-        const workOrderId = Number(firstEntry?.work_order_id);
-
-        if (workOrderId !== sono) return;
-
-        const syncData = firstEntry?.objects?.[0];
-        const isAttachmentInsert =
-          firstEntry?.operation === 'INSERT' &&
-          firstEntry?.tableName === 'attachment' &&
-          syncData?.reference_type === notesTagsTypes.work_order;
-
-        if (isAttachmentInsert) {
-          const syncAttachmentName = syncData?.attachment_name?.toString();
-
-          const alreadyExists = galleryAttachments?.some(
-            item => item?.attachment_name?.toString() === syncAttachmentName
-          );
-
-          if (!alreadyExists) {
-            const newAttachments = await getWorkOrderAttachments(syncData?.work_order_id);
-
-            setGalleryAttachments(prev => {
-              const existingNames = new Set(
-                prev.map(item => item?.attachment_name?.toString())
-              );
-              const uniqueNewAttachments = newAttachments.filter(
-                item => !existingNames.has(item?.attachment_name?.toString())
-              );
-              return [...prev, ...uniqueNewAttachments];
-            });
-          }
-        } else {
-
-          // The Reason for comment this code is because of the state workflows state reset when syncing was trigger. So currently commenting this code, Please cross check with the workflows when uncomment this piece of code, it leads to crash in syncing.
-
-          // await processSocketWorkOrderData({
-          //   fetchFlag,
-          //   workOrderData,
-          //   sono,
-          //   workflows,
-          //   setworkflows,
-          //   resetFlagForSocketRender,
-          //   expandedSteps,
-          //   setExpandedSteps,
-          //   setWorkOrderList,
-          //   setServiceOrderNotes,
-          //   setworkodrDetailsTags,
-          // });
-        }
-
-        return;
-      }
-
-      // Handle object payloads (non-array)
-      if (
-        typeof workOrderData === 'object' &&
-        workOrderData !== null &&
-        !Array.isArray(workOrderData)
-      ) {
-        const { operation, tableName, objects } = workOrderData;
-        const objectData = objects?.[0];
-        const workOrderId = Number(objectData?.work_order_id);
-
-        if (workOrderId !== sono) return;
-
-        if (operation === 'DELETE' && tableName === 'attachment') {
-          const fileName = objectData?.file_name?.toString();
-          if (fileName) TotalAttachmentsFilter(fileName);
-        } else {
-          // The Reason for comment this code is because of the state workflows state reset when syncing was trigger. So currently commenting this code, Please cross check with the workflows when uncomment this piece of code, it leads to crash in syncing.
-          // await processSocketWorkOrderData({
-          //   fetchFlag,
-          //   workOrderData,
-          //   sono,
-          //   workflows,
-          //   setworkflows,
-          //   resetFlagForSocketRender,
-          //   expandedSteps,
-          //   setExpandedSteps,
-          //   setWorkOrderList,
-          //   setServiceOrderNotes,
-          //   setworkodrDetailsTags,
-          // });
-        }
-      }
-    } catch (error) {
-      console.error('Error in setSocketUpdate:', error);
-    }
-  },
-  [galleryAttachments, route?.params?.sono]
-);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -402,8 +287,9 @@ const setSocketUpdate = React.useCallback(
   };
 
 const removeAttachment = (attachName, options) => {
+   const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
   const { updateIndex } = options || {};
-
+  const refId = Number(attachmentItem?.reference_id);
   if (!attachName) return;
 
   const normalizedId = attachName.toString();
@@ -432,7 +318,15 @@ const removeAttachment = (attachName, options) => {
   if (updatedDocAttachments.length !== docAttachments.length) {
     setDocAttachments(updatedDocAttachments);
   }
-
+   refId && updateStepArray(refId, 'attachment_list', currentAttachments => {
+      return currentAttachments.filter(
+        att =>
+          !(
+            String(att?.attachment_name) === attachName ||
+            String(att?.filename) === attachName
+          ),
+      );
+    });
   if (!updateIndex && currentIndex !== -1) {
     const isLastAttachment = currentIndex === galleryAttachments.length - 1;
     const nextIndex = isLastAttachment ? 0 : currentIndex+1;
@@ -456,7 +350,7 @@ const removeAttachment = (attachName, options) => {
             isExpanded={GalleryExpanded}
             onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View>
                   <View style={LibraryStyles.iconTxt}>
@@ -472,7 +366,7 @@ const removeAttachment = (attachName, options) => {
                     </View>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -484,7 +378,7 @@ const removeAttachment = (attachName, options) => {
                         key={
                           data?.attachment_name || parseInt(data?.attachment_id)
                         }>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
                           {isImage(data?.file_type) ? (
@@ -568,7 +462,7 @@ const removeAttachment = (attachName, options) => {
                               ]}
                             />
                           ) : ''}
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     ))}
                   </View>
@@ -587,7 +481,7 @@ const removeAttachment = (attachName, options) => {
                               <View
                                 style={Workorderstyles.newSubView}
                                 key={it.ID}>
-                                <TouchableOpacity
+                                <Pressable
                                   onPress={() =>
                                     NavigateToImage(it, startIndex + index)
                                   }
@@ -628,7 +522,7 @@ const removeAttachment = (attachName, options) => {
                                   ) : (
                                     ''
                                   )}
-                                </TouchableOpacity>
+                                </Pressable>
                               </View>
                             ))}
                           </View>
@@ -637,7 +531,7 @@ const removeAttachment = (attachName, options) => {
                     )}
 
                     {imageViewExpanded === true && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}
                         hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
@@ -647,7 +541,7 @@ const removeAttachment = (attachName, options) => {
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
                   </View>
                 )}
@@ -659,7 +553,7 @@ const removeAttachment = (attachName, options) => {
             isExpanded={dExpanded}
             onToggle={isExpanded => setdExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={LibraryStyles.mainIconTxt}>
                   <View style={LibraryStyles.iconTxt}>
@@ -675,7 +569,7 @@ const removeAttachment = (attachName, options) => {
                     </View>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -687,7 +581,7 @@ const removeAttachment = (attachName, options) => {
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() => NavigateToImage(data, index)}
                               onLongPress={() =>
                                 HandleAttachmentDeleteModal(data)
@@ -698,7 +592,7 @@ const removeAttachment = (attachName, options) => {
                                   iconSize,
                                 )}
                               />
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         ))}
                       </View>
@@ -716,7 +610,7 @@ const removeAttachment = (attachName, options) => {
                             <View
                               style={Workorderstyles.newSubView}
                               key={it.ID}>
-                              <TouchableOpacity
+                              <Pressable
                                 onPress={() => NavigateToImage(it, index)}
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
@@ -727,14 +621,14 @@ const removeAttachment = (attachName, options) => {
                                     iconSize,
                                   )}
                                 />
-                              </TouchableOpacity>
+                              </Pressable>
                             </View>
                           ))}
                         </View>
                       ),
                     )}
                     {imageViewExpanded === true && (
-                      <TouchableOpacity
+                      <Pressable
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}
                         hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
@@ -744,7 +638,7 @@ const removeAttachment = (attachName, options) => {
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     )}
                   </View>
                 )}

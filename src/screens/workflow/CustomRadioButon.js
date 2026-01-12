@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, StyleSheet, Pressable} from 'react-native';
 
 const CustomRadioButton = ({label, onValueChange, selected}) => {
   const toggleRadio = () => {
@@ -7,12 +7,12 @@ const CustomRadioButton = ({label, onValueChange, selected}) => {
   };
 
   return (
-    <TouchableOpacity style={styles.radio} onPress={toggleRadio}>
+    <Pressable style={styles.radio} onPress={toggleRadio}>
       <View style={[styles.radioOuter, selected && styles.selectedOuter]}>
         <View style={[styles.radioInner, selected && styles.selectedInner]} />
       </View>
       <Text>{label}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

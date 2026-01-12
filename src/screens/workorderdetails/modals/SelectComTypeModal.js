@@ -2,10 +2,10 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
+  Pressable,
 } from 'react-native';
 import React from 'react';
 import {
@@ -63,7 +63,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleComModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -73,18 +73,18 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                   <Text style={styles.taginfoTxt(fontSize)}>
                     {Strings.SELECTCOMMETHOD}
                   </Text>
-                  <TouchableOpacity onPress={handleComModal}>
-
+                  <Pressable onPress={handleComModal}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                     <Image
                       source={require('../../../assets/Images/Overlay_Close.png')}
                       style={styles.closeicon}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
+                      btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.CALL}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.CALL)}
@@ -92,7 +92,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                       iconStyle={styles.iconViewStyle}
                     />
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
+                      btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.CHAT}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.CHAT)}
@@ -100,7 +100,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                       iconStyle={styles.iconViewStyle}
                     />
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
+                      btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.EMAILS}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.EMAILS)}
@@ -112,7 +112,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );
@@ -150,6 +150,7 @@ const styles = StyleSheet.create({
   iconViewStyle: {
     width: 15,
     height: 15,
+    marginLeft:3,
     resizeMode: 'contain',
   },
 });

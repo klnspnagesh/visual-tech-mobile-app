@@ -70,3 +70,7 @@ export const isImage = (ft) =>
 
   export const isDoc = (ft) =>
   DOCUMENT_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+
+  export const isAtleastOneRequiredAdditionalField = (data) => {
+    return data?.some(item => item?.required);
+  };

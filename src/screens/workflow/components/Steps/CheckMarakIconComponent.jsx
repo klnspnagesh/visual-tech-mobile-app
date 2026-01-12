@@ -1,23 +1,24 @@
 import React from 'react';
-import { View, TouchableOpacity, InteractionManager } from 'react-native';
+import { View, InteractionManager, Pressable, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 
-const CheckMarakIconComponent = ({item, handleCheckbox, section}) => {
+const CheckMarakIconComponent = ({item, handleCheckbox}) => {
     const isComplete = item?.step_complete === 1;
     // const [check, setCheck] = useState(isComplete)
      const {  iconSize } = useFontSize()
      const checkBoxHandler = () => {
         InteractionManager.runAfterInteractions(()=>{
-          handleCheckbox(item, section)
+          handleCheckbox(item)
         })
      }
     return (
       <View style={WorkFlowStyles.checkmarkView}>
-        <TouchableOpacity
+        <Pressable
+         hitSlop={styles.hitSlopCheckMarkStyle}
           onPress={checkBoxHandler}
           activeOpacity={0.8}>
           <Icon
@@ -26,9 +27,14 @@ const CheckMarakIconComponent = ({item, handleCheckbox, section}) => {
             style={WorkFlowStyles.checkMark}
             color={isComplete ? undefined : Colors.white}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   };
 
   export default React.memo(CheckMarakIconComponent);
+  const styles = StyleSheet.create({
+
+    hitSlopCheckMarkStyle: {top: 10, bottom: 10, left: 5, right: 10}
+  });
+  

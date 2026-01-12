@@ -1,17 +1,18 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo } from 'react';
 import {
   Modal,
   View,
   Text,
   StyleSheet,
   ActivityIndicator,
-  TouchableOpacity,
+  Pressable,
 } from 'react-native';
 import {Varaitions, WINDOWHEIGHT} from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { FontsFamily } from '../../../utils/Values';
 
 const YesOrNoModal = memo(() => {
   const orientation = HandleModeChange();
@@ -21,13 +22,40 @@ const YesOrNoModal = memo(() => {
     handleYesOrNoModalData({isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false})
   }
 
+const action = yesOrNoModalData.isAddOrRemoveText ? 'remove' : 'add';
+const isLoading = yesOrNoModalData.isLoadingOrCheck;
   return (
     <Modal visible={yesOrNoModalData.isOpen} transparent={true} onRequestClose={modalCloseHandler}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>
-            {yesOrNoModalData.isLoadingOrCheck ? yesOrNoModalData.isAddOrRemoveText ? 'Removing Workflow...' : 'Adding Workflow...' : yesOrNoModalData.isAddOrRemoveText ? 'Workflow Removed' : 'Workflow Added'}
+            {isLoading ? (
+              action === 'remove' ? (
+                'Removing Workflow...'
+              ) : yesOrNoModalData.workFlowAdding ? (
+                <>
+                  Adding Workflow{' '}
+                  <Text style={styles.workflowName}>
+                    {yesOrNoModalData.workFlowAdding}
+                  </Text>
+                  ...
+                </>
+              ) : (
+                'Adding Workflow...'
+              )
+            ) : action === 'remove' ? (
+              'Workflow Removed'
+            ) : yesOrNoModalData.workFlowAdding ? (
+              <>
+                Workflow{' '}
+                <Text style={styles.workflowName}>
+                  {yesOrNoModalData.workFlowAdding}
+                </Text>{' '}
+                Added
+              </>
+            ) : null}
           </Text>
+
           {yesOrNoModalData.isLoadingOrCheck ? (
             <ActivityIndicator size={50} color={Colors.blue7} />
           ) : (
@@ -45,9 +73,9 @@ const YesOrNoModal = memo(() => {
                 />
               </View>
 
-              <TouchableOpacity onPress={modalCloseHandler} style={styles.closeButton}>
+              <Pressable onPress={modalCloseHandler} style={styles.closeButton}>
                 <Text style={styles.closeText}>Close</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </View>
@@ -81,6 +109,13 @@ const styles = StyleSheet.create({
   modalText: {
     padding: 10,
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '300',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+
+  workflowName: {
+    fontWeight: '600',
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+  },
+
 });

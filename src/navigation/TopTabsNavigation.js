@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { WORK_ORDER_DETAILS } from '../utils/constants';
+import { WORK_ORDER_DETAILS } from '../utils/constants'; // Removed unused Varaitions
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 
@@ -22,19 +22,19 @@ import WfWrenchIcon from '../assets/Images/WfWrench.svg';
 import WrenchOutLineIcon from '../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../assets/Images/bookOutline.svg';
 import ManualsIcon from '../assets/Images/Manuals.svg';
-import RegistryActive from "../assets/Images/RegistryActive.svg"
-import RegistryInActive from "../assets/Images/RegistryInActive.svg"
+import RegistryActive from "../assets/Images/RegistryActive.svg";
+import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 
 import { useFontSize } from '../components/FontSizeContext';
 import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
-import { AttachNoteUIProvider } from '../screens/workflow/components/ModalContextHandling/AttachNoteModalContext';
+import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 const Tab = createMaterialTopTabNavigator();
-const WorkdetailsComponent = ({ route, navigation }) => {
+const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
   const params = route?.params?.params ?? route;
-  return <WorkOrderDetails route={params} navigation={navigation} />;
+  return <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />;
 };
 
 
@@ -42,21 +42,19 @@ const WorkFlowComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
   const jobStatus = params?.jobStatus;
 
-  const handleWoStatusFun = (res) => {
+  const handleWoStatusFun = React.useCallback((res) => {
     if (res?.data?.status) {
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
+      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
-  };
+  }, []);
 
   return (
-    <AttachNoteUIProvider>
     <WorkFlow
       route={params}
       navigation={navigation}
       handleWoStatusFun={handleWoStatusFun}
       jobStatus={jobStatus}
     />
-    </AttachNoteUIProvider>
   );
 };
 
@@ -68,23 +66,32 @@ const LibraryComponent = ({ route, navigation }) => {
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
-  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue }
-  const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = React.useState({});
+  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle };
+  const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
+  const [params, setParams] = useState({});
 
-  const { width, height } = useWindowDimensions();
-  const isLandscape = width > height;
+  // ✅ Width-based logic (replaces orientation)
+  const { width } = useWindowDimensions();
+  const IS_LARGE_SCREEN = width > 500;
 
   useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
-  const WoStatusFun = res => {
-    if (res?.data?.status) {
-      setParams({ ...params, jobStatus: res?.data?.status });
-      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
-    }
-  };
+  const WoStatusFun = useCallback(
+    (res) => {
+      if (res?.data?.status) {
+        setParams(prev => ({
+          ...prev,
+          jobStatus: res.data.status,
+        }));
+
+        saveUserInLocalStorageAsync(res.data.status, 'PrevS');
+      }
+    },
+    []
+  );
+
   return (
    <View style={styles.MainView}>
     <DynamicHeader
@@ -97,10 +104,10 @@ const TopTabsNavigation = ({ route, navigation, }) => {
 
           <Tab.Navigator
         screenOptions={{
-          tabBarLabelPosition: isLandscape ? 'beside-icon' : 'below-icon',
+          tabBarLabelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
           tabBarItemStyle: [
             styles.tabBarItemStyle,
-            isLandscape && styles.landscapeTabItem,
+            IS_LARGE_SCREEN && styles.landscapeTabItem,
           ],
           tabBarLabelStyle: styles.tabBarLabelStyle,
           tabBarActiveTintColor: '#050709',
@@ -127,7 +134,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <FileOutlineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -144,7 +152,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <WrenchOutLineIcon
                   {...tabIconDimensions}
                 />
-              )
+              ),
+              unmountOnBlur: true
             }}
           />
 
@@ -161,28 +170,35 @@ const TopTabsNavigation = ({ route, navigation, }) => {
                 <MediaIcon
                   {...tabIconDimensions}
                 />
-              )
-            }}
-          />
-          {/* The Following Condtion is using for temp, will remove in future*/}
-          {Environment.ninePackUrl !== "https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net" && <Tab.Screen
+              ),
+            unmountOnBlur: true,
+          }}
+        />
+
+        {Environment.ninePackUrl !== "https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net  " && (
+          <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}
             component={Registry}
             options={{
-              tabBarIcon: ({ focused }) => focused ? (
-                <RegistryActive
-                  {...tabIconDimensions}
-                />
-              ) : (
-                <RegistryInActive
-                  {...tabIconDimensions}
-                />
-              )
+              tabBarIcon: ({ focused }) =>
+                focused ? (
+                  <RegistryActive {...tabIconDimensions} />
+                ) : (
+                  <RegistryInActive {...tabIconDimensions} />
+                ),
             }}
-          />}
-        </Tab.Navigator>
-  </View>
+          />
+        )}
+      </Tab.Navigator>
+
+      {params && (
+        <TopSocketSyncHandler
+          sono={params?.sono}
+          customerId={params?.custNo}
+        />
+      )}
+    </View>
   );
 };
 
@@ -193,25 +209,25 @@ const styles = StyleSheet.create({
     backgroundColor:Colors.white,
   },
   iconStyle: {
-  padding:0
+    padding: 0,
   },
   tabBarItemStyle: {
     padding: 0,
     paddingVertical: 2,
   },
-  tabBarLabelStyle:{
+  tabBarLabelStyle: {
     fontSize: 14,
     letterSpacing: 0.1,
     lineHeight: 20,
-    fontWeight: "700",
-    fontFamily: "Roboto",
-    textAlign: "center"
+    fontWeight: '700',
+    fontFamily: 'Roboto',
+    textAlign: 'center',
   },
   tabBarIndicatorStyle: { backgroundColor: Colors.LibText },
- 
   landscapeTabItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    columnGap: 6, // Optional: adds clean spacing between icon and text
   },
 });

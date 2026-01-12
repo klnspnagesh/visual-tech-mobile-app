@@ -9,7 +9,7 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
   return (
     <View style={styles.tableContainer}>
       <FlatList
-        data={tableData}
+        data={tableData?.sort((a, b) => a.line_number - b.line_number)}
         keyExtractor={(_, index) => index.toString()}
         stickyHeaderIndices={[0]}
         ListHeaderComponent={
@@ -36,9 +36,6 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
                 }}>
                 {item.step_name}
               </Text>
-              {item?.step_required && (
-                <Text style={styles.required(5)}> *</Text>
-              )}
             </View>
             <Text
               style={[styles.cell, styles.cellBorder, {color: Colors.black}]}>

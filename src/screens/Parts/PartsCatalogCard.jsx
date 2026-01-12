@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   Dimensions,
-  TouchableOpacity,
+  Pressable,
   Image,
 } from 'react-native';
 import Colors from '../../utils/Colors';
@@ -97,7 +97,7 @@ const onConfirmDeletePart = async () => {
 };
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePartsDetails}
       activeOpacity={0.9}
       style={styles.touchContainer}
@@ -174,7 +174,7 @@ const onConfirmDeletePart = async () => {
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

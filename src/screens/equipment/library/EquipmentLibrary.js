@@ -3,10 +3,10 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Image,
   StyleSheet,
   Alert,
+  Pressable,
 } from 'react-native';
 import {
   Collapse,
@@ -296,7 +296,7 @@ const handleImageIndex = activeIndex => {
             isExpanded={GalleryExpanded}
             onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
@@ -306,7 +306,7 @@ const handleImageIndex = activeIndex => {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
             <CollapseBody>
               <View>
@@ -317,7 +317,7 @@ const handleImageIndex = activeIndex => {
                         <View
                           style={Workorderstyles.mediaimageLeft}
                           key={index}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => NavigateToImage(data, index)}
                             onLongPress={() =>
                               HandleAttachmentDeleteModal(data)
@@ -385,7 +385,7 @@ const handleImageIndex = activeIndex => {
                             ) : (
                               ''
                             )}
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       ))}
                     </View>
@@ -397,7 +397,7 @@ const handleImageIndex = activeIndex => {
 
           <Collapse isExpanded={ManualsExpanded}>
             <CollapseHeader>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => funExpand(LibraryCategories.MANUALS)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
@@ -407,7 +407,7 @@ const handleImageIndex = activeIndex => {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </CollapseHeader>
 
             <CollapseBody>
@@ -415,7 +415,7 @@ const handleImageIndex = activeIndex => {
                 <View style={{padding: 15}}>
                   <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
                     {manualsArray?.manuals?.map(item => (
-                      <TouchableOpacity
+                      <Pressable
                         key={item.id}
                         onPress={() =>
                           openManuals(
@@ -439,7 +439,7 @@ const handleImageIndex = activeIndex => {
                           }}>
                           {item?.manual_name}
                         </Text>
-                      </TouchableOpacity>
+                      </Pressable>
                     ))}
                   </View>
                 </View>

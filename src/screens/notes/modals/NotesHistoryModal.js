@@ -2,10 +2,10 @@ import React from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   Image,
   ScrollView,
   StyleSheet,
+  Pressable
 } from 'react-native';
 import {
   FlexProps,
@@ -54,7 +54,7 @@ const NotesHistoryModal = ({
                     txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISTORY}
                   />
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       handleNotesHistoryModal(!handleModal);
                     }}>
@@ -62,7 +62,7 @@ const NotesHistoryModal = ({
                       source={require(CloseImg)}
                       style={styles.img(iconSize)}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={{alignItems: 'flex-end'}}>
                   <View style={styles.dateandtext}>

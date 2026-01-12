@@ -1,4 +1,4 @@
-import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import CommonEquipObj from '../CommonEquipObj';
 import {
@@ -15,22 +15,19 @@ import {
   APIMETHODS,
   notesTagsTypes,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {equipmentDelete, updateWoWfEquipment} from '../../../services/EquipmentServices';
-import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import {createWorkflowEquipFun} from '../workflows/workflowEquipUtils';
+import {createWorkflowEquipFun, deleteWorkflowEquipFun} from '../workflows/workflowEquipUtils';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {generateUuiduuidv4} from '../../../services/Uuid';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import { checkNumberOrString } from '../../../services/WorkOrderService';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const AddEquipmentCard = ({
@@ -42,8 +39,6 @@ const AddEquipmentCard = ({
   sono,
   globalProcessing,
   setGlobalProcessing,
-  backWardItem,
-  backwardworkflowfun,
   type,
   addToCurrentEquipments,
   removeFromCurrentEquipments,
@@ -59,7 +54,7 @@ const AddEquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
   let orientation = HandleModeChange();
-  const {setworkflows, setWorkOrderList} = useTabData();
+  const { setWorkOrderList} = useTabData();
 
    
   const handlewfEqpt = async (item, type) => {
@@ -69,6 +64,27 @@ const AddEquipmentCard = ({
     setBulkSave(true);
     try {
       const equipment = await getEquipmentBasedOnWoWfId(woWfId, sono);
+
+     // If deleting only
+      if (type === 'delete') {
+        await equipmentDelete(
+          item?.equipment_id,
+          sono,
+          woWfId,
+        );
+        await deleteWorkflowEquipFun(
+              item?.equipment_id,
+              woWfId,
+              setWorkOrderList,
+              sono,
+            );
+        await deleteEquipmentByIdLocal(String(item?.equipment_id), woWfId, [woWfId], sono, route?.params?.custNo || route?.params?.custItem,);
+        await getWoWfEquipmentList();
+        await getCustomerEquipmentList(route);
+         removeFromCurrentEquipments(item); 
+        return;
+      }
+  
   
       // Delete existing equipment if any
       if (equipment?.length > 0) {
@@ -79,7 +95,7 @@ const AddEquipmentCard = ({
               `UPDATE work_order_workflow
                    SET equipment_id = ?
                    WHERE work_order_workflow_id = ?`,
-              ['', MathTruncHandler(woWfIds[i])],
+              ['', MathTruncStringHandler(woWfIds[i])],
               () => {
                 resolve({
                   success: true,
@@ -98,25 +114,10 @@ const AddEquipmentCard = ({
           }
         });        
       }
-  
-      // If deleting only
-      if (type === 'delete') {
-        await equipmentDelete(
-          item?.equipment_id,
-          sono,
-          woWfId,
-        );
-        await getWoWfEquipmentList();
-        await getCustomerEquipmentList(route);
-         removeFromCurrentEquipments(item); 
-        return;
-      }
-  
       // Create new equipment link
       const uuidNo = await generateUuiduuidv4();
       const transId = await getTransactionIdFun(uuidNo);
       const userId = await getUserFromStorageAsync(Strings.TECH_ID);
-      const isConnected = await InternetConnectionCheck();
   
       const request_body = {
         device_local_db_id: 0,
@@ -129,22 +130,7 @@ const AddEquipmentCard = ({
         reference_type: notesTagsTypes.work_order_work_flow,
       };
   
-      await updateWoWfEquipment(request_body);
-  
-      if (backWardItem && 'step_complete' in backWardItem) {
-        const updatedBackWardItem = { ...backWardItem, step_complete: 1 };
-        await backwardworkflowfun(updatedBackWardItem, false);
-      }
-  
-      await createWorkflowEquipFun(
-        setworkflows,
-        setWorkOrderList,
-        woWfId,
-        item,
-        sono,
-        isConnected,
-      );
-  
+
       // Update workflow and insert into work_order_equipment if needed
       await new Promise((resolve, reject) => {
         db.transaction(tx => {
@@ -152,13 +138,13 @@ const AddEquipmentCard = ({
             `UPDATE work_order_workflow
              SET equipment_id = ?
              WHERE work_order_workflow_id = ?`,
-            [item?.equipment_id, woWfId],
+            [Number(item?.equipment_id), MathTruncStringHandler(woWfId)],
             (tx, updateResults) => {
               if (updateResults.rowsAffected > 0) {
                 tx.executeSql(
                   `SELECT * FROM work_order_equipment
                    WHERE equipment_id = ? AND work_order_id = ?`,
-                  [item?.equipment_id, sono],
+                  [Number(item?.equipment_id), MathTruncStringHandler(sono)],
                   (tx, selectResults) => {
                     if (selectResults.rows.length <= 0) {
                       tx.executeSql(
@@ -167,7 +153,7 @@ const AddEquipmentCard = ({
                          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
                         [
                           item?.equipment_id,
-                          sono,
+                          MathTruncStringHandler(sono),
                           item?.sponsor_id,
                           item?.created_date || 'not available',
                           '',
@@ -186,6 +172,15 @@ const AddEquipmentCard = ({
           );
         });
       });
+
+      await createWorkflowEquipFun(
+        setWorkOrderList,
+        Number(woWfId),
+        item,
+        sono,
+      );
+      
+      updateWoWfEquipment(request_body);
   
       navigation.goBack();
       return { success: true, message: 'Workflow updated' };
@@ -211,7 +206,7 @@ const AddEquipmentCard = ({
 
   return (
     <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
-      <TouchableOpacity
+      <Pressable
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
@@ -236,10 +231,11 @@ const AddEquipmentCard = ({
 
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {/* Dupliate*/}
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 handleEqipCard(item);
               }}
+                hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
               style={{ marginRight: type === 'woEpmnt' ? 15 : 0 }}
             >
               <Icon
@@ -247,10 +243,11 @@ const AddEquipmentCard = ({
                 size={23}
                 color={'black'}
               />
-            </TouchableOpacity>
+            </Pressable>
             {/* Delete*/}
             {type === 'woEpmnt' && (
-              <TouchableOpacity
+              <Pressable
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 onPress={handleDeleteFun}
               >
                 <Icon
@@ -258,7 +255,7 @@ const AddEquipmentCard = ({
                   size={23}
                   color={Colors.black}
                 />
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
         </View>
@@ -277,7 +274,7 @@ const AddEquipmentCard = ({
         </View>
 
    
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };

@@ -3,9 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Alert,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
@@ -56,6 +56,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const EquipmentWorkFlows = ({
   route,
@@ -63,7 +64,8 @@ const EquipmentWorkFlows = ({
   handleWoStatusFun,
   jobStatus,
 }) => {
-  const {saveFlagForTabRender,statusData} = useTabData();
+  const {saveFlagForTabRender} = useTabData();
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
@@ -362,7 +364,7 @@ const EquipmentWorkFlows = ({
         const stepsMissing = workflow.Workflows_steps.filter(
           step =>
             step.required &&
-            !checkStepRules({item: step, isConnected: isConnected}),
+            !checkStepRules({item: step}),
         ).map(step => step.name);
 
         return {
@@ -441,7 +443,7 @@ const EquipmentWorkFlows = ({
           {workflows?.length > 0 ? (
             <View style={{flex: 1}}>
               {workflows.map((it, index) => (
-                <TouchableOpacity
+                <Pressable
                   style={{width: '100%'}}
                   onPress={() => {
                     saveFlagForTabRender(true);
@@ -534,7 +536,7 @@ const EquipmentWorkFlows = ({
                       </View>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ))}
               <View
                 pointerEvents={

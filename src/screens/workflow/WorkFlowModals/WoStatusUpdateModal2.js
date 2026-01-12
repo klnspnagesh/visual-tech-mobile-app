@@ -2,7 +2,6 @@ import React, {useState,useEffect} from 'react';
 import {
   View,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
@@ -10,6 +9,7 @@ import {
   Animated,
   FlatList,
   useWindowDimensions,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -57,8 +57,9 @@ const WoStatusUpdateModal2 = ({
   modalVisible,
   handleModal,
   navigation,
-  params,
+  sono,
   handleWoStatusFun,
+  jobStatus
 }) => {
 
   let orientation = HandleModeChange();
@@ -120,15 +121,15 @@ const WoStatusUpdateModal2 = ({
           );
         } else {
           if (internetConnection) {
-            await updateOfflineStatus(params?.sono, newstatus);
+            await updateOfflineStatus(sono, newstatus);
             res = {
               success: true,
-              data: { wrk_ord_nbr: params?.sono, status: newstatus },
+              data: { wrk_ord_nbr: sono, status: newstatus },
               reason: '',
             };
           } else {
-            res = await wostatusasync(params?.sono, newstatus);
-            await updateOfflineStatus(params?.sono, newstatus);
+            res = await wostatusasync(sono, newstatus);
+            await updateOfflineStatus(sono, newstatus);
           }
 
           if (res?.success) {
@@ -156,13 +157,13 @@ const WoStatusUpdateModal2 = ({
       try {
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
-        setPrvS(status ? status : params?.jobStatus);
+        setPrvS(status ? status : jobStatus);
         if (status === 'COMPL' || status === 'Completed') {
           setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
         }
       } catch (error) { }
     })();
-  }, [params?.jobStatus, prvS, statusChangeAlertVisible]);
+  }, [jobStatus, prvS, statusChangeAlertVisible]);
 
   useEffect(() => {
     const fetchAllStatus = async () => {
@@ -214,7 +215,7 @@ const WoStatusUpdateModal2 = ({
 
   const renderStatusItem = ({ item }) => {
     return (
-      <TouchableOpacity
+      <Pressable
         style={styles.stauschangebtn}
         onPress={() => handleStatusChange(item?.status, false)}
         disabled={loading}
@@ -238,7 +239,7 @@ const WoStatusUpdateModal2 = ({
           {item?.status}
           </Text>
           </View>
-      </TouchableOpacity>
+      </Pressable>
 
     );
   };
@@ -268,9 +269,11 @@ const WoStatusUpdateModal2 = ({
 
           {/* Close Button */}
           <View>
-            <TouchableOpacity testID={ModalTestIds.updateWo2StatusModalClose} onPress={onClose}>
+            <Pressable testID={ModalTestIds.updateWo2StatusModalClose} 
+              hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
+             onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -283,7 +286,7 @@ const WoStatusUpdateModal2 = ({
     return (
       <Animated.View style={styles.fixedBottomButtons}>
         {/* Cancel Button */}
-        <TouchableOpacity
+        <Pressable
           testId={ModalTestIds.updateWo2StatusModalCancel}
           onPress={onCancel}
           disabled={loading}
@@ -295,10 +298,10 @@ const WoStatusUpdateModal2 = ({
               <CloseRoundIcon width={18} height={18} />
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* Change Status Button */}
-        <TouchableOpacity
+        <Pressable
           testID={ModalTestIds.updateWo2StatusModalSave}
           onPress={onChangeStatus}
           disabled={disabled}
@@ -320,7 +323,7 @@ const WoStatusUpdateModal2 = ({
               </>
             )}
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
       </Animated.View>
     );
@@ -336,7 +339,7 @@ const WoStatusUpdateModal2 = ({
         propagateSwipe={true}
         visible={modalVisible}>
         <KeyboardAvoidingView style={{flex:1}} behavior='height'>
-        <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
+        <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback>
               <View style={styles.statusupdatemodalView(orientation)}>
@@ -377,7 +380,7 @@ const WoStatusUpdateModal2 = ({
                     numColumns={numColumns}
                     keyExtractor={(item, index) => index.toString()}
                     contentContainerStyle={{
-                      paddingBottom: 80,
+                      paddingBottom: 16,
                       flexGrow: 1,
                     }}
                     ListEmptyComponent={renderEmptyList}
@@ -397,7 +400,7 @@ const WoStatusUpdateModal2 = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         </KeyboardAvoidingView>
         <StatusChangeAlert
           props={async () => {
@@ -407,7 +410,7 @@ const WoStatusUpdateModal2 = ({
           }}
           props3={statusChangeAlertVisible}
           navigation={navigation}
-          params={params}
+          jobStatus={jobStatus}
           prvS={prvS}
         />
       </Modal>

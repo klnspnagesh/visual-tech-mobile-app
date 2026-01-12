@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Image,
-  TouchableOpacity,
   Linking,
   StyleSheet,
+  Pressable
 } from 'react-native';
 
 import { Avatar } from 'react-native-paper';
@@ -143,7 +143,7 @@ const handlePhoneIcon = async () => {
   }
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handleEdit}
       onLongPress={handleDelete}
       style={styles.iconView}>
@@ -153,7 +153,7 @@ const handlePhoneIcon = async () => {
         <View style={styles.contactTopView}>
           <View style={styles.contactNameView}>
             <View>
-              <TouchableOpacity
+              <Pressable
                 onPress={handleContactEdit}
               >
                 {item?.picture && item?.picture !== 'null' ? (
@@ -172,11 +172,11 @@ const handlePhoneIcon = async () => {
                     labelStyle={styles.labelStyles}
                   />
                 )}
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             <View style={styles.contactDetailsView}>
-              {(item?.name || item?.first_name) && (
+              {(item?.name?.trim() || item?.first_name?.trim()) && (
                 <Text
                   style={[
                     CreateWoUiStyles.contactMainText(fontSize),
@@ -208,34 +208,26 @@ const handlePhoneIcon = async () => {
           {/* RIGHT: ICONS */}
           {communicationEnable && (
             <View style={styles.contactIconsView}>
-              {item?.telephone?.length ? (
-                <TouchableOpacity
-                  onPress={handlePhoneIcon}
-                >
-                  <PhoneIcon
+        {Boolean(item?.telephone?.length) && (
+                <Pressable onPress={handlePhoneIcon}>
+                   <PhoneIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
                     style={{ color: Colors.black, marginRight: 10 }}
                   />
-                </TouchableOpacity>
-              ) : (
-                <PhoneIcon
-                  style={{ color: '#F0F0F0', marginRight: 10 }}
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                />
+                </Pressable>
               )}
 
-              <TouchableOpacity
+              <Pressable
                 onPress={handleChatIcon}
               >
                 <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Modal, StyleSheet, TouchableOpacity, TouchableWithoutFeedback, View,Text } from "react-native";
+import { Modal, StyleSheet, TouchableWithoutFeedback, View,Text, Pressable } from "react-native";
 import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, JustifyContentProps, LettersSpacing, ModalPositions } from "../../utils/Values";
 import { CreateWoSaveDiscardStyles } from "../workorder/workorder/modals/CreateWoSaveDiscardStyles";
 
@@ -13,7 +13,7 @@ const EquipScanErrorModal = ({visible,closeModal})=>{
         transparent={true}
         propagateSwipe={true}
         visible={visible}>
-        <TouchableOpacity
+        <Pressable
           style={CreateWoSaveDiscardStyles.mainView}
           onPress={closeModal}>
           <View>
@@ -30,18 +30,18 @@ const EquipScanErrorModal = ({visible,closeModal})=>{
                 </View>
                 <View>
                   <View style={styles.buttons}>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.okButton}
                       onPress={closeModal}
                       activeOpacity={0.7}>
                       <Text style={styles.buttonText2(fontSize)}>OK</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
     )

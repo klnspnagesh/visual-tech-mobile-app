@@ -3,9 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
+  Pressable,
 } from 'react-native';
 import {CommunicationTypeModalStyle} from './CommunicationTypeModalStyle';
 import {
@@ -43,7 +43,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
 
   const renderStatusView = type =>
     type === ComType.COM_TYPE ? (
-      <TouchableOpacity key={type} onPress={() => closeModal()}>
+      <Pressable key={type} onPress={() => closeModal()}>
         <View style={CommunicationTypeModalStyle.comstatusView}>
           <Text style={CommunicationTypeModalStyle.comTypeStyle(fontSize)}>
             {type}
@@ -53,9 +53,9 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
             style={CommunicationTypeModalStyle.filterIcon(iconSize)}
           />
         </View>
-      </TouchableOpacity>
+      </Pressable>
     ) : (
-      <TouchableOpacity key={type} onPress={() => toggleTypeSelection(type)}>
+      <Pressable key={type} onPress={() => toggleTypeSelection(type)}>
         <View style={CommunicationTypeModalStyle.statusView}>
           <Text style={CommunicationTypeModalStyle.statusText(fontSize)}>
             {type}
@@ -71,7 +71,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
             style={CommunicationTypeModalStyle.statusIcon}
           />
         </View>
-      </TouchableOpacity>
+      </Pressable>
     );
 
   return (
@@ -81,7 +81,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
       transparent={true}
       visible={Visible}
       onRequestClose={closeModal}>
-      <TouchableOpacity
+      <Pressable
         style={CommunicationTypeModalStyle.container}
         onPress={closeModal}>
         <View style={CommunicationTypeModalStyle.mainView}>
@@ -102,7 +102,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
             </View>
           </TouchableWithoutFeedback>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };

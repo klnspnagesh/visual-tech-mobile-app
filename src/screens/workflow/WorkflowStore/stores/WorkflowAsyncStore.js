@@ -1,0 +1,288 @@
+// WorkflowAsyncStore.js
+import { create } from 'zustand';
+import { produce } from 'immer';
+import useWorkflowDataStore from "./WorkflowDataStore";
+import useWorkflowUIStore from "./WorkflowUIStore";
+
+import {
+  fetchNormalizedWorkflows,
+  fetchSingleNormalizedWorkflow,
+  fetchIncompleteNormalizedWorkflows,
+  fetchNonCompletedNormalizedWorkflows,
+  fetchSeriesChildrenNormalized,
+} from "../Services/workflowDbService";
+import { buildLineNumberMap, isNonEmptyArray, isNonEmptyObject, toFiniteNumber } from './StoreHelpers';
+
+const useWorkflowAsyncStore = create(() => ({
+
+  // ───────────────────────────
+  // MAIN FETCH
+  // ───────────────────────────
+  fetchWorkflows: async (sono) => {
+    const setUI = useWorkflowUIStore.getState();
+    const setData = useWorkflowDataStore.getState();
+
+    setUI.setLoading(true);
+    setUI.setInitialLoading(true);
+
+    try {
+      const { workflows, stepsById, stepsByWorkflowId } =
+        await fetchNormalizedWorkflows(sono);
+      setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
+    } catch (err) {
+      console.error("fetchWorkflows error", err);
+    } finally { 
+      setUI.setLoading(false);
+      setUI.setInitialLoading(false);
+    }
+  },
+
+
+  // ───────────────────────────
+  // BATCH UPDATE ADD/REMOVE/MERGE WORKFLOWS (NULL-SAFE)
+  // ───────────────────────────
+  batchUpdateWorkflows: async ({
+    sono,
+    newWorkflowIds = [],
+    preNotesEdit = {},
+    combinedLineData = [],
+    removeIds = []
+  }) => {
+    const dataStore = useWorkflowDataStore;
+    // const setUI = useWorkflowUIStore.getState();
+    try {
+      // --------------- FETCH (only if we have usable IDs) ----------------
+      let fetched = [];
+      if (isNonEmptyArray(newWorkflowIds)) {
+        const ids = newWorkflowIds
+          .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
+        if (ids.length > 0) {
+          fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id)));
+          // setUI.toggleNewSections(ids, { defaultCollapsed: true });
+        }
+      }
+
+      // --------------- MERGE FETCHED ----------------
+      const mergedWF = [];
+      const mergedStepsById = {};
+      const mergedStepsByWfId = {};
+
+      if (isNonEmptyArray(fetched)) {
+        for (const pack of fetched) {
+          if (!pack) continue;
+          const { workflows, stepsById, stepsByWorkflowId } = pack;
+          if (isNonEmptyArray(workflows) && workflows[0]) mergedWF.push(workflows[0]);
+          if (stepsById && typeof stepsById === 'object') Object.assign(mergedStepsById, stepsById);
+          if (stepsByWorkflowId && typeof stepsByWorkflowId === 'object') {
+            Object.assign(mergedStepsByWfId, stepsByWorkflowId);
+          }
+        }
+      }
+
+      // --------------- PRECOMPUTE HELPERS ----------------
+      const removeSet = isNonEmptyArray(removeIds)
+        ? new Set(
+          removeIds
+            .filter((id) => id !== null && id !== undefined)
+            .map((id) => toFiniteNumber(id))
+            .filter((n) => Number.isFinite(n))
+        )
+        : new Set();
+
+      const hasRemovals = removeSet.size > 0;
+      const hasAdds = isNonEmptyArray(mergedWF);
+      const hasStepMerges = isNonEmptyObject(mergedStepsById) || isNonEmptyObject(mergedStepsByWfId);
+      const hasNotesEdit = isNonEmptyObject(preNotesEdit);
+      const lineMap = buildLineNumberMap(combinedLineData);
+      const hasLineData = lineMap.size > 0;
+
+      // --------------- APPLY IN ONE STATE UPDATE ----------------
+      dataStore.setState(
+        produce((draft) => {
+          draft.workflows = draft.workflows || [];
+          draft.stepsById = draft.stepsById || {};
+          draft.stepsByWorkflowId = draft.stepsByWorkflowId || {};
+
+          // 1) REMOVE workflows and their steps (if requested)
+          if (hasRemovals) {
+            // remove workflows
+            draft.workflows = draft.workflows.filter((w) => {
+              const idNum = toFiniteNumber(w && w.work_order_workflow_id);
+              return !removeSet.has(idNum);
+            });
+
+            // remove steps linked to removed workflows
+            removeSet.forEach((idNum) => {
+              const wfIdStr = String(idNum);
+              const wfKey =
+                draft.stepsByWorkflowId[wfIdStr] !== undefined
+                  ? wfIdStr
+                  : (draft.stepsByWorkflowId[idNum] !== undefined ? idNum : null);
+
+              if (wfKey !== null) {
+                const stepIds = draft.stepsByWorkflowId[wfKey] || [];
+                stepIds.forEach((sid) => {
+                  delete draft.stepsById[sid];
+                });
+                delete draft.stepsByWorkflowId[wfKey];
+              }
+            });
+          }
+
+          // 2) ADD workflows (new ones only)
+          if (hasAdds) {
+            const existingIds = new Set(draft.workflows.map((w) => String(w.work_order_workflow_id)));
+            mergedWF.forEach((wf) => {
+              const wfIdStr = String(wf.work_order_workflow_id);
+              if (!existingIds.has(wfIdStr)) {
+                draft.workflows.push(wf);
+              }
+            });
+          }
+
+          // 3) MERGE steps
+          if (hasStepMerges) {
+            if (isNonEmptyObject(mergedStepsById)) {
+              Object.assign(draft.stepsById, mergedStepsById);
+            }
+            if (isNonEmptyObject(mergedStepsByWfId)) {
+              Object.assign(draft.stepsByWorkflowId, mergedStepsByWfId);
+            }
+          }
+
+          // 4) APPLY notes
+          if (hasNotesEdit) {
+            draft.workflows.forEach((wf) => {
+              const keyStr = String(wf.work_order_workflow_id);
+              // accept both string and numeric keys
+              const keyNumStr = Number.isFinite(Number(wf.work_order_workflow_id))
+                ? String(Number(wf.work_order_workflow_id))
+                : null;
+
+              const note = preNotesEdit[keyStr] ?? (keyNumStr ? preNotesEdit[keyNumStr] : undefined);
+              if (note !== undefined) {
+                wf.workflow_note = note;
+              }
+            });
+          }
+
+          // 5) APPLY line numbers
+          if (hasLineData) {
+            draft.workflows.forEach((wf) => {
+              const wfIdStr = String(wf.work_order_workflow_id);
+              const ln =
+                lineMap.get(wfIdStr) ??
+                (wf && wf.uuid_id ? lineMap.get(String(wf.uuid_id)) : undefined);
+
+              if (ln !== undefined) {
+                wf.line_number = ln;
+              }
+            });
+          }
+
+          // 6) REBUILD workflowsById (normalize keys to strings)
+          draft.workflowsById = Object.fromEntries(
+            draft.workflows.map((w) => [String(w.work_order_workflow_id), w])
+          );
+
+          // 7) PRECOMPUTE RENDER ORDER by line_number (stable tie-breaker)
+          const sorted = [...draft.workflows].sort((a, b) => {
+            const la = toFiniteNumber(a && a.line_number);
+            const lb = toFiniteNumber(b && b.line_number);
+            if (la !== lb) return la - lb;
+
+            const ida = toFiniteNumber(a && a.work_order_workflow_id);
+            const idb = toFiniteNumber(b && b.work_order_workflow_id);
+            if (ida !== idb) return ida - idb;
+
+            return String(a && a.work_order_workflow_id)
+              .localeCompare(String(b && b.work_order_workflow_id));
+          });
+
+        })
+      );
+    } catch (e) {
+      console.error('batchUpdateWorkflows error', e);
+    }
+  },
+
+
+  // ───────────────────────────
+  // LOAD SERIES CHILDREN
+  // ───────────────────────────
+  loadSeriesChildren: async (sono, parentStepId, workflowId, seriesNum, requiredOnly = true) => {
+    const dataStore = useWorkflowDataStore;
+
+    try {
+      const { newSteps, childIds } = await fetchSeriesChildrenNormalized(
+        sono, workflowId, seriesNum, requiredOnly, parentStepId
+      );
+
+      if (!childIds.length) return;
+
+      dataStore.setState(
+        produce(draft => {
+          const parent = draft.stepsById[parentStepId];
+          if (!parent) return;
+
+          const prev = parent.childrenIds || [];
+          const next = childIds;
+
+          const removed = prev.filter(id => !next.includes(id));
+
+          parent.childrenIds = next;
+
+          Object.assign(draft.stepsById, newSteps);
+
+          removed.forEach(id => delete draft.stepsById[id]);
+        })
+      );
+    } catch (e) {
+      console.error("loadSeriesChildren error", e);
+    }
+  },
+
+  // ───────────────────────────
+  // INCOMPLETE WORKFLOWS
+  // ───────────────────────────
+  fetchIncompleteWorkflowsSteps: async (sono, WorkflowId, stepComp, stepReq) => {
+    const setUI = useWorkflowUIStore.getState();
+    const setData = useWorkflowDataStore.getState();
+
+    setUI.setLoading(true);
+    setUI.setInitialLoading(true);
+
+    try {
+      const res = await fetchIncompleteNormalizedWorkflows(
+        sono, WorkflowId, stepComp, stepReq
+      );
+      setData.setWorkflows(res);
+    } finally {
+      setUI.setLoading(false);
+      setUI.setInitialLoading(false);
+    }
+  },
+
+  // ───────────────────────────
+  // NON-COMPLETED WORKFLOWS
+  // ───────────────────────────
+  fetchNonCompletedWorkflows: async (sono, stepReq, openFlag) => {
+    const setUI = useWorkflowUIStore.getState();
+    const setData = useWorkflowDataStore.getState();
+
+    setUI.setLoading(true);
+    setUI.setInitialLoading(true);
+
+    try {
+      const res = await fetchNonCompletedNormalizedWorkflows(
+        sono, stepReq, openFlag
+      );
+      setData.setWorkflows(res);
+    } finally {
+      setUI.setLoading(false);
+      setUI.setInitialLoading(false);
+    }
+  }
+}));
+
+export default useWorkflowAsyncStore;

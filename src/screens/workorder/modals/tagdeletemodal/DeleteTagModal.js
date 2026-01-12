@@ -5,7 +5,7 @@ import {
   Modal,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
+  Pressable
 } from 'react-native';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
@@ -56,8 +56,8 @@ const DeleteTagModal = ({
 
     if (res.success && action === 'workflow') {
       await handleDeleteTagModal();
-      await onHandleTagDeletePush(tagId);
-      await tagupdate(tagname);
+      await onHandleTagDeletePush(tagId, tagname?.workorder_workflow_id ?? tagname?.referenceId);
+      // await tagupdate(tagname);
       await deleteTagByIdLocal(tagId);
     } else {
       handleDeleteTagModal();
@@ -97,7 +97,7 @@ const DeleteTagModal = ({
                     </ScrollView>
 
                     <View style={WorkFlowModalStyles.buttons}>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.cancelButton}
                         onPress={handleDeleteTagModal}
                         activeOpacity={0.7}>
@@ -114,9 +114,9 @@ const DeleteTagModal = ({
                             height={iconSizeValue}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
 
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.saveButton}
                         onPress={DeleteTag}
                         activeOpacity={0.7}>
@@ -133,7 +133,7 @@ const DeleteTagModal = ({
                             height={iconSizeValue}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>

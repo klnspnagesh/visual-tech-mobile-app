@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   Linking,
   StyleSheet,
@@ -59,7 +59,7 @@ const TechnicianModal = ({...props}) => {
       onRequestClose={props.props}
       propagateSwipe={true}
       visible={props.props3}>
-      <TouchableOpacity
+      <Pressable
         style={CustomerModalStyles.mainView}
         onPress={props.props}>
         <View style={{width: '100%'}}>
@@ -81,13 +81,13 @@ const TechnicianModal = ({...props}) => {
                         text={props.technicianName}
                       />
                     </View>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={props.props}>
                         <CloseIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                   </View>
                 </View>
                 <View
@@ -96,7 +96,7 @@ const TechnicianModal = ({...props}) => {
                     justifyContent: 'center',
                     marginTop: 5,
                   }}>
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       Linking.openURL(`tel:${props.Phone}`);
                     }}>
@@ -139,12 +139,12 @@ const TechnicianModal = ({...props}) => {
                         style={{marginLeft: 5}}
                       />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 
                   {props.techItem.length === 1 ? (
                     ''
                   ) : (
-                    <TouchableOpacity onPress={props.deleteTechFormDetails}>
+                    <Pressable onPress={props.deleteTechFormDetails}>
                       <View
                         style={{
                           height: 30,
@@ -177,14 +177,14 @@ const TechnicianModal = ({...props}) => {
                           style={{marginLeft: 8}}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
                 </View>
               </View>
             </View>
           </TouchableWithoutFeedback>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 };

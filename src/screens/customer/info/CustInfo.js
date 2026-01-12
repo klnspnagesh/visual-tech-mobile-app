@@ -17,6 +17,7 @@ import {
   PREFERENCES,
   getCountryCodeFromName,
   ContactDisplayFields,
+  BOTTOM_TAB_NAVIGATION,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -73,7 +74,7 @@ import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
-const CustInfo = ({ route, navigation, data }) => {
+const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
@@ -100,7 +101,7 @@ const CustInfo = ({ route, navigation, data }) => {
   const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [serviceId, setServiceId] = React.useState('');
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [equipTags, setEquipTags] = React.useState(data?.tags || []);
+  const [equipTags, setEquipTags] = React.useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
@@ -664,7 +665,15 @@ const fetchFormattedPhone = async (contactList) => {
   throw new Error('Unable to make phone call');
 }
 };
-
+const navigateToCommuncation = () => {
+        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+          screen: Strings.COMMUNICATION,
+          params: {
+            ConArr: [],
+            sono: sono,
+          },
+        })
+  }
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -739,6 +748,7 @@ const fetchFormattedPhone = async (contactList) => {
                         )}
                         {communicationEnable === true && (
                           <Pressable style={{ marginRight: 3 }}
+                           onPress={navigateToCommuncation}
                              hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
                             <View style={styles.imageicons}>
                               <ChatIcon
@@ -890,10 +900,7 @@ const fetchFormattedPhone = async (contactList) => {
                           <TagItems
                             key={it.id}
                             it={it}
-                            item={data}
-                            handlerClick={handlerClick}
                             handlerLongClick={handlerLongClick}
-                            isEquipmentTag={true}
                           />
                         ))}
                       </View>
@@ -1127,7 +1134,7 @@ const fetchFormattedPhone = async (contactList) => {
               tagupdate={value => tagUpdated(value)}
             />
 
-            <CreateContactModal
+            {(createContactModal || editContactModal) && <CreateContactModal
               handleModalContact={() => {
                 setCreateContactModal(false);
                 setEditContactModal(false);
@@ -1138,7 +1145,7 @@ const fetchFormattedPhone = async (contactList) => {
               editContactModal={editContactModal}
               editData={editData}
               navigation={navigation}
-            />
+            />}
 
             <ColorModal
               handlecolorModal={() => setColorModalVisible(false)}

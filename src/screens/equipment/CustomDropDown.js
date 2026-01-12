@@ -4,8 +4,8 @@ import {
   Text,
   TextInput,
   FlatList,
-  TouchableOpacity,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -33,7 +33,7 @@ const CustomDropdown = ({
 
   return (
     <View style={[style, {position: 'relative'}]}>
-      <TouchableOpacity
+      <Pressable
         style={styles.dropdownHeader}
         onPress={() => setIsOpen(!isOpen)}>
         <Text style={value ? selectedTextStyle : placeholderStyle}>
@@ -41,7 +41,7 @@ const CustomDropdown = ({
         </Text>
         {/* Uncomment if you want to add an icon */}
         <Icon name={isOpen ? 'arrow-up' : 'arrow-down'} style={iconStyle} />
-      </TouchableOpacity>
+      </Pressable>
 
       {isOpen && (
         <View style={styles.dropdownContainer}>
@@ -56,14 +56,14 @@ const CustomDropdown = ({
             nestedScrollEnabled={true}
             keyExtractor={item => item[valueField]}
             renderItem={({item}) => (
-              <TouchableOpacity
+              <Pressable
                 style={styles.listItem}
                 onPress={() => {
                   onChange(item);
                   setIsOpen(false);
                 }}>
                 {renderItem(item)}
-              </TouchableOpacity>
+              </Pressable>
             )}
           />
         </View>

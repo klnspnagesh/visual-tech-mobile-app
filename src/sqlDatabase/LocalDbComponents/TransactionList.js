@@ -2,15 +2,15 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   useWindowDimensions,
   ScrollView,
   Alert,
   Platform,
   PermissionsAndroid,
+  Pressable
 } from 'react-native';
 import React, {useState, useMemo} from 'react';
-import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
+import {FontsFamily, FontsValues} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import JSONTree from 'react-native-json-tree';
@@ -203,7 +203,7 @@ const requestStoragePermission = async () => {
 
   return (
     <View style={containerStyle}>
-      <TouchableOpacity onPress={handleToggleExpand}>
+      <Pressable onPress={handleToggleExpand}>
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
           <Text style={styles.titleText}>
             {item?.server_id} /{' '}
@@ -219,11 +219,11 @@ const requestStoragePermission = async () => {
           </Text>
 
           <View style={{flexDirection: 'row'}}>
-            <TouchableOpacity
+            <Pressable
               onPress={handleCopy}
               style={{marginRight: 10, marginTop: 4}}>
               <Icon name="copy-outline" size={22} color={Colors.black} />
-            </TouchableOpacity>
+            </Pressable>
             {/* <TouchableOpacity onPress={handleExportCSV} style={{marginTop: 4}}>
               <Icon name="download-outline" size={22} color={Colors.black} />
             </TouchableOpacity> */}
@@ -256,7 +256,7 @@ const requestStoragePermission = async () => {
           <Text style={styles.labelText}>Table Name : </Text>
           <Text style={styles.valueText}>{item?.table_name}</Text>
         </View>
-      </TouchableOpacity>
+      </Pressable>
       {expanded && (
         <View style={{marginTop: 10, flex: 1}}>
           <ScrollView

@@ -1,0 +1,328 @@
+import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
+import React, { useState, useCallback} from 'react'
+import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
+import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT } from '../../../../utils/constants';
+import EquipmentCard from '../../../equipment/components/EquipmentCard';
+import { WorkFlowStyles } from '../../WorkFlowStyles';
+import { useFontSize } from '../../../../components/FontSizeContext';
+import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
+import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
+import { WorkflowsTestIds } from '../../../../utils/AutomationTestId';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import TagItems from '../../../workorder/workorder/tags/TagItems';
+import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
+import ColorModal from '../../../workorderdetails/ColorModal';
+import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
+import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import { getSpecificWfStepByStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+
+
+const SectionHeaderItems = ({
+    workflowHeaderRouteParams,
+    sono,
+    sectionWfId,
+    navigation,
+}) => {
+    const section = sectionWfId ? useWorkflowDataStore(
+        state => state.workflowsById[sectionWfId]
+    ) : null;
+    const { fontSize } = useFontSize();
+    const { setWorkOrderList } = useTabData();
+    const statusData = useWorkflowUIStore(state => state.statusData);
+    const isCollapsed = useWorkflowUIStore(
+        state => state.collapsedSections[sectionWfId]
+    );
+    const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
+
+    const [DeleteTag, SetDeleteTag] = useState({});
+    const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
+    const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
+    const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+    const [serviceId, setServiceId] = React.useState('');
+
+
+    
+    /* <=== EXPANSION SECTION START ===================================>*/
+    const handleOpenCloseWorkFlows = useCallback(async (id) => {
+        const savedState = await getUserFromStorageAsync(
+            'WORKFLOW_SCROLL_POSITIONS',
+        );
+        let handleHeaderData;
+        if (savedState) {
+            if (Object.hasOwn(savedState, workflowHeaderRouteParams?.sono)) {
+                handleHeaderData = {
+                    ...savedState,
+                    [workflowHeaderRouteParams?.sono]: {
+                        ...savedState?.[workflowHeaderRouteParams?.sono],
+                        [id]: !savedState?.[workflowHeaderRouteParams?.sono][id],
+                    },
+                };
+            } else {
+                handleHeaderData = {
+                    ...savedState,
+                    [workflowHeaderRouteParams?.sono]: {
+                        [id]: true,
+                    },
+                };
+            }
+        } else {
+            handleHeaderData = { [workflowHeaderRouteParams?.sono]: { [id]: true } };
+        }
+
+        await saveUserInLocalStorageAsync(
+            handleHeaderData,
+            'WORKFLOW_SCROLL_POSITIONS',
+        );
+    }, [workflowHeaderRouteParams?.sono]);
+
+    const headerExpandHandler = useCallback((id) => {
+        toggleSection(id);
+    }, [toggleSection]);
+
+    /* <-------- EXPANSION SECTION END -------------------------->*/
+
+    /* <=== EQUIP SECTION START ===================================>*/
+
+    const completeStepLevel = useCallback(async (specificStep, flag) => {
+        try {
+            const { updateStep } = useWorkflowDataStore.getState();
+            await updateStepComplete(specificStep.workorder_step_id, flag);
+            updateStep(specificStep.workorder_step_id, specificStep);
+            await processWorkflowCompletion({
+                specificStep,
+                sono,
+            });
+        } catch (error) {
+            console.error("Error in completeStepLevel:", error);
+        }
+    }, []);
+
+    const equipmentUpdate = useCallback(
+    async (equipId, woWfId, workflowSteps) => {
+        if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
+            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            return;
+        }
+
+        const stepObjects = await workflowSteps.reduce(async (acc, step) => {
+            const stepData = await getSpecificWfStepByStepId(sono, woWfId, step?.work_order_workflow_step_id)
+            if (stepData) {
+                acc.push({ ...stepData, step_complete: 0 });
+            }
+            return acc;
+        }, []);
+        if (stepObjects.length === 0) {
+            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            return;
+        } else {
+            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+        }
+        await Promise.all(
+            stepObjects.map(step =>
+                completeStepLevel(step, true)
+            )
+        );
+    },
+    [setWorkOrderList, completeStepLevel]
+);
+
+
+    /* <-------- EQUIP SECTION END -------------------------->*/
+
+
+
+    /* <=== TagModal SECTION START ===================================>*/
+    const tagHandler = useCallback((work_order_workflow_id) => {
+        setColorModalVisible(true);
+        setServiceId(sono);
+        setWorkorderworkflowId(work_order_workflow_id);
+    }, [sono])
+
+
+    const handleClearAction = useCallback(() => {
+        setServiceId('');
+        setWorkorderworkflowId('');
+  }, [])
+
+    const handleNewTagPush = useCallback((tag) => {
+        const updateWorkflowArray  = useWorkflowDataStore.getState().updateWorkflowArray;
+        updateWorkflowArray(Number(workorderworkflowId), "tags", (tags) => {
+            const tagExisted = tags.some(i => i?.tag_id === tag?.id);
+            return tagExisted ? tags : [...tags, tag];
+        });
+
+        setWorkorderworkflowId('');
+    }, [workorderworkflowId]);
+
+
+    const handlerLongClick = useCallback((tag) => {
+        setDeleteTagModalVisible(true);
+        SetDeleteTag(tag);
+    }, [DeleteTag])
+
+    const handleTagDeletePush = useCallback((tagId, woWfId) => {
+        const { updateWorkflowArray } = useWorkflowDataStore.getState();
+
+        updateWorkflowArray(woWfId, "tags", (tags) =>
+            tags.filter(tag => Number(tag.id) !== Number(tagId))
+        );
+    }, []);
+
+
+    /* <-------- TagModal SECTION END -------------------------->*/
+    return (
+        <View
+            style={styles.sectionHeaderContainerStyles(
+                isCollapsed,
+            )}>
+            <SectionHeaderMainRow
+                section={section}
+                sectionWfId={sectionWfId}
+                workflowHeaderRouteParams={workflowHeaderRouteParams}
+                headerExpandHandler={headerExpandHandler}
+                completeStepLevel={completeStepLevel}
+                navigation={navigation}
+                sono={sono}
+                statusData={statusData}
+            />
+
+            <View style={WorkFlowStyles.workorderLabelView}>
+                <View>
+                    <Text style={WorkFlowStyles.labelText(fontSize)}>
+                        {section?.workflow_note}
+                    </Text>
+                </View>
+                <View
+                    pointerEvents={
+                        statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
+                    }
+                    style={WorkFlowStyles.addTagView}>
+                    <View style={WorkFlowStyles.addTagsecondView}>
+                        <Pressable
+                            testID={WorkflowsTestIds.wfTagAddButton}
+                            onPress={() => tagHandler(section?.work_order_workflow_id)}>
+                            <View style={WorkFlowStyles.descTag}>
+                                <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
+
+                                <EditPlusIcon
+                                    width={15}
+                                    height={15}
+                                    style={styles.editPlusIcon}
+                                />
+                            </View>
+                        </Pressable>
+                    </View>
+                </View>
+            </View>
+            <View
+                pointerEvents={
+                    statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
+                }>
+                <View style={WorkFlowStyles.tagsView}>
+                    <View
+                        style={styles.flexRowWrap}>
+                        {section?.tags?.length > 0 && section?.tags?.map((it, i) => (
+                            <TagItems
+                                key={i}
+                                it={it}
+                                handlerLongClick={handlerLongClick}
+                            />
+                        ))}
+                    </View>
+                </View>
+            </View>
+            <View style={styles.paddingH8}>
+                {section?.Equipments?.length > 0 && (
+                    <EquipmentCard
+                        key={section?.Equipments[0]?.equipment_id}
+                        item={section?.Equipments[0]}
+                        section={section}
+                        navigation={navigation}
+                        route={{params: workflowHeaderRouteParams, pageName: 'workflows' }}
+                        equipmentUpdate={equipmentUpdate}
+                        referencetype={'workflows'}
+                        work_order_workflow_id={section?.work_order_workflow_id}
+                        deleteProp={equipmentDeleteProp?.workflow}
+                    />
+                )}
+            </View>
+
+
+            {DeleteTagModalVisible && (<DeleteTagModal
+                handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+                handleDeleteTagCloseModal={DeleteTagModalVisible}
+                tagname={DeleteTag}
+                onHandleTagDeletePush={handleTagDeletePush}
+                action={'workflow'}
+            />)}
+
+            {ColorModalVisible && (<ColorModal
+                handlecolorModal={() => setColorModalVisible(false)}
+                handleCloseModal={ColorModalVisible}
+                serviceId={serviceId}
+                equipmentId={''}
+                workflowId={workorderworkflowId}
+                onNewTagPush={handleNewTagPush}
+                workorderworkflowId={workorderworkflowId}
+                // onNewTagPushWorkFlow={handleNewTagPush}
+                handleClearAction={handleClearAction}
+                referenceType={notesTagsTypes.work_order_work_flow}
+                workflowTag={true}
+            />)}
+        </View>
+    )
+}
+
+export default React.memo(SectionHeaderItems)
+
+
+const styles = StyleSheet.create({
+    addequipmentimg: { paddingRight: 10 },
+    addquipment: { marginTop: 2, flexDirection: 'row', alignItems: 'center', right: 9 },
+
+    sectionHeaderContainerStyles: flag => ({
+        backgroundColor: '#fff',
+        elevation: 4,
+        margin: 4,
+        marginTop: 0,
+        marginBottom: flag ? 0 : 8,
+        padding: Platform.OS === 'ios' ? 0 : 4,
+        borderRadius: 8,
+        borderColor: '#c9c9c9',
+        borderWidth: flag ? 1 : 0,
+        borderBottomWidth: flag ? 0 : 1,
+        borderBottomLeftRadius: flag ? 0 : 8,
+        borderBottomRightRadius: flag ? 0 : 8,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+            },
+        }),
+    }),
+    justifyAlignCenter: {
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    orientationBasedWidth: (orientation) => ({
+        width:
+            orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 75) / 100
+                : (WINDOWHEIGHT * 32) / 100,
+        flexDirection: FlexProps.COLUMN
+    }),
+    editPlusIcon: { color: 'black', marginLeft: 3 },
+    flexRowWrap: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        padding: 3,
+    },
+    flexRow: { flexDirection: FlexProps.DIRECTIONROW },
+
+});

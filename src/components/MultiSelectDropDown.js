@@ -6,7 +6,6 @@ import {
   TextInput,
   StyleSheet,
   Keyboard,
-  TouchableOpacity,
   Pressable,
   useWindowDimensions,
   Platform,
@@ -24,6 +23,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import CloseMainIcon from '../assets/Images/CloseMain.svg';
 import SaveIcon from '../assets/Images/save.svg';
+import { HandleModeChange } from '../utils/OrientationChange';
+import { Varaitions } from '../utils/constants';
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
     return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
@@ -68,6 +69,7 @@ const MultiSelectDropDown = forwardRef(
     const [selectedItems, setSelectedItems] = useState([]);
     const [savedSelectedItems, setSavedSelectedItems] = useState([]);
     const iconSizeValue = increaseIconSize(20, iconSize);
+      const orientation = HandleModeChange();
 
 
 
@@ -176,9 +178,10 @@ const MultiSelectDropDown = forwardRef(
           </Text>
         )}
         <Pressable
-          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
+          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled,orientation)}
           onPress={dropDownHandler}
           disabled={handleDropdown ? false : pointerEvents}
+         
         >
           <TextInput
             onLayout={onLayout}
@@ -209,12 +212,13 @@ const MultiSelectDropDown = forwardRef(
           <Pressable
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
-            style={{ marginRight: 10 }}
+             style={{paddingRight:orientation === Varaitions.LANDSCAPE ? 8 : 4}}
           >
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
               size={increaseFontSize(IconSizes.VERYSMALL, iconSize)}
+ 
             />
           </Pressable>
         </Pressable>
@@ -234,7 +238,7 @@ const MultiSelectDropDown = forwardRef(
                   ? selectedItems.some(i => i[dropdownIdLabel] === item[dropdownIdLabel])
                   : false;
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     style={[
                       styles.dropdownItem,
                       { flexDirection: 'row', alignItems: 'center' },
@@ -267,7 +271,7 @@ const MultiSelectDropDown = forwardRef(
                       </Text>
                       {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               }}
               keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
@@ -281,7 +285,7 @@ const MultiSelectDropDown = forwardRef(
 
 
             <View style={styles.bottomFixedContainer}>
-              <TouchableOpacity
+              <Pressable
                 style={[styles.bottomButton]}
                 onPress={() => {
                   setSelectedItems(savedSelectedItems);
@@ -298,9 +302,9 @@ const MultiSelectDropDown = forwardRef(
                   <Text style={styles.bottomButtonText}>Cancel</Text>
                   <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
-              <TouchableOpacity
+              <Pressable
                 style={[styles.bottomButton]}
                 onPress={() => {
                   setSavedSelectedItems(selectedItems);
@@ -314,7 +318,7 @@ const MultiSelectDropDown = forwardRef(
                   <Text style={styles.bottomButtonText}>Save</Text>
                   <SaveIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         )}
@@ -339,18 +343,18 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
-  textInputContainer: (isHighlight, handleDropdown, isDisabled) => ({
+  textInputContainer: (isHighlight, handleDropdown, isDisabled,orientation) => ({
+   
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
-    paddingHorizontal: 4,
+paddingHorizontal:4,
     backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
-    // height: 36,
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
@@ -358,6 +362,7 @@ const styles = StyleSheet.create({
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center',
     paddingVertical: Platform.OS === 'ios' ? 6 : 4,
+    minHeight:36
   }),
 
   dropdownItem: {

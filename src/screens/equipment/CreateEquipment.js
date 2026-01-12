@@ -56,7 +56,7 @@ const CreateEquipment = ({ route, navigation }) => {
   const [showGalleryModal, setShowGalleryModal] = useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
-  const { setworkflows, setWorkOrderList } = useTabData();
+  const { setWorkOrderList } = useTabData();
   const hasEditedRef = useRef(false);
 const [scrollToTop, setScrollToTop] = useState(null);
  
@@ -251,12 +251,10 @@ const [scrollToTop, setScrollToTop] = useState(null);
 
           // --- Create Equipment Workflow ---
           await createWorkflowEquipFun(
-            setworkflows,
             setWorkOrderList,
             work_order_workflow_id,
             item,
-            sono,
-            internetConnection,
+            sono
           );
 
           // --- Handle Duplicate Equipment Tags ---

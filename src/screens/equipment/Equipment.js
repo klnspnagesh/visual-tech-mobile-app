@@ -12,7 +12,6 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  TouchableOpacity,
 } from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -369,9 +368,9 @@ const closeSyncErrorModal = () => {
         <View>
           <View style={styles.threeViews}>
             <View style={styles.backButtonView}>
-              <TouchableOpacity onPress={handleBackButton}>
+              <Pressable onPress={handleBackButton}  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <ArrowIcon width={28} height={28} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             {!isConnected && <CommonSyncIcon
@@ -415,7 +414,7 @@ const closeSyncErrorModal = () => {
             </View>
           </View>
           <View style={styles.eqinfoDetails}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 const params = route?.route?.params || route?.params;
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -438,7 +437,7 @@ const closeSyncErrorModal = () => {
                   route?.params?.custName ||
                   route?.params?.customerName}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
           <View style={[styles.bottomLine]} />
         </View>

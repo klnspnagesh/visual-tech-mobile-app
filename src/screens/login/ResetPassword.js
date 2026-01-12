@@ -2,10 +2,10 @@ import React, {useRef} from 'react';
 import {
   View,
   StatusBar,
-  TouchableOpacity,
   Alert,
   ActivityIndicator,
   Platform,
+  Pressable
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -30,6 +30,7 @@ import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabas
 import RNFetchBlob from 'rn-fetch-blob';
 import PasswordSyncModal from './PasswordSyncModal';
 import RNFS from 'react-native-fs';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -51,6 +52,8 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const [techEmailId, setTechEmailId] = React.useState('');
   const [changePWDpage, setCHnagePWDpage] = React.useState(false);
   const [isTrainingModalVisible, setIsTrainingModalVisible] = React.useState(false);
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [isSyncing, setIsSyncing] = React.useState(false);
 
   const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
@@ -101,7 +104,11 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
     const {newName} = userVerifyRef.current;
     const TechEmail = await getUserFromStorageAsync(Strings.TECHEMAIL);
     setTechEmailId(TechEmail);
-
+    if (!TechEmail?.trim()) {
+      setShowMessage('Please setup user email in order to continue');
+      setMessageModalVisible(true);
+      return;
+    }
     if (!newName?.trim() && !TechEmail?.trim()) {
       setisValid(true);
       return;
@@ -269,10 +276,10 @@ const isWeakPassword = (password) => {
 
       if (response?.authResponse?.success) {
         // Clear password fields and close reset pin modal on success
-        handleClearPassword();
-        handleHideResetPin();
-        await handleEnabledTraining(false);
-        handleLogout();
+        setShowMessage('Password reset complete. Please sign in using your new password.');
+        setMessageModalVisible(true);
+        setNewPassword('');
+        setConfirmPassword('');
       }
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
@@ -281,6 +288,20 @@ const isWeakPassword = (password) => {
       setIsSyncing(false);
       setIsTrainingModalVisible(false);
     }
+  };
+
+  const closeShowMessageModalAndNavigate = async () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+    handleClearPassword();
+    handleHideResetPin();
+    await handleEnabledTraining(false);
+    handleLogout();
+  };
+
+  const justCloseMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
   };
 
   const handleLogout = async () => {
@@ -302,7 +323,7 @@ const isWeakPassword = (password) => {
 
   const renderCancel = () => {
     return (
-      <TouchableOpacity
+      <Pressable
         onPress={() => {
           try {
             SubNavigation({
@@ -316,7 +337,7 @@ const isWeakPassword = (password) => {
           txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
           text={Strings.CANCEL}
         />
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
@@ -379,6 +400,13 @@ const isWeakPassword = (password) => {
             )}
           </View>
         </View>
+        <ShowMessageModal
+          handleMessageModal={justCloseMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
       </>
     );
   };
@@ -451,6 +479,13 @@ const isWeakPassword = (password) => {
             onConfirm={handleChangePassword}
             isSyncing={isSyncing}
           />
+          <ShowMessageModal
+          handleMessageModal={closeShowMessageModalAndNavigate}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
         </View>
       </>
     );

@@ -1,13 +1,11 @@
-import {Text, TouchableOpacity, View} from 'react-native';
+import {Pressable, Text, View} from 'react-native';
 import React from 'react';
-import CustomButton from '../../../../components/atoms/CustomButton';
 import {EquipmentFilterStyles} from './EquipmentFilterStyles';
 import {EquipmentFilters_values} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import SortIcon from '../../../../assets/Images/SortList.svg';
 
-const FilterImg = '../../../../assets/Images/FilterStatus.jpg';
 
 const EquipmentFilters = ({
   handleWOnumberfilter,
@@ -33,7 +31,7 @@ const EquipmentFilters = ({
   };
   return (
     <View style={EquipmentFilterStyles.container(orientation)}>
-       <TouchableOpacity
+       <Pressable
         style={EquipmentFilterStyles.filterViewWono}
         onPress={() => handleWONfilter(serNobool)}
       >
@@ -43,9 +41,9 @@ const EquipmentFilters = ({
           </Text>
           <SortIcon width={24} height={24} />
         </View>
-      </TouchableOpacity>
+      </Pressable>
  
-      <TouchableOpacity
+      <Pressable
         style={EquipmentFilterStyles.filterViewWono}
         onPress={() => handleModelfilter(eqtypebool)}
       >
@@ -55,9 +53,9 @@ const EquipmentFilters = ({
           </Text>
            <SortIcon width={24} height={24} />
         </View>
-      </TouchableOpacity>
+      </Pressable>
  
-      <TouchableOpacity
+      <Pressable
         style={EquipmentFilterStyles.filterViewWono}
         onPress={() => handleEqTypeFilter(eqmodalbool)}
       >
@@ -67,7 +65,7 @@ const EquipmentFilters = ({
           </Text>
            <SortIcon width={24} height={24} />
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };

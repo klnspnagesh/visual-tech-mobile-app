@@ -1,5 +1,5 @@
 import React from 'react';
-import {View,Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View,Text, StyleSheet, Pressable} from 'react-native';
 import Strings from '../../../utils/Strings';
 import {
   FlexProps,
@@ -39,7 +39,7 @@ const AdditionalFields = ({
       isExpanded={!additionalFields}
       onToggle={isExpanded => setAdditionalFields(isExpanded)}>
       <CollapseHeader>
-        {filteredAdditionaFields?.length > 0 && (<TouchableOpacity
+        {filteredAdditionaFields?.length > 0 && (<Pressable
           onPress={() => funExpand(Strings.ADDITIONAL_FIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -70,7 +70,7 @@ const AdditionalFields = ({
               </View>
             </View>
           </View>
-        </TouchableOpacity>)}
+        </Pressable>)}
       </CollapseHeader>
       <CollapseBody>
         {additionalFieldsRes?.map((field, index) => (

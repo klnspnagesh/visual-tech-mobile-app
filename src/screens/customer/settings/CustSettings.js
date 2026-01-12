@@ -4,7 +4,7 @@ import {
   StyleSheet,
   Text,
   ScrollView,
-  TouchableOpacity,
+  Pressable
 } from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
@@ -36,7 +36,7 @@ import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
-const CustSettings = ({route, navigation, data}) => {
+const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [loading, setLoading] = React.useState(false);
@@ -170,7 +170,7 @@ const CustSettings = ({route, navigation, data}) => {
               </Text>
             ) : (
               customerWorkOrders?.map((item, index) => (
-                <TouchableOpacity
+                <Pressable
                   key={item.id}
                   style={[styles.centeredView]}
                   onPress={() => {
@@ -226,7 +226,7 @@ const CustSettings = ({route, navigation, data}) => {
                       </View>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ))
             )}
           </View>
