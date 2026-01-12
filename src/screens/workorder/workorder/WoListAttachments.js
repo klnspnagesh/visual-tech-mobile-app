@@ -203,7 +203,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     setImageindex(activeIndex);
     const nextValidIndex = galleryAttachments.findIndex((item, index) =>
       index >= activeIndex &&
-      (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/'))
+      (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/') || item.file_type?.startsWith('audio/'))
     );
     if (nextValidIndex !== -1) {
       const selectedAttachment = galleryAttachments[nextValidIndex];
