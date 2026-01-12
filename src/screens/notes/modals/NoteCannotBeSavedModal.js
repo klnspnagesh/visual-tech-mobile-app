@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
 } from 'react-native';
@@ -29,7 +28,7 @@ const NoteCannotBeSavedModal = ({...props}) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <TouchableOpacity
+        <Pressable
           style={NoteCannotBeSavedModalStyles.mainView}
           onPress={props.props}>
           <View>
@@ -43,7 +42,7 @@ const NoteCannotBeSavedModal = ({...props}) => {
                       )}
                       text={Strings.NOTECANNOTBESAVED}
                     />
-                    <TouchableOpacity onPress={props.props}>
+                    <Pressable onPress={props.props}>
                       <View>
                         <Image
                           source={require('../../../assets/Images/CloseOverlay.png')}
@@ -53,7 +52,7 @@ const NoteCannotBeSavedModal = ({...props}) => {
                           }}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
 
@@ -83,7 +82,7 @@ const NoteCannotBeSavedModal = ({...props}) => {
                 <View>
                   <View style={NoteCannotBeSavedModalStyles.iconTop}>
                     <View style={NoteCannotBeSavedModalStyles.button1}>
-                      <TouchableOpacity
+                      <Pressable
                       >
                         <View
                           style={NoteCannotBeSavedModalStyles.buttonDiscard}>
@@ -99,8 +98,8 @@ const NoteCannotBeSavedModal = ({...props}) => {
                             style={NoteCannotBeSavedModalStyles.icon2}
                           />
                         </View>
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={props.props}>
+                      </Pressable>
+                      <Pressable onPress={props.props}>
                         <View style={NoteCannotBeSavedModalStyles.buttonReturn}>
                           <Text
                             style={NoteCannotBeSavedModalStyles.buttonReturnText(
@@ -114,14 +113,14 @@ const NoteCannotBeSavedModal = ({...props}) => {
                             style={NoteCannotBeSavedModalStyles.icon1}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

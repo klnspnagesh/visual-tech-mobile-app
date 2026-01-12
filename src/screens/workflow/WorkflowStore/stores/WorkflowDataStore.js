@@ -165,6 +165,22 @@ const useWorkflowDataStore = create((set, get) => ({
                 wf[key] = fn(safeArray);
             })
         ),
+    updateMainWorkflowArray: (workflowId, key, fn) =>
+        set(
+            produce(draft => {
+                const wf = draft.workflows[draft.workflows.findIndex(wf => wf.work_order_workflow_id === workflowId)];
+                if (!wf) return;
+
+                // Convert draft proxy to plain JS
+                const safeArray = Array.isArray(wf[key])
+                    ? [...(original(wf[key]) || [])]
+                    : [];
+
+                // Run your updater & write back into draft
+                wf[key] = fn(safeArray);
+                draft.workflowsById[workflowId] = wf;
+            })
+        ),
 
     deleteWorkflow: (workflowId) =>
         set(produce(draft => {

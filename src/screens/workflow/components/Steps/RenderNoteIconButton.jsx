@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useCallback } from "react";
-import { View, TouchableOpacity, StyleSheet, Pressable } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
 import { increaseIconSize } from "../../../../utils/Values";

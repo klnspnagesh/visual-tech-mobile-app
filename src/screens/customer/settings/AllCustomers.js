@@ -6,6 +6,7 @@ import {
   Alert,
   FlatList,
   Pressable,
+  Platform,
 } from 'react-native';
 import {
   increaseFontSize,
@@ -145,12 +146,12 @@ useEffect(() => {
   };
 
 const getCustomerOnSearch = async value => {
-  if (!value) return;
+  if (!value || !value.trim()) return;
+
   setCustSearchLoad(true);
   setPageNo(1);
-  
-  // const res = await getAllCustomersList(value, 1, PAGE_SIZE);
-  const res = await getAllCustomersSearch(
+
+ const res = await getAllCustomersSearch(
     value,
     searchType,
     1,
@@ -159,7 +160,11 @@ const getCustomerOnSearch = async value => {
   setFilteredCustomerList(res?.data || []);
   setHasMore(res?.count >= PAGE_SIZE);
   setCustSearchLoad(false);
+
 };
+
+
+
 
 const loadMoreCustomers = async () => {
   if (loadingMore) return;
@@ -201,14 +206,19 @@ const loadMoreCustomers = async () => {
     async item => {
       // setLoading(true);
       setOnCustomerPress(true);
+      let updated_customer;
+      if(isConnected){
       const custResponse = await customerInsertInLocalServer(item);
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-      const updated_customer = {
+      updated_customer = {
         ...item,
         customer_id: custResponse?.customer_id,
         interface_number: custResponse?.interface_number,
         contact_id: custResponse?.contact_id,
         sponsor_id: loggedInSponsor
+      }
+    }else{
+      updated_customer = item;
       }
       const exists = await customerExistorNot(updated_customer);
       await insertOneCustomerOnSelect(updated_customer);
@@ -429,42 +439,48 @@ const loadMoreCustomers = async () => {
 
       <View style={styles.blueLine} />
 
-      <View style={styles.searchView}>
-        <Search
-          onChangeText={handleSearchChange}
-          placeholder={getSearchPlaceholder()}
-          width={'74%'}
-          height={SearchDimensions.HEIGHT}
-          inputStyle={styles.searchInputStyle}
-          borderBottomWidth={3}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-          borderWidth={1}
-          backgroundColor={Colors.white}
-          borderColor={Colors.gray4}
-          iconColor={Colors.iconColor}
-          automationTestId={WorkOrderTestIds.allCustSearchInput}
-        />
+   <View style={styles.searchView}>
+  {/* Search input - should EXPAND */}
+  <View style={styles.searchInputWrapper}>
+    <Search
+      onChangeText={handleSearchChange}
+      placeholder={getSearchPlaceholder()}
+      width={'100%'}
+      height={SearchDimensions.HEIGHT}
+      inputStyle={styles.searchInputStyle}
+      borderBottomWidth={3}
+      borderBottomColor={Colors.shadowColor}
+      isIconVisible={true}
+      borderWidth={1}
+      backgroundColor={Colors.white}
+      borderColor={Colors.gray4}
+      iconColor={Colors.iconColor}
+      automationTestId={WorkOrderTestIds.allCustSearchInput}
+    />
+  </View>
 
-        <View style={{ justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3 }}>
-          <Pressable onPress={openSearchModal}>
-            <Icon name="options-outline" size={26} color={Colors.black} />
-          </Pressable>
-        </View>
+  {/* Filter icon */}
+  <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
+    <Icon name="options-outline" size={26} color={Colors.black} />
+  
+  </Pressable>
 
-        <Pressable testID={WorkOrderTestIds.allCustSearchButton} onPress={()=>getCustomerOnSearch(searchTerm)} disabled={custSearchLoad}>
-          {!custSearchLoad ? (
-            <View style={styles.searchButton}>
-              <Text style={styles.searchButtonText}>Search</Text>
-            </View>
-          ) : (
-            <View style={styles.searchButton}>
-              <ActivityIndicator size="small" color={Colors.white} />
-            </View>
-          )}
-        </Pressable>
- 
-      </View>
+  {/* Search button */}
+  <Pressable
+    testID={WorkOrderTestIds.allCustSearchButton}
+    onPress={() => getCustomerOnSearch(searchTerm)}
+    disabled={custSearchLoad}
+    style={styles.searchBtnWrapper}
+  >
+    <View style={styles.searchButton}>
+      {!custSearchLoad ? (
+        <Text style={styles.searchButtonText}>Search</Text>
+      ) : (
+        <ActivityIndicator size="small" color={Colors.white} />
+      )}
+    </View>
+  </Pressable>
+</View>
 
       {loading ? (
         <WorkOrderSkeleton />
@@ -496,7 +512,7 @@ ListFooterComponent={
 }
 />
 )}
-      <SearchOptionsModal
+ <SearchOptionsModal
         modalVisible={menuVisible}
         closeModal={closeSearchModal}
         onSelectingOption={(key) => {
@@ -563,40 +579,44 @@ const styles = StyleSheet.create({
     color: Colors.black,
     marginTop: 10,
   }),
-  searchButton: {
-    padding: 8,
-    backgroundColor: Colors.blue7,
-    borderRadius: 8,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 5,
-    minWidth: '15%',
-  },
+searchButton: {
+  paddingHorizontal: 14,
+  backgroundColor: Colors.blue7,
+  borderRadius: 8,
+  height: 40,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
   searchButtonText: {
     textAlign: 'center',
     color: Colors.white
   },
-  searchView: {
-    marginTop: 4,
-    flexDirection: 'row',
-    paddingHorizontal: 4,
-    alignSelf:'center'
-  },
+searchView: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '95%',
+  // paddingHorizontal: 8,
+  marginTop:5,
+  alignSelf:'center'
+},
+searchInputWrapper: {
+  flex: 1,              
+  marginRight: 6,
+},
   row: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   avatar: {
-    backgroundColor: Colors.tochableColor ,// customize color
+    backgroundColor: Colors.tochableColor ,
     height:30,width:30
   },
-  nameText: {
-    fontWeight: '600',
-    color: '#222',
-    marginLeft: 5,
-    flexShrink: 1,
-  },
+  // nameText: {
+  //   fontWeight: '600',
+  //   color: '#222',
+  //   marginLeft: 5,
+  //   flexShrink: 1,
+  // },
   avatarView: {
     flex: 1,
     padding: 3,
@@ -612,12 +632,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  searchInputStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
-    height: 42,
-    marginTop: 2,
-  },
+searchInputStyle: {
+  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  fontSize: 15,
+  height: 42,
+},
   mainView2:{ flexDirection: 'row', alignItems: 'center' },
   addressCity:(orientation)=>({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
@@ -628,5 +647,14 @@ const styles = StyleSheet.create({
     width: 30,
     justifyContent: 'center',
     alignItems: 'center',
-  }
+  },
+  iconWrapper: {
+  paddingHorizontal: 6,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+searchBtnWrapper: {
+  marginLeft: 6,
+},
 });

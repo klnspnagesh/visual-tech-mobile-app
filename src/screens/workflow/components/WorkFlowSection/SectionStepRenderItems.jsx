@@ -1,5 +1,5 @@
-import { View, TouchableOpacity, FlatList, Platform, StyleSheet } from "react-native";
-import React, { useCallback, useMemo } from 'react'
+import { View, Pressable, Platform, StyleSheet } from "react-native";
+import React from 'react'
 import WorkFlowSteps from "../../WorkFlowSteps";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
@@ -19,7 +19,7 @@ const RecursiveStep = React.memo(
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
-        <TouchableOpacity onPress={() => toggleStep(node.id)} disabled={!hasChildren}>
+        <Pressable onPress={() => toggleStep(node.id)} disabled={!hasChildren}>
           <View
             pointerEvents={
               route?.params?.jobStatus === "Completed" ? "none" : "auto"
@@ -32,7 +32,7 @@ const RecursiveStep = React.memo(
               sono={sono}
             />
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* Children */}
         {hasChildren && expanded && (

@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet,TouchableOpacity, ActivityIndicator, Keyboard, Modal, Alert, } from 'react-native'
+import { View, Text, StyleSheet,Pressable, ActivityIndicator, Keyboard, Modal } from 'react-native'
 import React,{useCallback, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
 import { checkStepRules } from '../../CheckStepRules';
-import { ContentTypes, notesTagsTypes, PDFCOMVIEW } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
@@ -13,20 +13,16 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
-import db from '../../../../sqlDatabase/SqliteMainDb';
-import RNFS from 'react-native-fs';
-import { PDFDocument } from 'pdf-lib';
-import { collectCompleteFormSteps, formatIfDate, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
+
+import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
-import { Buffer } from 'buffer';
-import RNFetchBlob from 'rn-fetch-blob';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
 
@@ -38,6 +34,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
       const isConnected = useIsConnected();
+        const statusData = useWorkflowUIStore((state) => state.statusData);
   const handleSignatureSave = async (signatureData) => {
     let matchedWorkflowSteps;
     try {
@@ -280,90 +277,149 @@ const closeSignatureModal = () => {
     return dataFlag;
   };
 
+  const getFirstByKey = (arr, key) => {
+  if (!Array.isArray(arr) || arr.length === 0) return null;
+
+  let min = arr[0];
+  for (let i = 1; i < arr.length; i++) {
+    if (
+      arr[i]?.[key]?.trim()?.localeCompare(min?.[key]?.trim()) < 0
+    ) {
+      min = arr[i];
+    }
+  }
+  return min;
+};
+
+let masterFieldCache = null;
+
+const getCachedMasterFields = async () => {
+  if (!masterFieldCache) {
+    masterFieldCache = await getAllMasterfields();
+  }
+  return masterFieldCache;
+};
+
+let splitFieldCache = null;
+
+const getCachedSplitFields = async () => {
+  if (splitFieldCache?.localFields && splitFieldCache?.calculationFields && splitFieldCache?.remoteFields) return splitFieldCache;
+
+  const fields = await getCachedMasterFields();
+
+  const localFields = [];
+  const calculationFields = [];
+  const remoteFields = [];
+
+  for (const field of fields) {
+    const type = String(field?.field_type);
+    if (type === '1') localFields.push(field);
+    else if (type === '3') calculationFields.push(field);
+    else if (type === '2') remoteFields.push(field);
+  }
+
+  splitFieldCache = {
+    localFields,
+    calculationFields,
+    remoteFields,
+  };
+
+  return splitFieldCache;
+};
+
   const onFormSubmit = async (formSteps) => {
-    Keyboard.dismiss();
-    setLoading(true);
-    try {
-      const matchedItem = await (async () => {
-        if (formSteps?.length > 0) {
-          return [...formSteps].sort((a, b) =>
-            a?.name?.trim().localeCompare(b?.name?.trim())
-          )[0];
-        } else if (item?.type === ContentTypes.SIGNATURE) {
-          const WFStepData= await getWoFlowStepAndType(sono, item?.work_order_workflow_id);
-          const formSteps = collectCompleteFormSteps(WFStepData);
-          return formSteps?.sort((a, b) => a?.step_name?.localeCompare(b?.step_name))[0];
-        } else {
-          return item;
-        }
-      })();
+  Keyboard.dismiss();
+  setLoading(true);
 
-      const matchedWorkflowStep = useWorkflowDataStore.getState().stepsById[matchedItem?.workorder_step_id || matchedItem?.work_order_workflow_step_id];
+  try {
+    let matchedItem;
 
-      if (!matchedWorkflowStep) {
-        setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
-        setMessageModalVisible(true);
-        setLoading(false);
-        return;
-      }
+    if (formSteps?.length > 0) {
+      matchedItem = getFirstByKey(formSteps, 'name');
+    } else if (item?.type === ContentTypes.SIGNATURE) {
+      const WFStepData = await getWoFlowStepAndType(
+        sono,
+        item?.work_order_workflow_id,
+      );
+      const completedSteps = collectCompleteFormSteps(WFStepData);
+      matchedItem = getFirstByKey(completedSteps, 'step_name');
+    } else {
+      matchedItem = item;
+    }
 
-      const {
-        workflow_step_id: stepId,
-        work_order_workflow_id: woworkflowId,
-        workflow_id: workFlowId,
-        workorder_step_id: wostepid,
-      } = matchedWorkflowStep;
+    const matchedWorkflowStep =
+      useWorkflowDataStore
+        .getState()
+        .stepsById[
+          matchedItem?.workorder_step_id ||
+          matchedItem?.work_order_workflow_step_id
+        ];
 
-      const woItem = matchedWorkflowStep;
+    if (!matchedWorkflowStep) {
+      setShowMessage(
+        'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.',
+      );
+      setMessageModalVisible(true);
+      return;
+    }
 
-      const masterFieldData = await getAllMasterfields();
-      const localFields = [];
-      const calculationFields = [];
-      const remoteFields = [];
+    const {
+      workflow_step_id: stepId,
+      work_order_workflow_id: woworkflowId,
+      workflow_id: workFlowId,
+      workorder_step_id: wostepid,
+    } = matchedWorkflowStep;
 
-      for (const field of masterFieldData) {
-        const type = String(field?.field_type);
-        if (type === '1') localFields.push(field);
-        else if (type === '3') calculationFields.push(field);
-        else if (type === '2') remoteFields.push(field);
-      }
+    const woItem = matchedWorkflowStep;
 
-      const formattedCalculationFields = [
+    const {
+      localFields,
+      calculationFields,
+      remoteFields,
+    } = await getCachedSplitFields();
+
+    // const formattedCalculationFields =
+    //   formatCalculationFields(calculationFields);
+
+    const formattedCalculationFields = [
         ...new Map(
           calculationFields.map(f => [`[${f?.field_name}]`.toLowerCase(), `[${f?.field_name}]`])
         ).values(),
       ].join(', ');
 
+    const caliculation_data = isConnected
+      ? await getWoCaliculations(
+          Number(interfacenumber),
+          formattedCalculationFields,
+        )
+      : {};
 
-      const caliculation_data = isConnected
-        ? await getWoCaliculations(Number(interfacenumber), formattedCalculationFields)
-        : {};
+    const pdfResponse = await getPdfmapping_fields(
+      sono,
+      stepId,
+      woworkflowId,
+      workFlowId,
+      wostepid,
+      matchedWorkflowStep,
+      caliculation_data,
+      localFields,
+      calculationFields,
+      remoteFields,
+      navigation,
+    );
+    if (!pdfResponse?.success) {
+      throw new Error('PDF generation failed');
+    }
 
-      const pdfResponse = await getPdfmapping_fields(
-        sono,
-        stepId,
-        woworkflowId,
-        workFlowId,
-        wostepid,
-        matchedWorkflowStep,
-        caliculation_data,
-        localFields,
-        calculationFields,
-        remoteFields,
-        navigation,
-        // it
-        setShowMessage,
-        setMessageModalVisible,
-      );
-
-
-      if (!pdfResponse?.success) throw new Error('PDF generation failed.');
-
-      const pdfData = pdfResponse.data?.[0];
-      const { name: fileName, path: filedPath, pdf: pdfContent = '' } = pdfData || {};
+    const pdfData = pdfResponse.data?.[0];
+    const {
+      name: fileName,
+      path: filedPath,
+      pdf: pdfContent = '',
+    } = pdfData || {};
 
 
-      const uuid = await generateUuiduuidv4();
+    const uuid = await generateUuiduuidv4();
       const pdfExists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_path?.includes(filedPath));
       const attachmentPayload = {
         file_type: 'application/pdf',
@@ -421,13 +477,12 @@ const closeSignatureModal = () => {
       // if (dataFlag && woItem.step_complete === 0 && woItem?.series_number) {
       //   await completeStepLevel({ ...woItem, step_complete: 1 }, false);
       // }
-
-    } catch (error) {
-      console.error('Error in onFormSubmit:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (error) {
+    console.error('Error in onFormSubmit:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
 
     const HandleUpdateFields = async (
@@ -505,7 +560,7 @@ const closeSignatureModal = () => {
   const ViewFormComponent = () => {
     if (loading) {
       return (
-        <TouchableOpacity>
+        <Pressable>
           <View
             style={styles.signatureLoadingContainer}>
             <View
@@ -513,12 +568,13 @@ const closeSignatureModal = () => {
               <ActivityIndicator size="small" color={Colors.blue7} />
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       )
     } else {
       return (
         <View>
-          <TouchableOpacity
+          <Pressable
+            disabled={statusData?.complete_status == 1}
             onPress={() => onFormSubmit([])}>
             <View
               style={styles.viewFormBtnContainer}>
@@ -536,7 +592,7 @@ const closeSignatureModal = () => {
 
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       )
     }
@@ -551,8 +607,8 @@ const closeSignatureModal = () => {
           </View>
         }
         <View>
-          <TouchableOpacity
-            disabled={loading}
+          <Pressable
+            disabled={statusData?.complete_status == 1 || loading}
             onPress={() => handleSignatureButtonPress(item)}>
             <View
               style={styles.signOffWorkflowContainer(loading)}>
@@ -575,7 +631,7 @@ const closeSignatureModal = () => {
                 </View>
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     )

@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {View, Text,Image, StyleSheet, Pressable} from 'react-native';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {
   FlexProps,
@@ -22,7 +22,7 @@ const CurrentMembers = ({navigation}) => {
   return (
     <View style={styles.safeView}>
       <View style={styles.secondView}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => {
             navigation.goBack();
           }}>
@@ -32,7 +32,7 @@ const CurrentMembers = ({navigation}) => {
               source={require('../../../../assets/Images/BackArrow.png')}
             />
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.addcust}>
           <Text style={styles.addcustText(fontSize)}>
@@ -76,7 +76,7 @@ const CurrentMembers = ({navigation}) => {
       </View>
 
       <View style={styles.main}>
-        <TouchableOpacity>
+        <Pressable>
           <View style={styles.second}>
             <View style={styles.imageText}>
               <View>
@@ -90,7 +90,7 @@ const CurrentMembers = ({navigation}) => {
               </Text>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   );

@@ -16,6 +16,7 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
+import StepNameIconsHeader from './StepNameIconsHeader'
 
 
 const ContentTypeComponent = ({ item, sono, route, navigation,
@@ -85,36 +86,12 @@ const ContentTypeComponent = ({ item, sono, route, navigation,
 
 
     return (<View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-        <View style={WorkFlowStyles.mainItemView}>
-            <View style={WorkflowLatestStyles.ImageNameView}>
-                <View style={WorkFlowStyles.titleSubView}>
-                    <AttachContentIcon
-                        width={30}
-                        height={30}
-                        style={styles.marginTop5}
-                    />
-                    <RenderStepNameView
-                        item={item}
-                    />
-
-                </View>
-
-                <View style={WorkFlowStyles.stepsIconsContainer}>
-
-                    <RenderAttachmentIconButton
-                        item={item}
-                    />
-                    <RenderNoteIconButton
-                        item={item}
-                        
-                    />
-                    <CheckMarakIconComponent
-                        handleCheckbox={handleCheckbox}
-                        item={item}
-                    />
-                </View>
-            </View>
-        </View>
+        <StepNameIconsHeader
+            item={item}
+            IconComponent={AttachContentIcon}
+            iconSize={30}
+            handleCheckbox={handleCheckbox}
+        />
 
         <StepInstruction item={item} />
 

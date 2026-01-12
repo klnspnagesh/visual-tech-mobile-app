@@ -1,6 +1,6 @@
-import {InteractionManager} from 'react-native';
+import { InteractionManager } from 'react-native';
 import db from './SqliteMainDb';
-import {EventRegister} from 'react-native-event-listeners';
+import { EventRegister } from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
   const indTable = Array.isArray(tableData) ? tableData : [tableData];
@@ -9,7 +9,7 @@ const insertOrReplaceBulkObjects = async tableData => {
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
-          for (const {tableName, objects} of indTable) {
+          for (const { tableName, objects } of indTable) {
             if (objects !== null) {
               if (
                 objects?.length &&
@@ -33,7 +33,7 @@ const insertOrReplaceBulkObjects = async tableData => {
             }
           }
         });
-      } catch (error) {}
+      } catch (error) { }
     });
 
     return true; // Immediately return to unblock UI
@@ -65,20 +65,18 @@ const executeTransaction = callback => {
 const executeBatch = (tx, queries, tableName) => {
   return new Promise((resolve, reject) => {
     try {
-      queries.forEach(({sql, args}) => {
+      queries.forEach(({ sql, args }) => {
         tx.executeSql(
           sql,
           args,
           (tx, results) => {
           },
           (tx, error) => {
-
           },
         );
       });
       resolve();
     } catch (error) {
-      console.log('Error in executeBatch:', error);
       reject(error);
     }
   });

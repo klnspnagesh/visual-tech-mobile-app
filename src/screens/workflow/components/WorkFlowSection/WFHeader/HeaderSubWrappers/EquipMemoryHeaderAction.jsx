@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, TouchableOpacity, Image, Pressable } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Image, Pressable } from 'react-native';
 
 // Icons
 import EquipmentAddIcon from '../../../../../../assets/Images/EquipAdd.svg';

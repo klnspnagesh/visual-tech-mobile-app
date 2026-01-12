@@ -83,7 +83,8 @@ export const createWorkOrderasync = async (
         transId[0].transaction_id,
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
-        createWorkOrderData.technician_code,
+        createWorkOrderData?.technician_code,
+         route?.params?.uuid_id ? route?.params?.uuid_id : uuid // assignment_id,
       );
 
       return res;
@@ -107,6 +108,7 @@ export const createWorkOrderasync = async (
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
           createWorkOrderData.technician_code,
+          responseData?.data?.assignMent?.assignment_id
         );
 
         await UpdateTransactionFun(

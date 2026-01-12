@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Keyboard, Platform } from 'react-native'
+import { View, Text, StyleSheet, TextInput, Pressable, Keyboard, Platform } from 'react-native'
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
@@ -30,6 +30,8 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import StepNameIconsHeader from './StepNameIconsHeader';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -41,6 +43,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
     message: []
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);  
+  const statusData = useWorkflowUIStore(state => state.statusData);
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
 
 
@@ -636,36 +639,12 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     <>
     
               <View style={WorkFlowStyles.addInpt}>
-                <View style={WorkFlowStyles.mainItemView}>
-                  <View style={WorkflowLatestStyles.ImageNameView}>
-                    <View style={WorkFlowStyles.titleSubView}>
-                      <CheildIcon width={30} height={30} />
-  
-                   
-                        <RenderStepNameView
-                      item={item}
-
-                    />
-                     
-                    </View>
-  
-                    <View style={WorkFlowStyles.stepsIconsContainer}>
-                     <RenderAttachmentIconButton
-                        item={item}
-                      />
-                      <RenderNoteIconButton
-                        item={item}
-                        
-                      />   
-                        <CheckMarakIconComponent
-                                             item={item}
-                                             handleCheckbox={handleCheckbox}
-                                         />
-                    </View>
-                  </View>
-                </View>
-  
-                
+                <StepNameIconsHeader
+                  item={item}
+                  IconComponent={CheildIcon}
+                  iconSize={30}
+                  handleCheckbox={handleCheckbox}
+                />
                  <StepInstruction item={item}/>
   
                 <View>
@@ -683,7 +662,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                     
                           <View
                             style={styles.genericFeildContainer}>
-                            <TouchableOpacity
+                            <Pressable
+                              disabled= {statusData?.complete_status == 1}
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -702,7 +682,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   </Text>
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
   
                       
@@ -717,7 +697,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={styles.dateTimeContainerView}>
   
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setCalendarModalVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -728,7 +709,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                     : 'Input Date (Weekday)'}
                                 </Text>
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                       
                     )}
@@ -740,7 +721,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={styles.dateTimeContainerView}>
   
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setCalendarModalVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -752,7 +734,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               </View>
   
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                        
                     )}
@@ -763,7 +745,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                  
                         <View
                           style={styles.monthYearContainer}>
-                          <TouchableOpacity
+                          <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -774,7 +757,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   : `Input Date (${item?.numeric_unit})`}
                               </Text>
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
   
                     
@@ -782,7 +765,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                  
                         <View
                           style={styles.monthYearContainer}>
-                          <TouchableOpacity
+                          <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -793,7 +777,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   : `Input Date (${item?.numeric_unit})`}
                               </Text>
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       
   
@@ -810,7 +794,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           <View
                             style={styles.monthYearContainer}>
   
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setCalendarModalVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -821,7 +806,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                     : 'Select Day'}
                                 </Text>
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                       
                     )}
@@ -830,7 +815,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                    
                           <View
                             style={styles.monthYearContainer}>
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setStartTimeModalIsVisible(true)}>
                               <View
                                 style={styles.dateLongShort}>
@@ -848,7 +834,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   </Text>
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                             <View
                               style={styles.selectedStartTimeOne}>
                               {localDateAndTime?.selectedStartTime &&
@@ -874,7 +860,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   
                             <View
                               style={styles.contentCenterWithRowML}>
-                              <TouchableOpacity
+                              <Pressable
+                                disabled={statusData?.complete_status == 1}
                                 onPress={() => setStartDateModalIsVisible(true)}>
                                 <View
                                   style={styles.startDateContainer}>
@@ -890,7 +877,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                     </Text>
                                   )}
                                 </View>
-                              </TouchableOpacity>
+                              </Pressable>
                             </View>
                           </View>
                          
@@ -904,7 +891,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                      
                           <View
                             style={styles.multipleDatesContainer}>
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setStartTimeModalIsVisible(true)}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -922,7 +910,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   </Text>
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                             <View
                               style={styles.startTimeContainer}>
                               {localDateAndTime?.selectedStartTime &&
@@ -949,7 +937,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           {/* Second Line */}
                           <View
                             style={styles.contentCenterWithRowMT}>
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
                                 style={styles.selectStartDate}>
@@ -965,7 +954,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   </Text>
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                             <View
                               style={styles.contentCenterWithML10}>
                               <Text
@@ -973,7 +962,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 And
                               </Text>
                             </View>
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setEndDateModalIsVisible(true)}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
@@ -989,7 +979,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   </Text>
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                           {/* Third Line */}
                         </View>
@@ -1000,7 +990,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                       <View>
                         <View
                           style={styles.dateRangeContainer}>
-                          <TouchableOpacity
+                          <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
                               style={styles.dateLongShort}>
@@ -1017,7 +1008,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                           <View
                             style={WorkFlowStyles.dateAndTime}>
                             {localDateAndTime?.selectedStartTime &&
@@ -1040,7 +1031,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               Between
                             </Text>
                           </View>
-                          <TouchableOpacity
+                          <Pressable
+                            disabled={statusData?.complete_status == 1}
                             onPress={() => setEndTimeModalIsVisible(true)}>
                             <View
                               style={styles.dateLongShort}>
@@ -1057,7 +1049,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                         {/* Second Line */}
                         <View
@@ -1086,7 +1078,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             </Text>
                           </View>
   
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
                               style={[styles.selectStartDate, styles.ml10]}>
@@ -1102,7 +1094,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                           <View
                             style={styles.contentCenterWithML10}>
                             <Text
@@ -1115,7 +1107,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   
                         <View
                           style={WorkFlowStyles.dateTimeMainView}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => setEndDateModalIsVisible(true)} style={styles.marginTop5}>
                             <View
                               style={[styles.selectStartDate, styles.ml10, styles.mb4]}>
@@ -1131,7 +1123,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     )}
@@ -1140,7 +1132,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                     item?.numeric_unit === 'Date Range' && (
                       <View
                         style={styles.newDataRangeContainer}>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => setStartDateModalIsVisible(true)}>
                           <View
                             style={styles.selectStartDate}>
@@ -1156,7 +1148,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               </Text>
                             )}
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                         <View
                           style={styles.contentCenterWithML10}>
                           <Text
@@ -1166,7 +1158,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         </View>
                         <View
                           style={styles.contentCenterWithRow}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => setEndDateModalIsVisible(true)}>
                             <View
                               style={[styles.selectStartDate, styles.ml10]}>
@@ -1182,7 +1174,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     )}
@@ -1192,7 +1184,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                       <View>
                         <View
                           style={styles.dateTimeContainer}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
                               style={styles.dateLongShort}>
@@ -1209,7 +1201,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                           <View
                             style={WorkFlowStyles.dateAndTime}>
                             {localDateAndTime?.selectedStartTime &&
@@ -1232,7 +1224,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               Between
                             </Text>
                           </View>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={() => setEndTimeModalIsVisible(true)}>
                             <View
                               style={styles.dateLongShort}>
@@ -1249,7 +1241,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 </Text>
                               )}
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                         {/* Second Line */}
                         <View style={styles.mt4}>
@@ -1278,7 +1270,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             </Text>
                           </View>
   
-                            <TouchableOpacity
+                            <Pressable
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
@@ -1294,7 +1286,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   </Text>
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                             <View
                               style={styles.contentCenterWithML10}>
                               <Text
@@ -1309,7 +1301,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         <View style={[styles.mb4, styles.mt4]}>
                           <View
                             style={WorkFlowStyles.dateTimeMainView}>
-                            <TouchableOpacity
+                            <Pressable
+                              disabled={statusData?.complete_status == 1}
                               onPress={() => setEndDateModalIsVisible(true)}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
@@ -1325,7 +1318,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                   </Text>
                                 )}
                               </View>
-                            </TouchableOpacity>
+                            </Pressable>
                           </View>
                         </View>
                       </View>
@@ -1353,6 +1346,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
                                       keyboardType="numeric"
+                                      returnKeyType='done'
                                       onChangeText={text => {
                                         const sanitized = text.replace(/[^0-9]/g, "");
                                         handleTextChange(sanitized.toString(), item, "");
@@ -1376,7 +1370,8 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                         debouncedAddInputFunction(item, sanitizedText, "");
                                       }}
                                     >
-                                      <TouchableOpacity
+                                      <Pressable
+                                        disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
                                           let num = item?.content_note ? Number(item?.content_note) + 1 : 1;
@@ -1384,9 +1379,10 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                         }}
                                       >
                                         <Text style={WorkFlowStyles.timeArrowButton}>▲</Text>
-                                      </TouchableOpacity>
+                                      </Pressable>
    
-                                      <TouchableOpacity
+                                      <Pressable
+                                        disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
                                           let num = item?.content_note ? Number(item?.content_note) - 1 : 1;
@@ -1395,7 +1391,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                         }}
                                       >
                                         <Text style={WorkFlowStyles.timeArrowButton}>▼</Text>
-                                      </TouchableOpacity>
+                                      </Pressable>
                                     </View>
                                   </View>
                                 </View>
@@ -1404,7 +1400,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                 style={WorkFlowStyles.timeFrameView}>
                                 {/* Start Time */}
                                 <View style={styles.timeFrameInnerView}>
-                                  <TouchableOpacity onPress={() => setStartTimeModalIsVisible(true)}>
+                                  <Pressable disabled={statusData?.complete_status == 1} onPress={() => setStartTimeModalIsVisible(true)}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedStartTime?.length === 2 ? (
@@ -1417,7 +1413,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                         </Text>
                                       )}
                                     </View>
-                                  </TouchableOpacity>
+                                  </Pressable>
    
                                   <View style={WorkFlowStyles.dateAndTime}>
                                     {localDateAndTime?.selectedStartTime?.length === 2 ? (
@@ -1441,7 +1437,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
    
                                 {/* End Time */}
                                 <View style={styles.flexRowAlignCenter}>
-                                  <TouchableOpacity onPress={() => setEndTimeModalIsVisible(true)}>
+                                  <Pressable disabled={statusData?.complete_status == 1} onPress={() => setEndTimeModalIsVisible(true)}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedEndTime?.length === 2 ? (
@@ -1454,7 +1450,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                         </Text>
                                       )}
                                     </View>
-                                  </TouchableOpacity>
+                                  </Pressable>
    
                                   <View style={WorkFlowStyles.dateAndTime}>
                                     {localDateAndTime?.selectedEndTime?.length === 2 ? (
@@ -1471,7 +1467,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               </View>
                           )
                           : (
-                            <TouchableOpacity
+                            <Pressable
                             onPress={() => {
                               Keyboard.dismiss();
                               setSeperateTimeModalIsVisible(true);
@@ -1481,13 +1477,14 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               <TextInput
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
+                                // editable={statusData?.complete_status != 1}
                                 pointerEvents="none"
                                 value={item?.content_note || ''}
                                 placeholder="Enter Time"
                                 placeholderTextColor="#CCCCCC"
                                 keyboardType="default"
                               />
-                            </TouchableOpacity>
+                            </Pressable>
                           )
                         ) : item?.numeric_type === 'General Fields' &&
                         item?.numeric_unit === 'Max/Min input' ? (
@@ -1498,6 +1495,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
                               ref={minInputRef}
+                              editable={statusData?.complete_status != 1}
                               style={
                                 WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Min Value"
@@ -1536,6 +1534,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   
                             <TextInput
                               ref={maxInputRef}
+                              editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Max Value"
                               placeholderTextColor="#CCCCCC"
@@ -1570,15 +1569,15 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         </View>
                       ) : (
                         <View>
-                          
                       <TextInput
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
                         disableFullscreenUI={true}
-                        editable={true}
+                        // editable={true}
                         onFocus={() => {
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }}
+                        editable={statusData?.complete_status != 1}
                         onBlur={() => {
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.delete(id);
@@ -1666,7 +1665,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                     )}
   
                     <View style={[WorkFlowStyles.customtxtinptView, styles.width58p]}>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.dynamicMarginLeft(item?.numeric_type)}>
                         {item?.numeric_type !== 'General Fields' &&
                           (item?.numeric_type === 'Area' ||
@@ -1692,7 +1691,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   
   
                           ))}
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
@@ -1728,6 +1727,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
               {startDateModalIsVisible && (<DateTimePickerModal
                         isVisible={startDateModalIsVisible}
                         mode={'date'}
+                         modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         date={(() => {
                           try {
                             if (item.content_note && item.content_note !== null) {
@@ -1758,6 +1762,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                       {endDateModalIsVisible && (<DateTimePickerModal
                                 isVisible={endDateModalIsVisible}
                                 mode={'date'}
+                                 modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                                 // minimumDate={new Date()}
                                 date={(() => {
                                   try {
@@ -1809,6 +1818,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         {startTimeModalIsVisible && (<DateTimePickerModal
                   isVisible={startTimeModalIsVisible}
                   mode={'time'}
+                  modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                   date={(() => {
                     const timeStr = localDateAndTime?.selectedStartTime?.[0];
                     if (timeStr) {
@@ -1828,6 +1842,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                 
                 {endTimeModalIsVisible && (<DateTimePickerModal
                   isVisible={endTimeModalIsVisible}
+                  modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                   mode={'time'}
                   date={(() => {
                     const timeStr = localDateAndTime?.selectedEndTime?.[0];
@@ -1857,20 +1876,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
           isVisible={seperateTimeModalIsVisible}
-          modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
-          pickerStyleIOS={{
-            alignSelf: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          pickerContainerStyleIOS={{
-            flexDirection:
-              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-            justifyContent: 'center',
-          }}
-          pickerComponentStyleIOS={{
-            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-          }}
+          modalPropsIOS={styles.modalPropsIOS}
+                          backdropStyleIOS={styles.backdropStyleIOS}
+                                 pickerStyleIOS={styles.pickerStyleIOS}
+            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           mode={'time'}
           date={
             item.content_note !== '' && item.content_note !== null
@@ -1889,6 +1899,16 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 export default React.memo(NumericTypeComponent)
 
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto' }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                 justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
+  pickerStyleIOS: {alignSelf: 'center',
+                 alignItems: 'center',
+                 justifyContent: 'center'},
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape']},
   ViewFlex: {
     flex: 1
   },

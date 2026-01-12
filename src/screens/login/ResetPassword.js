@@ -2,10 +2,10 @@ import React, {useRef} from 'react';
 import {
   View,
   StatusBar,
-  TouchableOpacity,
   Alert,
   ActivityIndicator,
   Platform,
+  Pressable
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -104,7 +104,11 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
     const {newName} = userVerifyRef.current;
     const TechEmail = await getUserFromStorageAsync(Strings.TECHEMAIL);
     setTechEmailId(TechEmail);
-
+    if (!TechEmail?.trim()) {
+      setShowMessage('Please setup user email in order to continue');
+      setMessageModalVisible(true);
+      return;
+    }
     if (!newName?.trim() && !TechEmail?.trim()) {
       setisValid(true);
       return;
@@ -286,13 +290,18 @@ const isWeakPassword = (password) => {
     }
   };
 
-  const closeShowMessageModal = async () => {
+  const closeShowMessageModalAndNavigate = async () => {
     setMessageModalVisible(false);
     setShowMessage('');
     handleClearPassword();
     handleHideResetPin();
     await handleEnabledTraining(false);
     handleLogout();
+  };
+
+  const justCloseMessageModal = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
   };
 
   const handleLogout = async () => {
@@ -314,7 +323,7 @@ const isWeakPassword = (password) => {
 
   const renderCancel = () => {
     return (
-      <TouchableOpacity
+      <Pressable
         onPress={() => {
           try {
             SubNavigation({
@@ -328,7 +337,7 @@ const isWeakPassword = (password) => {
           txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
           text={Strings.CANCEL}
         />
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
@@ -391,6 +400,13 @@ const isWeakPassword = (password) => {
             )}
           </View>
         </View>
+        <ShowMessageModal
+          handleMessageModal={justCloseMessageModal}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
       </>
     );
   };
@@ -464,7 +480,7 @@ const isWeakPassword = (password) => {
             isSyncing={isSyncing}
           />
           <ShowMessageModal
-          handleMessageModal={closeShowMessageModal}
+          handleMessageModal={closeShowMessageModalAndNavigate}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
           multipleActions={false}

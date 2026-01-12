@@ -3,13 +3,13 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   ScrollView,
   Alert,
   TextInput,
   Platform,
-  Keyboard
+  Keyboard,
+  Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
@@ -395,7 +395,7 @@ const AddWorkFlowModal = ({
              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <TouchableOpacity
+        <Pressable
           onPress={addWorkFlowModalPropHandler} 
           style={WorkFlowModalStyles.wfaddHeadermodalfirst} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
@@ -436,7 +436,7 @@ const AddWorkFlowModal = ({
                         ? filteredWorkflows
                         : specificWorkFlow
                       ).map(option => (
-                        <TouchableOpacity
+                        <Pressable
                           key={option.workflow_name}
                           style={WorkFlowModalStyles.checkboxContainer}
                           onPress={() => handleOptionSelect(option)}>
@@ -476,7 +476,7 @@ const AddWorkFlowModal = ({
                               </View>
                             </View>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       ))
                     ) : (
                       <Text
@@ -491,23 +491,23 @@ const AddWorkFlowModal = ({
                     .length > 0 && (
                     <View style={WorkFlowModalStyles.addwfModalView}>
                       <View style={WorkFlowModalStyles.AddCancelBtnView}>
-                        <TouchableOpacity onPress={handleButtonClick}>
+                        <Pressable onPress={handleButtonClick}>
                           <View style={WorkFlowModalStyles.AddView}>
                             <Text
                               style={WorkFlowModalStyles.buttonTxt(fontSize)}>
                               {Strings.ADDWORKFLOW}
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
 
-                        <TouchableOpacity onPress={addWorkFlowModalPropHandler}>
+                        <Pressable onPress={addWorkFlowModalPropHandler}>
                           <View style={WorkFlowModalStyles.cancelView}>
                             <Text
                               style={WorkFlowModalStyles.buttonTxt(fontSize)}>
                               {Strings.CANCEL}
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
                     </View>
                   )}
@@ -515,7 +515,7 @@ const AddWorkFlowModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </Modal>

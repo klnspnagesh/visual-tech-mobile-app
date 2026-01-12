@@ -19,6 +19,7 @@ import { updateStepComplete, workflowCmpltStatus } from '../../../../sqlDatabase
 import { getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import StepNameIconsHeader from './StepNameIconsHeader';
 
 const MultipleChoiceComponent = ({item, sono,
     route,navigation
@@ -90,69 +91,47 @@ const handleCheckbox = useCallback(async (item) => {
   }, []);
 
 
- return (
-            <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-              <View style={WorkFlowStyles.mainItemView}>
-                <View style={WorkflowLatestStyles.ImageNameView}>
-                  <View style={WorkFlowStyles.titleSubView}>
-                    <StatusListIcon width={30} height={30} />
-                   
-                      <RenderStepNameView
-                    item={item}
-                  />
-               
-                  </View>
+  return (
+    <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
 
-                  <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <RenderAttachmentIconButton
-                      item={item}
-                    />
-                     <RenderNoteIconButton
-                          item={item}
-                          
-                       />    
-                    <CheckMarakIconComponent
-                        item={item}
-                        handleCheckbox={handleCheckbox}
-                        />
-                  
-                  </View>
-                </View>
-              </View>
+      <StepNameIconsHeader
+        item={item}
+        IconComponent={StatusListIcon}
+        iconSize={30}
+        handleCheckbox={handleCheckbox}
+      />
 
-             <StepInstruction item={item}/>
+      <StepInstruction item={item} />
 
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Content :
-                </Text>
-              </View>
+      <View>
+        <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+          Content :
+        </Text>
+      </View>
+
+      <RadioFormComponent
+        isMultiForm={true}
+        item={item}
+        completeStepLevel={completeStepLevel}
+        sono={sono}
+      />
+
+      <RenderNoteComponent
+        completeStepLevel={completeStepLevel}
+        item={item}
+        route={route}
+        sono={sono}
+      />
 
 
+      <RenderWorkFlowAttachments
+        navigation={navigation}
+        route={route}
+        sono={sono}
+        completeStepLevel={completeStepLevel}
+        item={item}
+      />
 
-     <RadioFormComponent
-       isMultiForm={true}
-       item={item}
-       completeStepLevel={completeStepLevel}
-       sono={sono}
-     />
-
-     <RenderNoteComponent
-       completeStepLevel={completeStepLevel}
-       item={item}
-       route={route}
-       sono={sono}
-     />
-
-
-     <RenderWorkFlowAttachments
-       navigation={navigation}
-       route={route}
-       sono={sono}
-       completeStepLevel={completeStepLevel}
-       item={item}
-     />
- 
 
       {errorModal.visible && (
         <ErrorMsgModal
@@ -161,9 +140,9 @@ const handleCheckbox = useCallback(async (item) => {
           message={errorModal.message}
           woId={sono}
         />
-      )}  
-            </View>
-          )
+      )}
+    </View>
+  )
 }
 
 export default React.memo(MultipleChoiceComponent)

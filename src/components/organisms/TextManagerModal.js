@@ -1,12 +1,11 @@
 import React, {useState} from 'react';
 import {
   Modal,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
-  Image,
 } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import CustomText from '../atoms/CustomText';
@@ -35,7 +34,6 @@ import {
 } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 
-// const LogoIcon = require('../../assets/Images/SpacingFrame.png');
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
@@ -149,7 +147,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <TouchableOpacity onPress={handlePswdModal} style={styles.modalfirst}>
+        <Pressable onPress={handlePswdModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
@@ -158,9 +156,10 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     txtStyle={styles.headertext}
                     text={textManagerModalValues.HeaderText}
                   />
-                  <TouchableOpacity onPress={handleCancel}>
+                  <Pressable onPress={handleCancel}  
+                   hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <View style={styles.middleView}>
                   <View style={styles.viewTxt}>
@@ -176,7 +175,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   </View>
                   <View style={styles.fontChangeView}>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customButton}
                         onPress={handleIncreaseFont}>
                         <Text style={styles.buttonText}>
@@ -186,13 +185,13 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                     <View>
                       <Text style={styles.letterView(fontSize)}>A</Text>
                     </View>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customButton}
                         onPress={handleDecreaseFont}>
                         <Text style={styles.buttonText}>
@@ -202,7 +201,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                   <View style={styles.viewTxt}>
@@ -218,7 +217,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   </View>
                   <View style={styles.iconChangeView}>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customButton}
                         onPress={handleIncreaseIcon}>
                         <Text style={styles.buttonText}>
@@ -228,13 +227,13 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                     <View>
                       <LogoIcon width={iconSizeValue} height={iconSizeValue} />
                     </View>
                     <View>
-                      <TouchableOpacity
+                      <Pressable
                         style={styles.customButton}
                         onPress={handleDecreaseIcon}>
                         <Text style={styles.buttonText}>
@@ -244,18 +243,18 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
-                <TouchableOpacity
+                <Pressable
                   style={styles.resetView}
                   onPress={handleResetFontIcon}>
                   <Text style={styles.resetText}>Reset</Text>
-                </TouchableOpacity>
+                </Pressable>
                 <View style={styles.footerView}>
                   <View>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.customBtn}
                       onPress={handleCancel}>
                       <Text style={styles.buttonText}>{Strings.CANCEL}</Text>
@@ -263,21 +262,21 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                   <View>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.customBtn}
                       onPress={handleSaveButton}>
                       <Text style={styles.buttonText}>{Strings.SAVE}</Text>
                       <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );
@@ -397,10 +396,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   }),
-  iconSizeStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.SIZE30, iconSize),
-    height: increaseIconSize(IconSizes.SIZE30, iconSize),
-  }),
+
   middleView: {
     height: '60%',
     width: '100%',

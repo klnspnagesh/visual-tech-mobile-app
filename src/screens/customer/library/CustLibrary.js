@@ -33,7 +33,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 
-const CustLibrary = ({ route, navigation, data }) => {
+const CustLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const ContextData = WorkOrderUseContext();

@@ -176,7 +176,7 @@ const handlePhoneIcon = async () => {
             </View>
 
             <View style={styles.contactDetailsView}>
-              {(item?.name || item?.first_name) && (
+              {(item?.name?.trim() || item?.first_name?.trim()) && (
                 <Text
                   style={[
                     CreateWoUiStyles.contactMainText(fontSize),
@@ -208,22 +208,14 @@ const handlePhoneIcon = async () => {
           {/* RIGHT: ICONS */}
           {communicationEnable && (
             <View style={styles.contactIconsView}>
-              {item?.telephone?.length ? (
-                <Pressable
-                  onPress={handlePhoneIcon}
-                >
-                  <PhoneIcon
+        {Boolean(item?.telephone?.length) && (
+                <Pressable onPress={handlePhoneIcon}>
+                   <PhoneIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
                     style={{ color: Colors.black, marginRight: 10 }}
                   />
                 </Pressable>
-              ) : (
-                <PhoneIcon
-                  style={{ color: '#F0F0F0', marginRight: 10 }}
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                />
               )}
 
               <Pressable

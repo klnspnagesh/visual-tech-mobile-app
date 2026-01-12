@@ -3,8 +3,9 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
+  Pressable,
+  StyleSheet,
 } from 'react-native';
 import {SelectDateModalStyles} from './SelectDateModalStyles';
 import {
@@ -17,7 +18,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../../utils/Colors';
-import {FilterDate} from '../../../../utils/constants';
+import {FilterDate, Varaitions} from '../../../../utils/constants';
 import {
   getUserFromStorageAsync,
   removeUserFromStorageAsync,
@@ -120,7 +121,7 @@ const SelectDateModal = ({...props}) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <TouchableOpacity
+        <Pressable
           style={SelectDateModalStyles.maindateView}
           onPress={props.props}>
           <View>
@@ -135,7 +136,7 @@ const SelectDateModal = ({...props}) => {
                       Date Selection
                     </Text>
 
-                    <TouchableOpacity
+                    <Pressable
                       activeOpacity={0.8}
                       onPress={() => {
                         props.props(false);
@@ -148,7 +149,7 @@ const SelectDateModal = ({...props}) => {
                           style={SelectDateModalStyles.dateModalCloseIconStyle}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </View>
                 <View style={SelectDateModalStyles.startView}>
@@ -159,7 +160,7 @@ const SelectDateModal = ({...props}) => {
                       </Text>
                     </View>
                     <View style={SelectDateModalStyles.startTuchView}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={showDatePickerEW}
                         style={SelectDateModalStyles.startTuch}>
                         <View style={SelectDateModalStyles.startIconView}>
@@ -181,7 +182,7 @@ const SelectDateModal = ({...props}) => {
                               : Strings.SELECTDATE}
                           </Text>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
 
@@ -195,7 +196,7 @@ const SelectDateModal = ({...props}) => {
                         </View>
 
                         <View style={SelectDateModalStyles.endTuchView}>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={showDatePickerLS}
                             style={SelectDateModalStyles.endTuch}>
                             <View style={SelectDateModalStyles.endIconView}>
@@ -217,13 +218,18 @@ const SelectDateModal = ({...props}) => {
                                   : Strings.SELECTDATE}
                               </Text>
                             </View>
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
 
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleEW}
                         mode={Strings.DATEE}
+                        modalPropsIOS={styles.modalPropsIOS}
+                        backdropStyleIOS={styles.backdropStyleIOS}
+                        pickerStyleIOS={styles.pickerStyleIOS}
+                        pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
                         display="inline"
@@ -234,6 +240,11 @@ const SelectDateModal = ({...props}) => {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleLS}
                         mode={Strings.DATEE}
+                        modalPropsIOS={styles.modalPropsIOS}
+                        backdropStyleIOS={styles.backdropStyleIOS}
+                        pickerStyleIOS={styles.pickerStyleIOS}
+                       pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                        pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
                         display="inline"
@@ -243,7 +254,7 @@ const SelectDateModal = ({...props}) => {
                 </View>
 
                 <View style={SelectDateModalStyles.resetButtonView}>
-                  <TouchableOpacity onPress={resetDates}>
+                  <Pressable onPress={resetDates}>
                     <View style={SelectDateModalStyles.resetTuchSubView}>
                       <View style={SelectDateModalStyles.resetTuchTextView}>
                         <Text style={SelectDateModalStyles.resetText(fontSize)}>
@@ -251,23 +262,36 @@ const SelectDateModal = ({...props}) => {
                         </Text>
                       </View>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
 
-                  <TouchableOpacity onPress={saveDates}>
+                  <Pressable onPress={saveDates}>
                     <View style={SelectDateModalStyles.saveSubView}>
                       <Text style={SelectDateModalStyles.saveText(fontSize)}>
                         Save
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );
 };
 
 export default SelectDateModal;
+
+const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+                                      orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                                         justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%' }),
+  pickerStyleIOS: {alignSelf: 'center',
+                                         alignItems: 'center',
+                                         justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
+})

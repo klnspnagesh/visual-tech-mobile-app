@@ -3,8 +3,8 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -29,7 +29,7 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
-        <TouchableOpacity
+        <Pressable
           style={WorningNotSelectedModalStyles.mainView}
           onPress={onClose}>
           <View>
@@ -59,7 +59,7 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                 <View>
                   <View style={WorningNotSelectedModalStyles.iconTop}>
                     <View style={WorningNotSelectedModalStyles.button1}>
-                      <TouchableOpacity onPress={onClose}>
+                      <Pressable onPress={onClose}>
                         <View
                           style={WorningNotSelectedModalStyles.buttonDiscard}>
                           <Text
@@ -77,8 +77,8 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                             style={WorningNotSelectedModalStyles.icon1}
                           />
                         </View>
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={() => navigation.goBack()}>
+                      </Pressable>
+                      <Pressable onPress={() => navigation.goBack()}>
                         <View
                           style={WorningNotSelectedModalStyles.buttonReturn}>
                           <Text
@@ -96,14 +96,14 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                             style={WorningNotSelectedModalStyles.icon2}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

@@ -3,10 +3,10 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
+  Pressable,
 } from 'react-native';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
@@ -40,7 +40,7 @@ const TagNameModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleTagNameCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleTagNameModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -52,7 +52,7 @@ const TagNameModal = ({
                     <Text style={styles.taginfoTxt(fontSize)}>
                       {Strings.TAGINFO}
                     </Text>
-                    <TouchableOpacity onPress={handleTagNameModal}>
+                    <Pressable onPress={handleTagNameModal}>
                       <View style={styles.closeimgView}>
                         <Image
                           source={require(ForwardImg)}
@@ -60,7 +60,7 @@ const TagNameModal = ({
                           style={ErrorMsgModalStyles.TAG(iconSize)}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                   <Text style={styles.tagFullName(fontSize)}>
                     Name : {tagfullname.name}
@@ -79,7 +79,7 @@ const TagNameModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

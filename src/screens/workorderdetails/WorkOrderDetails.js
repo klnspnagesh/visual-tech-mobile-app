@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Linking,
   StyleSheet,
   RefreshControl,
@@ -63,7 +62,7 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import { useUuid } from '../../services/Uuid';
+
 
 import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -73,7 +72,6 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { useWebSocket } from '../WebSocket/WebSocketContext';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
@@ -94,7 +92,6 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { useRoute } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
 import { mapsNavigation } from '../../config/Environment';
 import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
@@ -107,6 +104,7 @@ import DetailInfoSection from './WorkorderContainer/DetailSection/DetailInfoSect
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEquipmentSection';
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
+import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -159,7 +157,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setAdditionalFieldsRes,
     contactDisplayObj,
     setcontactDisplayObj,
-    statusData,
     additionalContacts,
     setAdditionalContacts,
     woScheduledDate,
@@ -171,7 +168,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     showHideFields,
     setShowHideFields
   } = useTabData();
-
+  const statusData = useWorkflowUIStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -532,12 +529,9 @@ const handleContactData = (res) => {
         showWorkOrderDetailsHandle(_newStatus);
       },
     );
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
+
     return () => { 
         EventRegister.removeEventListener(showInst);
-        sub?.remove();
     };
   }, []);
 
@@ -716,7 +710,7 @@ const isFieldVisible = fieldName =>
   const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
   const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
-    const [orientationKey, setOrientationKey] = useState(0);
+
 
 
   const handleEquipmentNavigation = () => {

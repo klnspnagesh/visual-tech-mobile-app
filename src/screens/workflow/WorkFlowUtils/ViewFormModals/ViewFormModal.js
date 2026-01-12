@@ -1,18 +1,16 @@
 
-import React, { useMemo, useState, useCallback } from 'react';
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Modal, Platform, Pressable } from 'react-native';
+import React, {useState, useCallback } from 'react';
+import { View, StyleSheet, ActivityIndicator, Modal, Platform, Pressable } from 'react-native';
 import { Menu, Divider } from 'react-native-paper';
 import NetInfo from '@react-native-community/netinfo';
 import ViewFormIcon from '../../../../assets/Images/View_Form_Icon.svg';
 import ViewFormIconRed from '../../../../assets/Images/ViewFormIconRed.svg';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
-import { checkStepRules } from '../../CheckStepRules';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { getPdfmapping_fields } from '../viewFormUtils';
-import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
+import { notesTagsTypes } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import Colors from '../../../../utils/Colors';
@@ -35,7 +33,41 @@ export default function ViewFormIconButton({
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const iconSize = 24;
 
+let masterFieldCache = null;
 
+const getCachedMasterFields = async () => {
+  if (!masterFieldCache) {
+    masterFieldCache = await getAllMasterfields();
+  }
+  return masterFieldCache;
+};
+
+let splitFieldCache = null;
+
+const getCachedSplitFields = async () => {
+  if (splitFieldCache?.localFields && splitFieldCache?.calculationFields && splitFieldCache?.remoteFields) return splitFieldCache;
+
+  const fields = await getCachedMasterFields();
+
+  const localFields = [];
+  const calculationFields = [];
+  const remoteFields = [];
+
+  for (const field of fields) {
+    const type = String(field?.field_type);
+    if (type === '1') localFields.push(field);
+    else if (type === '3') calculationFields.push(field);
+    else if (type === '2') remoteFields.push(field);
+  }
+
+  splitFieldCache = {
+    localFields,
+    calculationFields,
+    remoteFields,
+  };
+
+  return splitFieldCache;
+};
   // -----------------------------------------------------------------
   // Core: Submit PDF Form (with loading)
   // -----------------------------------------------------------------
@@ -57,11 +89,11 @@ export default function ViewFormIconButton({
       } = item;
 
       try {
-        const masterFieldData = await getAllMasterfields();
-        const localFields = masterFieldData?.filter((f) => String(f.field_type) === '1') || [];
-        const calculationFields = masterFieldData?.filter((f) => String(f.field_type) === '3') || [];
-        const remoteFields = masterFieldData?.filter((f) => String(f.field_type) === '2') || [];
-
+        const {
+          localFields,
+          calculationFields,
+          remoteFields,
+        } = await getCachedSplitFields();
         const formattedCalcFields = [...new Map(
           calculationFields.map((f) => [`[${f.field_name}]`.toLowerCase(), `[${f.field_name}]`])
         ).values()].join(', ');

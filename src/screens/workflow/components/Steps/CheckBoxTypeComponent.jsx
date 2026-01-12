@@ -19,6 +19,7 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
+import StepNameIconsHeader from './StepNameIconsHeader'
 
 const CheckBoxTypeComponent = ({ item, route, sono, navigation
 }) => {
@@ -81,34 +82,12 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation
 
   return (
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-      <View style={WorkFlowStyles.mainItemView}>
-        <View style={WorkflowLatestStyles.ImageNameView}>
-          <View style={WorkFlowStyles.titleSubView}>
-            {/* <Icon
-              name={IconNames.CHECKMARK}
-              size={increaseIconSize(IconSizes.LARGE, iconSize)}
-              style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
-            /> */}
-            <View style={{padding:3}} >
-                      <Checkbox width={25} height={25} />
-            </View>
-    
-
-            <RenderStepNameView item={item} />
-
-          </View>
-
-          <View style={WorkFlowStyles.stepsIconsContainer}>
-            <RenderAttachmentIconButton item={item} />
-            <RenderNoteIconButton item={item}  />
-            <CheckMarakIconComponent
-              item={item}
-              handleCheckbox={handleCheckbox}
-            />
-          </View>
-        </View>
-      </View>
-
+      <StepNameIconsHeader
+        item={item}
+        IconComponent={Checkbox}
+        iconSize={25}
+        handleCheckbox={handleCheckbox}
+      />
       <StepInstruction item={item} />
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}

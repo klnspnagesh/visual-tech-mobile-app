@@ -3,7 +3,7 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   TouchableWithoutFeedback,
   ActivityIndicator,
@@ -43,7 +43,7 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
             <View style={styles.radioGroup}>
 
               {/* BOTH OPTION */}
-              <TouchableOpacity
+              <Pressable
                 style={styles.optionRow}
                 onPress={() => handleSelectedOption(appLoginMode.both)}
               >
@@ -58,10 +58,10 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
                   )}
                 </View>
                 <Text style={styles.optionText}>Both Live and Training</Text>
-              </TouchableOpacity>
+              </Pressable>
 
               {/* SECOND OPTION: LIVE or TRAINING */}
-              <TouchableOpacity
+              <Pressable
                 style={styles.optionRow}
                 onPress={() => handleSelectedOption(secondOptionMode)}
               >
@@ -78,7 +78,7 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
                 <Text style={styles.optionText}>
                   {isenabledTraining ? "Just Training" : "Just Live"}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
           {/* Button */}
@@ -91,12 +91,12 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
                 />
               ) :
               (
-                <TouchableOpacity
+                <Pressable
                   style={styles.button}
                   onPress={() => onConfirm(selectedOption)}
                 >
                   <Text style={styles.buttonText}>Change Updates</Text>
-                </TouchableOpacity>
+                </Pressable>
               )
             }
         </View>

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Platform, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../utils/Colors';
-import { FlexProps, IconNames, IconSizes, increaseIconSize } from '../../../../../utils/Values';
+import { IconNames, IconSizes, increaseIconSize } from '../../../../../utils/Values';
 import {  ContentTypes,Status, } from '../../../../../utils/constants';
 import { WorkFlowStyles } from '../../../WorkFlowStyles';
 import { useFontSize } from '../../../../../components/FontSizeContext';
@@ -12,12 +12,13 @@ import AddMemoryBoardNote from '../../../../memoryBoard/AddMemoryBoardNote';
 import RequiredStepsExistModal from '../../../WorkFlowModals/RequiredStepsExistModal';
 import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { checkStepRules } from '../../../CheckStepRules';
-import { countByServiceOrderId, workflowCmpltStatus } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { countByServiceOrderId } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { EventRegister } from 'react-native-event-listeners';
 import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
+import useWorkflowUIStore from '../../../WorkflowStore/stores/WorkflowUIStore';
 
 const SectionHeaderMainRow = ({
     section,
@@ -47,6 +48,7 @@ const SectionHeaderMainRow = ({
     const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
     const stepsById = useWorkflowDataStore(state => state.stepsById);
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    const statusData = useWorkflowUIStore(state => state.statusData);
     
     const { analyzedData, pendingFormSteps } = useMemo(() => {
         const tree = stepsByWorkflowId?.[section?.work_order_workflow_id] || [];
@@ -189,7 +191,7 @@ const SectionHeaderMainRow = ({
         try {
             const stepsById = useWorkflowDataStore.getState().stepsById;
             const stepsByWorkflowId = useWorkflowDataStore.getState().stepsByWorkflowId;
-            if (workflowHeaderRouteParams?.jobStatus === Status.COMPLETED) return;
+            if (statusData?.complete_status == 1) return;
 
             const { workflow_complete, work_order_workflow_id } = workflowItem;
             const isIncomplete = workflow_complete === 0 || workflow_complete === null;
@@ -375,7 +377,7 @@ const SectionHeaderMainRow = ({
                 testID="woFlow"
                 onPress={() => headerExpandHandler(section?.work_order_workflow_id)}
             >
-                <View style={WorkFlowStyles.wfnameStyle}>
+                <View style={WorkFlowStyles.wfnameStyle} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
                     <View style={{ flexDirection: 'row',}}>
 
                         {/* LEFT ► CHECKMARK */}

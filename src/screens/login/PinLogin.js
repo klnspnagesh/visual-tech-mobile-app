@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Dimensions,
   ScrollView,
   BackHandler,
-  Platform,
+  Pressable
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import LoginHeader from '../../components/organisms/LoginHeader';
@@ -160,14 +159,14 @@ const getSponsercontryDetails = async () => {
               justifyContent: 'center',
             }}>
             {row.map(num => (
-              <TouchableOpacity
+              <Pressable
                 key={num}
                 style={styles.numPadStyle}
                 onPress={() => setValue(prev => prev + num.toString())}>
                 <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
                   {num}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         ))}
@@ -204,6 +203,7 @@ const getSponsercontryDetails = async () => {
                   {'●'}
                 </Text>
               )}
+              returnKeyType='done'
             />
 
             {renderCustomNumberPad()}
@@ -214,15 +214,15 @@ const getSponsercontryDetails = async () => {
             <View style={styles.footerContainer(orientation)}>
               <View>
                 {showNewPinMessage && (
-                  <TouchableOpacity onPress={handleSetNewPin}>
+                  <Pressable onPress={handleSetNewPin}>
                     <Text style={{color:Colors.black}}>Input new passcode</Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
               <View>
-                <TouchableOpacity onPress={handleDelete}>
+                <Pressable onPress={handleDelete}>
                   <Text style={{color:Colors.black}}>Delete</Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </View>
           </View>

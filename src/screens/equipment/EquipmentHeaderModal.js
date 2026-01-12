@@ -4,7 +4,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
@@ -39,7 +38,7 @@ const EquipmentHeaderModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleWorkflowHeaderCloseModal}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleWorkFlowHeaderModal}
           style={styles.wfHeadermodalfirst}>
           <View style={styles.wfHeadercenteredView}>
@@ -69,7 +68,7 @@ const EquipmentHeaderModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

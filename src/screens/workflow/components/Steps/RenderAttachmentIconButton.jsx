@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { View, TouchableOpacity, StyleSheet, Pressable } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
 import { increaseIconSize } from "../../../../utils/Values";
 import GalleryIcon from '../../../../assets/Images/ImageGallery.svg';

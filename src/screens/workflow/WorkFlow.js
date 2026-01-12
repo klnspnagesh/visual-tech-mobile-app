@@ -2,25 +2,19 @@ import React, {useCallback, useEffect, useState, useRef, useMemo} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
-  Image,
   StyleSheet,
   RefreshControl,
   SectionList,
+  Pressable
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
-import {
-  FlexProps,
-  increaseIconSize,
-} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {
   notesTagsTypes,
-  Status,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import {useIsFocused } from '@react-navigation/native';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -187,20 +181,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   }, [workflows?.length, isFocused]); 
 
 
-
-
-
-  // React.useEffect(() => {
-  //   const zoneWoStatusListener = EventRegister.addEventListener(
-  //     EquipmentWorkFlows_Values.eventListener,
-  //     _newStatus => {
-  //       setCompleteWoFun();
-  //     },
-  //   );
-  //   return () => {
-  //     EventRegister.removeEventListener(zoneWoStatusListener);
-  //   };
-  // }, [setCompleteWoFun]);
 
 
 

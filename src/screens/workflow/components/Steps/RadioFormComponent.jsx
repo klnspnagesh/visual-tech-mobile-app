@@ -1,27 +1,27 @@
-import { View, Text, TouchableOpacity, Keyboard, StyleSheet, Alert, InteractionManager } from 'react-native'
-import React, { useCallback, useEffect, useState } from 'react'
+import { View, Text, Pressable, Keyboard, StyleSheet, InteractionManager } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'react-native-simple-radio-button';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
-import { ContentTypes, Varaitions } from '../../../../utils/constants';
+import { Varaitions } from '../../../../utils/constants';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { automationWorkflowsApiCall, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
+import {  deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, woFlowResponse } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
-import db from '../../../../sqlDatabase/SqliteMainDb';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -35,6 +35,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     setExpandedSteps,
     expandedSteps,
   } = useTabData();
+    const statusData = useWorkflowUIStore((state) => state.statusData);
   const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
   useEffect(() => {
     if(item?.step_choice?.length > 0) {
@@ -157,6 +158,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       handleYesOrNoModalData({
         isAddOrRemoveText: currentChoiceId === item.choice_result,
+        workFlowAdding: '',
       });
     }
 
@@ -165,7 +167,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
       item.automation_work_flow_ids?.length > 0
     ) {
-      handleYesOrNoModalData({ isAddOrRemoveText: true });
+      handleYesOrNoModalData({ isAddOrRemoveText: true, workFlowAdding: '' });
     }
 
     // If automation workflows exist → open modal
@@ -207,7 +209,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
         const choiceId = obj.choice_id
-        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
+        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '' });
         const choiceStepItem = await handleRadioYesNoButtonPress(
           choiceId,
           uuidNo,
@@ -233,6 +235,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               updateReqStatus?.data?.choice_result?.workflows_name,
           };
             await completeStepLevel(stepToUpdate);
+            handleYesOrNoModalData({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name});
           // item.image_required = matchedChoice?.image_required ?? item?.image_required;
           // item.note_required = matchedChoice?.note_required ?? item?.note_required;
         }
@@ -242,15 +245,14 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
         ) {
           for (const id of item.automation_work_flow_ids) {
             // const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
-            const resdel = await deleteWorkFlowAsync(
+            await deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
+            const resdel =  deleteWorkFlowAsync(
               0,
               id,
               sono,
               uuidNo,
               isConnected,
             );
-
-            deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
           }
         }
 
@@ -369,8 +371,9 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       animation={true}
       style={WorkFlowStyles.topview}>
       {item?.step_choice.map((obj, i) => (
-        <TouchableOpacity
+        <Pressable
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
+          disabled= {statusData?.complete_status == 1}
           onPress={() => {
                   handleChangeRadioEventsInAutomation(obj, item);
           }}>
@@ -405,7 +408,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               </Text>
             </RadioButton>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       ))}
     </RadioForm>)
   } else {
@@ -417,9 +420,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       {[...(item?.step_choice || [])]
         .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
         .map((obj, i) => (
-          <TouchableOpacity
+          <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
             onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+            disabled= {statusData?.complete_status == 1}
           >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
               <RadioButton labelVertical={true} >
@@ -465,7 +469,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
                 )}
               </View>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         ))}
     </RadioForm>
   )

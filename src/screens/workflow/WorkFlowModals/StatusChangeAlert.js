@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Modal,
-  TouchableOpacity,
+  Pressable,
   TouchableWithoutFeedback,
   Image,
   StyleSheet,
@@ -41,7 +41,7 @@ const StatusChangeAlert = ({...props}) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <TouchableOpacity
+        <Pressable
           style={StatusChangeAlertStyles.mainView}
           onPress={props.props}>
           <View>
@@ -59,7 +59,7 @@ const StatusChangeAlert = ({...props}) => {
                     </View>
 
                     <View>
-                      <TouchableOpacity onPress={props?.props}>
+                      <Pressable onPress={props?.props}>
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -67,13 +67,13 @@ const StatusChangeAlert = ({...props}) => {
                             iconSize,
                           )}
                         />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
 
                   <View>
                     <View style={styles.remainSteps}>
-                      <TouchableOpacity
+                      <Pressable
                         onPress={async () => {
                           SubNavigation({
                             to: BOTTOM_TAB_NAVIGATION,
@@ -90,14 +90,14 @@ const StatusChangeAlert = ({...props}) => {
                             Return to Home Screen
                           </Text>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </View>
   );

@@ -232,7 +232,7 @@ return (
 
     <FlatList
       data={dataToRender}
-      keyExtractor={item => item?.technician_id.toString()}
+      keyExtractor={item => item?.technician_id?.toString()}
       renderItem={({ item }) => (
         <View key={item?.technician_id} style={styles.main}>
           <TechsUi it={item} handlerClick={handleCustomerPress} />

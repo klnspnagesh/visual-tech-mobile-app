@@ -1,11 +1,11 @@
 import React, {useState} from 'react';
 import {
-  TouchableOpacity,
   View,
   Text,
   Image,
   ScrollView,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import Workorderstyles from '../workorder/WorkorderStyles';
 import Search from './Search';
@@ -22,6 +22,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { ReusalbeComponentTestIds } from '../../../utils/AutomationTestId';
+import { Varaitions } from '../../../utils/constants';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
@@ -96,26 +97,31 @@ const TagSearch = ({navigation, route}) => {
     <View style={Workorderstyles.mainView}>
       <View style={TagSearchStyles.searchHeaderView}>
         <View style={TagSearchStyles.imgView}>
-          <TouchableOpacity testID={ReusalbeComponentTestIds.tagSearchBackButton} onPress={() => navigation.goBack()}>
+          <Pressable testID={ReusalbeComponentTestIds.tagSearchBackButton} onPress={() => navigation.goBack()}>
             <Image
               source={require(BackArrow)}
               style={TagSearchStyles.img(iconSize)}
             />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={TagSearchStyles.text(fontSize)}>
             {Strings.TAGSEARCH}
           </Text>
           <View style={TagSearchStyles.imgView2}>
-            <TouchableOpacity onPress={showDatePicker}>
+            <Pressable onPress={showDatePicker}>
               <Image
                 source={require(FilterMain)}
                 style={TagSearchStyles.img2(iconSize)}
                 color={Colors.shadow}
               />
-            </TouchableOpacity>
+            </Pressable>
             <DateTimePickerModal
               isVisible={isDatePickerVisible}
               mode="date"
+              modalPropsIOS={styles.modalPropsIOS}
+              backdropStyleIOS={styles.backdropStyleIOS}
+              pickerStyleIOS={styles.pickerStyleIOS}
+              pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+              pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
               onConfirm={handleConfirm}
               onCancel={hideDatePicker}
               display="inline"
@@ -199,6 +205,16 @@ const TagSearch = ({navigation, route}) => {
 export default TagSearch;
 
 const styles = StyleSheet.create({
+  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
+  pickerContainerStyleIOS: (orientation)=>({flexDirection:
+                            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+                               justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
+  pickerStyleIOS: {alignSelf: 'center',
+                               alignItems: 'center',
+                               justifyContent: 'center',  },
+  backdropStyleIOS: {width:'auto',  },
+  modalPropsIOS: {supportedOrientations: ['portrait',
+     'landscape'] ,  },
   tagsearchInput: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     height: 42,
