@@ -611,7 +611,7 @@ const roundUpToNextHalfHour = timeString => {
     typeObj === undefined
       ? setCountryTypeObj({})
       : setCountryTypeObj(typeObj);
-    return typeObj?.country_name;
+    return typeObj?.country_name || field_setup;
   };
 
 
@@ -622,7 +622,7 @@ const roundUpToNextHalfHour = timeString => {
     typeObj === undefined
       ? setStateTypeObj({})
       : setStateTypeObj(typeObj);
-    return typeObj?.state_name;
+    return typeObj?.state_name || field_setup;
   };
    
       const getCity = (field_setup, resType) => {
@@ -632,7 +632,7 @@ const roundUpToNextHalfHour = timeString => {
     typeObj === undefined
       ? setCityTypeObj({})
       : setCityTypeObj(typeObj);
-    return typeObj?.city_name;
+    return typeObj?.city_name || field_setup;
   };
 
   const getStatusType = (field_setup, resType) => {
