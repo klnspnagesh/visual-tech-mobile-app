@@ -94,9 +94,9 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         updatedAttachments = [...currentAttachments, signatureAttachment];
       }
       // Sync both state and item.attachment_list
-      if (item) {
-        item.attachment_list = updatedAttachments;
-      }
+      // if (item) {
+      //   item.attachment_list = updatedAttachments;
+      // }
       const stepUpdate = {
         ...selectedSignatureStep,
         resallowAttachment: true,
