@@ -204,7 +204,7 @@ const SectionHeaderItems = ({
                     <View style={WorkFlowStyles.addTagsecondView}>
                         <Pressable
                             testID={WorkflowsTestIds.wfTagAddButton}
-                            onPress={() => tagHandler(section?.work_order_workflow_id)}>
+                            onPressIn={() => tagHandler(section?.work_order_workflow_id)}>
                             <View style={WorkFlowStyles.descTag}>
                                 <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
 

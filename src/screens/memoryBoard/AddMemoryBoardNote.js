@@ -270,7 +270,7 @@ const AddMemoryBoardNote = ({
                     value={description}
                     onChangeText={handleChange}
                     ref={memoryNoteRef}
-                    style={{ color: Colors.black }}
+                    style={{ color: Colors.black ,paddingLeft:Platform.OS === 'ios' ? 5:0}}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}

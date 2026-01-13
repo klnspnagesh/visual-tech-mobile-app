@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
 import {
   FlexProps,
@@ -590,7 +590,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     // height: (WINDOWHEIGHT * 4.3) / 100,
-    // height:36,
+    minHeight:36,
     width: '100%',
     justifyContent:'center',
     alignItems:'center',
@@ -739,7 +739,7 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
+    minHeight: 36,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 55) / 100
@@ -767,7 +767,6 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 6,
     width: '98%',
-    // textAlignVertical: 'top',
   }),
   custEquipAddressNbrInput: (fontSize, _orientation) => ({
     flex: 1,
