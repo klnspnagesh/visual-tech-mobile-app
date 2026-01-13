@@ -53,7 +53,8 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     isPinVerified,
     handleEnabledTraining,
     setUserDetails,
-    handleCommunicationTab
+    handleCommunicationTab,
+    handlePartsTab
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -105,8 +106,10 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
-      const value = await getUserFromStorageAsync('communication_enable');
+      const value = await getUserFromStorageAsync('communication_enable'); 
+      const isPartsHide = await getUserFromStorageAsync('parts_enable'); 
       handleCommunicationTab(value)
+      handlePartsTab(isPartsHide)
 
       setUserDetails(resp);
       setStoredUser(user);
