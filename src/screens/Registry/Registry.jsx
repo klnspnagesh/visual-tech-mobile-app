@@ -266,12 +266,14 @@ const prepopulateCart = (apiData) => {
         }
       };
 
-      const onRefresh = () => {
-        setIsRefresh(true)
-        getPartsinCartList(false)
-        setIsRefresh(false)
-
-      }
+      const onRefresh = async () => {
+  setIsRefresh(true);
+  try {
+    await getPartsinCartList(false);
+  } finally {
+    setIsRefresh(false);
+  }
+};
 
   return (
     <View style={styles.container}>
