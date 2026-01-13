@@ -14,7 +14,8 @@ export const initialState = {
   isInitialLogin: false,
   isenabledTraining: false,
   userDetails:{},
-  isCommunicationTabEnable:false
+  isCommunicationTabEnable:false,
+  isPartsEnable:false,
 };
 
 const AppProvider = ({children}) => {
@@ -92,6 +93,11 @@ const AppProvider = ({children}) => {
             payload:isVisible
         });
   }
+  const handlePartsTab = (isVisible) => {
+    dispatch({type: 'SET_PARTS_TAB',
+            payload:isVisible
+        });
+  }
 
   const handleResetAppContext = () => {
     dispatch({
@@ -119,6 +125,7 @@ const AppProvider = ({children}) => {
         handleEnabledTraining,
         setUserDetails,
         handleCommunicationTab,
+        handlePartsTab,
         handleResetAppContext
       }}>
       {children}
