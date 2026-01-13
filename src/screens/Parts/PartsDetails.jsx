@@ -37,6 +37,7 @@ const PartsDetails = ({ navigation, route }) => {
  
   const fontSize = isSmallScreen ? 14 : 16;
   const sectionTitleSize = isSmallScreen ? 16 : 18;
+  const logo = partDetails?.partslogo ? { uri: `file://${partDetails?.partslogo}` } : require('../../assets/Images/nlogo.png')  
  
   return (
     <View style={styles.container}>
@@ -61,7 +62,7 @@ const PartsDetails = ({ navigation, route }) => {
           ]}
         >
           <Image
-             source={{ uri: `file://${partDetails?.partslogo}` }}
+             source={logo}
             style={styles.productImage}
             resizeMode="contain"
           />

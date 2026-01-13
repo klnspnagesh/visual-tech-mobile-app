@@ -285,10 +285,11 @@ const Login = ({ navigation, EsLintIssues }) => {
     for (const [key, value] of Object.entries(storageData)) {
       await saveUserInLocalStorageAsync(value, key);
     }
-    let ClogoBase64 = responseData?.logo?.split(',')[1];
-    console.log(ClogoBase64,'alfkjsdlkafjds')
+    const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
+    if(ClogoBase64){
 const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
 await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
+    }
     setisvalid(false);
 
     // Run DB and inserts safely

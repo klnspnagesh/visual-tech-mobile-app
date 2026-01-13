@@ -49,7 +49,7 @@ const [deleteLoading, setDeleteLoading] = useState(false);
   const stock =  product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? "Code";
   const manufactureDescription =  product?.manufacturer_description ?? "Description";
-
+  const logo = partslogo ? { uri: `file://${partslogo}` }  : require('../../assets/Images/nlogo.png')
   const handlePartsDetails = useCallback(() => {
     const partObj = {...product, partslogo}
     SubNavigation({
@@ -104,7 +104,7 @@ const onConfirmDeletePart = async () => {
       <View style={styles.card}>
         <View style={styles.imageContainer}>
          <Image
-  source={{ uri: `file://${partslogo}` }}
+  source={logo}
   style={{ height: 80, width: 90 }}
   resizeMode="contain"
 />
