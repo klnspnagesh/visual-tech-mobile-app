@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import {
   Camera,
@@ -33,6 +34,7 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
   const [isScanning, setIsScanning] = useState(false);
   const [scannedCode, setScannedCode] = useState(null);
   const scanIntervalRef = useRef(null);
+const scanningRef = useRef(false);
 
   const getCameraByPosition = position => {
     if (!devices) return null;
@@ -58,11 +60,16 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
   const backCamera = getCameraByPosition('back');
   const device = backCamera;
 
-  const format = device ? useCameraFormat(device, [
-    { fps: 30 },
-    { photoResolution: 'max' },
-    { autoFocusSystem: 'phase-detection' },
-  ]) : null;
+const format = useCameraFormat(device, [
+  { fps: 30 },
+  { videoResolution: 'max' },
+  { photoResolution: 'max' },
+  { autoFocusSystem: 'phase-detection' },
+]);
+
+if (!device || !hasPermission || !format) {
+  return <LoadingView />;
+}
 
   useEffect(() => {
     const checkPermission = async () => {
@@ -78,8 +85,8 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
     }
 
     return () => {
-      if (scanIntervalRef.current) {
-        clearInterval(scanIntervalRef.current);
+      if (scanIntervalRef?.current) {
+        clearInterval(scanIntervalRef?.current);
         scanIntervalRef.current = null;
       }
     };
@@ -99,10 +106,11 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
         console.log('Scanning image at path:', imagePath);
 
         // Remove file:// prefix if present for ML Kit
-        const cleanPath = imagePath.replace('file://', '');
+        const cleanPath = Platform.OS==='ios' ? imagePath : imagePath.replace('file://', '');
+        console.log(cleanPath,'cleanPathcleanPath')
 
         try {
-          const barcodes = await BarcodeScanning.scan(cleanPath);
+          const barcodes = await BarcodeScanning.scan(imagePath);
           console.log('Barcode scan result:', barcodes);
           console.log('Number of barcodes found:', barcodes?.length || 0);
 
@@ -118,8 +126,8 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
 
             // Stop scanning and close after delay
             setIsScanning(false);
-            if (scanIntervalRef.current) {
-              clearInterval(scanIntervalRef.current);
+            if (scanIntervalRef?.current) {
+              clearInterval(scanIntervalRef?.current);
               scanIntervalRef.current = null;
             }
 
@@ -141,8 +149,8 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
                 onBarcodeScanned(barcodeValue);
               }
               setIsScanning(false);
-              if (scanIntervalRef.current) {
-                clearInterval(scanIntervalRef.current);
+              if (scanIntervalRef?.current) {
+                clearInterval(scanIntervalRef?.current);
                 scanIntervalRef.current = null;
               }
               setTimeout(() => {
@@ -163,27 +171,27 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
     return false;
   }, [device, isScanning, onBarcodeScanned, onClose]);
 
-  const startContinuousScanning = useCallback(() => {
-    if (scanIntervalRef.current) {
-      clearInterval(scanIntervalRef.current);
-    }
 
-    // Scan every 2 seconds
-    scanIntervalRef.current = setInterval(async () => {
-      const found = await scanBarcode();
-      if (found) {
-        // Barcode found, interval will be cleared in scanBarcode
-      }
-    }, 2000);
-  }, [scanBarcode]);
+const startContinuousScanning = useCallback(() => {
+  scanningRef.current = true;
 
-  const stopContinuousScanning = useCallback(() => {
-    if (scanIntervalRef.current) {
-      clearInterval(scanIntervalRef.current);
-      scanIntervalRef.current = null;
+  const scanLoop = async () => {
+    if (!scanningRef?.current) return;
+
+    const found = await scanBarcode();
+
+    if (!found && scanningRef?.current) {
+      setTimeout(scanLoop, 1500); // controlled loop
     }
-    setIsScanning(false);
-  }, []);
+  };
+
+  scanLoop();
+}, [scanBarcode]);
+
+const stopContinuousScanning = useCallback(() => {
+  scanningRef.current = false;
+  setIsScanning(false);
+}, []);
 
   useEffect(() => {
     if (visible && device && hasPermission && format) {
@@ -237,6 +245,9 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
           enableZoomGesture={true}
           enableHighQualityPhotos={true}
           enableAutoFocus={true}
+            photoQualityBalance="quality"
+            outputOrientation="preview"
+            zoom={1}
         />
 
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
