@@ -36,7 +36,7 @@ const Registry = ({ navigation, route }) => {
   const [loading, setLoading] = useState(false);
    const [showMessage, setShowMessage] = useState('');
    const [messageModalVisible, setMessageModalVisible] = useState(false);
-
+   const [partslogo, setPartslogo] = useState('');
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
     setCartViewExpanded(shouldExpandAll);
@@ -107,7 +107,8 @@ const prepopulateCart = (apiData) => {
   const getPartsinCartList = async (isLoad) => {
     setLoading(isLoad);
     const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-
+      const partLogo = await getUserFromStorageAsync('companyLogo')
+     setPartslogo(partLogo);
     const PartsObj = {
       whsCode: wareHouseCode,
       wono: route?.params?.sono,
@@ -302,6 +303,7 @@ const prepopulateCart = (apiData) => {
               handleManualChange={handleManualChange}
               value={cartCounter[item.part_number]?.["count"] || 0}
               screenName ="Registry"
+              partslogo = {partslogo}
             />}
             keyExtractor={({ part_number }) => part_number}
             ListFooterComponent={() => <View style={{ marginBottom: 36 }} />}

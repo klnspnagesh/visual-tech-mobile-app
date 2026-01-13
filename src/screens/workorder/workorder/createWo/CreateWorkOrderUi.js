@@ -3587,11 +3587,11 @@ const handleZipBasedcityStateSelect = async (item) => {
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
-                                        editable={false}
+                                       editable={false}
                                         multiline={true}
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                          { height: inputHeight }, // <-- make sure height is applied
+                                           Platform.OS ==='ios' ? {paddingTop:6} : {height: inputHeight}// <-- make sure height is applied
                                         ]}
                                         placeholder={createworkorderUI_keys.Technician_Placeholder}
                                         value={Technicianname || showHideWoFields?.find(
@@ -3771,7 +3771,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                       zIndex:
                                         item?.name === activeDropdownId
                                           ? 999
-                                          : 0,
+                                          : 0, 
                                     },
                                   ]}
                                   pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
@@ -3897,7 +3897,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                                   CreateWoUiStyles.custEquipNbrInput(
                                                     fontSize,
                                                     {paddingVertical: 6},
-                                                  ),
+                                                  ),Platform.OS === 'ios' && {paddingTop:8}
                                                 ]}
                                                 placeholder={getPlaceholder(
                                                   item.control_type,

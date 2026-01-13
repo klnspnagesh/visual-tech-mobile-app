@@ -68,7 +68,7 @@ const format = useCameraFormat(device, [
 ]);
 
 if (!device || !hasPermission || !format) {
-  return <LoadingView />;
+  return null;
 }
 
   useEffect(() => {

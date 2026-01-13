@@ -61,7 +61,7 @@ const PartsDetails = ({ navigation, route }) => {
           ]}
         >
           <Image
-            source={require('../../assets/Images/nlogo.png')}
+             source={{ uri: `file://${partDetails?.partslogo}` }}
             style={styles.productImage}
             resizeMode="contain"
           />

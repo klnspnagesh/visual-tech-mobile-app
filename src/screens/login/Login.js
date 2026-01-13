@@ -68,6 +68,7 @@ import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { LoginTestIds } from '../../utils/AutomationTestId';
 import {localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
+import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -279,13 +280,15 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.USER_ID]: responseData?.user_id,
       [Strings.WAREHOUSECODE]: responseData?.warehouse_code,
       [Strings.USERINTERFACENUMBER]: responseData?.user_interface_number,
-
     };
 
     for (const [key, value] of Object.entries(storageData)) {
       await saveUserInLocalStorageAsync(value, key);
     }
-
+    let ClogoBase64 = responseData?.logo?.split(',')[1];
+    console.log(ClogoBase64,'alfkjsdlkafjds')
+const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     setisvalid(false);
 
     // Run DB and inserts safely
