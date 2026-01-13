@@ -8,7 +8,11 @@ on:
     types:
       - closed
     branches:
+      - Feature
+      - Feature-Release-Merge
       - Release
+      - Release_Merge_Main
+      - Main
   workflow_dispatch:
     inputs:
       merge_target:
@@ -67,6 +71,27 @@ jobs:
           echo "Merged PR #${{ github.event.pull_request.number }} to Release"
           echo "Current Release version: $VERSION"
 
+          # Parse PR body for build options
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Check for checked APK checkbox: [x] APK or [X] APK
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*APK'; then
+            echo "build_apk=true" >> $GITHUB_OUTPUT
+            echo "APK build requested"
+          else
+            echo "build_apk=false" >> $GITHUB_OUTPUT
+            echo "APK build not requested"
+          fi
+
+          # Check for checked AAB checkbox: [x] AAB or [X] AAB
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*AAB'; then
+            echo "build_aab=true" >> $GITHUB_OUTPUT
+            echo "AAB build requested"
+          else
+            echo "build_aab=false" >> $GITHUB_OUTPUT
+            echo "AAB build not requested"
+          fi
+
       - name: Trigger Web Repo Merge (Feature_Merge_Release to Release)
         uses: actions/github-script@v7
         with:
@@ -110,6 +135,7 @@ jobs:
             }
 
       - name: Trigger APK Build
+        if: steps.pr_info.outputs.build_apk == 'true'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.VERSIONING_SECRET }}
@@ -119,12 +145,37 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 workflow_id: 'build-android-apk.yml',
-                ref: 'Release'
+                ref: 'Release',
+                inputs: {
+                  branch: 'Release'
+                }
               });
               console.log('Successfully triggered APK build for Release branch');
             } catch (error) {
               console.error('Failed to trigger APK build:', error.message);
               core.setFailed(`Failed to trigger APK build: ${error.message}`);
+            }
+
+      - name: Trigger AAB Build
+        if: steps.pr_info.outputs.build_aab == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-aab.yml',
+                ref: 'Release',
+                inputs: {
+                  branch: 'Release'
+                }
+              });
+              console.log('Successfully triggered AAB build for Release branch');
+            } catch (error) {
+              console.error('Failed to trigger AAB build:', error.message);
+              core.setFailed(`Failed to trigger AAB build: ${error.message}`);
             }
 
       - name: Summary
@@ -136,9 +187,350 @@ jobs:
           echo "- **Merged by**: @${{ steps.pr_info.outputs.merged_by }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "#### Triggered Actions:" >> $GITHUB_STEP_SUMMARY
-          echo " Web repository merge workflow" >> $GITHUB_STEP_SUMMARY
-          echo " API repository merge workflow" >> $GITHUB_STEP_SUMMARY
-          echo " APK build workflow" >> $GITHUB_STEP_SUMMARY
+          echo "✓ Web repository merge workflow" >> $GITHUB_STEP_SUMMARY
+          echo "✓ API repository merge workflow" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.pr_info.outputs.build_apk }}" == "true" ]; then
+            echo "✓ APK build workflow" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ "${{ steps.pr_info.outputs.build_aab }}" == "true" ]; then
+            echo "✓ AAB build workflow" >> $GITHUB_STEP_SUMMARY
+          fi
+
+  trigger-on-feature-release-merge:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'Feature-Release-Merge'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: Feature-Release-Merge
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Get merged PR info and parse build options
+        id: pr_info
+        run: |
+          echo "pr_number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+          echo "pr_title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "merged_by=${{ github.event.pull_request.merged_by.login }}" >> $GITHUB_OUTPUT
+
+          # Parse PR body for build options
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Check for checked APK checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*APK'; then
+            echo "build_apk=true" >> $GITHUB_OUTPUT
+            echo "APK build requested"
+          else
+            echo "build_apk=false" >> $GITHUB_OUTPUT
+            echo "APK build not requested"
+          fi
+
+          # Check for checked AAB checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*AAB'; then
+            echo "build_aab=true" >> $GITHUB_OUTPUT
+            echo "AAB build requested"
+          else
+            echo "build_aab=false" >> $GITHUB_OUTPUT
+            echo "AAB build not requested"
+          fi
+
+      - name: Trigger APK Build
+        if: steps.pr_info.outputs.build_apk == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-apk.yml',
+                ref: 'Feature-Release-Merge',
+                inputs: {
+                  branch: 'Feature-Release-Merge'
+                }
+              });
+              console.log('Successfully triggered APK build for Feature-Release-Merge branch');
+            } catch (error) {
+              console.error('Failed to trigger APK build:', error.message);
+              core.setFailed(`Failed to trigger APK build: ${error.message}`);
+            }
+
+      - name: Trigger AAB Build
+        if: steps.pr_info.outputs.build_aab == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-aab.yml',
+                ref: 'Feature-Release-Merge',
+                inputs: {
+                  branch: 'Feature-Release-Merge'
+                }
+              });
+              console.log('Successfully triggered AAB build for Feature-Release-Merge branch');
+            } catch (error) {
+              console.error('Failed to trigger AAB build:', error.message);
+              core.setFailed(`Failed to trigger AAB build: ${error.message}`);
+            }
+
+  trigger-on-release-merge-main:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'Release_Merge_Main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: Release_Merge_Main
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Get merged PR info and parse build options
+        id: pr_info
+        run: |
+          echo "pr_number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+          echo "pr_title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "merged_by=${{ github.event.pull_request.merged_by.login }}" >> $GITHUB_OUTPUT
+
+          # Parse PR body for build options
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Check for checked APK checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*APK'; then
+            echo "build_apk=true" >> $GITHUB_OUTPUT
+            echo "APK build requested"
+          else
+            echo "build_apk=false" >> $GITHUB_OUTPUT
+            echo "APK build not requested"
+          fi
+
+          # Check for checked AAB checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*AAB'; then
+            echo "build_aab=true" >> $GITHUB_OUTPUT
+            echo "AAB build requested"
+          else
+            echo "build_aab=false" >> $GITHUB_OUTPUT
+            echo "AAB build not requested"
+          fi
+
+      - name: Trigger APK Build
+        if: steps.pr_info.outputs.build_apk == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-apk.yml',
+                ref: 'Release_Merge_Main',
+                inputs: {
+                  branch: 'Release_Merge_Main'
+                }
+              });
+              console.log('Successfully triggered APK build for Release_Merge_Main branch');
+            } catch (error) {
+              console.error('Failed to trigger APK build:', error.message);
+              core.setFailed(`Failed to trigger APK build: ${error.message}`);
+            }
+
+      - name: Trigger AAB Build
+        if: steps.pr_info.outputs.build_aab == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-aab.yml',
+                ref: 'Release_Merge_Main',
+                inputs: {
+                  branch: 'Release_Merge_Main'
+                }
+              });
+              console.log('Successfully triggered AAB build for Release_Merge_Main branch');
+            } catch (error) {
+              console.error('Failed to trigger AAB build:', error.message);
+              core.setFailed(`Failed to trigger AAB build: ${error.message}`);
+            }
+
+  trigger-on-main-merge:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'Main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: Main
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Get merged PR info and parse build options
+        id: pr_info
+        run: |
+          echo "pr_number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+          echo "pr_title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "merged_by=${{ github.event.pull_request.merged_by.login }}" >> $GITHUB_OUTPUT
+
+          # Parse PR body for build options
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Check for checked APK checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*APK'; then
+            echo "build_apk=true" >> $GITHUB_OUTPUT
+            echo "APK build requested"
+          else
+            echo "build_apk=false" >> $GITHUB_OUTPUT
+            echo "APK build not requested"
+          fi
+
+          # Check for checked AAB checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*AAB'; then
+            echo "build_aab=true" >> $GITHUB_OUTPUT
+            echo "AAB build requested"
+          else
+            echo "build_aab=false" >> $GITHUB_OUTPUT
+            echo "AAB build not requested"
+          fi
+
+      - name: Trigger APK Build
+        if: steps.pr_info.outputs.build_apk == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-apk.yml',
+                ref: 'Main',
+                inputs: {
+                  branch: 'Main'
+                }
+              });
+              console.log('Successfully triggered APK build for Main branch');
+            } catch (error) {
+              console.error('Failed to trigger APK build:', error.message);
+              core.setFailed(`Failed to trigger APK build: ${error.message}`);
+            }
+
+      - name: Trigger AAB Build
+        if: steps.pr_info.outputs.build_aab == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-aab.yml',
+                ref: 'Main',
+                inputs: {
+                  branch: 'Main'
+                }
+              });
+              console.log('Successfully triggered AAB build for Main branch');
+            } catch (error) {
+              console.error('Failed to trigger AAB build:', error.message);
+              core.setFailed(`Failed to trigger AAB build: ${error.message}`);
+            }
+
+  trigger-on-feature-merge:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'Feature'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: Feature
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Get merged PR info and parse build options
+        id: pr_info
+        run: |
+          echo "pr_number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+          echo "pr_title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "merged_by=${{ github.event.pull_request.merged_by.login }}" >> $GITHUB_OUTPUT
+
+          # Parse PR body for build options
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Check for checked APK checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*APK'; then
+            echo "build_apk=true" >> $GITHUB_OUTPUT
+            echo "APK build requested"
+          else
+            echo "build_apk=false" >> $GITHUB_OUTPUT
+            echo "APK build not requested"
+          fi
+
+          # Check for checked AAB checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*AAB'; then
+            echo "build_aab=true" >> $GITHUB_OUTPUT
+            echo "AAB build requested"
+          else
+            echo "build_aab=false" >> $GITHUB_OUTPUT
+            echo "AAB build not requested"
+          fi
+
+      - name: Trigger APK Build
+        if: steps.pr_info.outputs.build_apk == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-apk.yml',
+                ref: 'Feature',
+                inputs: {
+                  branch: 'Feature'
+                }
+              });
+              console.log('Successfully triggered APK build for Feature branch');
+            } catch (error) {
+              console.error('Failed to trigger APK build:', error.message);
+              core.setFailed(`Failed to trigger APK build: ${error.message}`);
+            }
+
+      - name: Trigger AAB Build
+        if: steps.pr_info.outputs.build_aab == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.VERSIONING_SECRET }}
+          script: |
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'build-android-aab.yml',
+                ref: 'Feature',
+                inputs: {
+                  branch: 'Feature'
+                }
+              });
+              console.log('Successfully triggered AAB build for Feature branch');
+            } catch (error) {
+              console.error('Failed to trigger AAB build:', error.message);
+              core.setFailed(`Failed to trigger AAB build: ${error.message}`);
+            }
 
   auto-pr-on-feature-push:
     if: github.event_name == 'push' && github.ref == 'refs/heads/Feature'
@@ -233,6 +625,11 @@ jobs:
 
           ### Changes
           - Updated \`.env\` VERSION to \`$NEW_VERSION\`
+
+          ### Build Options
+          After merging, generate:
+          - [ ] APK
+          - [ ] AAB
 
           ### Next Steps
           - Review and merge this PR to Feature branch
@@ -331,23 +728,69 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Merge to Feature_merge_Release
+      - name: Create PR branch for merge
+        id: create_pr_branch
         run: |
           SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
           TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="auto-merge/${SOURCE}-to-${TARGET}-${TIMESTAMP}"
 
-          # Fetch branches without checking them out
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest branches
           git fetch origin "$SOURCE"
           git fetch origin "$TARGET"
 
-          # Checkout target branch
-          git checkout -B "$TARGET" "origin/$TARGET"
+          # Create PR branch from target
+          git checkout "origin/$TARGET"
+          git checkout -b "$PR_BRANCH"
 
-          # Merge source into target
+          # Merge source into PR branch
           git merge --no-ff "origin/$SOURCE" -m "chore: merge $SOURCE into $TARGET"
-          git push origin "$TARGET"
 
-          echo "Successfully merged $SOURCE into $TARGET"
+          # Push PR branch
+          git push origin "$PR_BRANCH"
+
+          echo "Created PR branch: $PR_BRANCH"
+
+      - name: Create Pull Request
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+
+          PR_URL=$(gh pr create \
+            --base "$TARGET" \
+            --head "$PR_BRANCH" \
+            --title "Auto merge: $SOURCE → $TARGET" \
+            --body "## Automated Merge to Feature-Release-Merge
+
+          This PR was automatically created by the Branch Merge Manager workflow.
+
+          - **Source Branch**: \`$SOURCE\`
+          - **Target Branch**: \`$TARGET\`
+          - **Triggered by**: @${{ github.actor }}
+
+          ### Changes
+          - Merged \`$SOURCE\` into \`$TARGET\`
+
+          ### Build Options
+          After merging, generate:
+          - [ ] APK
+          - [ ] AAB
+
+          ### Next Steps
+          - Review and merge this PR when ready
+          - Selected builds (APK/AAB) will be triggered based on checkboxes above
+
+          Please review and merge when ready.")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
 
   merge-to-release:
     needs: validate-and-setup
@@ -462,10 +905,15 @@ jobs:
           - Bumped version to \`$NEW_VERSION\`
           - Created tag \`V$NEW_VERSION\`
 
+          ### Build Options
+          After merging, generate:
+          - [x] APK
+          - [ ] AAB
+
           ### Next Steps
           After this PR is merged:
           - Web and API repositories will be triggered to merge their Feature_Merge_Release to Release branches
-          - APK/AAB build will be triggered
+          - Selected builds (APK/AAB) will be triggered based on checkboxes above
 
           Please review and merge when ready.")
 
@@ -519,30 +967,10 @@ jobs:
           # Add your web deployment trigger logic here
           # Example: curl command to trigger web deployment
 
-      - name: Trigger APK Generator
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.VERSIONING_SECRET }}
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'build-android-apk.yml',
-              ref: 'Release'
-            });
-            console.log('APK build triggered');
-
-      - name: Trigger AAB Generator
+      - name: Note about build triggers
         run: |
-          echo "AAB build is included in the APK workflow"
-          # The build-android-apk.yml workflow builds both APK and AAB
-
-      - name: Trigger Play Store Upload
-        run: |
-          echo "Triggering Play Store upload..."
-          # Add your Play Store upload trigger logic here
-          # This typically happens after the AAB is built
-          # You might want to create a separate workflow for this
+          echo "Note: APK/AAB builds will be triggered after the PR is merged to Release"
+          echo "The builds that get triggered depend on the checkboxes in the PR body"
 
   merge-to-release-merge-main:
     needs: validate-and-setup
@@ -561,23 +989,69 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Merge to Release_Merge_Main
+      - name: Create PR branch for merge
+        id: create_pr_branch
         run: |
           SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
           TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="auto-merge/${SOURCE}-to-${TARGET}-${TIMESTAMP}"
 
-          # Fetch branches without checking them out
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest branches
           git fetch origin "$SOURCE"
           git fetch origin "$TARGET"
 
-          # Checkout target branch
-          git checkout -B "$TARGET" "origin/$TARGET"
+          # Create PR branch from target
+          git checkout "origin/$TARGET"
+          git checkout -b "$PR_BRANCH"
 
-          # Merge source into target
+          # Merge source into PR branch
           git merge --no-ff "origin/$SOURCE" -m "chore: merge $SOURCE into $TARGET"
-          git push origin "$TARGET"
 
-          echo "Successfully merged $SOURCE into $TARGET"
+          # Push PR branch
+          git push origin "$PR_BRANCH"
+
+          echo "Created PR branch: $PR_BRANCH"
+
+      - name: Create Pull Request
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+
+          PR_URL=$(gh pr create \
+            --base "$TARGET" \
+            --head "$PR_BRANCH" \
+            --title "Auto merge: $SOURCE → $TARGET" \
+            --body "## Automated Merge to Release-Main-Merge
+
+          This PR was automatically created by the Branch Merge Manager workflow.
+
+          - **Source Branch**: \`$SOURCE\`
+          - **Target Branch**: \`$TARGET\`
+          - **Triggered by**: @${{ github.actor }}
+
+          ### Changes
+          - Merged \`$SOURCE\` into \`$TARGET\`
+
+          ### Build Options
+          After merging, generate:
+          - [ ] APK
+          - [ ] AAB
+
+          ### Next Steps
+          - Review and merge this PR when ready
+          - Selected builds (APK/AAB) will be triggered based on checkboxes above
+
+          Please review and merge when ready.")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
 
   merge-to-main:
     needs: validate-and-setup
@@ -596,48 +1070,69 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Merge to Main
+      - name: Create PR branch for merge
+        id: create_pr_branch
         run: |
           SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
           TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="auto-merge/${SOURCE}-to-${TARGET}-${TIMESTAMP}"
 
-          # Fetch branches without checking them out
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest branches
           git fetch origin "$SOURCE"
           git fetch origin "$TARGET"
 
-          # Checkout target branch
-          git checkout -B "$TARGET" "origin/$TARGET"
+          # Create PR branch from target
+          git checkout "origin/$TARGET"
+          git checkout -b "$PR_BRANCH"
 
-          # Merge source into target
+          # Merge source into PR branch
           git merge --no-ff "origin/$SOURCE" -m "chore: merge $SOURCE into $TARGET (production release)"
-          git push origin "$TARGET"
 
-          echo "Successfully merged $SOURCE into $TARGET"
+          # Push PR branch
+          git push origin "$PR_BRANCH"
 
-      - name: Trigger APK Generator (if requested)
-        if: github.event.inputs.trigger_apk_build == 'true'
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.VERSIONING_SECRET }}
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'build-android-apk.yml',
-              ref: 'Main'
-            });
-            console.log('APK build triggered for Main branch');
+          echo "Created PR branch: $PR_BRANCH"
 
-      - name: Trigger AAB Generator (if requested)
-        if: github.event.inputs.trigger_aab_build == 'true'
+      - name: Create Pull Request
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
         run: |
-          echo "AAB build is included in the APK workflow"
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
 
-      - name: Trigger Play Store Upload (if requested)
-        if: github.event.inputs.trigger_play_store == 'true'
-        run: |
-          echo "Triggering Play Store upload from Main branch..."
-          # Add your Play Store upload trigger logic here
+          PR_URL=$(gh pr create \
+            --base "$TARGET" \
+            --head "$PR_BRANCH" \
+            --title "Auto merge: $SOURCE → $TARGET (Production Release)" \
+            --body "## Automated Merge to Main
+
+          This PR was automatically created by the Branch Merge Manager workflow.
+
+          - **Source Branch**: \`$SOURCE\`
+          - **Target Branch**: \`$TARGET\` (Production)
+          - **Triggered by**: @${{ github.actor }}
+
+          ### Changes
+          - Merged \`$SOURCE\` into \`$TARGET\` for production release
+
+          ### Build Options
+          After merging, generate:
+          - [ ] APK
+          - [ ] AAB
+
+          ### Next Steps
+          - Review and merge this PR when ready
+          - Selected builds (APK/AAB) will be triggered based on checkboxes above
+
+          Please review and merge when ready.")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
 
   notify-completion:
     needs: [validate-and-setup, merge-to-feature-merge-release, merge-to-release, merge-to-release-merge-main, merge-to-main]
