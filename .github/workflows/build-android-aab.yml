@@ -1,0 +1,79 @@
+name: Build Android AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to build from'
+        required: false
+        default: 'Release'
+        type: string
+
+jobs:
+  android-aab:
+    name: Build AAB
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_OPTIONS: --max_old_space_size=4096
+      USE_JAVA_17: "1"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx2g"
+      CI: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+
+      - name: Set up Node.js (LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Watchman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y watchman
+          watchman --version || true
+
+      - name: Install JDK
+        id: java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.USE_JAVA_17 == '1' && '21' || '11' }}
+          cache: gradle
+
+      - name: Install dependencies
+        run: |
+            echo "Using npm install"
+            npm install --force
+
+      - name: Create Android keystore from secret
+        run: |
+          mkdir -p android/app
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/my-upload-key.keystore
+          ls -la android/app
+
+      - name: Clean Android
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew clean
+
+      - name: Build release AAB
+        working-directory: android
+        run: |
+         ./gradlew --no-daemon --stacktrace --warning-mode all clean
+         ./gradlew --no-daemon --stacktrace --warning-mode all bundleRelease
+
+      - name: Upload release AAB
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aab-release
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
