@@ -24,6 +24,7 @@ on:
           - 'To Release'
           - 'To Release_Merge_Main'
           - 'To Main'
+          - 'Hotfix to Main'
       trigger_apk_build:
         description: 'Trigger APK Generator (for Main merge)'
         required: false
@@ -684,6 +685,12 @@ jobs:
               MERGE_TYPE="main"
               BUMP_VERSION="false"
               ;;
+            "Hotfix to Main")
+              TARGET="Main"
+              SOURCE="Feature"
+              MERGE_TYPE="hotfix"
+              BUMP_VERSION="true"
+              ;;
             *)
               echo "Invalid merge target"
               exit 1
@@ -1070,6 +1077,16 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
+      - name: Read version from source branch
+        id: get_version
+        run: |
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          git fetch origin "$SOURCE"
+          git checkout "origin/$SOURCE"
+          CURRENT_VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          echo "Version from $SOURCE: $CURRENT_VERSION"
+
       - name: Create PR branch for merge
         id: create_pr_branch
         run: |
@@ -1077,6 +1094,7 @@ jobs:
           TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
           TIMESTAMP=$(date +%s)
           PR_BRANCH="auto-merge/${SOURCE}-to-${TARGET}-${TIMESTAMP}"
+          CURRENT_VERSION="${{ steps.get_version.outputs.current_version }}"
 
           echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
 
@@ -1091,8 +1109,18 @@ jobs:
           # Merge source into PR branch
           git merge --no-ff "origin/$SOURCE" -m "chore: merge $SOURCE into $TARGET (production release)"
 
-          # Push PR branch
+          # Create and add tag
+          TAG_NAME="V$CURRENT_VERSION"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists"
+          else
+            git tag -a "$TAG_NAME" -m "Production Release Version $CURRENT_VERSION"
+            echo "Created tag: $TAG_NAME"
+          fi
+
+          # Push PR branch and tag
           git push origin "$PR_BRANCH"
+          git push origin "$TAG_NAME" --force
 
           echo "Created PR branch: $PR_BRANCH"
 
@@ -1104,21 +1132,25 @@ jobs:
           PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
           TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
           SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          CURRENT_VERSION="${{ steps.get_version.outputs.current_version }}"
 
           PR_URL=$(gh pr create \
             --base "$TARGET" \
             --head "$PR_BRANCH" \
-            --title "Auto merge: $SOURCE → $TARGET (Production Release)" \
+            --title "Auto merge: $SOURCE → $TARGET (V$CURRENT_VERSION)" \
             --body "## Automated Merge to Main
 
           This PR was automatically created by the Branch Merge Manager workflow.
 
           - **Source Branch**: \`$SOURCE\`
           - **Target Branch**: \`$TARGET\` (Production)
+          - **Version**: \`$CURRENT_VERSION\`
+          - **Tag Created**: \`V$CURRENT_VERSION\`
           - **Triggered by**: @${{ github.actor }}
 
           ### Changes
           - Merged \`$SOURCE\` into \`$TARGET\` for production release
+          - Created tag \`V$CURRENT_VERSION\`
 
           ### Build Options
           After merging, generate:
@@ -1134,8 +1166,200 @@ jobs:
           echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
           echo "Created PR: $PR_URL"
 
+  hotfix-to-main:
+    needs: validate-and-setup
+    if: github.event_name == 'workflow_dispatch' && needs.validate-and-setup.outputs.merge_type == 'hotfix'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.VERSIONING_SECRET }}
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Read current version from Main
+        id: get_version
+        run: |
+          git checkout Main
+          CURRENT_VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          echo "Current version on Main: $CURRENT_VERSION"
+
+      - name: Increment hotfix version with alphabetical suffix
+        id: bump_version
+        run: |
+          VERSION="${{ steps.get_version.outputs.current_version }}"
+
+          # Function to increment alphabetical suffix
+          increment_suffix() {
+            local suffix="$1"
+
+            # If no suffix, start with A
+            if [ -z "$suffix" ]; then
+              echo "A"
+              return
+            fi
+
+            # Check if suffix ends with a number (e.g., AA1, AA2)
+            # Must have at least one letter before the number
+            if [[ "$suffix" =~ ^([A-Z]+)([0-9]+)$ ]]; then
+              local letters="${BASH_REMATCH[1]}"
+              local number="${BASH_REMATCH[2]}"
+              # Remove leading zeros for arithmetic
+              number=$((10#$number))
+              # Increment the number
+              number=$((number + 1))
+              echo "${letters}${number}"
+              return
+            fi
+
+            # Pure letter suffix (A, B, AA, AB, etc.)
+            local len=${#suffix}
+            local result=""
+            local carry=1
+
+            # Process from right to left
+            for ((i=len-1; i>=0; i--)); do
+              local char="${suffix:$i:1}"
+              if [ $carry -eq 1 ]; then
+                if [ "$char" == "Z" ]; then
+                  result="A${result}"
+                  carry=1
+                else
+                  # Convert to next letter
+                  local ascii=$(printf '%d' "'$char")
+                  ascii=$((ascii + 1))
+                  local next_char=$(printf "\\$(printf '%03o' "$ascii")")
+                  result="${next_char}${result}"
+                  carry=0
+                fi
+              else
+                result="${char}${result}"
+              fi
+            done
+
+            # If still carrying, add new A at the beginning
+            if [ $carry -eq 1 ]; then
+              result="A${result}"
+            fi
+
+            echo "$result"
+          }
+
+          # Check if version already has a hotfix suffix (contains a dot followed by letters/numbers)
+          if [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\.([A-Z0-9]+)$ ]]; then
+            # Has suffix, increment it
+            BASE_VERSION="${BASH_REMATCH[1]}"
+            CURRENT_SUFFIX="${BASH_REMATCH[2]}"
+            NEW_SUFFIX=$(increment_suffix "$CURRENT_SUFFIX")
+            NEW_VERSION="${BASE_VERSION}.${NEW_SUFFIX}"
+          elif [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            # No suffix, add .A
+            BASE_VERSION="$VERSION"
+            NEW_VERSION="${VERSION}.A"
+          else
+            echo "Error: Invalid version format: $VERSION"
+            exit 1
+          fi
+
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "Bumped hotfix version from $VERSION to $NEW_VERSION"
+
+      - name: Create PR branch with hotfix version and merge
+        id: create_pr_branch
+        run: |
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          TIMESTAMP=$(date +%s)
+          PR_BRANCH="hotfix/${SOURCE}-to-${TARGET}-${TIMESTAMP}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+
+          echo "pr_branch=${PR_BRANCH}" >> $GITHUB_OUTPUT
+
+          # Fetch latest branches
+          git fetch origin "$SOURCE"
+          git fetch origin "$TARGET"
+
+          # Create PR branch from target
+          git checkout "origin/$TARGET"
+          git checkout -b "$PR_BRANCH"
+
+          # Merge source into PR branch
+          git merge --no-ff "origin/$SOURCE" -m "hotfix: merge $SOURCE into $TARGET (hotfix)"
+
+          # Update version in .env on PR branch
+          sed -i "s/^VERSION=.*/VERSION=$NEW_VERSION/" .env
+          git add .env
+          git commit -m "chore: bump hotfix version to $NEW_VERSION" || echo "No changes to commit"
+
+          # Create and add tag
+          TAG_NAME="V$NEW_VERSION"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists"
+          else
+            git tag -a "$TAG_NAME" -m "Hotfix Version $NEW_VERSION"
+            echo "Created tag: $TAG_NAME"
+          fi
+
+          # Push PR branch and tag
+          git push origin "$PR_BRANCH"
+          git push origin "$TAG_NAME" --force
+
+          echo "Created PR branch: $PR_BRANCH"
+
+      - name: Create Pull Request
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_BRANCH="${{ steps.create_pr_branch.outputs.pr_branch }}"
+          TARGET="${{ needs.validate-and-setup.outputs.target_branch }}"
+          SOURCE="${{ needs.validate-and-setup.outputs.source_branch }}"
+          NEW_VERSION="${{ steps.bump_version.outputs.new_version }}"
+          OLD_VERSION="${{ steps.get_version.outputs.current_version }}"
+
+          PR_URL=$(gh pr create \
+            --base "$TARGET" \
+            --head "$PR_BRANCH" \
+            --title "🔥 Hotfix: $SOURCE → $TARGET (V$NEW_VERSION)" \
+            --body "## 🔥 Hotfix Merge to Main
+
+          This PR was automatically created for a hotfix deployment.
+
+          - **Source Branch**: \`$SOURCE\`
+          - **Target Branch**: \`$TARGET\` (Production)
+          - **Previous Version**: \`$OLD_VERSION\`
+          - **New Version**: \`$NEW_VERSION\`
+          - **Tag Created**: \`V$NEW_VERSION\`
+          - **Triggered by**: @${{ github.actor }}
+
+          ### Changes
+          - Merged \`$SOURCE\` into \`$TARGET\` (hotfix deployment)
+          - Bumped version to \`$NEW_VERSION\` with hotfix suffix
+          - Created tag \`V$NEW_VERSION\`
+
+          ### Build Options
+          After merging, generate:
+          - [x] APK
+          - [x] AAB
+
+          ### ⚠️ Important
+          This is a **HOTFIX** deployment that bypasses the normal release flow.
+          Please review carefully before merging to production.
+
+          Please review and merge when ready.")
+
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created hotfix PR: $PR_URL"
+
   notify-completion:
-    needs: [validate-and-setup, merge-to-feature-merge-release, merge-to-release, merge-to-release-merge-main, merge-to-main]
+    needs: [validate-and-setup, merge-to-feature-merge-release, merge-to-release, merge-to-release-merge-main, merge-to-main, hotfix-to-main]
     if: always()
     runs-on: ubuntu-latest
 
