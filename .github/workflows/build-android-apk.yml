@@ -5,9 +5,15 @@ on:
     inputs:
       branch:
         description: 'Branch to build from'
-        required: false
+        required: true
         default: 'Release'
-        type: string
+        type: choice
+        options:
+          - Feature
+          - Feature-Release-Merge
+          - Release
+          - Release_Merge_Main
+          - Main
 
 jobs:
   android-apk:
@@ -47,6 +53,16 @@ jobs:
           distribution: temurin
           java-version: ${{ env.USE_JAVA_17 == '1' && '21' || '11' }}
           cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install CMake
+        run: |
+          echo "Installing CMake..."
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+          cmake --version
 
       - name: Install dependencies
         run: |
