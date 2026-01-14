@@ -27,6 +27,27 @@ jobs:
       CI: "true"
 
     steps:
+      - name: Free up disk space
+        run: |
+          echo "Available disk space before cleanup:"
+          df -h
+
+          echo "Removing unnecessary packages and files..."
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+
+          # Clean apt cache
+          sudo apt-get clean
+
+          # Remove docker images
+          docker rmi $(docker image ls -aq) 2>/dev/null || true
+
+          echo "Available disk space after cleanup:"
+          df -h
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -91,17 +112,30 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/my-upload-key.keystore
           ls -la android/app
 
-      - name: Clean Android
+      - name: Clean Android and Gradle caches
         run: |
           cd android
           chmod +x ./gradlew
+          # Clean build outputs
           ./gradlew clean
+          # Remove Gradle daemon to free memory
+          ./gradlew --stop
+          # Clear old Gradle caches
+          rm -rf ~/.gradle/caches/transforms-*
+          rm -rf ~/.gradle/caches/modules-*/modules-*.lock
+          # Show disk usage
+          echo "Disk usage after cleanup:"
+          df -h
 
       - name: Build release AAB
         working-directory: android
         run: |
-         ./gradlew --no-daemon --stacktrace --warning-mode all clean
-         ./gradlew --no-daemon --stacktrace --warning-mode all bundleRelease
+         # Build with reduced parallel workers to save memory and disk I/O
+         ./gradlew --no-daemon --max-workers=2 --stacktrace bundleRelease
+
+         # Show disk usage after build
+         echo "Disk usage after build:"
+         df -h
 
       - name: Upload release AAB
         if: ${{ always() }}
