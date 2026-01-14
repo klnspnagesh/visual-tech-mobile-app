@@ -57,12 +57,30 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install CMake
+      - name: Install CMake 3.31.0
         run: |
-          echo "Installing CMake..."
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build
+          echo "Installing CMake 3.31.0..."
+          CMAKE_VERSION="3.31.0"
+          CMAKE_DIR="cmake-${CMAKE_VERSION}-linux-x86_64"
+
+          # Download CMake
+          wget -q https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${CMAKE_DIR}.tar.gz
+
+          # Extract
+          tar -xzf ${CMAKE_DIR}.tar.gz
+
+          # Move to /opt and create symlinks
+          sudo mv ${CMAKE_DIR} /opt/cmake
+          sudo ln -sf /opt/cmake/bin/cmake /usr/local/bin/cmake
+          sudo ln -sf /opt/cmake/bin/ctest /usr/local/bin/ctest
+          sudo ln -sf /opt/cmake/bin/cpack /usr/local/bin/cpack
+
+          # Verify installation
           cmake --version
+
+          # Install ninja-build
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
 
       - name: Install dependencies
         run: |
