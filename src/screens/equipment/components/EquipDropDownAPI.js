@@ -238,6 +238,7 @@ export const loadAllDropdownData = async () => {
 
 
 export const getStatesByCountry = (countryId) => {
+  console.log(countryId,'countryIdcountryId')
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -248,6 +249,7 @@ export const getStatesByCountry = (countryId) => {
           for (let i = 0; i < results.rows.length; i++) {
             temp.push(results.rows.item(i));
           }
+          consoel.log(temp,'asdsdasd')
           resolve(temp);
         },
         (error) => {

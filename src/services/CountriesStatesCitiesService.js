@@ -39,6 +39,38 @@ export const getCountriesAync = async () => {
   }
 };
 
+
+export const getStateNameBySearchAync = async (stateName) => {
+  const network = await InternetConnectionCheck();
+  try {
+    if (network) {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const response = await fetch(
+        Environment.middleWareUrl + `/Maintenance/search/states?stateName=${stateName}`,
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch contacts');
+      }
+
+      const resJson = await response.json();
+      console.log(resJson,'resJsoaksldnaskdnnresJsonresJson')
+      return resJson;
+    }
+
+  } catch (error) {
+    console.log(error,'errorerror')
+    throw error;
+  }
+};
+
 export const getStatesAync = async (countryId) => {
   const network = await InternetConnectionCheck();
   try {
@@ -60,10 +92,12 @@ export const getStatesAync = async (countryId) => {
       }
 
       const resJson = await response.json();
+      console.log(resJson,'resJsonresJsonresJson')
       return resJson;
     }
 
   } catch (error) {
+    console.log(error,'errorerror')
     throw error;
   }
 };
