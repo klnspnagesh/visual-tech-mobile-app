@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -23,149 +23,175 @@ import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import Colors from '../../utils/Colors';
+import { hasPassCodePin, setPassCodePin, getPassCodePin } from './pinStore';
+
+
+const codeLength = 4;
 
 const PinLogin = ({ navigation, routeCallBack }) => {
   const { fontSize } = useFontSize();
   const { handleIsFromPinManager } = UseAppContext();
+
   const [value, setValue] = useState('');
-  const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
-  const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN
-  const [showNewPinMessage, setShowNewPinMessage] = useState(false); // To control
-  const [errText, seterrTxt] = useState('Enter new passcode');
+  const [mode, setMode] = useState('loading'); // 'create' | 'confirm' | 'verify'
+  const [firstEntry, setFirstEntry] = useState('');
+  const [errText, setErrText] = useState('Enter new passcode');
+  const [subErrText, setSubErrText] = useState('');
+  const [showNewPinMessage, setShowNewPinMessage] = useState(false);
   const [isLandscape, setIsLandscape] = useState(
-    Dimensions.get('window').width > Dimensions.get('window').height,
+    Dimensions.get('window').width > Dimensions.get('window').height
   );
-  const [storedUser, setStoredUser] = React.useState('');
-  const [suberrText, setSubterrTxt] = useState('');
 
-  const codeLength = 4;
-
-
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
+  const runningRef = useRef(false);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    const getUserId = async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      setStoredUser(user);
-    };
-    getUserId();
-    getSponsercontryDetails();
-  }, []);
-    
-const getSponsercontryDetails = async () => {
-  try {
-    fetchSponsorCountryDetails(
-      async ({ country, callingCode }) => {
-      await setSponsorCountry(country, callingCode);
-      },
-      error => {
-      }
-    );
-  } catch (err) {
-    console.error('AsyncStorage error:', err);
-  }
-}
+    mountedRef.current = true;
 
-  useEffect(() => {
-    const handleOrientationChange = () => {
-      setIsLandscape(
-        Dimensions.get('window').width > Dimensions.get('window').height,
-      );
-    };
+    (async () => {
+      try {
+        fetchSponsorCountryDetails(async ({ country, callingCode }) => {
+          await setSponsorCountry(country, callingCode);
+        }, () => {});
 
+        const exists = await hasPassCodePin();
+        if (!mountedRef.current) return;
 
-    const subscription = Dimensions.addEventListener(
-      'change',
-      handleOrientationChange,
-    );
-    return () => {
-      subscription?.remove(); // Correct way to unsubscribe from Dimensions event
-    };
-  }, []);
-
-  useEffect(() => {
-    const backAction = () => {
-      return true;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction,
-    );
-    return () => backHandler.remove();
-  }, []);
-
-
-  useEffect(() => {
-    const handlePinVerification = async () => {
-      if (value.length === codeLength) {
-        if (!isPinSet) {
-          setStoredPin(value);
-          setIsPinSet(true);
-          seterrTxt('Verify your new passcode');
-          setShowNewPinMessage(true);
-          setValue('');
+        if (exists) {
+          setMode('verify');
+          setErrText('Enter passcode');
+          setShowNewPinMessage(false);
         } else {
-          if (value === storedPin) {
-            await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
-            routeCallBack(true, undefined)
-            handleIsFromPinManager(false)
-          } else {
-            seterrTxt('Passcode did not match');
-            setSubterrTxt('Please try again.');
-            setTimeout(() => {
-              seterrTxt('Enter new passcode');
-              setSubterrTxt('');
-            }, 2000);
-
-            setIsPinSet(false);
-            setValue('');
-          }
+          setMode('create');
+          setErrText('Enter new passcode');
+          setShowNewPinMessage(false);
         }
+        setSubErrText('');
+        setValue('');
+      } catch {
+        setMode('verify');
+        setErrText('Enter passcode');
+        setSubErrText('');
+        setValue('');
       }
+    })();
+
+    const onDim = () => {
+      setIsLandscape(Dimensions.get('window').width > Dimensions.get('window').height);
     };
+    const dimSub = Dimensions.addEventListener('change', onDim);
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
 
-    handlePinVerification();
-  }, [value]);
+    return () => {
+      mountedRef.current = false;
+      dimSub?.remove();
+      backHandler.remove();
+    };
+  }, []);
 
-
-  const handleDelete = () => {
-    setValue(prev => prev.slice(0, -1));
-  };
-
-
-  const handleSetNewPin = () => {
-    seterrTxt('Enter new passcode');
-    setIsPinSet(false);
+  const resetToCreate = () => {
+    setMode('create');
+    setFirstEntry('');
     setValue('');
+    setErrText('Enter new passcode');
+    setSubErrText('');
     setShowNewPinMessage(false);
   };
 
-  const renderCustomNumberPad = () => {
-    const rows = [
-      [1, 2, 3],
-      [4, 5, 6],
-      [7, 8, 9],
-      [0],
-    ];
+  const resetToVerify = () => {
+    setMode('verify');
+    setFirstEntry('');
+    setValue('');
+    setErrText('Enter passcode');
+    setSubErrText('');
+    setShowNewPinMessage(false);
+  };
 
+  const submitIfComplete = async (nextValue) => {
+    if (nextValue.length !== codeLength || runningRef.current || mode === 'loading') return;
+    runningRef.current = true;
+    try {
+      if (mode === 'create') {
+        setFirstEntry(nextValue);
+        setValue('');
+        setMode('confirm');
+        setErrText('Verify your new passcode');
+        setSubErrText('');
+        setShowNewPinMessage(true);
+        runningRef.current = false;
+        return;
+      }
+
+      if (mode === 'confirm') {
+        if (nextValue === firstEntry) {
+          await setPassCodePin(nextValue);
+          routeCallBack?.(true, undefined);
+          handleIsFromPinManager?.(false);
+        } else {
+          setErrText('Passcode did not match');
+          setSubErrText('Please try again.');
+          setTimeout(() => {
+            if (!mountedRef.current) return;
+            resetToCreate();
+          }, 900);
+        }
+        runningRef.current = false;
+        return;
+      }
+
+      if (mode === 'verify') {
+        const storedPin = await getPassCodePin();
+        const ok = storedPin && nextValue === storedPin;
+        if (ok) {
+          routeCallBack?.(true, undefined);
+          handleIsFromPinManager?.(false);
+        } else {
+          setErrText('Incorrect passcode');
+          setSubErrText('Try again.');
+          setTimeout(() => {
+            if (!mountedRef.current) return;
+            resetToVerify();
+          }, 700);
+        }
+        runningRef.current = false;
+        return;
+      }
+    } catch {
+      runningRef.current = false;
+      resetToVerify();
+    }
+  };
+
+  const onDigitPress = (num) => {
+    setValue(prev => {
+      if (prev.length >= codeLength) return prev;
+      return prev + String(num);
+    });
+  };
+
+  useEffect(() => {
+    if (value.length === codeLength) {
+      submitIfComplete(value);
+    }
+  }, [value, mode]);
+
+
+  const handleDelete = () => {
+    setValue(prev => (prev.length ? prev.slice(0, -1) : prev));
+  };
+
+  const handleSetNewPin = () => resetToCreate();
+
+  const renderCustomNumberPad = () => {
+    const rows = [[1,2,3],[4,5,6],[7,8,9],[0]];
     return (
       <View style={{ marginTop: 5 }}>
         {rows.map((row, rowIndex) => (
-          <View
-            key={rowIndex}
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-            }}>
+          <View key={rowIndex} style={{ flexDirection: 'row', justifyContent: 'center' }}>
             {row.map(num => (
-              <Pressable
-                key={num}
-                style={styles.numPadStyle}
-                onPress={() => setValue(prev => prev + num.toString())}>
-                <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
-                  {num}
-                </Text>
+              <Pressable key={num} style={styles.numPadStyle} onPress={() => onDigitPress(num)}>
+                <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>{num}</Text>
               </Pressable>
             ))}
           </View>
@@ -175,20 +201,21 @@ const getSponsercontryDetails = async () => {
   };
 
   return (
-    <View style={{ flex: 1, }} edges={["bottom,left,right"]} >
+    <View style={{ flex: 1 }} edges={['bottom','left','right']}>
       <ScrollView
         scrollEnabled={isLandscape}
         contentContainerStyle={[
           styles.scrollViewContainer,
           isLandscape && styles.scrollViewContainerLandscape,
         ]}
-        bounces={false}>
+        bounces={false}
+      >
         <View style={{ flex: 1, backgroundColor: 'white' }}>
           <LoginHeader />
 
           <View style={{ marginTop: 5 }}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
-            <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
+            <Text style={styles.PinCodeTextSubTitle(fontSize)}>{subErrText}</Text>
             <CodeField
               value={value}
               onChangeText={setValue}
@@ -196,18 +223,15 @@ const getSponsercontryDetails = async () => {
               rootStyle={styles.codeFieldRootStyle}
               keyboardType="number-pad"
               editable={false}
-              renderCell={({ index, symbol, isFocused }) => (
-                <Text
-                  key={index}
-                  style={[styles.renderCell, { color: symbol ? '#000' : 'gray' }]}>
+              renderCell={({ index, symbol }) => (
+                <Text key={index} style={[styles.renderCell, { color: symbol ? '#000' : 'gray' }]}>
                   {'●'}
                 </Text>
               )}
-              returnKeyType='done'
+              returnKeyType="done"
             />
 
             {renderCustomNumberPad()}
-
           </View>
 
           <View style={styles.mainSubView}>
@@ -215,13 +239,13 @@ const getSponsercontryDetails = async () => {
               <View>
                 {showNewPinMessage && (
                   <Pressable onPress={handleSetNewPin}>
-                    <Text style={{color:Colors.black}}>Input new passcode</Text>
+                    <Text style={{ color: Colors.black }}>Input new passcode</Text>
                   </Pressable>
                 )}
               </View>
               <View>
                 <Pressable onPress={handleDelete}>
-                  <Text style={{color:Colors.black}}>Delete</Text>
+                  <Text style={{ color: Colors.black }}>Delete</Text>
                 </Pressable>
               </View>
             </View>
@@ -231,6 +255,11 @@ const getSponsercontryDetails = async () => {
     </View>
   );
 };
+
+export default PinLogin;
+
+
+
 
 const styles = StyleSheet.create({
   scrollViewContainer: {
@@ -300,5 +329,3 @@ const styles = StyleSheet.create({
         : (WINDOWWIDTH * 90) / 100,
   }),
 });
-
-export default PinLogin;
