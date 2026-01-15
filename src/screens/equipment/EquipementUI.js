@@ -138,12 +138,14 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
+  const [backupEquipTypeArr, setBackupEquipTypeArr] = useState([]);
   const [previousDate, setPreviousDate] = useState(new Date());
   const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [tempScanAttachments, setTempScanAttachments] = useState([]);
   const [manfArr, setManfArr] = useState([]);
+  const [backupManfacturerArr, setBackupManfacturerArr] = useState([]);
   const [equipModels, setEquipModels] = useState([]);
   const [backupEquipModels, setBackupEquipModels] = useState([]);
   const [modelNumber, setModelNumber] = useState({});
@@ -694,12 +696,10 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       setEquipModels([]);
       setBackupEquipModels([]);
     }
-
-    console.log(manfandEquipTypeData, 'manfandEquipTypeData');
-
-    setEquipTypeArr(manfandEquipTypeData?.equipTypes ?? []);
-    setManfArr(manfandEquipTypeData?.manufacturers ?? []);
-
+    setEquipTypeArr(manfandEquipTypeData?.equipTypes);
+    setBackupEquipTypeArr(manfandEquipTypeData?.equipTypes);
+    setManfArr(manfandEquipTypeData?.manufacturers);
+    setBackupManfacturerArr(manfandEquipTypeData?.manufacturers);
     if (data?.equipObj) {
       setGetData(data?.equipObj);
       setEquipLoc(equipObject?.location);
@@ -1254,7 +1254,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
       // Match Manufacturer
       if (aiManufacturer) {
-        const matchedManufacturer = manfArr?.find(mfg =>
+        const matchedManufacturer = backupManfacturerArr?.find(mfg =>
           matchLike(aiManufacturer, mfg?.manufacturer_code)
         );
         if (matchedManufacturer) {
@@ -1265,7 +1265,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
       // Match Equipment Type (match with equipment_code field based on Type/description)
       if (aiEquipmentType) {
-        const matchedEquipType = equipTypeArr?.find(eqType =>
+        const matchedEquipType = backupEquipTypeArr?.find(eqType =>
           matchLike(aiEquipmentType, eqType?.equipment_code)
         );
         if (matchedEquipType) {
@@ -1283,13 +1283,13 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           setModelNumber(modalsResponse[0]);
           // Also update equipment type and manufacturer from the matched model
           if (modalsResponse[0]?.equip_type) {
-            const equiTypeFromModel = equipTypeArr?.find(
+            const equiTypeFromModel = backupEquipTypeArr?.find(
               it => it?.equipment_code === modalsResponse[0]?.equip_type
             );
               setEquipType(equiTypeFromModel || {});
           }
           if (modalsResponse[0]?.brand) {
-            const manfCodeFromModel = manfArr?.find(
+            const manfCodeFromModel = backupManfacturerArr?.find(
               it => it?.manufacturer_code === modalsResponse[0]?.brand
             );
               setManfactureID(manfCodeFromModel || {});
@@ -1298,6 +1298,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         }else{
           setModelNumber({
             model: aiModelNumber,
+            category: 'manual'
           });
           !aiEquipmentTypeMatched && setEquipType({});
           !aiManufacturerMatched && setManfactureID({});
@@ -1674,45 +1675,65 @@ const dropdownErrorModalScroll = (fieldRef) => {
   setHighlightedFields(updatedHighlightFields);
   setEquipLoc(formattedText);
 };
-  const filteredEquipTypes = useMemo(() => {
-    console.log(equipTypeArr,'equipTypeArrequipTypeArr')
-    return equipTypeArr.filter(
-      it => it?.equipment_type_id !== equipType?.equipment_type_id
-    );
-  }, [equipType,equipTypeArr]);
+  // const filteredEquipTypes = useMemo(() => {
+  //   return equipTypeArr.filter(
+  //     it => it?.equipment_type_id !== equipType?.equipment_type_id
+  //   );
+  // }, [equipType,equipTypeArr]);
 
-  const filteredManfacturers = useMemo(() => {
-    return manfArr.filter(
-      it => it?.manufacturer_id !== manufactureID?.manufacturer_id
-    );
-  }, [manufactureID,manfArr]);
+  // const filteredManfacturers = useMemo(() => {
+  //   return manfArr.filter(
+  //     it => it?.manufacturer_id !== manufactureID?.manufacturer_id
+  //   );
+  // }, [manufactureID,manfArr]);
 
   const onSelectEquipTypeOrManufacturer = async (item, type) => {
-    const dynamicUrl = `${EQUIPMENTMODELS}?` +
-      (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE
-        ? `equipmentType=${item?.equipment_code}`
-        : `mfgcode=${item?.manufacturer_code}`);
-
+    let dynamicUrl;
+    if (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
+      if (manufactureID?.manufacturer_code) {
+        dynamicUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${manufactureID?.manufacturer_code}&equipmentType=${item?.equipment_code}`
+      } else {
+        dynamicUrl = `${EQUIPMENTMODELS}?` + `equipmentType=${item?.equipment_code}`
+      }
+    } else {
+      if (equipType?.equipment_code) {
+        dynamicUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${item?.manufacturer_code}&equipmentType=${equipType?.equipment_code}`
+      } else {
+        dynamicUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${item?.manufacturer_code}`
+      }
+    }
       const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
     if (modalsResponse?.length > 0) {
       setModelNumber(modalsResponse[0]);
       setEquipModels(modalsResponse);
       if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
-        const equiType = equipTypeArr?.find(it => it?.equipment_code === modalsResponse[0]?.equip_type)
+        const equiType = backupEquipTypeArr?.find(it => it?.equipment_code === modalsResponse[0]?.equip_type)
+        const newEquipTypeArr = backupEquipTypeArr?.filter(
+          item => modalsResponse?.some(it => it?.equip_type === item?.equipment_code)
+        )
+        setEquipTypeArr(newEquipTypeArr);
         setEquipType(equiType || {});
       } else {
-        const manfCode = manfArr?.find(it => it?.manufacturer_code === modalsResponse[0]?.brand)
+        const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code === modalsResponse[0]?.brand);
+        const newManfArr = backupManfacturerArr?.filter(
+          item => modalsResponse?.some(it => it?.brand === item?.manufacturer_code)
+        )
+        setManfArr(newManfArr);
         setManfactureID(manfCode || {});
       }
       setEquipNote(modalsResponse[0]?.equip_type_desc || '');
     }else{
       setEquipModels([]);
-      setModelNumber({});
+      setModelNumber(prev =>
+        modelNumber?.category !== 'manual' ? {} : prev
+      );
       setEquipNote('');
       if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
         setEquipType({});
+        setEquipTypeArr(backupEquipTypeArr);
       } else {
         setManfactureID({});
+        setManfArr(backupManfacturerArr);
       }
     }
   };
@@ -1734,6 +1755,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
   const getModelOnSearch = async (text) => {
     setModelNumber({
       model: text,
+      category: 'manual'
     });
     if(text?.trim()?.length <= 0){
       setEquipModels(backupEquipModels);
@@ -1757,11 +1779,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
     setHighlightedFields(higlitField);
     setModelNumber(item);
     setEquipNote(item?.equip_type_desc);
-    const equiType = equipTypeArr?.find(it => it?.equipment_code === item?.equip_type)
+    const equiType = backupEquipTypeArr?.find(it => it?.equipment_code === item?.equip_type)
     setEquipType(equiType || {});
-    const manfCode = manfArr?.find(it => it?.manufacturer_code === item?.brand)
+    const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code === item?.brand)
     setManfactureID(manfCode || {});
-    setEquipModels(backupEquipModels);
+    // setEquipModels(backupEquipModels);
+    // setEquipTypeArr(backupEquipTypeArr);
+    // setManfArr(backupManfacturerArr);
   }
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
@@ -1797,7 +1821,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.equipmentType}
-                      data={filteredEquipTypes}
+                      data={equipTypeArr}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                         equipementUI_keys.Equipment_Type,
@@ -1931,7 +1955,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     <CustomSearchDropdown
                       isLabelRequired={true}
                       ref={dropdownRefs.manufacturer}
-                      data={filteredManfacturers}
+                      data={manfArr}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                         equipementUI_keys.Equipment_Manufacturer,

@@ -74,6 +74,9 @@ const CustomSearchDropdown = forwardRef(
     useEffect(() => {
       setTextInput(value || "");
       setFilteredData(data);
+      if(dropdownIdLabel === 'model' && value){
+        debounceRef.current = true;
+      }
     }, [value, data]);
 
     const onLayout = event => {
