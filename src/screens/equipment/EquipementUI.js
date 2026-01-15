@@ -331,8 +331,8 @@ const EquipementUI = ({
 
   const handleDropdownOpen = (label, ref) => {
     if (!label || !ref?.current) {
-      scrollToOriginal();
-      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+      // scrollToOriginal();
+      // setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
 

@@ -1808,24 +1808,25 @@ const handleBackButtonModal = () => {
     setBgColorHandle(isTrue);
   };
 
-  const handleDropdownOpen = (label, ref) => {
-    if (!label || !ref?.current) {
-      scrollToOriginal();
-      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
-      return;
-    }
+const handleDropdownOpen = (label, ref) => {
+  // 🚫 DO NOTHING ON CLOSE
+  if (!label || !ref?.current) {
+      // scrollToOriginal();
+      // setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+    return;
+  }
 
     ref.current.measureInWindow?.((x, y, width, height) => {
       // const screenHeight = Dimensions.get('window').height;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 10; // threshold
 
-      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       // Now scroll to input
       shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
-    });
-  };
+  });
+};
 
   const handleAdditDropdownOpen = (label, ref) => {
     if (!label || !ref) {
@@ -2395,12 +2396,12 @@ const handleZipBasedcityStateSelect = async (item) => {
 
         <View style={CreateWoUiStyles.verticalLine} />
         <KeyboardAwareScrollView
-                  keyboardShouldPersistTaps={'handled'}
-                  enableOnAndroid={true}
-                  extraHeight={150}
-                  scrollEnabled={!dropdownScrollDisable}
-                  style={CreateWoUiStyles.scrollTopView}
-                   nestedScrollEnabled={!dropdownScrollDisable}
+  keyboardShouldPersistTaps={'handled'}
+  enableOnAndroid={true}
+  extraHeight={150}
+  scrollEnabled={!dropdownScrollDisable}
+  style={CreateWoUiStyles.scrollTopView}
+  nestedScrollEnabled={!dropdownScrollDisable}
                   ref={scrollRef}>
                     <TouchableWithoutFeedback>
                       <View>
@@ -3218,8 +3219,8 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   onDropDownActive={label => {
                                     handleBgColorForDropDown(label);
                                     if (!label) {
-                                      setDropdownScrollDisable(Boolean(label));
-                                    }
+                            setDropdownScrollDisable(Boolean(label));
+                          }
                                     handleDropdownOpen(
                                       label,
                                       dropdownRefs.callType,
@@ -3292,8 +3293,8 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   onDropDownActive={label => {
                                     handleBgColorForDropDown(label);
                                     if (!label) {
-                                      setDropdownScrollDisable(Boolean(label));
-                                    }
+                            setDropdownScrollDisable(Boolean(label));
+                          }
                                     handleDropdownOpen(
                                       label,
                                       dropdownRefs.reason,
@@ -3853,7 +3854,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                               setDropdownScrollDisable(
                                                 Boolean(bool),
                                               );
-                                            }
+                          }
                                             handleBgColorForDropDown(bool);
                                             handleAdditDropdownOpen(
                                               bool,
