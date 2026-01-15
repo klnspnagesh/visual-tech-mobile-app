@@ -42,6 +42,7 @@ const {
         throw new Error('Failed to fetch contacts');
       }
       const resJson = await response.json();
+      console.log(resJson,'askldjflksdjflksjdf')
       return resJson;
     }
   } catch (error) {
@@ -50,9 +51,10 @@ const {
 };
 
 
-export const addPartToCartApi = async (inpObj) => {
+export const addPartToCartApi = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
       {
@@ -63,14 +65,50 @@ export const addPartToCartApi = async (inpObj) => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(inpObj),
-      }
-  );
+      },
+    );
 
-    const resJson = await response.json();
-    return resJson;
+    // Read raw response
+    const rawText = await response.text();
+
+
+
+    // Handle no-content responses
+    if (!rawText || !rawText.trim()) {
+      return {
+        success: false,
+        message: 'Empty response from server',
+      };
+    }
+
+    // Handle HTTP errors
+    if (!response.ok) {
+      console.error('Add part failed:', response.status, rawText);
+      return {
+        success: false,
+        message: rawText,
+      };
+    }
+
+    // Safe JSON parsing
+    try {
+      return JSON.parse(rawText);
+    } catch (parseError) {
+      console.error('Invalid JSON in addPartToCartApi:', rawText);
+      return {
+        success: false,
+        message: 'Invalid server response',
+      };
+    }
   } catch (error) {
+    console.error('addPartToCartApi crashed:', error);
+    return {
+      success: false,
+      message: 'Network or unexpected error',
+    };
   }
 };
+
 
 
 

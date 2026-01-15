@@ -22,7 +22,7 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const PartsScreen = ({ navigation, route }) => {
-  const {cartCounter, setCartCounter, handleBulkDataCartCounter } = useTabData()
+  const {cartCounter, setCartCounter, handleBulkDataCartCounter , setCartLoading, cartLoading} = useTabData()
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -81,7 +81,11 @@ const prepopulateCart = (apiData) => {
       setLoading(true);
       startRotation();
       const res = await getPartsDataAync(PartsObj);
-      await handleCartResponse(res)
+      const filteredArray = res.filter(item =>
+  item.manufacturer_code?.trim() !== '' &&
+  item.manufacturer_description?.trim() !== ''
+);
+      await handleCartResponse(filteredArray)
     } catch (error) {
     } finally {
       setLoading(false);
@@ -91,7 +95,6 @@ const prepopulateCart = (apiData) => {
 
   const handleCartResponse =(res) =>{
  if(res?.length > 0) {
-  console.log(res, "sadffdjhdshfindskfhsanfkdsgfhn")
         setFilteredData(res);
         prepopulateCart(res);
       } else {
@@ -135,11 +138,13 @@ const prepopulateCart = (apiData) => {
 
 // 🔹 Increment
 const handleIncrement = useCallback((item) => {
+  setCartLoading(true)
   setCartCounter({part_number: item?.part_number, operation: "INC", isChange:true })
 },[]);
 
 // 🔹 Decrement
 const handleDecrement = useCallback((item) => {
+  setCartLoading(true)
   setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
 },[]);
 
@@ -160,6 +165,7 @@ const handleDelete = useCallback(async(item) => {
 },[]);
 
   const handleAddPress = useCallback((item) => {
+    setCartLoading(true);
       setCartCounter({part_number: item?.part_number, operation: "ADD", description:item?.description,isChange:true })
 },[]);
 
@@ -199,7 +205,7 @@ const handleDelete = useCallback(async(item) => {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} pointerEvents={cartLoading ? 'none' : 'auto'}>
       <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}   onBackPress={() => {
     navigation.goBack();
   }} 
