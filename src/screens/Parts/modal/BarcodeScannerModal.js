@@ -67,9 +67,7 @@ const format = useCameraFormat(device, [
   { autoFocusSystem: 'phase-detection' },
 ]);
 
-if (!device || !hasPermission || !format) {
-  return null;
-}
+
 
   useEffect(() => {
     const checkPermission = async () => {

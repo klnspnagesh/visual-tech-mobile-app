@@ -864,7 +864,7 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
                 workOrderDetails.customer_id || workOrderDetails?.cust_id,
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
-              address: workOrderDetails.cust_address,
+              address: workOrderDetails.address,
               // city: resolveCity(workOrderDetails.cust_city),
               // country: resolveCountry(workOrderDetails.cust_country),
               // state: resolveState(workOrderDetails.cust_state),
@@ -2207,8 +2207,8 @@ const handleStateSelect = async (item) => {
   setWorkOrderData(prev => ({
     ...prev,
     state: item?.state_name,
-    city: '',
-    zip_code: '',
+    // city: '',
+    // zip_code: '',
   }));
 
   setvalidationErrors(prev => ({
@@ -2218,8 +2218,8 @@ const handleStateSelect = async (item) => {
     zip_code_Err: false,
   }));
 
-  setCityTypeObj(null);
-  setCityArry([]);
+  // setCityTypeObj(null);
+  // setCityArry([]);
   setdataChanged(true);
 
   try {

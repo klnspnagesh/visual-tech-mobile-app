@@ -8,7 +8,7 @@ import BarCodeIcon from '../assets/Images/Qr_code.svg';
 import CartIcon from '../assets/Images/Cart.svg';
 import { useFontSize } from './FontSizeContext';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
-import { Badge } from 'react-native-paper';
+import { ActivityIndicator, Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
 import { getUserFromStorageAsync } from '../services/LocalStorage';
 import Strings from '../utils/Strings';
@@ -26,7 +26,8 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress, onBarcodeSca
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter} = useTabData()
+  const { cartCounter,cartLoading, setCartLoading} = useTabData();
+  console.log(cartLoading,'alksjflksdjflksjdflkj')
   const [loading, setLoading] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -90,6 +91,7 @@ useEffect(() => {
 
 
  const handleSave = async () => {
+  setCartLoading(true);
   const hasChange = Object.values(cartCounter).some(item => item?.isChange === true);
     if(Object.values(cartCounter || {}).length < 1 || !hasChange) {
       return
@@ -105,8 +107,8 @@ useEffect(() => {
         whscode: wareHouseCode,
         reference_type: referenceType,
         userid: userId,
-        wono: route?.params.sono,
-        interface_number: route.params?.interfacenumber ? route.params?.interfacenumber : ""
+        wono: String(route?.params.sono),
+        interface_number: route.params?.interfacenumber ? String(route.params?.interfacenumber) : ""
       };
 
         for (const [part_number, item] of Object.entries(cartCounter)) {
@@ -120,9 +122,11 @@ useEffect(() => {
               console.log(`Added part ${part_number}:`, res);
             }
           }
+           setCartLoading(false);
     } catch (err) {
       console.log(err)
     } finally {
+     
       setLoading(false);
     }
   };
@@ -194,6 +198,8 @@ useEffect(() => {
           />
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
+{
+  cartLoading ? <ActivityIndicator size={'small'} style={styles.padding8}/> : 
 
 
             <Pressable style={styles.padding8} onPress={handleCartNavigation}>
@@ -210,7 +216,7 @@ useEffect(() => {
 
               )}
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
-            </Pressable>
+            </Pressable>}
         </View>
           <ShowMessageModal
           handleMessageModal={closeMessageModal}
