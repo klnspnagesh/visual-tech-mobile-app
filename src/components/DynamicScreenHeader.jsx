@@ -27,7 +27,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress, onBarcodeSca
   const titleSize = isSmallScreen ? 18 : 20;
 
   const { cartCounter,cartLoading, setCartLoading} = useTabData();
-  console.log(cartLoading,'alksjflksdjflksjdflkj')
   const [loading, setLoading] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -119,12 +118,10 @@ useEffect(() => {
                 description: item.description,
                 ...apiCommonData,
               });
-              console.log(`Added part ${part_number}:`, res);
             }
           }
            setCartLoading(false);
     } catch (err) {
-      console.log(err)
     } finally {
      
       setLoading(false);

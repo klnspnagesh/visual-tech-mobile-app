@@ -1815,7 +1815,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999 },
                 ]}>
                 {/* EQUIPMENT TYPE DROPDOWN */}
-                {console.log(filteredEquipTypes,'asfjdsfilteredEquipTypes')}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   
                     <CustomSearchDropdown

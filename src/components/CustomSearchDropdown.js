@@ -105,7 +105,7 @@ const CustomSearchDropdown = forwardRef(
           clearTimeout(debounceRef.current);
         }
         debounceRef.current = setTimeout(() => {
-          getModelOnSearch(text);
+          getModelOnSearch(text, dropDownLabel);
         }, 1200);
       }
     };

@@ -42,7 +42,6 @@ const {
         throw new Error('Failed to fetch contacts');
       }
       const resJson = await response.json();
-      console.log(resJson,'askldjflksdjflksjdf')
       return resJson;
     }
   } catch (error) {

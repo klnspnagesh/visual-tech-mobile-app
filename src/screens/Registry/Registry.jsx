@@ -259,11 +259,9 @@ const prepopulateCart = (apiData) => {
                               ...apiCommonData,
                             })
                            
-            console.log(`Added part ${part_number}:`, res);
           }
         }
         } catch (err) {
-          console.log(err,'alksdhjflksdf')
         } finally {
             // getPartsinCartList(false)
         }

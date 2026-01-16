@@ -43,11 +43,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
     // Filter out transactions that have already been processed
-    console.log(
-      processedTransactionIds,
-      transactions,
-      'processedTransactionIds',
-    );
+
     const newTransactions = transactions?.filter(
       data =>
         !processedTransactionIds.has(MathTruncHandler(data?.transaction_id)),
@@ -74,7 +70,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
-    console.log(transactions, 'yefdyfwdhgvwjdbvdw');
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -326,11 +321,9 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else {
       /* empty */
     }
-    console.log(transactions[0], fetchOptions, 'fetchOptions');
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
-      // console.log(response,'giuefguuvfvudvuvud');
     } catch (error) {
       GconsoleLog('Fetch request failed:', error);
     }
