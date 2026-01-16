@@ -110,7 +110,7 @@ import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
-import { getStateNameBySearchAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
+import { getStateByIdSearchAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 
 
 let previousDate = new Date();
@@ -1510,22 +1510,54 @@ const getLocationOnSearch = async (text, fieldStatus) => {
       searchText: query,
       fieldStatus,
     });
-    const data = Array.isArray(response) ? response : [];
 
-    // Map field → setter
-    const setterMap = {
-      City: setCityArry,
-      State: setStateArry,
-    };
 
-    setterMap[fieldStatus]?.(data);
+    // STATE SEARCH
+    if (fieldStatus === 'State') {
+      const data = Array.isArray(response) ? response : [];
+      setStateArry(data);
+      return;
+    }
+
+    // CITY SEARCH
+    if (fieldStatus === 'City') {
+      const data = Array.isArray(response) ? response : [];
+      setCityArry(data);
+      const stateObj = await getStateById(data?.state_id);
+      const countryObj = await getCountryById(stateObj.country_id)
+      setStateTypeObj(stateObj);
+      setCountryTypeObj(countryObj)
+      return;
+    }
+
+    // ZIP SEARCH (OBJECT response)
+    if (fieldStatus === 'Zip' && response) {
+      const city = response.city;
+      const state = response.state;
+const country = response.country
+      if (city) {setCityArry([city]);setCityTypeObj(city)};
+      if (state) {setStateArry([state]);setStateTypeObj(state)};
+      if(country){setCountryTypeObj(country)}
+        setWorkOrderData(prev => ({
+    ...prev,
+    city: city?.city_name || '',
+    state: state?.state_name || '',
+    zip_code: city?.zip_code || '',
+    country: country?.country_name || '',
+  }));
+    }
+
   } catch (err) {
-
-    // Reset on error
-    if (fieldStatus === 'City') setCityArry([]);
-    if (fieldStatus === 'State') setStateArry([]);
+    if (fieldStatus === 'City' || fieldStatus === 'Zip') {
+      setCityArry([]);
+    }
+    if (fieldStatus === 'State') {
+      setStateArry([]);
+    }
   }
 };
+
+
 
 
   const HandleCloseErrorModal = () => {
@@ -2435,14 +2467,15 @@ const handleCitySelect = async (item) => {
   setdataChanged(true);
 
   try {
-    const stateList = await getStateById(item?.state_id);
+    let stateList = await getStateById(item?.state_id);
+    if(isConnected)
+    {
+      const stateObj = await getStateByIdSearchAync(item?.state_id)
+stateList = stateObj;
+    }
     const selectedState = stateList?.[0];
     if (selectedState) {
-      setStateTypeObj(selectedState);
-      setWorkOrderData(prev => ({
-        ...prev,
-        state: selectedState.state_name,
-      }));
+      setStateTypeObj(selectedState)
 
       const countryList = await getCountryById(selectedState.country_id);
       const selectedCountry = countryList?.[0];
@@ -2451,6 +2484,7 @@ const handleCitySelect = async (item) => {
         setCountryTypeObj(selectedCountry);
         setWorkOrderData(prev => ({
           ...prev,
+          state: selectedState.state_name,
           country: selectedCountry.country_name,
         }));
       }
@@ -3064,6 +3098,8 @@ const handleZipBasedcityStateSelect = async (item) => {
                             dropdownRefs.zipCode,
                           );
                         }}
+                         getModelOnSearch={getLocationOnSearch}
+                          isApiSearch={true}
                         onItemSelect={handleCitySelect}
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
