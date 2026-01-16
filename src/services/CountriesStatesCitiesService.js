@@ -40,13 +40,13 @@ export const getCountriesAync = async () => {
 };
 
 
-export const getStateNameBySearchAync = async (stateName) => {
+export const getStateByIdSearchAync = async (stateId) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/search/states?stateName=${stateName}`,
+        Environment.middleWareUrl + `/Maintenance/search/states?stateId=${stateId}`,
         {
           method: APIMETHODS.GET,
           headers: {
@@ -72,7 +72,7 @@ export const getStateNameBySearchAync = async (stateName) => {
 
 export const searchLocationAsync = async ({
   searchText,
-  fieldStatus, // 'state' | 'city'
+  fieldStatus,
 }) => {
   const network = await InternetConnectionCheck();
 
@@ -80,8 +80,6 @@ export const searchLocationAsync = async ({
     if (!network) return [];
 
     const token = await getUserFromStorageAsync(TOKEN);
-
-    // Map fieldStatus → endpoint & query param
     const configMap = {
       State: {
         endpoint: '/Maintenance/search/states',
@@ -91,10 +89,13 @@ export const searchLocationAsync = async ({
         endpoint: '/Maintenance/search/cities',
         queryKey: 'city_name',
       },
+      Zip: { // ✅ ADD
+        endpoint: '/Maintenance/getlocation/zipcode',
+        queryKey: 'zipcode',
+      },
     };
 
     const config = configMap[fieldStatus];
-
     if (!config) {
       throw new Error(`Invalid fieldStatus: ${fieldStatus}`);
     }
@@ -116,13 +117,13 @@ export const searchLocationAsync = async ({
       throw new Error('Failed to fetch data');
     }
 
-    const resJson = await response.json();
-    return resJson;
+    return await response.json();
 
   } catch (error) {
     throw error;
   }
 };
+
 
 
 export const getStatesAync = async (countryId) => {
