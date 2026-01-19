@@ -245,8 +245,8 @@ const prepopulateCart = (apiData) => {
             whscode: wareHouseCode,
             reference_type: referenceType,
             userid: userId,
-            wono: route?.params.sono,
-            interface_number: route.params?.interfacenumber ? route.params?.interfacenumber : ""
+            wono: String(route?.params.sono),
+            interface_number: route.params?.interfacenumber ? String(route.params?.interfacenumber) : ""
           };
         for (const [part_number, item] of Object.entries(cartCounter)) {
           if (item?.isChange) {
@@ -256,11 +256,10 @@ const prepopulateCart = (apiData) => {
                               description: item.description,
                               ...apiCommonData,
                             })
-            console.log(`Added part ${part_number}:`, res);
+                           
           }
         }
         } catch (err) {
-          console.log(err)
         } finally {
             // getPartsinCartList(false)
         }

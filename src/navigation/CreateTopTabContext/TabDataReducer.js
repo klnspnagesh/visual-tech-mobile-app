@@ -40,6 +40,7 @@ export const initialState = {
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
 eqptScanLoading:false,
 cartCounter:{},
+cartLoading:false
 };
 
 
@@ -85,6 +86,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, showHideFields: action.payload};
     case 'SET_FETCH_FLAG':
       return {...state, fetchFlag: action.payload};
+       case 'SET_CART_LOADER':
+        return {...state, cartLoading:action.payload};
     case 'SET_EXPANDED_STEPS':
       return {
         ...state,
@@ -157,8 +160,7 @@ export const tabDataReducer = (state, action) => {
           },
         },
       };
-    }
-
+    }   
     case "SET_CART_COUNTER_BATCH":
       if(action.payload?.type === "RESET_CART") {
 

@@ -67,9 +67,6 @@ const format = useCameraFormat(device, [
   { autoFocusSystem: 'phase-detection' },
 ]);
 
-if (!device || !hasPermission || !format) {
-  return null;
-}
 
   useEffect(() => {
     const checkPermission = async () => {
@@ -103,21 +100,16 @@ if (!device || !hasPermission || !format) {
         });
 
         const imagePath = photo.path;
-        console.log('Scanning image at path:', imagePath);
 
         // Remove file:// prefix if present for ML Kit
         const cleanPath = Platform.OS==='ios' ? imagePath : imagePath.replace('file://', '');
-        console.log(cleanPath,'cleanPathcleanPath')
 
         try {
           const barcodes = await BarcodeScanning.scan(imagePath);
-          console.log('Barcode scan result:', barcodes);
-          console.log('Number of barcodes found:', barcodes?.length || 0);
 
           if (barcodes && barcodes.length > 0) {
             const barcode = barcodes[0];
             const barcodeValue = barcode.value || '';
-            console.log('Barcode value extracted:', barcodeValue);
 
             setScannedCode(barcodeValue);
             if (onBarcodeScanned) {
