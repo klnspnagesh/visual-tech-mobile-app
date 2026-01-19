@@ -1311,7 +1311,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             category: 'manual'
           });
           setScanEquipErrors({
-            model: `Model number ${aiModelNumber} was not found. Please select a valid model number or validate this is correct prior to saving.`
+            model: `Model number "${aiModelNumber}" was not found. Please select a valid model number or validate this is correct prior to saving.`
           });
           if (!aiEquipmentTypeMatched) {
             setScanEquipErrors({
