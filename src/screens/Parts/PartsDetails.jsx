@@ -27,7 +27,6 @@ import DynamicButton from '../../components/DynamicButton';
  
 const PartsDetails = ({ navigation, route }) => {
   const partDetails = route?.params || {};
-  console.log(partDetails,'partDetailspartDetails')
   const { iconSize } = useFontSize();
   const btnSizeValue = increaseIconSize(20, iconSize);
  
