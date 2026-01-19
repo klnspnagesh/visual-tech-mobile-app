@@ -731,3 +731,45 @@ export const getEquipmentModelNumers = async url => {
   }
 };
 
+export const getEquipmentTypesAndManufacturers = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const url = `/Manuals/GetActiveBrandsAndEquipTypes`
+    const response = await fetch(
+      Environment.middleWareUrl + url,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+
+    // Read raw text FIRST
+    const rawText = await response.text();
+
+    // Handle empty or no-content responses
+    if (!rawText || !rawText.trim()) {
+      return [];
+    }
+
+    // Optional: handle non-2xx responses
+    if (!response.ok) {
+      console.error('API error:', response.status, rawText);
+      return [];
+    }
+
+    try {
+      return JSON.parse(rawText);
+    } catch (parseError) {
+      console.error('Invalid JSON from getEquipmentModelNumers:', rawText);
+      return [];
+    }
+  } catch (error) {
+    console.error('getEquipmentModelNumers failed:', error);
+    return [];
+  }
+};
+
