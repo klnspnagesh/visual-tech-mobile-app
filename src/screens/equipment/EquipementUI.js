@@ -1310,19 +1310,20 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             model: aiModelNumber,
             category: 'manual'
           });
-          setScanEquipErrors({
-            model: `Model number "${aiModelNumber}" was not found. Please select a valid model number or validate this is correct prior to saving.`
-          });
+          setScanEquipErrors(prev => ({
+            ...prev,
+            model: `Model number "${aiModelNumber}" was not found. Please select a valid model number or validate this is correct prior to saving.`,
+            ...(!aiEquipmentTypeMatched && {
+              equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
+            }),
+            ...(!aiManufacturerMatched && {
+              manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
+            }),
+          }));
           if (!aiEquipmentTypeMatched) {
-            setScanEquipErrors({
-              equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`
-            });
             setEquipType({});
           }
           if (!aiManufacturerMatched) {
-            setScanEquipErrors({
-              manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`
-            });
             setManfactureID({});
           } 
           setEquipNote('');
@@ -1793,6 +1794,18 @@ const dropdownErrorModalScroll = (fieldRef) => {
         setManfArr(backupManfacturerArr);
       }
     }
+      if(scanEquipErrors?.manufacturer){
+        setScanEquipErrors({
+          ...scanEquipErrors,
+          manufacturer: ''
+        })
+      }
+      if (scanEquipErrors?.equipment_type) {
+        setScanEquipErrors({
+          ...scanEquipErrors,
+          equipment_type: '',
+        })
+      }
   };
 
   const PaginationHanlder = async () => {
@@ -1814,6 +1827,12 @@ const dropdownErrorModalScroll = (fieldRef) => {
       model: text,
       category: 'manual'
     });
+    if(scanEquipErrors?.model){
+        setScanEquipErrors({
+          ...scanEquipErrors,
+          model: ''
+        })
+      }
     if(text?.trim()?.length <= 0){
       setEquipModels(backupEquipModels);
       return;
@@ -2067,7 +2086,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
                     />
                 )}
-                {!!scanEquipErrors?.equipment_type?.trim() && (
+                {!!scanEquipErrors?.manufacturer?.trim() && (
                   <View style={styles.scanEquipErrorView}>
                     <Text style={styles.errorTextColor}>{scanEquipErrors.manufacturer}</Text>
                   </View>
@@ -2119,7 +2138,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       isPagination={true}
                     />
                 )}
-                {!!scanEquipErrors?.equipment_type?.trim() && (
+                {!!scanEquipErrors?.model?.trim() && (
                   <View style={styles.scanEquipErrorView}>
                     <Text style={styles.errorTextColor}>{scanEquipErrors.model}</Text>
                   </View>
