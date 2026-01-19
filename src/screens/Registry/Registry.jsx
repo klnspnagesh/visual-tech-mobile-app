@@ -26,7 +26,7 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets/Images/parts_Outline.svg';
 
 const Registry = ({ navigation, route }) => {
-  const { cartCounter, setCartCounter,handleBulkDataCartCounter , setCartLoading} = useTabData()
+  const { cartCounter, setCartCounter,handleBulkDataCartCounter } = useTabData()
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -231,7 +231,6 @@ const prepopulateCart = (apiData) => {
   };
 
      const handleSave = async () => {
-      
         if(Object.values(cartCounter || {}).length < 1) {
           return
         }
@@ -250,7 +249,6 @@ const prepopulateCart = (apiData) => {
             interface_number: route.params?.interfacenumber ? String(route.params?.interfacenumber) : ""
           };
         for (const [part_number, item] of Object.entries(cartCounter)) {
-
           if (item?.isChange) {
             const res = await addPartToCartApi({
                               itemno:part_number,

@@ -58,6 +58,7 @@ const CustomSearchDropdown = forwardRef(
       PaginationHanlder,
       getModelOnSearch,
       isApiSearch,
+      isPagination=false
     },
     ref,
   ) => {
@@ -72,9 +73,13 @@ const CustomSearchDropdown = forwardRef(
     const debounceRef = useRef(null);
 
     useEffect(() => {
-      setTextInput(value || "");
+      if(value){
+        setTextInput(value);
+      }else if(textInput.length > 0){
+        setTextInput(textInput);
+      }
       setFilteredData(data);
-      if(dropdownIdLabel === 'model' && value){
+      if(isPagination && value){
         debounceRef.current = true;
       }
     }, [value, data]);
@@ -148,7 +153,7 @@ const CustomSearchDropdown = forwardRef(
     };
 
     const loadMoreOnScroll = () => {
-      if(PaginationHanlder && (!debounceRef.current || textInput === '')) {
+           if(PaginationHanlder && (!debounceRef.current || textInput.length < 1)) {
         PaginationHanlder();
       }
     };

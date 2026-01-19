@@ -160,9 +160,7 @@ export const tabDataReducer = (state, action) => {
           },
         },
       };
-    }
-
-   
+    }   
     case "SET_CART_COUNTER_BATCH":
       if(action.payload?.type === "RESET_CART") {
 

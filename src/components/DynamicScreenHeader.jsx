@@ -123,7 +123,6 @@ useEffect(() => {
            setCartLoading(false);
     } catch (err) {
     } finally {
-     
       setLoading(false);
     }
   };
@@ -196,7 +195,7 @@ useEffect(() => {
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
 {
-  cartLoading ? <ActivityIndicator size={'small'} style={styles.padding8}/> : 
+  cartLoading ? <ActivityIndicator color={Colors.blue7} size={'small'} style={styles.padding8}/> : 
 
 
             <Pressable style={styles.padding8} onPress={handleCartNavigation}>

@@ -68,7 +68,6 @@ const format = useCameraFormat(device, [
 ]);
 
 
-
   useEffect(() => {
     const checkPermission = async () => {
       if (visible && !hasPermission) {
@@ -107,7 +106,6 @@ const format = useCameraFormat(device, [
 
         try {
           const barcodes = await BarcodeScanning.scan(imagePath);
-         
 
           if (barcodes && barcodes.length > 0) {
             const barcode = barcodes[0];

@@ -360,8 +360,8 @@ const EquipementUI = ({
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({ spaceAbove, spaceBelow });
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
-
-      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
+      setDropdownScrollDisable(true)
+      // shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -1641,6 +1641,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       dropdownErrorModalScroll(dropdownRefs?.model?.current)
 
     }
+     else if(errorFieldName.includes("extra_field_")) {
+      dropdownErrorModalScroll(fieldRefs.current[errorFieldName]);
+    }
     else {
     setTimeout(() => {
       const fieldRef = fieldRefs.current[errorFieldName];
@@ -2048,6 +2051,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       PaginationHanlder={PaginationHanlder}
                       getModelOnSearch={getModelOnSearch}
                       isApiSearch={true}
+                      isPagination={true}
                     />
                 )}
 
