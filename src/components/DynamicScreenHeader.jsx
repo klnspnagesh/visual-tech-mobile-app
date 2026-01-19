@@ -15,10 +15,11 @@ import Strings from '../utils/Strings';
 import { notesTagsTypes } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import BarcodeScannerModal from '../screens/Parts/modal/BarcodeScannerModal';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress, onBarcodeScanned }) => {
   const route = useRoute()
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -30,6 +31,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress }) => {
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [messageModalActions, setmessageModalActions] = useState({});
+      const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
   
 
 
@@ -142,8 +144,23 @@ useEffect(() => {
     setmessageModalActions({});
   }
 
+  const handleBarcodeScan = () => {
+    setBarcodeScannerVisible(true);
+  };
+
+  const handleBarcodeScanned = (barcode) => {
+    setBarcodeScannerVisible(false);
+    if (onBarcodeScanned) {
+      onBarcodeScanned(barcode);
+    }
+  };
+
+  const handleCloseScanner = () => {
+    setBarcodeScannerVisible(false);
+  };
+
   return (
-    
+    <>
     <View style={styles.header}>
       <Pressable
         onPress={handleBackPress}
@@ -165,7 +182,7 @@ useEffect(() => {
       </Text>
 
       <View style={styles.rightsideView}>
-        {headerTitle === 'Parts Catalog' ? <Pressable style={styles.padding8}>
+        {headerTitle === 'Parts Catalog' ? <Pressable style={styles.padding8} onPress={handleBarcodeScan}>
           <BarCodeIcon
             width={iconSizeValue}
             height={iconSizeValue}
@@ -207,8 +224,16 @@ useEffect(() => {
       </View> 
       
     </View>
+
     
-    
+    {headerTitle === 'Parts Catalog' && (
+      <BarcodeScannerModal
+        visible={barcodeScannerVisible}
+        onClose={handleCloseScanner}
+        onBarcodeScanned={handleBarcodeScanned}
+      />
+    )}
+    </>
   )
 }
 

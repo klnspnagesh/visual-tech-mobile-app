@@ -25,7 +25,7 @@ import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 
 const { width } = Dimensions.get('window');
 
-const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName}) => {
+const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName,partslogo}) => {
 const [wareHouseCode, setWareHouseCode] = useState(null);
   const [partsDeleteModal, setPartsDeleteModal] = useState(false);
 const [deleteLoading, setDeleteLoading] = useState(false);
@@ -33,9 +33,6 @@ const [deleteLoading, setDeleteLoading] = useState(false);
   const navigation = useNavigation()
 
   const isSmallScreen = width < 375;
-
-  
-
 
   const sizes = useMemo(
     () => ({
@@ -52,11 +49,12 @@ const [deleteLoading, setDeleteLoading] = useState(false);
   const stock =  product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? "Code";
   const manufactureDescription =  product?.manufacturer_description ?? "Description";
-
+  const logo = partslogo ? { uri: `file://${partslogo}` }  : require('../../assets/Images/nlogo.png')
   const handlePartsDetails = useCallback(() => {
+    const partObj = {...product, partslogo}
     SubNavigation({
       to: PARTSDETAILS,
-      params: product,
+      params: partObj,
       navigation,
     });
   }, [navigation, product]);
@@ -67,6 +65,7 @@ useEffect(() => {
   const fetchWarehouseCode = async () => {
     try {
       const code = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+
       setWareHouseCode(code);
     } catch (error) {
       console.log("Error fetching warehouse code", error);
@@ -104,12 +103,11 @@ const onConfirmDeletePart = async () => {
     >
       <View style={styles.card}>
         <View style={styles.imageContainer}>
-          <Image
-            source={require('../../assets/Images/nlogo.png')}
-            size={10}
-            style={{ height: 80, width: 90 }}
-            resizeMode="contain"
-          />
+         <Image
+  source={logo}
+  style={{ height: 80, width: 90 }}
+  resizeMode="contain"
+/>
 
         </View>
 

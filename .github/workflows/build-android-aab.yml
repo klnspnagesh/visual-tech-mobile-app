@@ -1,0 +1,153 @@
+name: Build Android AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to build from'
+        required: true
+        default: 'Release'
+        type: choice
+        options:
+          - Feature
+          - Feature-Release-Merge
+          - Release
+          - Release_Merge_Main
+          - Main
+
+jobs:
+  android-aab:
+    name: Build AAB
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_OPTIONS: --max_old_space_size=4096
+      USE_JAVA_17: "1"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx2g"
+      CI: "true"
+
+    steps:
+      - name: Free up disk space
+        run: |
+          echo "Available disk space before cleanup:"
+          df -h
+
+          echo "Removing unnecessary packages and files..."
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+
+          # Clean apt cache
+          sudo apt-get clean
+
+          # Remove docker images
+          docker rmi $(docker image ls -aq) 2>/dev/null || true
+
+          echo "Available disk space after cleanup:"
+          df -h
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+
+      - name: Setup Android SDK directory
+        run: |
+          # Ensure Android SDK directory exists with proper permissions
+          sudo mkdir -p /usr/local/lib/android
+          sudo chmod 777 /usr/local/lib/android
+          echo "Android SDK directory prepared"
+
+      - name: Set up Node.js (LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Watchman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y watchman
+          watchman --version || true
+
+      - name: Install JDK
+        id: java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.USE_JAVA_17 == '1' && '21' || '11' }}
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install CMake 3.31.0
+        run: |
+          echo "Installing CMake 3.31.0..."
+          CMAKE_VERSION="3.31.0"
+          CMAKE_DIR="cmake-${CMAKE_VERSION}-linux-x86_64"
+
+          # Download CMake
+          wget -q https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${CMAKE_DIR}.tar.gz
+
+          # Extract
+          tar -xzf ${CMAKE_DIR}.tar.gz
+
+          # Move to /opt and create symlinks
+          sudo mv ${CMAKE_DIR} /opt/cmake
+          sudo ln -sf /opt/cmake/bin/cmake /usr/local/bin/cmake
+          sudo ln -sf /opt/cmake/bin/ctest /usr/local/bin/ctest
+          sudo ln -sf /opt/cmake/bin/cpack /usr/local/bin/cpack
+
+          # Verify installation
+          cmake --version
+
+          # Install ninja-build
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Install dependencies
+        run: |
+            echo "Using npm install"
+            npm install --force
+
+      - name: Create Android keystore from secret
+        run: |
+          mkdir -p android/app
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/my-upload-key.keystore
+          ls -la android/app
+
+      - name: Clean Android and Gradle caches
+        run: |
+          cd android
+          chmod +x ./gradlew
+          # Clean build outputs
+          ./gradlew clean
+          # Remove Gradle daemon to free memory
+          ./gradlew --stop
+          # Clear old Gradle caches
+          rm -rf ~/.gradle/caches/transforms-*
+          rm -rf ~/.gradle/caches/modules-*/modules-*.lock
+          # Show disk usage
+          echo "Disk usage after cleanup:"
+          df -h
+
+      - name: Build release AAB
+        working-directory: android
+        run: |
+         # Build with reduced parallel workers to save memory and disk I/O
+         ./gradlew --no-daemon --max-workers=2 --stacktrace bundleRelease
+
+         # Show disk usage after build
+         echo "Disk usage after build:"
+         df -h
+
+      - name: Upload release AAB
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aab-release
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn

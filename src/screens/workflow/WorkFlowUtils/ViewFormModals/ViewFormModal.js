@@ -211,7 +211,7 @@ const getCachedSplitFields = async () => {
         onDismiss={closeMenu}
         anchor={
           <Pressable
-            onPress={openMenu}
+            onPressIn={openMenu}
             disabled={loading}
             activeOpacity={0.2}
             hitSlop={styles.hitSlopViewFormbtnStyle}
