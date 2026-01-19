@@ -210,7 +210,9 @@ const runModalCancelCallback = () => {
   const setCartCounter = (count) => {
     dispatch({type:"SET_CART_COUNTER", payload:count})
   }
-
+ const setCartLoading = (loading) => {
+  dispatch({type:'SET_CART_LOADER', payload:loading})
+ }
   const handleBulkDataCartCounter = (data) => {
     dispatch({type:"SET_CART_COUNTER_BATCH", payload: data})
   }
@@ -253,6 +255,7 @@ const contextValue = {
       eqptScanLoader,
       setCartCounter,
       handleBulkDataCartCounter,
+      setCartLoading,
 
 }
   return (

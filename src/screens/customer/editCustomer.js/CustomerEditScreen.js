@@ -648,6 +648,7 @@ const fetchFormattedPhone = async (contactList) => {
   const handleAdditDropdownOpen = (label, ref) => {
     if (!label || !ref) {
       // scrollToOriginal();
+      setDropdownScrollDisable(false)
       setOpenAboveMap(prev => ({...prev, [label]: false}));
       return;
     }
@@ -659,8 +660,8 @@ const fetchFormattedPhone = async (contactList) => {
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
-
-      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+      setDropdownScrollDisable(true)
+      // shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 

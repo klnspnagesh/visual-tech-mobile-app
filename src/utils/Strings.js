@@ -559,6 +559,7 @@ export default {
   CatalogSearch : 'Search on catalog',
   WAREHOUSECODE:'warehouse_code',
   USERINTERFACENUMBER:'user_interface_number',
+  DIVISION_COUNTRY:'division_country',
   APPMODE:'APP_MODE',
   LEAVETHESCREEN:'Are you sure you want to leave this screen?',
   SAVEDSUCCESSFULLY:'Parts saved to cart successfully!'
