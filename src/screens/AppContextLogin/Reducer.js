@@ -92,6 +92,10 @@ const Reducer = (state,action) =>{
       return {
         ...state, isCommunicationTabEnable: action.payload
       }
+    case 'SET_PARTS_TAB':
+      return {
+        ...state, isPartsEnable: action.payload
+      }
     case 'RESET_APP_CONTEXT_STATE':
       return initialState
         default:

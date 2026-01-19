@@ -45,7 +45,7 @@ locationUrl:`https://www.google.com/maps/dir/?api=1&destination=`
 let currentMode = 'production'; // default
 
 export const initEnvironment = async () => {
-  const mode = await AsyncStorage.getItem('APP_MODE');
+   const mode = await AsyncStorage.getItem('APP_MODE');
   currentMode = mode || 'production';
 };
 
