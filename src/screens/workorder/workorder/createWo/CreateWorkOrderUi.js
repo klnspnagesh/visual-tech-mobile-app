@@ -359,7 +359,7 @@ const roundUpToNextHalfHour = timeString => {
         state: workOrderData?.state || '',
         zip_code: workOrderData?.zip_code || '',
         country: workOrderData?.country || '',
-        reason: workOrderData?.reason || defaultDropDownValues.request_code,
+        reason: workOrderData?.reason?.length > 0 ?  workOrderData?.reason : '',
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
@@ -385,6 +385,7 @@ const roundUpToNextHalfHour = timeString => {
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
+      console.log(res,'resresresresres',sanitizedInpObj);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;

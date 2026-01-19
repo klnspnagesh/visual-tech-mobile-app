@@ -1571,9 +1571,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         <View>
                       <TextInput
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
-                        disableFullscreenUI={true}
+                             returnKeyType="done"
+                        // disableFullscreenUI={true}
                         // editable={true}
                         onFocus={() => {
+                          console.log(item?.numeric_type,'asdfjsakfjsdf', item?.numeric_unit)
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }}
@@ -1623,7 +1625,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           item?.numeric_type === 'General Fields' &&
                             (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
                             ? 'default'
-                            : 'numeric'
+                            : 'number-pad'
                         }
                         placeholder={
                           item?.numeric_type === 'General Fields'
@@ -1635,10 +1637,10 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             : 'Enter Value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        numberOfLines={1}
+                        // numberOfLines={1}
                         textAlign="left"
                         maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
-                        returnKeyType="done"
+                   
                         submitBehavior="submit"
                         onSubmitEditing={() => Keyboard.dismiss()}
                       />

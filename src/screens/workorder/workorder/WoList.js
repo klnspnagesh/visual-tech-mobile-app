@@ -325,7 +325,7 @@ const [showDots, setShowDots] = React.useState(false);
     : item?.Technician?.scheduled || '';
 
   const bgColor =
-    item?.status_data?.color ?? '#4A90E2';
+    item?.status_data?.color ?? Colors.STATUS_DEFAULT_COLOR;
   const textColor = getContrastTextColor(bgColor);
 
   const formatViewDate = dateStr => {
@@ -451,7 +451,7 @@ const [showDots, setShowDots] = React.useState(false);
 
                 <View
                   style={{
-                    backgroundColor: bgColor?.length > 0  ? bgColor : '#4A90E2',
+                    backgroundColor: bgColor?.length > 0  ? bgColor : Colors.STATUS_DEFAULT_COLOR,
                     marginLeft: 3,
                     height: 20,
                     paddingHorizontal: 10,

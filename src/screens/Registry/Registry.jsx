@@ -305,6 +305,8 @@ const prepopulateCart = (apiData) => {
       </Pressable>
           <FlatList
             data={productData}
+            keyboardShouldPersistTaps={"always"}
+            automaticallyAdjustKeyboardInsets={true}
             renderItem={({ item }) => <PartsCatalogCard product={item} 
             handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
