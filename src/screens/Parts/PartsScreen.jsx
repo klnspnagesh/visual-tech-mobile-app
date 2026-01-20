@@ -262,6 +262,8 @@ const handleDelete = useCallback(async(item) => {
           keyExtractor={(item, index) =>
             item?.id?.toString() || index.toString()
           }
+          keyboardShouldPersistTaps={"always"}
+          automaticallyAdjustKeyboardInsets={true}
           renderItem={({ item }) => (
             <PartsCatalogCard
 

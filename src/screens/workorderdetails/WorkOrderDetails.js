@@ -1641,7 +1641,7 @@ const CONTACT_SIZE = { avatar: 30 };
               <View style={WoDetailsStyles.searchTop}></View>
 
               {WoData?.WorkOrderDetails && workOrderList?.length > 0 ? (
-                <View>
+                <View style={{paddingHorizontal:6}}>
                   {(workOrderList?.slice(-3) || [])
                     .reverse()
                     .map((item, index) => (

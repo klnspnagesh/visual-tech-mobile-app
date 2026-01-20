@@ -25,6 +25,7 @@ const fetchSingeResultSet = request => {
             item?.reference_type !== null,
         )
         ?.map(requestBody => {
+
           return new Promise((innerResolve, innerReject) => {
             let query = '';
             let parameters = [];
@@ -39,12 +40,19 @@ const fetchSingeResultSet = request => {
               query =
                 'SELECT rv.*, rv.note AS recent_view_note, eq.* FROM recent_view rv LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id WHERE rv.reference_id = ?';
             } else if (referenceType === 'WORKORDER') {
-              query = `
-                SELECT work_order.work_order_id,work_order.interface_number,work_order.status, work_order.customer_id, work_order.name, customer.name AS customer_name
-                FROM work_order
-                LEFT JOIN customer ON work_order.customer_id = customer.customer_id
-                WHERE work_order.work_order_id=?
-              `;
+               query = `
+    SELECT 
+      wo.work_order_id,
+      wo.interface_number,
+      wo.status,
+      wo.customer_id,
+      wo.name,
+      c.name AS customer_name
+    FROM work_order wo
+    LEFT JOIN customer c 
+      ON wo.customer_id = c.customer_id
+    WHERE wo.work_order_id = ?
+  `;
             } else if (referenceType === 'CUSTOMER') {
               query = `
                 SELECT address,address_2,city,country,name
@@ -54,8 +62,8 @@ const fetchSingeResultSet = request => {
             } else {
               innerReject(new Error('Invalid reference type'));
             }
-            parameters.push(MathTruncHandler(requestBody?.reference_id));
-
+          
+  parameters.push(MathTruncHandler(requestBody.reference_id));
             tx.executeSql(
               query,
               parameters,
@@ -93,6 +101,7 @@ const fetchSingeResultSet = request => {
                     response.address = `${rowItem?.address}, ${rowItem?.address_2} ${rowItem?.city} ${rowItem?.country}`;
                     response.type = 'CUSTOMER';
                   }
+
                   results.push(response);
                   innerResolve();
                 } else {
@@ -106,7 +115,6 @@ const fetchSingeResultSet = request => {
             );
           });
         });
-
       Promise.all(promises)
         .then(() => {
           resolve(

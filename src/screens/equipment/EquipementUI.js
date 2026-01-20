@@ -1082,6 +1082,20 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
    
   }, [openCamera,openGallery]);
 
+
+  const normalizeAIDate = (dateStr) => {
+  if (!dateStr) return '';
+
+  // Handles MM/DD/YYYY
+  const parts = dateStr.split('/');
+  if (parts.length !== 3) return '';
+
+  const [month, day, year] = parts.map(Number);
+  if (!month || !day || !year) return '';
+
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+};
+
   const recognizeText = async (base64Image, _uri) => {
     try {
       const safetySettings = [
@@ -1186,9 +1200,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         .replace(/^```json|```$/g, '');
       const resultObject = JSON.parse(resultJsonString);
 
-      setEquipNote(resultObject['Note']);
-      setEquipLoc(resultObject['Location']);
-
+      console.log(resultObject,'akdsjfskdljfg')
       const keysToRemove = [];
       if (resultObject['Note']?.length > 0)
         keysToRemove.push(equipementUI_keys.Note);
@@ -1245,15 +1257,25 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
       setEquipSeqNo(resultObject['Serial Number'] || '');
       setSerial(resultObject['Serial Number'] || '');
-      setEquipLoc(resultObject['Location'] || '');
+      // setEquipLoc(resultObject['Location'] || '');
 
       // Match AI extracted data with dropdown options using LIKE operator logic
       const aiManufacturer = resultObject['Manufacturer'] || '';
       const aiEquipmentType = resultObject['Type'] || '';
       const aiModelNumber = resultObject['Model Number'] || '';
+      setEquipNote(resultObject['Note']|| '');
+      setEquipLoc(resultObject['Location'] || '');
       let aiEquipmentTypeMatched = false;
       let aiManufacturerMatched = false;
+const aiWarrantyDate = normalizeAIDate(resultObject['Warranty Date']);
+if (aiWarrantyDate) {
+  setWarrantyDate(aiWarrantyDate);
 
+  const higlitField = highlightedFields.filter(
+    it => it !== equipementUI_keys.Warranty_Date,
+  );
+  setHighlightedFields(higlitField);
+}
       // Helper function to perform case-insensitive partial matching (LIKE operator)
       const matchLike = (searchValue, targetValue) => {
         if (!searchValue || !targetValue) return false;
@@ -2775,7 +2797,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
             // }} // Your reset function
             clearTextIOS="Reset" // Optionally customize the button text
           />
-
           <DateTimePickerModal
             isVisible={warrantyDatePickerModalVisible}
             modalPropsIOS={styles.modalPropsIOS}
