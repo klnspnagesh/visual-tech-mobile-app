@@ -1288,6 +1288,7 @@ const handleBackButton = () => {
         onDragEnd={onDragEnd}
         keyboardShouldPersistTaps="handled"
         style={{marginBottom:16}}
+        contentContainerStyle={{paddingBottom: WINDOWHEIGHT * 0.06 }}
       />
       </View>
   )}

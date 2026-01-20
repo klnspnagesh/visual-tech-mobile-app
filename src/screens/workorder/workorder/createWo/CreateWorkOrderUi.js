@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -110,6 +110,7 @@ import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
+import { getStateByIdSearchAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 
 
 let previousDate = new Date();
@@ -358,7 +359,8 @@ const roundUpToNextHalfHour = timeString => {
         state: workOrderData?.state || '',
         zip_code: workOrderData?.zip_code || '',
         country: workOrderData?.country || '',
-        reason: workOrderData?.reason || defaultDropDownValues.request_code,
+        // reason: workOrderData?.reason || defaultDropDownValues.request_code,
+        reason: workOrderData?.reason?.length > 0 ?  workOrderData?.reason : '',
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
@@ -723,7 +725,6 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
   const getAdditionalFields = React.useCallback(async () => {
   try {
   const res = await getWoAdditionalFieldsAync();
-
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     const data = await loadAllDropdownData();
     const workOrderTyperes = data?.allWorkOrderTypes || [];
@@ -864,7 +865,7 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
                 workOrderDetails.customer_id || workOrderDetails?.cust_id,
               customer_name: workOrderDetails.customer_name,
               telephone: workOrderDetails.customer_telephone,
-              address: workOrderDetails.cust_address,
+              address: workOrderDetails.address,
               // city: resolveCity(workOrderDetails.cust_city),
               // country: resolveCountry(workOrderDetails.cust_country),
               // state: resolveState(workOrderDetails.cust_state),
@@ -897,11 +898,9 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
         );
       });
     } else {
-      // If no specific work order, just fetch technicians
       await getTechniciansList(techId);
     }
   } catch (error) {
-    console.log('Error in getAdditionalFields:', error);
   } finally {
   }
   }, [getTechniciansList, route]);
@@ -1477,6 +1476,67 @@ scrollToOriginal();
     }
   };
 
+
+
+const getLocationOnSearch = async (text, fieldStatus) => {
+  const query = text?.trim();
+  if (!query) return;
+
+  try {
+    const response = await searchLocationAsync({
+      searchText: query,
+      fieldStatus,
+    });
+
+    // STATE SEARCH
+    if (fieldStatus === 'State') {
+      const data = Array.isArray(response) ? response : [];
+      setStateArry(data);
+      return;
+    }
+
+    // CITY SEARCH
+    if (fieldStatus === 'City') {
+      const data = Array.isArray(response) ? response : [];
+      setCityArry(data);
+      const stateObj = await getStateById(data?.state_id);
+      const countryObj = await getCountryById(stateObj.country_id)
+      setStateTypeObj(stateObj);
+      setCountryTypeObj(countryObj)
+      return;
+    }
+
+    // ZIP SEARCH (OBJECT response)
+    if (fieldStatus === 'Zip' && response) {
+      const city = response.city;
+      const state = response.state;
+const country = response.country
+      if (city) {setCityArry([city]);setCityTypeObj(city)};
+      if (state) {setStateArry([state]);setStateTypeObj(state)};
+      if(country){setCountryTypeObj(country)}
+        setWorkOrderData(prev => ({
+    ...prev,
+    city: city?.city_name || '',
+    state: state?.state_name || '',
+    zip_code: city?.zip_code || '',
+    country: country?.country_name || '',
+  }));
+    }
+
+  } catch (err) {
+    console.log(err,'errerrerr')
+    if (fieldStatus === 'City' || fieldStatus === 'Zip') {
+      setCityArry([]);
+    }
+    if (fieldStatus === 'State') {
+      setStateArry([]);
+    }
+  }
+};
+
+
+
+
   const HandleCloseErrorModal = () => {
     setErrorModal(false);
     setModalErrors([]);
@@ -1709,7 +1769,10 @@ const scheduledTimeFun = () => {
     }
     else if(errorFieldName === "Zip") {
       dropdownErrorModalScroll(dropdownRefs?.zipCode.current)
-    } 
+    }
+    else if(errorFieldName.includes("extra_field_")) {
+      dropdownErrorModalScroll(fieldRefs.current[errorFieldName]);
+    }
     
     else {
       setTimeout(() => {
@@ -1808,24 +1871,25 @@ const handleBackButtonModal = () => {
     setBgColorHandle(isTrue);
   };
 
-  const handleDropdownOpen = (label, ref) => {
-    if (!label || !ref?.current) {
-      scrollToOriginal();
-      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
-      return;
-    }
+const handleDropdownOpen = (label, ref) => {
+  // 🚫 DO NOTHING ON CLOSE
+  if (!label || !ref?.current) {
+      // scrollToOriginal();
+      // setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+    return;
+  }
 
     ref.current.measureInWindow?.((x, y, width, height) => {
       // const screenHeight = Dimensions.get('window').height;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 10; // threshold
 
-      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       // Now scroll to input
       shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
-    });
-  };
+  });
+};
 
   const handleAdditDropdownOpen = (label, ref) => {
     if (!label || !ref) {
@@ -1833,20 +1897,20 @@ const handleBackButtonModal = () => {
       setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
-      const shouldOpenAbove = true; // spaceAbove > spaceBelow;
-      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      // const shouldOpenAbove = true; // spaceAbove > spaceBelow;
+      // setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
       setDropdownScrollDisable(true)
-    // ref?.measureInWindow?.((x, y, width, height) => {
+    ref?.measureInWindow?.((x, y, width, height) => {
     //   // const screenHeight = Dimensions.get('window').height;
-    //   const spaceAbove = y;
-    //   const spaceBelow = DimensionsHeight - (y + height); // space below input
-    //   const shouldOpenAbove = true; // spaceAbove > spaceBelow;
-    //   setHeightHandlerValues({ spaceAbove, spaceBelow });
-    //   setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      const spaceAbove = y;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({ spaceAbove, spaceBelow });
+      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
     //   // Now scroll to input
     //   shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
-    // });
+    });
   };
 
   const scrollToOriginal = () => {
@@ -2166,7 +2230,7 @@ const handleCountrySelect = async (item) => {
 
   setWorkOrderData(prev => ({
     ...prev,
-    country: item?.country_name,
+    country: item?.country_name ,
     state: '',
     city: '',
     zip_code: '',
@@ -2188,7 +2252,6 @@ const handleCountrySelect = async (item) => {
   try {
     let stateList = await getStatesByCountry(countryId);
 
-
     if (!stateList || stateList.length === 0) {
       await localdbAllStates(countryId);
 
@@ -2202,12 +2265,22 @@ const handleCountrySelect = async (item) => {
 
 const handleStateSelect = async (item) => {
   setStateTypeObj(item);
+  setCityTypeObj(null);
+  setCityArry([]);
+  setdataChanged(true);
 
-  setWorkOrderData(prev => ({
+  try {
+    let stateBasedCountry = await getCountryById(item?.country_id)
+     const network = await InternetConnectionCheck();
+    let cityList = network ? await localdbAllCities(item?.state_id) : await getCitiesByStateId(item?.state_id);
+    setCountryTypeObj(stateBasedCountry[0])
+    setCityArry(cityList);
+     setWorkOrderData(prev => ({
     ...prev,
     state: item?.state_name,
     city: '',
     zip_code: '',
+    country:stateBasedCountry[0]?.country_name || '',
   }));
 
   setvalidationErrors(prev => ({
@@ -2215,22 +2288,9 @@ const handleStateSelect = async (item) => {
     state_Err: false,
     city_Err: false,
     zip_code_Err: false,
+    country_Err:false
   }));
-
-  setCityTypeObj(null);
-  setCityArry([]);
-  setdataChanged(true);
-
-  try {
-    let cityList = await getCitiesByStateId(item?.state_id);
-
-        if (!cityList || cityList?.length === 0) {
-      await localdbAllCities(item?.state_id);
-
-      cityList = await getCitiesByStateId(item?.state_id);
-    }
-
-    setCityArry(cityList);
+ 
   } catch (err) {
     console.log('Error fetching cities:', err);
   }
@@ -2238,8 +2298,8 @@ const handleStateSelect = async (item) => {
 
 
 const handleCitySelect = async (item) => {
-  setCityTypeObj(item);
 
+  setCityTypeObj(item);
   setWorkOrderData(prev => ({
     ...prev,
     city: item?.city_name,
@@ -2257,15 +2317,15 @@ const handleCitySelect = async (item) => {
   setdataChanged(true);
 
   try {
-    const stateList = await getStateById(item?.state_id);
+    let stateList = await getStateById(item?.state_id);
+    if(isConnected)
+    {
+      const stateObj = await getStateByIdSearchAync(item?.state_id)
+stateList = stateObj;
+    }
     const selectedState = stateList?.[0];
-
     if (selectedState) {
-      setStateTypeObj(selectedState);
-      setWorkOrderData(prev => ({
-        ...prev,
-        state: selectedState.state_name,
-      }));
+      setStateTypeObj(selectedState)
 
       const countryList = await getCountryById(selectedState.country_id);
       const selectedCountry = countryList?.[0];
@@ -2274,6 +2334,7 @@ const handleCitySelect = async (item) => {
         setCountryTypeObj(selectedCountry);
         setWorkOrderData(prev => ({
           ...prev,
+          state: selectedState.state_name,
           country: selectedCountry.country_name,
         }));
       }
@@ -2282,10 +2343,6 @@ const handleCitySelect = async (item) => {
     console.log('Error fetching state/country:', err);
   }
 };
-
-
-
-
 
 
 
@@ -2395,12 +2452,12 @@ const handleZipBasedcityStateSelect = async (item) => {
 
         <View style={CreateWoUiStyles.verticalLine} />
         <KeyboardAwareScrollView
-                  keyboardShouldPersistTaps={'handled'}
-                  enableOnAndroid={true}
-                  extraHeight={150}
-                  scrollEnabled={!dropdownScrollDisable}
-                  style={CreateWoUiStyles.scrollTopView}
-                   nestedScrollEnabled={!dropdownScrollDisable}
+  keyboardShouldPersistTaps={'handled'}
+  enableOnAndroid={true}
+  extraHeight={150}
+  scrollEnabled={!dropdownScrollDisable}
+  style={CreateWoUiStyles.scrollTopView}
+  nestedScrollEnabled={!dropdownScrollDisable}
                   ref={scrollRef}>
                     <TouchableWithoutFeedback>
                       <View>
@@ -2769,10 +2826,12 @@ const handleZipBasedcityStateSelect = async (item) => {
                         isRequired={isFieldRequired(
                            ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
                         )}
-                        value={StateTypeObj?.state_name || workOrderData?.state}
+                        value={StateTypeObj?.state_name || workOrderData?.state }
                         placeholder={
                           createworkorderUI_keys.State
                         }
+                          getModelOnSearch={getLocationOnSearch}
+                          isApiSearch={true}
                         activeDropdownId={activeDropdownId}
                         setActiveDropdownId={setActiveDropdownId}
                         openAbove={
@@ -2819,6 +2878,8 @@ const handleZipBasedcityStateSelect = async (item) => {
                         placeholder={
                           createworkorderUI_keys.City
                         }
+                             getModelOnSearch={getLocationOnSearch}
+                          isApiSearch={true}
                         activeDropdownId={activeDropdownId}
                         setActiveDropdownId={setActiveDropdownId}
                         openAbove={
@@ -2883,6 +2944,8 @@ const handleZipBasedcityStateSelect = async (item) => {
                             dropdownRefs.zipCode,
                           );
                         }}
+                         getModelOnSearch={getLocationOnSearch}
+                          isApiSearch={true}
                         onItemSelect={handleCitySelect}
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
@@ -3218,8 +3281,8 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   onDropDownActive={label => {
                                     handleBgColorForDropDown(label);
                                     if (!label) {
-                                      setDropdownScrollDisable(Boolean(label));
-                                    }
+                            setDropdownScrollDisable(Boolean(label));
+                          }
                                     handleDropdownOpen(
                                       label,
                                       dropdownRefs.callType,
@@ -3292,8 +3355,8 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   onDropDownActive={label => {
                                     handleBgColorForDropDown(label);
                                     if (!label) {
-                                      setDropdownScrollDisable(Boolean(label));
-                                    }
+                            setDropdownScrollDisable(Boolean(label));
+                          }
                                     handleDropdownOpen(
                                       label,
                                       dropdownRefs.reason,
@@ -3853,7 +3916,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                               setDropdownScrollDisable(
                                                 Boolean(bool),
                                               );
-                                            }
+                          }
                                             handleBgColorForDropDown(bool);
                                             handleAdditDropdownOpen(
                                               bool,
