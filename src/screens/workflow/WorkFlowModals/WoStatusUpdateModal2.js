@@ -230,7 +230,7 @@ const WoStatusUpdateModal2 = ({
         <Text
           style={{
             width: 100,
-            color: item?.color,
+            color: item?.color?.length > 0 ? item?.color : Colors.STATUS_DEFAULT_COLOR,
             fontFamily: FontsFamily.SOFIAPROMEDIUM,
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             flexWrap: 'wrap',

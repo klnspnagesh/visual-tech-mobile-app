@@ -23,6 +23,7 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
+  Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import { getEquiptagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
@@ -655,15 +656,18 @@ const handleEquipNav = () => {
             <View
               style={{
                 flexDirection: 'row',
+                width: orientation === Varaitions.LANDSCAPE ? '75%' : '45%'
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
                 {eqItem?.name?.equipment_code || eqItem?.equipment_type}
                 {'  '}
-                {eqItem?.manufacturer_code}
+                {/* {eqItem?.manufacturer_code} */}
               </Text>
-
+                  <Text  style={EquipmentStyles.EqHeaderText(fontSize)}>
+                {eqItem?.note}
+              </Text>
               {eqptmanualCount > 0 && (
                 <Pressable onPress={handleManualPress}>
                   <View style={{ paddingHorizontal: 5 }}>

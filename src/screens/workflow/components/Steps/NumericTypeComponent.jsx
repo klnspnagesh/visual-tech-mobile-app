@@ -634,7 +634,61 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     setSeperateTimeModalIsVisible(false);
   };
   
+const onFocusInput =() => {
+                          const id = String(item?.workorder_step_id ?? '');
+                          if (id) focusedIdsRef.current.add(id);
+                        }
+const onBlurInput = () => {
+                          const id = String(item?.workorder_step_id ?? '');
+                          if (id) focusedIdsRef.current.delete(id);
 
+                          const isPhoneInput = item?.numeric_unit === 'Phone number input';
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+
+                          const bufferText =
+                            inputBuffer.current[id] ?? normalizeServerNote(item?.content_note) ?? '';
+
+                          const sanitizedText = isNumberPad
+                            ? (isPhoneInput
+                              ? String(bufferText).replace(/[^0-9-]/g, '')
+                              : String(bufferText).replace(/[^0-9]/g, '')
+                            )
+                            : bufferText;
+
+                          debouncedAddInputFunction(item, sanitizedText, '');
+                        
+}
+
+const onChangeInputText = (txt) => {
+  const isNumberPad =
+    item?.numeric_type !== 'General Fields' ||
+    (item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit !== 'Text Input' &&
+      item?.numeric_unit !== 'Email input');
+
+  const sanitizedText = isNumberPad
+    ? (txt?.replace(/[^0-9]/g, '') ?? '')
+    : (txt ?? '');
+
+  handleTextChange(
+    sanitizedText,
+    item,
+    getShorterForm(item?.numeric_type, item?.numeric_unit)
+  );
+
+}
+
+const onKeyboardClose = () => {
+  Keyboard.dismiss();
+}
+const KeyboradCloseForTimeOrDate = ()=>{
+ Keyboard.dismiss();
+                              setSeperateTimeModalIsVisible(true);
+}
   return (
     <>
     
@@ -1345,18 +1399,18 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
-                                      keyboardType="numeric"
+                                      keyboardType='numeric'
                                       returnKeyType='done'
                                       onChangeText={text => {
-                                        const sanitized = text.replace(/[^0-9]/g, "");
+                                       const sanitized = text.replaceAll(/[^0-9]/g, '');
                                         handleTextChange(sanitized.toString(), item, "");
                                       }}
                                       placeholder="Enter Value"
                                       placeholderTextColor="#CCCCCC"
                                       onBlur={() => {
                                          const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
-                                        const sanitizedText = bufferText.replace(/[^0-9]/g, "");
-                                        debouncedAddInputFunction(item, sanitizedText, "");
+                                        const sanitized = bufferText.replace(/[^0-9]/g, '');
+                                        debouncedAddInputFunction(item, sanitized, "");
                                       }}
                                     />
    
@@ -1468,10 +1522,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                           )
                           : (
                             <Pressable
-                            onPress={() => {
-                              Keyboard.dismiss();
-                              setSeperateTimeModalIsVisible(true);
-                            }}
+                            onPress={KeyboradCloseForTimeOrDate}
                             activeOpacity={0.8}
                             >
                               <TextInput
@@ -1525,7 +1576,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               textAlign="left"
                               returnKeyType="done"
                               submitBehavior="submit"
-                              onSubmitEditing={() => Keyboard.dismiss()}
+                              onSubmitEditing={onKeyboardClose}
                             />
                           </View>
                           <View
@@ -1563,7 +1614,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                               textAlign="left"
                               returnKeyType="done"
                               submitBehavior="submit"
-                              onSubmitEditing={() => Keyboard.dismiss()}
+                              onSubmitEditing={onKeyboardClose}
                             />
                           </View>
                         </View>
@@ -1571,50 +1622,13 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                         <View>
                       <TextInput
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
-                        disableFullscreenUI={true}
+                             returnKeyType="done"
+                        // disableFullscreenUI={true}
                         // editable={true}
-                        onFocus={() => {
-                          const id = String(item?.workorder_step_id ?? '');
-                          if (id) focusedIdsRef.current.add(id);
-                        }}
+                        onFocus={onFocusInput}
                         editable={statusData?.complete_status != 1}
-                        onBlur={() => {
-                          const id = String(item?.workorder_step_id ?? '');
-                          if (id) focusedIdsRef.current.delete(id);
-
-                          const isPhoneInput = item?.numeric_unit === 'Phone number input';
-                          const isNumberPad =
-                            item?.numeric_type !== 'General Fields' ||
-                            (item?.numeric_type === 'General Fields' &&
-                              item?.numeric_unit !== 'Text Input' &&
-                              item?.numeric_unit !== 'Email input');
-
-                          const bufferText =
-                            inputBuffer.current[id] ?? normalizeServerNote(item?.content_note) ?? '';
-
-                          const sanitizedText = isNumberPad
-                            ? (isPhoneInput
-                              ? String(bufferText).replace(/[^0-9-]/g, '')
-                              : String(bufferText).replace(/[^0-9]/g, '')
-                            )
-                            : bufferText;
-
-                          debouncedAddInputFunction(item, sanitizedText, '');
-                        }}
-                        onChangeText={(txt) => {
-                          const isNumberPad =
-                            item?.numeric_type !== 'General Fields' ||
-                            (item?.numeric_type === 'General Fields' &&
-                              item?.numeric_unit !== 'Text Input' &&
-                              item?.numeric_unit !== 'Email input');
-
-                          const sanitizedText = isNumberPad ? (txt?.replace(/[^0-9]/g, '') ?? '') : (txt ?? '');
-                          handleTextChange(
-                            sanitizedText,
-                            item,
-                            getShorterForm(item?.numeric_type, item?.numeric_unit)
-                          );
-                        }}
+                        onBlur={onBlurInput}
+                        onChangeText={onChangeInputText}
                         value={getDisplayValue(item)}
                         keyboardType={
                           item?.numeric_type === 'General Fields' &&
@@ -1632,12 +1646,11 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                             : 'Enter Value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        numberOfLines={1}
+                        // numberOfLines={1}
                         textAlign="left"
                         maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
-                        returnKeyType="done"
                         submitBehavior="submit"
-                        onSubmitEditing={() => Keyboard.dismiss()}
+                        onSubmitEditing={onKeyboardClose}
                       />
 
   
