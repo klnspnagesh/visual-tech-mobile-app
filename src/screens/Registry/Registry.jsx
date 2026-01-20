@@ -6,6 +6,7 @@ import {
   Pressable,
   FlatList,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
@@ -36,7 +37,8 @@ const Registry = ({ navigation, route }) => {
   const [loading, setLoading] = useState(false);
    const [showMessage, setShowMessage] = useState('');
    const [messageModalVisible, setMessageModalVisible] = useState(false);
-
+   const [partslogo, setPartslogo] = useState('');
+   const [isRefresh, setIsRefresh] = useState(false)
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
     setCartViewExpanded(shouldExpandAll);
@@ -107,7 +109,8 @@ const prepopulateCart = (apiData) => {
   const getPartsinCartList = async (isLoad) => {
     setLoading(isLoad);
     const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-
+      const partLogo = await getUserFromStorageAsync('companyLogo')
+     setPartslogo(partLogo);
     const PartsObj = {
       whsCode: wareHouseCode,
       wono: route?.params?.sono,
@@ -242,8 +245,8 @@ const prepopulateCart = (apiData) => {
             whscode: wareHouseCode,
             reference_type: referenceType,
             userid: userId,
-            wono: route?.params.sono,
-            interface_number: route.params?.interfacenumber ? route.params?.interfacenumber : ""
+            wono: String(route?.params.sono),
+            interface_number: route.params?.interfacenumber ? String(route.params?.interfacenumber) : ""
           };
         for (const [part_number, item] of Object.entries(cartCounter)) {
           if (item?.isChange) {
@@ -253,15 +256,23 @@ const prepopulateCart = (apiData) => {
                               description: item.description,
                               ...apiCommonData,
                             })
-            console.log(`Added part ${part_number}:`, res);
+                           
           }
         }
         } catch (err) {
-          console.log(err)
         } finally {
             // getPartsinCartList(false)
         }
       };
+
+      const onRefresh = async () => {
+  setIsRefresh(true);
+  try {
+    await getPartsinCartList(false);
+  } finally {
+    setIsRefresh(false);
+  }
+};
 
   return (
     <View style={styles.container}>
@@ -302,10 +313,13 @@ const prepopulateCart = (apiData) => {
               handleManualChange={handleManualChange}
               value={cartCounter[item.part_number]?.["count"] || 0}
               screenName ="Registry"
+              partslogo = {partslogo}
             />}
             keyExtractor={({ part_number }) => part_number}
             ListFooterComponent={() => <View style={{ marginBottom: 36 }} />}
             // style={{flex:}}
+            refreshControl={<RefreshControl refreshing={isRefresh} onRefresh={onRefresh}/>}
+            // refreshing
             contentContainerStyle={{flexGrow:1}}
             ListEmptyComponent={()=>{
               return loading ? (

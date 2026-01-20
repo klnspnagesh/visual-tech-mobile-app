@@ -22,13 +22,14 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const PartsScreen = ({ navigation, route }) => {
-  const {cartCounter, setCartCounter, handleBulkDataCartCounter } = useTabData()
+  const {cartCounter, setCartCounter, handleBulkDataCartCounter , setCartLoading, cartLoading} = useTabData()
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
  const [partDelLoader, setPartDelLoader] = useState(false);
-
+  const [scannedBarcode, setScannedBarcode] = useState(null);
+   const [partslogo, setPartslogo] = useState('');
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
 
@@ -67,6 +68,8 @@ const prepopulateCart = (apiData) => {
 
   const getPartsList = useCallback(async (searchText='') => {
       const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+        const partLogo = await getUserFromStorageAsync('companyLogo')
+           setPartslogo(partLogo);
     const PartsObj ={
       itemNo: searchText,
       whsCode:wareHouseCode,
@@ -78,7 +81,11 @@ const prepopulateCart = (apiData) => {
       setLoading(true);
       startRotation();
       const res = await getPartsDataAync(PartsObj);
-      await handleCartResponse(res)
+      const filteredArray = res.filter(item =>
+  item.manufacturer_code?.trim() !== '' &&
+  item.manufacturer_description?.trim() !== ''
+);
+      await handleCartResponse(filteredArray)
     } catch (error) {
     } finally {
       setLoading(false);
@@ -104,6 +111,16 @@ const prepopulateCart = (apiData) => {
     getPartsList('');
   }, [getPartsList]);
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      getPartsList(search);
+    }, 1000);
+ 
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [search]);
+
   // Simple search text update without API call
   const searchFilterFunction = (text) => {
     setSearch(text);
@@ -121,11 +138,13 @@ const prepopulateCart = (apiData) => {
 
 // 🔹 Increment
 const handleIncrement = useCallback((item) => {
+  setCartLoading(true)
   setCartCounter({part_number: item?.part_number, operation: "INC", isChange:true })
 },[]);
 
 // 🔹 Decrement
 const handleDecrement = useCallback((item) => {
+  setCartLoading(true)
   setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
 },[]);
 
@@ -146,6 +165,7 @@ const handleDelete = useCallback(async(item) => {
 },[]);
 
   const handleAddPress = useCallback((item) => {
+    setCartLoading(true);
       setCartCounter({part_number: item?.part_number, operation: "ADD", description:item?.description,isChange:true })
 },[]);
 
@@ -164,12 +184,41 @@ const handleDelete = useCallback(async(item) => {
     }
   },[]);
 
+  // const handleBarcodeScanned = useCallback((barcode) => {
+  //   setScannedBarcode(barcode);
+  //   // Optionally, you can also use the barcode to filter/search
+  //   // setSearch(barcode);
+  //   // getPartsList(barcode);
+  // }, []);
+
+
+    const handleBarcodeValue = (barcode) => {
+    setSearch(barcode);
+    setScannedBarcode(barcode);
+}
+  const handleBarcodeScanned = useCallback(async(barcode) => {
+      getPartsList(barcode);
+     handleBarcodeValue(barcode);
+    // Optionally, you can also use the barcode to filter/search
+    // await handleSearch()
+    // getPartsList(barcode);
+  }, []);
+
   return (
-    <View style={styles.container}>
+    <View style={styles.container} pointerEvents={cartLoading ? 'none' : 'auto'}>
       <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}   onBackPress={() => {
     navigation.goBack();
-  }} />
-
+  }} 
+  onBarcodeScanned={handleBarcodeScanned}
+  
+  />
+{/* Display scanned barcode label */}
+      {/* {scannedBarcode && (
+        <View style={styles.barcodeContainer}>
+          <Text style={styles.barcodeLabel}>Scanned Barcode:</Text>
+          <Text style={styles.barcodeValue}>{scannedBarcode}</Text>
+        </View>
+      )} */}
       <View style={styles.searchView}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
@@ -178,7 +227,7 @@ const handleDelete = useCallback(async(item) => {
           borderWidth={1}
           borderColor={Colors.gray4}
           elevation={5}
-          width={'90%'}
+          width={'100%'}
           height={SearchDimensions.HEIGHT}
           backgroundColor={Colors.white}
           inputStyle={styles.containerStyle}
@@ -186,7 +235,7 @@ const handleDelete = useCallback(async(item) => {
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
         />
-        <Pressable 
+        {/* <Pressable 
           style={styles.filterView}  
           onPress={handleSearch}
         >
@@ -197,7 +246,7 @@ const handleDelete = useCallback(async(item) => {
             style={styles.searchIcon}
           />
        
-        </Pressable>
+        </Pressable> */}
       </View>
 
       {Loading ? (
@@ -225,6 +274,7 @@ const handleDelete = useCallback(async(item) => {
               value={cartCounter[item.part_number]?.["count"] || 0}
                partDelLoader={partDelLoader}
               setPartDelLoader={setPartDelLoader}
+               partslogo = {partslogo}
             />
           )}
           contentContainerStyle={styles.contantStyle}
@@ -294,5 +344,28 @@ const styles = StyleSheet.create({
     height: 42,
     marginTop: 2,
   },
-  searchIcon:{justifyContent:'center',alignItems:'center'}
+  searchIcon:{justifyContent:'center',alignItems:'center'},
+  barcodeContainer: {
+    padding: 12,
+    backgroundColor: Colors.blue7,
+    marginHorizontal: 10,
+    borderRadius: 8,
+    marginTop: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  barcodeLabel: {
+    color: Colors.white,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 14,
+    marginBottom: 4,
+  },
+  barcodeValue: {
+    color: Colors.white,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 16,
+  },
 });

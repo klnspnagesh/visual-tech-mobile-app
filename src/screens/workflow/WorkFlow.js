@@ -5,13 +5,15 @@ import {
   StyleSheet,
   RefreshControl,
   SectionList,
-  Pressable
+  Pressable,
+  Platform
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
   notesTagsTypes,
+  WINDOWHEIGHT,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import {useIsFocused } from '@react-navigation/native';
@@ -618,7 +620,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             scrollEventThrottle={16}
             keyboardShouldPersistTaps="handled"
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0 }}
+            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
