@@ -67,7 +67,7 @@ const [totalCount, setTotalCount] = useState(0);
 const [hasMore, setHasMore] = useState(true);
 const [loadingMore, setLoadingMore] = useState(false);
 const [menuVisible, setMenuVisible] = useState(false);
-const [searchType, setSearchType] = useState('name');
+const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
   const orientation = HandleModeChange();
 
@@ -100,9 +100,9 @@ const [onCustomerPress, setOnCustomerPress] = useState(false);
   }
 }
 
-useEffect(() => {
-    getCustomersList();
-  }, []);
+// useEffect(() => {
+//     getCustomersList();
+//   }, []);
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
@@ -386,13 +386,13 @@ const loadMoreCustomers = async () => {
     </View>
   );
 
-  const openSearchModal = () => {
-   setMenuVisible(true);
-  };
+  // const openSearchModal = () => {
+  //  setMenuVisible(true);
+  // };
   
-  const closeSearchModal = () => {
-   setMenuVisible(false);
-  };
+  // const closeSearchModal = () => {
+  //  setMenuVisible(false);
+  // };
 
   const getSearchPlaceholder = () => {
     switch (searchType) {
@@ -460,10 +460,10 @@ const loadMoreCustomers = async () => {
   </View>
 
   {/* Filter icon */}
-  <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
+  {/* <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
     <Icon name="options-outline" size={26} color={Colors.black} />
   
-  </Pressable>
+  </Pressable> */}
 
   {/* Search button */}
   <Pressable
@@ -512,7 +512,7 @@ ListFooterComponent={
 }
 />
 )}
- <SearchOptionsModal
+ {/* <SearchOptionsModal
         modalVisible={menuVisible}
         closeModal={closeSearchModal}
         onSelectingOption={(key) => {
@@ -520,7 +520,7 @@ ListFooterComponent={
         }}
         searchOptions={CustomerSearchOptions}
         selectedOption={searchType}
-      />
+      /> */}
     </View>
   );
 };
