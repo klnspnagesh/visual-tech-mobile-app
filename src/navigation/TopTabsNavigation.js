@@ -177,7 +177,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
           }}
         />
 
-        {!isPartsEnable && (
+        {isPartsEnable && (
           <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}
