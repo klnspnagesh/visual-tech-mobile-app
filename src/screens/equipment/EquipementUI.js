@@ -1200,7 +1200,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         .replace(/^```json|```$/g, '');
       const resultObject = JSON.parse(resultJsonString);
 
-      
+      console.log(resultObject,'akdsjfskdljfg')
       const keysToRemove = [];
       if (resultObject['Note']?.length > 0)
         keysToRemove.push(equipementUI_keys.Note);

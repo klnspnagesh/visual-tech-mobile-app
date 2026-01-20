@@ -634,7 +634,53 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     setSeperateTimeModalIsVisible(false);
   };
   
+const onFocusInput =() => {
+                          const id = String(item?.workorder_step_id ?? '');
+                          if (id) focusedIdsRef.current.add(id);
+                        }
+const onBlurInput = () => {
+                          const id = String(item?.workorder_step_id ?? '');
+                          if (id) focusedIdsRef.current.delete(id);
 
+                          const isPhoneInput = item?.numeric_unit === 'Phone number input';
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+
+                          const bufferText =
+                            inputBuffer.current[id] ?? normalizeServerNote(item?.content_note) ?? '';
+
+                          const sanitizedText = isNumberPad
+                            ? (isPhoneInput
+                              ? String(bufferText).replace(/[^0-9-]/g, '')
+                              : String(bufferText).replace(/[^0-9]/g, '')
+                            )
+                            : bufferText;
+
+                          debouncedAddInputFunction(item, sanitizedText, '');
+                        
+}
+
+const onChangeInputText = (txt) => {
+  const isNumberPad =
+    item?.numeric_type !== 'General Fields' ||
+    (item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit !== 'Text Input' &&
+      item?.numeric_unit !== 'Email input');
+
+  const sanitizedText = isNumberPad
+    ? (txt?.replace(/[^0-9]/g, '') ?? '')
+    : (txt ?? '');
+
+  handleTextChange(
+    sanitizedText,
+    item,
+    getShorterForm(item?.numeric_type, item?.numeric_unit)
+  );
+
+}
   return (
     <>
     
@@ -1348,14 +1394,14 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                                       keyboardType='numeric'
                                       returnKeyType='done'
                                       onChangeText={text => {
-                                       const sanitized = text.replaceAll(/[^0-9.,/]/g, '');
+                                       const sanitized = text.replaceAll(/[^0-9]/g, '');
                                         handleTextChange(sanitized.toString(), item, "");
                                       }}
                                       placeholder="Enter Value"
                                       placeholderTextColor="#CCCCCC"
                                       onBlur={() => {
                                          const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
-                                        const sanitized = bufferText.replace(/[^0-9.,/]/g, '');
+                                        const sanitized = bufferText.replace(/[^0-9]/g, '');
                                         debouncedAddInputFunction(item, sanitized, "");
                                       }}
                                     />
@@ -1574,52 +1620,10 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
                              returnKeyType="done"
                         // disableFullscreenUI={true}
                         // editable={true}
-                        onFocus={() => {
-                          console.log(item?.numeric_type,'asdfjsakfjsdf', item?.numeric_unit)
-                          const id = String(item?.workorder_step_id ?? '');
-                          if (id) focusedIdsRef.current.add(id);
-                        }}
+                        onFocus={onFocusInput}
                         editable={statusData?.complete_status != 1}
-                        onBlur={() => {
-                          const id = String(item?.workorder_step_id ?? '');
-                          if (id) focusedIdsRef.current.delete(id);
-
-                          const isPhoneInput = item?.numeric_unit === 'Phone number input';
-                          const isNumberPad =
-                            item?.numeric_type !== 'General Fields' ||
-                            (item?.numeric_type === 'General Fields' &&
-                              item?.numeric_unit !== 'Text Input' &&
-                              item?.numeric_unit !== 'Email input');
-
-                          const bufferText =
-                            inputBuffer.current[id] ?? normalizeServerNote(item?.content_note) ?? '';
-
-                          const sanitizedText = isNumberPad
-                            ? (isPhoneInput
-                              ? String(bufferText).replace(/[^0-9-]/g, '')
-                              : String(bufferText).replace(/[^0-9]/g, '')
-                            )
-                            : bufferText;
-
-                          debouncedAddInputFunction(item, sanitizedText, '');
-                        }}
-                        onChangeText={(txt) => {
-  const isNumberPad =
-    item?.numeric_type !== 'General Fields' ||
-    (item?.numeric_type === 'General Fields' &&
-      item?.numeric_unit !== 'Text Input' &&
-      item?.numeric_unit !== 'Email input');
-
-  const sanitizedText = isNumberPad
-    ? (txt?.replace(/[^0-9.,/]/g, '') ?? '')
-    : (txt ?? '');
-
-  handleTextChange(
-    sanitizedText,
-    item,
-    getShorterForm(item?.numeric_type, item?.numeric_unit)
-  );
-}}
+                        onBlur={() => onBlurInput}
+                        onChangeText={(txt) => onChangeInputText(txt)}
                         value={getDisplayValue(item)}
                         keyboardType={
                           item?.numeric_type === 'General Fields' &&

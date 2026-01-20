@@ -75,7 +75,6 @@ case PickerTypes.DOCUMENT: {
       return;
     }
 
-    console.log(result, 'launchImageLibrary result');
 
     const asset = result.assets?.[0];
     if (!asset?.uri) return;

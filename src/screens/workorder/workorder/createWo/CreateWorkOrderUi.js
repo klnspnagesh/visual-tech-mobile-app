@@ -386,7 +386,6 @@ const roundUpToNextHalfHour = timeString => {
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
-      console.log(res,'resresresresres',sanitizedInpObj);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
