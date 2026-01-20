@@ -1126,21 +1126,21 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         },
       };
 
-      const additionalFieldNames = addtionalFields
-        .map(
-          field => `{
-    "field_id": ${field.field_id},
-    "control_type": "${field.control_type}",
-    "name": "${field.name}",
-    "required": ${field.required},
-    "order": ${field.order},
-    "active": ${field.active},
-    "browse": ${field.browse},
-    "browsecheck": ${field.browsecheck},
-    "packcolumn": "${field.packcolumn}"
-  }`,
-        )
-        .join(',\n');
+  //     const additionalFieldNames = addtionalFields
+  //       .map(
+  //         field => `{
+  //   "field_id": ${field.field_id},
+  //   "control_type": "${field.control_type}",
+  //   "name": "${field.name}",
+  //   "required": ${field.required},
+  //   "order": ${field.order},
+  //   "active": ${field.active},
+  //   "browse": ${field.browse},
+  //   "browsecheck": ${field.browsecheck},
+  //   "packcolumn": "${field.packcolumn}"
+  // }`,
+  //       )
+  //       .join(',\n');
 
       const dynamicPrompt = `
   Extract structured information from the equipment plate image provided.
@@ -1155,20 +1155,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   - Warranty Date
   - Note (comments or additional info)
   
-  **Additional Fields to Extract:**
-  Each item in the list below is a field that may appear with variations or abbreviations. Match even if the name is different (e.g., Field 1 may appear as "Fld 1" or similar). Use the exact name in "name" and return empty string if not found.
-
-  Based on the manufacturer, model, serial number, and other details from the image, extract the type, that will be for example: "Air Conditioner", "Water Pump", etc.
-  
-  For additional fields needs to match the name with the name of the field extracted from the image, if not found return empty value.
- If the name of the additional field name is "extra_field_1" value needs to be blank.
-
-
- If an additional field is for example "Volts" and the image contaisn "Voltage", or "Volt", it should still be recognized and extracted.
- 
-  "AdditionalFields": [
-  ${additionalFieldNames}
-  ]
   
   **Date Rules:**
   - Format all dates as MM/DD/YYYY
@@ -1185,9 +1171,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     "Install Date": "",
     "Warranty Date": "",
     "Note": "",
-    "AdditionalFields": [
-      { "field_id": ..., "control_type": ..., "name": ..., "value": ..., "required": ..., "order": ..., "active": ..., "browse": ..., "browsecheck": ..., "packcolumn": ... }
-    ]
   }`;
 
       const result = await generativeModel.generateContent([
@@ -1213,47 +1196,47 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         );
       }
 
-      const extractedMap = {};
-      resultObject['AdditionalFields']?.forEach(field => {
-        const key = (field?.name || '').toLowerCase();
-        const value = (field.value || '').trim();
-        if (value) extractedMap[key] = value;
-      });
+      // const extractedMap = {};
+      // resultObject['AdditionalFields']?.forEach(field => {
+      //   const key = (field?.name || '').toLowerCase();
+      //   const value = (field.value || '').trim();
+      //   if (value) extractedMap[key] = value;
+      // });
 
-      const mergedAdditionalFields = addtionalFields.map(field => {
-        const key = (field?.name || '').toLowerCase();
-        const matchedValue = extractedMap[key] || '';
+      // const mergedAdditionalFields = addtionalFields.map(field => {
+      //   const key = (field?.name || '').toLowerCase();
+      //   const matchedValue = extractedMap[key] || '';
 
-        if (
-          field.control_type === 'Character' ||
-          field.control_type === 'Numeric'
-        ) {
-          return { ...field, value: matchedValue };
-        }
+      //   if (
+      //     field.control_type === 'Character' ||
+      //     field.control_type === 'Numeric'
+      //   ) {
+      //     return { ...field, value: matchedValue };
+      //   }
 
-        return field;
-      });
+      //   return field;
+      // });
 
-      if (emptyRequiredFields.length > 0) {
-        const updatedEmptyFields = mergedAdditionalFields.reduce(
-          (acc, field) => {
-            const id = field?.field_id;
-            if (field?.required) {
-              if (!field?.value) {
-                if (!acc.includes(id)) acc.push(id);
-              } else {
-                acc = acc.filter(it => it !== id);
-              }
-            }
-            return acc;
-          },
-          [...emptyRequiredFields],
-        );
+      // if (emptyRequiredFields.length > 0) {
+      //   const updatedEmptyFields = mergedAdditionalFields.reduce(
+      //     (acc, field) => {
+      //       const id = field?.field_id;
+      //       if (field?.required) {
+      //         if (!field?.value) {
+      //           if (!acc.includes(id)) acc.push(id);
+      //         } else {
+      //           acc = acc.filter(it => it !== id);
+      //         }
+      //       }
+      //       return acc;
+      //     },
+      //     [...emptyRequiredFields],
+      //   );
 
-        setEmptyRequiredFields(updatedEmptyFields);
-      }
+      //   setEmptyRequiredFields(updatedEmptyFields);
+      // }
 
-      setAdditionalFields(mergedAdditionalFields);
+      // setAdditionalFields(mergedAdditionalFields);
 
       setEquipSeqNo(resultObject['Serial Number'] || '');
       setSerial(resultObject['Serial Number'] || '');
@@ -1745,8 +1728,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
     }
       const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
     if (modalsResponse?.length > 0) {
-      
-      if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
+      if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {  // when manufacturer got selected
         const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
         const newEquipTypeArr = backupEquipTypeArr?.filter(
           item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
@@ -1758,22 +1740,33 @@ const dropdownErrorModalScroll = (fieldRef) => {
             it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase()
             && it?.equip_type.toLowerCase() === equipType?.equipment_code.toLowerCase()
           )
-          setModelNumber(prev =>
-            modelNumber?.category !== 'manual' ? equipModelArr[0] : prev
-          );
+          setModelNumber(prev => {
+            if (prev?.category === 'manual') {
+              return prev;
+            }
+            if (modalsResponse?.length === 1) {
+              return equipModelArr?.[0] ?? {};
+            }
+            return {};
+          });
           setEquipModels(equipModelArr);
         } else {
-          setEquipType(equipmentType || {});
-          setModelNumber(prev =>
-            modelNumber?.category !== 'manual' ? modalsResponse[0] : prev
-          );
           const equipModelArr = modalsResponse?.filter((it) =>
             it?.brand.toLowerCase() === item?.manufacturer_code?.toLowerCase()
-            && it?.equip_type.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase()
           )
           setEquipModels(equipModelArr);
+          setEquipType(modalsResponse?.length == 1 ? equipmentType : {});
+          setModelNumber(prev => {
+            if (prev?.category === 'manual') {
+              return prev;
+            }
+            if (modalsResponse?.length === 1) {
+              return modalsResponse?.[0] ?? {};
+            }
+            return {};
+          });
         }
-      } else {
+      } else {  // when equipment type got selected
         const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
         const newManfArr = backupManfacturerArr?.filter(
           item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
@@ -1785,28 +1778,43 @@ const dropdownErrorModalScroll = (fieldRef) => {
             it?.brand.toLowerCase() === manufactureID?.manufacturer_code.toLowerCase()
             && it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase()
           )
-          setModelNumber(prev =>
-            modelNumber?.category !== 'manual' ? equipModelArr[0] : prev
-          );
+          setModelNumber(prev => {
+            if (prev?.category === 'manual') {
+              return prev;
+            }
+            if (modalsResponse?.length === 1) {
+              return equipModelArr?.[0] ?? {};
+            }
+            return {};
+          });
           setEquipModels(equipModelArr);
         } else {
-          setManfactureID(manfCode || {});
-          setModelNumber(prev =>
-            modelNumber?.category !== 'manual' ? modalsResponse[0] : prev
-          );
           const equipModelArr = modalsResponse?.filter((it) =>
-            it?.brand.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase()
-            && it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase()
+            // it?.brand.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase()
+            it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase()
           )
           setEquipModels(equipModelArr);
+          setManfactureID(modalsResponse?.length == 1 ? manfCode : {});
+          setModelNumber(prev => {
+            if (prev?.category === 'manual') {
+              return prev;
+            }
+            if (modalsResponse?.length === 1) {
+              return modalsResponse?.[0] ?? {};
+            }
+            return {};
+          });
         }
+        setEquipNote(item?.equipment_description || modalsResponse[0]?.equip_type_desc || '');
       }
-      setEquipNote(item?.equipment_description || modalsResponse[0]?.equip_type_desc || '');
     }else{
       setEquipModels([]);
-      setModelNumber(prev =>
-        modelNumber?.category !== 'manual' ? {} : prev
-      );
+      setModelNumber(prev => {
+        if (prev?.category === 'manual') {
+          return prev;
+        }
+        return {};
+      });
       setEquipNote(item?.equipment_description || '');
       if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
         setEquipType(equipType || {});
@@ -1855,7 +1863,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
           model: ''
         })
       }
-    if(text?.trim()?.length <= 0){
+    if (text?.trim()?.length <= 0) {
+      if (equipType || manufactureID) return;
       setEquipModels(backupEquipModels);
       return;
     }
@@ -1868,24 +1877,42 @@ const dropdownErrorModalScroll = (fieldRef) => {
     }
   };
 
-  const OnModelItemSelect = (item) => {
+  const OnModelItemSelect = async (item) => {
     setHasEdited(true);
-    const higlitField = highlightedFields.filter(
-      value =>
-        value !== equipementUI_keys.Model_Number,
-    );
-    // const dynamicUrl = `${EQUIPMENTMODELS}` + `?model=${encodeURIComponent(item?.model)}`
-    // const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
-    setHighlightedFields(higlitField);
+    const dynamicUrl = `${EQUIPMENTMODELS}` + `?model=${encodeURIComponent(item?.model)}`
+    const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+
     setModelNumber(item);
     setEquipNote(item?.equip_type_desc || equipNote || '');
-    const equiType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === item?.equip_type.toLowerCase())
-    setEquipType(equiType || equipType || {});
-    const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === item?.brand.toLowerCase())
-    setManfactureID(manfCode || manufactureID || {});
+    if (modalsResponse?.length > 0) {
+      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
+      const newEquipTypeArr = backupEquipTypeArr?.filter(
+        item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+      )
+      setEquipType(modalsResponse?.length === 1 ? equipmentType : {});
+      setEquipTypeArr(newEquipTypeArr);
+
+      const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
+      const newManfArr = backupManfacturerArr?.filter(
+        item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+      )
+      setManfactureID(modalsResponse?.length == 1 ? manfCode : {});
+      setManfArr(newManfArr);
+
+      const higlitField = highlightedFields?.filter(value => {
+        if (value === equipementUI_keys.Model_Number) return false;
+        if (value === equipementUI_keys.Equipment_Manufacturer && modalsResponse?.length === 1 && manfCode) return false;
+        if (value === equipementUI_keys.Equipment_Type && modalsResponse?.length === 1 && equipmentType) return false;
+
+        return true;
+      });
+      setHighlightedFields(higlitField);
+
+      !equipmentType && setEquipTypeArr(backupEquipTypeArr);
+      !manfCode && setManfArr(backupManfacturerArr);
+    } else {
+    }
     // setEquipModels(backupEquipModels);
-    !equiType && setEquipTypeArr(backupEquipTypeArr);
-    !manfCode && setManfArr(backupManfacturerArr);
   }
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
@@ -1914,6 +1941,58 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 style={[
                   Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999 },
                 ]}>
+
+                {/*............. MODEL NUMBER.......... */}
+                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
+                 
+                    <CustomSearchDropdown
+                      isLabelRequired={true}
+                      ref={dropdownRefs.model}
+                      data={equipModels}
+                      dropDownLabel={getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                          equipementUI_keys.Model_Number,
+                        )}
+                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMODAL}
+                      dropdownIdLabel={'model'}
+                      dropdownNameLabel={'model'}
+                      isHighlight={highlightedFields.includes(
+                        equipementUI_keys.Model_Number,
+                      )}
+                      isRequired={isFieldRequired(
+                        ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                      )}
+                      value={
+                        modelNumber?.['model']
+                      }
+                      placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                      activeDropdownId={activeDropdownId}
+                      setActiveDropdownId={setActiveDropdownId}
+                      pointerEvents={Boolean(activeDropdownId)}
+                      openAbove={
+                        openAboveMap[equipementUI_keys.Model_Number]
+                      } // Pass it in
+                      onDropDownActive={label => {
+                        handleBgColorForDropDown(label);
+                        if (!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
+                        handleDropdownOpen(label, dropdownRefs.model);
+                      }}
+                      dropdownMargin={4}
+                      onItemSelect={item => OnModelItemSelect(item)}
+                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
+                      PaginationHanlder={PaginationHanlder}
+                      getModelOnSearch={getModelOnSearch}
+                      isApiSearch={true}
+                    />
+                )}
+                {!!scanEquipErrors?.model?.trim() && (
+                  <View style={styles.scanEquipErrorView}>
+                    <Text style={styles.errorTextColor}>{scanEquipErrors.model}</Text>
+                  </View>
+                )}
+
                 {/* EQUIPMENT TYPE DROPDOWN */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   
@@ -2114,57 +2193,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   </View>
                 )}
 
-                {/*............. MODEL NUMBER.......... */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
-                 
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.model}
-                      data={equipModels}
-                      dropDownLabel={getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                          equipementUI_keys.Model_Number,
-                        )}
-                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMODAL}
-                      dropdownIdLabel={'model'}
-                      dropdownNameLabel={'model'}
-                      isHighlight={highlightedFields.includes(
-                        equipementUI_keys.Model_Number,
-                      )}
-                      isRequired={isFieldRequired(
-                        ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                      )}
-                      value={
-                        modelNumber?.['model']
-                      }
-                      placeholder={equipementUI_keys.ModelNumber_Placeholder}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      openAbove={
-                        openAboveMap[equipementUI_keys.Model_Number]
-                      } // Pass it in
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) {
-                          setDropdownScrollDisable(Boolean(label))
-                        }
-                        handleDropdownOpen(label, dropdownRefs.model);
-                      }}
-                      dropdownMargin={4}
-                      onItemSelect={item => OnModelItemSelect(item)}
-                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
-                      PaginationHanlder={PaginationHanlder}
-                      getModelOnSearch={getModelOnSearch}
-                      isApiSearch={true}
-                      isPagination={true}
-                    />
-                )}
-                {!!scanEquipErrors?.model?.trim() && (
-                  <View style={styles.scanEquipErrorView}>
-                    <Text style={styles.errorTextColor}>{scanEquipErrors.model}</Text>
-                  </View>
-                )}
 
                 {/* ....................serial.................. */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
