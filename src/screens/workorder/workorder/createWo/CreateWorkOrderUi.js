@@ -359,6 +359,7 @@ const roundUpToNextHalfHour = timeString => {
         state: workOrderData?.state || '',
         zip_code: workOrderData?.zip_code || '',
         country: workOrderData?.country || '',
+        // reason: workOrderData?.reason || defaultDropDownValues.request_code,
         reason: workOrderData?.reason?.length > 0 ?  workOrderData?.reason : '',
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
