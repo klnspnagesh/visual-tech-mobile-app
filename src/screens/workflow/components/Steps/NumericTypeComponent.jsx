@@ -681,6 +681,14 @@ const onChangeInputText = (txt) => {
   );
 
 }
+
+const onKeyboardClose = () => {
+  Keyboard.dismiss();
+}
+const KeyboradCloseForTimeOrDate = ()=>{
+ Keyboard.dismiss();
+                              setSeperateTimeModalIsVisible(true);
+}
   return (
     <>
     
@@ -1514,10 +1522,7 @@ const onChangeInputText = (txt) => {
                           )
                           : (
                             <Pressable
-                            onPress={() => {
-                              Keyboard.dismiss();
-                              setSeperateTimeModalIsVisible(true);
-                            }}
+                            onPress={KeyboradCloseForTimeOrDate}
                             activeOpacity={0.8}
                             >
                               <TextInput
@@ -1571,7 +1576,7 @@ const onChangeInputText = (txt) => {
                               textAlign="left"
                               returnKeyType="done"
                               submitBehavior="submit"
-                              onSubmitEditing={() => Keyboard.dismiss()}
+                              onSubmitEditing={onKeyboardClose}
                             />
                           </View>
                           <View
@@ -1609,7 +1614,7 @@ const onChangeInputText = (txt) => {
                               textAlign="left"
                               returnKeyType="done"
                               submitBehavior="submit"
-                              onSubmitEditing={() => Keyboard.dismiss()}
+                              onSubmitEditing={onKeyboardClose}
                             />
                           </View>
                         </View>
@@ -1622,8 +1627,8 @@ const onChangeInputText = (txt) => {
                         // editable={true}
                         onFocus={onFocusInput}
                         editable={statusData?.complete_status != 1}
-                        onBlur={() => onBlurInput}
-                        onChangeText={(txt) => onChangeInputText(txt)}
+                        onBlur={onBlurInput}
+                        onChangeText={onChangeInputText}
                         value={getDisplayValue(item)}
                         keyboardType={
                           item?.numeric_type === 'General Fields' &&
@@ -1644,9 +1649,8 @@ const onChangeInputText = (txt) => {
                         // numberOfLines={1}
                         textAlign="left"
                         maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
-                   
                         submitBehavior="submit"
-                        onSubmitEditing={() => Keyboard.dismiss()}
+                        onSubmitEditing={onKeyboardClose}
                       />
 
   
