@@ -54,7 +54,8 @@ import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { notesTagsTypes } from '../../utils/constants';
+import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const Workorder = ({navigation, route}) => {
   const { resetState, setShowHideFields} = useTabData();
