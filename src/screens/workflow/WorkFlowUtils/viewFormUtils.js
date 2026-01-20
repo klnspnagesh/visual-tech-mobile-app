@@ -48,19 +48,25 @@ const buildWorkflowMaps = workOrderWorkflowStep => {
   };
 };
 
-const buildChoiceMap = workOrderWorkflowStep =>
-  new Map(
-    workOrderWorkflowStep.flatMap(i => {
-      try {
-        return JSON.parse(i.choice_attribute || '[]');
-      } catch {
-        return [];
-      }
-    }).map(c => [
-      Number(c.workflow_step_choice_id),
-      c.response,
-    ]),
-  );
+const buildChoiceMap = (workOrderWorkflowStep, map) => {
+  for (const step of workOrderWorkflowStep) {
+    if (!step?.choice_attribute) continue;
+    let parsed;
+    try {
+      parsed = JSON.parse(step?.choice_attribute);
+    } catch {
+      continue;
+    }
+    if (parsed?.length <= 0) continue;
+
+    for (const choice of parsed) {
+      const id = Number(choice?.workflow_step_choice_id);
+        map.set(id, choice?.response);
+    }
+  }
+  return map;
+};
+
 
 const buildFieldMaps = (localFields, calculationFields, remoteFields) => ({
   localMap: new Map(
@@ -186,7 +192,7 @@ const fillStepFields = async ({
       } else {
         const parsed = JSON.parse(woStep.choice_result || '{}');
         checked =
-          choiceMap.get(Number(parsed.choice_result))?.toLowerCase() ===
+          choiceMap?.get(Number(parsed?.choice_result))?.toLowerCase() ===
           type.toLowerCase();
       }
 
@@ -204,7 +210,7 @@ const fillStepFields = async ({
         continue;
       }
 
-      const response = choiceMap.get(Number(parsed.choice_result));
+      const response = choiceMap?.get(Number(parsed?.choice_result));
       if (response) {
         await Handledropdown(dropdown, response);
       }
@@ -260,8 +266,8 @@ export const getPdfmapping_fields = async (
       workflowStepMap,
       woStepMap,
     } = buildWorkflowMaps(workOrderWorkflowStep);
-
-    const choiceMap = buildChoiceMap(workOrderWorkflowStep);
+    const map = new Map();
+    const choiceMap = buildChoiceMap(workOrderWorkflowStep, map);
     const { localMap, calcMap, remoteMap } = buildFieldMaps(
       localFields,
       calculationFields,

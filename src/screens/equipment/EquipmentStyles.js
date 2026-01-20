@@ -24,7 +24,7 @@ export const EquipmentStyles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    paddingHorizontal: 6,
+    // paddingHorizontal: 6,
   },
   equipView: {
     marginTop: 5,
