@@ -89,7 +89,7 @@ import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { getEquipmentModelNumers, getEquipmentTypesAndManufacturers } from '../../services/EquipmentServices';
+import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 
 const EquipementUI = ({
   data,
@@ -530,7 +530,8 @@ const EquipementUI = ({
 
       if (type === 'Edit') {
         if (Object.keys(data?.equipObj || {})?.length > 0) {
-          const mappedFields = additionalFields.map(item => {
+          const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(data?.equipObj?.equipment_type);
+          const mappedFields = additionalfields.map(item => {
             const key = item?.master_field;
             const value = data?.equipObj?.[key] ?? '';
             return { ...item, value };
@@ -619,84 +620,19 @@ const EquipementUI = ({
     }
   }, [params?.type]);
 
-const getManfAndEquipTypesFromDb = async () => {
-  try {
-    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
-
-    if (!sponsorId) {
-      return { equipTypes: [], manufacturers: [] };
-    }
-
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        let equipTypes = [];
-        let manufacturers = [];
-
-        const equipTypesPromise = new Promise((res, rej) => {
-          tx.executeSql(
-            `SELECT * FROM equipment_type WHERE sponsor_id = ?`,
-            [sponsorId],
-            (_, result) => {
-              for (let i = 0; i < result.rows.length; i++) {
-                equipTypes.push(result.rows.item(i));
-              }
-              res();
-            },
-            (_, error) => rej(error),
-          );
-        });
-
-        const manufacturersPromise = new Promise((res, rej) => {
-          tx.executeSql(
-            `SELECT * FROM manufacturer WHERE sponsor_id = ?`,
-            [sponsorId],
-            (_, result) => {
-              for (let i = 0; i < result.rows.length; i++) {
-                manufacturers.push(result.rows.item(i));
-              }
-              res();
-            },
-            (_, error) => rej(error),
-          );
-        });
-
-        Promise.all([equipTypesPromise, manufacturersPromise])
-          .then(() => {
-            resolve({
-              equipTypes: equipTypes
-                .filter(it => it?.equipment_code?.trim())
-                .sort((a, b) =>
-                  a.equipment_code.localeCompare(b.equipment_code),
-                ),
-              manufacturers: manufacturers
-                .filter(it => it?.manufacturer_code?.trim())
-                .sort((a, b) =>
-                  a.manufacturer_code.localeCompare(b.manufacturer_code),
-                ),
-            });
-          })
-          .catch(reject);
-      });
-    });
-  } catch (e) {
-    console.error('getManfAndEquipTypesFromDb failed:', e);
-    return { equipTypes: [], manufacturers: [] };
-  }
-};
-
 
 const getEquipTypeandManufacture = React.useCallback(async () => {
   try {
     let equipTypesAndManufacturers;
-    if(IsConnected){
-      let equipManApiResponse = await getEquipmentTypesAndManufacturers();
-      equipTypesAndManufacturers = {
-        equipTypes: equipManApiResponse?.[1]?.Data,
-        manufacturers: equipManApiResponse?.[0]?.Data,
-      }
-    }else{
+    // if(IsConnected){
+      // let equipManApiResponse = await getEquipmentTypesAndManufacturers();
+    //   equipTypesAndManufacturers = {
+    //     equipTypes: equipManApiResponse?.[1]?.Data,
+    //     manufacturers: equipManApiResponse?.[0]?.Data,
+    //   }
+    // }else{
       equipTypesAndManufacturers = await getManfAndEquipTypesFromDb();
-    }
+    // }
     const modalsResponse = await getEquipmentModelNumers(EQUIPMENTMODELS);
 
     if (Array.isArray(modalsResponse) && modalsResponse.length > 0) {
@@ -1732,7 +1668,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         const newEquipTypeArr = backupEquipTypeArr?.filter(
           item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
         )
-        const existedEquipType = modalsResponse?.some((i) => i?.equip_type?.toLowerCase() === equipType?.equipment_code)
+        const existedEquipType = modalsResponse?.some((i) => i?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
         setEquipTypeArr(newEquipTypeArr);
         if (equipType?.equipment_code && existedEquipType) {
           const equipModelArr = modalsResponse?.filter((it) =>
@@ -1755,6 +1691,11 @@ const dropdownErrorModalScroll = (fieldRef) => {
           )
           setEquipModels(equipModelArr);
           setEquipType(modalsResponse?.length == 1 ? equipmentType : {});
+          if (modalsResponse?.length == 1) {
+            // additional fields based on equipment type
+            const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(equipmentType);
+            setAdditionalFields(additionalfields);
+          }
           setModelNumber(prev => {
             if (prev?.category === 'manual') {
               return prev;
@@ -1772,6 +1713,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         )
         const existedManufacturerType = modalsResponse?.some((i) => i?.brand?.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase())
         setManfArr(newManfArr);
+
         if (manufactureID?.manufacturer_code && existedManufacturerType) {
           const equipModelArr = modalsResponse?.filter((it) =>
             it?.brand.toLowerCase() === manufactureID?.manufacturer_code.toLowerCase()
@@ -1805,6 +1747,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
           });
         }
         setEquipNote(item?.equipment_description || modalsResponse[0]?.equip_type_desc || '');
+        // additional fields based on equipment type
+        const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(item?.equipment_code);
+        setAdditionalFields(additionalfields);
       }
     }else{
       setEquipModels([]);
@@ -1821,6 +1766,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       } else {
         setManfactureID(manufactureID || {});
         setManfArr(backupManfacturerArr);
+        // additional fields based on equipment type
+        const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(item?.equipment_code);
+        setAdditionalFields(additionalfields);
       }
     }
       if(scanEquipErrors?.manufacturer){
@@ -1863,8 +1811,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
         })
       }
     if (text?.trim()?.length <= 0) {
-      if (equipType || manufactureID) return;
-      setEquipModels(backupEquipModels);
+      if (!!equipType && !!manufactureID){
+        setEquipModels(backupEquipModels);
+      }
       return;
     }
     const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(text)}`
