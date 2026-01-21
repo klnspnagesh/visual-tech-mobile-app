@@ -41,14 +41,12 @@ const [deleteLoading, setDeleteLoading] = useState(false);
     }),
     [isSmallScreen]
   );
-  const ManufacturerDesc = product?.manufacturer_description ;
+
   const  itemType= product?.part_number ;
   const category = product?.description;
   const netPrice = product?.net_price ??   product?.unit_price ?? 0;
-  const extendedPrice = product?.extended_price ?? 0;
   const stock =  product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? "Code";
-  const manufactureDescription =  product?.manufacturer_description ?? "Description";
   const logo = partslogo ? { uri: `file://${partslogo}` }  : require('../../assets/Images/nlogo.png')
   const handlePartsDetails = useCallback(() => {
     const partObj = {...product, partslogo}
@@ -95,6 +93,7 @@ const onConfirmDeletePart = async () => {
   }
 };
 
+const price = product?.line_item_count === value ? product?.extended_price : netPrice * value;
   return (
     <Pressable
       onPress={handlePartsDetails}
@@ -136,7 +135,7 @@ const onConfirmDeletePart = async () => {
 
               {screenName==="Registry" ? 
               <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              Ext. Price  : ${product?.extended_price}
+              Ext. Price  : ${price}
             </Text>
            :
             <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
