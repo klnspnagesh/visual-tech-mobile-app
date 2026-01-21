@@ -662,7 +662,7 @@ const handleEquipNav = () => {
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
                 {eqItem?.name?.equipment_code || eqItem?.equipment_type}
-                {'  '}
+                {' '}-{' '}
                 {/* {eqItem?.manufacturer_code} */}
               </Text>
                   <Text  style={EquipmentStyles.EqHeaderText(fontSize)} numberOfLines={1}>
