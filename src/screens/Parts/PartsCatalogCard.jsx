@@ -49,7 +49,7 @@ const [deleteLoading, setDeleteLoading] = useState(false);
   const manufactureCode = product?.manufacturer_code ?? "Code";
   const logo = partslogo ? { uri: `file://${partslogo}` }  : require('../../assets/Images/nlogo.png')
   const handlePartsDetails = useCallback(() => {
-    const partObj = {...product, partslogo, value: value}
+    const partObj = {...product, partslogo}
     SubNavigation({
       to: PARTSDETAILS,
       params: partObj,
