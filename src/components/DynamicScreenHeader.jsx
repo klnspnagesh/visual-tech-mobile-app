@@ -8,7 +8,7 @@ import BarCodeIcon from '../assets/Images/Qr_code.svg';
 import CartIcon from '../assets/Images/Cart.svg';
 import { useFontSize } from './FontSizeContext';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
-import { ActivityIndicator, Badge } from 'react-native-paper';
+import {  Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
 import { getUserFromStorageAsync } from '../services/LocalStorage';
 import Strings from '../utils/Strings';
@@ -19,14 +19,14 @@ import BarcodeScannerModal from '../screens/Parts/modal/BarcodeScannerModal';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress, onBarcodeScanned }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   const route = useRoute()
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter,cartLoading, setCartLoading} = useTabData();
+  const { cartCounter} = useTabData();
   const [loading, setLoading] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -38,24 +38,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle,onBackPress, onBarcodeSca
 
 
    const handleBackPress = () => {
-    if(loading) {
-      setShowMessage("Loading...");
-      setMessageModalVisible(true);
-      setmessageModalActions({
-       primaryResponseButton :'Yes',
-       secondaryResponseButton :'Cancel',
-       multipleActions: false,
-      })
-
-    } else {
-     setShowMessage(Strings.LEAVETHESCREEN);
-     setMessageModalVisible(true);
-     setmessageModalActions({
-      primaryResponseButton :'Yes',
-      secondaryResponseButton :'Cancel',
-      multipleActions: true,
-     })
-    }
+    navigation.goBack();
   };
 
 
@@ -90,42 +73,54 @@ useEffect(() => {
 
 
  const handleSave = async () => {
-  setCartLoading(true);
-  const hasChange = Object.values(cartCounter).some(item => item?.isChange === true);
-    if(Object.values(cartCounter || {}).length < 1 || !hasChange) {
-      return
-    }
-    try {
-      const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-      const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
-      const referenceType = String(notesTagsTypes.work_order);
 
-      const apiCommonData = {
-        schrowid: 0,
-        serialnumbers: "0",
-        whscode: wareHouseCode,
-        reference_type: referenceType,
-        userid: userId,
-        wono: String(route?.params.sono),
-        interface_number: route.params?.interfacenumber ? String(route.params?.interfacenumber) : ""
-      };
+  try {
+    const hasChange = Object.values(cartCounter || {}).some(
+      item => item?.isChange === true
+    );
 
-        for (const [part_number, item] of Object.entries(cartCounter)) {
-            if (item?.isChange) {
-              const res = await addPartToCartApi({
-                itemno: part_number,
-                qtyshipped: item.count,
-                description: item.description,
-                ...apiCommonData,
-              });
-            }
-          }
-           setCartLoading(false);
-    } catch (err) {
-    } finally {
-      setLoading(false);
+    if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
+      return;
     }
-  };
+
+    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+    const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
+    const referenceType = String(notesTagsTypes.work_order);
+
+    const apiCommonData = {
+      schrowid: 0,
+      serialnumbers: "0",
+      whscode: wareHouseCode,
+      reference_type: referenceType,
+      userid: userId,
+      wono: String(route?.params?.sono),
+      interface_number: route?.params?.interfacenumber
+        ? String(route?.params?.interfacenumber)
+        : "",
+    };
+
+    // ✅ Build array
+    const payload = Object.entries(cartCounter)
+      .filter(([_, item]) => item?.isChange)
+      .map(([part_number, item]) => ({
+        itemno: part_number,
+        qtyshipped: item.count,
+        description: item.description,
+        ...apiCommonData,
+      }));
+
+    // ✅ Single API call with array
+    if (payload.length > 0) {
+      await addPartToCartApi(payload);
+    }
+
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const handleCartNavigation = () => {
      navigation.goBack();
@@ -194,8 +189,7 @@ useEffect(() => {
           />
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
-{
-  cartLoading ? <ActivityIndicator color={Colors.blue7} size={'small'} style={styles.padding8}/> : 
+
 
 
             <Pressable style={styles.padding8} onPress={handleCartNavigation}>
@@ -212,7 +206,7 @@ useEffect(() => {
 
               )}
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
-            </Pressable>}
+            </Pressable>
         </View>
           <ShowMessageModal
           handleMessageModal={closeMessageModal}
