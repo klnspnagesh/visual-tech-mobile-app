@@ -37,6 +37,7 @@ const Search = ({
   isIconVisible,
   isSearch,
   automationTestId,
+  onSubmitEditing
 }) => {
   const {iconSize} = useFontSize();
   return (
@@ -73,6 +74,8 @@ const Search = ({
         placeholderTextColor={placeholderTextColor || Colors.searchColor}
         style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
         onBlur={onBlur}
+        returnKeyType="search" 
+        onSubmitEditing={onSubmitEditing}
       />
     </View>
   );
