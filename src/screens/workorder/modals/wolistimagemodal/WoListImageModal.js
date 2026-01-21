@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -8,32 +8,26 @@ import {
   Platform,
   Pressable,
   useWindowDimensions,
-  Alert,
+  NativeModules,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-view';
 import SoundPlayer from 'react-native-sound-player';
-
+import RNFS from 'react-native-fs';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
-import Loader from '../../../../utils/Loader';
 import Toast from '../../../../utils/Toast';
 import { FontsFamily } from '../../../../utils/Values';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
-import {
-  isAudio,
-  isImage,
-  isVideo,
-} from '../../workorder/workOrderUtils/WorkOrderUtils';
-
+import { isAudio, isImage, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 import LeftChevronIcon from '../../../../assets/Images/left_chevron.svg';
 import RightChevronIcon from '../../../../assets/Images/right_chevron.svg';
 import VideoComponent from './VideoComponent';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
 import { FooterSection, RenderModalHeaderFooter } from './RenderModalHeaderFooter';
-import AudioComponent from './AudioComponent';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 5;
@@ -62,7 +56,6 @@ const IndexSection = memo(({ index, total }) => (
 ));
 
 /* ---------------------------------- */
-/* IMAGE VIEWER */
 const ImageViewer = memo(
   ({ activeObject, index, lastIndex, onNext, onPrev, width, height, orientation }) => {
     const zoomRef = useRef(null);
@@ -77,11 +70,14 @@ const ImageViewer = memo(
 
     useEffect(() => {
       resetZoom();
-    }, [index]);
+    }, [index, resetZoom]);
 
     const imageUri = activeObject?.original_file_path?.startsWith('http')
       ? activeObject.original_file_path
       : `file://${activeObject.original_file_path}`;
+
+    const imgWidth = orientation === Varaitions.LANDSCAPE ? width * 0.9 : width * 0.8;
+    const imgHeight = orientation === Varaitions.LANDSCAPE ? height * 0.85 : height * 0.55;
 
     return (
       <View style={styles.mediaContainer}>
@@ -100,14 +96,15 @@ const ImageViewer = memo(
           minZoom={MIN_ZOOM}
           maxZoom={MAX_ZOOM}
           zoomStep={0.5}
-          contentWidth={width}
-          contentHeight={height}
-          style={styles.zoomView}>
+          contentWidth={imgWidth}
+          contentHeight={imgHeight}
+          style={styles.zoomView}
+        >
           <Image
             source={{ uri: imageUri }}
             style={{
-              width: orientation === Varaitions.LANDSCAPE ? width * 0.9 : width * 0.8,
-              height: orientation === Varaitions.LANDSCAPE ? height * 0.85 : height * 0.55,
+              width: imgWidth,
+              height: imgHeight,
               resizeMode: 'contain',
             }}
           />
@@ -128,8 +125,8 @@ const ImageViewer = memo(
 );
 
 /* ---------------------------------- */
-/* MAIN MODAL */
 export const WoListImageModal = memo((props) => {
+
   const {
     handleImage,
     ImageModal,
@@ -144,203 +141,259 @@ export const WoListImageModal = memo((props) => {
     deleteAttachment,
     specificStepItem,
     TotalAttachmentsFilter,
+    navigation
   } = props;
 
   const { width, height } = useWindowDimensions();
   const orientation = HandleModeChange();
   const isLandscape = orientation === Varaitions.LANDSCAPE;
 
-  const [loading, setLoading] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [userName, setUserName] = useState('');
   const [showOverlays, setShowOverlays] = useState(false);
+  const [referenceTypeName, setReferenceTypeName] = useState('');
+  const [referenceTypeObj, setReferenceTypeObj] = useState({});
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastVisible, setToastVisible] = useState(false);
 
   const overlayTimerRef = useRef(null);
   const lastIndex = workOrderAttachments.length - 1;
 
-  /* ---------------------------------- */
-  /* USER */
+  /* ---------------------------- */
+  /* Get tech name once */
   useEffect(() => {
-    setLoading(false);
     getUserFromStorageAsync(Strings.TECH_NAME).then(setUserName);
   }, []);
 
-  /* ---------------------------------- */
-  /* 🔥 HANDLE MEDIA CHANGE */
-  useEffect(() => {
-    try {
-      SoundPlayer.stop();
-    } catch (e) {}
+  /* ---------------------------- */
+  /* Optimized DB lookup */
+  const fetchReferenceData = useCallback(() => {
+    if (!activeObject) return;
 
-    setIsPlaying(false);
+    const respectedType = referenceTypeLabels[activeObject?.reference_type];
+    const referenceId = Number(activeObject?.reference_id);
+    if (!respectedType || !referenceId) return;
 
-    if (isAudio(activeObject?.file_type)) {
-      setTimeout(() => {
-        try {
-          SoundPlayer.playUrl(activeObject.original_file_path);
-          setIsPlaying(true);
-        } catch (e) {
-          console.log('Audio play error', e);
+    const queryMap = {
+      'Work Order': {
+        query: "SELECT * FROM work_order WHERE work_order_id = ?",
+        parser: (row) => ({ name: row.name, obj: row }),
+      },
+      'Work Order Step': {
+        query: "SELECT attribute FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?",
+        parser: (row) => {
+          const attr = JSON.parse(row.attribute || '[]')[0] || {};
+          return { name: attr.step_name || 'Unknown Step', obj: attr };
         }
-      }, 300);
-    }
-
-    return () => {
-      try {
-        SoundPlayer.stop();
-      } catch (e) {}
+      },
+      'Equipment': {
+        query: "SELECT * FROM equipment WHERE equipment_id = ?",
+        parser: (row) => ({ name: row.equipment_type, obj: row }),
+      }
     };
+
+    const config = queryMap[respectedType];
+    if (!config) return;
+
+    db.transaction(tx => {
+      tx.executeSql(
+        config.query,
+        [referenceId],
+        (_, results) => {
+          if (results.rows.length) {
+            const parsed = config.parser(results.rows.item(0));
+            setReferenceTypeName(parsed.name);
+            setReferenceTypeObj(parsed.obj);
+          }
+        }
+      );
+    });
+
   }, [activeObject]);
 
-  /* ---------------------------------- */
-  const playPauseToggle = () => {
-    if (isPlaying) {
-      SoundPlayer.pause();
-      setIsPlaying(false);
-    } else {
-      SoundPlayer.playUrl(activeObject?.original_file_path);
-      setIsPlaying(true);
-    }
-  };
+  useEffect(() => {
+    fetchReferenceData();
+  }, [fetchReferenceData]);
 
-  const handleSingleTap = () => {
+  /* ---------------------------- */
+  /* Toast helper */
+  const showToast = useCallback((message) => {
+    setToastMessage(message);
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2500);
+  }, []);
+
+  /* ---------------------------- */
+  /* Download handler — unchanged but optimized checks */
+  const attachmentDownload = useCallback(async () => {
+    try {
+      const path = activeObject?.original_file_path;
+      if (!path) return showToast('No file to download');
+
+      const fileUri = path.startsWith('file://') ? path : `file://${path}`;
+      if (!(await RNFS.exists(fileUri))) return showToast('Source file missing');
+
+      const ext = fileUri.split('.').pop();
+      const fileName = activeObject.attachment_name || `file_${Date.now()}.${ext}`;
+      const basePath =
+        Platform.OS === 'android'
+          ? `${RNFS.ExternalStorageDirectoryPath}/Download`
+          : RNFS.DocumentDirectoryPath;
+
+      await RNFS.mkdir(basePath).catch(() => { });
+
+      let finalPath = `${basePath}/${fileName}`;
+      let counter = 1;
+
+      while (await RNFS.exists(finalPath)) {
+        const base = fileName.replace(/\.[^/.]+$/, '');
+        finalPath = `${basePath}/${base}(${counter}).${ext}`;
+        counter++;
+      }
+
+      await RNFS.writeFile(finalPath, await RNFS.readFile(fileUri, 'base64'), 'base64');
+
+      if (Platform.OS === 'android') {
+        NativeModules.MediaScannerConnection?.scanFile(finalPath, `image/${ext}`);
+        showToast(`Saved: ${finalPath.split('/').pop()}`);
+      } else {
+        showToast(`File saved`);
+      }
+
+    } catch (error) {
+      showToast(error?.message || 'Error saving file');
+    }
+  }, [activeObject, showToast]);
+
+  /* ---------------------------- */
+  /* Handle audio/video switching */
+
+  /* ---------------------------- */
+  /* Landscape overlays */
+  const handleSingleTap = useCallback(() => {
     if (!isLandscape) return;
     if (overlayTimerRef.current) clearTimeout(overlayTimerRef.current);
-    setShowOverlays((prev) => !prev);
-  };
+    setShowOverlays(prev => !prev);
+  }, [isLandscape]);
 
   useEffect(() => {
     if (isLandscape && showOverlays) {
-      overlayTimerRef.current = setTimeout(() => {
-        setShowOverlays(false);
-      }, 3000);
+      overlayTimerRef.current = setTimeout(() => setShowOverlays(false), 2500);
     }
-    return () => {
-      if (overlayTimerRef.current) clearTimeout(overlayTimerRef.current);
-    };
+    return () => overlayTimerRef.current && clearTimeout(overlayTimerRef.current);
   }, [showOverlays, isLandscape]);
 
-  const formatedDate = (d) => (d ? new Date(d).toLocaleString() : '');
+  /* ---------------------------- */
+  const onNext = useCallback(() => handleImageIndex(Index + 1), [Index, handleImageIndex]);
+  const onPrev = useCallback(() => handleImageIndex(Index - 1), [Index, handleImageIndex]);
 
-  /* ---------------------------------- */
-  return (
-    <Modal visible={handleImage} presentationStyle="overFullScreen">
-      <View style={styles.container}>
-        <RenderModalHeaderFooter
-          onBack={() => {
-            try {
-              SoundPlayer.stop();
-            } catch (e) {}
-            ImageModal();
-          }}
-          onClose={ImageModal}
-          onDelete={() => HandleAttachmentDeleteModal(activeObject)}
-          onDownload={() => {}}
+const formatCustomDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const options = {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  };
+  const time = date.toLocaleTimeString('en-US', options); // 03:30 PM
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = String(date.getFullYear()).slice(-2);
+
+  return `${time} ${day}/${month}/${year}`;
+};
+
+  /* ---------------------------- */
+  /* Memoized media */
+  const RenderMedia = useMemo(() => {
+    if (isImage(activeObject?.file_type)) {
+      return (
+        <ImageViewer
+          activeObject={activeObject}
+          index={Index}
+          lastIndex={lastIndex}
+          onNext={onNext}
+          onPrev={onPrev}
+          width={width}
+          height={height}
+          orientation={orientation}
         />
+      );
+    }
 
-        {loading ? (
-          <Loader />
-        ) : (
+    if (isVideo(activeObject?.file_type) || isAudio(activeObject?.file_type)) {
+      return (
+        <VideoComponent
+          activeObject={activeObject}
+          index={Index}
+          lastIndex={lastIndex}
+          onNext={onNext}
+          onPrev={onPrev}
+        />
+      );
+    }
+
+    return null;
+  }, [activeObject, Index, width, height, orientation, onNext, onPrev]);
+
+  const Footer = useMemo(() => (
+    <FooterSection
+      activeObject={activeObject}
+      userName={userName}
+      formatedDate={formatCustomDate}
+      referenceTypeLabels={referenceTypeLabels}
+      referenceTypeName={referenceTypeName}
+      referenceTypeObj={referenceTypeObj}
+      navigation={navigation}
+      onClose={ImageModal}
+    />
+  ), [activeObject, userName, referenceTypeName, referenceTypeObj]);
+
+  /* ---------------------------- */
+  return (
+    <Modal visible={handleImage} 
+      supportedOrientations={['portrait', 'landscape']}
+      transparent={true}
+    >
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.container}>
+
+          <RenderModalHeaderFooter
+            onBack={() => {
+              try { SoundPlayer.stop(); } catch { }
+              ImageModal();
+            }}
+            onClose={ImageModal}
+            onDelete={() => HandleAttachmentDeleteModal(activeObject)}
+            onDownload={attachmentDownload}
+          />
+
           <Pressable style={{ flex: 1 }} onPress={handleSingleTap}>
-            {/* Portrait-only UI */}
-            {!isLandscape && (
-              <>
-                <IndexSection index={Index} total={workOrderAttachments.length} />
-                {isImage(activeObject?.file_type) && (
-                  <ImageViewer
-                    activeObject={activeObject}
-                    index={Index}
-                    lastIndex={lastIndex}
-                    onNext={() => handleImageIndex(Index + 1)}
-                    onPrev={() => handleImageIndex(Index - 1)}
-                    width={width}
-                    height={height}
-                    orientation={orientation}
-                  />
-                )}
-                {isVideo(activeObject?.file_type) && (
-                  <VideoComponent
-                    activeObject={activeObject}
-                    index={Index}
-                    lastIndex={lastIndex}
-                    onNext={() => handleImageIndex(Index + 1)}
-                    onPrev={() => handleImageIndex(Index - 1)}
-                  />
-                )}
-                {isAudio(activeObject?.file_type) && (
-                  <AudioComponent
-                    activeObject={activeObject}
-                    index={Index}
-                    lastIndex={lastIndex}
-                    onNext={() => handleImageIndex(Index + 1)}
-                    onPrev={() => handleImageIndex(Index - 1)}
-                  />
-                )}
-                <FooterSection
-                  activeObject={activeObject}
-                  userName={userName}
-                  formatedDate={formatedDate}
-                  referenceTypeLabels={referenceTypeLabels}
-                />
-              </>
-            )}
+          {!isLandscape && (
+            <>
+              <IndexSection index={Index} total={workOrderAttachments.length} />
+              {RenderMedia}
+              {Footer}
+            </>
+          )}
 
-            {/* Landscape media (without persistent overlays) */}
-            {isLandscape && (
-              <>
-                {isImage(activeObject?.file_type) && (
-                  <ImageViewer
-                    activeObject={activeObject}
-                    index={Index}
-                    lastIndex={lastIndex}
-                    onNext={() => handleImageIndex(Index + 1)}
-                    onPrev={() => handleImageIndex(Index - 1)}
-                    width={width}
-                    height={height}
-                    orientation={orientation}
-                  />
-                )}
-                {isVideo(activeObject?.file_type) && (
-                  <VideoComponent
-                    activeObject={activeObject}
-                    index={Index}
-                    lastIndex={lastIndex}
-                    onNext={() => handleImageIndex(Index + 1)}
-                    onPrev={() => handleImageIndex(Index - 1)}
-                  />
-                )}
-                {isAudio(activeObject?.file_type) && (
-                  <AudioComponent
-                    activeObject={activeObject}
-                    index={Index}
-                    lastIndex={lastIndex}
-                    onNext={() => handleImageIndex(Index + 1)}
-                    onPrev={() => handleImageIndex(Index - 1)}
-                  />
-                )}
-              </>
-            )}
-
-            {/* Landscape overlays (shown on tap) */}
-            {isLandscape && showOverlays && (
-              <>
-                <View style={styles.overlayTop}>
-                  <IndexSection index={Index} total={workOrderAttachments.length} />
-                </View>
-                <View style={styles.overlayBottom}>
-                  <FooterSection
-                    activeObject={activeObject}
-                    userName={userName}
-                    formatedDate={formatedDate}
-                    referenceTypeLabels={referenceTypeLabels}
-                  />
-                </View>
-              </>
-            )}
+          {isLandscape && (
+            <>
+              {RenderMedia}
+              {showOverlays && (
+                <>
+                  <View style={styles.overlayTop}>
+                    <IndexSection index={Index} total={workOrderAttachments.length} />
+                  </View>
+                  <View style={styles.overlayBottom}>
+                    {Footer}
+                  </View>
+                </>
+              )}
+            </>
+          )}
           </Pressable>
-        )}
-      </View>
-
+        </View>
+      </GestureHandlerRootView>
       {deleteModal && (
         <AttachmentDeleteModal
           AttachmentCloseModal={AttachmentCloseModal}
@@ -352,13 +405,11 @@ export const WoListImageModal = memo((props) => {
         />
       )}
 
-      <Toast visible={false} message="" />
+      <Toast visible={toastVisible} message={toastMessage} />
     </Modal>
   );
 });
 
-/* ---------------------------------- */
-/* STYLES */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -390,27 +441,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  audioContainer: {
-    flex: 1,
-    backgroundColor: '#282c34',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  // Overlay styles for landscape
   overlayTop: {
     position: 'absolute',
-    top: 60, // below status bar + header
     left: 0,
     right: 0,
+    top: 5,
     alignItems: 'center',
     zIndex: 10,
+    backgroundColor: 'rgba(255,255,255,1)',
   },
   overlayBottom: {
     position: 'absolute',
-    bottom: 20,
+    bottom: 15,
     left: 0,
     right: 0,
     paddingHorizontal: 20,
+    backgroundColor: 'rgba(255,255,255,1)',
     zIndex: 10,
   },
 });

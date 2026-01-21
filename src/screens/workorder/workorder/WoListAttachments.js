@@ -174,9 +174,11 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       }
     } else {
       const image = isImage(AttachObj?.file_type)
+      const video = AttachObj?.file_type?.startsWith('video/');
+      const audio = AttachObj?.file_type?.startsWith('audio/');
       const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type)
       const attachIndex = attachmentsFromDB?.findIndex(item => item?.id == AttachObj?.id || item?.id == AttachObj?.attachment_id)
-      if (image) {
+      if (image || video || audio ) {
         SetWoImage(attachmentsFromDB[attachIndex] || AttachObj);
         setImageindex(attachIndex);
         setImageModalVisible(true);

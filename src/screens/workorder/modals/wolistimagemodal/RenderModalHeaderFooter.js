@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
 import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
@@ -8,6 +8,8 @@ import WoIcon from '../../../../assets/Images/ImagePath.svg';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 import { FontsFamily } from '../../../../utils/Values';
+import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { MEDIA, TOP_TABS_NAVIGATION } from '../../../../utils/constants';
 
 
 export const RenderModalHeaderFooter = React.memo(
@@ -42,22 +44,82 @@ export const RenderModalHeaderFooter = React.memo(
 );
 
 
-export const FooterSection = React.memo(({ activeObject, userName, formatedDate,referenceTypeLabels }) => (
-  <View style={styles.footer}>
-    <View style={styles.footerItem}>
-      <Text style={styles.footerText}>
-        {referenceTypeLabels[activeObject?.reference_type]}
-      </Text>
-      <WoIcon width={18} height={18} />
-    </View>
 
-    <View style={{ paddingHorizontal: 10, flex: 1 }}>
-      <Text style={styles.uploadedText}>Uploaded by :</Text>
-      <Text style={styles.userNameText}>{userName}</Text>
-      <Text>{formatedDate(activeObject?.created_date)}</Text>
+
+export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeLabels, referenceTypeName, referenceTypeObj, navigation, onClose }) => {
+
+  const handleNavigation = (object) => {
+    const respectedType = referenceTypeLabels[activeObject?.reference_type];
+    console.log(respectedType, 'respectedTyperespectedType', object);
+    onClose()
+    if (respectedType === 'Equipment') {
+      Alert.alert('Equipment');
+    }
+    else if (respectedType === 'Work Order') {
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        params: {
+          sono: object?.work_order_id,
+          interfacenumber: object?.interface_number
+            ? object?.interface_number
+            : object?.interface_id,
+          custNo: object?.customer_id,
+          customerName: 'sudheer',
+          customerDesc: object?.Customer?.description
+            ? object?.Customer?.description
+            : '',
+          jobStatus: object?.status,
+          // cookies: params?.cookies,
+          attachment: object?.attachments,
+          woObject: object,
+          woName: object?.name || '',
+          screen: MEDIA,
+        },
+        navigation: navigation,
+      });
+    }
+    else if (respectedType === 'Work Order Step') {
+      Alert.alert('Step');
+    }
+    else {
+      Alert.alert('Unknown reference type');
+    }
+  };
+
+  return (
+    <View style={styles.footer}>
+      {console.log(referenceTypeObj, 'referenceTypeObjreferenceTypeObj', referenceTypeName)}
+
+      <Pressable style={styles.footerItem} 
+      // onPress={() => handleNavigation(referenceTypeObj)}
+      >
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.footerText}>
+            {referenceTypeLabels[activeObject?.reference_type]}
+          </Text>
+          <View style={{ marginLeft: 5,flexDirection:'row' }}>  
+            <WoIcon width={18} height={18} style={{marginLeft:4}}/></View>
+        </View>
+        <View>
+          <Text numberOfLines={2}>{referenceTypeName}</Text>
+        </View>
+      </Pressable>
+<View style={{
+  paddingHorizontal: 10,
+  flex: 1,
+  // backgroundColor: 'red',
+  // alignItems: 'flex-end',
+  // justifyContent:'center' // 👈 aligns all inner text to the right edge
+}}>
+  {/* <View style={{flexDirection:'row'}}> */}
+  <Text style={styles.uploadedText}>Uploaded by :</Text>
+  <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
+  {/* </View> */}
+  <Text>{formatedDate(activeObject?.created_date)}</Text>
+</View>
     </View>
-  </View>
-));
+  )
+});
 
 
 const styles = StyleSheet.create({
@@ -87,37 +149,26 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.black,
   },
-  footer: { flexDirection: 'row', padding: 10 },
-    footerItem: {
-      width: '45%',
-      borderWidth: 1,
-      borderColor: Colors.gray4,
-      borderRadius: 6,
-      padding: 8,
-      flexDirection: 'row',
-    },
-    footerText: {
-      color: Colors.blue7,
-      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    },
-    uploadedText: {
-      color: Colors.blue7,
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    },
-    userNameText: {
-      color: Colors.blue7,
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-      flexShrink: 1,
-    },
-    landscapeIndexOverlay: {
-      position: 'absolute',
-      width: '100%',
-      backgroundColor: 'rgba(255,255,255,0.55)',
-    },
-    landscapeFooterOverlay: {
-      position: 'absolute',
-      bottom: 10,
-      width: '100%',
-      backgroundColor: 'rgba(255,255,255,0.55)',
-    },
+  footer: { flexDirection: 'row', padding: 10},
+  footerItem: {
+    width: '45%',
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 6,
+    padding: 8,
+    // flexDirection: 'row',
+  },
+  footerText: {
+    color: Colors.blue7,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+  },
+  uploadedText: {
+    color: Colors.blue7,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  userNameText: {
+    color: Colors.blue7,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    flexShrink: 1,
+  },
 });
