@@ -665,7 +665,7 @@ const handleEquipNav = () => {
                 {'  '}
                 {/* {eqItem?.manufacturer_code} */}
               </Text>
-                  <Text  style={EquipmentStyles.EqHeaderText(fontSize)}>
+                  <Text  style={EquipmentStyles.EqHeaderText(fontSize)} numberOfLines={1}>
                 {eqItem?.note}
               </Text>
               {eqptmanualCount > 0 && (

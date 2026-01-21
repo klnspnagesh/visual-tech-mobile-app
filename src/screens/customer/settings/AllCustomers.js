@@ -153,7 +153,6 @@ const getCustomerOnSearch = async value => {
   setPageNo(1);
 
   const res = await getAllCustomersSearch(value, 1, PAGE_SIZE);
-console.log(res,'alsjflksgsg')
   setFilteredCustomerList(res?.data || []);
   setTotalCount(res?.count || 0);
   setHasMore(res?.data?.length === PAGE_SIZE);
@@ -177,7 +176,6 @@ const loadMoreCustomers = async () => {
       nextPage,
       PAGE_SIZE
     );
-console.log(res,'alsjflksgsgasfdsf')
 
     const newData = res?.data || [];
 
