@@ -112,7 +112,6 @@ export const getAllCustomersList = async (
 
 export const getAllCustomersSearch = async (
   value,
-  searchType,
   pageNo = 1,
   pageSize = 30,
 ) => {
@@ -120,16 +119,9 @@ export const getAllCustomersSearch = async (
     const token = await getUserFromStorageAsync(TOKEN);
  
     const apiObj = {
-      customer_no: '',
-      customer_name: '',
-      customer_address: '',
-      customer_phone: '',
-      email: '',
       pageNo: pageNo,
-      pageSize: pageSize,
-      ...(searchType && {
-        [CUSTOMER_SEARCH_API_KEY_MAP[searchType]]: value,
-      }),
+      pageSize: pageSize,     
+       search : value,  
     };
     const response = await fetch(
       `${Environment.middleWareUrl}/VTSCustomer/searchcustomer`,
