@@ -398,7 +398,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       item,
                       fontSize,
                     ),
-                    // {paddingTop: 8},
+                    Platform.OS === 'ios' && {paddingTop: 8},
                     styles.fieldDisable(handleDisabledAdditionalField(item))
                   ]}
                   multiline={true}
@@ -457,14 +457,14 @@ const CustomerEditScreen = ({route, navigation}) => {
     const newValidationErrors = { ...validationErrors };
 
     const requiredFields = [
-      { key: 'name', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME },
-      { key: 'telephone', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE },
-      { key: 'email', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL },
-      { key: 'address', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS },
-      { key: 'city', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY },
-      { key: 'state', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE },
-      { key: 'country', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY },
-      { key: 'zip_code', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE },
+      { key: 'Name', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME },
+      { key: 'Telephone', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE },
+      { key: 'Email', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL },
+      { key: 'Address', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS },
+      { key: 'City', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY },
+      { key: 'State', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE },
+      { key: 'Country', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY },
+      { key: 'Zip', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE },
     ];
 
     requiredFields.forEach(({ key, master }) => {
@@ -648,6 +648,7 @@ const fetchFormattedPhone = async (contactList) => {
   const handleAdditDropdownOpen = (label, ref) => {
     if (!label || !ref) {
       // scrollToOriginal();
+      setDropdownScrollDisable(false)
       setOpenAboveMap(prev => ({...prev, [label]: false}));
       return;
     }
@@ -659,8 +660,8 @@ const fetchFormattedPhone = async (contactList) => {
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
-
-      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+      setDropdownScrollDisable(true)
+      // shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -1499,7 +1500,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
-    width: orientation === Varaitions.LANDSCAPE ? '98%' : '96%',
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
     borderWidth: 1,
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,

@@ -32,6 +32,7 @@ const ShowMessageModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={messageModalVisible}
+        supportedOrientations={['portrait', 'landscape']}
         >
         <View style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>

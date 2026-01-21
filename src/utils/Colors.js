@@ -101,8 +101,8 @@ export default {
   E9EBEC: '#E9EBEC',
   Placeholder: '#6e6e6e',
   PLACEHOLDERGRAY: '#6e6e6e',
-  DEFAULTGREEN:'#00C853'
-  
+  DEFAULTGREEN:'#00C853',
+  STATUS_DEFAULT_COLOR : '#4A90E2',
 };
 
 export const hexToRgb = hex => {

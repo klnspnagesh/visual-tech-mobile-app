@@ -32,6 +32,7 @@ export const LoginValidation = async (username, password, companyId,uuidNo, tran
       );
 
       const res = await loginAsync(username, password, companyId,uuidNo, inpObj, traningCheck);
+      
       return res;
     } catch (error) {
       return false;

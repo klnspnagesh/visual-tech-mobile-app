@@ -32,6 +32,7 @@ import Colors from '../utils/Colors';
 import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
+import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -127,6 +128,165 @@ const PdfComView = ({route, navigation}) => {
 
   const onPageChanged = pageIndex => {};
 
+
+  const validateSingleYesNoSelection = ({
+    form,
+    groupedyesnoFieldsObj,
+    workflowSteps,
+    setShowMessage,
+    setMessageModalVisible,
+  }) => {
+    try {
+
+      // Find steps with multiple checked options
+      const multipleCheckedFields = [];
+
+      for (const field of form.getFields()) {
+        let fieldName = field.getName();
+        let field_stepType;
+
+        if (fieldName?.includes('.')) {
+          const lastDotIndex = fieldName.lastIndexOf('.');
+          field_stepType = fieldName.substring(lastDotIndex + 1);
+          fieldName = fieldName.substring(0, lastDotIndex);
+        }
+
+        if (field_stepType !== 'CheckBox') {
+          const checkedCount =
+            groupedyesnoFieldsObj[fieldName]?.filter(f => f.isChecked()).length ||
+            0;
+
+          if (checkedCount > 1) {
+            const matchedYesNoStep = workflowSteps?.find(
+              step =>
+                step?.master_form_field?.trim().toLowerCase() ===
+                fieldName?.trim().toLowerCase(),
+            );
+
+            if (matchedYesNoStep?.step_name) {
+              multipleCheckedFields.push(matchedYesNoStep.step_name);
+            }
+          }
+        }
+      }
+
+      // Show error if invalid selections exist
+      if (multipleCheckedFields.length > 0) {
+        const uniqueFields = [...new Set(multipleCheckedFields)];
+
+        const stepsList = uniqueFields
+          .map((field, index) => `${index + 1}. ${field}`)
+          .join('\n');
+
+        setShowMessage(
+          <Text>
+            <Text style={{ color: Colors.red }}>
+              You should only select one checkbox for the following step(s):
+            </Text>
+            {'\n'}
+            {stepsList}
+          </Text>,
+        );
+
+        setMessageModalVisible(true);
+
+        return {
+          success: false,
+          reason: `multiple checkbox selections happened at: "${uniqueFields.join(
+            ', ',
+          )}"`,
+        };
+      }
+
+      return { success: true };
+    } catch (err) {
+      console.error('validateSingleYesNoSelection error:', err);
+      return {
+        success: false,
+        reason: 'Unexpected error during checkbox validation',
+      };
+    }
+  };
+
+  const validateDropdownSelections = ({
+    allDropdownFields,
+    workflowSteps,
+    choicesRes,
+    setShowMessage,
+    setMessageModalVisible,
+  }) => {
+    try {
+      const unmatchedDropdownFields = [];
+
+      for (const field of allDropdownFields) {
+        let dropDownFieldName = field.getName();
+
+        if (dropDownFieldName?.includes('.')) {
+          const lastDotIndex = dropDownFieldName.lastIndexOf('.');
+          dropDownFieldName = dropDownFieldName.substring(0, lastDotIndex);
+        }
+
+        const matchedDropdownStep = workflowSteps?.find(
+          step =>
+            step?.master_form_field?.trim().toLowerCase() ===
+            dropDownFieldName?.trim().toLowerCase(),
+        );
+
+        const selectedValue = field.getSelected() || [];
+
+        const matchedDropdownChoice = choicesRes?.find(
+          choic =>
+            choic?.workflow_step_id ===
+            matchedDropdownStep?.workflow_step_id &&
+            choic?.response === selectedValue[0],
+        );
+
+        if (selectedValue?.length > 0 && !matchedDropdownChoice) {
+          if (matchedDropdownStep?.step_name) {
+            unmatchedDropdownFields.push(matchedDropdownStep.step_name);
+          }
+        }
+      }
+
+      if (unmatchedDropdownFields.length > 0) {
+        const uniqueFields = [...new Set(unmatchedDropdownFields)];
+
+        const stepsList = uniqueFields
+          .map((field, index) => `${index + 1}. ${field}`)
+          .join('\n');
+
+        setShowMessage(
+          <Text>
+            <Text style={{ color: Colors.red }}>
+              Selected choices are not available for mentioned fields. Please pick a different option.
+            </Text>
+            {'\n'}
+            {stepsList}
+          </Text>,
+        );
+
+        setMessageModalVisible(true);
+
+        return {
+          success: false,
+          reason: `The selected choice(s) for the dropdown field(s) doesnt exist: "${uniqueFields.join(
+            ', ',
+          )}"`,
+        };
+      }
+
+      return { success: true };
+    } catch (err) {
+      console.error('validateDropdownSelections error:', err);
+      return {
+        success: false,
+        reason: 'Unexpected error during dropdown validation',
+      };
+    }
+  };
+
+
+
   const saveDocument = async () => {
     // const result = await readerRef.current?.save();
     // navigation.setOptions({
@@ -154,61 +314,30 @@ const PdfComView = ({route, navigation}) => {
           workOrderWorkflowStep,
           workflowStepDetails,
         ] = await Promise.all([
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM work_order WHERE work_order_id = ?',
-                [Number(workorderId)],
-                (_, results) => resolve(results.rows.item(0)),
-                (_, err) => reject(err),
-              );
-            });
-          }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-                [Number(workorderId), MathTruncHandler(workorder_workflow_id)],
-                (_, results) => resolve(results.rows.raw()),
-                (_, err) => reject(err),
-              );
-            });
-          }),
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
-                [step],
-                (_, results) => resolve(results.rows.item(0)),
-                (_, err) => reject(err),
-              );
-            });
-          }),
+          getOne(
+            'SELECT * FROM work_order WHERE work_order_id = ?',
+            [Number(workorderId)],
+          ),
+          getAll(
+            'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+            [Number(workorderId), MathTruncHandler(workorder_workflow_id)],
+          ),
+          getOne(
+            'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
+            [step],
+          ),
         ]);
+
         const workflowSteps = workOrderWorkflowStep?.map(item => {
           const attribute = JSON.parse(item?.attribute);
           return attribute[0];
         });
 
         // Fetch choices and notes data in parallel
-        const [noteSummary] = await Promise.all([
-          new Promise((resolve, reject) => {
-            db.transaction(tx => {
-              tx.executeSql(
-                'SELECT * FROM note WHERE work_order_id = ?',
-                [workOrder.work_order_id],
-                (_, results) => {
-                  const rows = [];
-                  for (let i = 0; i < results.rows.length; i++) {
-                    rows.push(results.rows.item(i));
-                  }
-                  resolve(rows);
-                },
-                (_, err) => reject(err),
-              );
-            });
-          }),
-        ]);
+        const noteSummary = await getAll(
+          'SELECT * FROM note WHERE work_order_id = ?',
+          [workOrder.work_order_id],
+        );
         const choicesRes = workOrderWorkflowStep?.flatMap(item => {
           try {
             const parsed = JSON.parse(item?.choice_attribute || '[]');
@@ -230,141 +359,58 @@ const PdfComView = ({route, navigation}) => {
         // Step 3: Create an array to store extracted field information
         const extractedFieldsArray = [];
         // Step 4: Iterate through each field in the form
+        const allFields = form.getFields();
+        const allCheckBoxFields = [];
+        const allDropdownFields = [];
 
-        const allCheckBoxFields = form.getFields().filter(field => {
+        for (const field of allFields) {
           const fieldType = field.constructor.name;
-          return fieldType === 'PDFCheckBox';
-        });
-        const allDropdownFields = form.getFields().filter(field => {
-          const fieldType = field.constructor.name;
-          return fieldType === 'PDFDropdown';
-        });
-        let groupedyesnoFieldsObj;
+
+          if (fieldType === 'PDFCheckBox') {
+            allCheckBoxFields.push(field);
+          } else if (fieldType === 'PDFDropdown') {
+            allDropdownFields.push(field);
+          }
+        }
+        const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
+          const actual_name = field.getName();
+          const [stepname, option] = actual_name.split('.');
+
+          if (option !== 'CheckBox') {
+            if (!acc[stepname]) acc[stepname] = [];
+            acc[stepname].push(field);
+          }
+          return acc;
+        }, {});
+
         // Defending multiple checks for yes/no fields
-        try {
-          groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
-            const actual_name = field.getName();
-            const parts = actual_name.split('.');
-            const stepname = parts[0];
-            const option = parts[1];
-            if (!['CheckBox'].includes(option)) {
-              if (!acc[stepname]) {
-                acc[stepname] = [];
-              }
-              acc[stepname].push(field);
-            }
-            return acc;
-          }, {});
-          const multipleCheckedFields = [];
-          for (const field of form.getFields()) {
-            let fieldName = field.getName();
-            let field_stepType;
+        const validationResult = validateSingleYesNoSelection({
+          form,
+          groupedyesnoFieldsObj,
+          workflowSteps,
+          setShowMessage,
+          setMessageModalVisible,
+        });
 
-            if (fieldName?.includes('.')) {
-            const lastDotIndex = fieldName.lastIndexOf('.');
-            const fieldBase = fieldName.substring(0, lastDotIndex);
-            const fieldStepType = fieldName.substring(lastDotIndex + 1);
-
-            fieldName = fieldBase;
-            field_stepType = fieldStepType;
-          } else {
-            fieldName = fieldName;
-          }
-
-            if (!['CheckBox'].includes(field_stepType)) {
-              const checkedCount = groupedyesnoFieldsObj[fieldName]?.filter(
-                field => field.isChecked(),
-              ).length;
-              if (checkedCount > 1) {
-                const matchedYesNoStep = workflowSteps?.find(
-                  step =>
-                    step?.master_form_field?.trim().toLowerCase() ===
-                    fieldName?.trim().toLowerCase(),
-                );
-                multipleCheckedFields.push(matchedYesNoStep?.step_name);
-              }
-            }
-          }
-          if (multipleCheckedFields.length > 0) {
-            const uniqueFields = [...new Set(multipleCheckedFields)];
-            const stepsList = uniqueFields
-              .map((field, index) => `${index + 1}. ${field}`)
-              .join('\n'); // newline between items
-
-            setShowMessage(
-              <Text>
-                <Text style={{ color: Colors.red}}>
-                  You should only select one checkbox for the following step(s):
-                </Text>
-                {'\n'}
-                {stepsList}
-              </Text>
-            );
-            setMessageModalVisible(true);
-            return {
-              success: false,
-              reason: `multiple checkbox selections happened at: "${uniqueFields.join(
-                ', ',
-              )}"`,
-            };
-          }
-        } catch (err) { }
+        if (!validationResult.success) {
+          return validationResult;
+        }
 
         // Ensuring dropdown selection is valid
-        try {
-          const unmatchedDropdownFields = [];
-          for (const field of allDropdownFields) {
-            let dropDownFieldName = field.getName();
-            if (dropDownFieldName?.includes('.')) {
-              const lastDotIndex = dropDownFieldName.lastIndexOf('.');
-              const fieldBase = dropDownFieldName.substring(0, lastDotIndex);
-              dropDownFieldName = fieldBase;
-            } else {
-              dropDownFieldName = dropDownFieldName;
-            }
-            const matchedDropdownStep = workflowSteps?.find(
-              step =>
-                step?.master_form_field?.trim().toLowerCase() ===
-                dropDownFieldName?.trim().toLowerCase(),
-            );
-            const selectedValue = field.getSelected() || '';
-            const matchedDropdownChoice = choicesRes?.find(
-              choic =>
-                choic?.workflow_step_id === matchedDropdownStep?.workflow_step_id &&
-                choic?.response === selectedValue[0],
-            );
-            if(selectedValue?.length > 0 && !matchedDropdownChoice){
-              unmatchedDropdownFields?.push(matchedDropdownStep?.step_name);
-            }
-          }
-          if(unmatchedDropdownFields?.length > 0){
-            const uniqueFields = [...new Set(unmatchedDropdownFields)];
-            const stepsList = uniqueFields
-              .map((field, index) => `${index + 1}. ${field}`)
-              .join('\n'); // newline between items
+        const dropdownValidationResult = validateDropdownSelections({
+          allDropdownFields,
+          workflowSteps,
+          choicesRes,
+          setShowMessage,
+          setMessageModalVisible,
+        });
 
-            setShowMessage(
-              <Text>
-                <Text style={{ color: Colors.red}}>
-                  Selected choices are not available for mentioned fields. Please pick a different option.
-                </Text>
-                {'\n'}
-                {stepsList}
-              </Text>
-            );
-            setMessageModalVisible(true);
-            return {
-              success: false,
-              reason: `The selected choice(s) for the dropdown field(s) doesnt exist: "${uniqueFields.join(
-                ', ',
-              )}"`,
-            };
-          }
-        } catch (err) { }
+        if (!dropdownValidationResult.success) {
+          return dropdownValidationResult;
+        }
 
         const processedFieldNames = new Set();
-        form.getFields().forEach(async field => {
-          const actual_name = field.getName();
+        allFields?.map(async field => {
           let fieldName = field.getName();
           const fieldType = field.constructor.name;
           let fieldValue = '';
@@ -393,6 +439,8 @@ const PdfComView = ({route, navigation}) => {
             step => step?.workflow_step_id === stepId,
           );
 
+          if (!woStep) return;
+
           try {
             if (fieldType === 'PDFTextField') {
               fieldValue = field.getText() || '';
@@ -400,6 +448,7 @@ const PdfComView = ({route, navigation}) => {
               // const stepCompleted = await getStepComplete(matched_item?.workorder_step_id);
               const checkBoxStep = matched_item?.type === ContentTypes.CHECKBOX
               if (field_stepType === 'Note') {
+                // handle note for the step
                 let note;
                 if (woStep) {
                   note = noteSummary?.find(
@@ -411,6 +460,7 @@ const PdfComView = ({route, navigation}) => {
                 const inpObj = {title: '', content: fieldValue};
                 if (!note) {
                   if (fieldValue) {
+                    // create note
                     await addWorkFlowNotesAsync(
                       0,
                       workOrder?.work_order_id,
@@ -429,6 +479,7 @@ const PdfComView = ({route, navigation}) => {
                   }
                 } else {
                   if (fieldValue === '') {
+                    // delete note
                     const uuidNo = await generateUuiduuidv4();
                     const note_id =
                       matched_item?.notes?.workorder_workflow_step_notes[0]
@@ -455,6 +506,7 @@ const PdfComView = ({route, navigation}) => {
                       } catch (error) {}
                     }
                   } else if (fieldValue !== (note?.note ?? note?.notes)) {
+                    // edit note
                     await addWorkFlowNotesAsync(
                       note?.note_id,
                       workOrder?.work_order_id,
@@ -473,6 +525,10 @@ const PdfComView = ({route, navigation}) => {
                   }
                 }
               } else {
+                // handle content_note for the step
+                if(woStep?.content_note == fieldValue){
+                  return;
+                }
                 let Inputconditiions = {
                   work_order_workflow_step_id:
                     woStep?.work_order_workflow_step_id,
@@ -525,21 +581,23 @@ const PdfComView = ({route, navigation}) => {
                 }
               }
             } else if (fieldType === 'PDFCheckBox') {
-              let matched_item = stepsById[woStep?.work_order_workflow_step_id]
-
-              fieldValue = field.isChecked() ? 'checked' : 'unchecked';
-              const check = checkStepRules({
-                item: matched_item,
-                autoCheck: true,
-              });
-
               let choices;
               choices = choicesRes?.find(
                 choic =>
                   choic?.workflow_step_id === stepId &&
-                  choic?.response === field_stepType,
+                choic?.response === field_stepType,
               );
+              fieldValue = field.isChecked() ? 'checked' : 'unchecked';
 
+              const existed_choice_result = JSON.parse(woStep?.choice_result);
+              if(existed_choice_result?.choice_result == choices?.workflow_step_choice_id &&
+               fieldValue === 'checked' && field_stepType !== 'CheckBox'){
+                return;
+              }
+              
+              let matched_item = stepsById[woStep?.work_order_workflow_step_id]
+              
+              // check functionality for Yes/No step type
               if (woStep && choices) {
                 if (fieldValue === 'checked') {
                   const updatedObject = {
@@ -576,7 +634,11 @@ const PdfComView = ({route, navigation}) => {
                 }
               }
 
+              // check and uncheck functionality for CkeckBox step type
               if (field_stepType === 'CheckBox') {
+                if((fieldValue === 'checked') === (woStep?.step_complete == 1)){
+                  return;
+                }
                 const notRequiredStep = 
                 matched_item?.step_required === false &&
                 matched_item?.note_required === false && 
@@ -588,6 +650,10 @@ const PdfComView = ({route, navigation}) => {
                 matched_item?.image_required === false;
 
                 if (fieldValue === 'checked') {
+                  const check = checkStepRules({
+                    item: matched_item,
+                    autoCheck: true,
+                  });
                   if(notRequiredStep || onlyStepRequired){
                     await updateStepComplete(
                       matched_item?.workorder_step_id,
@@ -612,13 +678,6 @@ const PdfComView = ({route, navigation}) => {
                   );
                 }
               }
-              // else if(field_stepType !== 'CheckBox'){
-              //   if (fieldValue === 'checked') {
-              //     check === true
-              //       ? await updateStepComplete(matched_item?.workorder_step_id, false)
-              //       : await updateStepComplete(matched_item?.workorder_step_id, true)
-              //   }
-              // }
 
               // uncheck functionality for yes/no steps
               if (!['CheckBox'].includes(field_stepType)) {
@@ -629,6 +688,9 @@ const PdfComView = ({route, navigation}) => {
                   );
 
                   if (allUnchecked) {
+                    if(!woStep?.choice_result){
+                      return;
+                    }
                     const check = checkStepRules({
                       item: {...matched_item, choice_result: null},
                       autoCheck: true,
@@ -659,16 +721,20 @@ const PdfComView = ({route, navigation}) => {
               }
             } else if (fieldType === 'PDFDropdown') {
               fieldValue = field.getSelected() || '';
-              let matched_item = stepsById[woStep?.work_order_workflow_step_id]
-
               let choices;
               choices = choicesRes?.find(
                 choic =>
                   choic?.workflow_step_id === stepId &&
                   choic?.response === fieldValue[0],
               );
-
+              const existed_choice_result = JSON.parse(woStep?.choice_result);
+              if (existed_choice_result?.choice_result == choices?.workflow_step_choice_id) {
+                return;
+              }
+              let matched_item = stepsById[woStep?.work_order_workflow_step_id]
+              
               if (fieldValue?.length > 0) {
+                // check functionality for dropdown step
                 const updatedObject = {
                   ...woStep,
                   workorder_step_id: woStep?.work_order_workflow_step_id,
@@ -701,6 +767,7 @@ const PdfComView = ({route, navigation}) => {
                       true,
                     );
               } else if (fieldValue?.length <= 0 || fieldValue === '') {
+                // uncheck functionality for dropdown step
                 const check = checkStepRules({
                   item: {...matched_item, choice_result: null},
                   autoCheck: true,

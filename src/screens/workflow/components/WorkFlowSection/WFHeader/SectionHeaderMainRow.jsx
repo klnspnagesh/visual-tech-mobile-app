@@ -375,7 +375,7 @@ const SectionHeaderMainRow = ({
         <View>
             <Pressable
                 testID="woFlow"
-                onPress={() => headerExpandHandler(section?.work_order_workflow_id)}
+                onPressIn={() => headerExpandHandler(section?.work_order_workflow_id)}
             >
                 <View style={WorkFlowStyles.wfnameStyle} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
                     <View style={{ flexDirection: 'row',}}>
@@ -383,7 +383,7 @@ const SectionHeaderMainRow = ({
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                             <Pressable
-                                onPress={() => handleOpenRequiredStepsModal(section)}
+                                onPressIn={() => handleOpenRequiredStepsModal(section)}
                                 activeOpacity={0.8}
                                  hitSlop={styles.hitSlopCheckMarkStyle}
 

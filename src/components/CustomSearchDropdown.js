@@ -25,7 +25,7 @@ import Strings from '../utils/Strings';
 import { WINDOWHEIGHT } from '../utils/constants';
 
 const EmptyListComponent = (filteredData, textInput,originalData) => {
-   if (originalData.length === 0) {
+   if (originalData?.length === 0) {
     return <Text style={{ textAlign: 'center' }}>No Data Available</Text>;
   }
   else if (filteredData?.length === 0 && textInput?.length > 0) {
@@ -72,7 +72,14 @@ const CustomSearchDropdown = forwardRef(
     const debounceRef = useRef(null);
 
     useEffect(() => {
-      setTextInput(value || "");
+      if(value){
+        setTextInput(value);
+      }else if(value === undefined){
+        setTextInput("");
+      }
+      else if(textInput.length > 0){
+        setTextInput(textInput);
+      }
       setFilteredData(data);
     }, [value, data]);
 
@@ -102,7 +109,7 @@ const CustomSearchDropdown = forwardRef(
           clearTimeout(debounceRef.current);
         }
         debounceRef.current = setTimeout(() => {
-          getModelOnSearch(text);
+          getModelOnSearch(text, dropDownLabel);
         }, 1200);
       }
     };
@@ -145,9 +152,9 @@ const CustomSearchDropdown = forwardRef(
     };
 
     const loadMoreOnScroll = () => {
-      if(PaginationHanlder && (!debounceRef.current || textInput === '')) {
-        PaginationHanlder();
-      }
+      // if (PaginationHanlder && (value !== '' && !value)) {
+      //   PaginationHanlder();
+      // }
     };
 
     return (
@@ -209,7 +216,6 @@ const CustomSearchDropdown = forwardRef(
             />
           </Pressable>
         </Pressable>
-
         {handleDropdown && (
           <View style={{ position: 'relative' }}>
             <FlashList
@@ -218,6 +224,7 @@ const CustomSearchDropdown = forwardRef(
                 <Pressable
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
+                    
                   <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
                   {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                 </Pressable>

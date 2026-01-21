@@ -474,6 +474,35 @@ async function handleWorkOrderOperation(
         true
       )
     }
+  } else if (
+    record1?.operation === 'UPDATE' &&
+    record1?.tableName === 'attachment'
+  ) {
+    const refId = record1?.objects[0]?.reference_id;
+    const newAttachment = record1?.objects[0];
+    if (newAttachment?.file_type === 'Signature') {
+      const attachSocket = await getAttachmentDetailsByFilename(
+        sono,
+        '',
+        newAttachment.reference_id,
+        newAttachment.filename,
+      );
+      updateStep(refId, step => {
+        const existing = Array.isArray(step.attachment_list)
+          ? step.attachment_list
+          : [];
+
+        const newAttachmentList = existing?.map(item =>
+          item?.file_type === 'Signature'
+            ? attachSocket[0]
+            : item
+        );
+        return {
+          ...step,
+          attachment_list: newAttachmentList,
+        };
+      });
+    }
   }
 }
 

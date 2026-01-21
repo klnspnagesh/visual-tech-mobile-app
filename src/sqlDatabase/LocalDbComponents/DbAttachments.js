@@ -702,7 +702,7 @@ export const updateSignatureAttachment = (
             attachment?.filename,
             attachment?.file_type,
             attachment?.reference_type,
-            attachment?.uuid_uuid,
+            attachment?.uuid_uuid || attachment?.uuid_id,
             MathTruncHandler(attachment?.reference_id),
             signatureAttachment?.file_name,
           ],

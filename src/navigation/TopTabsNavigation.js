@@ -30,6 +30,7 @@ import Registry from '../screens/Registry/Registry';
 import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
+import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
@@ -65,6 +66,7 @@ const LibraryComponent = ({ route, navigation }) => {
 
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
+  const {isPartsEnable} = UseAppContext()
   const iconSizeValue = increaseIconSize(20, iconSize);
   const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle };
   const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
@@ -175,7 +177,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
           }}
         />
 
-        {Environment.ninePackUrl !== "https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net  " && (
+        {isPartsEnable && (
           <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}

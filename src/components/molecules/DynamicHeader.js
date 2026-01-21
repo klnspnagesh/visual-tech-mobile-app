@@ -667,13 +667,13 @@ const closeSyncErrorModal = () => {
               marginRight: 1,
               marginTop: 3,
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: !statusData?.color ? Colors.blue7 : statusData?.color,
+              color: statusData?.color?.length > 0  ? statusData?.color : Colors.STATUS_DEFAULT_COLOR,
             }}>
             {woDetails?.status || statusData?.status}
           </Text>
         </View>
       </View>
-      <View style={[styles.bottomLine(orientation)]} />
+      <View style={[styles.bottomLine(orientation,statusData?.color)]} />
       </View>
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
@@ -776,11 +776,11 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
-  bottomLine: orientation => ({
+  bottomLine: (orientation,lineColor) => ({
     borderBottomWidth: 2,
     width:
     '100%',
-    borderBottomColor: Colors.blue7,
+    borderBottomColor: lineColor?.length > 0 ? lineColor :Colors.STATUS_DEFAULT_COLOR,
   }),
 
   custName: (orientation, fontSize) => ({

@@ -24,7 +24,7 @@ export const EquipmentStyles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    paddingHorizontal: 6,
+    // paddingHorizontal: 6,
   },
   equipView: {
     marginTop: 5,
@@ -210,7 +210,7 @@ export const EquipmentStyles = StyleSheet.create({
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: alignProps.ITEMSCENTER},
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
-  srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
+  srNoView: {flexDirection: FlexProps.DIRECTIONROW},
 
   imageStyle: {
     height: 48,
