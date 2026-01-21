@@ -181,12 +181,16 @@ const prepopulateCart = (apiData) => {
   // 🔹 Increment
   const handleIncrement = useCallback((item) => {
     setCartCounter({part_number: item?.part_number, operation: "INC", isChange:true })
-  },[]);
+  },[cartCounter]);
   
   // 🔹 Decrement
   const handleDecrement = useCallback((item) => {
-    setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
-  },[]);
+    if(cartCounter[item?.part_number]?.["count"] === 1) {
+      handleDelete(item)
+    } else {
+      setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
+    }
+  },[cartCounter]);
   
   
   const handleDelete = useCallback(async(item) => {
@@ -203,11 +207,11 @@ const prepopulateCart = (apiData) => {
           setCartCounter({part_number: item?.part_number, operation: "REMOVE",})
           getPartsinCartList(false)
         }
-  },[]);
+  },[cartCounter]);
   
     const handleAddPress = useCallback((item) => {
         setCartCounter({part_number: item?.part_number, operation: "ADD", description:item?.description, isChange:true })
-  },[]);
+  },[cartCounter]);
   
     // 🔹 Manual input handler
     const handleManualChange = useCallback((item, inputValue) => {
@@ -221,7 +225,7 @@ const prepopulateCart = (apiData) => {
       if (!Number.isNaN(num) && num > 0) {
          setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:num, isChange:true })
       }
-    },[]);
+    },[cartCounter]);
 
 
 
@@ -231,39 +235,48 @@ const prepopulateCart = (apiData) => {
   };
 
      const handleSave = async () => {
-        if(Object.values(cartCounter || {}).length < 1) {
-          return
-        }
-        try {
-          const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-          const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
-          const referenceType = String(notesTagsTypes.work_order);
-    
-          const apiCommonData = {
-            schrowid: 0,
-            serialnumbers: "0",
-            whscode: wareHouseCode,
-            reference_type: referenceType,
-            userid: userId,
-            wono: String(route?.params.sono),
-            interface_number: route.params?.interfacenumber ? String(route.params?.interfacenumber) : ""
-          };
-        for (const [part_number, item] of Object.entries(cartCounter)) {
-          if (item?.isChange) {
-            const res = await addPartToCartApi({
-                              itemno:part_number,
-                              qtyshipped: item.count,
-                              description: item.description,
-                              ...apiCommonData,
-                            })
-                           
-          }
-        }
-        } catch (err) {
-        } finally {
-            // getPartsinCartList(false)
-        }
-      };
+  if (Object.values(cartCounter || {}).length < 1) {
+    return;
+  }
+
+  try {
+    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+    const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
+    const referenceType = String(notesTagsTypes.work_order);
+
+    const apiCommonData = {
+      schrowid: 0,
+      serialnumbers: "0",
+      whscode: wareHouseCode,
+      reference_type: referenceType,
+      userid: userId,
+      wono: String(route?.params.sono),
+      interface_number: route.params?.interfacenumber
+        ? String(route.params?.interfacenumber)
+        : "",
+    };
+
+    // 🔹 Build array instead of calling API in loop
+    const itemsArray = Object.entries(cartCounter)
+      .filter(([_, item]) => item?.isChange)
+      .map(([part_number, item]) => ({
+        itemno: part_number,
+        qtyshipped: item.count,
+        description: item.description,
+        ...apiCommonData,
+      }));
+
+    if (itemsArray.length > 0) {
+      await addPartToCartApi(itemsArray); // ✅ send array
+    }
+
+  } catch (err) {
+    console.error(err);
+  } finally {
+    // getPartsinCartList(false)
+  }
+};
+
 
       const onRefresh = async () => {
   setIsRefresh(true);
@@ -313,7 +326,7 @@ const prepopulateCart = (apiData) => {
               handleDelete={handleDelete}
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
-              value={cartCounter[item.part_number]?.["count"] || 0}
+              value={cartCounter?.[item.part_number]?.["count"] || 0}
               screenName ="Registry"
               partslogo = {partslogo}
             />}
