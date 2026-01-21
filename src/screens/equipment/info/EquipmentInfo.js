@@ -55,6 +55,7 @@ import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEq
 import { isTablet } from 'react-native-device-info';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { getEquipmentAddPreferencesBasedOnEquipType } from '../../../services/EquipmentServices';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -150,11 +151,12 @@ const EquipmentInfo = ({route, navigation}) => {
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
 
   const getAdditionalFieldsFun = useCallback(async () => {
+    const addFieldsBasedOnEquipType = await getEquipmentAddPreferencesBasedOnEquipType(data?.equipment_type);
     const res = await getDynamicPreferences(PREFERENCES.Equipment);
     const parsed = JSON.parse(res[0].equipment_preferences);
-    setShowHideFields(parsed);
-    const additional_fields = parsed?.filter(item => item?.additional);
-    const filteredAndUpdatedFields = additional_fields
+    const original_fields = parsed?.filter(item => !item?.additional);
+    setShowHideFields([...original_fields, ...addFieldsBasedOnEquipType]);
+    const filteredAndUpdatedFields = addFieldsBasedOnEquipType
       ?.filter(
         item => Object.keys(data).includes(item.master_field),
       )

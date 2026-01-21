@@ -57,6 +57,36 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
   }
 };
 
+export const getEquipmentTypesAndPreferences = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const url = `/Maintenance/equipment/typepreference`
+    const response = await fetch(
+      Environment.middleWareUrl + url,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    await insertOrReplaceBulkObjects(resJson);
+
+    return resJson;
+  } catch (error) {
+    console.error('getEquipmentTypesAndPreferences failed:', error);
+    return [];
+  }
+};
+
 
 
 

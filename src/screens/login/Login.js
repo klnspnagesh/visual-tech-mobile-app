@@ -47,7 +47,7 @@ import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import { LoginValidation } from './ValidateLogin';
 import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import { localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
+import { getEquipmentTypesAndPreferences, localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
 import { useFontSize } from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
@@ -181,7 +181,8 @@ const Login = ({ navigation, EsLintIssues }) => {
        localdbStepSummary();
 
       const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
-      equipmentAssignArr(equipAndManufacture.data[0]?.objects);
+      const equipTypes = await getEquipmentTypesAndPreferences();
+      equipmentAssignArr(equipTypes?.objects);
       manufactureAssignArr(equipAndManufacture.data[1]?.objects);
       InteractionManager.runAfterInteractions(()=>{
         // localdbMultiplePdfs(1);
