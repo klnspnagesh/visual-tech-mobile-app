@@ -773,3 +773,102 @@ export const getEquipmentTypesAndManufacturers = async () => {
   }
 };
 
+export const getManfAndEquipTypesFromDb = async () => {
+  try {
+    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    if (!sponsorId) {
+      return { equipTypes: [], manufacturers: [] };
+    }
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        let equipTypes = [];
+        let manufacturers = [];
+
+        const equipTypesPromise = new Promise((res, rej) => {
+          tx.executeSql(
+            `SELECT * FROM equipment_type WHERE sponsor_id = ?`,
+            [sponsorId],
+            (_, result) => {
+              for (let i = 0; i < result.rows.length; i++) {
+                equipTypes.push(result.rows.item(i));
+              }
+              res();
+            },
+            (_, error) => rej(error),
+          );
+        });
+
+        const manufacturersPromise = new Promise((res, rej) => {
+          tx.executeSql(
+            `SELECT * FROM manufacturer WHERE sponsor_id = ?`,
+            [sponsorId],
+            (_, result) => {
+              for (let i = 0; i < result.rows.length; i++) {
+                manufacturers.push(result.rows.item(i));
+              }
+              res();
+            },
+            (_, error) => rej(error),
+          );
+        });
+
+        Promise.all([equipTypesPromise, manufacturersPromise])
+          .then(() => {
+            resolve({
+              equipTypes: equipTypes
+                .filter(it => it?.equipment_code?.trim())
+                .sort((a, b) =>
+                  a.equipment_code.localeCompare(b.equipment_code),
+                ),
+              manufacturers: manufacturers
+                .filter(it => it?.manufacturer_code?.trim())
+                .sort((a, b) =>
+                  a.manufacturer_code.localeCompare(b.manufacturer_code),
+                ),
+            });
+          })
+          .catch(reject);
+      });
+    });
+  } catch (e) {
+    console.error('getManfAndEquipTypesFromDb failed:', e);
+    return { equipTypes: [], manufacturers: [] };
+  }
+};
+
+export const getEquipmentAddPreferencesBasedOnEquipType = async equipCode => {
+  try {
+    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+    if (!sponsorId) return [];
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT equipment_preferences 
+           FROM equipment_type 
+           WHERE equipment_code = ? AND sponsor_id = ?`,
+          [equipCode, sponsorId],
+          (_, result) => {
+            if (result.rows.length > 0) {
+              const additionalFields = JSON.parse(result?.rows?.item(0)?.equipment_preferences)
+              resolve(additionalFields);
+            } else {
+              resolve([]);
+            }
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          }
+        );
+      });
+    });
+  } catch (e) {
+    console.error('getEquipmentAddPreferencesBasedOnEquipType failed:', e);
+    return [];
+  }
+};
+
+
