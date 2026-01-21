@@ -210,7 +210,7 @@ export const EquipmentStyles = StyleSheet.create({
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: alignProps.ITEMSCENTER},
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
-  srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
+  srNoView: {flexDirection: FlexProps.DIRECTIONROW},
 
   imageStyle: {
     height: 48,
