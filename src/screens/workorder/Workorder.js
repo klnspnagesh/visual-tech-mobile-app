@@ -307,6 +307,44 @@ const formattedDateHandler = async() => {
         self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
     );
   };
+  const normalizeTime = time => {
+    if (!time) return '00:00:00Z';
+    // already has timezone
+    if (time.includes('Z') || time.includes('+')) {
+      return time.replace('+00', 'Z');
+    }
+    // HH:mm → HH:mm:00Z
+    if (/^\d{2}:\d{2}$/.test(time)) {
+      return `${time}:00Z`;
+    }
+    // HH:mm:ss → HH:mm:ssZ
+    if (/^\d{2}:\d{2}:\d{2}$/.test(time)) {
+      return `${time}Z`;
+    }
+    return time;
+  };
+
+  const sortByDateOnly = (a, b) => {
+    const techA = a?.Technician?.[0];
+    const techB = b?.Technician?.[0];
+
+    if (!techA || !techB) return 0;
+
+    const timeA = normalizeTime(techA.scheduled_time);
+    const timeB = normalizeTime(techB.scheduled_time);
+
+    return (
+      new Date(`${techA.scheduled}T${timeA}`) -
+      new Date(`${techB.scheduled}T${timeB}`)
+    );
+  };
+
+  const sortByDateAndId = (a, b) => {
+    const dateDiff = sortByDateOnly(a, b);
+    if (dateDiff !== 0) return dateDiff;
+
+    return Number(a?.id) - Number(b?.id);
+  };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
     try {
@@ -317,11 +355,19 @@ const formattedDateHandler = async() => {
         let res = await initialworkorderListAsync()
         const sortedArray = res?.data.sort((a, b) => {
           // normalize the scheduled_time
-          const timeA = a.Technician.scheduled_time.replace("+00", "Z");
-          const timeB = b.Technician.scheduled_time.replace("+00", "Z");
-          const dateA = new Date(`${a.Technician.scheduled}T${timeA}`);
-          const dateB = new Date(`${b.Technician.scheduled}T${timeB}`);
-          return dateA - dateB; // ascending
+          const techA = a?.Technician;
+          const techB = b?.Technician;
+          const timeA = normalizeTime(techA.scheduled_time);
+          const timeB = normalizeTime(techB.scheduled_time);
+          const dateA = new Date(`${techA?.scheduled}T${timeA}`);
+          const dateB = new Date(`${techB?.scheduled}T${timeB}`);
+          const dateDiff = dateA - dateB;
+          if (dateDiff !== 0) {
+            return dateDiff; // ascending
+          }
+          const id1 = Number(a?.id)
+          const id2 = Number(b?.id)
+          return id1 - id2;
         });
         const workorder = [];
         sortedArray.map(async workOrder => {
@@ -335,8 +381,11 @@ const formattedDateHandler = async() => {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         const Wores = await fetchWoList(techId, loggedInSponsor);
-        setWorkOrderList(Wores.WorkOrderList);
-        setWoListforFilter(Wores.WorkOrderList);
+        const sortedArray = [...Wores.WorkOrderList].sort(
+          network ? sortByDateAndId : sortByDateOnly
+        );
+        setWorkOrderList(sortedArray);
+        setWoListforFilter(sortedArray);
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
         }
@@ -464,8 +513,23 @@ const formattedDateHandler = async() => {
       );
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
       const Wores = await fetchWoList(TechId, loggedInSponsor);
-      setWorkOrderList([...Wores?.WorkOrderList]);
-      setWoListforFilter([...Wores?.WorkOrderList]);
+      const sortedArray = [...Wores?.WorkOrderList]?.sort((a, b) => {
+        const techA = a?.Technician[0];
+        const techB = b?.Technician[0];
+        const timeA = normalizeTime(techA.scheduled_time);
+        const timeB = normalizeTime(techB.scheduled_time);
+
+        const dateA = new Date(`${techA.scheduled}T${timeA}`);
+        const dateB = new Date(`${techB.scheduled}T${timeB}`);
+
+        const dateDiff = dateA - dateB;
+        if (dateDiff !== 0) {
+          return dateDiff;
+        }
+        return Number(a?.id) - Number(b?.id);
+      });
+      setWorkOrderList(sortedArray);
+      setWoListforFilter(sortedArray);
     } catch (error) {
     } finally {
       setisRefreshing(false);

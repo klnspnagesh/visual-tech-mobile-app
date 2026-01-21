@@ -67,7 +67,7 @@ const [totalCount, setTotalCount] = useState(0);
 const [hasMore, setHasMore] = useState(true);
 const [loadingMore, setLoadingMore] = useState(false);
 const [menuVisible, setMenuVisible] = useState(false);
-const [searchType, setSearchType] = useState('name');
+const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
   const orientation = HandleModeChange();
 
@@ -76,7 +76,7 @@ const [onCustomerPress, setOnCustomerPress] = useState(false);
 
   try {
     if(isConnected){
-    const res = await getAllCustomersSearch('', searchType, 1, PAGE_SIZE);
+    const res = await getAllCustomersSearch('', 1, PAGE_SIZE);
     setCustomerList(res?.data || []);
     setFilteredCustomerList(res?.data || []);
       setLoading(false);
@@ -100,9 +100,9 @@ const [onCustomerPress, setOnCustomerPress] = useState(false);
   }
 }
 
-useEffect(() => {
-    getCustomersList();
-  }, []);
+// useEffect(() => {
+//     getCustomersList();
+//   }, []);
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
@@ -149,53 +149,51 @@ const getCustomerOnSearch = async value => {
   if (!value || !value.trim()) return;
 
   setCustSearchLoad(true);
+  setSearchTerm(value);
   setPageNo(1);
 
- const res = await getAllCustomersSearch(
-    value,
-    searchType,
-    1,
-    PAGE_SIZE
-  );
+  const res = await getAllCustomersSearch(value, 1, PAGE_SIZE);
   setFilteredCustomerList(res?.data || []);
-  setHasMore(res?.count >= PAGE_SIZE);
+  setTotalCount(res?.count || 0);
+  setHasMore(res?.data?.length === PAGE_SIZE);
   setCustSearchLoad(false);
-
 };
 
 
 
 
 const loadMoreCustomers = async () => {
-  if (loadingMore) return;
+
+  if (loadingMore || !hasMore || filteredCustomerList.length >= totalCount) return;
 
   setLoadingMore(true);
 
   try {
+    const nextPage = pageNo + 1;
+
     const res = await getAllCustomersSearch(
       searchTerm,
-      searchType,
-      pageNo,
-      PAGE_SIZE,
+      nextPage,
+      PAGE_SIZE
     );
 
     const newData = res?.data || [];
 
-
-    setFilteredCustomerList(prev => [...prev, ...newData]);
-    // setCustomerList(prev => [...prev, ...newData]);
-
-   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
-    const nextPage = pageNo + 1;
-
-    setHasMore(nextPage <= totalPages && newData.length === PAGE_SIZE);
+    setFilteredCustomerList(prev => {
+  const ids = new Set(prev.map(i => i.id));
+  const unique = newData.filter(i => !ids.has(i.id));
+  return [...prev, ...unique];
+});
     setPageNo(nextPage);
+
+    setHasMore(newData.length === PAGE_SIZE);
   } catch (e) {
     console.error('Pagination error:', e);
   } finally {
     setLoadingMore(false);
   }
-}
+};
+
 
 
   const goBackFun = () => {
@@ -386,13 +384,13 @@ const loadMoreCustomers = async () => {
     </View>
   );
 
-  const openSearchModal = () => {
-   setMenuVisible(true);
-  };
+  // const openSearchModal = () => {
+  //  setMenuVisible(true);
+  // };
   
-  const closeSearchModal = () => {
-   setMenuVisible(false);
-  };
+  // const closeSearchModal = () => {
+  //  setMenuVisible(false);
+  // };
 
   const getSearchPlaceholder = () => {
     switch (searchType) {
@@ -460,10 +458,10 @@ const loadMoreCustomers = async () => {
   </View>
 
   {/* Filter icon */}
-  <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
+  {/* <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
     <Icon name="options-outline" size={26} color={Colors.black} />
   
-  </Pressable>
+  </Pressable> */}
 
   {/* Search button */}
   <Pressable
@@ -506,13 +504,15 @@ const loadMoreCustomers = async () => {
 }}
 onEndReachedThreshold={0.7}
 ListFooterComponent={
-  loadingMore && (
+  loadingMore ? (
     <ActivityIndicator style={{ marginVertical: 10 }} />
-  ) 
+  ) : (
+    <View style={{ marginBottom: 20 }} />
+  )
 }
 />
 )}
- <SearchOptionsModal
+ {/* <SearchOptionsModal
         modalVisible={menuVisible}
         closeModal={closeSearchModal}
         onSelectingOption={(key) => {
@@ -520,7 +520,7 @@ ListFooterComponent={
         }}
         searchOptions={CustomerSearchOptions}
         selectedOption={searchType}
-      />
+      /> */}
     </View>
   );
 };
