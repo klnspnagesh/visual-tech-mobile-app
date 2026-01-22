@@ -133,7 +133,6 @@ export const WoListImgModalStyles = StyleSheet.create({
     borderBottomWidth:2,
     borderBottomColor:Colors.blue7,
     width:'100%',
-    // backgroundColor:'green'
   },
   buttonRow: {
     flexDirection: 'row',

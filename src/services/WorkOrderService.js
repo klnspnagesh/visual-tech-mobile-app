@@ -162,10 +162,14 @@ export const wostatusasync = async (sono, status) => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => {
+        throw new Error('Failed to update work order status online');
+      });
 
     return res;
-  } catch (error) {}
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
