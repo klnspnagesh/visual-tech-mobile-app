@@ -114,6 +114,7 @@ export const VIDEO_TYPES = [
   ".ogg",
   ".3gp",
   ".3g2",
+  'video/quicktime'
 ];
 export const AUDIO_TYPES = [
   "audio/mp3",
