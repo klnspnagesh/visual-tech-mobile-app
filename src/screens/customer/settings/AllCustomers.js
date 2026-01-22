@@ -71,6 +71,9 @@ const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
   const orientation = HandleModeChange();
 
+  const searchDebounceRef = React.useRef(null);
+const DEBOUNCE_DELAY = 1200; // ms
+
  const getCustomersList = async () => {
   setLoading(true);
 
@@ -133,17 +136,28 @@ const [onCustomerPress, setOnCustomerPress] = useState(false);
     });
   };
 
-  const handleSearchChange = text => {
-    const textLength = text?.trim()?.length;
-    const valid = textLength < searchTerm?.trim()?.length
-    setSearchTerm(text);
-    if(textLength === 0 && valid){
-      setCustSearchLoad(true);
-      setHasMore(true);
-      setFilteredCustomerList(customerList);
-      setCustSearchLoad(false);
-    }
-  };
+const handleSearchChange = text => {
+  setSearchTerm(text);
+
+  // clear previous debounce timer
+  if (searchDebounceRef.current) {
+    clearTimeout(searchDebounceRef.current);
+  }
+
+  // if input cleared → reset list immediately
+  if (!text || !text.trim()) {
+    setCustSearchLoad(true);
+    setHasMore(true);
+    setFilteredCustomerList(customerList);
+    setCustSearchLoad(false);
+    return;
+  }
+
+  // debounce API call
+  searchDebounceRef.current = setTimeout(() => {
+    getCustomerOnSearch(text);
+  }, DEBOUNCE_DELAY);
+};
 
 const getCustomerOnSearch = async value => {
   if (!value || !value.trim()) return;
@@ -454,6 +468,7 @@ const loadMoreCustomers = async () => {
       borderColor={Colors.gray4}
       iconColor={Colors.iconColor}
       automationTestId={WorkOrderTestIds.allCustSearchInput}
+      onSubmitEditing={() => getCustomerOnSearch(searchTerm)}
     />
   </View>
 
@@ -464,7 +479,7 @@ const loadMoreCustomers = async () => {
   </Pressable> */}
 
   {/* Search button */}
-  <Pressable
+  {/* <Pressable
     testID={WorkOrderTestIds.allCustSearchButton}
     onPress={() => getCustomerOnSearch(searchTerm)}
     disabled={custSearchLoad}
@@ -477,10 +492,10 @@ const loadMoreCustomers = async () => {
         <ActivityIndicator size="small" color={Colors.white} />
       )}
     </View>
-  </Pressable>
+  </Pressable> */}
 </View>
 
-      {loading ? (
+      {custSearchLoad ? (
         <WorkOrderSkeleton />
       ) : filteredCustomerList?.length === 0 ? (
         <View style={styles.noResultsContainer}>
@@ -601,7 +616,7 @@ searchView: {
 },
 searchInputWrapper: {
   flex: 1,              
-  marginRight: 6,
+  // marginRight: 6,
 },
   row: {
     flexDirection: 'row',
