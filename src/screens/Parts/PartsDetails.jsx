@@ -12,32 +12,25 @@ import {
   alignProps,
   FlexProps,
   FontsFamily,
-  increaseIconSize,
   JustifyContentProps,
   LettersSpacing,
 } from '../../utils/Values';
  
 import Colors from '../../utils/Colors';
-import { useFontSize } from '../../components/FontSizeContext';
-import LaborIcon from '../../assets/Images/Technician.svg';
-import MiscIcon from '../../assets/Images/miscoutline.svg';
-import Strings from '../../utils/Strings';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
-import DynamicButton from '../../components/DynamicButton';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
  
 const PartsDetails = ({ navigation, route }) => {
   const partDetails = route?.params || {};
-  const { iconSize } = useFontSize();
-  const btnSizeValue = increaseIconSize(20, iconSize);
+  const {cartCounter} = useTabData();
  
   const { width, height } = useWindowDimensions();
   const isSmallScreen = width < 375;
   const isLandscape = width > height;
- 
-  const fontSize = isSmallScreen ? 14 : 16;
+
   const sectionTitleSize = isSmallScreen ? 16 : 18;
   const logo = partDetails?.partslogo ? { uri: `file://${partDetails?.partslogo}` } : require('../../assets/Images/nlogo.png')  
- 
+  const extendedPrice = partDetails?.net_price * cartCounter?.[partDetails?.part_number]?.count ?? partDetails?.unit_price * cartCounter?.[partDetails?.part_number]?.count ?? 0
   return (
     <View style={styles.container}>
       {/* 🔒 Fixed Header */}
@@ -85,7 +78,7 @@ const PartsDetails = ({ navigation, route }) => {
             { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
             {
               label: 'Extended Price',
-              value: `US$${partDetails?.extended_price ?? 0}`,
+              value: `US$${extendedPrice}`,
             },
             {
               label: 'Quantity On Hand',
@@ -108,49 +101,7 @@ const PartsDetails = ({ navigation, route }) => {
  
         <View style={styles.manualThumbNailContainer}>
           <Text style={styles.manualTextStyle}>No Manuals Found</Text>
-          {/* <Image
-            source={require('../../assets/Images/pdfimg.jpg')}
-            style={styles.manualThumbNail}
-          />
-          <Image
-            source={require('../../assets/Images/pdfimg.jpg')}
-            style={styles.manualThumbNail}
-          /> */}
         </View>
- 
-        {/* FOOTER TEXT */}
-        {/* <View style={styles.footer}>
-          <Text style={[styles.footerText, { fontSize }]}>
-            Need other Items?
-          </Text>
-        </View> */}
- 
-        {/* BUTTONS */}
-        {/* <View style={styles.buttons}>
-          <DynamicButton
-            title={Strings.ADDLABOUR}
-            Icon={LaborIcon}
-            btnSizeValue={btnSizeValue}
-            onPress={() => console.log('Add Labour pressed')}
-            style={{
-              container: styles.cancelButton,
-              text: styles.buttonText2,
-              icon: { marginLeft: 8 },
-            }}
-          />
- 
-          <DynamicButton
-            title={Strings.MISCELLANEOUS}
-            Icon={MiscIcon}
-            btnSizeValue={btnSizeValue}
-            onPress={() => console.log('Misc pressed')}
-            style={{
-              container: styles.cancelButton,
-              text: styles.buttonText2,
-              icon: { marginLeft: 8 },
-            }}
-          />
-        </View> */}
       </ScrollView>
     </View>
   );

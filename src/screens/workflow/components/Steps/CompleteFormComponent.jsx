@@ -23,7 +23,19 @@ const CompleteFormComponent = ({ item, route, sono,
     navigation
 }) => {
     const { fontSize } = useFontSize();
-
+    item = {
+        ...item,
+        attachment_list: item?.attachment_list?.length > 0
+            ? [
+                ...new Map(
+                    item.attachment_list.map(att => [
+                        Number(att?.attachment_id),
+                        att,
+                    ])
+                ).values()
+            ]
+            : []
+    };
     const updateStep = useWorkflowDataStore(state => state.updateStep);
     const [errorModal, setErrorModal] = useState({
         visible: false,

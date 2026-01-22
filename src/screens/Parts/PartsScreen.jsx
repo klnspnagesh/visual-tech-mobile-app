@@ -22,13 +22,12 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const PartsScreen = ({ navigation, route }) => {
-  const {cartCounter, setCartCounter, handleBulkDataCartCounter , setCartLoading, cartLoading} = useTabData()
+  const {cartCounter, setCartCounter, handleBulkDataCartCounter} = useTabData()
   const [filteredData, setFilteredData] = useState([]);
-  const [Loading, setLoading] = useState(false);
+  const [Loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
  const [partDelLoader, setPartDelLoader] = useState(false);
-  const [scannedBarcode, setScannedBarcode] = useState(null);
    const [partslogo, setPartslogo] = useState('');
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
@@ -104,14 +103,8 @@ const prepopulateCart = (apiData) => {
   }
 
 
-  
-
-  // Call API on initial load without search
   useEffect(() => {
-    getPartsList('');
-  }, [getPartsList]);
-
-  useEffect(() => {
+    
     const handler = setTimeout(() => {
       getPartsList(search);
     }, 1000);
@@ -126,11 +119,6 @@ const prepopulateCart = (apiData) => {
     setSearch(text);
   };
 
-  const handleSearch = () => {
-    // Call API with current search text when search button is pressed
-    getPartsList(search);
-  };
-
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
@@ -138,15 +126,17 @@ const prepopulateCart = (apiData) => {
 
 // 🔹 Increment
 const handleIncrement = useCallback((item) => {
-  setCartLoading(true)
   setCartCounter({part_number: item?.part_number, operation: "INC", isChange:true })
-},[]);
+},[cartCounter]);
 
 // 🔹 Decrement
 const handleDecrement = useCallback((item) => {
-  setCartLoading(true)
-  setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
-},[]);
+  if(cartCounter[item?.part_number]?.["count"] === 1) {
+    handleDelete(item)
+  } else {
+      setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
+    }
+},[cartCounter]);
 
 
 const handleDelete = useCallback(async(item) => {
@@ -162,12 +152,11 @@ const handleDelete = useCallback(async(item) => {
         setCartCounter({part_number: item?.part_number, operation: "REMOVE", })
       }
  
-},[]);
+},[cartCounter]);
 
   const handleAddPress = useCallback((item) => {
-    setCartLoading(true);
       setCartCounter({part_number: item?.part_number, operation: "ADD", description:item?.description,isChange:true })
-},[]);
+},[cartCounter]);
 
   // 🔹 Manual input handler
   const handleManualChange = useCallback((item, inputValue) => {
@@ -182,43 +171,25 @@ const handleDelete = useCallback(async(item) => {
     if (!Number.isNaN(num) && num > 0) {
        setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:num,isChange:true })
     }
-  },[]);
+  },[cartCounter]);
 
-  // const handleBarcodeScanned = useCallback((barcode) => {
-  //   setScannedBarcode(barcode);
-  //   // Optionally, you can also use the barcode to filter/search
-  //   // setSearch(barcode);
-  //   // getPartsList(barcode);
-  // }, []);
+
 
 
     const handleBarcodeValue = (barcode) => {
     setSearch(barcode);
-    setScannedBarcode(barcode);
 }
   const handleBarcodeScanned = useCallback(async(barcode) => {
       getPartsList(barcode);
      handleBarcodeValue(barcode);
-    // Optionally, you can also use the barcode to filter/search
-    // await handleSearch()
-    // getPartsList(barcode);
   }, []);
 
   return (
-    <View style={styles.container} pointerEvents={cartLoading ? 'none' : 'auto'}>
-      <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}   onBackPress={() => {
-    navigation.goBack();
-  }} 
+    <View style={styles.container}>
+      <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}
   onBarcodeScanned={handleBarcodeScanned}
   
   />
-{/* Display scanned barcode label */}
-      {/* {scannedBarcode && (
-        <View style={styles.barcodeContainer}>
-          <Text style={styles.barcodeLabel}>Scanned Barcode:</Text>
-          <Text style={styles.barcodeValue}>{scannedBarcode}</Text>
-        </View>
-      )} */}
       <View style={styles.searchView}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
@@ -235,18 +206,6 @@ const handleDelete = useCallback(async(item) => {
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
         />
-        {/* <Pressable 
-          style={styles.filterView}  
-          onPress={handleSearch}
-        >
-               <Icon
-            name="search"
-            size={20}
-            color={Colors.shadow}
-            style={styles.searchIcon}
-          />
-       
-        </Pressable> */}
       </View>
 
       {Loading ? (

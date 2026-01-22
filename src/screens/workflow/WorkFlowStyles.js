@@ -806,9 +806,9 @@ export const WorkFlowStyles = StyleSheet.create({
   yesRadiobtn: orientation => ({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    backgroundColor: Colors.bgColor,
+    // borderWidth: 1,
+    // borderColor: Colors.gray4,
+    // backgroundColor: Colors.bgColor,
     borderRadius: 4,
     marginRight: 10,
     justifyContent: 'center',
