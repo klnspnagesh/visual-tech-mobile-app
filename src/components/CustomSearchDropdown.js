@@ -58,6 +58,7 @@ const CustomSearchDropdown = forwardRef(
       PaginationHanlder,
       getModelOnSearch,
       isApiSearch,
+      shouldLoadAtEnd,
     },
     ref,
   ) => {
@@ -152,9 +153,9 @@ const CustomSearchDropdown = forwardRef(
     };
 
     const loadMoreOnScroll = () => {
-      // if (PaginationHanlder && (value !== '' && !value)) {
-      //   PaginationHanlder();
-      // }
+      if (PaginationHanlder && !value && shouldLoadAtEnd) {
+        PaginationHanlder();
+      }
     };
 
     return (

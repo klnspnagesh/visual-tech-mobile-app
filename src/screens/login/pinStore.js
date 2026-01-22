@@ -59,6 +59,7 @@ export async function removeFeatureFlags() {
     await Keychain.resetGenericPassword({
       service: FEATURE_FLAGS_SERVICE,
     });
+    return true; 
   } catch {}
 }
 export async function hasPassCodePin() {

@@ -101,7 +101,7 @@ import ContactDeleteModal from './modals/ContactDeleteModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
-import { useFeatureFlags } from '../login/pinStore';
+import { removeFeatureFlags, useFeatureFlags } from '../login/pinStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
