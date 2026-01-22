@@ -96,6 +96,7 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
+import { getPassCodePin } from '../screens/login/pinStore';
 
 const Stack = createNativeStackNavigator();
 
@@ -111,7 +112,7 @@ const AuthStack = ({route, routeCallBack}) => {
   }, []);
 
   const PassCodeChecking = async () => {
-    const storeddPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+    const storeddPassCode = await getPassCodePin();
     setstoredPassCode(storeddPassCode);
   };
   return (

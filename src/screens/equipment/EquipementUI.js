@@ -1705,6 +1705,11 @@ const dropdownErrorModalScroll = (fieldRef) => {
             }
             return {};
           });
+          setEquipNote(
+          modalsResponse?.length === 1
+          ? modalsResponse[0]?.equip_type_desc 
+          : ''
+          );
         }
       } else {  // when equipment type got selected
         const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
@@ -1819,7 +1824,16 @@ const dropdownErrorModalScroll = (fieldRef) => {
     const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(text)}`
     const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
     if (modalsResponse?.length > 0) {
-      setEquipModels(modalsResponse);
+      const uniqueEquipModels = [
+        ...modalsResponse.reduce((map, item) => {
+          const key = item?.model?.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, item);
+          }
+          return map;
+        }, new Map()).values()
+      ];
+      setEquipModels(uniqueEquipModels);
     }else{
       setEquipModels([]);
     }
@@ -1831,7 +1845,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
     const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
 
     setModelNumber(item);
-    setEquipNote(item?.equip_type_desc || equipNote || '');
+
     if (modalsResponse?.length > 0) {
       const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
       const newEquipTypeArr = backupEquipTypeArr?.filter(
@@ -1845,6 +1859,11 @@ const dropdownErrorModalScroll = (fieldRef) => {
         item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
       )
       setManfactureID(modalsResponse?.length == 1 ? manfCode : {});
+      setEquipNote(
+        modalsResponse?.length == 1
+          ? item?.equip_type_desc
+          : ''
+      );
       setManfArr(newManfArr);
 
       const higlitField = highlightedFields?.filter(value => {

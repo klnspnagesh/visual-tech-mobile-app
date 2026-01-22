@@ -271,7 +271,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           removeIds
         });
 
-        handleYesOrNoModalData({ isOpen: false });
+        // handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
       } else {
 
@@ -417,8 +417,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
       formHorizontal={true}
       animation={true}
       style={WorkFlowStyles.topradio}>
-      {[...(item?.step_choice || [])]
-        .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
+      {[...(item?.step_choice || [])].sort((a, b) => {
+  const order = { Yes: 1, No: 2, Other: 3 };
+  return (order[a.response] || 99) - (order[b.response] || 99);
+})
         .map((obj, i) => (
           <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
