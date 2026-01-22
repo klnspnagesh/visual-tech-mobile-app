@@ -6,6 +6,7 @@ import {Platform} from 'react-native';
 import { getPersistentDeviceId } from '../../utils/Values';
 import * as Keychain from 'react-native-keychain';
 import { addTransactionInUUID } from '../../services/uuidOperations';
+const FEATURE_FLAGS_SERVICE = 'ninepack_feature_flags_v1';
 
 export const LoginValidation = async (username, password, companyId,uuidNo, traningCheck) => {
   if (
@@ -33,13 +34,15 @@ export const LoginValidation = async (username, password, companyId,uuidNo, tran
       );
 
       const res = await loginAsync(username, password, companyId,uuidNo, inpObj, traningCheck);
-      await Keychain.setGenericPassword(
-      'feature_flags',
-      JSON.stringify(res),
-      {
-        accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-      }
-    );
+     await Keychain.setGenericPassword(
+  'feature_flags',
+  JSON.stringify(res),
+  {
+    service: FEATURE_FLAGS_SERVICE,
+    accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  }
+);
+
       return res;
     } catch (error) {
       return false;

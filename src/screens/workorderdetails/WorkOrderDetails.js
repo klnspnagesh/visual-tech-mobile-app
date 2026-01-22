@@ -533,6 +533,7 @@ const handleContactData = (res) => {
   }, []);
 
  const features = useFeatureFlags();
+ console.log(features,"features")
 const hasCommunications = features?.data?.packageAccess?.hasCommunications;
   const checkAndUpdateData = useCallback(async () => {
 
@@ -1104,7 +1105,7 @@ const CONTACT_SIZE = { avatar: 30 };
                         </View>
                       </Pressable>
 
-                      {hasCommunications === true && WoData?.WorkOrderDetails?.Customer?.phone && (
+                      {hasCommunications && WoData?.WorkOrderDetails?.Customer?.phone && (
                         <Pressable
                           onPress={phoneLink}
                            hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
@@ -1117,7 +1118,7 @@ const CONTACT_SIZE = { avatar: 30 };
                           </View>
                         </Pressable>
                       )}
-                      {hasCommunications === true && (
+                      {hasCommunications && (
                         <Pressable
                           onPress={navigateToCommuncation}
                           style={{ marginRight: 8 }}>
