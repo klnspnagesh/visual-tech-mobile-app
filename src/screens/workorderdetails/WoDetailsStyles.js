@@ -545,7 +545,7 @@ descriptionTxt: fontSize => ({
   modalView: { flexDirection: FlexProps.DIRECTIONROW },
   modalRightView: { flexDirection: FlexProps.DIRECTIONROW },
   upicon: { marginTop: 28, marginLeft: 5 },
-  spacingView: { marginTop: 10,marginBottom:20 },
+  spacingView: { marginTop: 10,marginBottom: Platform.OS === 'ios' ? 50 : 20 },
   pencil: {
     paddingHorizontal: 3,
     marginTop: 2,

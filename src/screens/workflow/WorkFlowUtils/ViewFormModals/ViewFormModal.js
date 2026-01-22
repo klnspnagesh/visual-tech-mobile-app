@@ -16,6 +16,7 @@ import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import Colors from '../../../../utils/Colors';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import Strings from '../../../../utils/Strings';
+import { isTablet } from 'react-native-device-info';
 
 
 
@@ -275,11 +276,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   menuContent: {
-    marginTop: 8,
-    borderRadius: 12,
+     borderRadius: 12,
     elevation: 10,
     backgroundColor:'rgba(231, 226, 226, 1)',
-    minWidth: 200,
+    minWidth: 150,
+     right:  '10%' ,
+    bottom: Platform.OS==='ios' ? isTablet() ? 0 : 15 : 0
   },
   menuTitle: {
     fontSize: 15,
