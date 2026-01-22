@@ -229,7 +229,7 @@ const CustomSearchDropdown = forwardRef(
                   {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                 </Pressable>
               )}
-              keyExtractor={item => item[dropdownIdLabel]?.toString()}
+              keyExtractor={(_, index) => index.toString()}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled={false}
               style={styles.dropdownContainer(

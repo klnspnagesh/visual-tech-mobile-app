@@ -27,12 +27,13 @@ const CompleteFormComponent = ({ item, route, sono,
         ...item,
         attachment_list: item?.attachment_list?.length > 0
             ? [
-                ...new Map(
-                    item.attachment_list.map(att => [
-                        Number(att?.attachment_id),
-                        att,
-                    ])
-                ).values()
+                ...item?.attachment_list.reduce((map, item) => {
+                    const key = item?.attachment_id;
+                    if (!map.has(key)) {
+                        map.set(key, item);
+                    }
+                    return map;
+                }, new Map()).values()
             ]
             : []
     };
