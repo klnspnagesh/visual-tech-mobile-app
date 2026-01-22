@@ -31,6 +31,7 @@ import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
+import { useFeatureFlags } from '../screens/login/pinStore';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
@@ -93,7 +94,8 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     },
     []
   );
-
+const features = useFeatureFlags();
+  const hasPartsLabour = features?.data?.packageAccess?.hasVisualTechPartsLabour;
   return (
    <View style={styles.MainView}>
     <DynamicHeader
@@ -177,7 +179,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
           }}
         />
 
-        {isPartsEnable && (
+        {hasPartsLabour && (
           <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}

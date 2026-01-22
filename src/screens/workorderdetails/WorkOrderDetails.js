@@ -101,6 +101,7 @@ import ContactDeleteModal from './modals/ContactDeleteModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
+import { removeFeatureFlags, useFeatureFlags } from '../login/pinStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -531,7 +532,8 @@ const handleContactData = (res) => {
     };
   }, []);
 
-
+ const features = useFeatureFlags();
+const hasCommunications = features?.data?.packageAccess?.hasCommunications;
   const checkAndUpdateData = useCallback(async () => {
 
     const tabFlag = await getFlagForTabRender();
@@ -1102,7 +1104,7 @@ const CONTACT_SIZE = { avatar: 30 };
                         </View>
                       </Pressable>
 
-                      {communicationEnable === true && (
+                      {hasCommunications && WoData?.WorkOrderDetails?.Customer?.phone && (
                         <Pressable
                           onPress={phoneLink}
                            hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
@@ -1115,7 +1117,7 @@ const CONTACT_SIZE = { avatar: 30 };
                           </View>
                         </Pressable>
                       )}
-                      {communicationEnable === true && (
+                      {hasCommunications && (
                         <Pressable
                           onPress={navigateToCommuncation}
                           style={{ marginRight: 8 }}>
@@ -1641,7 +1643,7 @@ const CONTACT_SIZE = { avatar: 30 };
               <View style={WoDetailsStyles.searchTop}></View>
 
               {WoData?.WorkOrderDetails && workOrderList?.length > 0 ? (
-                <View style={{paddingHorizontal:6}}>
+                <View>
                   {(workOrderList?.slice(-3) || [])
                     .reverse()
                     .map((item, index) => (
@@ -1771,7 +1773,7 @@ const CONTACT_SIZE = { avatar: 30 };
 
             </CollapseBody>
           </Collapse>
-          {communicationEnable === true && (
+        {hasCommunications !== false && (
             <Collapse
               isExpanded={!CommunicationsExpanded}
               onToggle={toggleCommunicationExpand}>
