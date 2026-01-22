@@ -23,6 +23,7 @@ import { getCustomerEquipmentCount } from '../../../../services/EquipmentService
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 const DetailEquipmentSection = memo(({ route, navigation, id }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -30,40 +31,17 @@ const DetailEquipmentSection = memo(({ route, navigation, id }) => {
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
     const {
-      serviceOrderNotes,
-      setServiceOrderNotes,
       woDetails,
-      setWoDetails,
-      WoData,
-      setWoData,
-      WoTechinicians,
-      setWoTechinicians,
       workOrderList,
       setWorkOrderList,
-      getFlagForTabRender,
-      resetFlagForTabRender,
-      additionalFieldsRes,
-      setAdditionalFieldsRes,
-      contactDisplayObj,
-      setcontactDisplayObj,
       statusData,
-      additionalContacts,
-      setAdditionalContacts,
-      woScheduledDate,
-      setwoScheduledDate,
       workodrDetailsTags,
       setworkodrDetailsTags,
-      selectedItem,
-      setSelectedItem,
-      showHideFields,
-      setShowHideFields
     } = useTabData();
   // const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   // const woDetails = workOrder?.WorkOrderDetails || {};
-  console.log(woDetails, 'woDetailswoDetailswoDetails>>>>>>');
-  const woEquipment = woDetails?.equipments || [];
   // const statusData = woDetails?.StatusData || {};
 
   
@@ -113,61 +91,72 @@ const DetailEquipmentSection = memo(({ route, navigation, id }) => {
 
 
 
-  const equipmentUpdate = (equipId, woWfId) => {
-    deleteWorkflowEquipFun(
-      equipId,
-      woWfId,
-      setWorkOrderList,
-    );
-  };
-  const handleEquipmentNavigation = () => {
-    if (woEquipment?.length > 0 || equipList > 0) {
-      SubNavigation({
-        to: ADDEQUIPMENT,
-        navigation: navigation,
-        params: {
-          sono: route?.params?.sono,
-          jobStatus: route?.params?.jobStatus,
-          custNo: route?.params?.custNo,
-          customerName: route?.params?.customerName,
-          interfacenumber: route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          work_order_workflow_id: 0,
-          workorder_step_id: 0,
-          pageName: 'workorder',
-          onPressing: Strings.CURRENT_EQUIPMENT,
-        },
-      })
-    } else {
-      SubNavigation({
-        to: CREATEEQUIPMENT,
-        navigation: navigation,
-        params: {
-          equipment_id: 0,
-          sono: route?.params?.sono,
-          jobStatus: route?.params?.jobStatus,
-          custNo: route?.params?.custNo,
-          customerName: route?.params?.customerName,
-          interfacenumber:
-            route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          work_order_workflow_id:
-            route?.params?.work_order_workflow_id || 0,
-          workorder_step_id: 0,
-          type: 'Add',
-          refreshnewEquipment: refreshnewEquipment,
-          pageName: route?.params?.pageName
-            ? route?.params?.pageName
-            : 'workorder',
-        },
-      });
-    }
-  };
+    const equipmentUpdate = (equipId, woWfId) => {
+      deleteWorkflowEquipFun(
+        equipId,
+        woWfId,
+        setWorkOrderList,
+        route?.params?.sono,
+      );
+    };
 
-    const handlerLongClick = tag => {
-    setDeleteTagModalVisible(true);
-    SetDeleteTag(tag);
-  };
+     const tagUpdated = value => {
+        const tagId = value?.id ? MathTruncHandler(value?.id) : MathTruncHandler(value?.tag_id);
+        const updateTagArr = workodrDetailsTags?.filter(
+          it => MathTruncHandler(it.id) !== tagId,
+        );
+        setworkodrDetailsTags(updateTagArr);
+      };
+
+  
+    const handleEquipmentNavigation = () => {
+      if (workOrderList?.length > 0 || equipList > 0) {
+        SubNavigation({
+          to: ADDEQUIPMENT,
+          navigation: navigation,
+          params: {
+            sono: route?.params?.sono,
+            jobStatus: route?.params?.jobStatus,
+            custNo: route?.params?.custNo,
+            customerName: route?.params?.customerName,
+            interfacenumber: route?.params?.interfacenumber,
+            customerDesc: route?.params?.customerDesc,
+            work_order_workflow_id: 0,
+            workorder_step_id: 0,
+            pageName: 'workorder',
+            onPressing: Strings.CURRENT_EQUIPMENT,
+          },
+        })
+      } else {
+        SubNavigation({
+          to: CREATEEQUIPMENT,
+          navigation: navigation,
+          params: {
+            equipment_id: 0,
+            sono: route?.params?.sono,
+            jobStatus: route?.params?.jobStatus,
+            custNo: route?.params?.custNo,
+            customerName: route?.params?.customerName,
+            interfacenumber:
+              route?.params?.interfacenumber,
+            customerDesc: route?.params?.customerDesc,
+            work_order_workflow_id:
+              route?.params?.work_order_workflow_id || 0,
+            workorder_step_id: 0,
+            type: 'Add',
+            refreshnewEquipment: refreshnewEquipment,
+            pageName: route?.params?.pageName
+              ? route?.params?.pageName
+              : 'workorder',
+          },
+        });
+      }
+    };
+
+    const handlerLongClick = useCallback(tag => {
+      setDeleteTagModalVisible(true);
+      SetDeleteTag(tag);
+    }, []);
 
 
 
@@ -177,102 +166,95 @@ const DetailEquipmentSection = memo(({ route, navigation, id }) => {
       <Collapse
         isExpanded={!collapseStates.equipments}
         onToggle={() => toggleCollapse('equipments')}>
-                  <CollapseHeader>
+        <CollapseHeader>
+          <Pressable
+            onPress={() => toggleCollapse('equipments')}
+            style={WoDetailsStyles.collapseHeaderView}>
+            <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+              <View style={WoDetailsStyles.iconTxtView}>
+                <Pressable
+                  testID="EqptList"
+                  onPress={navigateToEquipmentScreen}>
+                  <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
+                    <EquipIcon width={iconSizeValue} height={iconSizeValue} />
+                  </View>
+                </Pressable>
+                <View>
+                  <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                    {Strings.EQUIPMENTS}{' '}
+                    {workOrderList &&
+                      workOrderList.length > 0 &&
+                      ` (${workOrderList.length})`}
+                  </Text>
+                </View>
+              </View>
+              {statusData?.complete_status == 1 ? (
+                ''
+              ) : (
+                <View style={WoDetailsStyles.eqptViewlatest}>
+                  {createEqpenable === true && (
                     <Pressable
-                      onPress={() => toggleCollapse('equipments')}
-                      style={WoDetailsStyles.collapseHeaderView}>
-                      <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                        <View style={WoDetailsStyles.iconTxtView}>
-                          <Pressable
-                            testID='EqptList'
-                            onPress={navigateToEquipmentScreen}>
-                            <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
-                              <EquipIcon
-                                width={iconSizeValue}
-                                height={iconSizeValue}
-                              />
-                            </View>
-                          </Pressable>
-                          <View>
-                            <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                              {Strings.EQUIPMENTS}{' '}
-                    {woEquipment &&
-                      woEquipment.length > 0 &&
-                      ` (${woEquipment.length})`}
-                            </Text>
-                          </View>
-                        </View>
-                        {statusData?.complete_status == 1 ? (
-                          ''
-                        ) : (
-                          <View style={WoDetailsStyles.eqptViewlatest}>
-                            {createEqpenable === true && (
-                              <Pressable testID={EquipmentTestIds.woEquipmentPlus}
-                                onPress={handleEquipmentNavigation}>
-                                <Icon
-                                  name={Strings.ADDPLUS}
-                                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                                  color={Colors.shadow}
-                                  style={WoDetailsStyles.iconStyle}
-                                />
-                              </Pressable>
-                            )}
-                          </View>
-                        )}
-                      </View>
+                      testID={EquipmentTestIds.woEquipmentPlus}
+                      onPress={handleEquipmentNavigation}>
+                      <Icon
+                        name={Strings.ADDPLUS}
+                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
                     </Pressable>
-                  </CollapseHeader>
-                  <CollapseBody>
-                    <View style={WoDetailsStyles.searchTop}></View>
-      
-          {woDetails && woEquipment?.length > 0 ? (
-                      <View>
-              {(woEquipment?.slice(-3) || [])
-                          .reverse()
-                          .map((item, index) => (
-                            <EquipmentCard
-                              key={index}
-                              item={item}
-                              index={index}
-                              woViewExpanded
-                              handlerLongClick={handlerLongClick}
-                              navigation={navigation}
-                              woId={route?.params?.sono}
-                              uId={id}
-                              route={{
-                                ...route,
-                                params: {
-                                  ...route?.params,
-                                  pageName: 'workorder',
-                                },
-                              }}
-                              mBoardProps={{
-                      sono: woDetails?.id,
-                      custNo: woDetails?.Customer?.id,
-                                customerName:
-                        woDetails?.Customer?.name,
-                      customerDesc: woDetails?.description,
-                                interfacenumber:
-                        woDetails?.interfacenumber,
-                      WoData: woDetails,
-                                work_order_workflow_id:
-                                  route?.params?.work_order_workflow_id || 0,
-                              }}
-                              pageName={'workorder'}
-                              equipmentUpdate={equipmentUpdate}
-                              taglistupdate={value => tagUpdated(value)}
-                              deleteProp={equipmentDeleteProp?.workorder}
-                            />
-                          ))}
-                      </View>
-                    ) : (
-                      <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-                        {Strings.NOEQUIPMENTS}
-                      </Text>
-                    )}
-                  </CollapseBody>
-                </Collapse>
+                  )}
+                </View>
+              )}
+            </View>
+          </Pressable>
+        </CollapseHeader>
+        <CollapseBody>
+          <View style={WoDetailsStyles.searchTop}></View>
 
+          {woDetails && workOrderList?.length > 0 ? (
+            <View style={{paddingHorizontal: 6}}>
+              {(workOrderList?.slice(-3) || []).reverse().map((item, index) => (
+                <EquipmentCard
+                  key={index}
+                  item={item}
+                  index={index}
+                  woViewExpanded
+                  handlerLongClick={handlerLongClick}
+                  navigation={navigation}
+                  woId={route?.params?.sono}
+                  uId={id}
+                  route={{
+                    ...route,
+                    params: {
+                      ...route?.params,
+                      pageName: 'workorder',
+                    },
+                  }}
+                  mBoardProps={{
+                    sono: woDetails?.id,
+                    custNo: woDetails?.Customer?.id,
+                    customerName: woDetails?.Customer?.name,
+                    customerDesc: woDetails?.description,
+                    interfacenumber: woDetails?.interfacenumber,
+                    WoData: woDetails,
+                    work_order_workflow_id:
+                      route?.params?.work_order_workflow_id || 0,
+                  }}
+                  pageName={'workorder'}
+                  equipmentUpdate={equipmentUpdate}
+                  taglistupdate={value => tagUpdated(value)}
+                  deleteProp={equipmentDeleteProp?.workorder}
+                />
+              ))}
+            </View>
+          ) : (
+            <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+              {Strings.NOEQUIPMENTS}
+            </Text>
+          )}
+        </CollapseBody>
+      </Collapse>
     </>
   );
 });

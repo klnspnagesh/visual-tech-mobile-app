@@ -22,6 +22,7 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -155,7 +156,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
             
     const getResponseWorkflowData = await getResponseWorkflow(currentChoiceId);
     // If response workflows exist
-    if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
+        if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       handleYesOrNoModalData({
         isAddOrRemoveText: currentChoiceId === item.choice_result,
         workFlowAdding: '',
@@ -271,7 +272,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           removeIds
         });
 
-        handleYesOrNoModalData({ isOpen: false });
+        // handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
       } else {
 

@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import {
   Collapse,
@@ -19,38 +19,16 @@ import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 import NotesItem from '../../NotesItem';
 import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 const DetailNotesSection = memo(({ route, navigation, id }) => {
 
   const { sono, interfacenumber, custNo, customerName } = route?.params || {};
   const {
-        // serviceOrderNotes,
+        serviceOrderNotes,
         setServiceOrderNotes,
         woDetails,
-        setWoDetails,
-        WoData,
-        setWoData,
-        WoTechinicians,
-        setWoTechinicians,
-        workOrderList,
-        setWorkOrderList,
-        getFlagForTabRender,
-        resetFlagForTabRender,
-        additionalFieldsRes,
-        setAdditionalFieldsRes,
-        contactDisplayObj,
-        setcontactDisplayObj,
         statusData,
-        additionalContacts,
-        setAdditionalContacts,
-        woScheduledDate,
-        setwoScheduledDate,
-        workodrDetailsTags,
-        setworkodrDetailsTags,
-        selectedItem,
-        setSelectedItem,
-        showHideFields,
-        setShowHideFields
       } = useTabData();
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -61,7 +39,7 @@ const DetailNotesSection = memo(({ route, navigation, id }) => {
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   // const serviceOrderNotes = useWorkOrderDetailsStore(state => state.workOrder?.WorkOrderDetails?.notes) || [];
   // const statusData = useWorkOrderDetailsStore(state => state.workOrder?.status) || {};
-  const serviceOrderNotes = woDetails?.notes || [];
+  // const serviceOrderNotes = woDetails?.notes || [];
 
   const navigateToNotes = () => {
     SubNavigation({
@@ -82,6 +60,27 @@ const DetailNotesSection = memo(({ route, navigation, id }) => {
   }
 
 
+    function mapSourceToTarget(sourceObj) {
+    const noteData = sourceObj.data.note;
+    const targetObj = {
+      work_order_id: noteData.workorder_id,
+      reference_id: noteData.reference_id,
+      reference_type: noteData.reference_type,
+      uuid_id: noteData.uuid_id,
+      created_date: noteData.created_date,
+      title: noteData.title,
+      modified_date: noteData.modified_date,
+      modified_by: noteData.modified_by,
+      transaction_id: noteData.transaction_id,
+      created_by: noteData.created_by,
+      note: noteData.note,
+      type: noteData.type,
+      note_id: noteData.id,
+    };
+    return targetObj;
+  }
+
+
   const handleNotesModal = () => {
     setNoteModalVisible(!isNoteModalVisible);
   }
@@ -91,95 +90,131 @@ const DetailNotesSection = memo(({ route, navigation, id }) => {
   const handleDetailsSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
   };
-  const handleinstantNotePush = (instantnote, isEdited) => {
 
-  }
+  const handleDeletedNotePush = deletedNoteId => {
+    setServiceOrderNotes(prevNotes => {
+      const updatedNotes = prevNotes.filter(
+        note => parseInt(note.note_id) !== parseInt(deletedNoteId),
+      );
+      return updatedNotes;
+    });
+  };
+
+  const handleinstantNotePush = useCallback(
+    (instantnote, isEdited) => {
+      const noteData = instantnote?.data?.note;
+
+      if (isEdited) {
+        setSelectedNoteId2(MathTruncHandler(noteData?.id));
+        const updatedNoteList = serviceOrderNotes.map(note => {
+          if (
+            MathTruncHandler(note.note_id).toString() ===
+            MathTruncHandler(noteData?.id).toString()
+          ) {
+            return {...note, note: noteData?.note};
+          } else {
+            return note;
+          }
+        });
+
+        setServiceOrderNotes(updatedNoteList);
+      } else {
+        setSelectedNoteId2(noteData?.id);
+        setServiceOrderNotes(prevNotes => [
+          ...prevNotes,
+          mapSourceToTarget(instantnote),
+        ]);
+      }
+    },
+    [serviceOrderNotes, setServiceOrderNotes],
+  );
+
 
   return (
     <>
       <Collapse
         isExpanded={!collapseStates.contacts}
         onToggle={() => toggleCollapse('contacts')}>
-                  <CollapseHeader>
-                    <View style={WoDetailsStyles.notes}>
-                      <Pressable
+            <CollapseHeader>
+              <View style={WoDetailsStyles.notes}>
+                <Pressable
               onPress={() => toggleCollapse('contacts')}
-                        style={WoDetailsStyles.collapseHeaderView}>
-                        <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                          <View style={WoDetailsStyles.Notes}>
-                            <Pressable 
-                              testID='woDetailsNotes'
-                              onPress={navigateToNotes}>
-                              <View
-                                style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
-                                <BlackIcon
-                                  width={iconSizeValue}
-                                  height={iconSizeValue}
-                                />
-                              </View>
-                            </Pressable>
-                            <View>
-                              <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                                {Strings.NOTES}{' '}
-                                {serviceOrderNotes &&
-                                  serviceOrderNotes.length > 0 &&
-                                  `(${serviceOrderNotes.length})`}
-                              </Text>
-                            </View>
-                          </View>
-                          {statusData?.complete_status == 1 ? (
-                            ''
-                          ) : (
-                            <View>
-                              <View style={WoDetailsStyles.communicationadd}>
-                                <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
-                                  onPress={handleNotesModal}>
-                                  <Icon
-                                    name={Strings.ADDPLUS}
-                                    size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                                    color={Colors.shadow}
-                                    style={WoDetailsStyles.iconStyle}
-                                  />
-                                </Pressable>
-                              </View>
-                            </View>
-                          )}
+                  style={WoDetailsStyles.collapseHeaderView}>
+                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                    <View style={WoDetailsStyles.Notes}>
+                      <Pressable 
+                        testID='woDetailsNotes'
+                        onPress={navigateToNotes}>
+                        <View
+                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
+                          <BlackIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
                         </View>
                       </Pressable>
+                      <View>
+                        <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                          {Strings.NOTES}{' '}
+                          {serviceOrderNotes &&
+                            serviceOrderNotes.length > 0 &&
+                            `(${serviceOrderNotes.length})`}
+                        </Text>
+                      </View>
                     </View>
-                  </CollapseHeader>
-                  <CollapseBody>
-                    {serviceOrderNotes?.length > 0 ? (
-                      serviceOrderNotes
-                        ?.map(n => ({ ...n, note_id: String(n.note_id) })) // normalize once
-                        .sort((a, b) => b.note_id.localeCompare(a.note_id))
-                        .slice(0, 3)
-                        .map((item, index) => (
-                          <NotesItem
-                            key={item.id}
-                            item={item}
-                            params={route.params}
-                            action={false}
-                            selectedNoteId={selectedNoteId2}
-                            id={id}
-                            isEdited={true}
-                            when={i => handleDeletedNotePush(i)}
-                            isDetailsNotes={true}
-                            handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-                            handleinstantNotePush={handleinstantNotePush}
-                            numberOfLinesTwo={false}
-                            noteIdUrl={item.sono}
-                            index={index}
-                          />
-                        ))
+                    {statusData?.complete_status == 1 ? (
+                      ''
                     ) : (
-                      <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-                        {Strings.NONOTES}
-                      </Text>
+                      <View>
+                        <View style={WoDetailsStyles.communicationadd}>
+                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
+                            onPress={handleNotesModal}>
+                            <Icon
+                              name={Strings.ADDPLUS}
+                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                              color={Colors.shadow}
+                              style={WoDetailsStyles.iconStyle}
+                            />
+                          </Pressable>
+                        </View>
+                      </View>
                     )}
-      
-                  </CollapseBody>
-                </Collapse>
+                  </View>
+                </Pressable>
+              </View>
+            </CollapseHeader>
+            <CollapseBody>
+              {serviceOrderNotes?.length > 0 ? (
+                serviceOrderNotes
+                  ?.map(n => ({ ...n, note_id: String(n.note_id) })) // normalize once
+                  .sort((a, b) => b.note_id.localeCompare(a.note_id))
+                  .slice(0, 3)
+                  .map((item, index) => (
+                    <NotesItem
+                      key={item.id}
+                      item={item}
+                      params={route.params}
+                      action={false}
+                      selectedNoteId={selectedNoteId2}
+                      id={id}
+                      isEdited={true}
+                      when={i => handleDeletedNotePush(i)}
+                      isDetailsNotes={true}
+                      handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+                      handleinstantNotePush={handleinstantNotePush}
+                      numberOfLinesTwo={false}
+                      noteIdUrl={item.sono}
+                      index={index}
+                    />
+                  ))
+              ) : (
+                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+                  {Strings.NONOTES}
+                </Text>
+              )}
+
+            </CollapseBody>
+          </Collapse>
       {isNoteModalVisible && (<AddEditNoteNewModal
         NoteModalVisible={isNoteModalVisible}
         handleNoteModal={toggleModal}

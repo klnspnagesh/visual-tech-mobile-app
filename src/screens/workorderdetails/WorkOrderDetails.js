@@ -17,7 +17,6 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
 import NotesItem from './NotesItem';
-import moment from 'moment';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../services/LocalStorage';
 import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
@@ -297,14 +296,6 @@ const [showDots, setShowDots] = useState(false);
     setServiceId('');
   };
 
-  const handleDeletedNotePush = deletedNoteId => {
-    setServiceOrderNotes(prevNotes => {
-      const updatedNotes = prevNotes.filter(
-        note => parseInt(note.note_id) !== parseInt(deletedNoteId),
-      );
-      return updatedNotes;
-    });
-  };
 
 
   const handleClearAction = () => {
@@ -482,11 +473,6 @@ const handleContactData = (res) => {
     }
   };
 
-  const handlerLongClick = tag => {
-    setDeleteTagModalVisible(true);
-    SetDeleteTag(tag);
-  };
-
 
 
   const removeItem = (woId, recentViewId) => {
@@ -589,58 +575,10 @@ const handleContactData = (res) => {
 
 
 
-  const handleinstantNotePush = (instantnote, isEdited) => {
-    const noteData = instantnote?.data?.note;
-
-    if (isEdited) {
-      setSelectedNoteId2(MathTruncHandler(noteData?.id));
-      const updatedNoteList = serviceOrderNotes.map(note => {
-        if (
-          MathTruncHandler(note.note_id).toString() ===
-          MathTruncHandler(noteData?.id).toString()
-        ) {
-          return { ...note, note: noteData?.note };
-        } else {
-          return note;
-        }
-      });
-
-      setServiceOrderNotes(updatedNoteList);
-    } else {
-      setSelectedNoteId2(noteData?.id);
-      setServiceOrderNotes(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
-    }
+  const getCustomerEquipmentList = async () => {
+    const count = await getCustomerEquipmentCount(custNo);
+    setEquipList(count);
   };
-
-  const refreshnewEquipment = _equipement => {
-    navigation.goBack();
-  };
-
-
-  function mapSourceToTarget(sourceObj) {
-    const noteData = sourceObj.data.note;
-    const targetObj = {
-      work_order_id: noteData.workorder_id,
-      reference_id: noteData.reference_id,
-      reference_type: noteData.reference_type,
-      uuid_id: noteData.uuid_id,
-      created_date: noteData.created_date,
-      title: noteData.title,
-      modified_date: noteData.modified_date,
-      modified_by: noteData.modified_by,
-      transaction_id: noteData.transaction_id,
-      created_by: noteData.created_by,
-      note: noteData.note,
-      type: noteData.type,
-      note_id: noteData.id,
-    };
-    return targetObj;
-  }
-  
-
 
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
@@ -683,17 +621,6 @@ const isFieldVisible = fieldName =>
     ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
 
 
-  const formatViewDate = dateStr => {
-    if (!dateStr) return 'Select Date';
-    const parts = dateStr.split('-');
-    if (parts.length === 3) {
-      const year = parts[0];
-      const month = parts[1].padStart(2, '0');
-      const day = parts[2].padStart(2, '0');
-      return `${month}/${day}/${year}`;
-    }
-    return dateStr;
-  };
 
   const detailsInfo = woDetails?.woAdress
   const fullAddress = [
@@ -713,52 +640,6 @@ const isFieldVisible = fieldName =>
 
 
 
-  const handleEquipmentNavigation = () => {
-    if (workOrderList?.length > 0 || equipList > 0) {
-      SubNavigation({
-        to: ADDEQUIPMENT,
-        navigation: navigation,
-        params: {
-          sono: route?.params?.sono,
-          jobStatus: route?.params?.jobStatus,
-          custNo: route?.params?.custNo,
-          customerName: route?.params?.customerName,
-          interfacenumber: route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          work_order_workflow_id: 0,
-          workorder_step_id: 0,
-          pageName: 'workorder',
-          onPressing: Strings.CURRENT_EQUIPMENT,
-        },
-      })
-    } else {
-      SubNavigation({
-        to: CREATEEQUIPMENT,
-        navigation: navigation,
-        params: {
-          equipment_id: 0,
-          sono: route?.params?.sono,
-          jobStatus: route?.params?.jobStatus,
-          custNo: route?.params?.custNo,
-          customerName: route?.params?.customerName,
-          interfacenumber:
-            route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          work_order_workflow_id:
-            route?.params?.work_order_workflow_id || 0,
-          workorder_step_id: 0,
-          type: 'Add',
-          refreshnewEquipment: refreshnewEquipment,
-          pageName: route?.params?.pageName
-            ? route?.params?.pageName
-            : 'workorder',
-        },
-      });
-    }
-  };
-
-
-
 
   const getNameInitials = (name) => {
     if (!name) return '';
@@ -772,26 +653,6 @@ const isFieldVisible = fieldName =>
     }
   };
 
-const CONTACT_SIZE = { avatar: 30 };
-
-    const RenderContactItem = React.memo(({ item }) => {
-      const handleEdit = () => handleContactEdit(item);
-      const handleDelete = () => itemToBeDeleted(item, false);
-
-      return (
-        <View style={{ paddingHorizontal: 4 }}>
-          <ContactCard
-            item={item}
-            size={CONTACT_SIZE} // memoized constant
-            communicationEnable={communicationEnable}
-            onPressEdit={handleEdit}
-            onLongPressDelete={handleDelete}
-            navigation={navigation}
-            disabled={false}
-          />
-        </View>
-      );
-    });
 
 
   const itemToBeDeleted = (item,primaryContact) => {
@@ -816,33 +677,6 @@ const CONTACT_SIZE = { avatar: 30 };
     setContactDeleteItem({});
   }
 
-  const handleDeleteCustomerContact = async () => {
-    setContactDelete(true);
-    const deleteResponse = await customerContactDelete(
-      contactDeleteItem?.item?.customer_id,
-      contactDeleteItem?.item?.contact_id,
-    );
-    if (!deleteResponse?.success) {
-      setContactDeleteModal(false);
-      setContactDelete(true);
-      setMessageModalVisible(true);
-      setShowMessage(deleteResponse?.reason);
-      return;
-    }
-    await customerContactDeleteInLocalDb(
-      contactDeleteItem?.item?.customer_id,
-      contactDeleteItem?.item?.contact_id,
-    );
-    if (contactDeleteItem?.isPrimary) {
-      setcontactDisplayObj({});
-    } else {
-      setAdditionalContacts(prev =>
-        prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
-      );
-    }
-    setContactDelete(true);
-    setContactDeleteModal(false);
-  }
 
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
@@ -902,15 +736,7 @@ const CONTACT_SIZE = { avatar: 30 };
   const mapUrlHandler = () => {
     Linking.openURL(mapUrl)
   }
-  const memoryBoardToggleHandler = () => {
-                            setMemoryBoardPreview(!MemoryBoardPreview);
-                            setSelectedItem({
-                              ...WoData.WorkOrderDetails,
-                              type: 'WORKORDER',
-                            });
-                          
-  }
-  
+
   const addMeomoryboardHandler = () => {
       setAddMemoryBoardModalVisible(true);
     }
@@ -1081,53 +907,12 @@ const CONTACT_SIZE = { avatar: 30 };
             </Collapse>
           )}
           <View style={WoDetailsStyles.spacingView} />
-          {(editContactModal) && (<CreateContactModal
-            handleModalContact={() => {
-              setEditContactModal(false);
-            }}
-            handleModal={editContactModal}
-            cidNo={route?.params?.custNo}
-            editData={editContactData}
-            setNewContact={handleEditedContact}
-            editContactModal={editContactModal}
-          />)}
 
-
-
-          {DeleteTagModalVisible && (<DeleteTagModal
-            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
-            handleDeleteTagCloseModal={DeleteTagModalVisible}
-            navigation={navigation}
-            tagname={DeleteTag}
-            tagupdate={value => tagUpdated(value)}
-          />)}
           {selComTypeModal && (<SelectComTypeModal
             navigation={navigation}
             handleModal={selComTypeModal}
             handleComModal={() => setSelComTypeModal(false)}
           />)}
-
-          {isNoteModalVisible && (<AddEditNoteNewModal
-            NoteModalVisible={isNoteModalVisible}
-            handleNoteModal={toggleModal}
-            sono={sono}
-            jobStatus={prevStatus}
-            interfacenumber={interfacenumber}
-            custNo={custNo}
-            customerName={customerName}
-            work_order_workflow_id={0}
-            workorder_step_id={0}
-            action={Strings.WORKORDERNOTE}
-            flag={true}
-            isDetailsNotes={true}
-            isWorkflowsAdd={true}
-            newFigmaScreens={true}
-            isdetailsDel={true}
-            handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-            handleinstantNotePush={handleinstantNotePush}
-            isEdited={false}
-          />)}
-
 
 
             {messageModalVisible && (<ShowMessageModal
