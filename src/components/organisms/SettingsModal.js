@@ -33,28 +33,24 @@ import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import TextManagerModal from './TextManagerModal';
-import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
+import { SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
-import {getSpecificUserDetails} from '../../services/AuthService';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getPassCodePin } from '../../screens/login/pinStore';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const naviga = useNavigation()
-  const [changePswdModalVisible, setchangePswdModalVisible] =
-    React.useState(false);
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
@@ -65,7 +61,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
-  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin, handlePinVerification,handleIsFromPinManager,userDetails} =
+  const { handlePinVerification,handleIsFromPinManager,userDetails} =
     state;
 
   const orientation = HandleModeChange();
@@ -109,7 +105,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   };
 
   const handlePinManager = async () => {
-    const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+    const storedPassCode = await getPassCodePin();
 
     if (storedPassCode?.length > 0) {
       handleModal();

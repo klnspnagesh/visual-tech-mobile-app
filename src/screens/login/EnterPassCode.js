@@ -26,10 +26,9 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { TOKEN, Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import {  Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import { getModifiedWoByDate, getSpecificUserDetails, loginAsync } from '../../services/AuthService';
-import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { dropqueries } from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
@@ -42,12 +41,11 @@ import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { getPassCodePin, removePassCodePin } from './pinStore';
 
-const EnterPassCode = ({ navigation, route, routeCallBack }) => {
+const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
     handleUsePasswordLoginHide,
     isFromPinManager,
     handleIsFromPinManager,
-    isPinVerified,
     handleEnabledTraining,
     setUserDetails,
     handleCommunicationTab,
@@ -62,40 +60,29 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   const [errText, seterrTxt] = useState('Login Passcode required');
   const [suberrText, setSubterrTxt] = useState('');
   const [storedUser, setStoredUser] = useState('');
-  const [isLandscape, setIsLandscape] = useState(
-    Dimensions.get('window').width > Dimensions.get('window').height
-  );
 
   const codeLength = 4;
   const runningRef = useRef(false);
-  const mountedRef = useRef(true);
 
   useEffect(() => {
-    mountedRef.current = true;
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
-    const onDim = () => {
-      setIsLandscape(Dimensions.get('window').width > Dimensions.get('window').height);
-    };
-    const sub = Dimensions.addEventListener('change', onDim);
-
-    (async () => {
+  const initialLoad = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
       const comm = await getUserFromStorageAsync('communication_enable');
-            const isPartsHide = await getUserFromStorageAsync('parts_enable'); 
+      const isPartsHide = await getUserFromStorageAsync('parts_enable'); 
 
       handleCommunicationTab(comm);
       setUserDetails(resp);
       setStoredUser(user);
       handlePartsTab(isPartsHide)
-    })();
+    }
+    initialLoad();
 
     return () => {
-      mountedRef.current = false;
       backHandler.remove();
-      sub?.remove();
     };
   }, []);
 
@@ -104,7 +91,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
 
   const refreshTokenFunction = async () => {
     try {
-      const network = await InternetConnectionCheck();
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -400,12 +386,6 @@ const styles = StyleSheet.create({
     scrollViewContainer: {
       flexGrow: 1,
       position: 'relative',
-    },
-    scrollViewContainerLandscape: {
-      flexGrow: 1,
-      // flexDirection: FlexProps.DIRECTIONROW,
-      // justifyContent: JustifyContentProps.CONTENTCENTER,
-      // alignItems: alignProps.ITEMSCENTER,
     },
 });
  

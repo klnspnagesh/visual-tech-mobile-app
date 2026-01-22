@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Dimensions,
   ScrollView,
   BackHandler,
   Pressable
@@ -11,24 +10,22 @@ import {
 import { CodeField } from 'react-native-confirmation-code-field';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
-  getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
   setSponsorCountry,
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
 import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
-import Strings from '../../utils/Strings';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import Colors from '../../utils/Colors';
 import { hasPassCodePin, setPassCodePin, getPassCodePin } from './pinStore';
+import Strings from '../../utils/Strings';
 
 
 const codeLength = 4;
 
-const PinLogin = ({ navigation, routeCallBack }) => {
+const PinLogin = ({  routeCallBack }) => {
   const { fontSize } = useFontSize();
   const { handleIsFromPinManager } = UseAppContext();
 
@@ -38,9 +35,6 @@ const PinLogin = ({ navigation, routeCallBack }) => {
   const [errText, setErrText] = useState('Enter new passcode');
   const [subErrText, setSubErrText] = useState('');
   const [showNewPinMessage, setShowNewPinMessage] = useState(false);
-  const [isLandscape, setIsLandscape] = useState(
-    Dimensions.get('window').width > Dimensions.get('window').height
-  );
 
   const orientation = HandleModeChange();
   const runningRef = useRef(false);
@@ -49,7 +43,7 @@ const PinLogin = ({ navigation, routeCallBack }) => {
   useEffect(() => {
     mountedRef.current = true;
 
-    (async () => {
+    const initialLoad = async () => {
       try {
         fetchSponsorCountryDetails(async ({ country, callingCode }) => {
           await setSponsorCountry(country, callingCode);
@@ -75,17 +69,16 @@ const PinLogin = ({ navigation, routeCallBack }) => {
         setSubErrText('');
         setValue('');
       }
-    })();
+    }
+    
+    initialLoad();
 
-    const onDim = () => {
-      setIsLandscape(Dimensions.get('window').width > Dimensions.get('window').height);
-    };
-    const dimSub = Dimensions.addEventListener('change', onDim);
+  
+   
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
 
     return () => {
       mountedRef.current = false;
-      dimSub?.remove();
       backHandler.remove();
     };
   }, []);
@@ -203,10 +196,10 @@ const PinLogin = ({ navigation, routeCallBack }) => {
   return (
     <View style={{ flex: 1 }} edges={['bottom','left','right']}>
       <ScrollView
-        scrollEnabled={isLandscape}
+        scrollEnabled={Strings.LANDSCAPE === orientation}
         contentContainerStyle={[
           styles.scrollViewContainer,
-          isLandscape && styles.scrollViewContainerLandscape,
+          Strings.LANDSCAPE === orientation && styles.scrollViewContainerLandscape,
         ]}
         bounces={false}
       >
