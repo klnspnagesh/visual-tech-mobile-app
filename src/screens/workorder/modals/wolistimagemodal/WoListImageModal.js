@@ -160,9 +160,20 @@ export const WoListImageModal = memo((props) => {
 
   /* ---------------------------- */
   /* Get tech name once */
+
   useEffect(() => {
-    getUserFromStorageAsync(Strings.TECH_NAME).then(setUserName);
-  }, []);
+  const loadUser = async () => {
+    try {
+      const name = await getUserFromStorageAsync(Strings.TECH_NAME);
+      setUserName(name ?? '');
+    } catch (e) {
+      console.error('Failed to load tech name', e);
+    }
+  };
+
+  loadUser();
+}, []);
+
 
   /* ---------------------------- */
   /* Optimized DB lookup */

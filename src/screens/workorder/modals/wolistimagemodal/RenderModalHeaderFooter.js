@@ -50,7 +50,6 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
 
   const handleNavigation = (object) => {
     const respectedType = referenceTypeLabels[activeObject?.reference_type];
-    console.log(respectedType, 'respectedTyperespectedType', object);
     onClose()
     if (respectedType === 'Equipment') {
       Alert.alert('Equipment');
@@ -88,7 +87,7 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
 
   return (
     <View style={styles.footer}>
-      {console.log(referenceTypeObj, 'referenceTypeObjreferenceTypeObj', referenceTypeName)}
+      
 
       <Pressable style={styles.footerItem} 
       // onPress={() => handleNavigation(referenceTypeObj)}
