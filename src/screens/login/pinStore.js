@@ -1,7 +1,22 @@
 
 // pinStore.js
 import * as Keychain from 'react-native-keychain';
+import { useEffect, useState } from 'react';
 
+export const useFeatureFlags = () => {
+  const [features, setFeatures] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      const data = await getFeatureFlags();
+      setFeatures(data);
+    };
+
+    load();
+  }, []);
+
+  return features;
+};
 // Service names isolate records in Keychain/Keystore
 const PIN_SERVICE = 'ninepack_pin_v1';
 
@@ -12,7 +27,15 @@ export async function setPassCodePin(pin) {
     accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
   });
 }
-
+export const getFeatureFlags = async () => {
+  try {
+    const creds = await Keychain.getGenericPassword();
+    return creds ? JSON.parse(creds.password) : null;
+  } catch (e) {
+    console.error('Failed to read feature flags', e);
+    return null;
+  }
+};
 export async function getPassCodePin() {
   try {
     const creds = await Keychain.getGenericPassword({ service: PIN_SERVICE });
