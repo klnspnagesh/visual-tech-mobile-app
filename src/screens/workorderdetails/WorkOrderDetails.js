@@ -533,7 +533,6 @@ const handleContactData = (res) => {
   }, []);
 
  const features = useFeatureFlags();
- console.log(features,"features")
 const hasCommunications = features?.data?.packageAccess?.hasCommunications;
   const checkAndUpdateData = useCallback(async () => {
 
