@@ -51,7 +51,7 @@ import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
-
+import { isTablet } from 'react-native-device-info';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -335,7 +335,7 @@ const loadMoreCustomers = async () => {
                   </View>
                 </Pressable>
 
-                <View style={{ marginLeft: 3, marginTop: 5 }}>
+                <View style={styles.custCardTextView(orientation)}>
                   {item?.name &&
                     <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                       {item?.name}
@@ -657,4 +657,7 @@ searchInputStyle: {
 searchBtnWrapper: {
   marginLeft: 6,
 },
+custCardTextView:(orientation)=>({
+marginTop: 5,width: !isTablet() ? orientation === Varaitions.LANDSCAPE? '94%': '89%': '95%',
+})
 });
