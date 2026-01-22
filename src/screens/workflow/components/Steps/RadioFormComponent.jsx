@@ -271,7 +271,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           removeIds
         });
 
-        handleYesOrNoModalData({ isOpen: false });
+        // handleYesOrNoModalData({ isOpen: false });
         // return finalWorkflows;
       } else {
 
