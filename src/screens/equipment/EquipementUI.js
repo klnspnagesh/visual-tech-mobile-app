@@ -634,7 +634,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       equipTypesAndManufacturers = await getManfAndEquipTypesFromDb();
     // }
     const modalsResponse = await getEquipmentModelNumers(EQUIPMENTMODELS);
-
+console.log(modalsResponse,'modalsResponse')
     if (Array.isArray(modalsResponse) && modalsResponse.length > 0) {
       setEquipModels(modalsResponse);
       setBackupEquipModels(modalsResponse);

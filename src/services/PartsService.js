@@ -50,6 +50,39 @@ const {
 };
 
 
+
+export const getSerialPartsDataAync = async (SerialPartsObj) => {
+
+  const network = await InternetConnectionCheck();
+        const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+  const query = SerialPartsObj?.part_number ? SerialPartsObj?.part_number : '' 
+  try {
+    if (network) {
+      const token = await getUserFromStorageAsync(TOKEN);
+
+      const response = await fetch(
+        Environment.middleWareUrl + `/PartsAndLabour/Get/Part/Serial?partNumber=${query}&whsCode=${wareHouseCode}`,
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch serialparts');
+      }
+      const resJson = await response.json();
+      return resJson;
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+
 export const addPartToCartApi = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);

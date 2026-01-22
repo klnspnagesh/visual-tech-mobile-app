@@ -9,14 +9,26 @@ import { FontsFamily, JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item   }) => {
+const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item,   }) => {
+  
+
+
+
+  const onAddPress = (item) => {
+    // if (item?.cost_method === "4") {
+    //   handleSerialAddPress(item);   // Call special API
+    // } else {
+    // }
+    handleAddPress(item);          // Normal add
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.floatingContainer}>
 
           {value === 0 ? (
             <Pressable
-                onPress={()=>handleAddPress(item)}
+   onPress={()=>onAddPress(item)} 
                 style={styles.animatedWrapper}>
               <Icon name="add" size={35} color={Colors.white}  />
             </Pressable>

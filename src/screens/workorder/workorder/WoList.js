@@ -624,32 +624,28 @@ const [showDots, setShowDots] = React.useState(false);
                     ))}
                   </View>
                 </ScrollView>
-                 {!expanded && showDots && (
-                                      <View
-                                        style={{
-                                          justifyContent: 'flex-end',
-                                          alignItems: 'flex-end',
-                                          paddingHorizontal: 10,
-                                          alignSelf: 'flex-end',
-                                        }}
-                                      >
-                                        <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
-                                      </View>
-                                    )}
-                                    {expanded && (
-                                      <Pressable
-                                        hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-                                        onPress={() => setExpanded(false)}
-                                        style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                                      >
-                                        <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                      </Pressable>
-                                    )}
+                  {!expanded && showDots && (
+                    <Pressable onPress={() => setExpanded(true)}
+                      hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                      style={Workorderstyles.iconHorizontal}
+                    >
+                      <Icon name="ellipsis-horizontal" size={18} color="#555" />
+                    </Pressable>
+                  )}
+                  {expanded && (
+                    <Pressable
+                      hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                      onPress={() => setExpanded(false)}
+                      style={{ alignSelf: 'flex-end', marginTop: 5, marginRight: 10 }}
+                    >
+                      <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                    </Pressable>
+                  )}
                </View>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <Pressable
-                   hitSlop={{top: 10, bottom: 10, left: 10, right: 0}}
+                   hitSlop={{top: 0, bottom: 10, left: 10, right: 0}}
                     onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
@@ -713,7 +709,7 @@ const [showDots, setShowDots] = React.useState(false);
                     </View>
                   </Pressable>
                   <Pressable
-                    hitSlop={{top: 10, bottom: 10, left: 0, right: 0}}
+                    hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
                     onPress={() => {
                       SubNavigation({
                         to: EQUIPMENT,
@@ -755,7 +751,7 @@ const [showDots, setShowDots] = React.useState(false);
                   </Pressable>
 
                   <Pressable
-                    hitSlop={{top: 10, bottom: 10, left: 0, right: 0}}
+                    hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
                     onPress={() => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,

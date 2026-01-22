@@ -6,32 +6,46 @@ import {
   FlatList,
   Animated,
   Easing,
-  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, FlexProps, FontsFamily, JustifyContentProps, SearchDimensions } from '../../utils/Values';
+import {
+  alignProps,
+  FlexProps,
+  FontsFamily,
+  JustifyContentProps,
+  SearchDimensions,
+} from '../../utils/Values';
 import PartsCatalogCard from './PartsCatalogCard';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
-import { deletePartApi, getPartsDataAync } from '../../services/PartsService';
+import {
+  deletePartApi,
+  getPartsDataAync,
+  getSerialPartsDataAync,
+} from '../../services/PartsService';
 import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const PartsScreen = ({ navigation, route }) => {
-  const {cartCounter, setCartCounter, handleBulkDataCartCounter} = useTabData()
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter } =
+    useTabData();
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
- const [partDelLoader, setPartDelLoader] = useState(false);
-   const [partslogo, setPartslogo] = useState('');
+  const [partDelLoader, setPartDelLoader] = useState(false);
+  const [partslogo, setPartslogo] = useState('');
 
+  const calledSet = useRef(new Set());
   const rotateAnim = useRef(new Animated.Value(0)).current;
 
+
+
+  // ROTATION
   const startRotation = () => {
     Animated.loop(
       Animated.timing(rotateAnim, {
@@ -39,7 +53,7 @@ const PartsScreen = ({ navigation, route }) => {
         duration: 1200,
         easing: Easing.linear,
         useNativeDriver: true,
-      })
+      }),
     ).start();
   };
 
@@ -48,75 +62,142 @@ const PartsScreen = ({ navigation, route }) => {
     rotateAnim.setValue(0);
   };
 
+  // PREPOPULATE CART
+  const prepopulateCart = (apiData) => {
+    const bulkCart = apiData.reduce((acc, item) => {
+      acc[item.part_number] = {
+        count: item.line_item_count || 0,
+        description: item.description || '',
+        isChange: false,
+      };
+      return acc;
+    }, {});
+    handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
+  };
 
-const prepopulateCart = (apiData) => {
-  // Create an object with the required shape
-  const bulkCart = apiData.reduce((acc, item) => {
-    acc[item.part_number] = {
-      count: item.line_item_count || 0,
-      description: item.description || "",
-      // optional: other fields if needed
-      isChange: false
-    };
-    return acc;
-  }, {});
+  //-------------------------
+  // MAIN PARTS API
+  //-------------------------
+  const getPartsList = useCallback(async (searchText = '') => {
+    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+    const partLogo = await getUserFromStorageAsync('companyLogo');
+    setPartslogo(partLogo);
 
-  // Dispatch a single action to update the reducer
-  handleBulkDataCartCounter({type:"BULK_DATA",data:bulkCart})
-};
-
-  const getPartsList = useCallback(async (searchText='') => {
-      const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-        const partLogo = await getUserFromStorageAsync('companyLogo')
-           setPartslogo(partLogo);
-    const PartsObj ={
+    const PartsObj = {
       itemNo: searchText,
-      whsCode:wareHouseCode,
-      wono :route?.params?.sono,
-      reference_id :route?.params?.sono,
-      reference_type:notesTagsTypes.work_order
-    }
+      whsCode: wareHouseCode,
+      wono: route?.params?.sono,
+      reference_id: route?.params?.sono,
+      reference_type: notesTagsTypes.work_order,
+    };
+
     try {
       setLoading(true);
       startRotation();
+
       const res = await getPartsDataAync(PartsObj);
-      const filteredArray = res.filter(item =>
-  item.manufacturer_code?.trim() !== '' &&
-  item.manufacturer_description?.trim() !== ''
-);
-      await handleCartResponse(filteredArray)
+
+      const filteredArray = res.filter(
+        (item) =>
+          item.manufacturer_code?.trim() !== '' &&
+          item.manufacturer_description?.trim() !== '',
+      );
+
+      handleCartResponse(filteredArray);
     } catch (error) {
+      console.log('Error:', error);
     } finally {
       setLoading(false);
       stopRotation();
     }
   }, []);
 
-  const handleCartResponse =(res) =>{
- if(res?.length > 0) {
-        setFilteredData(res);
-        prepopulateCart(res);
-      } else {
-        setFilteredData([]);
-        handleBulkDataCartCounter({type:"RESET_CART"})
-      }
-  }
+  //-------------------------
+  // DO NOT MODIFY THIS
+  //-------------------------
+  const handleCartResponse = (res) => {
+    if (res?.length > 0) {
+      setFilteredData(res);
+      calledSet.current = new Set();
+      prepopulateCart(res);
+    } else {
+      setFilteredData([]);
+      handleBulkDataCartCounter({ type: 'RESET_CART' });
+    }
+  };
 
-
+  //-------------------------
+  // SEARCH TRIGGER
+  //-------------------------
   useEffect(() => {
-    
     const handler = setTimeout(() => {
       getPartsList(search);
     }, 1000);
- 
-    return () => {
-      clearTimeout(handler);
-    };
+    return () => clearTimeout(handler);
   }, [search]);
 
-  // Simple search text update without API call
-  const searchFilterFunction = (text) => {
-    setSearch(text);
+  const searchFilterFunction = (text) => setSearch(text);
+
+  //-------------------------
+  // CART ACTIONS
+  //-------------------------
+  const handleIncrement = (item) =>
+    setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true });
+
+  const handleDecrement = (item) =>
+    cartCounter[item.part_number]?.count === 1
+      ? handleDelete(item)
+      : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true });
+
+  const handleDelete = async (item) => {
+    const delObj = {
+      wono: route?.params.sono,
+      itemNo: item.part_number,
+      reference_id: route?.params.sono,
+      reference_type: notesTagsTypes.work_order,
+    };
+
+    const deleteApiObj = await deletePartApi(delObj);
+    if (deleteApiObj) {
+      setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
+    }
+  };
+
+  const handleAddPress = (item) =>
+    setCartCounter({
+      part_number: item.part_number,
+      operation: 'ADD',
+      description: item.description,
+      isChange: true,
+    });
+
+  const handleManualChange = (item, inputValue) => {
+    if (inputValue === '' || inputValue === '0') {
+      return setCartCounter({
+        part_number: item.part_number,
+        operation: 'INPUT',
+        quantity: 0,
+        isChange: true,
+      });
+    }
+
+    const num = parseInt(inputValue, 10);
+    if (!isNaN(num) && num > 0) {
+      setCartCounter({
+        part_number: item.part_number,
+        operation: 'INPUT',
+        quantity: num,
+        isChange: true,
+      });
+    }
+  };
+
+  // BARCODE
+  const handleBarcodeValue = (barcode) => setSearch(barcode);
+
+  const handleBarcodeScanned = async (barcode) => {
+    getPartsList(barcode);
+    handleBarcodeValue(barcode);
   };
 
   const spin = rotateAnim.interpolate({
@@ -124,75 +205,17 @@ const prepopulateCart = (apiData) => {
     outputRange: ['0deg', '360deg'],
   });
 
-// 🔹 Increment
-const handleIncrement = useCallback((item) => {
-  setCartCounter({part_number: item?.part_number, operation: "INC", isChange:true })
-},[cartCounter]);
-
-// 🔹 Decrement
-const handleDecrement = useCallback((item) => {
-  if(cartCounter[item?.part_number]?.["count"] === 1) {
-    handleDelete(item)
-  } else {
-      setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
-    }
-},[cartCounter]);
-
-
-const handleDelete = useCallback(async(item) => {
-      const delObj = {
-        wono: route?.params.sono,
-        itemNo:item?.part_number,
-        reference_id: route?.params.sono,
-        reference_type:notesTagsTypes.work_order,
-      }
-
-      const deleteApiObj = await deletePartApi(delObj)
-      if(Boolean(deleteApiObj)){
-        setCartCounter({part_number: item?.part_number, operation: "REMOVE", })
-      }
- 
-},[cartCounter]);
-
-  const handleAddPress = useCallback((item) => {
-      setCartCounter({part_number: item?.part_number, operation: "ADD", description:item?.description,isChange:true })
-},[cartCounter]);
-
-  // 🔹 Manual input handler
-  const handleManualChange = useCallback((item, inputValue) => {
-   
-    // If cleared or zero → collapse back
-    if (inputValue === '' || inputValue === '0') {
-       setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:0,isChange:true })
-      return;
-    }
-
-    const num = Number.parseInt(inputValue, 10);
-    if (!Number.isNaN(num) && num > 0) {
-       setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:num,isChange:true })
-    }
-  },[cartCounter]);
-
-
-
-
-    const handleBarcodeValue = (barcode) => {
-    setSearch(barcode);
-}
-  const handleBarcodeScanned = useCallback(async(barcode) => {
-      getPartsList(barcode);
-     handleBarcodeValue(barcode);
-  }, []);
-
   return (
     <View style={styles.container}>
-      <DynamicScreenHeader navigation={navigation} headerTitle={'Parts Catalog'}
-  onBarcodeScanned={handleBarcodeScanned}
-  
-  />
+      <DynamicScreenHeader
+        navigation={navigation}
+        headerTitle={'Parts Catalog'}
+        onBarcodeScanned={handleBarcodeScanned}
+      />
+
       <View style={styles.searchView}>
         <Search
-          onChangeText={text => searchFilterFunction(text)}
+          onChangeText={searchFilterFunction}
           value={search}
           placeholder={Strings.CatalogSearch}
           borderWidth={1}
@@ -211,41 +234,43 @@ const handleDelete = useCallback(async(item) => {
       {Loading ? (
         <View style={styles.loaderContainer}>
           <Animated.View style={{ transform: [{ rotate: spin }] }}>
-            <Icon name="settings-sharp" size={55}  color={Colors.blue7}/>
+            <Icon name="settings-sharp" size={55} color={Colors.blue7} />
           </Animated.View>
           <Text style={styles.loaderText}>Loading Parts...</Text>
         </View>
       ) : (
         <FlatList
           data={filteredData}
-          keyExtractor={(item, index) =>
-            item?.id?.toString() || index.toString()
+          extraData={filteredData}
+          removeClippedSubviews={false}
+          keyExtractor={(_, index) =>
+             index.toString()
           }
-          keyboardShouldPersistTaps={"always"}
+          keyboardShouldPersistTaps="always"
           automaticallyAdjustKeyboardInsets={true}
-          renderItem={({ item }) => (
+          renderItem={({ item }) => {
+            return (
             <PartsCatalogCard
-
               product={item}
               handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
               handleDelete={handleDelete}
               handleIncrement={handleIncrement}
               handleManualChange={handleManualChange}
-              value={cartCounter[item.part_number]?.["count"] || 0}
-               partDelLoader={partDelLoader}
+              value={cartCounter[item.part_number]?.['count'] || 0}
+              partDelLoader={partDelLoader}
               setPartDelLoader={setPartDelLoader}
-               partslogo = {partslogo}
+              partslogo={partslogo}
+              
             />
-          )}
-          contentContainerStyle={styles.contantStyle}
+          )}}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <Text style={styles.emptyText}>No parts available</Text>
           }
         />
       )}
-      
+
       {filterModal && (
         <PartsFilterModal
           filterModal={filterModal}
@@ -259,14 +284,11 @@ const handleDelete = useCallback(async(item) => {
 export default PartsScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
+  container: { flex: 1, backgroundColor: '#fff' },
   loaderContainer: {
     flex: 1,
-    justifyContent:JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   loaderText: {
     marginTop: 12,
@@ -281,18 +303,11 @@ const styles = StyleSheet.create({
     color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
-  searchView:{
-     marginTop: 6,
-     flexDirection:FlexProps.DIRECTIONROW, 
-     paddingHorizontal: 7 
+  searchView: {
+    marginTop: 6,
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 7,
   },
-  filterView:{ 
-    height: 42, 
-    width: '10%',
-    flex: 1, 
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.SELFCENTER
-  }, 
   contantStyle: {
     marginTop: 10,
     width: '98%',
@@ -304,29 +319,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     height: 42,
     marginTop: 2,
-  },
-  searchIcon:{justifyContent:'center',alignItems:'center'},
-  barcodeContainer: {
-    padding: 12,
-    backgroundColor: Colors.blue7,
-    marginHorizontal: 10,
-    borderRadius: 8,
-    marginTop: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  barcodeLabel: {
-    color: Colors.white,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  barcodeValue: {
-    color: Colors.white,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
   },
 });

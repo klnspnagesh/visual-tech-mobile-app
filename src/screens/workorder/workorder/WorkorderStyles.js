@@ -550,6 +550,12 @@ const Workorderstyles = StyleSheet.create({
     right: '26.88%',
   },
   mBordView: {flexDirection: FlexProps.DIRECTIONROW},
+  iconHorizontal: {
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    paddingHorizontal: 10,
+    alignSelf: 'flex-end',
+  }
 });
 
 export default Workorderstyles;

@@ -31,7 +31,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [messageModalActions, setmessageModalActions] = useState({});
-      const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
+  const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
   
 
 
