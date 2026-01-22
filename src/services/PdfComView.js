@@ -1560,6 +1560,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   const handlePdfSave = async () => {
     await readerRef.current?.save();
+    saveDocument();
   }
 
   if (!isInitialized || !filedPath) {
@@ -1587,7 +1588,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
         ref={readerRef}
         document={filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`}
         onPageChanged={onPageChanged}
-        saveDocument={saveDocument}
         configuration={config}
         style={{flex: 1}}
         onError={error => console.error('Error loading PDF:', error)}
