@@ -40,6 +40,7 @@ const PartsCatalogCard = ({
   partslogo,
   // handleSerialAddPress,
   onBarcodeScanned,
+  index
 }) => {
   console.log(product,'aksdjaksj')
   const [wareHouseCode, setWareHouseCode] = useState(null);
@@ -80,24 +81,21 @@ const PartsCatalogCard = ({
     });
   }, [navigation, product]);
 
-  useEffect(() => {
-    const fetchWarehouseCode = async () => {
-      if (product.cost_method == "4") {
-        const res = await getSerialPartsDataAync(product);
-        setSerialsData(res)
-      }
-      try {
-        const code = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-        setWareHouseCode(code);
-      } catch (error) {
-        console.log('Error fetching warehouse code', error);
-      }
-    };
-
-
-
-    fetchWarehouseCode();
-  }, []);
+  // useEffect(() => {
+  //   const fetchWarehouseCode = async () => {
+  //     if (product.cost_method == "4") {
+  //       const res = await getSerialPartsDataAync(product);
+  //       setSerialsData(res)
+  //     }
+  //     try {
+  //       const code = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+  //       setWareHouseCode(code);
+  //     } catch (error) {
+  //       console.log('Error fetching warehouse code', error);
+  //     }
+  //   };
+  //   fetchWarehouseCode();
+  // }, []);
 
   const onDeletePress = (item) => {
     setDeleteItem(item);
@@ -110,12 +108,13 @@ const PartsCatalogCard = ({
   };
 
   const handleBarcodeScanned = (barcode) => {
+    console.log(barcode,'barcodev')
     setCode(barcode)
     
     setBarcodeScannerVisible(false);
-    // if (onBarcodeScanned) {
-    //   onBarcodeScanned(barcode);
-    // }
+    if (onBarcodeScanned) {
+      onBarcodeScanned(barcode);
+    }
   };
 
   const handleCloseScanner = () => {
@@ -134,6 +133,15 @@ const PartsCatalogCard = ({
     }
   };
 
+
+  const handleSerialSelected = (serialId) => {
+  console.log("Selected Serial:", serialId);
+  // Increase cart quantity by 1
+  handleIncrement(product);
+  // OPTIONAL: you can store the selected serials if required
+  // setSelectedSerials(prev => [...prev, serialId]);
+};
+
   const price =
     product?.line_item_count === value
       ? product?.extended_price
@@ -141,13 +149,26 @@ const PartsCatalogCard = ({
 
   return (
     <Pressable
-      onPress={handlePartsDetails}
+      // onPress={handlePartsDetails}
       activeOpacity={0.9}
-      style={styles.touchContainer}
+      style={{  
+        borderWidth: 1.5,
+    borderColor: "#ccc",
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    backgroundColor: "#fff",
+    padding: 12,
+    marginHorizontal: 10,
+    borderBottomWidth: product.cost_method != "4" ? 1.5 :0,
+    borderBottomStartRadius:  product.cost_method != "4" ? 8 : 0,
+    borderBottomEndRadius: product.cost_method != "4"? 8 : 0,
+    marginTop: 10,
+    }}
     >
       <View style={styles.card}>
 
         {/* ✅ CAMERA ICON TOP RIGHT */}
+        {product?.cost_method === "4" &&
         <View style={styles.cameraIconWrapper}>
           <Pressable  onPress={handleBarcodeScan}>
             <BarCodeIcon
@@ -157,6 +178,7 @@ const PartsCatalogCard = ({
             />
           </Pressable>
         </View>
+}
 
         {/* TOP ROW : IMAGE + DETAILS */}
         <View style={{ flexDirection: 'row' }}>
@@ -218,6 +240,7 @@ const PartsCatalogCard = ({
                 handleManualChange={handleManualChange}
                 item={product}
                 value={value}
+                disable={String(product?.cost_method) === "4"}
               />
 
               {partsDeleteModal && (
@@ -245,11 +268,18 @@ const PartsCatalogCard = ({
         </View>
 
         {/* SERIAL CATALOG CARD */}
-        {product?.cost_method === "4" && (
-          <View style={{ marginTop: 10 }}>
-            <SerialCatalogCard serialsData={serialsData}  barcode={code}/>
-          </View>
-        )}
+        {/* {product?.cost_method === "4" &&
+          Array.isArray(product?.data) &&
+          product.data.length > 0 && (
+            <View style={{ marginTop: 10 }}>
+              <SerialCatalogCard
+                serialsData={product?.data}
+                barcode={code}
+                onSerialSelect={handleSerialSelected}
+              />
+            </View>
+          )} */}
+
       </View>
     </Pressable>
   );
@@ -260,13 +290,14 @@ export default memo(PartsCatalogCard, (prev, next) => prev.value === next.value)
 const styles = StyleSheet.create({
   touchContainer: {
     marginVertical: 5,
+    marginHorizontal: 8,
   },
   card: {
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1.5,
-    borderColor: Colors.tochableColor,
-    backgroundColor: Colors.white,
+    // borderRadius: 10,
+    // padding: 10,
+    // borderWidth: 1.5,
+    // borderColor: Colors.tochableColor,
+    // backgroundColor: Colors.white,
   },
 
   /* ✅ CAMERA ICON STYLE */
@@ -279,9 +310,9 @@ const styles = StyleSheet.create({
   },
 
   imageContainer: {
-    width: 100,
+    // width: 100,
     alignItems: 'center',
-    marginRight: 10,
+    // marginRight: 10,
     justifyContent: 'center',
   },
   content: {
@@ -290,6 +321,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
+    width:'70%'
   },
   subtitle: {
     color: '#666',

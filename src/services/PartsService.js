@@ -12,7 +12,6 @@ import { getUserFromStorageAsync } from './LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
 
 export const getPartsDataAync = async (PartsObj) => {
-
 const {
   itemNo,           // default to empty string if undefined
   whsCode,
@@ -20,6 +19,7 @@ const {
   reference_id,
   reference_type
 } = PartsObj;
+console.log(PartsObj,'PartsObjPartsObj')
 
   const network = await InternetConnectionCheck();
   const query = itemNo ? `&itemNo=${itemNo}` : '' 
@@ -39,9 +39,10 @@ const {
         },
       );
       if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
+        throw new Error('Failed to fetch parts');
       }
       const resJson = await response.json();
+      console.log(resJson,'resJsonresJsonresJson')
       return resJson;
     }
   } catch (error) {
@@ -84,6 +85,7 @@ export const getSerialPartsDataAync = async (SerialPartsObj) => {
 
 
 export const addPartToCartApi = async inpObj => {
+  console.log(inpObj,'inpObjinpObjinpObj')
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -103,7 +105,7 @@ export const addPartToCartApi = async inpObj => {
     // Read raw response
     const rawText = await response.text();
 
-
+    console.log(rawText,'rawTextrawTextrawText')
 
     // Handle no-content responses
     if (!rawText || !rawText.trim()) {

@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text,View,Pressable} from 'react-native'
+import { Dimensions, StyleSheet, Text,View,Pressable, Alert} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
@@ -6,6 +6,7 @@ import ArrowIcon from '../assets/Images/arrow.svg';
 import ShareIcon from '../assets/Images/share.svg';
 import BarCodeIcon from '../assets/Images/Qr_code.svg';
 import CartIcon from '../assets/Images/Cart.svg';
+import SaveIcon from '../assets/Images/save.svg';
 import { useFontSize } from './FontSizeContext';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import {  Badge } from 'react-native-paper';
@@ -48,28 +49,28 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
 );
 
 const saveTimerRef = useRef(null);
-useEffect(() => {
-  const cartValues = Object.values(cartCounter || {});
-  const hasChange = cartValues.some(item => item?.isChange);
+// useEffect(() => {
+//   const cartValues = Object.values(cartCounter || {});
+//   const hasChange = cartValues.some(item => item?.isChange);
 
-  if (!hasChange) return;
+//   if (!hasChange) return;
 
-  // 🔁 reset debounce
-  if (saveTimerRef.current) {
-    clearTimeout(saveTimerRef.current);
-  }
+//   // 🔁 reset debounce
+//   if (saveTimerRef.current) {
+//     clearTimeout(saveTimerRef.current);
+//   }
 
-  saveTimerRef.current = setTimeout(() => {
-    setLoading(true)
-    handleSave();
-  }, 1000);
+//   saveTimerRef.current = setTimeout(() => {
+//     setLoading(true)
+//     handleSave();
+//   }, 1000);
 
-  return () => {
-    if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current);
-    }
-  };
-}, [cartCounter]);
+//   return () => {
+//     if (saveTimerRef.current) {
+//       clearTimeout(saveTimerRef.current);
+//     }
+//   };
+// }, [cartCounter]);
 
 
  const handleSave = async () => {
@@ -98,7 +99,7 @@ useEffect(() => {
         ? String(route?.params?.interfacenumber)
         : "",
     };
-
+console.log('apiCommonData', apiCommonData);
     // ✅ Build array
     const payload = Object.entries(cartCounter)
       .filter(([_, item]) => item?.isChange)
@@ -111,7 +112,8 @@ useEffect(() => {
 
     // ✅ Single API call with array
     if (payload.length > 0) {
-      await addPartToCartApi(payload);
+     const mainApi = await addPartToCartApi(payload);
+     console.log('mainApi', mainApi);
     }
 
   } catch (err) {
@@ -206,7 +208,15 @@ useEffect(() => {
 
               )}
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
+              
             </Pressable>
+            <Pressable onPress={handleSave}>
+            <View style={styles.padding8}>
+                 <SaveIcon width={iconSizeValue} height={iconSizeValue}/>
+            </View>
+            </Pressable>
+
+          
         </View>
           <ShowMessageModal
           handleMessageModal={closeMessageModal}
@@ -272,7 +282,7 @@ cartBadgeText: {
   textAlign: 'center',
 },
 padding8: {
-    padding: 8,
+    padding: 5,
     marginRight:5
 },
 badgeStyle:{

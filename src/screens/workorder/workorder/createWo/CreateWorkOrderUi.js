@@ -2402,7 +2402,7 @@ const handleZipBasedcityStateSelect = async (item) => {
         <View style={CreateWoUiStyles.mainView}>
           <Pressable
             testID='createWoBackArrow'
-            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
             <View

@@ -120,6 +120,7 @@ const prepopulateCart = (apiData) => {
 
     try {
       const res = await getRegistryDataAync(PartsObj);
+      console.log(res,'resresres')
       await handleCartResponse(res)
     } catch (error) {
     }

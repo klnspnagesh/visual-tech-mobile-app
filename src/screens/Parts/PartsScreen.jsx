@@ -6,6 +6,7 @@ import {
   FlatList,
   Animated,
   Easing,
+  SectionList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Search from '../workorder/search/Search';
@@ -29,6 +30,126 @@ import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import SerialCatalogCard from './SerialCatalogCard';
+const mockData = [
+  {
+    "part_number": "007413F",
+    "description": "LEFT HAND BLOWER ASSEMBLY 992-2342 KIT",
+    "unit_price": 0,
+    "net_price": null,
+    "estimated_price": null,
+    "extended_price": null,
+    "data": [
+      { "serialNo": "SN-10001", "isChecked": true },
+      { "serialNo": "SN-10002", "isChecked": false },
+      { "serialNo": "SN-10003", "isChecked": false },
+      { "serialNo": "SN-10004", "isChecked": true },
+      { "serialNo": "SN-10005", "isChecked": false },
+      { "serialNo": "SN-10006", "isChecked": false }
+    ],
+    "cost": null,
+    "cost_method": "4",
+    "quantity_on_hand": 2,
+    "line_item_count": 0,
+    "manufacturer_code": "RAYPAK",
+    "manufacturer_description": "BOILERS",
+    "interface_number": null,
+    "line_item_id": null
+  },
+
+  {
+    "part_number": "008512X",
+    "description": "CONDENSER FAN MOTOR",
+    "unit_price": 120.5,
+    "net_price": 110.2,
+    "estimated_price": null,
+    "extended_price": null,
+    "data": [
+      { "serialNo": "SN-20001", "isChecked": false },
+      { "serialNo": "SN-20002", "isChecked": true },
+      { "serialNo": "SN-20003", "isChecked": false },
+      { "serialNo": "SN-20004", "isChecked": true }
+    ],
+    "cost": null,
+    "cost_method": "2",
+    "quantity_on_hand": 5,
+    "line_item_count": 0,
+    "manufacturer_code": "DAIKIN",
+    "manufacturer_description": "DAIKIN GLOBAL AC",
+    "interface_number": null,
+    "line_item_id": null
+  },
+
+  {
+    "part_number": "009722F",
+    "description": "IGNITION CONTROL MODULE",
+    "unit_price": 89.99,
+    "net_price": 79.99,
+    "estimated_price": null,
+    "extended_price": null,
+    "data": [
+      { "serialNo": "SN-30001", "isChecked": false },
+      { "serialNo": "SN-30002", "isChecked": false },
+      { "serialNo": "SN-30003", "isChecked": true },
+      { "serialNo": "SN-30004", "isChecked": false },
+      { "serialNo": "SN-30005", "isChecked": true },
+      { "serialNo": "SN-30006", "isChecked": false }
+    ],
+    "cost": null,
+    "cost_method": "2",
+    "quantity_on_hand": 3,
+    "line_item_count": 0,
+    "manufacturer_code": "RAYPAK",
+    "manufacturer_description": "BOILERS",
+    "interface_number": null,
+    "line_item_id": null
+  },
+
+  {
+    "part_number": "010223M",
+    "description": "WATER PUMP ASSEMBLY",
+    "unit_price": 258.75,
+    "net_price": 240.0,
+    "estimated_price": null,
+    "extended_price": null,
+    "data": [
+      { "serialNo": "SN-40001", "isChecked": false },
+      { "serialNo": "SN-40002", "isChecked": true },
+      { "serialNo": "SN-40003", "isChecked": false }
+    ],
+    "cost": null,
+    "cost_method": "2",
+    "quantity_on_hand": 6,
+    "line_item_count": 0,
+    "manufacturer_code": "TACO",
+    "manufacturer_description": "TACO PUMPS",
+    "interface_number": null,
+    "line_item_id": null
+  },
+
+  {
+    "part_number": "011845X",
+    "description": "HEAT EXCHANGER COIL KIT",
+    "unit_price": 410.0,
+    "net_price": 398.0,
+    "estimated_price": null,
+    "extended_price": null,
+    "data": [
+      { "serialNo": "SN-50001", "isChecked": true },
+      { "serialNo": "SN-50002", "isChecked": false },
+      { "serialNo": "SN-50003", "isChecked": false },
+      { "serialNo": "SN-50004", "isChecked": true }
+    ],
+    "cost": null,
+    "cost_method": "4",
+    "quantity_on_hand": 1,
+    "line_item_count": 0,
+    "manufacturer_code": "YORK",
+    "manufacturer_description": "YORK",
+    "interface_number": null,
+    "line_item_id": null
+  }
+]
 
 const PartsScreen = ({ navigation, route }) => {
   const { cartCounter, setCartCounter, handleBulkDataCartCounter } =
@@ -79,6 +200,8 @@ const PartsScreen = ({ navigation, route }) => {
   // MAIN PARTS API
   //-------------------------
   const getPartsList = useCallback(async (searchText = '') => {
+        // setLoading(false);
+    // return
     const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
     const partLogo = await getUserFromStorageAsync('companyLogo');
     setPartslogo(partLogo);
@@ -96,8 +219,10 @@ const PartsScreen = ({ navigation, route }) => {
       startRotation();
 
       const res = await getPartsDataAync(PartsObj);
+console.log(res,'resresasdasresres')
 
-      const filteredArray = res.filter(
+  // const cleaned = res.filter(item => Array.isArray(item?.data));
+      const filteredArray = res?.filter(
         (item) =>
           item.manufacturer_code?.trim() !== '' &&
           item.manufacturer_description?.trim() !== '',
@@ -239,18 +364,15 @@ const PartsScreen = ({ navigation, route }) => {
           <Text style={styles.loaderText}>Loading Parts...</Text>
         </View>
       ) : (
-        <FlatList
-          data={filteredData}
-          extraData={filteredData}
-          removeClippedSubviews={false}
-          keyExtractor={(_, index) =>
-             index.toString()
-          }
-          keyboardShouldPersistTaps="always"
-          automaticallyAdjustKeyboardInsets={true}
-          renderItem={({ item }) => {
-            return (
-            <PartsCatalogCard
+       
+        <SectionList
+        sections={filteredData}
+        // ItemSeparatorComponent={()=><View style={{height:2}}/>}
+          // SectionSeparatorComponent={() => <View style={{ height: 15 }} />}
+          // stickySectionHeadersEnabled
+        renderSectionHeader={({section:item})=>{
+          return (
+             <PartsCatalogCard
               product={item}
               handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
@@ -263,11 +385,31 @@ const PartsScreen = ({ navigation, route }) => {
               partslogo={partslogo}
               
             />
-          )}}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>No parts available</Text>
-          }
+          )
+        }}
+        renderItem={({item,section, index})=> {
+          if(section.cost_method === "4"){
+          return (
+            <View style={{
+              borderColor: "#ccc",
+              borderLeftWidth: 1.5,
+              borderRightWidth: 1.5,
+              borderBottomWidth: index === section?.data?.length - 1 ? 1.5 : 0,
+              borderBottomEndRadius: index === section?.data?.length - 1 ? 8 : 0,
+              borderBottomStartRadius: index === section?.data?.length - 1 ? 8 : 0,
+              borderTopWidth: 0,  // connects smoothly to header
+              paddingHorizontal: 16,
+              marginHorizontal: 10,
+            }}>
+              <SerialCatalogCard
+                item={item}
+                isLastItem={index === section?.data?.length -1}
+                // barcode={code}
+                // onSerialSelect={handleSerialSelected}
+              />
+            </View>
+          )
+        }}}
         />
       )}
 

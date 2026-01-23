@@ -23,7 +23,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 const PartsDetails = ({ navigation, route }) => {
   const partDetails = route?.params || {};
   const {cartCounter} = useTabData();
- 
+ console.log(partDetails,'partDetailspartDetails')
   const { width, height } = useWindowDimensions();
   const isSmallScreen = width < 375;
   const isLandscape = width > height;
@@ -65,7 +65,7 @@ const PartsDetails = ({ navigation, route }) => {
           <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
             Product Information
           </Text>
- 
+
           {[
             { label: 'Part Number', value: partDetails?.part_number },
             { label: 'Description', value: partDetails?.description },
@@ -74,12 +74,12 @@ const PartsDetails = ({ navigation, route }) => {
               label: 'Manufacturer Description',
               value: partDetails?.manufacturer_description,
             },
-             { label:'Unit Price', value: `US$${partDetails?.unit_price ?? 0}` },
-            { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
-            {
-              label: 'Extended Price',
-              value: `US$${extendedPrice}`,
-            },
+            //  { label:'Unit Price', value: `US$${partDetails?.unit_price ?? 0}` },
+            // { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
+            // {
+            //   label: 'Extended Price',
+            //   value: `US$${extendedPrice}`,
+            // },
             {
               label: 'Quantity On Hand',
               value: `${partDetails?.quantity_on_hand ?? 0} in Stock`,

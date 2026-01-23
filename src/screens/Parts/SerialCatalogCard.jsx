@@ -1,109 +1,81 @@
-import React, { useState } from "react";
-import { SafeAreaView, StyleSheet, View, Text, Pressable, Alert } from "react-native";
+import React from "react";
+import { StyleSheet, View, Text, Pressable } from "react-native";
 import Colors from "../../utils/Colors";
+import { Checkbox } from 'react-native-paper';
 
-export default function SerialCatalogCard(serialsData, barcode) {
-  const [checked, setChecked] = useState({});
-  
-
-  const toggleCheckbox = (id) => {
-    setChecked((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
+export default function SerialCatalogCard({ item, isChecked, onCheckboxPress,isLastItem }) {
+const [checked, setChecked] = React.useState(false);
   return (
-    <SafeAreaView style={styles.container}>
-      <Pressable style={styles.card}>
-
-        {serialsData?.serialsData?.map((item, index) => {
-           const isChecked = checked[item?.serial_id] || item?.serial_number === barcode || false;
-          
-          return (
             <View
-               key={item?.serial_id}
               style={[
-                styles.rowContainer,
-                index !== serialsData.length - 1 && styles.bottomBorder,
+                !isLastItem && styles.bottomBorder,
               ]}
             >
               <View style={styles.row}>
                 <View style={styles.content}>
-                  <Text style={styles.title}>{item?.serial_number} - {item?.serial_id}</Text>
-
+                  <Text style={styles.title}>
+                    {item.serialNo}
+                  </Text>
                 </View>
 
-                {/* Checkbox */}
-                <Pressable
-                  onPress={() => {console.log(item);toggleCheckbox(item?.serial_id)}}
+                {/* <Pressable
+                  onPress={()=> onSerialSelect(item)}
                   style={[
                     styles.checkbox,
-                    isChecked && styles.checkboxChecked,
+                     styles.checkboxChecked,
                   ]}
                 >
-                  {isChecked && <Text style={styles.tick}>✓</Text>}
-                </Pressable>
+                  <Text style={styles.tick}>✓</Text>
+                </Pressable> */}
+                  <Checkbox
+                    color={Colors.blue7}
+                    uncheckedColor="#dcdcdc"
+                    status={checked ? 'checked' : 'unchecked'}
+                    onPress={onCheckboxPress}
+                  />
               </View>
             </View>
-          );
-        })}
-
-      </Pressable>
-    </SafeAreaView>
+          
+        
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    margin: 8,
+    // // margin: 8,
+    // backgroundColor: "#fff",
+    // borderRadius: 12,
+    // // padding: 5,
+    // elevation: 4,
+    // shadowColor: "#000",
+    // shadowOpacity: 0.15,
+    // shadowRadius: 5,
+    // shadowOffset: { width: 0, height: 2 },
+    
   },
-
-  // YOUR CARD → unchanged
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 5,
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
-  },
-
-  /* bottom border only */
-  rowContainer: {
-    // paddingVertical: 10,
-  },
-
+  
   bottomBorder: {
+    // borderWidth:2
     borderBottomWidth: 1,
     borderBottomColor: "#dcdcdc",
+    // borderLeftWidth: 2 ,
+    // borderRightWidth: 2 ,
+    
   },
-
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-
   content: {
     flex: 1,
-    padding:5
+    padding: 5,
   },
-
   title: {
     fontSize: 16,
     fontWeight: "700",
     color: "#222",
   },
-
-  subtitle: {
-    fontSize: 14,
-    color: "#666",
-    marginTop: 4,
-  },
-
   checkbox: {
     width: 24,
     height: 24,
@@ -114,11 +86,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fff",
   },
-
   checkboxChecked: {
     backgroundColor: Colors.blue7,
   },
-
   tick: {
     color: "#fff",
     fontSize: 16,
