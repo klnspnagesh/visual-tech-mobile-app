@@ -27,9 +27,9 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
- const [partDelLoader, setPartDelLoader] = useState(false);
-   const [partslogo, setPartslogo] = useState('');
-
+  const [partDelLoader, setPartDelLoader] = useState(false);
+  const [partslogo, setPartslogo] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
   const rotateAnim = useRef(new Animated.Value(0)).current;
 
   const startRotation = () => {
@@ -115,9 +115,25 @@ const prepopulateCart = (apiData) => {
   }, [search]);
 
   // Simple search text update without API call
-  const searchFilterFunction = (text) => {
-    setSearch(text);
-  };
+ const searchFilterFunction = (text) => {
+  setSearch(text);
+
+  if (text.trim().length === 0) {
+    setHasSearched(false);
+    setFilteredData([]);
+    return;
+  }
+
+  setHasSearched(true);
+
+  const filtered = filteredData.filter(item =>
+    item.part_name?.toLowerCase().includes(text.toLowerCase()) ||
+    item.part_number?.toLowerCase().includes(text.toLowerCase())
+  );
+
+  setFilteredData(filtered);
+};
+
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -217,7 +233,7 @@ const handleDelete = useCallback(async(item) => {
         </View>
       ) : (
         <FlatList
-          data={filteredData}
+          data={hasSearched ? filteredData : []}
           keyExtractor={(item, index) =>
             item?.id?.toString() || index.toString()
           }
@@ -225,7 +241,6 @@ const handleDelete = useCallback(async(item) => {
           automaticallyAdjustKeyboardInsets={true}
           renderItem={({ item }) => (
             <PartsCatalogCard
-
               product={item}
               handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
@@ -240,9 +255,14 @@ const handleDelete = useCallback(async(item) => {
           )}
           contentContainerStyle={styles.contantStyle}
           showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>No parts available</Text>
-          }
+         ListEmptyComponent={
+  hasSearched ? (
+    <Text style={styles.emptyText}>{Strings.NO_PARTS}</Text>
+  ) : (
+    <Text style={styles.emptyText}>{Strings.TYPE_PART_TO_SEARCH}</Text>
+  )
+}
+
         />
       )}
       
