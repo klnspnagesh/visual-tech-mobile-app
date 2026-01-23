@@ -30,8 +30,8 @@ target 'VTMAPP' do
 
   pod 'GoogleUtilities', :modular_headers => true
   pod 'react-native-sqlite-storage', :path => '../node_modules/react-native-sqlite-storage'
-  pod 'ComPDFKit', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit.podspec'
-  pod 'ComPDFKit_Tools', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit_Tools.podspec'
+  pod 'ComPDFKit', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.5.3/ComPDFKit.podspec'
+  pod 'ComPDFKit_Tools', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.5.3/ComPDFKit_Tools.podspec'
 
   use_react_native!(
     :path => config[:reactNativePath],
