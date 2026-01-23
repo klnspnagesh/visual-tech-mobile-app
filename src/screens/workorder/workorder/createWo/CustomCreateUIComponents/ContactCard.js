@@ -20,6 +20,7 @@ import CreateWoUiStyles from '../CreateWoUiStyles';
 import { getImageUri } from '../../workOrderUtils/WorkOrderUtils';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { getSponsorCountry } from '../../../../../services/LocalStorage';
+import { useFeatureFlags } from '../../../../login/pinStore';
 
 const ContactCard = ({
   item,
@@ -141,7 +142,8 @@ const handlePhoneIcon = async () => {
       return `${firstName} ${lastName}`
     }
   }
-
+const features = useFeatureFlags();
+const hasCommunications = features?.data?.packageAccess?.hasCommunications;
   return (
     <Pressable
       onPress={handleEdit}
@@ -206,7 +208,7 @@ const handlePhoneIcon = async () => {
           </View>
 
           {/* RIGHT: ICONS */}
-          {communicationEnable && (
+          {hasCommunications && (
             <View style={styles.contactIconsView}>
         {Boolean(item?.telephone?.length) && (
                 <Pressable onPress={handlePhoneIcon}>

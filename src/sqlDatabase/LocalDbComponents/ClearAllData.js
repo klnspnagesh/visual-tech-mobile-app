@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import db from "../SqliteMainDb";
-import { removePassCodePin } from "../../screens/login/pinStore";
+import { removeFeatureFlags, removePassCodePin } from "../../screens/login/pinStore";
 
 const allTables = [
     'work_order',
@@ -52,6 +52,7 @@ export const clearAsyncStorageExceptMode = async () => {
     const keysToRemove = keys.filter(key => key !== 'APP_MODE');
     await AsyncStorage.multiRemove(keysToRemove);
     await removePassCodePin();
+    await removeFeatureFlags()
   } catch (err) {
     console.error('Error clearing AsyncStorage:', err);
   }
