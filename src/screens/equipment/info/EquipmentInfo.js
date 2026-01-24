@@ -56,6 +56,11 @@ import { isTablet } from 'react-native-device-info';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { getEquipmentAddPreferencesBasedOnEquipType } from '../../../services/EquipmentServices';
+import { getEquipmentManuals } from '../../../services/AIServices';
+import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
+import { generateUuidGlobal } from '../../../services/Uuid';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Strings from '../../../utils/Strings';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -245,6 +250,74 @@ const EquipmentInfo = ({route, navigation}) => {
   useEffect(() => {
     getEquipmentMemoryBoard();
   }, []);
+
+  // Fetch and save equipment manuals when navigating from dataplate scan
+  useEffect(() => {
+    const fetchAndSaveManuals = async () => {
+      const dataplateInfo = route?.params?.dataplateInfo;
+      if (!dataplateInfo?.manufacturer || !dataplateInfo?.model) {
+        return;
+      }
+
+      console.log('Fetching manuals for:', dataplateInfo.manufacturer, dataplateInfo.model);
+
+      try {
+        const manualsResponse = await getEquipmentManuals(
+          dataplateInfo.manufacturer,
+          dataplateInfo.model
+        );
+
+        console.log('Manuals API Response:', JSON.stringify(manualsResponse, null, 2));
+
+        if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
+          const manualsToStore = [];
+
+          for (const manual of manualsResponse.data.manuals) {
+            try {
+              const manualUuid = await generateUuidGlobal();
+              const manualFileName = `${manual.manual_name || 'manual'}_${manualUuid}.pdf`;
+
+              let localFilePath = '';
+
+              if (manual.manual_link) {
+                localFilePath = await storeLocalDeviceAttachments(
+                  manualFileName,
+                  manual.manual_link,
+                );
+              }
+
+              const manualObj = {
+                id: manualUuid,
+                manual_code: manualUuid,
+                manual_name: manual.manual_name || 'Manual',
+                manual_link: manual.manual_link || '',
+                manual_url: manual.manual_url || '',
+                manufacturer_code: dataplateInfo.manufacturer,
+                file_path: localFilePath,
+                equipment_id: MathTruncHandler(data?.equipment_id),
+              };
+
+              manualsToStore.push(manualObj);
+              console.log('Manual prepared:', manualFileName);
+            } catch (manualError) {
+              console.error('Error preparing manual:', manualError);
+            }
+          }
+
+          // Store manuals in AsyncStorage for the equipment
+          if (manualsToStore.length > 0) {
+            const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${MathTruncHandler(data?.equipment_id)}`;
+            await AsyncStorage.setItem(storageKey, JSON.stringify(manualsToStore));
+            console.log('Manuals stored in AsyncStorage:', storageKey);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching manuals:', error);
+      }
+    };
+
+    fetchAndSaveManuals();
+  }, [route?.params?.dataplateInfo]);
 
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';

@@ -36,6 +36,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -53,6 +54,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [manualsArray, setmanualsArray] = React.useState([]);
+  const [aiManualsArray, setAiManualsArray] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
@@ -93,6 +95,37 @@ const EquipmentLibrary = ({ route, navigation }) => {
       }
     } catch (error) {
       Alert.alert('Error', 'Failed to fetch manual.');
+    }
+  };
+
+  const openAiManual = async (manual) => {
+    try {
+      if (manual?.file_path) {
+        // Open from local file path
+        FileViewer.open(manual.file_path)
+          .then(() => {})
+          .catch(error => {
+            console.error('Error opening manual file:', error);
+            // Fallback to base64 if file_path fails
+            if (manual?.manual_link) {
+              navigation.navigate(PDFVIEW, {
+                base64Data: manual.manual_link,
+              });
+            } else {
+              Alert.alert('Error', 'Failed to open manual.');
+            }
+          });
+      } else if (manual?.manual_link) {
+        // Open from base64
+        navigation.navigate(PDFVIEW, {
+          base64Data: manual.manual_link,
+        });
+      } else {
+        Alert.alert('Error', 'No manual content found.');
+      }
+    } catch (error) {
+      console.error('Error opening AI manual:', error);
+      Alert.alert('Error', 'Failed to open manual.');
     }
   };
 
@@ -199,9 +232,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
     setmanualsArray(eqptManuals);
   };
 
+  const loadAiManuals = async () => {
+    try {
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const storageKey = `EquipmentAIManuals_${equipmentId}`;
+      const storedManuals = await AsyncStorage.getItem(storageKey);
+      if (storedManuals) {
+        const parsedManuals = JSON.parse(storedManuals);
+        setAiManualsArray(parsedManuals);
+        console.log('AI Manuals loaded:', parsedManuals.length);
+      }
+    } catch (error) {
+      console.error('Error loading AI manuals:', error);
+    }
+  };
+
   React.useEffect(() => {
     getWoEquipmentAttachments();
     equipmentManuals();
+    loadAiManuals();
   }, [getWoEquipmentAttachments]);
 
   const NavigateToImage = (it, index) => {
@@ -313,7 +362,9 @@ const handleImageIndex = activeIndex => {
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
                     <View style={Workorderstyles.apiImage}>
-                      {galleryAttachments?.map((data, index) => (
+                      {galleryAttachments
+                        ?.filter(data => !isPdf(data?.file_type))
+                        ?.map((data, index) => (
                         <View
                           style={Workorderstyles.mediaimageLeft}
                           key={index}>
@@ -331,7 +382,7 @@ const handleImageIndex = activeIndex => {
                                     : data?.file_path,
                                 }}
                                 style={[
-                                  Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                  Workorderstyles.mediaImageStyle(iconSize),
                                   {
                                     transform: [
                                       {
@@ -354,7 +405,7 @@ const handleImageIndex = activeIndex => {
                                 key={data.id}
                                 source={require('../../../assets/Images/audio.png')}
                                 style={[
-                                  Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                  Workorderstyles.mediaImageStyle(iconSize),
                                   {
                                     transform: [
                                       {
@@ -376,11 +427,6 @@ const handleImageIndex = activeIndex => {
                               <Image
                                 source={require('../../../assets/Images/videoimage.png')}
                                 style={styles.excelandText(iconSize)}
-                              />
-                            ) : isPdf(data?.file_type) ? (
-                              <Image
-                                source={require('../../../assets/Images/pdfimg.jpg')}
-                                style={styles.pdfwordIcon(iconSize)}
                               />
                             ) : (
                               ''
@@ -438,6 +484,50 @@ const handleImageIndex = activeIndex => {
                             textDecorationLine: 'underline',
                           }}>
                           {item?.manual_name}
+                        </Text>
+                      </Pressable>
+                    ))}
+                    {aiManualsArray?.map((item, index) => (
+                      <Pressable
+                        key={`ai-manual-${index}`}
+                        onPress={() => openAiManual(item)}
+                        style={{alignItems: 'center', margin: 5}}>
+                        <Image
+                          source={require('../../../assets/Images/pdfimg.jpg')}
+                          style={{height: 60, width: 60}}
+                        />
+                        <Text
+                          style={{
+                            width: 60,
+                            textAlign: 'center',
+                            fontSize: 10,
+                            color: 'blue',
+                            textDecorationLine: 'underline',
+                          }}>
+                          {item?.manual_name || item?.fileName || 'AI Manual'}
+                        </Text>
+                      </Pressable>
+                    ))}
+                    {galleryAttachments
+                      ?.filter(data => isPdf(data?.file_type))
+                      ?.map((item, index) => (
+                      <Pressable
+                        key={`pdf-attachment-${index}`}
+                        onPress={() => showPdfFun(item)}
+                        style={{alignItems: 'center', margin: 5}}>
+                        <Image
+                          source={require('../../../assets/Images/pdfimg.jpg')}
+                          style={{height: 60, width: 60}}
+                        />
+                        <Text
+                          style={{
+                            width: 60,
+                            textAlign: 'center',
+                            fontSize: 10,
+                            color: 'blue',
+                            textDecorationLine: 'underline',
+                          }}>
+                          {item?.attachment_name || 'PDF'}
                         </Text>
                       </Pressable>
                     ))}

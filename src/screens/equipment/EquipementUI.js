@@ -83,7 +83,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
-import { uploadDataplate, getEquipmentManuals } from '../../services/AIServices';
+import { uploadDataplate } from '../../services/AIServices';
 
 const EquipementUI = ({
   data,
@@ -1248,65 +1248,16 @@ if (aiWarrantyDate) {
       };
 
       await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
+      // Save manufacturer and model for fetching manuals later on save
+      await saveUserInLocalStorageAsync(
+        JSON.stringify({ manufacturer: aiManufacturer, model: aiModelNumber }),
+        Strings.EQUIPMENT_DATAPLATE_INFO
+      );
       setTempScanAttachments([EqImageInpObj]);
-
-      // Fetch manuals for the equipment
-      const newAttachments = [EqImageInpObj];
-
-      if (aiManufacturer && aiModelNumber) {
-        const manualsResponse = await getEquipmentManuals(aiManufacturer, aiModelNumber);
-
-        if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
-          for (const manual of manualsResponse.data.manuals) {
-            const manualUuid = await generateUuidGlobal();
-            const manualFileName = `${manual.manual_name || 'manual'}_${manualUuid}.pdf`;
-
-            // Save the base64 PDF to local storage
-            let localFilePath = '';
-            let originalFilePath = '';
-
-            if (manual.manual_link) {
-              try {
-                // Store the PDF from base64
-                localFilePath = await storeLocalDeviceAttachments(
-                  manualFileName,
-                  manual.manual_link,
-                );
-                originalFilePath = await storeLocalDeviceAttachments(
-                  'original_' + manualFileName,
-                  manual.manual_link,
-                );
-              } catch (saveError) {
-                console.error('Error saving manual PDF:', saveError);
-              }
-            }
-
-            const manualObj = {
-              file_type: 'application/pdf',
-              filename: manualFileName,
-              content: manual.manual_link || '',
-              work_order_id: sono,
-              reference_id: manualUuid,
-              reference_type: notesTagsTypes.equipment,
-              uuid_uuid: manualUuid,
-              id: manualUuid,
-              thumbnail: '',
-              'thumbnail-name': manualFileName,
-              attachment_name: manualFileName,
-              file_path: localFilePath,
-              original_file_path: originalFilePath,
-              is_manual: true,
-              manual_url: manual.manual_url || '',
-              manual_name: manual.manual_name || '',
-            };
-            newAttachments.push(manualObj);
-          }
-        }
-      }
 
       setGalleryAttachments(prevAttachs => {
         if (tempScanAttachments.length > 0) {
-          const updatedAttachs = prevAttachs.map(att => {
+          return prevAttachs.map(att => {
             if (
               att.reference_type === notesTagsTypes.equipment &&
               tempScanAttachments.some(tmp => tmp.id === att.id)
@@ -1315,10 +1266,8 @@ if (aiWarrantyDate) {
             }
             return att;
           });
-          // Add manuals (skip first item which is the dataplate image already handled)
-          return [...updatedAttachs, ...newAttachments.slice(1)];
         } else {
-          return [...prevAttachs, ...newAttachments];
+          return [...prevAttachs, EqImageInpObj];
         }
       });
       await RNFS.unlink(_uri);

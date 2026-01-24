@@ -348,6 +348,8 @@ export default {
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
   EQUIPMENTIMAGE: 'EquipmentImage',
+  EQUIPMENT_DATAPLATE_INFO: 'EquipmentDataplateInfo',
+  EQUIPMENT_AI_MANUALS: 'EquipmentAIManuals',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
