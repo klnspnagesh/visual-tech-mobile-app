@@ -19,8 +19,6 @@ import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';
 import {
   EQUIPMENTMODELS,
-  GEMINI_VERSION,
-  GoogleGenerativeAI_KEY,
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
   Varaitions,
@@ -58,11 +56,6 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdownTemp';
 import RNFS from 'react-native-fs';
-import {
-  GoogleGenerativeAI,
-  HarmCategory,
-  HarmBlockThreshold,
-} from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {
   getUserFromStorageAsync,
@@ -90,6 +83,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
+import { uploadDataplate, getEquipmentManuals } from '../../services/AIServices';
 
 const EquipementUI = ({
   data,
@@ -1035,90 +1029,19 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
   const recognizeText = async (base64Image, _uri) => {
     try {
-      const safetySettings = [
-        {
-          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-          threshold: HarmBlockThreshold.BLOCK_NONE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-          threshold: HarmBlockThreshold.BLOCK_NONE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-          threshold: HarmBlockThreshold.BLOCK_NONE,
-        },
-      ];
+      const response = await uploadDataplate(base64Image, []);
 
-      const genAI = new GoogleGenerativeAI(GoogleGenerativeAI_KEY);
-      const generativeModel = genAI.getGenerativeModel({
-        model: GEMINI_VERSION,
-        safetySettings: safetySettings,
-      });
+      if (!response?.success) {
+        Alert.alert(
+          'Dataplate Scan Failed',
+          response?.error || 'Failed to process dataplate image. Please try again.'
+        );
+        eqptScanLoader(false);
+        return;
+      }
 
-      const imageData = {
-        inlineData: {
-          data: base64Image,
-          mimeType: 'image/jpg',
-        },
-      };
+      const resultObject = response.data?.text?.result || response.data;
 
-  //     const additionalFieldNames = addtionalFields
-  //       .map(
-  //         field => `{
-  //   "field_id": ${field.field_id},
-  //   "control_type": "${field.control_type}",
-  //   "name": "${field.name}",
-  //   "required": ${field.required},
-  //   "order": ${field.order},
-  //   "active": ${field.active},
-  //   "browse": ${field.browse},
-  //   "browsecheck": ${field.browsecheck},
-  //   "packcolumn": "${field.packcolumn}"
-  // }`,
-  //       )
-  //       .join(',\n');
-
-      const dynamicPrompt = `
-  Extract structured information from the equipment plate image provided.
-  
-  **Main Fields to Extract:**
-  - Type (e.g., Generator, HVAC, etc.)
-  - Model Number
-  - Serial Number
-  - Location (manufactured/installed/stored)
-  - Manufacturer
-  - Install Date
-  - Warranty Date
-  - Note (comments or additional info)
-  
-  
-  **Date Rules:**
-  - Format all dates as MM/DD/YYYY
-  - If only month/year: use MM/01/YYYY
-  - If only year: use 01/01/YYYY
-  
-  **Return format:**
-  {
-    "Type": "",
-    "Model Number": "",
-    "Serial Number": "",
-    "Location": "",
-    "Manufacturer": "",
-    "Install Date": "",
-    "Warranty Date": "",
-    "Note": "",
-  }`;
-
-      const result = await generativeModel.generateContent([
-        dynamicPrompt,
-        imageData,
-      ]);
-      const resultJsonString = result.response
-        .text()
-        .trim()
-        .replace(/^```json|```$/g, '');
-      const resultObject = JSON.parse(resultJsonString);
 
       const keysToRemove = [];
       if (resultObject['Note']?.length > 0)
@@ -1327,9 +1250,63 @@ if (aiWarrantyDate) {
       await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
       setTempScanAttachments([EqImageInpObj]);
 
+      // Fetch manuals for the equipment
+      const newAttachments = [EqImageInpObj];
+
+      if (aiManufacturer && aiModelNumber) {
+        const manualsResponse = await getEquipmentManuals(aiManufacturer, aiModelNumber);
+
+        if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
+          for (const manual of manualsResponse.data.manuals) {
+            const manualUuid = await generateUuidGlobal();
+            const manualFileName = `${manual.manual_name || 'manual'}_${manualUuid}.pdf`;
+
+            // Save the base64 PDF to local storage
+            let localFilePath = '';
+            let originalFilePath = '';
+
+            if (manual.manual_link) {
+              try {
+                // Store the PDF from base64
+                localFilePath = await storeLocalDeviceAttachments(
+                  manualFileName,
+                  manual.manual_link,
+                );
+                originalFilePath = await storeLocalDeviceAttachments(
+                  'original_' + manualFileName,
+                  manual.manual_link,
+                );
+              } catch (saveError) {
+                console.error('Error saving manual PDF:', saveError);
+              }
+            }
+
+            const manualObj = {
+              file_type: 'application/pdf',
+              filename: manualFileName,
+              content: manual.manual_link || '',
+              work_order_id: sono,
+              reference_id: manualUuid,
+              reference_type: notesTagsTypes.equipment,
+              uuid_uuid: manualUuid,
+              id: manualUuid,
+              thumbnail: '',
+              'thumbnail-name': manualFileName,
+              attachment_name: manualFileName,
+              file_path: localFilePath,
+              original_file_path: originalFilePath,
+              is_manual: true,
+              manual_url: manual.manual_url || '',
+              manual_name: manual.manual_name || '',
+            };
+            newAttachments.push(manualObj);
+          }
+        }
+      }
+
       setGalleryAttachments(prevAttachs => {
         if (tempScanAttachments.length > 0) {
-          return prevAttachs.map(att => {
+          const updatedAttachs = prevAttachs.map(att => {
             if (
               att.reference_type === notesTagsTypes.equipment &&
               tempScanAttachments.some(tmp => tmp.id === att.id)
@@ -1338,8 +1315,10 @@ if (aiWarrantyDate) {
             }
             return att;
           });
+          // Add manuals (skip first item which is the dataplate image already handled)
+          return [...updatedAttachs, ...newAttachments.slice(1)];
         } else {
-          return [...prevAttachs, EqImageInpObj];
+          return [...prevAttachs, ...newAttachments];
         }
       });
       await RNFS.unlink(_uri);
@@ -1347,6 +1326,7 @@ if (aiWarrantyDate) {
       setHasEdited(true);
     } catch (error) {
       console.error('Error in recognizeText:', error);
+      eqptScanLoader(false);
     }
   };
 
