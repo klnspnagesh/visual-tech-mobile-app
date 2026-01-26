@@ -1,9 +1,24 @@
 
 // pinStore.js
 import * as Keychain from 'react-native-keychain';
-
-// Service names isolate records in Keychain/Keystore
+import { useEffect, useState } from 'react';
 const PIN_SERVICE = 'ninepack_pin_v1';
+const FEATURE_FLAGS_SERVICE = 'ninepack_feature_flags_v1';
+export const useFeatureFlags = () => {
+  const [features, setFeatures] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      const data = await getFeatureFlags();
+      setFeatures(data);
+    };
+
+    load();
+  }, []);
+
+  return features;
+};
+// Service names isolate records in Keychain/Keystore
 
 export async function setPassCodePin(pin) {
   // Phase 1: store raw PIN (fast). Phase 2: swap to salted hash (see below).
@@ -11,6 +26,18 @@ export async function setPassCodePin(pin) {
     service: PIN_SERVICE,
     accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
   });
+}
+export async function getFeatureFlags() {
+  try {
+    const creds = await Keychain.getGenericPassword({
+      service: FEATURE_FLAGS_SERVICE,
+    });
+
+    return creds ? JSON.parse(creds.password) : null;
+  } catch (e) {
+    console.error('Failed to read feature flags', e);
+    return null;
+  }
 }
 
 export async function getPassCodePin() {
@@ -27,7 +54,14 @@ export async function removePassCodePin() {
     await Keychain.resetGenericPassword({ service: PIN_SERVICE });
   } catch {}
 }
-
+export async function removeFeatureFlags() {
+  try {
+    await Keychain.resetGenericPassword({
+      service: FEATURE_FLAGS_SERVICE,
+    });
+    return true; 
+  } catch {}
+}
 export async function hasPassCodePin() {
   return !!(await getPassCodePin());
 }

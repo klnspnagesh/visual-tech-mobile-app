@@ -104,6 +104,7 @@ import DetailContactsSection from './WorkorderContainer/DetailSection/DetailCont
 import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEquipmentSection';
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
+import { removeFeatureFlags, useFeatureFlags } from '../login/pinStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -521,7 +522,8 @@ const handleContactData = (res) => {
     };
   }, []);
 
-
+ const features = useFeatureFlags();
+const hasCommunications = features?.data?.packageAccess?.hasCommunications;
   const checkAndUpdateData = useCallback(async () => {
 
     const tabFlag = await getFlagForTabRender();

@@ -178,6 +178,7 @@ const EquipementUI = ({
   const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
   const [isPageApiCalling, setIsPageApiCalling] = useState(false);
   const [scanEquipErrors, setScanEquipErrors] = useState({});
+  const [shouldLoadAtEnd, setShouldLoadAtEnd] = useState(true);
 
   const uuid = Uuid();
 
@@ -1756,6 +1757,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(item?.equipment_code);
         setAdditionalFields(additionalfields);
       }
+      setShouldLoadAtEnd(false);
     }else{
       setEquipModels([]);
       setModelNumber(prev => {
@@ -1952,6 +1954,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       PaginationHanlder={PaginationHanlder}
                       getModelOnSearch={getModelOnSearch}
                       isApiSearch={true}
+                      shouldLoadAtEnd={shouldLoadAtEnd}
                     />
                 )}
                 {!!scanEquipErrors?.model?.trim() && (
