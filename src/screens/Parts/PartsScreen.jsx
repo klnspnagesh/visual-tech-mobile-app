@@ -136,7 +136,9 @@ console.log(res,'resresasdasresres')
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      getPartsList(search);
+      if(search){
+      getPartsList(search);|
+      }
     }, 1000);
     return () => clearTimeout(handler);
   }, [search]);
