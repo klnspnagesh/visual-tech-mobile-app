@@ -1727,6 +1727,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
     }
       const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
     if (modalsResponse?.length > 0) {
+      setShouldLoadAtEnd(false);
       if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {  // when manufacturer got selected
         const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code?.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase())
         const newEquipTypeArr = backupEquipTypeArr?.filter(et =>
@@ -1781,7 +1782,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
         setEquipNote(item?.equipment_description || modalsResponse[0]?.equip_type_desc || '');
         // additional fields based on equipment type
         await setAddFieldsDynamic(item?.equipment_code);
-        setShouldLoadAtEnd(false);
         if (manufactureID?.manufacturer_code && existedManufacturerType) {
           const equipModelArr = modalsResponse?.filter((it) =>
             it?.brand.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase()
