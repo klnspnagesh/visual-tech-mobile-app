@@ -27,7 +27,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter} = useTabData();
+  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData} = useTabData();
   const [loading, setLoading] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -72,6 +72,25 @@ const saveTimerRef = useRef(null);
 //   };
 // }, [cartCounter]);
 
+const buildSerialNumberApiData = (partNumber) => {
+ const checked_serialnumbers = [];
+  const unchecked_serialnumbers = [];
+
+  Object.entries(partSerialChecksApiData[partNumber]).forEach(([serialNo, value]) => {
+    const entry = { SerialNo: serialNo, matched: Boolean(value) };
+    if (value) {
+      checked_serialnumbers.push(entry);
+    } else {
+      unchecked_serialnumbers.push(entry);
+    }
+  });
+   setPartSerialChecksApiData(prev => {
+    const updatedState = { ...prev };
+    delete updatedState[partNumber];
+    return updatedState;
+  });
+  return  checked_serialnumbers.length >0 || checked_serialnumbers.length >0 ? [{ checked_serialnumbers, unchecked_serialnumbers }] : [];
+}
 
  const handleSave = async () => {
 
@@ -90,7 +109,7 @@ const saveTimerRef = useRef(null);
 
     const apiCommonData = {
       schrowid: 0,
-      serialnumbers: "0",
+      // serialnumbers: [],
       whscode: wareHouseCode,
       reference_type: referenceType,
       userid: userId,
@@ -99,7 +118,6 @@ const saveTimerRef = useRef(null);
         ? String(route?.params?.interfacenumber)
         : "",
     };
-console.log('apiCommonData', apiCommonData);
     // ✅ Build array
     const payload = Object.entries(cartCounter)
       .filter(([_, item]) => item?.isChange)
@@ -107,13 +125,14 @@ console.log('apiCommonData', apiCommonData);
         itemno: part_number,
         qtyshipped: item.count,
         description: item.description,
+        serialnumbers: buildSerialNumberApiData(part_number),
         ...apiCommonData,
       }));
-
+console.log("Payload for Add Part to Cart API:", payload);
     // ✅ Single API call with array
     if (payload.length > 0) {
      const mainApi = await addPartToCartApi(payload);
-     console.log('mainApi', mainApi);
+     handleCartNavigation();
     }
 
   } catch (err) {

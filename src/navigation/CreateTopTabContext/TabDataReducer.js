@@ -39,8 +39,9 @@ export const initialState = {
   eqptWoAttachments: [],
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
 eqptScanLoading:false,
-cartCounter:{}
-};
+cartCounter:{},
+partSerialChecksApiData:{}
+}
 
 
 
@@ -176,11 +177,18 @@ export const tabDataReducer = (state, action) => {
         };
       }
       break;
-
+    
+    case "SET_PART_SERIAL_CHECKS_API_DATA": 
+        const updatedData =
+        typeof action.payload === "function"
+          ? action.payload(state.partSerialChecksApiData)
+          : action.payload;
+      return { ...state, partSerialChecksApiData: updatedData };
+    
 
     default:
       return state;
   }
-};
+};  
 
 export default tabDataReducer;

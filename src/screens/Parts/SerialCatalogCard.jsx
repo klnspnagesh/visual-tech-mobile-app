@@ -6,28 +6,9 @@ import { Checkbox } from "react-native-paper";
 export default function SerialCatalogCard({
   item,
   isLastItem,
-  barcode,
-  onCheckboxPress,
+  checked,
+  onPress
 }) {
-  const [checked, setChecked] = useState(false);
-
-  console.log(barcode,'barcode in serial card')
-  // Auto-check when barcode matches serialNo
-  useEffect(() => {
-    if (barcode && item?.serialNo && barcode === item.serialNo) {
-      setChecked(true);
-    }
-  }, [barcode, item?.serialNo]);
-
-  const handlePress = () => {
-    const newValue = !checked;
-    setChecked(newValue);
-
-    if (onCheckboxPress) {
-      onCheckboxPress(item, newValue);
-    }
-  };
-
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
       <View style={styles.row}>
@@ -39,7 +20,7 @@ export default function SerialCatalogCard({
           color={Colors.blue7}
           uncheckedColor="#dcdcdc"
           status={checked ? "checked" : "unchecked"}
-          onPress={handlePress}
+          onPress={onPress}
         />
       </View>
     </View>

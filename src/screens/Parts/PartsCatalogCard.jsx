@@ -42,13 +42,11 @@ const PartsCatalogCard = ({
   onBarcodeScanned,
   index
 }) => {
-  console.log(product,'aksdjaksj')
   const [wareHouseCode, setWareHouseCode] = useState(null);
   const [partsDeleteModal, setPartsDeleteModal] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteItem, setDeleteItem] = useState({});
   const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
-  const [serialsData, setSerialsData] = useState([])
   const [code, setCode] = useState("")
   const navigation = useNavigation();
 
@@ -81,21 +79,7 @@ const PartsCatalogCard = ({
     });
   }, [navigation, product]);
 
-  // useEffect(() => {
-  //   const fetchWarehouseCode = async () => {
-  //     if (product.cost_method == "4") {
-  //       const res = await getSerialPartsDataAync(product);
-  //       setSerialsData(res)
-  //     }
-  //     try {
-  //       const code = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-  //       setWareHouseCode(code);
-  //     } catch (error) {
-  //       console.log('Error fetching warehouse code', error);
-  //     }
-  //   };
-  //   fetchWarehouseCode();
-  // }, []);
+
 
   const onDeletePress = (item) => {
     setDeleteItem(item);
@@ -133,14 +117,6 @@ const PartsCatalogCard = ({
     }
   };
 
-
-  const handleSerialSelected = (serialId) => {
-  console.log("Selected Serial:", serialId);
-  // Increase cart quantity by 1
-  handleIncrement(product);
-  // OPTIONAL: you can store the selected serials if required
-  // setSelectedSerials(prev => [...prev, serialId]);
-};
 
   const price =
     product?.line_item_count === value
@@ -257,28 +233,15 @@ const PartsCatalogCard = ({
               )}
 
 
-              <BarcodeScannerModal
+              {barcodeScannerVisible && (<BarcodeScannerModal
                 visible={barcodeScannerVisible}
                 onClose={handleCloseScanner}
                 onBarcodeScanned={handleBarcodeScanned}
-              />
+              />)}
 
             </View>
           </View>
         </View>
-
-        {/* SERIAL CATALOG CARD */}
-        {/* {product?.cost_method === "4" &&
-          Array.isArray(product?.data) &&
-          product.data.length > 0 && (
-            <View style={{ marginTop: 10 }}>
-              <SerialCatalogCard
-                serialsData={product?.data}
-                barcode={code}
-                onSerialSelect={handleSerialSelected}
-              />
-            </View>
-          )} */}
 
       </View>
     </Pressable>

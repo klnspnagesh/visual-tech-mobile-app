@@ -10,18 +10,6 @@ import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item, disable   }) => {
-  
-
-
-
-  const onAddPress = (item) => {
-    // if (item?.cost_method === "4") {
-    //   handleSerialAddPress(item);   // Call special API
-    // } else {
-    // }
-    handleAddPress(item);          // Normal add
-  };
-
   return (
     <View style={styles.container}>
       <View style={styles.floatingContainer}>
@@ -29,7 +17,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
           {value === 0 ? (
             <Pressable
               disabled={disable}
-   onPress={()=>onAddPress(item)} 
+              onPress={()=>handleAddPress(item)} 
                 style={styles.animatedWrapper}>
               <Icon name="add" size={35} color={Colors.white}  />
             </Pressable>
@@ -38,7 +26,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
             style={styles.qtyInner}
           >
               <Pressable
-                disabled={disable}
+                // disabled={disable}
                 onPress={() => handleDelete(item)}
                 style={styles.qtyButtonFull}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}

@@ -7,6 +7,7 @@ import {
   Animated,
   Easing,
   SectionList,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Search from '../workorder/search/Search';
@@ -33,18 +34,20 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import SerialCatalogCard from './SerialCatalogCard';
 
 const PartsScreen = ({ navigation, route }) => {
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter } =
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, setPartSerialChecksApiData, partSerialChecksApiData } =
     useTabData();
   const [filteredData, setFilteredData] = useState([]);
-  const [Loading, setLoading] = useState(true);
+  const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
   const [partDelLoader, setPartDelLoader] = useState(false);
   const [partslogo, setPartslogo] = useState('');
-  const [code, setCode] = useState("")
+  const [code, setCode] = useState("");
+  const [serialChecked, setSerialChecked] = useState({});
 
   const calledSet = useRef(new Set());
   const rotateAnim = useRef(new Animated.Value(0)).current;
+  const debounceRef = useRef(null);
 
   const startRotation = () => {
     Animated.loop(
@@ -95,7 +98,7 @@ const PartsScreen = ({ navigation, route }) => {
       startRotation();
 
       const res = await getPartsDataAync(PartsObj);
-console.log(res,'resresasdasresres')
+
 
       const filteredArray = res?.filter(
         (item) =>
@@ -105,7 +108,7 @@ console.log(res,'resresasdasresres')
 
       handleCartResponse(filteredArray);
     } catch (error) {
-      console.log('Error:', error);
+      console.error('Error:', error);
     } finally {
       setLoading(false);
       stopRotation();
@@ -134,16 +137,18 @@ console.log(res,'resresasdasresres')
     }
   };
 
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      if(search){
-      getPartsList(search);|
-      }
-    }, 1000);
-    return () => clearTimeout(handler);
-  }, [search]);
 
-  const searchFilterFunction = (text) => setSearch(text);
+const searchFilterFunction = useCallback((text) => {
+  setSearch(text);
+
+  if (debounceRef.current) {
+    clearTimeout(debounceRef.current);
+  }
+
+  debounceRef.current = setTimeout(() => {
+    getPartsList(text);
+  }, 1000);
+}, []);
 
   const handleIncrement = (item) =>
     setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true });
@@ -202,10 +207,67 @@ console.log(res,'resresasdasresres')
 };
 
   const handleBarcodeScanned = async (barcode) => {
-    console.log(barcode,'barcodev')
     getPartsList(barcode);
     handleBarcodeValue(barcode);
   };
+
+const updateSerialChange = (prevState, partNumber, serialNo, itemChecked) => {
+  const partData = prevState?.[partNumber] || {};
+  const prevValue = partData?.[serialNo]; // previous stored change
+
+  // If serial already stored and user clicks → remove (revert)
+  if (prevValue !== undefined) {
+    const updatedPart = { ...partData };
+    delete updatedPart[serialNo];
+
+    // Remove partNumber if empty
+    if (Object.keys(updatedPart).length === 0) {
+      const updatedState = { ...prevState };
+      delete updatedState[partNumber];
+      return updatedState;
+    }
+
+    return {
+      ...prevState,
+      [partNumber]: updatedPart,
+    };
+  }
+
+  // Add serial with its new value (opposite of initial item.checked)
+  return {
+    ...prevState,
+    [partNumber]: {
+      ...partData,
+      [serialNo]: !itemChecked,
+    },
+  };
+};
+
+
+const serialCheck = (item, partNumber) => {
+  setPartSerialChecksApiData(prev => {
+    
+    
+    return updateSerialChange(prev, partNumber, item.serialNo, item.matched);
+  });
+
+}
+
+const cartHandler = (item, partNumber) => {
+ const isChecked = partSerialChecksApiData?.[partNumber]?.[item.serialNo] || item.matched;
+  // console.log(isChecked,'isCheckedisCheckedisChecked')
+  setCartCounter({
+    part_number: partNumber,
+    operation: isChecked ? "DEC" : "INC",
+    isChange: true,
+  });
+}
+
+const handleSerialCheck = async (item, partNumber) => {
+  // await cartHandler(item, partNumber)
+await serialCheck(item, partNumber)
+ 
+};
 
 
 
@@ -215,6 +277,7 @@ console.log(res,'resresasdasresres')
     outputRange: ['0deg', '360deg'],
   });
 
+  console.log(partSerialChecksApiData, cartCounter,'codevalue')
   return (
     <View style={styles.container}>
       <DynamicScreenHeader
@@ -222,7 +285,6 @@ console.log(res,'resresasdasresres')
         headerTitle={'Parts Catalog'}
         onBarcodeScanned={handleBarcodeScanned}
       />
-
       <View style={styles.searchView}>
         <Search
           onChangeText={searchFilterFunction}
@@ -283,23 +345,22 @@ console.log(res,'resresasdasresres')
                     paddingHorizontal: 16,
                     marginHorizontal: 10,
                   }}>
-                  {/* <SerialCatalogCard
-                    item={item}
-                    isLastItem={index === section?.data?.length - 1}
-                    barcode={code}
-                  /> */}
                   <SerialCatalogCard
                     item={item}
                     isLastItem={index === section?.data?.length - 1}
-                    barcode={code}
-                    onCheckboxPress={(serialItem, isChecked) => {
-                      console.log("User toggled:", serialItem.serialNo, "Checked:", isChecked);
-                    }}
+                    checked={partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo] || item.matched || false}
+                    onPress={() => handleSerialCheck(item, section?.part_number)}
                   />
                 </View>
               );
             }
           }}
+          stickySectionHeadersEnabled={false}
+          keyExtractor={(item, index) => item + index}
+          contentContainerStyle={styles.contantStyle}
+          ListEmptyComponent={() => (
+            <Text style={styles.emptyText}>No Parts Found</Text>
+          )}
         />
       )}
 
