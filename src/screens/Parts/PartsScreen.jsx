@@ -29,7 +29,6 @@ const PartsScreen = ({ navigation, route }) => {
   const [filterModal, setfilterModal] = useState(false);
   const [partDelLoader, setPartDelLoader] = useState(false);
   const [partslogo, setPartslogo] = useState('');
-  const [hasSearched, setHasSearched] = useState(false);
   const rotateAnim = useRef(new Animated.Value(0)).current;
 
   const startRotation = () => {
@@ -117,21 +116,6 @@ const prepopulateCart = (apiData) => {
   // Simple search text update without API call
  const searchFilterFunction = (text) => {
   setSearch(text);
-
-  if (text.trim().length === 0) {
-    setHasSearched(false);
-    setFilteredData([]);
-    return;
-  }
-
-  setHasSearched(true);
-
-  const filtered = filteredData.filter(item =>
-    item.part_name?.toLowerCase().includes(text.toLowerCase()) ||
-    item.part_number?.toLowerCase().includes(text.toLowerCase())
-  );
-
-  setFilteredData(filtered);
 };
 
 
@@ -233,7 +217,7 @@ const handleDelete = useCallback(async(item) => {
         </View>
       ) : (
         <FlatList
-          data={hasSearched ? filteredData : []}
+          data={filteredData}
           keyExtractor={(item, index) =>
             item?.id?.toString() || index.toString()
           }
@@ -256,11 +240,7 @@ const handleDelete = useCallback(async(item) => {
           contentContainerStyle={styles.contantStyle}
           showsVerticalScrollIndicator={false}
          ListEmptyComponent={
-  hasSearched ? (
-    <Text style={styles.emptyText}>{Strings.NO_PARTS}</Text>
-  ) : (
-    <Text style={styles.emptyText}>{Strings.TYPE_PART_TO_SEARCH}</Text>
-  )
+  <Text style={styles.emptyText}>No parts available</Text>
 }
 
         />
