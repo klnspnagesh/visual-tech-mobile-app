@@ -105,7 +105,9 @@ const prepopulateCart = (apiData) => {
   useEffect(() => {
     
     const handler = setTimeout(() => {
-      getPartsList(search);
+      if(search){
+      getPartsList(search);|
+      }
     }, 1000);
  
     return () => {
@@ -240,7 +242,7 @@ const handleDelete = useCallback(async(item) => {
           contentContainerStyle={styles.contantStyle}
           showsVerticalScrollIndicator={false}
          ListEmptyComponent={
-  <Text style={styles.emptyText}>No parts available</Text>
+  <Text style={styles.emptyText}>Type a part name to search</Text>
 }
 
         />
