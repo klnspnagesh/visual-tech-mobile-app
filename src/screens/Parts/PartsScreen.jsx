@@ -27,9 +27,8 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
- const [partDelLoader, setPartDelLoader] = useState(false);
-   const [partslogo, setPartslogo] = useState('');
-
+  const [partDelLoader, setPartDelLoader] = useState(false);
+  const [partslogo, setPartslogo] = useState('');
   const rotateAnim = useRef(new Animated.Value(0)).current;
 
   const startRotation = () => {
@@ -106,7 +105,9 @@ const prepopulateCart = (apiData) => {
   useEffect(() => {
     
     const handler = setTimeout(() => {
-      getPartsList(search);
+      if(search){
+      getPartsList(search);|
+      }
     }, 1000);
  
     return () => {
@@ -115,9 +116,10 @@ const prepopulateCart = (apiData) => {
   }, [search]);
 
   // Simple search text update without API call
-  const searchFilterFunction = (text) => {
-    setSearch(text);
-  };
+ const searchFilterFunction = (text) => {
+  setSearch(text);
+};
+
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -225,7 +227,6 @@ const handleDelete = useCallback(async(item) => {
           automaticallyAdjustKeyboardInsets={true}
           renderItem={({ item }) => (
             <PartsCatalogCard
-
               product={item}
               handleAddPress={handleAddPress}
               handleDecrement={handleDecrement}
@@ -240,9 +241,10 @@ const handleDelete = useCallback(async(item) => {
           )}
           contentContainerStyle={styles.contantStyle}
           showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>No parts available</Text>
-          }
+         ListEmptyComponent={
+  <Text style={styles.emptyText}>Type a part name to search</Text>
+}
+
         />
       )}
       
