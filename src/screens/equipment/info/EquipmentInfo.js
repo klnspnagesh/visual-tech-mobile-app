@@ -251,7 +251,7 @@ const EquipmentInfo = ({route, navigation}) => {
     getEquipmentMemoryBoard();
   }, []);
 
-  // Fetch and save equipment manuals when navigating from dataplate scan
+  // Fetch and save equipment manuals when navigating from dataplate scan (runs in background)
   useEffect(() => {
     const fetchAndSaveManuals = async () => {
       const dataplateInfo = route?.params?.dataplateInfo;
@@ -259,7 +259,20 @@ const EquipmentInfo = ({route, navigation}) => {
         return;
       }
 
+      const equipmentId = MathTruncHandler(data?.equipment_id);
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+      const paramsKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_PARAMS}_${equipmentId}`;
+
       console.log('Fetching manuals for:', dataplateInfo.manufacturer, dataplateInfo.model);
+
+      // Set loading state and store fetch params for retry
+      await AsyncStorage.setItem(loadingKey, 'true');
+      await AsyncStorage.setItem(failedKey, 'false');
+      await AsyncStorage.setItem(paramsKey, JSON.stringify({
+        manufacturer: dataplateInfo.manufacturer,
+        model: dataplateInfo.model,
+      }));
 
       try {
         const manualsResponse = await getEquipmentManuals(
@@ -294,7 +307,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 manual_url: manual.manual_url || '',
                 manufacturer_code: dataplateInfo.manufacturer,
                 file_path: localFilePath,
-                equipment_id: MathTruncHandler(data?.equipment_id),
+                equipment_id: equipmentId,
               };
 
               manualsToStore.push(manualObj);
@@ -306,13 +319,25 @@ const EquipmentInfo = ({route, navigation}) => {
 
           // Store manuals in AsyncStorage for the equipment
           if (manualsToStore.length > 0) {
-            const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${MathTruncHandler(data?.equipment_id)}`;
+            const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
             await AsyncStorage.setItem(storageKey, JSON.stringify(manualsToStore));
             console.log('Manuals stored in AsyncStorage:', storageKey);
           }
+
+          // Clear failed state on success
+          await AsyncStorage.setItem(failedKey, 'false');
+        } else {
+          // No manuals found - mark as failed so retry button shows
+          await AsyncStorage.setItem(failedKey, 'true');
+          console.log('No manuals found for this equipment');
         }
       } catch (error) {
         console.error('Error fetching manuals:', error);
+        // Mark as failed on error
+        await AsyncStorage.setItem(failedKey, 'true');
+      } finally {
+        // Clear loading state
+        await AsyncStorage.setItem(loadingKey, 'false');
       }
     };
 

@@ -350,6 +350,9 @@ export default {
   EQUIPMENTIMAGE: 'EquipmentImage',
   EQUIPMENT_DATAPLATE_INFO: 'EquipmentDataplateInfo',
   EQUIPMENT_AI_MANUALS: 'EquipmentAIManuals',
+  EQUIPMENT_AI_MANUALS_LOADING: 'EquipmentAIManualsLoading',
+  EQUIPMENT_AI_MANUALS_FETCH_FAILED: 'EquipmentAIManualsFetchFailed',
+  EQUIPMENT_AI_MANUALS_FETCH_PARAMS: 'EquipmentAIManualsFetchParams',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',

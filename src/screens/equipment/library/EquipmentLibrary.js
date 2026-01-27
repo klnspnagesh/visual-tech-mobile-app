@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
   Pressable,
+  ActivityIndicator,
 } from 'react-native';
 import {
   Collapse,
@@ -15,7 +16,7 @@ import {
 } from 'accordion-collapse-react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
-import { IconSizes, increaseIconSize, FlexProps, LibraryCategories } from '../../../utils/Values';
+import { IconSizes, increaseIconSize, FlexProps, LibraryCategories, FontsFamily, FontsValues, increaseFontSize } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
@@ -25,11 +26,13 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
+import { ReadFilesFromLocalStorage, storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getViewEqptManualsAsync,
 } from '../../../services/EquipmentServices';
+import { getEquipmentManuals } from '../../../services/AIServices';
+import { generateUuidGlobal } from '../../../services/Uuid';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
@@ -37,6 +40,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Colors from '../../../utils/Colors';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -55,6 +59,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [manualsArray, setmanualsArray] = React.useState([]);
   const [aiManualsArray, setAiManualsArray] = React.useState([]);
+  const [aiManualsLoading, setAiManualsLoading] = React.useState(false);
+  const [aiManualsFetchFailed, setAiManualsFetchFailed] = React.useState(false);
+  const [retryLoading, setRetryLoading] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
@@ -235,7 +242,19 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const loadAiManuals = async () => {
     try {
       const equipmentId = MathTruncHandler(route?.params?.equipmentId);
-      const storageKey = `EquipmentAIManuals_${equipmentId}`;
+      const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+
+      // Check loading state
+      const isLoading = await AsyncStorage.getItem(loadingKey);
+      setAiManualsLoading(isLoading === 'true');
+
+      // Check failed state
+      const hasFailed = await AsyncStorage.getItem(failedKey);
+      setAiManualsFetchFailed(hasFailed === 'true');
+
+      // Load manuals
       const storedManuals = await AsyncStorage.getItem(storageKey);
       if (storedManuals) {
         const parsedManuals = JSON.parse(storedManuals);
@@ -244,6 +263,139 @@ const EquipmentLibrary = ({ route, navigation }) => {
       }
     } catch (error) {
       console.error('Error loading AI manuals:', error);
+    }
+  };
+
+  // Poll for loading state updates
+  React.useEffect(() => {
+    let intervalId;
+
+    if (aiManualsLoading) {
+      intervalId = setInterval(async () => {
+        const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+        const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+        const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+        const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+
+        const isLoading = await AsyncStorage.getItem(loadingKey);
+
+        if (isLoading !== 'true') {
+          setAiManualsLoading(false);
+
+          // Check if fetch failed
+          const hasFailed = await AsyncStorage.getItem(failedKey);
+          setAiManualsFetchFailed(hasFailed === 'true');
+
+          // Reload manuals
+          const storedManuals = await AsyncStorage.getItem(storageKey);
+          if (storedManuals) {
+            const parsedManuals = JSON.parse(storedManuals);
+            setAiManualsArray(parsedManuals);
+          }
+
+          clearInterval(intervalId);
+        }
+      }, 1000);
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [aiManualsLoading, route?.params?.equipmentId]);
+
+  const retryFetchManuals = async () => {
+    try {
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const paramsKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_PARAMS}_${equipmentId}`;
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+      const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+
+      // Get stored fetch params
+      const paramsStr = await AsyncStorage.getItem(paramsKey);
+      if (!paramsStr) {
+        Alert.alert('Error', 'Unable to retry. Missing equipment information.');
+        return;
+      }
+
+      const params = JSON.parse(paramsStr);
+
+      setRetryLoading(true);
+      setAiManualsFetchFailed(false);
+      await AsyncStorage.setItem(loadingKey, 'true');
+      await AsyncStorage.setItem(failedKey, 'false');
+
+      console.log('Retrying manual fetch for:', params.manufacturer, params.model);
+
+      const manualsResponse = await getEquipmentManuals(
+        params.manufacturer,
+        params.model
+      );
+
+      console.log('Retry Manuals API Response:', JSON.stringify(manualsResponse, null, 2));
+
+      if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
+        const manualsToStore = [];
+
+        for (const manual of manualsResponse.data.manuals) {
+          try {
+            const manualUuid = await generateUuidGlobal();
+            const manualFileName = `${manual.manual_name || 'manual'}_${manualUuid}.pdf`;
+
+            let localFilePath = '';
+
+            if (manual.manual_link) {
+              localFilePath = await storeLocalDeviceAttachments(
+                manualFileName,
+                manual.manual_link,
+              );
+            }
+
+            const manualObj = {
+              id: manualUuid,
+              manual_code: manualUuid,
+              manual_name: manual.manual_name || 'Manual',
+              manual_link: manual.manual_link || '',
+              manual_url: manual.manual_url || '',
+              manufacturer_code: params.manufacturer,
+              file_path: localFilePath,
+              equipment_id: equipmentId,
+            };
+
+            manualsToStore.push(manualObj);
+            console.log('Manual prepared:', manualFileName);
+          } catch (manualError) {
+            console.error('Error preparing manual:', manualError);
+          }
+        }
+
+        if (manualsToStore.length > 0) {
+          await AsyncStorage.setItem(storageKey, JSON.stringify(manualsToStore));
+          setAiManualsArray(manualsToStore);
+          console.log('Manuals stored in AsyncStorage:', storageKey);
+        }
+
+        await AsyncStorage.setItem(failedKey, 'false');
+        setAiManualsFetchFailed(false);
+      } else {
+        await AsyncStorage.setItem(failedKey, 'true');
+        setAiManualsFetchFailed(true);
+        Alert.alert('No Manuals Found', 'No manuals were found for this equipment.');
+      }
+    } catch (error) {
+      console.error('Error retrying manual fetch:', error);
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+      await AsyncStorage.setItem(failedKey, 'true');
+      setAiManualsFetchFailed(true);
+      Alert.alert('Error', 'Failed to fetch manuals. Please try again.');
+    } finally {
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      await AsyncStorage.setItem(loadingKey, 'false');
+      setRetryLoading(false);
     }
   };
 
@@ -532,6 +684,30 @@ const handleImageIndex = activeIndex => {
                       </Pressable>
                     ))}
                   </View>
+                  {/* Show loading spinner while AI manuals are being fetched */}
+                  {(aiManualsLoading || retryLoading) && (
+                    <View style={styles.aiManualsLoadingContainer}>
+                      <ActivityIndicator size="small" color={Colors.blue} />
+                      <Text style={styles.aiManualsLoadingText(fontSize)}>
+                        Loading AI manuals...
+                      </Text>
+                    </View>
+                  )}
+                  {/* Show retry button if fetch failed and no AI manuals loaded */}
+                  {aiManualsFetchFailed && !aiManualsLoading && !retryLoading && aiManualsArray.length === 0 && (
+                    <View style={styles.retryContainer}>
+                      <Text style={styles.retryText(fontSize)}>
+                        Failed to load AI manuals
+                      </Text>
+                      <Pressable
+                        onPress={retryFetchManuals}
+                        style={styles.retryButton}>
+                        <Text style={styles.retryButtonText(fontSize)}>
+                          Retry
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
                 </View>
               )}
             </CollapseBody>
@@ -586,6 +762,42 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginLeft: 3,
     borderRadius: 5,
+  }),
+  aiManualsLoadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    marginTop: 10,
+  },
+  aiManualsLoadingText: fontSize => ({
+    marginLeft: 10,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray5,
+  }),
+  retryContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 15,
+    marginTop: 10,
+  },
+  retryText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray5,
+    marginBottom: 10,
+  }),
+  retryButton: {
+    backgroundColor: Colors.blue,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 5,
+  },
+  retryButtonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.white,
   }),
 });
 
