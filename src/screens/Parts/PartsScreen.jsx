@@ -106,7 +106,7 @@ const prepopulateCart = (apiData) => {
     
     const handler = setTimeout(() => {
       if(search){
-      getPartsList(search);|
+      getPartsList(search);
       }
     }, 1000);
  
