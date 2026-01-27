@@ -149,7 +149,7 @@ const PartsCatalogCard = ({
 
   return (
     <Pressable
-      // onPress={handlePartsDetails}
+       onPress={handlePartsDetails}
       activeOpacity={0.9}
       style={{  
         borderWidth: 1.5,
