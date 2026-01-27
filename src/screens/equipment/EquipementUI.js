@@ -1730,8 +1730,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
       setShouldLoadAtEnd(false);
       if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {  // when manufacturer got selected
         const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code?.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase())
-        const newEquipTypeArr = backupEquipTypeArr?.filter(et =>
-          modalsResponse?.some(m => m?.equip_type?.toLowerCase() === et?.equipment_code?.toLowerCase())
+        const newEquipTypeArr = backupEquipTypeArr?.filter(equipType =>
+          modalsResponse?.some(m => m?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
         );
         setEquipTypeArr(newEquipTypeArr);
         const existedEquipType = modalsResponse?.some((i) => i?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
@@ -1748,9 +1748,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
           const combinedUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${item?.manufacturer_code}&equipmentType=${equipType?.equipment_code}`
           const combinedResponse = await getEquipmentModelNumers(combinedUrl);
           if (combinedResponse?.length > 0) {
-            const newEquipTypeArr = backupEquipTypeArr?.filter(et =>
+            const newEquipTypeArr = backupEquipTypeArr?.filter(equipType =>
               combinedResponse.some(
-                cr => cr?.equip_type?.toLowerCase() === et?.equipment_code?.toLowerCase()
+                cr => cr?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase()
               )
             );
             setEquipTypeArr(newEquipTypeArr);
@@ -1775,7 +1775,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
       } else {  // when equipment type got selected
         const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code?.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase());
         const newManfArr = backupManfacturerArr?.filter(
-          man => modalsResponse?.some(model => model?.brand?.toLowerCase() === man?.manufacturer_code?.toLowerCase())
+          manufacturer => modalsResponse?.some(model => model?.brand?.toLowerCase() === manufacturer?.manufacturer_code?.toLowerCase())
         )
         const existedManufacturerType = modalsResponse?.some((i) => i?.brand?.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase())
         setManfArr(newManfArr);
