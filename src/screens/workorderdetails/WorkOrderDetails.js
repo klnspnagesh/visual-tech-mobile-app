@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Dimensions,
   Pressable,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -39,6 +40,7 @@ import {
   getCountryCodeFromName,
   ADDEQUIPMENT,
   ContactDisplayFields,
+  LABORTIMESHEET,
 } from '../../utils/constants';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -82,6 +84,7 @@ import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ChatIcon from '../../assets/Images/chat.svg';
 import LocationIcon from '../../assets/Images/location.svg';
+import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
@@ -102,6 +105,8 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { removeFeatureFlags, useFeatureFlags } from '../login/pinStore';
+import { navigate } from '../../navigation/NavigationRef';
+import LaborTimeSheet from '../Labors/LaborTimeSheet';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -1037,14 +1042,24 @@ const CONTACT_SIZE = { avatar: 30 };
       to: NOTES,
       params: {
         sono: sono,
-        jobStatus: prevStatus,
-        custNo: custNo,
-        customerName: customerName,
-        action: Strings.WORKORDERNOTE,
-        navFalsey: true,
-        isDetailsNotes: true,
-        interface_number: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
-        on_Press: Strings.WONOTES,
+      },
+      navigation: navigation,
+    });
+  }
+
+  const navigateToTimeSheet = () => {
+  SubNavigation({
+      to: LABORTIMESHEET,
+      params: {
+        sono: sono,
+        // jobStatus: prevStatus,
+        // custNo: custNo,
+        // customerName: customerName,
+        // action: Strings.WORKORDERNOTE,
+        // navFalsey: true,
+        // isDetailsNotes: true,
+        // interface_number: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
+        // on_Press: Strings.WONOTES,
       },
       navigation: navigation,
     });
@@ -1090,10 +1105,25 @@ const CONTACT_SIZE = { avatar: 30 };
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
+
+
+                        <Pressable
+                         onPress={navigateToTimeSheet}
+                        // disabled={!mapUrl}
+                        // hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
+                      >
+                        <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                          <TimeLogIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            style={{ color: iconColor }}
+                          />
+                        </View>
+                      </Pressable>
                       <Pressable
                         onPress={mapUrlHandler}
                         disabled={!mapUrl}
-                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
+                        // hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
                       >
                         <View style={Workorderstyles.locationIconFigma(iconSize)}>
                           <LocationIcon

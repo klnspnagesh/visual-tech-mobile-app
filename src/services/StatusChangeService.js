@@ -1,0 +1,89 @@
+import Environment from "../config/Environment";
+import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN } from "../utils/constants";
+import { getUserFromStorageAsync } from "./LocalStorage";
+
+export const statusChangeApi = async inpObj => {
+    console.log('Status Change Input:', inpObj);
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    // Read raw response
+    const rawText = await response.text();
+console.log('Status Change Response:', rawText);
+
+    // Handle no-content responses
+    if (!rawText || !rawText.trim()) {
+      return {
+        success: false,
+        message: 'Empty response from server',
+      };
+    }
+
+    // Handle HTTP errors
+    if (!response.ok) {
+      console.error('Add part failed:', response.status, rawText);
+      return {
+        success: false,
+        message: rawText,
+      };
+    }
+
+    // Safe JSON parsing
+    try {
+      return JSON.parse(rawText);
+    } catch (parseError) {
+      console.error('Invalid JSON:', rawText);
+      return {
+        success: false,
+        message: 'Invalid server response',
+      };
+    }
+  } catch (error) {
+    console.error('STATUS crashed:', error);
+    return {
+      success: false,
+      message: 'Network or unexpected error',
+    };
+  }
+};
+
+
+export const getTimeSheetService = async (item) => { 
+  try {
+      const token = await getUserFromStorageAsync(TOKEN);
+
+      const response = await fetch(
+        Environment.middleWareUrl + `/PartsAndLabour/GetTimeSheet?workorder_id=${item}`,
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch contacts');
+      }
+      const resJson = await response.json();
+      console.log('TimeSheet Response:', resJson);
+      return resJson;
+   
+  } catch (error) {
+    throw error;
+  }
+};
