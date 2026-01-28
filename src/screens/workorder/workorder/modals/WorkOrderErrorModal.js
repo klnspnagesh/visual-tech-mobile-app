@@ -30,6 +30,28 @@ const WorkOrderErrorModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const formatErrorLabel = (text) => {
+  const map = {
+    name: 'Name',
+    telephone: 'Telephone',
+    email: 'Email',
+    address: 'Address',
+    city:"City",
+    state:"State",
+    country: "Country",
+    zip_code : "Zip"
+  };
+
+  let result = text;
+
+  Object.keys(map).forEach((key) => {
+    const regex = new RegExp(`\\b${key}\\b`, 'gi');
+    result = result.replace(regex, map[key]);
+  });
+
+  return result;
+};
+
   return (
     <View>
       <Modal
@@ -52,7 +74,7 @@ const WorkOrderErrorModal = ({
                   <Pressable onPress={() => onErrorPress(error)}>
                     <View key={index} style={styles.errorItem}>
                       <Text style={styles.bullet}>{'\u2022'}</Text>
-                      <Text style={styles.errorText}>{error}</Text>
+                      <Text style={styles.errorText}>{formatErrorLabel(error)}</Text>
                     </View>
                   </Pressable>
                 ))}

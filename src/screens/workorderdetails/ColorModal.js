@@ -232,35 +232,41 @@ const ColorModal = ({
     });
   }, [handleCloseModal]);
 
-  const getAllTagsBasedOnSponsorId = useCallback(async () => {
-    const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM tag WHERE sponsor_id = ?',
-          [sponsor],
-          (_, results) => {
-            let tagsArray = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              tagsArray.push(results.rows.item(i));
-            }
-            tagsArray = Array.from(
-              new Map(
-                tagsArray?.map(tag => [`${tag?.tag_data}_${tag?.color}`, tag])
-              ).values()
-            )?.sort((a, b) =>
-              a?.tag_data?.toLowerCase().localeCompare(b?.tag_data?.toLowerCase())
-            );
-            setAllTags(tagsArray);
-            resolve(tagsArray);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
+const getAllTagsBasedOnSponsorId = useCallback(async () => {
+  const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+  `
+  SELECT *
+  FROM tag
+  WHERE sponsor_id = ?
+  AND rowid IN (
+    SELECT MAX(rowid)
+    FROM tag
+    WHERE sponsor_id = ?
+    GROUP BY tag_data
+  )
+  ORDER BY LOWER(tag_data) ASC
+  `,
+  [sponsor, sponsor],
+        (_, results) => {
+          let tagsArray = [];
+
+          for (let i = 0; i < results.rows.length; i++) {
+            tagsArray.push(results.rows.item(i));
+          }
+
+          setAllTags(tagsArray);
+          resolve(tagsArray);
+        },
+        (_, error) => reject(error)
+      );
     });
-  }, [handleCloseModal]);
+  });
+}, [handleCloseModal]);
+
 
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
