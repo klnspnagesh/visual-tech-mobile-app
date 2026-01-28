@@ -73,6 +73,7 @@ import {
   loadAllDropdownData,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
+import { GENAI_MODEL } from '@env';
 
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
@@ -1729,7 +1730,7 @@ const scheduledTimeFun = () => {
       description: workOrderData?.description,
     };
     const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
+      model: GENAI_MODEL,
       contents: `
           I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
           The response needs to be only a JSON. 

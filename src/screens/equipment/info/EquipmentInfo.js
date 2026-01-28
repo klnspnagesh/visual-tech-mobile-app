@@ -56,6 +56,12 @@ import { isTablet } from 'react-native-device-info';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { getEquipmentAddPreferencesBasedOnEquipType } from '../../../services/EquipmentServices';
+import { getEquipmentManuals } from '../../../services/AIServices';
+import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
+import { generateUuidGlobal } from '../../../services/Uuid';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Strings from '../../../utils/Strings';
+import RNFS from 'react-native-fs';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -245,6 +251,132 @@ const EquipmentInfo = ({route, navigation}) => {
   useEffect(() => {
     getEquipmentMemoryBoard();
   }, []);
+
+  // Fetch and save equipment manuals when navigating from dataplate scan (runs in background)
+  useEffect(() => {
+    const fetchAndSaveManuals = async () => {
+      const dataplateInfo = route?.params?.dataplateInfo;
+      if (!dataplateInfo?.manufacturer || !dataplateInfo?.model) {
+        return;
+      }
+
+      const equipmentId = MathTruncHandler(data?.equipment_id);
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+      const paramsKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_PARAMS}_${equipmentId}`;
+
+      console.log('Fetching manuals for:', dataplateInfo.manufacturer, dataplateInfo.model);
+
+      // Set loading state and store fetch params for retry
+      await AsyncStorage.setItem(loadingKey, 'true');
+      await AsyncStorage.setItem(failedKey, 'false');
+      await AsyncStorage.setItem(paramsKey, JSON.stringify({
+        manufacturer: dataplateInfo.manufacturer,
+        model: dataplateInfo.model,
+      }));
+
+      try {
+        const manualsResponse = await getEquipmentManuals(
+          dataplateInfo.manufacturer,
+          dataplateInfo.model
+        );
+
+        console.log('Manuals API Response:', JSON.stringify(manualsResponse, null, 2));
+
+        if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
+          const manualsToStore = [];
+          const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+
+          // Get existing manuals to check for duplicates and clean up old files
+          let existingManuals = [];
+          try {
+            const existingData = await AsyncStorage.getItem(storageKey);
+            if (existingData) {
+              existingManuals = JSON.parse(existingData);
+            }
+          } catch (parseError) {
+            console.error('Error parsing existing manuals:', parseError);
+          }
+
+          for (const manual of manualsResponse.data.manuals) {
+            try {
+              const manualName = manual.manual_name || 'Manual';
+
+              // Check if a manual with the same name already exists
+              const existingManual = existingManuals.find(
+                m => m.manual_name === manualName
+              );
+
+              // If exists, delete the old file
+              if (existingManual?.file_path) {
+                try {
+                  const fileExists = await RNFS.exists(existingManual.file_path);
+                  if (fileExists) {
+                    await RNFS.unlink(existingManual.file_path);
+                    console.log('Deleted existing manual file:', existingManual.file_path);
+                  }
+                } catch (deleteError) {
+                  console.error('Error deleting existing manual file:', deleteError);
+                }
+              }
+
+              const manualUuid = await generateUuidGlobal();
+              const manualFileName = `${manualName}_${manualUuid}.pdf`;
+
+              let localFilePath = '';
+
+              if (manual.manual_link) {
+                localFilePath = await storeLocalDeviceAttachments(
+                  manualFileName,
+                  manual.manual_link,
+                );
+              }
+
+              const manualObj = {
+                id: manualUuid,
+                manual_code: manualUuid,
+                manual_name: manualName,
+                // Don't store base64 data in AsyncStorage - it's too large and causes SQLITE_FULL error
+                // The file is already saved to local storage via storeLocalDeviceAttachments
+                manual_link: '',
+                manual_url: manual.manual_url || '',
+                manufacturer_code: dataplateInfo.manufacturer,
+                file_path: localFilePath,
+                equipment_id: equipmentId,
+              };
+
+              manualsToStore.push(manualObj);
+              console.log('Manual prepared:', manualFileName);
+            } catch (manualError) {
+              console.error('Error preparing manual:', manualError);
+            }
+          }
+
+          // Store manuals in AsyncStorage for the equipment (overwrites existing)
+          if (manualsToStore.length > 0) {
+            await AsyncStorage.setItem(storageKey, JSON.stringify(manualsToStore));
+            console.log('Manuals stored in AsyncStorage:', storageKey);
+          }
+
+          // Clear failed state on success
+          await AsyncStorage.setItem(failedKey, 'false');
+        } else {
+          // No manuals found - mark as failed so retry button shows
+          await AsyncStorage.setItem(failedKey, 'true');
+          console.log('No manuals found for this equipment');
+        }
+      } catch (error) {
+        console.error('Error fetching manuals:', error);
+        // Mark as failed on error
+        await AsyncStorage.setItem(failedKey, 'true');
+      } finally {
+        // Clear loading state
+        await AsyncStorage.setItem(loadingKey, 'false');
+      }
+    };
+
+    fetchAndSaveManuals();
+  }, [route?.params?.dataplateInfo]);
 
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
