@@ -75,7 +75,7 @@ const PartsDetails = ({ navigation, route }) => {
               value: partDetails?.manufacturer_description,
             },
             //  { label:'Unit Price', value: `US$${partDetails?.unit_price ?? 0}` },
-            // { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
+            { label: 'Net Price', value: `US$${partDetails?.net_price || 0}` },
             // {
             //   label: 'Extended Price',
             //   value: `US$${extendedPrice}`,
