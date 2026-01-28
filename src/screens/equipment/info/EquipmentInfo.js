@@ -61,6 +61,7 @@ import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorag
 import { generateUuidGlobal } from '../../../services/Uuid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Strings from '../../../utils/Strings';
+import RNFS from 'react-native-fs';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -284,11 +285,43 @@ const EquipmentInfo = ({route, navigation}) => {
 
         if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
           const manualsToStore = [];
+          const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+
+          // Get existing manuals to check for duplicates and clean up old files
+          let existingManuals = [];
+          try {
+            const existingData = await AsyncStorage.getItem(storageKey);
+            if (existingData) {
+              existingManuals = JSON.parse(existingData);
+            }
+          } catch (parseError) {
+            console.error('Error parsing existing manuals:', parseError);
+          }
 
           for (const manual of manualsResponse.data.manuals) {
             try {
+              const manualName = manual.manual_name || 'Manual';
+
+              // Check if a manual with the same name already exists
+              const existingManual = existingManuals.find(
+                m => m.manual_name === manualName
+              );
+
+              // If exists, delete the old file
+              if (existingManual?.file_path) {
+                try {
+                  const fileExists = await RNFS.exists(existingManual.file_path);
+                  if (fileExists) {
+                    await RNFS.unlink(existingManual.file_path);
+                    console.log('Deleted existing manual file:', existingManual.file_path);
+                  }
+                } catch (deleteError) {
+                  console.error('Error deleting existing manual file:', deleteError);
+                }
+              }
+
               const manualUuid = await generateUuidGlobal();
-              const manualFileName = `${manual.manual_name || 'manual'}_${manualUuid}.pdf`;
+              const manualFileName = `${manualName}_${manualUuid}.pdf`;
 
               let localFilePath = '';
 
@@ -302,8 +335,10 @@ const EquipmentInfo = ({route, navigation}) => {
               const manualObj = {
                 id: manualUuid,
                 manual_code: manualUuid,
-                manual_name: manual.manual_name || 'Manual',
-                manual_link: manual.manual_link || '',
+                manual_name: manualName,
+                // Don't store base64 data in AsyncStorage - it's too large and causes SQLITE_FULL error
+                // The file is already saved to local storage via storeLocalDeviceAttachments
+                manual_link: '',
                 manual_url: manual.manual_url || '',
                 manufacturer_code: dataplateInfo.manufacturer,
                 file_path: localFilePath,
@@ -317,9 +352,8 @@ const EquipmentInfo = ({route, navigation}) => {
             }
           }
 
-          // Store manuals in AsyncStorage for the equipment
+          // Store manuals in AsyncStorage for the equipment (overwrites existing)
           if (manualsToStore.length > 0) {
-            const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
             await AsyncStorage.setItem(storageKey, JSON.stringify(manualsToStore));
             console.log('Manuals stored in AsyncStorage:', storageKey);
           }

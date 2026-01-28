@@ -41,6 +41,7 @@ import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder
 import FileViewer from 'react-native-file-viewer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Colors from '../../../utils/Colors';
+import RNFS from 'react-native-fs';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -113,22 +114,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
           .then(() => {})
           .catch(error => {
             console.error('Error opening manual file:', error);
-            // Fallback to base64 if file_path fails
-            if (manual?.manual_link) {
-              navigation.navigate(PDFVIEW, {
-                base64Data: manual.manual_link,
-              });
-            } else {
-              Alert.alert('Error', 'Failed to open manual.');
-            }
+            Alert.alert('Error', 'Failed to open manual. The file may have been deleted.');
           });
-      } else if (manual?.manual_link) {
-        // Open from base64
-        navigation.navigate(PDFVIEW, {
-          base64Data: manual.manual_link,
-        });
       } else {
-        Alert.alert('Error', 'No manual content found.');
+        Alert.alert('Error', 'No manual file found. Please try fetching manuals again.');
       }
     } catch (error) {
       console.error('Error opening AI manual:', error);
@@ -339,10 +328,41 @@ const EquipmentLibrary = ({ route, navigation }) => {
       if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
         const manualsToStore = [];
 
+        // Get existing manuals to check for duplicates and clean up old files
+        let existingManuals = [];
+        try {
+          const existingData = await AsyncStorage.getItem(storageKey);
+          if (existingData) {
+            existingManuals = JSON.parse(existingData);
+          }
+        } catch (parseError) {
+          console.error('Error parsing existing manuals:', parseError);
+        }
+
         for (const manual of manualsResponse.data.manuals) {
           try {
+            const manualName = manual.manual_name || 'Manual';
+
+            // Check if a manual with the same name already exists
+            const existingManual = existingManuals.find(
+              m => m.manual_name === manualName
+            );
+
+            // If exists, delete the old file
+            if (existingManual?.file_path) {
+              try {
+                const fileExists = await RNFS.exists(existingManual.file_path);
+                if (fileExists) {
+                  await RNFS.unlink(existingManual.file_path);
+                  console.log('Deleted existing manual file:', existingManual.file_path);
+                }
+              } catch (deleteError) {
+                console.error('Error deleting existing manual file:', deleteError);
+              }
+            }
+
             const manualUuid = await generateUuidGlobal();
-            const manualFileName = `${manual.manual_name || 'manual'}_${manualUuid}.pdf`;
+            const manualFileName = `${manualName}_${manualUuid}.pdf`;
 
             let localFilePath = '';
 
@@ -356,8 +376,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
             const manualObj = {
               id: manualUuid,
               manual_code: manualUuid,
-              manual_name: manual.manual_name || 'Manual',
-              manual_link: manual.manual_link || '',
+              manual_name: manualName,
+              // Don't store base64 data in AsyncStorage - it's too large and causes SQLITE_FULL error
+              // The file is already saved to local storage via storeLocalDeviceAttachments
+              manual_link: '',
               manual_url: manual.manual_url || '',
               manufacturer_code: params.manufacturer,
               file_path: localFilePath,
