@@ -10,10 +10,12 @@ import {
 import {WINDOWWIDTH} from './constants';
 import {useFontSize} from '../components/FontSizeContext';
 import Colors from './Colors';
+import SaveIcon from '../../src/assets/Images/save.svg';
 
 const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave}) => {
   const {fontSize, iconSize} = useFontSize();
   const BACK_ICON = require('../assets/Images/Backimg.png');
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View style={styles.container}>
       <View style={styles.backButtonView}>
@@ -28,10 +30,10 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave}) => {
       <View style={styles.saveButton}>
         {!loading ? (
           <Pressable onPress={handlePdfSave}>
-            <Text style={styles.searchButtonText}>Save</Text>
+            <SaveIcon width={iconSizeValue} height={iconSizeValue} />
           </Pressable>
         ) : (
-          <ActivityIndicator size="small" color={Colors.white} />
+          <ActivityIndicator size={24} color={Colors.blue7} />
         )}
       </View>
       }
@@ -85,8 +87,6 @@ const styles = StyleSheet.create({
   saveButton: {
     flex: 1,
     height: 38,
-    backgroundColor: Colors.blue7,
-    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -74,12 +74,12 @@ const PartsDetails = ({ navigation, route }) => {
               label: 'Manufacturer Description',
               value: partDetails?.manufacturer_description,
             },
-             { label:'Unit Price', value: `US$${partDetails?.unit_price ?? 0}` },
-            { label: 'Net Price', value: `US$${partDetails?.net_price ?? 0}` },
-            {
-              label: 'Extended Price',
-              value: `US$${extendedPrice}`,
-            },
+            //  { label:'Unit Price', value: `US$${partDetails?.unit_price ?? 0}` },
+            { label: 'Net Price', value: `US$${partDetails?.net_price || 0}` },
+            // {
+            //   label: 'Extended Price',
+            //   value: `US$${extendedPrice}`,
+            // },
             {
               label: 'Quantity On Hand',
               value: `${partDetails?.quantity_on_hand ?? 0} in Stock`,
