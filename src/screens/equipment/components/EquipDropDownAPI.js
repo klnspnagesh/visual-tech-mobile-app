@@ -5,6 +5,7 @@ import {
   BEARER_VALUE,
   CONTENT_TYPE,
   GETEQUIPMENTMANUF_TYPE,
+  GET_ALL_TAG_MAINTANACE,
   TOKEN,
   allCallTypesAssignArr,
   allCitiesAssignArr,
@@ -351,3 +352,31 @@ export const getStateById = (stateId) => {
     });
   });
 };
+
+export const getAllTagMaintanceData = async () => {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+const token = await getUserFromStorageAsync(TOKEN);
+ try {
+      if (isConnected) {
+        const res = await RNFetchBlob.config({ trusty: true })
+          .fetch(
+            APIMETHODS.GET,
+            Environment.middleWareUrl + GET_ALL_TAG_MAINTANACE,
+            {
+              'Content-Type': CONTENT_TYPE,
+              Accept: ACCEPT,
+              Authorization: `${BEARER_VALUE} ${token}`,
+            },
+          )
+          .then(resp => resp.json());
+console.log(res,'asglkasdhglksadhgl')
+        await insertOrReplaceBulkObjects(res);
+        return res;
+      }
+    }
+    catch (error) {
+      throw error;
+    }
+};
+
+

@@ -99,7 +99,40 @@ const ColorModal = ({
     handlecolorModal();
   }
  
+  const getTagColorFromMaintenance = (tagName, sponsorId) => {
+  return new Promise((resolve) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        SELECT color 
+        FROM tag_maintenance 
+        WHERE tag_data = ? AND sponsor_id = ?
+        ORDER BY rowid DESC
+        LIMIT 1
+        `,
+        [tagName, sponsorId],
+        (_, res) => {
+          if (res.rows.length > 0) {
+            resolve(res.rows.item(0).color); // found color
+          } else {
+            resolve(null); // no record
+          }
+        },
+        () => resolve(null)
+      );
+    });
+  });
+};
+
   const handleSaveColor = async () => {
+    const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const maintenanceColor = await getTagColorFromMaintenance(
+  title,
+  sponsor
+);
+
+// fallback logic
+const finalColor = maintenanceColor || oldColor;
     if (title.trim()?.length === 0) {
        setShowMessage('Please enter a tag name.');
        setMessageModalVisible(true);
@@ -148,7 +181,7 @@ const ColorModal = ({
           referenceType: referenceType,
           referenceId: equipmentId || workorderworkflowId || custNo || serviceId,
           name: title,
-          color: oldColor,
+          color: finalColor,
           uuid: uuid,
           work_order_id: serviceId,
           id: resp?.tag_id,
@@ -180,7 +213,7 @@ const ColorModal = ({
             serviceId,
           ),
           name: title,
-          color: oldColor,
+          color: finalColor,
         };
 
         res = await postTagsAsync(inpObj, uuid);
@@ -257,7 +290,6 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
           for (let i = 0; i < results.rows.length; i++) {
             tagsArray.push(results.rows.item(i));
           }
-
           setAllTags(tagsArray);
           resolve(tagsArray);
         },

@@ -40,6 +40,7 @@ import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabas
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { getPassCodePin, removePassCodePin } from './pinStore';
+import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
@@ -120,6 +121,12 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     await handleIsFromPinManager(false);
   };
 
+  const getbackgroundDBdata=async ()=>{
+
+ const res = await getModifiedWoByDate(0);
+            await insertOrReplaceBulkObjects(res);
+            await getAllTagMaintanceData();
+  }
   // ---- Event-driven submission when 4 digits entered ----
   const submitIfComplete = async (next) => {
     if (next.length !== codeLength || runningRef.current) return;
@@ -136,8 +143,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-            const res = await getModifiedWoByDate(0);
-            await insertOrReplaceBulkObjects(res);
+           await getbackgroundDBdata();
             routeCallBack(true, state);
             handleIsFromPinManager(false);
             setValue('');
