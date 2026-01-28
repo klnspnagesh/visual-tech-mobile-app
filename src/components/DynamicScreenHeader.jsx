@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text,View,Pressable, Alert} from 'react-native'
+import { Dimensions, StyleSheet, Text,View,Pressable, Alert, ActivityIndicator} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
@@ -48,39 +48,20 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   0
 );
 
-const saveTimerRef = useRef(null);
-// useEffect(() => {
-//   const cartValues = Object.values(cartCounter || {});
-//   const hasChange = cartValues.some(item => item?.isChange);
 
-//   if (!hasChange) return;
-
-//   // 🔁 reset debounce
-//   if (saveTimerRef.current) {
-//     clearTimeout(saveTimerRef.current);
-//   }
-
-//   saveTimerRef.current = setTimeout(() => {
-//     setLoading(true)
-//     handleSave();
-//   }, 1000);
-
-//   return () => {
-//     if (saveTimerRef.current) {
-//       clearTimeout(saveTimerRef.current);
-//     }
-//   };
-// }, [cartCounter]);
-
-const buildSerialNumberApiData = (partNumber) => {
- const checked_serialnumbers = [];
+const handleSerialPartdata = (partNumber, item) => {
+  if(item.costMethod === "4") {
+    const checked_serialnumbers = [];
   const unchecked_serialnumbers = [];
+  let countOfSerials = 0
 
-  Object.entries(partSerialChecksApiData[partNumber]).forEach(([serialNo, value]) => {
+  Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
     const entry = { SerialNo: serialNo, matched: Boolean(value) };
     if (value) {
+      countOfSerials += 1;
       checked_serialnumbers.push(entry);
     } else {
+      countOfSerials = item.count
       unchecked_serialnumbers.push(entry);
     }
   });
@@ -89,7 +70,11 @@ const buildSerialNumberApiData = (partNumber) => {
     delete updatedState[partNumber];
     return updatedState;
   });
-  return  checked_serialnumbers.length >0 || checked_serialnumbers.length >0 ? [{ checked_serialnumbers, unchecked_serialnumbers }] : [];
+  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: countOfSerials};
+  }
+  else {
+    return { serialnumbers: [], qtyshipped: item.count }
+  }
 }
 
  const handleSave = async () => {
@@ -98,15 +83,15 @@ const buildSerialNumberApiData = (partNumber) => {
     const hasChange = Object.values(cartCounter || {}).some(
       item => item?.isChange === true
     );
-
+    
     if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
       return;
     }
-
+    
     const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
     const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
     const referenceType = String(notesTagsTypes.work_order);
-
+    
     const apiCommonData = {
       schrowid: 0,
       // serialnumbers: [],
@@ -115,24 +100,23 @@ const buildSerialNumberApiData = (partNumber) => {
       userid: userId,
       wono: String(route?.params?.sono),
       interface_number: route?.params?.interfacenumber
-        ? String(route?.params?.interfacenumber)
-        : "",
+      ? String(route?.params?.interfacenumber)
+      : "",
     };
     // ✅ Build array
     const payload = Object.entries(cartCounter)
-      .filter(([_, item]) => item?.isChange)
-      .map(([part_number, item]) => ({
-        itemno: part_number,
-        qtyshipped: item.count,
-        description: item.description,
-        serialnumbers: buildSerialNumberApiData(part_number),
-        ...apiCommonData,
-      }));
-console.log("Payload for Add Part to Cart API:", payload);
+    .filter(([_, item]) => item?.isChange)
+    .map(([part_number, item]) => ({
+      itemno: part_number,
+      description: item.description,
+      ...handleSerialPartdata(part_number, item),
+      ...apiCommonData,
+    }));
     // ✅ Single API call with array
     if (payload.length > 0) {
-     const mainApi = await addPartToCartApi(payload);
-     handleCartNavigation();
+      setLoading(true);
+      await addPartToCartApi(payload);
+     await handleCartNavigation();
     }
 
   } catch (err) {
@@ -174,7 +158,7 @@ console.log("Payload for Add Part to Cart API:", payload);
   const handleCloseScanner = () => {
     setBarcodeScannerVisible(false);
   };
-
+console.log('headerTitle',cartCounter);
   return (
     <>
     <View style={styles.header}>
@@ -231,7 +215,7 @@ console.log("Payload for Add Part to Cart API:", payload);
             </Pressable>
             <Pressable onPress={handleSave}>
             <View style={styles.padding8}>
-                 <SaveIcon width={iconSizeValue} height={iconSizeValue}/>
+                 {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
             </View>
             </Pressable>
 

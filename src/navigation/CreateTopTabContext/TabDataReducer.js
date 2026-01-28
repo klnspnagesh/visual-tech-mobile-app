@@ -126,7 +126,7 @@ export const tabDataReducer = (state, action) => {
     
 
     case "SET_CART_COUNTER": {
-      const { part_number, description, operation, quantity, isChange } = action.payload;
+      const { part_number, description, operation, quantity, isChange, costMethod } = action.payload;
 
       // If part does not exist, create structure
       const currentItem = state.cartCounter[part_number] || { count: 0, description };
@@ -154,7 +154,8 @@ export const tabDataReducer = (state, action) => {
           [part_number]: {
             count: newQty,
             description: description ?? currentItem.description, // keep old if not provided
-            isChange: isChange ?? currentItem.isChange ?? false
+            isChange: isChange ?? currentItem.isChange ?? false,
+            costMethod:costMethod ?? currentItem.costMethod,
           },
         },
       };

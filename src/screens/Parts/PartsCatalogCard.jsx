@@ -1,4 +1,4 @@
-import React, { useCallback, memo, useMemo, useEffect, useState } from 'react';
+import React, { useCallback, memo, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,25 +6,18 @@ import {
   Dimensions,
   Pressable,
   Image,
+  Alert,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import {
-  alignProps,
-  FlexProps,
-  FontsFamily,
-} from '../../utils/Values';
+import {FontsFamily,} from '../../utils/Values';
 import CartItemCounter from '../../components/CartItemCounter';
 import { PARTSDETAILS } from '../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
-import SerialCatalogCard from './SerialCatalogCard';
 import BarCodeIcon from '../../assets/Images/Qr_code.svg';
-import Icon from 'react-native-vector-icons/Ionicons';
-import BarcodeScannerModal from './modal/BarcodeScannerModal';
-import { getSerialPartsDataAync } from '../../services/PartsService';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const { width } = Dimensions.get('window');
 
@@ -34,21 +27,14 @@ const PartsCatalogCard = ({
   handleDecrement,
   handleIncrement,
   handleManualChange,
-  handleDelete,
   value,
   screenName,
   partslogo,
-  // handleSerialAddPress,
-  onBarcodeScanned,
-  index
+  wareHouseCode,
+  handleBarcodeScan,
+  onDeletePress,
+  navigateToPartsDetails,
 }) => {
-  const [wareHouseCode, setWareHouseCode] = useState(null);
-  const [partsDeleteModal, setPartsDeleteModal] = useState(false);
-  const [deleteLoading, setDeleteLoading] = useState(false);
-  const [deleteItem, setDeleteItem] = useState({});
-  const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
-  const [code, setCode] = useState("")
-  const navigation = useNavigation();
 
   const isSmallScreen = width < 375;
 
@@ -66,56 +52,10 @@ const PartsCatalogCard = ({
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
 
-  const logo = partslogo
-    ? { uri: `file://${partslogo}` }
-    : require('../../assets/Images/nlogo.png');
+  // const logo = partslogo
+  //   ? { uri: `file://${partslogo}` }
+  //   : require('../../assets/Images/nlogo.png');
 
-  const handlePartsDetails = useCallback(() => {
-    const partObj = { ...product, partslogo };
-    SubNavigation({
-      to: PARTSDETAILS,
-      params: partObj,
-      navigation,
-    });
-  }, [navigation, product]);
-
-
-
-  const onDeletePress = (item) => {
-    setDeleteItem(item);
-    setPartsDeleteModal(true);
-  };
-
-
-  const handleBarcodeScan = () => {
-    setBarcodeScannerVisible(true);
-  };
-
-  const handleBarcodeScanned = (barcode) => {
-    console.log(barcode,'barcodev')
-    setCode(barcode)
-    
-    setBarcodeScannerVisible(false);
-    if (onBarcodeScanned) {
-      onBarcodeScanned(barcode);
-    }
-  };
-
-  const handleCloseScanner = () => {
-    setBarcodeScannerVisible(false);
-  };
-
-  const onConfirmDeletePart = async () => {
-    try {
-      setDeleteLoading(true);
-      await handleDelete(deleteItem);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setDeleteLoading(false);
-      setPartsDeleteModal(false);
-    }
-  };
 
 
   const price =
@@ -125,28 +65,16 @@ const PartsCatalogCard = ({
 
   return (
     <Pressable
-       onPress={handlePartsDetails}
+       onPress={()=>navigateToPartsDetails({...product, partslogo })}
       activeOpacity={0.9}
-      style={{  
-        borderWidth: 1.5,
-    borderColor: "#ccc",
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    backgroundColor: "#fff",
-    padding: 12,
-    marginHorizontal: 10,
-    borderBottomWidth: product.cost_method != "4" ? 1.5 :0,
-    borderBottomStartRadius:  product.cost_method != "4" ? 8 : 0,
-    borderBottomEndRadius: product.cost_method != "4"? 8 : 0,
-    marginTop: 10,
-    }}
+      style={styles.card(product?.cost_method)}
     >
-      <View style={styles.card}>
+   
 
         {/* ✅ CAMERA ICON TOP RIGHT */}
         {product?.cost_method === "4" &&
         <View style={styles.cameraIconWrapper}>
-          <Pressable  onPress={handleBarcodeScan}>
+          <Pressable  onPress={()=>handleBarcodeScan(product)}>
             <BarCodeIcon
               width={28}
               height={28}
@@ -160,7 +88,7 @@ const PartsCatalogCard = ({
         <View style={{ flexDirection: 'row' }}>
           <View style={styles.imageContainer}>
             <Image
-              source={logo}
+              source={partslogo}
               style={{ height: 80, width: 90 }}
               resizeMode="contain"
             />
@@ -209,9 +137,8 @@ const PartsCatalogCard = ({
             <View style={styles.floatingContainer}>
               <CartItemCounter
                 handleAddPress={handleAddPress}
-                // handleSerialAddPress={handleSerialAddPress}
                 handleDecrement={handleDecrement}
-                handleDelete={onDeletePress}
+                onDeletePress={onDeletePress}
                 handleIncrement={handleIncrement}
                 handleManualChange={handleManualChange}
                 item={product}
@@ -219,50 +146,34 @@ const PartsCatalogCard = ({
                 disable={String(product?.cost_method) === "4"}
               />
 
-              {partsDeleteModal && (
-                <ContactDeleteModal
-                  isDeleteModal={partsDeleteModal}
-                  closeModal={() => setPartsDeleteModal(false)}
-                  handleDeleteItem={onConfirmDeletePart}
-                  deleteText={'Are you sure you want to delete the Part?'}
-                  deleteProgress={deleteLoading}
-                  deleteButtonText={Strings.DELETE}
-                  deleteProgressButtonText={Strings.DELETING}
-                  deleteCartLoader={deleteLoading}
-                />
-              )}
+              
 
 
-              {barcodeScannerVisible && (<BarcodeScannerModal
-                visible={barcodeScannerVisible}
-                onClose={handleCloseScanner}
-                onBarcodeScanned={handleBarcodeScanned}
-              />)}
+         
 
             </View>
           </View>
         </View>
 
-      </View>
     </Pressable>
   );
 };
 
-export default memo(PartsCatalogCard, (prev, next) => prev.value === next.value);
-
+// export default memo(PartsCatalogCard, (prev, next) => prev.value === next.value);
+export default PartsCatalogCard;
 const styles = StyleSheet.create({
-  touchContainer: {
-    marginVertical: 5,
-    marginHorizontal: 8,
-  },
-  card: {
-    // borderRadius: 10,
-    // padding: 10,
-    // borderWidth: 1.5,
-    // borderColor: Colors.tochableColor,
-    // backgroundColor: Colors.white,
-  },
-
+  card: (costMethod) => ({  
+    borderWidth: 1.5,
+    borderColor: "#ccc",
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    backgroundColor: "#fff",
+    padding: 12,
+    borderBottomWidth: costMethod != "4" ? 1.5 :   0,
+    borderBottomStartRadius:  costMethod != "4" ?  8 : 0,
+    borderBottomEndRadius: costMethod != "4"?  8 : 0,
+    marginTop: 10,
+    }),
   /* ✅ CAMERA ICON STYLE */
   cameraIconWrapper: {
     position: 'absolute',
@@ -273,9 +184,7 @@ const styles = StyleSheet.create({
   },
 
   imageContainer: {
-    // width: 100,
     alignItems: 'center',
-    // marginRight: 10,
     justifyContent: 'center',
   },
   content: {

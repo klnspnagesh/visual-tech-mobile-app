@@ -9,7 +9,7 @@ import { FontsFamily, JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item, disable   }) => {
+const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, onDeletePress, value, item, disable   }) => {
   return (
     <View style={styles.container}>
       <View style={styles.floatingContainer}>
@@ -26,8 +26,8 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
             style={styles.qtyInner}
           >
               <Pressable
-                // disabled={disable}
-                onPress={() => handleDelete(item)}
+                disabled={disable}
+                onPress={() => onDeletePress(item)}
                 style={styles.qtyButtonFull}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
               >

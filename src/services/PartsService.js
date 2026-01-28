@@ -14,13 +14,12 @@ import RNFetchBlob from 'rn-fetch-blob';
 export const getPartsDataAync = async (PartsObj) => {
 const {
   itemNo,           // default to empty string if undefined
-  whsCode,
   wono,                  // no default, will take from PartsObj.wono
   reference_id,
   reference_type
 } = PartsObj;
-console.log(PartsObj,'PartsObjPartsObj')
 
+  const wareHouseCodeValue = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
   const network = await InternetConnectionCheck();
   const query = itemNo ? `&itemNo=${itemNo}` : '' 
   try {
@@ -28,7 +27,7 @@ console.log(PartsObj,'PartsObjPartsObj')
       const token = await getUserFromStorageAsync(TOKEN);
 
       const response = await fetch(
-        Environment.middleWareUrl + `/PartsAndLabour/Item/Browse?whsCode=${whsCode}&wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}${query}`,
+        Environment.middleWareUrl + `/PartsAndLabour/Item/Browse?whsCode=${wareHouseCodeValue}&wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}${query}`,
         {
           method: APIMETHODS.GET,
           headers: {
@@ -42,7 +41,6 @@ console.log(PartsObj,'PartsObjPartsObj')
         throw new Error('Failed to fetch parts');
       }
       const resJson = await response.json();
-      console.log(resJson,'resJsonresJsonresJson')
       return resJson;
     }
   } catch (error) {
@@ -50,42 +48,9 @@ console.log(PartsObj,'PartsObjPartsObj')
   }
 };
 
-
-
-export const getSerialPartsDataAync = async (SerialPartsObj) => {
-
-  const network = await InternetConnectionCheck();
-        const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-  const query = SerialPartsObj?.part_number ? SerialPartsObj?.part_number : '' 
-  try {
-    if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
-
-      const response = await fetch(
-        Environment.middleWareUrl + `/PartsAndLabour/Get/Part/Serial?partNumber=${query}&whsCode=${wareHouseCode}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch serialparts');
-      }
-      const resJson = await response.json();
-      return resJson;
-    }
-  } catch (error) {
-    throw error;
-  }
-};
 
 
 export const addPartToCartApi = async inpObj => {
-  console.log(inpObj,'inpObjinpObjinpObj')
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -104,8 +69,6 @@ export const addPartToCartApi = async inpObj => {
 
     // Read raw response
     const rawText = await response.text();
-
-    console.log(rawText,'rawTextrawTextrawText')
 
     // Handle no-content responses
     if (!rawText || !rawText.trim()) {

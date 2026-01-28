@@ -1,12 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
   View,
-  FlatList,
   Animated,
   Easing,
-  SectionList,
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -20,32 +18,22 @@ import {
   JustifyContentProps,
   SearchDimensions,
 } from '../../utils/Values';
-import PartsCatalogCard from './PartsCatalogCard';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
-import {
-  deletePartApi,
-  getPartsDataAync,
-  getSerialPartsDataAync,
-} from '../../services/PartsService';
+import { getPartsDataAync } from '../../services/PartsService';
 import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import SerialCatalogCard from './SerialCatalogCard';
+import PartsList from './PartsList';
 
 const PartsScreen = ({ navigation, route }) => {
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter, setPartSerialChecksApiData, partSerialChecksApiData } =
-    useTabData();
+  const { handleBulkDataCartCounter } = useTabData();
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
-  const [partDelLoader, setPartDelLoader] = useState(false);
-  const [partslogo, setPartslogo] = useState('');
-  const [code, setCode] = useState("");
-  const [serialChecked, setSerialChecked] = useState({});
 
-  const calledSet = useRef(new Set());
+  
+  
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
 
@@ -74,20 +62,18 @@ const PartsScreen = ({ navigation, route }) => {
         count: item.line_item_count || 0,
         description: item.description || '',
         isChange: false,
+        costMethod: item.cost_method || '',
       };
       return acc;
     }, {});
     handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
   };
 
-  const getPartsList = useCallback(async (searchText = '') => {
-    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-    const partLogo = await getUserFromStorageAsync('companyLogo');
-    setPartslogo(partLogo);
-
+  const getPartsList = async (searchText = '') => {
+    
+    if(searchText.trim().length > 0){
     const PartsObj = {
       itemNo: searchText,
-      whsCode: wareHouseCode,
       wono: route?.params?.sono,
       reference_id: route?.params?.sono,
       reference_type: notesTagsTypes.work_order,
@@ -98,7 +84,6 @@ const PartsScreen = ({ navigation, route }) => {
       startRotation();
 
       const res = await getPartsDataAync(PartsObj);
-
 
       const filteredArray = res?.filter(
         (item) =>
@@ -113,23 +98,14 @@ const PartsScreen = ({ navigation, route }) => {
       setLoading(false);
       stopRotation();
     }
-  }, []);
+  }
+  }
 
-  // -----------------------------
-  // ✅ UPDATED FUNCTION WITH FIX
-  // -----------------------------
   const handleCartResponse = (res) => {
     if (res?.length > 0) {
 
-      // ⭐ FIX: Handle null data safely
-      const cleaned = res.map(item => ({
-        ...item,
-        data: Array.isArray(item.data) ? item.data : []  
-      }));
-
-      setFilteredData(cleaned);
-      calledSet.current = new Set();
-      prepopulateCart(cleaned);
+      setFilteredData(res);
+      prepopulateCart(res);
 
     } else {
       setFilteredData([]);
@@ -150,124 +126,11 @@ const searchFilterFunction = useCallback((text) => {
   }, 1000);
 }, []);
 
-  const handleIncrement = (item) =>
-    setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true });
-
-  const handleDecrement = (item) =>
-    cartCounter[item.part_number]?.count === 1
-      ? handleDelete(item)
-      : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true });
-
-  const handleDelete = async (item) => {
-    const delObj = {
-      wono: route?.params.sono,
-      itemNo: item.part_number,
-      reference_id: route?.params.sono,
-      reference_type: notesTagsTypes.work_order,
-    };
-
-    const deleteApiObj = await deletePartApi(delObj);
-    if (deleteApiObj) {
-      setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
-    }
-  };
-
-  const handleAddPress = (item) =>
-    setCartCounter({
-      part_number: item.part_number,
-      operation: 'ADD',
-      description: item.description,
-      isChange: true,
-    });
-
-  const handleManualChange = (item, inputValue) => {
-    if (inputValue === '' || inputValue === '0') {
-      return setCartCounter({
-        part_number: item.part_number,
-        operation: 'INPUT',
-        quantity: 0,
-        isChange: true,
-      });
-    }
-
-    const num = parseInt(inputValue, 10);
-    if (!isNaN(num) && num > 0) {
-      setCartCounter({
-        part_number: item.part_number,
-        operation: 'INPUT',
-        quantity: num,
-        isChange: true,
-      });
-    }
-  };
-
-  const handleBarcodeValue = (barcode) => {
-  setSearch(barcode);
-  setCode(barcode);   // ← sets barcode for SerialCatalogCard
-};
 
   const handleBarcodeScanned = async (barcode) => {
     getPartsList(barcode);
-    handleBarcodeValue(barcode);
+    setSearch(barcode);
   };
-
-const updateSerialChange = (prevState, partNumber, serialNo, itemChecked) => {
-  const partData = prevState?.[partNumber] || {};
-  const prevValue = partData?.[serialNo]; // previous stored change
-
-  // If serial already stored and user clicks → remove (revert)
-  if (prevValue !== undefined) {
-    const updatedPart = { ...partData };
-    delete updatedPart[serialNo];
-
-    // Remove partNumber if empty
-    if (Object.keys(updatedPart).length === 0) {
-      const updatedState = { ...prevState };
-      delete updatedState[partNumber];
-      return updatedState;
-    }
-
-    return {
-      ...prevState,
-      [partNumber]: updatedPart,
-    };
-  }
-
-  // Add serial with its new value (opposite of initial item.checked)
-  return {
-    ...prevState,
-    [partNumber]: {
-      ...partData,
-      [serialNo]: !itemChecked,
-    },
-  };
-};
-
-
-const serialCheck = (item, partNumber) => {
-  setPartSerialChecksApiData(prev => {
-    
-    
-    return updateSerialChange(prev, partNumber, item.serialNo, item.matched);
-  });
-
-}
-
-const cartHandler = (item, partNumber) => {
- const isChecked = partSerialChecksApiData?.[partNumber]?.[item.serialNo] || item.matched;
-  // console.log(isChecked,'isCheckedisCheckedisChecked')
-  setCartCounter({
-    part_number: partNumber,
-    operation: isChecked ? "DEC" : "INC",
-    isChange: true,
-  });
-}
-
-const handleSerialCheck = async (item, partNumber) => {
-  // await cartHandler(item, partNumber)
-await serialCheck(item, partNumber)
- 
-};
 
 
 
@@ -277,7 +140,7 @@ await serialCheck(item, partNumber)
     outputRange: ['0deg', '360deg'],
   });
 
-  console.log(partSerialChecksApiData, cartCounter,'codevalue')
+
   return (
     <View style={styles.container}>
       <DynamicScreenHeader
@@ -311,56 +174,11 @@ await serialCheck(item, partNumber)
           <Text style={styles.loaderText}>Loading Parts...</Text>
         </View>
       ) : (
-        <SectionList
-          sections={filteredData}
-          renderSectionHeader={({ section: item }) => (
-            <PartsCatalogCard
-              product={item}
-              handleAddPress={handleAddPress}
-              handleDecrement={handleDecrement}
-              handleDelete={handleDelete}
-              handleIncrement={handleIncrement}
-              handleManualChange={handleManualChange}
-              value={cartCounter[item.part_number]?.['count'] || 0}
-              partDelLoader={partDelLoader}
-              setPartDelLoader={setPartDelLoader}
-              partslogo={partslogo}
-            />
-          )}
-          renderItem={({ item, section, index }) => {
-            if (section.cost_method === '4') {
-              return (
-                <View
-                  style={{
-                    borderColor: '#ccc',
-                    borderLeftWidth: 1.5,
-                    borderRightWidth: 1.5,
-                    borderBottomWidth:
-                      index === section?.data?.length - 1 ? 1.5 : 0,
-                    borderBottomEndRadius:
-                      index === section?.data?.length - 1 ? 8 : 0,
-                    borderBottomStartRadius:
-                      index === section?.data?.length - 1 ? 8 : 0,
-                    borderTopWidth: 0,
-                    paddingHorizontal: 16,
-                    marginHorizontal: 10,
-                  }}>
-                  <SerialCatalogCard
-                    item={item}
-                    isLastItem={index === section?.data?.length - 1}
-                    checked={partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo] || item.matched || false}
-                    onPress={() => handleSerialCheck(item, section?.part_number)}
-                  />
-                </View>
-              );
-            }
-          }}
-          stickySectionHeadersEnabled={false}
-          keyExtractor={(item, index) => item + index}
-          contentContainerStyle={styles.contantStyle}
-          ListEmptyComponent={() => (
-            <Text style={styles.emptyText}>No Parts Found</Text>
-          )}
+        <PartsList
+        data={filteredData}
+        setFilteredData={setFilteredData}
+        screenName={"screenName"}
+        
         />
       )}
 

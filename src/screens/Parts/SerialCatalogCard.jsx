@@ -4,7 +4,7 @@ import Colors from "../../utils/Colors";
 import { Checkbox } from "react-native-paper";
 
 export default function SerialCatalogCard({
-  item,
+  serialNo,
   isLastItem,
   checked,
   onPress
@@ -13,7 +13,7 @@ export default function SerialCatalogCard({
     <View style={[!isLastItem && styles.bottomBorder]}>
       <View style={styles.row}>
         <View style={styles.content}>
-          <Text style={styles.title}>{item?.serialNo}</Text>
+          <Text style={styles.title}>{serialNo}</Text>
         </View>
 
         <Checkbox
