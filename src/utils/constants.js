@@ -3,7 +3,7 @@ import {Dimensions} from 'react-native';
 import config from '../config/config';
 export const ninePackUrl = config.ninePackUrl;
 export const GoogleGenerativeAI_KEY = 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM';
-export const GEMINI_VERSION = 'gemini-2.0-flash';
+export const GEMINI_VERSION = 'gemini-3-flash-preview';
 export const middleWareUrl = config.middleWareUrl;
 export const shareUrl = config.shareUrl;
 export const FIREBASE_PUSH_NOTIFICATION =
