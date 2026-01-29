@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Dimensions,
   Pressable,
+  Linking,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
@@ -56,6 +57,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
+import EquipPieIcon from '../../../assets/Images/pie_chart_fill.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
@@ -637,11 +639,26 @@ const handleEquipNav = () => {
   setEqptinfoModalVisible(true);
 };
 
+const goToEquipLink = async () => {
+  const url = `https://thankful-field-07bf45b0f.4.azurestaticapps.net/#/EquipmentChart/${item?.equipment_id}/${item?.work_order_id}`;
+
+  try {
+    const supported = await Linking.canOpenURL(url);
+
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      console.log("Can't open URL:", url);
+    }
+  } catch (err) {
+    console.error('Error opening link:', err);
+  }
+};
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
       <Pressable testID='EqprCard'
-        style={{ width: '100%', alignSelf: 'center' }}
+        style={{ width: '96%', alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {
           if (pageName !== 'Customer') {
@@ -656,17 +673,17 @@ const handleEquipNav = () => {
             <View
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '75%' : '45%'
+                width: orientation === Varaitions.LANDSCAPE ? '75%' : '55%'
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
                 {eqItem?.name?.equipment_code || eqItem?.equipment_type}
-                {' '}
-             </Text>
-                { eqItem?.note?.length > 0 &&  <Text  style={EquipmentStyles.EqHeaderText(fontSize)} numberOfLines={1}>
+                {' '}{ eqItem?.note?.length > 0 &&  <Text  style={EquipmentStyles.EqHeaderText(fontSize)} >
                 -{' '}{eqItem?.note}
               </Text>}
+             </Text>
+                
               {eqptmanualCount > 0 && (
                 <Pressable onPress={handleManualPress}>
                   <View style={{ paddingHorizontal: 5 }}>
@@ -681,6 +698,13 @@ const handleEquipNav = () => {
               pointerEvents={
                 statusData?.complete_status == 1 ? 'none' : 'auto'
               }>
+                <Pressable onPress={goToEquipLink}>
+                   <EquipPieIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{marginRight:5}}
+                    />
+                </Pressable>
               {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <Pressable

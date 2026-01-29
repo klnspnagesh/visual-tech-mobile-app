@@ -113,8 +113,8 @@ const Mediacenter = ({ route, navigation }) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-          [String(MathTruncHandler(user_id)), loggedInSponsor],
+          'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ? AND view_type = ?',
+          [String(MathTruncHandler(user_id)), loggedInSponsor,10],
           async (_, results) => {
             try {
               // if (results.rows.length > 0) {    
@@ -122,6 +122,7 @@ const Mediacenter = ({ route, navigation }) => {
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
                 }
+                console.log(memoryNoteData,'memoryNoteDatamemoryNoteData')
                 setLoading(true);
 
                 const filteredData = memoryNoteData;
