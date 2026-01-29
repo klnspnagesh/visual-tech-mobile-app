@@ -1,16 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
-  FlatList,
   ActivityIndicator,
-  RefreshControl,
-  Alert,
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
-import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import CartIcon from '../../assets/Images/Cart.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
@@ -19,7 +15,7 @@ import Colors from '../../utils/Colors';
 import { EventRegister } from 'react-native-event-listeners';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../services/PartsService';
+import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, PARTSSCREEN } from '../../utils/constants';
@@ -123,7 +119,6 @@ const prepopulateCart = (apiData) => {
 
     try {
       const res = await getRegistryDataAync(PartsObj);
-      console.log(res,'resresres')
       await handleCartResponse(res)
     } catch (error) {
     }
@@ -204,8 +199,10 @@ const prepopulateCart = (apiData) => {
       }));
     // ✅ Single API call with array
     if (payload.length > 0) {
-     await addPartToCartApi(payload);
-     await getPartsinCartList(false);
+     const response = await addPartToCartApi(payload);
+     if(response?.length > 0){
+       getPartsinCartList(false);
+     }
     }
 
   } catch (err) {
@@ -218,16 +215,13 @@ const prepopulateCart = (apiData) => {
 const handleSerialPartdata = (partNumber, item) => {
   if(item.costMethod === "4") {
     const checked_serialnumbers = [];
-  const unchecked_serialnumbers = [];
-  let countOfSerials = 0
+  const unchecked_serialnumbers = []
 
   Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
     const entry = { SerialNo: serialNo, matched: Boolean(value) };
     if (value) {
-      countOfSerials += 1;
       checked_serialnumbers.push(entry);
     } else {
-      countOfSerials = item.count
       unchecked_serialnumbers.push(entry);
     }
   });
@@ -236,7 +230,7 @@ const handleSerialPartdata = (partNumber, item) => {
     delete updatedState[partNumber];
     return updatedState;
   });
-  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: countOfSerials};
+  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count};
   }
   else {
     return { serialnumbers: [], qtyshipped: item.count }
@@ -252,7 +246,6 @@ const handleSerialPartdata = (partNumber, item) => {
     setIsRefresh(false);
   }
 };
-console.log('headerTitle',cartCounter, partSerialChecksApiData);
   return (
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
       <Pressable style={styles.header}
@@ -297,13 +290,13 @@ console.log('headerTitle',cartCounter, partSerialChecksApiData);
         />
       )}
 
-        <ShowMessageModal
+        {messageModalVisible && (<ShowMessageModal
           handleMessageModal={closeMessageModal}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
-        />
+        />)}
 
     </View>
   );

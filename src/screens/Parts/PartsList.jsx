@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
@@ -60,6 +60,11 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
 
         const deleteApiObj = await deletePartApi(delObj);
         if (deleteApiObj) {
+                    setPartSerialChecksApiData(prev => {
+            const updatedState = { ...prev };
+            delete updatedState[item?.part_number];
+            return updatedState;
+        });
             screenName==="Registry" &&setFilteredData(prevData => prevData.filter(section => section.part_number !== item.part_number));
             setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
         }
@@ -119,6 +124,10 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     }
 
     const cartHandler = (item, partNumber) => {
+        
+        if(cartCounter[partNumber]?.count === 1 && !item.matched){
+            deleteApiCallHandler({ part_number: partNumber });
+        }
         setCartCounter({
             part_number: partNumber,
             operation: item.matched ? "INC" : "DEC",
@@ -174,7 +183,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
 
     const handleBarcodeScanned = (barcode) => {
         handleCloseScanner(false);
-        const serialPartItem = scannedSerialPart.data?.find(part => part.serialNo === barcode && !part.matched);
+        const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
             
             handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method);
@@ -187,11 +196,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     };
 
     const onDeletePress = (item) => {
-        setPartSerialChecksApiData(prev => {
-            const updatedState = { ...prev };
-            delete updatedState[item?.part_number];
-            return updatedState;
-        });
         setDeleteItem(item);
         setPartsDeleteModal(true);
     };
@@ -256,6 +260,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
                     }
                 }}
                 stickySectionHeadersEnabled={false}
+                automaticallyAdjustKeyboardInsets={true}
+                keyboardShouldPersistTaps="handled"
                 keyExtractor={(_, index) => index.toString()}
                 refreshing={isRefresh}
                 onRefresh={onRefresh}

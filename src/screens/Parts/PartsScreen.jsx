@@ -5,7 +5,6 @@ import {
   View,
   Animated,
   Easing,
-  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Search from '../workorder/search/Search';

@@ -58,10 +58,10 @@ const handleSerialPartdata = (partNumber, item) => {
   Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
     const entry = { SerialNo: serialNo, matched: Boolean(value) };
     if (value) {
-      countOfSerials += 1;
+      // countOfSerials += 1;
       checked_serialnumbers.push(entry);
     } else {
-      countOfSerials = item.count
+      // countOfSerials = item.count
       unchecked_serialnumbers.push(entry);
     }
   });
@@ -70,7 +70,7 @@ const handleSerialPartdata = (partNumber, item) => {
     delete updatedState[partNumber];
     return updatedState;
   });
-  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: countOfSerials};
+  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count};
   }
   else {
     return { serialnumbers: [], qtyshipped: item.count }
@@ -115,8 +115,10 @@ const handleSerialPartdata = (partNumber, item) => {
     // ✅ Single API call with array
     if (payload.length > 0) {
       setLoading(true);
-      await addPartToCartApi(payload);
-     await handleCartNavigation();
+      const response = await addPartToCartApi(payload);
+      if(response?.length > 0){
+        handleCartNavigation();
+      }
     }
 
   } catch (err) {
@@ -158,7 +160,6 @@ const handleSerialPartdata = (partNumber, item) => {
   const handleCloseScanner = () => {
     setBarcodeScannerVisible(false);
   };
-console.log('headerTitle',cartCounter);
   return (
     <>
     <View style={styles.header}>

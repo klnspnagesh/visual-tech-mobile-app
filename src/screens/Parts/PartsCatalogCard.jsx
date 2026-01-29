@@ -1,4 +1,4 @@
-import React, { useCallback, memo, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -6,20 +6,12 @@ import {
   Dimensions,
   Pressable,
   Image,
-  Alert,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import { SubNavigation } from '../../navigation/SubNavigation';
 import {FontsFamily,} from '../../utils/Values';
 import CartItemCounter from '../../components/CartItemCounter';
-import { PARTSDETAILS } from '../../utils/constants';
-import { useNavigation } from '@react-navigation/native';
-import Strings from '../../utils/Strings';
-import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import BarCodeIcon from '../../assets/Images/Qr_code.svg';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
-const { width } = Dimensions.get('window');
 
 const PartsCatalogCard = ({
   product,
@@ -35,6 +27,7 @@ const PartsCatalogCard = ({
   onDeletePress,
   navigateToPartsDetails,
 }) => {
+  const { width } = Dimensions.get('window');
 
   const isSmallScreen = width < 375;
 
@@ -52,10 +45,6 @@ const PartsCatalogCard = ({
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
 
-  // const logo = partslogo
-  //   ? { uri: `file://${partslogo}` }
-  //   : require('../../assets/Images/nlogo.png');
-
 
 
   const price =
@@ -67,7 +56,7 @@ const PartsCatalogCard = ({
     <Pressable
        onPress={()=>navigateToPartsDetails({...product, partslogo })}
       activeOpacity={0.9}
-      style={styles.card(product?.cost_method)}
+      style={styles.card(product?.cost_method != "4")}
     >
    
 
@@ -117,12 +106,12 @@ const PartsCatalogCard = ({
                   Net Price :
                 </Text>
               )}
-              <Text style={styles.valueText}>${netPrice}</Text>
+              <Text style={styles.valueText}>${netPrice?.toFixed(2)}</Text>
             </View>
 
             {screenName === 'Registry' ? (
               <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-                Ext. Price : ${price}
+                Ext. Price : ${price?.toFixed(2)}
               </Text>
             ) : (
               <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
@@ -162,16 +151,16 @@ const PartsCatalogCard = ({
 // export default memo(PartsCatalogCard, (prev, next) => prev.value === next.value);
 export default PartsCatalogCard;
 const styles = StyleSheet.create({
-  card: (costMethod) => ({  
+  card: (isCostMethod) => ({  
     borderWidth: 1.5,
     borderColor: "#ccc",
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     backgroundColor: "#fff",
     padding: 12,
-    borderBottomWidth: costMethod != "4" ? 1.5 :   0,
-    borderBottomStartRadius:  costMethod != "4" ?  8 : 0,
-    borderBottomEndRadius: costMethod != "4"?  8 : 0,
+    borderBottomWidth: isCostMethod ? 1.5 :   0,
+    borderBottomStartRadius:  isCostMethod ?  8 : 0,
+    borderBottomEndRadius: isCostMethod ?  8 : 0,
     marginTop: 10,
     }),
   /* ✅ CAMERA ICON STYLE */
