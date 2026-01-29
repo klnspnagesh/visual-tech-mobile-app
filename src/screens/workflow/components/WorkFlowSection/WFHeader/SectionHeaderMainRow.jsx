@@ -378,7 +378,10 @@ const SectionHeaderMainRow = ({
                 onPressIn={() => headerExpandHandler(section?.work_order_workflow_id)}
             >
                 <View style={WorkFlowStyles.wfnameStyle} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
-                    <View style={{ flexDirection: 'row',}}>
+                    <View style={{ flexDirection: 'row',width:
+                                        orientation === 'LANDSCAPE'
+                                            ? '80%'
+                                            : '60%',}}>
 
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
@@ -409,17 +412,17 @@ const SectionHeaderMainRow = ({
 
                         {/* MID ► WORKFLOW NAME + COUNTER */}
                         <View
-                            style={[
-                                {
-                                    width:
-                                        orientation === 'LANDSCAPE'
-                                            ? '80%'
-                                            : '73%',
-                                    flexDirection: 'row',
-                                    flexWrap: 'wrap',
-                                    alignItems: 'flex-end',
-                                }
-                            ]}
+                            // style={[
+                            //     {
+                            //         width:
+                            //             orientation === 'LANDSCAPE'
+                            //                 ? '80%'
+                            //                 : '73%',
+                            //         flexDirection: 'row',
+                            //         flexWrap: 'wrap',
+                            //         alignItems: 'flex-end',
+                            //     }
+                            // ]}
                         >
                             <Text
                                 style={[

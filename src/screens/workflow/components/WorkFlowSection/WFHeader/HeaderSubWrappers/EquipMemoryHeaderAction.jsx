@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Image, Pressable } from 'react-native';
+import { View, Image, Pressable, Text, ActivityIndicator } from 'react-native';
 
 // Icons
 import EquipmentAddIcon from '../../../../../../assets/Images/EquipAdd.svg';
@@ -14,6 +14,8 @@ import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
 import { increaseIconSize } from '../../../../../../utils/Values';
 import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Colors from '../../../../../../utils/Colors';
 
 
 const EquipMemoryHeaderAction = ({
@@ -32,6 +34,11 @@ const EquipMemoryHeaderAction = ({
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const iconSizeValue = increaseIconSize(22, iconSize);
+      const [showLoader, setShowLoader] = useState(false);
+
+const handlePress = () => {
+    setShowLoader(prev => (prev ? false : true));
+};
 
     useEffect(() => {
         let mounted = true;
@@ -102,7 +109,20 @@ const EquipMemoryHeaderAction = ({
             style={styles.headerSideActionsView}
         >
             {/* Timer BUTTON */}
-         
+            <View  style={{justifyContent:'center',alignItems:'center'}}>
+                <Pressable onPress={handlePress}>
+                    {showLoader ? (
+                        <ActivityIndicator size="small" />
+                    ) : (
+                        <Icon
+                            name={"play-circle-outline"}
+                            color={Colors.black2}
+                            size={27}
+
+                        />
+                    )}
+                </Pressable>
+            </View>
             {/* VIEW FORM BUTTON */}
             <ViewFormIconButton
                 formItem={pendingFormSteps}
