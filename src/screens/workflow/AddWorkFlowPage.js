@@ -143,6 +143,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [isArrowDown, setIsArrowDown] = useState(false);
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const combinedWorkflowsRef = useRef([]);
+  const scrollToBottomRef = useRef(null);
   const dragOccurredRef = useRef(false);
 
   const isConnected = useIsConnected();
@@ -1278,6 +1279,7 @@ const handleBackButton = () => {
       </View>
         </View>
       <DraggableFlatList
+        ref={scrollToBottomRef}
         data={combinedWorkflowsRef.current}
         renderItem={renderItem}
         keyExtractor={(item, _index) =>
@@ -1289,6 +1291,12 @@ const handleBackButton = () => {
         keyboardShouldPersistTaps="handled"
         style={{marginBottom:16}}
         contentContainerStyle={{paddingBottom: WINDOWHEIGHT * 0.06 }}
+        onContentSizeChange={(contentWidth, contentHeight) => {
+              scrollToBottomRef?.current?.scrollToOffset({
+              offset: contentHeight + WINDOWHEIGHT * 0.06,
+              animated: true,
+              });
+        }}
       />
       </View>
   )}
