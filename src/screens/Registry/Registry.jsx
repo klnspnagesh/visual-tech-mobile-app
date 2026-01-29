@@ -1,15 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
-  FlatList,
   ActivityIndicator,
-  RefreshControl,
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
-import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import CartIcon from '../../assets/Images/Cart.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
@@ -18,15 +15,17 @@ import Colors from '../../utils/Colors';
 import { EventRegister } from 'react-native-event-listeners';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {addPartToCartApi, deletePartApi, getRegistryDataAync } from '../../services/PartsService';
+import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets/Images/parts_Outline.svg';
+import PartsList from '../Parts/PartsList';
+import SaveIcon from '../../assets/Images/save.svg';
 
 const Registry = ({ navigation, route }) => {
-  const { cartCounter, setCartCounter,handleBulkDataCartCounter } = useTabData()
+  const { cartCounter, partSerialChecksApiData,handleBulkDataCartCounter,setPartSerialChecksApiData } = useTabData()
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -35,10 +34,11 @@ const Registry = ({ navigation, route }) => {
   const [ProposalViewExpanded, setProposalViewExpanded] = useState(true);
   const [productData, setProductData] = useState([]);
   const [loading, setLoading] = useState(false);
-   const [showMessage, setShowMessage] = useState('');
-   const [messageModalVisible, setMessageModalVisible] = useState(false);
-   const [partslogo, setPartslogo] = useState('');
-   const [isRefresh, setIsRefresh] = useState(false)
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [isRefresh, setIsRefresh] = useState(false)
+  const [saveLoading, setSaveLoading] = useState(false)
+  
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
     setCartViewExpanded(shouldExpandAll);
@@ -55,7 +55,7 @@ const Registry = ({ navigation, route }) => {
     return () => {
       EventRegister.removeEventListener(showInst);
     };
-  }, [showRegistryCollapseHandle]);
+  }, []);
 
 
 
@@ -97,7 +97,8 @@ const prepopulateCart = (apiData) => {
       count: item.line_item_count || 0,
       description: item.description || "",
       // optional: other fields if needed
-      isChange: false
+      isChange: false,
+      costMethod: item.cost_method || '',
     };
     return acc;
   }, {});
@@ -108,9 +109,7 @@ const prepopulateCart = (apiData) => {
 
   const getPartsinCartList = async (isLoad) => {
     setLoading(isLoad);
-    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-      const partLogo = await getUserFromStorageAsync('companyLogo')
-     setPartslogo(partLogo);
+    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);     
     const PartsObj = {
       whsCode: wareHouseCode,
       wono: route?.params?.sono,
@@ -147,85 +146,13 @@ const prepopulateCart = (apiData) => {
 
 
 
-  const saveTimerRef = useRef(null);
-  
-  useEffect(() => {
-    if(isFocused){
-    const cartValues = Object.values(cartCounter || {});
-    const hasChange = cartValues.some(item => item?.isChange);
-  
-    if (!hasChange) return;
-  
-    // 🔁 reset debounce
-    if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current);
-    }
-  
-    saveTimerRef.current = setTimeout(() => {
-      handleSave();
-    }, 1000);
-  
-  }
-    return () => {
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
-      }
-    };
-  }, [cartCounter]);
-
   const totalPartsCount = Object.values(cartCounter || {}).reduce(
     (acc, curr) => acc + curr?.count,
     0
   );
 
-  // 🔹 Increment
-  const handleIncrement = useCallback((item) => {
-    setCartCounter({part_number: item?.part_number, operation: "INC", isChange:true })
-  },[cartCounter]);
-  
-  // 🔹 Decrement
-  const handleDecrement = useCallback((item) => {
-    if(cartCounter[item?.part_number]?.["count"] === 1) {
-      handleDelete(item)
-    } else {
-      setCartCounter({part_number: item?.part_number, operation: "DEC", isChange:true })
-    }
-  },[cartCounter]);
   
   
-  const handleDelete = useCallback(async(item) => {
-    const delObj = {
-      wono: route?.params.sono,
-      itemNo:item?.part_number,
-          reference_id: route?.params.sono,
-          reference_type:notesTagsTypes.work_order,
-        }
-  
-  
-        const deleteApiObj = await deletePartApi(delObj)
-        if(Boolean(deleteApiObj)){
-          setCartCounter({part_number: item?.part_number, operation: "REMOVE",})
-          getPartsinCartList(false)
-        }
-  },[cartCounter]);
-  
-    const handleAddPress = useCallback((item) => {
-        setCartCounter({part_number: item?.part_number, operation: "ADD", description:item?.description, isChange:true })
-  },[cartCounter]);
-  
-    // 🔹 Manual input handler
-    const handleManualChange = useCallback((item, inputValue) => {
-      // If cleared or zero → collapse back
-      if (inputValue === '' || inputValue === '0') {
-         setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:0 })
-        return;
-      }
-  
-      const num = Number.parseInt(inputValue, 10);
-      if (!Number.isNaN(num) && num > 0) {
-         setCartCounter({part_number: item?.part_number, operation: "INPUT", quantity:num, isChange:true })
-      }
-    },[cartCounter]);
 
 
 
@@ -234,48 +161,81 @@ const prepopulateCart = (apiData) => {
     setShowMessage('');
   };
 
-     const handleSave = async () => {
-  if (Object.values(cartCounter || {}).length < 1) {
-    return;
-  }
+ const handleSave = async () => {
 
   try {
+    setSaveLoading(true)
+    const hasChange = Object.values(cartCounter || {}).some(
+      item => item?.isChange === true
+    );
+
+    if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
+      return;
+    }
+
     const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
     const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
     const referenceType = String(notesTagsTypes.work_order);
 
     const apiCommonData = {
       schrowid: 0,
-      serialnumbers: "0",
+      // serialnumbers: [],
       whscode: wareHouseCode,
       reference_type: referenceType,
       userid: userId,
-      wono: String(route?.params.sono),
-      interface_number: route.params?.interfacenumber
-        ? String(route.params?.interfacenumber)
+      wono: String(route?.params?.sono),
+      interface_number: route?.params?.interfacenumber
+        ? String(route?.params?.interfacenumber)
         : "",
     };
-
-    // 🔹 Build array instead of calling API in loop
-    const itemsArray = Object.entries(cartCounter)
+    // ✅ Build array
+    const payload = Object.entries(cartCounter)
       .filter(([_, item]) => item?.isChange)
       .map(([part_number, item]) => ({
         itemno: part_number,
-        qtyshipped: item.count,
         description: item.description,
+        ...handleSerialPartdata(part_number, item),
         ...apiCommonData,
       }));
-
-    if (itemsArray.length > 0) {
-      await addPartToCartApi(itemsArray); // ✅ send array
+    // ✅ Single API call with array
+    if (payload.length > 0) {
+     const response = await addPartToCartApi(payload);
+     if(response?.length > 0){
+       getPartsinCartList(false);
+     }
     }
 
   } catch (err) {
     console.error(err);
   } finally {
-    // getPartsinCartList(false)
+    setSaveLoading(false);
   }
 };
+
+const handleSerialPartdata = (partNumber, item) => {
+  if(item.costMethod === "4") {
+    const checked_serialnumbers = [];
+  const unchecked_serialnumbers = []
+
+  Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
+    const entry = { SerialNo: serialNo, matched: Boolean(value) };
+    if (value) {
+      checked_serialnumbers.push(entry);
+    } else {
+      unchecked_serialnumbers.push(entry);
+    }
+  });
+   setPartSerialChecksApiData(prev => {
+    const updatedState = { ...prev };
+    delete updatedState[partNumber];
+    return updatedState;
+  });
+  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count};
+  }
+  else {
+    return { serialnumbers: [], qtyshipped: item.count }
+  }
+}
 
 
       const onRefresh = async () => {
@@ -286,9 +246,8 @@ const prepopulateCart = (apiData) => {
     setIsRefresh(false);
   }
 };
-
   return (
-    <View style={styles.container}>
+    <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
       <Pressable style={styles.header}
         onPress={() => funExpand(RegistryCategories.CART)}>
         <View style={styles.headerLeft}>
@@ -302,53 +261,26 @@ const prepopulateCart = (apiData) => {
             Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row' }}>
-          {/* {productData?.length > 0 && 
-          <Pressable 
-          onPress={handleSave}
-            >
-            <Icon name="save" size={22} color={Colors.black} style={{marginTop:3,marginRight:5}} />
-          </Pressable>
-          } */}
+        <View style={{ flexDirection: 'row', gap: 16 }}>
           <Pressable
             onPress={toggleAddCartModal}>
             <PartsIcon width={26} height={26} />
           </Pressable>
+          <Pressable
+            onPress={handleSave}>
+            {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
+          </Pressable>
         </View>
       </Pressable>
-          <FlatList
-            data={productData}
-            keyboardShouldPersistTaps={"always"}
-            automaticallyAdjustKeyboardInsets={true}
-            renderItem={({ item }) => <PartsCatalogCard product={item} 
-            handleAddPress={handleAddPress}
-              handleDecrement={handleDecrement}
-              handleDelete={handleDelete}
-              handleIncrement={handleIncrement}
-              handleManualChange={handleManualChange}
-              value={cartCounter?.[item.part_number]?.["count"] || 0}
-              screenName ="Registry"
-              partslogo = {partslogo}
-            />}
-            keyExtractor={({ part_number }) => part_number}
-            ListFooterComponent={() => <View style={{ marginBottom: 36 }} />}
-            // style={{flex:}}
-            refreshControl={<RefreshControl refreshing={isRefresh} onRefresh={onRefresh}/>}
-            // refreshing
-            contentContainerStyle={{flexGrow:1}}
-            ListEmptyComponent={()=>{
-              return loading ? (
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <ActivityIndicator size="large" color={Colors.blue7} />
-          </View>
-        ) : (
-          <View style={styles.emptyCartContainer}>
-            <Text style={styles.emptyCartText}>No cart items</Text>
-          </View>
-        )
-              
-            }}
-          />
+         
+        <PartsList
+        data={productData}
+        setFilteredData={setProductData}
+        screenName={"Registry"}
+        onRefresh={onRefresh}
+        isRefresh={isRefresh}
+        />
+
       
       {addCartModal && (
         <AddCartItemModal
@@ -358,13 +290,13 @@ const prepopulateCart = (apiData) => {
         />
       )}
 
-        <ShowMessageModal
+        {messageModalVisible && (<ShowMessageModal
           handleMessageModal={closeMessageModal}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
-        />
+        />)}
 
     </View>
   );
