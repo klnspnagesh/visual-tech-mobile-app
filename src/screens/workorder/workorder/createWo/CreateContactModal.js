@@ -13,6 +13,7 @@ import {
   Dimensions,
   Keyboard,
   Pressable,
+  StatusBar,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {
@@ -234,13 +235,14 @@ const CreateContactModal = ({
     const rawPhNumber = phNum.replace(/[^\d+]/g, '');
     const isPhoneFilled = !!rawPhNumber?.trim();
     const isEmailFilled = !!email?.trim();
-    const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
+    // const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
-    // if (!isPhoneFilled) {
-    //   phoneError = handleMatchedMasterFieldValidation('telephone');
-    //   if (phoneError) isValid = false;
-    // } else if (!isPhoneValid) {
+    if (!isPhoneFilled) {
+      phoneError = handleMatchedMasterFieldValidation('telephone');
+      if (phoneError) isValid = false;
+    } 
+    // else if (!isPhoneValid) {
     //   phoneError = true;
     //   isValid = false;
     // }
@@ -259,7 +261,7 @@ const CreateContactModal = ({
       FirstNamErr: firstNameErr,
       LastNamErr: lastNameErr,
       descriptionErr: descriptionErr,
-      // PhoneErr: phoneError,
+      PhoneErr: phoneError,
       EmailErr: emailError,
     }));
 
@@ -771,20 +773,14 @@ const handleLastNameChange = text => {
         supportedOrientations={['portrait', 'landscape']}
         visible={handleModal}
         propagateSwipe>
-          <KeyboardAwareScrollView contentInsetAdjustmentBehavior="automatic"
-            extraHeight={100}
-            enableOnAndroid={true}
-            enableAutomaticScroll={true}
-            extraScrollHeight={ Platform.OS === 'ios' ? orientation === Varaitions.LANDSCAPE ? -20 : -150 :0}
-            keyboardOpeningTime={0}
-            resetScrollToCoords={{ x: 0, y: 0 }}
-            scrollEnabled={true}
-            contentContainerStyle={{ flexGrow: 1 }}
-            showsVerticalScrollIndicator={false}
-            onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
-            bounces={orientation === Varaitions.LANDSCAPE}
-  alwaysBounceVertical={orientation === Varaitions.LANDSCAPE}
-          >
+
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={{
+            flex: 1,
+            paddingTop: Platform.OS === 'ios' ? StatusBar.currentHeight + 40 : 0
+          }}
+        >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss} style={styles.modalfirst}>
         <View style={styles.modalfirst}>
           <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9}]}>
@@ -793,7 +789,7 @@ const handleLastNameChange = text => {
                 style={[
                   styles.pswdmodalView(orientation),
                   {
-                    maxHeight: screenHeight * 0.9,
+                    maxHeight: Platform.OS === 'ios' ? orientation === Varaitions.LANDSCAPE ? screenHeight * 0.4 : screenHeight * 0.9 : screenHeight * 0.9,
                     height:
                       contentHeight > screenHeight * 0.7
                         ? screenHeight * 0.7
@@ -1172,7 +1168,7 @@ const handleLastNameChange = text => {
           </View>
         </View>
         </TouchableWithoutFeedback>
-     </KeyboardAwareScrollView>
+        </KeyboardAvoidingView>
         {selectedDocPickerModalVisible && (
           <AttachPickerContactModal
             handleAttachPickerModal={() =>

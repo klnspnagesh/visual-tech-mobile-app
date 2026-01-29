@@ -3,7 +3,7 @@ import {Dimensions} from 'react-native';
 import config from '../config/config';
 export const ninePackUrl = config.ninePackUrl;
 export const GoogleGenerativeAI_KEY = 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM';
-export const GEMINI_VERSION = 'gemini-2.0-flash';
+export const GEMINI_VERSION = 'gemini-3-flash-preview';
 export const middleWareUrl = config.middleWareUrl;
 export const shareUrl = config.shareUrl;
 export const FIREBASE_PUSH_NOTIFICATION =
@@ -12,6 +12,7 @@ export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
+export const GET_ALL_TAG_MAINTANACE = '/Maintenance/get/tag/maintenance';
 export const GETALLCOUNTRIES = '/Maintenance/search/countries';
 export const GETALLSTATES = '/Maintenance/search/states';
 export const GETALLCITIES = '/Maintenance/search/cities';

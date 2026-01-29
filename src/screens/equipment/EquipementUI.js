@@ -19,8 +19,6 @@ import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';
 import {
   EQUIPMENTMODELS,
-  GEMINI_VERSION,
-  GoogleGenerativeAI_KEY,
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
   Varaitions,
@@ -58,11 +56,6 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdownTemp';
 import RNFS from 'react-native-fs';
-import {
-  GoogleGenerativeAI,
-  HarmCategory,
-  HarmBlockThreshold,
-} from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {
   getUserFromStorageAsync,
@@ -90,6 +83,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
+import { uploadDataplate } from '../../services/AIServices';
 
 const EquipementUI = ({
   data,
@@ -1035,90 +1029,19 @@ console.log(modalsResponse,'modalsResponse')
 
   const recognizeText = async (base64Image, _uri) => {
     try {
-      const safetySettings = [
-        {
-          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-          threshold: HarmBlockThreshold.BLOCK_NONE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-          threshold: HarmBlockThreshold.BLOCK_NONE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-          threshold: HarmBlockThreshold.BLOCK_NONE,
-        },
-      ];
+      const response = await uploadDataplate(base64Image, []);
 
-      const genAI = new GoogleGenerativeAI(GoogleGenerativeAI_KEY);
-      const generativeModel = genAI.getGenerativeModel({
-        model: GEMINI_VERSION,
-        safetySettings: safetySettings,
-      });
+      if (!response?.success) {
+        Alert.alert(
+          'Dataplate Scan Failed',
+          response?.error || 'Failed to process dataplate image. Please try again.'
+        );
+        eqptScanLoader(false);
+        return;
+      }
 
-      const imageData = {
-        inlineData: {
-          data: base64Image,
-          mimeType: 'image/jpg',
-        },
-      };
+      const resultObject = response.data?.text?.result || response.data;
 
-  //     const additionalFieldNames = addtionalFields
-  //       .map(
-  //         field => `{
-  //   "field_id": ${field.field_id},
-  //   "control_type": "${field.control_type}",
-  //   "name": "${field.name}",
-  //   "required": ${field.required},
-  //   "order": ${field.order},
-  //   "active": ${field.active},
-  //   "browse": ${field.browse},
-  //   "browsecheck": ${field.browsecheck},
-  //   "packcolumn": "${field.packcolumn}"
-  // }`,
-  //       )
-  //       .join(',\n');
-
-      const dynamicPrompt = `
-  Extract structured information from the equipment plate image provided.
-  
-  **Main Fields to Extract:**
-  - Type (e.g., Generator, HVAC, etc.)
-  - Model Number
-  - Serial Number
-  - Location (manufactured/installed/stored)
-  - Manufacturer
-  - Install Date
-  - Warranty Date
-  - Note (comments or additional info)
-  
-  
-  **Date Rules:**
-  - Format all dates as MM/DD/YYYY
-  - If only month/year: use MM/01/YYYY
-  - If only year: use 01/01/YYYY
-  
-  **Return format:**
-  {
-    "Type": "",
-    "Model Number": "",
-    "Serial Number": "",
-    "Location": "",
-    "Manufacturer": "",
-    "Install Date": "",
-    "Warranty Date": "",
-    "Note": "",
-  }`;
-
-      const result = await generativeModel.generateContent([
-        dynamicPrompt,
-        imageData,
-      ]);
-      const resultJsonString = result.response
-        .text()
-        .trim()
-        .replace(/^```json|```$/g, '');
-      const resultObject = JSON.parse(resultJsonString);
 
       const keysToRemove = [];
       if (resultObject['Note']?.length > 0)
@@ -1325,6 +1248,11 @@ if (aiWarrantyDate) {
       };
 
       await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
+      // Save manufacturer and model for fetching manuals later on save
+      await saveUserInLocalStorageAsync(
+        JSON.stringify({ manufacturer: aiManufacturer, model: aiModelNumber }),
+        Strings.EQUIPMENT_DATAPLATE_INFO
+      );
       setTempScanAttachments([EqImageInpObj]);
 
       setGalleryAttachments(prevAttachs => {
@@ -1347,6 +1275,7 @@ if (aiWarrantyDate) {
       setHasEdited(true);
     } catch (error) {
       console.error('Error in recognizeText:', error);
+      eqptScanLoader(false);
     }
   };
 

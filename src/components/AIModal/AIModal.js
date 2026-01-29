@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Pressable,
 } from 'react-native';
-import axios from 'axios';
 import {
   RegExpMatcher,
   TextCensor,
@@ -27,6 +26,7 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
+import {paraphraseFields} from '../../services/AIService';
 
 const AIModal = ({
   isVisible,
@@ -44,107 +44,103 @@ const AIModal = ({
   const [aux, setAux] = useState(0);
   const [responseLabel, setResponseLabel] = useState([]);
   const [responseValue, setResponseValue] = useState([]);
+  const [aiResponses, setAiResponses] = useState({});
 
   let description;
   let won;
   let reason;
 
   useEffect(() => {
+    console.log('AIModal workOrderData:', workOrderData);
     if (!isVisible) return;
     const matcher = new RegExpMatcher({
       ...englishDataset.build(),
       ...englishRecommendedTransformers,
     });
     const censor = new TextCensor();
-    const matches = matcher.getAllMatches(description);
-    description = censor.applyTo(workOrderData?.description, matches);
+    const matches = matcher.getAllMatches(workOrderData?.description || '');
+    description = censor.applyTo(workOrderData?.description || '', matches);
 
     const fetchData = async () => {
       try {
-        const res = await axios.post(
-          `https://api.sapling.ai/api/v1/rephrase`,
-          {
-            key: 'K5GSDNM1PB5A0EIY1RLDK6TQS7VOUHYO',
-            text: description,
-            mapping: 'informal_to_formal',
-          },
-          {
-            headers: {
-              Accept: '*/*',
-              'Content-Type': 'application/json',
-            },
-          },
-        );
-
-        const options = res.data.results.map(rep => rep.replacement);
-        options.unshift(description);
-        setOptions(options);
-        setCheckedState(new Array(options.length).fill(false));
-
         let newLabels = [];
         let newValues = [];
+        let fieldsToProcess = {};
 
         if (description !== '') {
           newLabels.push('description');
           newValues.push(description);
+          fieldsToProcess.description = description;
         }
 
-        if (workOrderData.name !== '') {
+        if (workOrderData?.name && workOrderData.name !== '') {
           newLabels.push('work order name');
           won = censor.applyTo(workOrderData?.name, matches);
           newValues.push(won);
+          fieldsToProcess.name = won;
         }
 
-        if (workOrderData.name !== '') {
+        if (workOrderData?.reason && workOrderData.reason !== '') {
           newLabels.push('reason');
           reason = censor.applyTo(workOrderData?.reason, matches);
           newValues.push(reason);
+          fieldsToProcess.reason = reason;
         }
 
         setLabel(newLabels);
         setValue(newValues);
-      } catch (err) {}
+
+        // Call Gemini API with all fields at once
+        const aiResult = await paraphraseFields(fieldsToProcess);
+        if (aiResult) {
+          setAiResponses(aiResult);
+          // Set initial options for first field
+          const firstFieldKey = Object.keys(fieldsToProcess)[0];
+          const originalValue = fieldsToProcess[firstFieldKey];
+          const aiValue = aiResult[firstFieldKey];
+
+          const fieldOptions = [originalValue];
+          if (aiValue && aiValue !== originalValue) {
+            fieldOptions.push(aiValue);
+          }
+          setOptions(fieldOptions);
+          setCheckedState(new Array(fieldOptions.length).fill(false));
+        } else {
+          setOptions([newValues[0]]);
+          setCheckedState([false]);
+        }
+      } catch (err) {
+        console.error('Error fetching AI data:', err);
+      }
     };
 
     fetchData();
-  }, [isVisible, workOrderData.name, workOrderData.description]);
+  }, [isVisible, workOrderData?.name, workOrderData?.description]);
 
   useEffect(() => {
-    if (aux < value.length) {
-      const fetchNewData = async () => {
-        try {
-          const res = await axios.post(
-            `https://api.sapling.ai/api/v1/rephrase`,
-            {
-              key: 'K5GSDNM1PB5A0EIY1RLDK6TQS7VOUHYO',
-              text: value[aux],
-              mapping: 'informal_to_formal',
-            },
-            {
-              headers: {
-                Accept: '*/*',
-                'Content-Type': 'application/json',
-              },
-            },
-          );
+    if (aux > 0 && aux < value.length) {
+      // Get the field key for current aux index
+      const fieldKeys = ['description', 'name', 'reason'];
+      const currentFieldKey = fieldKeys[aux];
+      const originalValue = value[aux];
+      const aiValue = aiResponses[currentFieldKey];
 
-          const options = res.data.results.map(rep => rep.replacement);
-          setOptions(options);
-          options.unshift(value[aux]);
+      const fieldOptions = [originalValue];
+      if (aiValue && aiValue !== originalValue) {
+        fieldOptions.push(aiValue);
+      }
+      setOptions(fieldOptions);
+      setCheckedState(new Array(fieldOptions.length).fill(false));
 
-          const selectedOption = options.find(
-            (option, index) => checkedState[index],
-          );
-          if (selectedOption) {
-            setResponseLabel(prevLabels => [...prevLabels, label[aux]]);
-            setResponseValue(prevValues => [...prevValues, selectedOption]);
-          }
-        } catch (err) {}
-      };
-
-      fetchNewData();
+      const selectedOption = options?.find(
+        (option, index) => checkedState[index],
+      );
+      if (selectedOption) {
+        setResponseLabel(prevLabels => [...prevLabels, label[aux - 1]]);
+        setResponseValue(prevValues => [...prevValues, selectedOption]);
+      }
     }
-  }, [aux, value, label, checkedState]);
+  }, [aux]);
 
   const handleCardClick = index => {
     const updatedCheckedState = checkedState.map((item, idx) =>
