@@ -21,82 +21,25 @@ import {
     updateStatusForWorkOrderAndAssignment
 } from "../../services/StatusChangeService";
 import { SubNavigation } from "../../navigation/SubNavigation";
-import { TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
+import { BACKEND_TO_UI, ICONS, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
 import db from "../../sqlDatabase/SqliteMainDb";
 
 
-// -----------------------------------------
-// CONSTANTS
-// -----------------------------------------
-const BACKEND_TO_UI = {
-    NOTIFY: "To Do",
-    ACKNOWLEDGE: "Acknowledge",
-    TRAVELING: "Travelling",
-    STARTED: "Started",
-    DONE: "Done",
-    SUSPEND: "Suspend",
-    DEPARTED: "Departure",
-    UNDOTRAVEL: "Undo Travel",
-};
-
-const STATUS_MAP = {
-    Acknowledge: "ACKNOWLEDGE",
-    Travelling: "Travel",
-    Started: "STARTED",
-    Done: "DONE",
-    Suspend: "Suspend",
-    Departure: "Departed",
-    "Undo Travel": "UndoTravel",
-    "To Do": "NOTIFY",
-};
-
-const STATUS_FLOW = {
-    NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
-    Acknowledge: ["Acknowledge", "Travelling", "Started"],
-    Travelling: ["Travelling", "Started", "Undo Travel"],
-    Started: ["Started", "Done", "Suspend", "Departure"],
-    Done: ["Done", "Suspend", "Departure", "Lunch"],
-    Suspend: ["Suspend", "Resume", "Work Order Status"],
-    Departure: ["Departure", "Work Order Status"],
-};
-
-const ICONS = {
-    "To Do": null,
-    Acknowledge: "thumb-up",
-    Travelling: "directions-car",
-    Started: "play-circle-outline",
-    Done: "emoji-events",
-    Suspend: "pause-circle-filled",
-    Departure: "flight-takeoff",
-    Resume: "play-arrow",
-    "Undo Travel": "undo",
-    "Work Order Status": "work-outline",
-};
 
 const EMPTY = [];
 
-
-// -----------------------------------------
-// PURE FUNCTION (time rounding)
-// -----------------------------------------
 const getRoundedHHMM = (date) => {
     let hours = date.getHours();
     let minutes = date.getMinutes();
-
     let rounded = Math.ceil(minutes / 5) * 5;
-
     if (rounded === 60) {
         rounded = 0;
         hours = (hours + 1) % 24;
     }
-
     return `${String(hours).padStart(2, "0")}${String(rounded).padStart(2, "0")}`;
 };
 
 
-// -----------------------------------------
-// BUTTON COMPONENT
-// -----------------------------------------
 const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
@@ -137,9 +80,7 @@ const StatusButton = memo(
 );
 
 
-// -----------------------------------------
-// MAIN COMPONENT
-// -----------------------------------------
+
 function StatusComponent({ sono, interfaceNumber, status, navigation }) {
     const [current, setCurrent] = useState("");
     const [modalVisible, setModalVisible] = useState(false);
@@ -278,10 +219,6 @@ function StatusComponent({ sono, interfaceNumber, status, navigation }) {
 
 export default memo(StatusComponent);
 
-
-// -----------------------------------------
-// STYLES
-// -----------------------------------------
 const styles = StyleSheet.create({
     container: {
         flexDirection: "row",

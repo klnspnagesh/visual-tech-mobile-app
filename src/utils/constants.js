@@ -1152,3 +1152,54 @@ export const CustomerSearchOptions = [
   { id: '4', label: 'Phone Number', key: 'phone' },
   { id: '5', label: 'Email', key: 'email' },
 ];
+
+
+
+ export const BACKEND_TO_UI = {
+    NOTIFY: "To Do",
+    ACKNOWLEDGE: "Acknowledge",
+    TRAVELING: "Travelling",
+    STARTED: "Started",
+    DONE: "Done",
+    SUSPEND: "Suspend",
+    DEPARTED: "Departure",
+    UNDOTRAVEL: "Undo Travel",
+};
+
+
+//api call
+export const STATUS_MAP = {
+    Acknowledge: "ACKNOWLEDGE",
+    Travelling: "Travel",
+    Started: "STARTED",
+    Done: "DONE",
+    Suspend: "Suspend",
+    Departure: "Departed",
+    "Undo Travel": "UndoTravel",
+    "To Do": "NOTIFY",
+};
+
+
+//ui display
+export const STATUS_FLOW = {
+    NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
+    Acknowledge: ["Acknowledge", "Travelling", "Started"],
+    Travelling: ["Travelling", "Started", "Undo Travel"],
+    Started: ["Started", "Done", "Suspend", "Departure"],
+    Done: ["Done", "Suspend", "Departure", "Lunch"],
+    Suspend: ["Suspend", "Resume", "Work Order Status"],
+    Departure: ["Departure", "Work Order Status"],
+};
+
+export const ICONS = {
+    "To Do": null,
+    Acknowledge: "thumb-up",
+    Travelling: "directions-car",
+    Started: "play-circle-outline",
+    Done: "emoji-events",
+    Suspend: "pause-circle-filled",
+    Departure: "flight-takeoff",
+    Resume: "play-arrow",
+    "Undo Travel": "undo",
+    "Work Order Status": "work-outline",
+};
