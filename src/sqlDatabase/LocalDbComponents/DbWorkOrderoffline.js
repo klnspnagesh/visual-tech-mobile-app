@@ -12,6 +12,7 @@ import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
+  
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -25,6 +26,7 @@ async function fetchWorkOrders(workorder) {
               for (let i = 0; i < res.rows.length; i++) {
                 woDetails.push(res.rows.item(i));
               }
+              console.log(woDetails,'woDetailswoDetailswoDetailswoDetails')
               resolve(woDetails);
             },
             (_, error) => {
@@ -457,7 +459,7 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT DISTINCT wo.*, assi.status AS assignmentStatus
+          `SELECT DISTINCT wo.*, wo.status AS assignmentStatus
            FROM work_order wo 
            INNER JOIN assignment assi 
            ON wo.work_order_id = assi.work_order_id 

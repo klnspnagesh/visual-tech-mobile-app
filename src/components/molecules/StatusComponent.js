@@ -1,4 +1,4 @@
-import React, { useState, memo, useMemo, useCallback } from "react";
+import React, { useState, memo, useMemo, useCallback, useEffect } from "react";
 import {
     View,
     Text,
@@ -9,22 +9,59 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import WoStatusUpdateModal from "../../screens/workflow/WorkFlowModals/WoStatusUpdateModal";
-import { statusChangeApi } from "../../services/StatusChangeService";
+import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../services/StatusChangeService";
 import { SubNavigation } from "../../navigation/SubNavigation";
 import { TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
-import Strings from "../../utils/Strings";
+import db from "../../sqlDatabase/SqliteMainDb";
 
-// ⭐ STATUS FLOW kept outside to prevent re-creation
-const STATUS_FLOW = {
-    NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
-    Acknowledge: ["Travelling", "Started"],
-    Travelling: ["Started", "Undo Travel"],
-    Started: ["Done", "Suspend", "Departure"],
-    Done: ["Suspend", "Departure", "Lunch"],
-    Suspend: ["Resume", "Work Order Status"],//lunch added
-    Departure: ["Work Order Status"],//lunch added
+
+// -----------------------------------------
+// BACKEND → UI STATUS NORMALIZATION
+// -----------------------------------------
+const BACKEND_TO_UI = {
+    NOTIFY: "To Do",
+    ACKNOWLEDGE: "Acknowledge",
+    TRAVELING: "Travelling",
+    STARTED: "Started",
+    DONE: "Done",
+    Suspend: "Suspend",
+    Departed: "Departure",
+    UndoTravel: "Undo Travel",
 };
 
+
+// -----------------------------------------
+// UI → API mapping (same as your original)
+// -----------------------------------------
+const STATUS_MAP = {
+    Acknowledge: "ACKNOWLEDGE",
+    Travelling: "Travel",
+    Started: "STARTED",
+    Done: "DONE",
+    Suspend: "Suspend",
+    Departure: "Departed",
+    "Undo Travel": "UndoTravel",
+    "To Do": "NOTIFY",
+};
+
+
+// -----------------------------------------
+// NEXT STATUS FLOW
+// -----------------------------------------
+const STATUS_FLOW = {
+    NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
+    Acknowledge: ["Acknowledge","Travelling", "Started"],
+    Travelling: ["Travelling","Started", "Undo Travel"],
+    Started: ["Started","Done", "Suspend", "Departure"],
+    Done: ["Done","Suspend", "Departure", "Lunch"],
+    Suspend: ["Suspend","Resume", "Work Order Status"],
+    Departure: ["Departure","Work Order Status"],
+};
+
+
+// -----------------------------------------
+// ICONS
+// -----------------------------------------
 const ICONS = {
     "To Do": null,
     Acknowledge: "thumb-up",
@@ -38,7 +75,12 @@ const ICONS = {
     "Work Order Status": "work-outline",
 };
 
-// ⭐ Highly optimized Status Button
+
+
+
+// -----------------------------------------
+// BUTTON COMPONENT (memoized)
+// -----------------------------------------
 const StatusButton = memo(({ label, active, onPress, loading }) => {
     const iconName = ICONS[label];
 
@@ -48,7 +90,7 @@ const StatusButton = memo(({ label, active, onPress, loading }) => {
             style={[
                 styles.tab,
                 active && styles.activeTab,
-                loading && { opacity: 0.6 }
+                loading && styles.disabled
             ]}
             onPress={onPress}
         >
@@ -72,109 +114,173 @@ const StatusButton = memo(({ label, active, onPress, loading }) => {
     );
 });
 
+
+
+
+// -----------------------------------------
+// MAIN COMPONENT
+// -----------------------------------------
 function StatusComponent({ sono, interfaceNumber, status, navigation }) {
-    const [current, setCurrent] = useState("To Do");
+console.log(status,'status in status component');
+    // Normalize incoming backend status for UI
+    // const normalizedStatus = BACKEND_TO_UI[status] || "To Do";
+
+    const [current, setCurrent] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
+    const [loadingStatus, setLoadingStatus] = useState("");
+useEffect(() => {
+    if(sono){
+    getAssignmentStatus()}
+}, [getAssignmentStatus]);
 
-    // ⭐ useCallback → stable reference
-const handleStatusChange = useCallback((newStatus) => {
-    console.log("Selected Status:", newStatus);
-    setCurrent(newStatus);
+const getAssignmentStatus = useCallback(() => {
+    if(sono){
+    console.log('fetching assignment status for sono:',typeof sono);
+    db.transaction((tx) => {
+        tx.executeSql(
+            `SELECT * FROM assignment WHERE work_order_id = ?`,
+            [sono],
+            (_, results) => {
+                console.log(results, "resultsresults");
 
-    // ⭐ Status Mapping for API
-    const STATUS_MAP = {
-        "Acknowledge": "ACKNOWLEDGE",
-        "Travelling": "Travel",
-        "Started": "STARTED",
-        "Done": "DONE",
-        "Suspend": "Suspend",
-        "Departure": "Departed",
-        "Undo Travel": "UndoTravel",
-        "To Do": "NOTIFY"
-    };
+                if (results.rows.length > 0) {
+                    const dbStatus = results.rows.item(0)?.status;
+                    console.log("DB STATUS:", dbStatus,results.rows.item(0));
 
-    const apiStatus = STATUS_MAP[newStatus] || newStatus;
+                    const uiStatus =
+                        BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
 
-    // ⭐ Open modal cases
-    if (newStatus === "Suspend" || newStatus === "Departure") {
-        Alert.alert('Info', `Further details required for status: ${newStatus}`);
-        // setModalVisible(true);
-        return;
-    }
+                    console.log("UI STATUS:", uiStatus);
 
-    // ⭐ Auto-navigate when status is STARTED
-    if (newStatus === "Started") {
-        SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-                sono: sono,
-                interfacenumber: interfaceNumber,
-                custNo: '90',
-                customerName: 'test',
-                customerDesc: 'test desc',
-                jobStatus: 'status',
-                cookies: '',
-                attachment: [],
-                woObject: {},
-                woName: '',
-                screen: WORK_FLOW,
+                    // setLoadingStatus(uiStatus);
+                    setCurrent(uiStatus);
+                } else {
+                    console.log("No assignment status found");
+                    // setLoadingStatus(status); // fallback
+                }
             },
-            navigation: navigation,
-        });
-    }
-
-    // ⭐ Format HHMM
-    const now = new Date();
-    const HHMM =
-        String(now.getHours()).padStart(2, "0") +
-        String(now.getMinutes()).padStart(2, "0");
-
-    // ⭐ Final API Object
-    const apiObj = {
-        workorder_id: sono,
-        laborstatus: apiStatus,   // <-- API format value here
-        starttime: HHMM,
-        stoptime: "0819",
-        work_order_workflow_id: 0,
-        work_order_workflow_step_id: 0,
-        uuid: "b7a1c9e2-4f3ea9e44"
-    };
-
-    console.log("Status Change API Object:", apiObj);
-    statusChangeApi(apiObj);
-
-}, [sono, navigation]);
+            (_, error) => {
+                console.log("SQL ERROR:", error);
+                return true; // stops the transaction from crashing
+            }
+        );
+    });}
+}, [sono]);
 
 
-
-    // ⭐ useMemo → prevent recomputing list on every render
+    // List of buttons to show
     const listToShow = useMemo(() => {
-        const nextStatuses = STATUS_FLOW[current] || [];
-        return current === "To Do"
-            ? STATUS_FLOW.NONE
-            : [current, ...nextStatuses];
+        const next = STATUS_FLOW[current] || [];
+        console.log(next,'slkdjglksdfjg',current)
+        return current === "To Do" ? STATUS_FLOW.NONE : [...next];
     }, [current]);
 
-    // ⭐ useCallback for closing modal
-    const closeModal = useCallback(() => setModalVisible(false), []);
+
+    // -----------------------------------------
+    // Status Change Handler
+    // -----------------------------------------
+    const handleStatusChange = useCallback(async (uiStatus) => {
+
+        // Normalize UI label again (safety)
+        const newStatus = uiStatus;
+
+        setCurrent(newStatus);
+        setLoadingStatus(newStatus);
+
+        const apiStatus = STATUS_MAP[newStatus] || newStatus;
+
+        // Modals for suspend or departure
+        if (newStatus === "Suspend" || newStatus === "Departure") {
+            Alert.alert("Info", `Further details required for status: ${newStatus}`);
+            setLoadingStatus("");
+            return;
+        }
+
+        // Auto navigate for Started
+        if (newStatus === "Started") {
+            SubNavigation({
+                to: TOP_TABS_NAVIGATION,
+                params: {
+                    sono,
+                    interfacenumber: interfaceNumber,
+                    custNo: "90",
+                    customerName: "test",
+                    customerDesc: "test desc",
+                    jobStatus: "status",
+                    cookies: "",
+                    attachment: [],
+                    woObject: {},
+                    woName: "",
+                    screen: WORK_FLOW,
+                },
+                navigation,
+            });
+        }
+
+        // TIME: HHMM format
+        const now = new Date();
+        const HHMM = now.toTimeString().slice(0, 5).replace(":", "");
+
+
+        let apiObj;
+     if (newStatus === "Done") {
+    // ✔ DONE → send stoptime
+    apiObj = {
+        workorder_id: sono,
+        laborstatus: apiStatus,
+        starttime: "0000",   // or remove if backend allows
+        stoptime: HHMM,      // use current time
+        reference_id: 0,
+        reference_type: 0,
+        uuid: "b7a1c9e2-4f3ea9e44",
+    };
+} else {
+    // ✔ All other statuses → send starttime
+    apiObj = {
+        workorder_id: sono,
+        laborstatus: apiStatus,
+        starttime: HHMM,
+        stoptime: "0000",    // or keep "0819" if backend requires
+        reference_id: 0,
+        reference_type: 0,
+        uuid: "b7a1c9e2-4f3ea9e44",
+    };
+}
+        try {
+            const changeFun = await statusChangeApi(apiObj);
+console.log('Status Change API Result:', changeFun);
+            await updateStatusForWorkOrderAndAssignment(
+                sono,
+                changeFun?.workorderstatus,
+                changeFun?.assignment_status
+            );
+
+        } catch (e) {
+            console.log("Status API Error:", e);
+        } finally {
+            setLoadingStatus("");
+        }
+    }, [sono, interfaceNumber, navigation]);
+
 
     return (
         <>
+        {console.log('status component render',listToShow)}
             <View style={styles.container}>
                 {listToShow.map((label) => (
                     <StatusButton
                         key={label}
                         label={label}
                         active={label === current}
+                        loading={loadingStatus === label}
                         onPress={() => handleStatusChange(label)}
-                        loading={false}
                     />
                 ))}
             </View>
 
             <WoStatusUpdateModal
                 modalVisible={modalVisible}
-                handleModal={closeModal}
+                handleModal={() => setModalVisible(false)}
                 navigation={navigation}
                 status={status}
                 sono={sono}
@@ -185,6 +291,10 @@ const handleStatusChange = useCallback((newStatus) => {
 
 export default memo(StatusComponent);
 
+
+// -----------------------------------------
+// STYLES
+// -----------------------------------------
 const styles = StyleSheet.create({
     container: {
         flexDirection: "row",
@@ -201,13 +311,15 @@ const styles = StyleSheet.create({
         borderColor: "#ccc",
         borderRadius: 8,
         paddingHorizontal: 8,
-         paddingVertical: 4,
+        paddingVertical: 4,
         backgroundColor: "#fff",
-        // marginVertical: 2,
     },
     activeTab: {
         backgroundColor: "#2F80ED",
         borderColor: "#2F80ED",
+    },
+    disabled: {
+        opacity: 0.6,
     },
     tabText: {
         color: "#555",

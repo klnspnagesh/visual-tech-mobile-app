@@ -116,6 +116,7 @@ export default function LaborTimeSheet({ route, navigation }) {
       </View> */}
 
             {/* Table Header */}
+            <View style={styles.tableWrapper}>
             <View style={styles.headerRow}>
                 <Text style={[styles.headerText, { flex: 1 }]}>WO #</Text>
                 <Text style={[styles.headerText, { flex: 2 }]}>Activities</Text>
@@ -146,6 +147,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             {/* <View style={styles.totalHoursRow}>
                 <Text style={styles.totalHoursText}>Total Hours 8:34</Text>
             </View> */}
+        </View>
         </View>
     );
 }
@@ -179,7 +181,8 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: "row",
         alignItems: "center",
-        paddingVertical: 12,
+        padding:7,
+        // paddingVertical: 12,
         paddingHorizontal: 6,
     },
 
@@ -206,7 +209,7 @@ const styles = StyleSheet.create({
         borderColor: "#ddd",
         borderRadius: 12,
         backgroundColor: "#fff",
-        maxHeight: "72%",
+        // maxHeight: "72%",
     },
 
     totalHoursRow: {
@@ -244,4 +247,8 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.blue7,
         marginVertical: 5,
     },
+    tableWrapper: {
+  paddingHorizontal: 12,
+
+},
 });

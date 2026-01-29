@@ -13,6 +13,7 @@ import { getUserFromStorageAsync } from '../../../../../../services/LocalStorage
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
 import { increaseIconSize } from '../../../../../../utils/Values';
+import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
 
 
 const EquipMemoryHeaderAction = ({
@@ -100,6 +101,8 @@ const EquipMemoryHeaderAction = ({
             pointerEvents={isCompleted ? Status.NONE : Status.AUTO}
             style={styles.headerSideActionsView}
         >
+            {/* Timer BUTTON */}
+         
             {/* VIEW FORM BUTTON */}
             <ViewFormIconButton
                 formItem={pendingFormSteps}

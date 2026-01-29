@@ -1,4 +1,5 @@
 import Environment from "../config/Environment";
+import db from "../sqlDatabase/SqliteMainDb";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN } from "../utils/constants";
 import { getUserFromStorageAsync } from "./LocalStorage";
 
@@ -22,7 +23,7 @@ export const statusChangeApi = async inpObj => {
 
     // Read raw response
     const rawText = await response.text();
-console.log('Status Change Response:', rawText);
+console.log('Status Change Response api call:', rawText);
 
     // Handle no-content responses
     if (!rawText || !rawText.trim()) {
@@ -86,4 +87,36 @@ export const getTimeSheetService = async (item) => {
   } catch (error) {
     throw error;
   }
+};
+
+
+export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus) => {
+  console.log('Updating statuses in DB:', workOrderId, woStatus, assignStatus);
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      // Update work_order table
+      tx.executeSql(
+        `UPDATE work_order 
+         SET status = ? 
+         WHERE work_order_id = ?`,
+        [woStatus, workOrderId]
+      );
+
+      // Update assignment table
+      tx.executeSql(
+        `UPDATE assignment 
+         SET status = ? 
+         WHERE work_order_id = ?`,
+        [assignStatus, workOrderId]
+      );
+    },
+    (error) => {
+      // Transaction failed
+      reject(error);
+    },
+    () => {
+      // Transaction success
+      resolve(true);
+    });
+  });
 };

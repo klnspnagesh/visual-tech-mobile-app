@@ -90,6 +90,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
+  
   const WoStatusFun = useCallback(
     (res) => {
       if (res?.data?.status) {
@@ -138,7 +139,7 @@ const features = useFeatureFlags();
             component={WorkdetailsComponent}
             initialParams={route?.params}
             options={{
-
+              sceneStyle: { backgroundColor: Colors.white },
               tabBarIcon: ({ focused }) => focused ? (
                 <FileIcon
                   {...tabIconDimensions}
@@ -212,9 +213,11 @@ const features = useFeatureFlags();
     },
   ]}
 >
+  {console.log('params in toptab',params)}
   <StatusComponent
     sono={params?.sono}
     interfaceNumber={params?.interfacenumber}
+    status={params?.jobStatus}
     navigation={navigation}
   />
 </View>
