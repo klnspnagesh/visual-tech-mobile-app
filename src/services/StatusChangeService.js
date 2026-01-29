@@ -4,7 +4,6 @@ import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN } from "../utils/
 import { getUserFromStorageAsync } from "./LocalStorage";
 
 export const statusChangeApi = async inpObj => {
-    console.log('Status Change Input:', inpObj);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -81,7 +80,6 @@ export const getTimeSheetService = async (item) => {
         throw new Error('Failed to fetch contacts');
       }
       const resJson = await response.json();
-      console.log('TimeSheet Response:', resJson);
       return resJson;
    
   } catch (error) {
@@ -91,10 +89,8 @@ export const getTimeSheetService = async (item) => {
 
 
 export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus) => {
-  console.log('Updating statuses in DB:', workOrderId, woStatus, assignStatus);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
-      // Update work_order table
       tx.executeSql(
         `UPDATE work_order 
          SET status = ? 
@@ -102,7 +98,6 @@ export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assi
         [woStatus, workOrderId]
       );
 
-      // Update assignment table
       tx.executeSql(
         `UPDATE assignment 
          SET status = ? 
@@ -111,11 +106,9 @@ export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assi
       );
     },
     (error) => {
-      // Transaction failed
       reject(error);
     },
     () => {
-      // Transaction success
       resolve(true);
     });
   });

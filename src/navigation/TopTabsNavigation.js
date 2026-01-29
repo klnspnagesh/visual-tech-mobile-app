@@ -213,7 +213,6 @@ const features = useFeatureFlags();
     },
   ]}
 >
-  {console.log('params in toptab',params)}
   <StatusComponent
     sono={params?.sono}
     interfaceNumber={params?.interfacenumber}

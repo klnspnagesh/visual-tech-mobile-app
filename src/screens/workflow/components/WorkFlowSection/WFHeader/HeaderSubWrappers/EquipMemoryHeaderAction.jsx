@@ -16,6 +16,7 @@ import { increaseIconSize } from '../../../../../../utils/Values';
 import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../../utils/Colors';
+import { statusChangeApi } from '../../../../../../services/StatusChangeService';
 
 
 const EquipMemoryHeaderAction = ({
@@ -36,9 +37,48 @@ const EquipMemoryHeaderAction = ({
     const iconSizeValue = increaseIconSize(22, iconSize);
       const [showLoader, setShowLoader] = useState(false);
 
-const handlePress = () => {
-    setShowLoader(prev => (prev ? false : true));
-};
+  const now = new Date();
+    const getRoundedHHMM = (date) => {
+        let hours = date.getHours();
+        let minutes = date.getMinutes();
+
+        // Round minutes to nearest 5 (rounded up)
+        let rounded = Math.ceil(minutes / 5) * 5;
+
+        // If rounded hits 60 → reset to 0 and increase hour
+        if (rounded === 60) {
+            rounded = 0;
+            hours = (hours + 1) % 24;
+        }
+
+        const hh = String(hours).padStart(2, "0");
+        const mm = String(rounded).padStart(2, "0");
+
+        return `${hh}${mm}`;
+    };
+  const  roundTime= getRoundedHHMM(now);
+
+    const handlePress = async () => {
+        try {
+            let apiObj = {
+                workorder_id: sono,
+                laborstatus: 'test',
+                starttime: roundTime,
+                reference_id: section?.work_order_workflow_id,
+                reference_type: '101',
+                uuid: "b7a1c9e2-4f3ea9e44",
+            };
+            const res = await statusChangeApi(apiObj);   // call API
+            setShowLoader(true);
+            console.log("API response:", res);
+
+        } catch (err) {
+            console.error("API error:", err);
+        } finally {
+            // setShowLoader(false);       // hide loader
+        }
+    };
+
 
     useEffect(() => {
         let mounted = true;

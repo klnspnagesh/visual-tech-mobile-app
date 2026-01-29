@@ -31,6 +31,7 @@ const Row = ({ item }) => {
 
 
     return (
+        
         <View style={styles.row}>
             <View style={styles.colWO}>
                 <Text style={styles.woText}>{item?.work_order_interface_number || item?.work_order_id}</Text>
@@ -40,6 +41,14 @@ const Row = ({ item }) => {
                 <Text style={styles.activityText}>{item?.work_order_status}
                 </Text>
             </View>
+
+                   <View style={styles.colActivity}>
+                <Text style={styles.activityText}>{item?.timesheet_status}
+                </Text>
+            </View>
+            
+
+
 
             <View style={styles.colTime}>
                 <Text style={styles.timeText}>{formatTo12Hour(item.start_time)}</Text>
@@ -92,7 +101,7 @@ export default function LaborTimeSheet({ route, navigation }) {
                 </View>
                 <View style={styles.headerView}>
                     <Text style={styles.headerTextView}>
-                        Time Log
+                        Time Log 
                     </Text>
                 </View>
 
@@ -100,26 +109,14 @@ export default function LaborTimeSheet({ route, navigation }) {
             <View
                 style={styles.borderLine}
             />
-            {/* Filters */}
-            {/* <View style={styles.filterRow}>
-        <TouchableOpacity style={styles.filterBtn}>
-          <Text style={styles.filterText}>Time ▼</Text>
-        </TouchableOpacity>
 
-        <TouchableOpacity style={styles.filterBtn}>
-          <Text style={styles.filterText}>Today 📅</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.filterBtn}>
-          <Text style={styles.filterText}>Clock In ⏱️</Text>
-        </TouchableOpacity>
-      </View> */}
 
             {/* Table Header */}
             <View style={styles.tableWrapper}>
             <View style={styles.headerRow}>
                 <Text style={[styles.headerText, { flex: 1 }]}>WO #</Text>
-                <Text style={[styles.headerText, { flex: 2 }]}>Activities</Text>
+                <Text style={[styles.headerText, { flex: 2 }]}>Wo Status</Text>
+                   <Text style={[styles.headerText, { flex: 2 }]}>Assigment Status</Text>
                 <Text style={[styles.headerText, { flex: 1, textAlign: "center" }]}>Time</Text>
                 {/* <Text style={[styles.headerText, { flex: 1, textAlign: "center" }]}>Out</Text> */}
             </View>
@@ -133,13 +130,20 @@ export default function LaborTimeSheet({ route, navigation }) {
             {error}
           </Text>
         ) : ( */}
-                <FlatList
-                    data={data}
-                    keyExtractor={(_, index) => index.toString()}
-                    renderItem={({ item }) => <Row item={item} />}
-                    ItemSeparatorComponent={() => <View style={styles.separator} />}
-                    contentContainerStyle={{ paddingBottom: 10 }}
-                />
+                    <FlatList
+                        data={data}
+                        keyExtractor={(_, index) => index.toString()}
+                        renderItem={({ item }) => <Row item={item} />}
+                        ItemSeparatorComponent={() => <View style={styles.separator} />}
+                        ListEmptyComponent={
+                            !loading ? (
+                                <View style={{ padding: 20, alignItems: "center" }}>
+                                    <Text style={{ fontSize: 14, color: "#666" }}>No data found</Text>
+                                </View>
+                            ) : null
+                        }
+                        contentContainerStyle={{ paddingBottom: 10 }}
+                    />
                 {/* )} */}
             </View>
 
