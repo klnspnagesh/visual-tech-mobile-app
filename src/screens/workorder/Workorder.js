@@ -588,7 +588,6 @@ const formattedDateHandler = async() => {
             />
           </View>
         )}
-        {console.log(workOrderList,'workOrderListworkOrderList')}
         {!loading || !isFirstLoad.current ? (
           <WorkorderList
             workorderList={workOrderList}

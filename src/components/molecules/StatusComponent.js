@@ -130,11 +130,11 @@ console.log(status,'status in status component');
     const [loadingStatus, setLoadingStatus] = useState("");
 useEffect(() => {
     if(sono){
-    getAssignmentStatus()}
-}, [getAssignmentStatus]);
+  getAssignmentStatus()
+    }  
+}, [sono]);
 
 const getAssignmentStatus = useCallback(() => {
-    if(sono){
     console.log('fetching assignment status for sono:',typeof sono);
     db.transaction((tx) => {
         tx.executeSql(
@@ -164,7 +164,7 @@ const getAssignmentStatus = useCallback(() => {
                 return true; // stops the transaction from crashing
             }
         );
-    });}
+    });
 }, [sono]);
 
 
@@ -175,7 +175,25 @@ const getAssignmentStatus = useCallback(() => {
         return current === "To Do" ? STATUS_FLOW.NONE : [...next];
     }, [current]);
 
+const getRoundedHHMM = (date) => {
+    console.log(date,'date in rounding function');
+  let hours = date.getHours();
+  let minutes = date.getMinutes();
 
+  // Round minutes to nearest 5 (rounded up)
+  let rounded = Math.ceil(minutes / 5) * 5;
+
+  // If rounded hits 60 → reset to 0 and increase hour
+  if (rounded === 60) {
+    rounded = 0;
+    hours = (hours + 1) % 24;
+  }
+
+  const hh = String(hours).padStart(2, "0");
+  const mm = String(rounded).padStart(2, "0");
+
+  return `${hh}${mm}`;
+};
     // -----------------------------------------
     // Status Change Handler
     // -----------------------------------------
@@ -220,8 +238,8 @@ const getAssignmentStatus = useCallback(() => {
         // TIME: HHMM format
         const now = new Date();
         const HHMM = now.toTimeString().slice(0, 5).replace(":", "");
-
-
+const  rountTime= getRoundedHHMM(now);
+console.log('Rounded Time HHMM:', rountTime);
         let apiObj;
      if (newStatus === "Done") {
     // ✔ DONE → send stoptime
@@ -229,7 +247,7 @@ const getAssignmentStatus = useCallback(() => {
         workorder_id: sono,
         laborstatus: apiStatus,
         starttime: "0000",   // or remove if backend allows
-        stoptime: HHMM,      // use current time
+        stoptime: rountTime,      // use current time
         reference_id: 0,
         reference_type: 0,
         uuid: "b7a1c9e2-4f3ea9e44",
@@ -239,13 +257,14 @@ const getAssignmentStatus = useCallback(() => {
     apiObj = {
         workorder_id: sono,
         laborstatus: apiStatus,
-        starttime: HHMM,
+        starttime: rountTime,
         stoptime: "0000",    // or keep "0819" if backend requires
         reference_id: 0,
         reference_type: 0,
         uuid: "b7a1c9e2-4f3ea9e44",
     };
 }
+console.log('API Object for status change:', apiObj);
         try {
             const changeFun = await statusChangeApi(apiObj);
 console.log('Status Change API Result:', changeFun);

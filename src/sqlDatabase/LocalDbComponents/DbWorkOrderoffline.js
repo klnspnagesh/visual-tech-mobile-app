@@ -26,7 +26,6 @@ async function fetchWorkOrders(workorder) {
               for (let i = 0; i < res.rows.length; i++) {
                 woDetails.push(res.rows.item(i));
               }
-              console.log(woDetails,'woDetailswoDetailswoDetailswoDetails')
               resolve(woDetails);
             },
             (_, error) => {

@@ -661,7 +661,6 @@ const closeSyncErrorModal = () => {
           </Pressable>
         </View>
         <View>
-          {console.log(woDetails,'woDetailswoDetails',statusData)}
           <Text
             style={{
               alignSelf: alignProps.FLEXEND,
