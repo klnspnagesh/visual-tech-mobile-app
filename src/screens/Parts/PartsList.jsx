@@ -7,7 +7,7 @@ import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import SerialCatalogCard from './SerialCatalogCard';
-import BarcodeScannerModal from './modal/BarcodeScannerModal';
+import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
@@ -270,7 +270,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
                     <Text style={styles.emptyText}>{screenName === "Registry" ? "No cart items" : "No Parts Found"}</Text>
                 )}
             />
-            {barcodeScannerVisible && (<BarcodeScannerModal
+            {barcodeScannerVisible && (<BarcodeScanner
                 visible={barcodeScannerVisible}
                 onClose={handleCloseScanner}
                 onBarcodeScanned={handleBarcodeScanned}

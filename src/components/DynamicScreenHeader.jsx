@@ -16,7 +16,7 @@ import Strings from '../utils/Strings';
 import { notesTagsTypes } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import BarcodeScannerModal from '../screens/Parts/modal/BarcodeScannerModal';
+import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 
 const { width } = Dimensions.get('window');
 
@@ -237,7 +237,7 @@ const handleSerialPartdata = (partNumber, item) => {
 
     
     {headerTitle === 'Parts Catalog' && (
-      <BarcodeScannerModal
+      <BarcodeScanner
         visible={barcodeScannerVisible}
         onClose={handleCloseScanner}
         onBarcodeScanned={handleBarcodeScanned}
