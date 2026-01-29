@@ -19,7 +19,7 @@ const TagItems = ({it, handlerLongClick}) => {
   const handleTextClick = () => {
     setIsClicked(!isClicked);
   };
-console.log(it,'it?.color')
+
   const bgColor = it?.color || Colors.TXTINPT;
 
   const textColor = getContrastTextColor(bgColor);
