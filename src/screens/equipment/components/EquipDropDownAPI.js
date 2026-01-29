@@ -369,7 +369,7 @@ const token = await getUserFromStorageAsync(TOKEN);
             },
           )
           .then(resp => resp.json());
-console.log(res,'asglkasdhglksadhgl')
+
         await insertOrReplaceBulkObjects(res);
         return res;
       }
