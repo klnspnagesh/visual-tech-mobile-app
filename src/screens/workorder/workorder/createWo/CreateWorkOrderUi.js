@@ -3043,7 +3043,9 @@ const handleZipBasedcityStateSelect = async (item) => {
 
                                 <Pressable
                                   onPress={datePickerFun}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={Boolean(activeDropdownId)}
+                                  testID='createWoDateInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custdateInputView(
                                       validationErrors.date_Err,
@@ -3128,7 +3130,9 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   onPress={() => {
                                     handleTimePickerModal();
                                   }}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={Boolean(activeDropdownId)}
+                                  testID='createWoTimeInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custtimeInputView(
                                       validationErrors.time_Err,
@@ -3691,7 +3695,9 @@ const handleZipBasedcityStateSelect = async (item) => {
 
                                 <Pressable
                                   onPress={handleAllTechnicians}
-                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}>
+                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}
+                                  testID='createWoTechnicianInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custTechNameView(
                                       validationErrors.technician_Err,

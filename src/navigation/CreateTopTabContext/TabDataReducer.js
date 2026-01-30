@@ -16,6 +16,7 @@ export const initialState = {
   workodrDetailsTags: [],
   memoryBoardNote: [],
   showHideFields: [],
+  equipmentManuals:{},
   fetchFlag: false,
   fetchOdrFlag: false,
   removeWorkflowModalData: {
@@ -70,6 +71,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, WoTechinicians: action.payload};
     case 'SET_WORK_ORDER_LIST':
       return {...state, workOrderList: action.payload};
+    case 'SET_EQUIPMENT_MANUALS':
+      return {...state, equipmentManuals: action.payload};
     case 'SET_SCHEDULE_DATE':
       return {...state, woScheduledDate: action.payload};
     case 'SET_WORKODR_TAGS':

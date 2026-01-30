@@ -62,6 +62,11 @@ export const TabDataProvider = ({children}) => {
       dispatch({ type: 'SET_WORK_ORDER_LIST', payload: workOrderList });
     }
   };
+
+  const setEquipmentManuals = equipmentManuals => {
+    dispatch({ type: 'SET_EQUIPMENT_MANUALS', payload: equipmentManuals });
+  }
+
   const setSelectedItem = selectedItem => {
     dispatch({type: 'SET_SELECTED_ITEM', payload: selectedItem});
   };
@@ -231,6 +236,7 @@ const contextValue = {
       setWoTechinicians,
       setStatusData,
       setWorkOrderList,
+      setEquipmentManuals,
       setAdditionalFieldsRes,
       setcontactDisplayObj,
       setAdditionalContacts,

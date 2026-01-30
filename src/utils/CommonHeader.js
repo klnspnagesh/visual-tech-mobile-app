@@ -26,17 +26,17 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave}) => {
       <View style={styles.titileView}>
         <Text style={styles.titleColor(fontSize)}>{title}</Text>
       </View>
-      {action !== 'view' &&
       <View style={styles.saveButton}>
-        {!loading ? (
+      {action !== 'view' &&
+        (!loading ? (
           <Pressable onPress={handlePdfSave}>
             <SaveIcon width={iconSizeValue} height={iconSizeValue} />
           </Pressable>
         ) : (
           <ActivityIndicator size={24} color={Colors.blue7} />
-        )}
-      </View>
+        ))
       }
+      </View>
     </View>
   );
 };

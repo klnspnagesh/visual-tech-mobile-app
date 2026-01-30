@@ -1248,11 +1248,6 @@ if (aiWarrantyDate) {
       };
 
       await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
-      // Save manufacturer and model for fetching manuals later on save
-      await saveUserInLocalStorageAsync(
-        JSON.stringify({ manufacturer: aiManufacturer, model: aiModelNumber }),
-        Strings.EQUIPMENT_DATAPLATE_INFO
-      );
       setTempScanAttachments([EqImageInpObj]);
 
       setGalleryAttachments(prevAttachs => {
