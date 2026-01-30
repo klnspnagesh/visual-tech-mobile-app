@@ -214,9 +214,7 @@ const features = useFeatureFlags();
   ]}
 >
   <StatusComponent
-    sono={params?.sono}
-    interfaceNumber={params?.interfacenumber}
-    status={params?.jobStatus}
+    initialParams={route?.params}
     navigation={navigation}
   />
 </View>

@@ -28,6 +28,9 @@ const SectionHeaderMainRow = ({
     completeStepLevel,
     navigation,
     sono,
+    workflows,
+    handleClick,
+     workFlowTimers
 }) => {
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -440,6 +443,7 @@ const SectionHeaderMainRow = ({
 
                     {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
                     <EquipMemoryHeaderAction
+                    workflows={workflows}
                         section={section}
                         iconSize={iconSize}
                         analyzedData={analyzedData}
@@ -450,6 +454,8 @@ const SectionHeaderMainRow = ({
                         workflowHeaderRouteParams={workflowHeaderRouteParams}
                         blueMemoryBoardHandler={blueMemoryBoardHandler}
                         memoryBoardHandler={memoryBoardHandler}
+                        handleClick={handleClick}
+                        workFlowTimers={workFlowTimers}
                     />
 
                 </View>

@@ -39,6 +39,7 @@ import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
+import { fetchAssignmentStatusFromdb } from '../../services/StatusChangeService';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -63,6 +64,9 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const [refreshing, setRefreshing] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [initialScroll, setInitialScroll] = useState(true);
+      const [workFlowTimers, setworkFlowTimers] = useState([]);
+          const [assignmentStatus, setassignmentStatus] = useState('');
+
 
   const scrollViewRef = useRef(null);
   // const workflowsRef = useRef(workflows);
@@ -184,6 +188,102 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
+    const getAssignmentStatus = useCallback(async () => {
+        try {
+            const dbStatus = await fetchAssignmentStatusFromdb(sono);
+            console.log(dbStatus, "uiStatusuiStatusuiStatus");
+            setassignmentStatus(dbStatus);
+        } catch (error) {
+            console.log("Error fetching assignment status:", error);
+        }
+    }, [sono]);
+
+    //Timer code
+    useEffect(() => {
+        getAssignmentStatus()
+        createWorkflowTimer(workflows)
+    }, [workflows?.length]);
+
+    const createWorkflowTimer = (workflows) => {
+        console.log(workflows, 'workflowList')
+        const workflowTimer = {};
+
+        workflows?.forEach(item => {
+            const id = item?.work_order_workflow_id;
+            console.log(id, 'allIds')
+            workflowTimer[id] = {
+                state: "start",
+                id: id,
+                startTime: null,
+                endTime: null
+            };
+        });
+        console.log(workflowTimer, 'workflowTimerworkflowTimer')
+        setworkFlowTimers(workflowTimer)
+    };
+
+  const now = new Date();
+    const getRoundedHHMM = (date) => {
+        let hours = date.getHours();
+        let minutes = date.getMinutes();
+
+        // Round minutes to nearest 5 (rounded up)
+        let rounded = Math.ceil(minutes / 5) * 5;
+
+        // If rounded hits 60 → reset to 0 and increase hour
+        if (rounded === 60) {
+            rounded = 0;
+            hours = (hours + 1) % 24;
+        }
+
+        const hh = String(hours).padStart(2, "0");
+        const mm = String(rounded).padStart(2, "0");
+
+        return `${hh}${mm}`;
+    };
+  const  roundTime= getRoundedHHMM(now);
+
+const handleClick = (woWorkflowId) => {
+
+    // 🔵 1. LOG BEFORE UPDATE
+    console.log("📌 BEFORE CLICK:", JSON.stringify(workFlowTimers, null, 2));
+
+    setworkFlowTimers(prev => {
+        const updated = {};
+
+        const prevRunningKey = Object.keys(prev).find(
+            key => prev[key]?.state === "running"
+        );
+
+        for (const key in prev) {
+            const item = prev[key];
+
+            if (item.id === woWorkflowId) {
+                updated[key] = {
+                    ...item,
+                    state: "running",
+                    startTime: roundTime,
+                    endTime: null,
+                };
+            } 
+            else if (key === prevRunningKey) {
+                updated[key] = {
+                    ...item,
+                    state: "pause",
+                    endTime: roundTime,
+                };
+            } 
+            else {
+                updated[key] = item;
+            }
+        }
+
+        // 🔴 2. LOG AFTER UPDATE
+        console.log("📌 AFTER CLICK:", JSON.stringify(updated, null, 2));
+
+        return updated;
+    });
+};
 
 
   // React.useEffect(() => {
@@ -328,6 +428,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           navigation={memoizedNavigation}
           route={memoizedRoute}
           handleWoStatusFun={handleWoStatusFun}
+          handleClick={handleClick}
+          workFlowTimers={workFlowTimers}
         />
       )}
         <WorkflowModalHost
@@ -389,13 +491,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     //methods
     handleWoStatusFun,
+    handleClick,
+    workFlowTimers
     //state
 
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
 
-
+console.log(workFlowTimers,'workFlowTimersworkFlowTimersworkFlowTimersworkFlowTimers')
     const sono = route?.params?.sono;
 
 
@@ -543,6 +647,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       woObject: route.params?.woObject
     }), [route?.params]);
 
+    console.log(workFlowTimers,'workFlowTimersworkFlowTimersworkFlowTimers')
     const SectionRenderHeader = useCallback(({ section }) => {
       return (
         <View key={section?.wf?.work_order_workflow_id}>
@@ -551,6 +656,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             workflowHeaderRouteParams={workflowHeaderRouteParams}
             sono={sono}
             navigation={navigation}
+            workflows={workflows}
+            handleClick={handleClick}
+            workFlowTimers={workFlowTimers}
+         
           />
         </View>
       )
@@ -625,6 +734,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
             automaticallyAdjustKeyboardInsets={true}
+            workFlowTimers={workFlowTimers}
           />
         </View>
 

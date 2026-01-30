@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Image, Pressable, Text, ActivityIndicator } from 'react-native';
+import { View, Image, Pressable, Text, ActivityIndicator, Alert } from 'react-native';
 
 // Icons
 import EquipmentAddIcon from '../../../../../../assets/Images/EquipAdd.svg';
@@ -16,7 +16,8 @@ import { increaseIconSize } from '../../../../../../utils/Values';
 import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../../utils/Colors';
-import { statusChangeApi } from '../../../../../../services/StatusChangeService';
+import { fetchAssignmentStatusFromdb, statusChangeApi } from '../../../../../../services/StatusChangeService';
+import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
 
 
 const EquipMemoryHeaderAction = ({
@@ -31,11 +32,20 @@ const EquipMemoryHeaderAction = ({
 
     blueMemoryBoardHandler,
     memoryBoardHandler,
+    workflows,
+    handleClick,
 }) => {
+    console.log('handleClick',handleClick)
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
+    const [assignmentStatus, setassignmentStatus] = useState('');
     const iconSizeValue = increaseIconSize(22, iconSize);
-      const [showLoader, setShowLoader] = useState(false);
+    const [showLoader, setShowLoader] = useState(false);
+    const [workFlowTimers, setworkFlowTimers] = useState([]);
+    const [activeWorkflowId, setActiveWorkflowId] = useState(null);// running timer
+    const [loadingWorkflowId, setLoadingWorkflowId] = useState(null);
+    const [spinnerWorkflowId, setSpinnerWorkflowId] = useState(null); // workflow showing spinner
+     const [selectedTimerObj, setselectedTimerObj] = useState({}); 
 
   const now = new Date();
     const getRoundedHHMM = (date) => {
@@ -68,6 +78,7 @@ const EquipMemoryHeaderAction = ({
                 reference_type: '101',
                 uuid: "b7a1c9e2-4f3ea9e44",
             };
+            console.log(apiObj?.reference_id,'aksjdhakjsdhaijsg')
             const res = await statusChangeApi(apiObj);   // call API
             setShowLoader(true);
             console.log("API response:", res);
@@ -143,38 +154,193 @@ const EquipMemoryHeaderAction = ({
     /* <-------- EQUIP SECTION END -------------------------->*/
 
 
+
+    // const getAssignmentStatus = useCallback(async () => {
+    //     try {
+    //         const dbStatus = await fetchAssignmentStatusFromdb(sono);
+    //         console.log(dbStatus, "uiStatusuiStatusuiStatus");
+    //         setassignmentStatus(dbStatus);
+    //     } catch (error) {
+    //         console.log("Error fetching assignment status:", error);
+    //     }
+    // }, [sono]);
+
+    // //Timer code
+    // useEffect(() => {
+    //     getAssignmentStatus()
+    //     createWorkflowTimer(workflows)
+    // }, [workflows?.length]);
+
+    // const createWorkflowTimer = (workflows) => {
+    //     console.log(workflows, 'workflowList')
+    //     const workflowTimer = {};
+
+    //     workflows?.forEach(item => {
+    //         const id = item?.work_order_workflow_id;
+    //         console.log(id, 'allIds')
+    //         workflowTimer[id] = {
+    //             state: "start",
+    //             id: id,
+    //             startTime: null,
+    //             endTime: null
+    //         };
+    //     });
+    //     console.log(workflowTimer, 'workflowTimerworkflowTimer')
+    //     setworkFlowTimers(workflowTimer)
+    // };
+
+
+
+// const handleClick = (woWorkflowId) => {
+
+//     // 🔵 1. LOG BEFORE UPDATE
+//     console.log("📌 BEFORE CLICK:", JSON.stringify(workFlowTimers, null, 2));
+
+//     setworkFlowTimers(prev => {
+//         const updated = {};
+
+//         const prevRunningKey = Object.keys(prev).find(
+//             key => prev[key]?.state === "running"
+//         );
+
+//         for (const key in prev) {
+//             const item = prev[key];
+
+//             if (item.id === woWorkflowId) {
+//                 updated[key] = {
+//                     ...item,
+//                     state: "running",
+//                     startTime: roundTime,
+//                     endTime: null,
+//                 };
+//             } 
+//             else if (key === prevRunningKey) {
+//                 updated[key] = {
+//                     ...item,
+//                     state: "pause",
+//                     endTime: roundTime,
+//                 };
+//             } 
+//             else {
+//                 updated[key] = item;
+//             }
+//         }
+
+//         // 🔴 2. LOG AFTER UPDATE
+//         console.log("📌 AFTER CLICK:", JSON.stringify(updated, null, 2));
+
+//         return updated;
+//     });
+// };
+
+
+
+
+
+
+
+
+
+
+
+
+    // play and pause functions
+
+const handlePlay = async (workflowId) => {
+    console.log(workflowId,'workflowIdworkflowId')
+    try {
+        // Start spinner on clicked workflow
+        setSpinnerWorkflowId(workflowId);
+
+        // If another workflow is running → pause it first
+        if (activeWorkflowId && activeWorkflowId !== workflowId) {
+            await statusChangeApi({
+                workorder_id: sono,
+                laborstatus: "PAUSE",
+                starttime: roundTime,
+                reference_id: activeWorkflowId,
+                reference_type: "101",
+                uuid: "b7a1c9e2-4f3ea9e44",
+            });
+        }
+
+        // Start this workflow
+        await statusChangeApi({
+            workorder_id: sono,
+            laborstatus: "RUNNING",
+            starttime: roundTime,
+            reference_id: workflowId,
+            reference_type: "101",
+            uuid: "b7a1c9e2-4f3ea9e44",
+        });
+
+        // Set new active workflow
+        setActiveWorkflowId(workflowId);
+
+        // IMPORTANT: Spinner stays on (DO NOT remove here)
+
+    } catch (err) {
+        console.log("Play Error:", err);
+        setSpinnerWorkflowId(null);
+    }
+};
+
+
+const handlePause = async (workflowId) => {
+    try {
+        setSpinnerWorkflowId(workflowId);
+
+        await statusChangeApi({
+            workorder_id: sono,
+            laborstatus: "PAUSE",
+            starttime: roundTime,
+            reference_id: workflowId,
+            reference_type: "101",
+            uuid: "b7a1c9e2-4f3ea9e44",
+        });
+
+        // Stop active workflow
+        setActiveWorkflowId(null);
+
+        // Stop spinner now
+        setSpinnerWorkflowId(null);
+
+    } catch (err) {
+        console.log("Pause Error:", err);
+    }
+};
+
+
+
+
+
+
     return (
         <View
             pointerEvents={isCompleted ? Status.NONE : Status.AUTO}
             style={styles.headerSideActionsView}
         >
-            {/* Timer BUTTON */}
-            <View  style={{justifyContent:'center',alignItems:'center'}}>
-                <Pressable onPress={handlePress}>
-                    {showLoader ? (
-                        <ActivityIndicator size="small" />
-                    ) : (
-                        <Icon
-                            name={"play-circle-outline"}
-                            color={Colors.black2}
-                            size={27}
+     {/* Timer BUTTON */}
+ <WorkFlowTimer
+    woWorkflowId={section.work_order_workflow_id}
+    TimerObj={workFlowTimers[section.work_order_workflow_id]?.state} 
+    handleClick={handleClick}
+/>
 
-                        />
-                    )}
-                </Pressable>
-            </View>
+
+
             {/* VIEW FORM BUTTON */}
-            <ViewFormIconButton
+            {/* <ViewFormIconButton
                 formItem={pendingFormSteps}
                 navigation={navigation}
                 sono={sono}
                 completeStepLevel={completeStepLevel}
                 interfacenumber={workflowHeaderRouteParams?.interfacenumber}
                 viewFormRequired={analyzedData?.viewFormRequired}
-            />
+            /> */}
 
             {/* EQUIPMENT ICONS */}
-            {createEqpenable === true && (
+            {/* {createEqpenable === true && (
                 <View style={{ paddingRight: 10 }}>
                     {section?.Equipments?.length > 0 ? (
                         <Pressable
@@ -209,10 +375,10 @@ const EquipMemoryHeaderAction = ({
                         </Pressable>
                     )}
                 </View>
-            )}
+            )} */}
 
             {/* MEMORY BOARD */}
-            {section?.isInMemoryBoard ? (
+            {/* {section?.isInMemoryBoard ? (
                 <Pressable
                     testID="mBoardBlue"
                     onPressIn={() => blueMemoryBoardHandler(section)}
@@ -236,7 +402,7 @@ const EquipMemoryHeaderAction = ({
                         style={WorkFlowStyles.usericon(iconSize)}
                     />
                 </Pressable>
-            )}
+            )} */}
         </View>
     );
 };

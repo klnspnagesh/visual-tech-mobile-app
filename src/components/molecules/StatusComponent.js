@@ -17,6 +17,7 @@ import {
 import Icon from "react-native-vector-icons/MaterialIcons";
 import WoStatusUpdateModal from "../../screens/workflow/WorkFlowModals/WoStatusUpdateModal";
 import {
+    fetchAssignmentStatusFromdb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment
 } from "../../services/StatusChangeService";
@@ -81,7 +82,8 @@ const StatusButton = memo(
 
 
 
-function StatusComponent({ sono, interfaceNumber, status, navigation }) {
+function StatusComponent({navigation,initialParams }) {
+    console.log(initialParams,'askdjhaksjdh')
     const [current, setCurrent] = useState("");
     const [modalVisible, setModalVisible] = useState(false);
     const [loadingStatus, setLoadingStatus] = useState("");
@@ -92,28 +94,27 @@ function StatusComponent({ sono, interfaceNumber, status, navigation }) {
 
 
     // Fetch DB status
-    const getAssignmentStatus = useCallback(() => {
-        db.transaction((tx) => {
-            tx.executeSql(
-                `SELECT status FROM assignment WHERE work_order_id = ?`,
-                [sono],
-                (_, results) => {
-                    if (results.rows.length > 0) {
-                        const dbStatus = results.rows.item(0)?.status;
-                        const uiStatus =
-                            BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
-                        setCurrent(uiStatus);
-                    }
-                }
-            );
-        });
-    }, [sono]);
+    const getAssignmentStatus = useCallback(async () => {
+        try {
+            const dbStatus = await fetchAssignmentStatusFromdb(initialParams?.sono);
+
+            const uiStatus =
+                BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
+
+            console.log(uiStatus, "uiStatusuiStatusuiStatus");
+
+            setCurrent(uiStatus);
+        } catch (error) {
+            console.log("Error fetching assignment status:", error);
+        }
+    }, [initialParams?.sono]);
+
 
 
 
     useEffect(() => {
-        if (sono) getAssignmentStatus();
-    }, [sono, getAssignmentStatus]);
+        if (initialParams?.sono){getAssignmentStatus()};
+    }, [initialParams?.sono, getAssignmentStatus]);
 
 
 
@@ -148,16 +149,16 @@ function StatusComponent({ sono, interfaceNumber, status, navigation }) {
                 SubNavigation({
                     to: TOP_TABS_NAVIGATION,
                     params: {
-                        sono,
-                        interfacenumber: interfaceNumber,
-                        custNo: "90",
-                        customerName: "test",
-                        customerDesc: "test desc",
-                        jobStatus: "status",
-                        cookies: "",
-                        attachment: [],
-                        woObject: {},
-                        woName: "",
+                        sono:initialParams?.sono,
+                        interfacenumber: initialParams?.interfacenumber,
+                        custNo: initialParams?.custNo,
+                        customerName: initialParams?.customerName,
+                        customerDesc: initialParams?.customerDesc,
+                        jobStatus: initialParams?.jobStatus,
+                        cookies: initialParams?.cookies,
+                        attachment: initialParams?.attachment,
+                        woObject: initialParams?.woObject,
+                        woName: initialParams?.woName,
                         screen: WORK_FLOW,
                     },
                     navigation: navigationRef.current,
@@ -167,7 +168,7 @@ function StatusComponent({ sono, interfaceNumber, status, navigation }) {
             const rounded = getRoundedHHMM(new Date());
 
             const apiObj = {
-                workorder_id: sono,
+                workorder_id: initialParams?.sono,
                 laborstatus: apiStatus,
                 starttime: uiStatus === "Done" ? "0000" : rounded,
                 stoptime: uiStatus === "Done" ? rounded : "0000",
@@ -179,7 +180,7 @@ function StatusComponent({ sono, interfaceNumber, status, navigation }) {
             try {
                 const changeFun = await statusChangeApi(apiObj);
                 await updateStatusForWorkOrderAndAssignment(
-                    sono,
+                    initialParams?.sono,
                     changeFun?.workorderstatus,
                     changeFun?.assignment_status
                 );
@@ -187,7 +188,7 @@ function StatusComponent({ sono, interfaceNumber, status, navigation }) {
                 setLoadingStatus("");
             }
         },
-        [sono, interfaceNumber]
+        [initialParams?.sono, initialParams?.interfacenumber]
     );
 
 
@@ -210,8 +211,8 @@ function StatusComponent({ sono, interfaceNumber, status, navigation }) {
                 modalVisible={modalVisible}
                 handleModal={() => setModalVisible(false)}
                 navigation={navigation}
-                status={status}
-                sono={sono}
+                status={initialParams?.status}
+                sono={initialParams?.sono}
             />
         </>
     );
