@@ -589,7 +589,7 @@ export const getEqptManualsAsync = async (manufacturecode, modalnumber) => {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
-        `/Manuals/Download/Manuals?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
+        `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}`,
       {
         method: APIMETHODS.GET,
         headers: {
