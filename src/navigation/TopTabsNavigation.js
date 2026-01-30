@@ -94,6 +94,16 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     },
     []
   );
+
+const tabBarItemStyleMemo = React.useMemo(() => {
+  
+  return {
+    labelStyle: [styles.tabBarItemStyle, IS_LARGE_SCREEN ? styles.landscapeTabItem : null],
+    labelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
+  };
+}, [IS_LARGE_SCREEN]);
+
+
 const features = useFeatureFlags();
   const hasPartsLabour = features?.data?.packageAccess?.hasVisualTechPartsLabour;
   return (
@@ -108,21 +118,16 @@ const features = useFeatureFlags();
 
           <Tab.Navigator
         screenOptions={{
-          tabBarLabelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
-          tabBarItemStyle: [
-            styles.tabBarItemStyle,
-            IS_LARGE_SCREEN && styles.landscapeTabItem,
-          ],
+          tabBarLabelPosition: tabBarItemStyleMemo.labelPosition,
+          tabBarItemStyle: tabBarItemStyleMemo.labelStyle,
           tabBarLabelStyle: styles.tabBarLabelStyle,
           tabBarActiveTintColor: '#050709',
           tabBarInactiveTintColor: '#ccc',
           tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
-          lazy: true,
-        sceneStyle: { backgroundColor: Colors.white}
+        sceneStyle: { backgroundColor: Colors.white},
         }}
          screenListeners={({route})=>{
               setTitle(route.name)
-
           }}  
       >
           <Tab.Screen
@@ -192,6 +197,7 @@ const features = useFeatureFlags();
                 ) : (
                   <RegistryInActive {...tabIconDimensions} />
                 ),
+              unmountOnBlur: true,
             }}
           />
         )}

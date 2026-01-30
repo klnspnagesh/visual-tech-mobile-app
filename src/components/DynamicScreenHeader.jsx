@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text,View,Pressable, Alert, ActivityIndicator} from 'react-native'
+import { Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
@@ -27,19 +27,24 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData} = useTabData();
+  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter} = useTabData();
   const [loading, setLoading] = useState(false);
-  const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
-  const [messageModalActions, setmessageModalActions] = useState({});
-  const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
+  const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
   
 
 
 
 
    const handleBackPress = () => {
-    navigation.goBack();
+    const hasChange = Object.values(cartCounter || {}).some(
+      item => item?.isChange === true
+    );
+    if(hasChange){
+     setMessageModalVisible(true);
+    } else {
+       navigation.goBack();
+    }
   };
 
 
@@ -53,15 +58,12 @@ const handleSerialPartdata = (partNumber, item) => {
   if(item.costMethod === "4") {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = [];
-  let countOfSerials = 0
 
   Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
     const entry = { SerialNo: serialNo, matched: Boolean(value) };
     if (value) {
-      // countOfSerials += 1;
       checked_serialnumbers.push(entry);
     } else {
-      // countOfSerials = item.count
       unchecked_serialnumbers.push(entry);
     }
   });
@@ -134,16 +136,13 @@ const handleSerialPartdata = (partNumber, item) => {
   }
 
   const closeMessageModal = () => {
-    setMessageModalVisible(false);
-    setShowMessage('');
-    setmessageModalActions({});
+    handleCancel()
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
     navigation.goBack();
   };
 
   const handleCancel = () =>{
     setMessageModalVisible(false);
-    setShowMessage('');
-    setmessageModalActions({});
   }
 
   const handleBarcodeScan = () => {
@@ -222,15 +221,15 @@ const handleSerialPartdata = (partNumber, item) => {
 
           
         </View>
-          <ShowMessageModal
+          {messageModalVisible && <ShowMessageModal
           handleMessageModal={closeMessageModal}
           messageModalVisible={messageModalVisible}
-          showMessage={showMessage}
-          multipleActions={messageModalActions?.multipleActions}
-          primaryResponseButton={messageModalActions.primaryResponseButton}
-          secondaryResponseButton={messageModalActions.secondaryResponseButton}
+          showMessage={Strings.LEAVETHESCREEN}
+          multipleActions={true}
+          primaryResponseButton={"Yes"}
+          secondaryResponseButton={"Cancel"}
           closeModal={handleCancel}
-        />
+        />}
       </View> 
       
     </View>
