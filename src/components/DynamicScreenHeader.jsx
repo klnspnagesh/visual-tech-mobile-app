@@ -40,7 +40,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
     const hasChange = Object.values(cartCounter || {}).some(
       item => item?.isChange === true
     );
-    console.log(cartCounter,hasChange, "cartCOunter")
     if(hasChange){
      setMessageModalVisible(true);
     } else {
