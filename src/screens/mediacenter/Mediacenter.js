@@ -117,21 +117,16 @@ const Mediacenter = ({ route, navigation }) => {
           [String(MathTruncHandler(user_id)), loggedInSponsor,10],
           async (_, results) => {
             try {
-              // if (results.rows.length > 0) {    
                 let memoryNoteData = [];
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
                 }
-                console.log(memoryNoteData,'memoryNoteDatamemoryNoteData')
                 setLoading(true);
 
                 const filteredData = memoryNoteData;
                 let res = await fetchSingeResultSet(filteredData);
                 setmemoryBoardNote(res);
                 setLoading(false);
-              // } else {
-              //   console.log('No records found in recent_view');
-              // }
             } catch (innerErr) {
               console.error('Error inside SQL success callback:', innerErr);
               setLoading(false);
