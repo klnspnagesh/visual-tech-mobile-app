@@ -1456,7 +1456,7 @@ const CONTACT_SIZE = { avatar: 30 };
                       alignSelf: 'center',
                       paddingHorizontal: 5,
                     }}>
-                    {WoTechinicians.map((item) => (
+                    {WoTechinicians?.map((item) => (
                       <View key={item?.id} style={WoDetailsStyles.techsView}>
                         <Pressable
                           onPress={()=>handleTechnicianModal(item)}>
