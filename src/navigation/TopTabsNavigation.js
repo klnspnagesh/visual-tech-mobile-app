@@ -118,6 +118,7 @@ const features = useFeatureFlags();
           tabBarInactiveTintColor: '#ccc',
           tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
           lazy: true,
+        sceneStyle: { backgroundColor: Colors.white}
         }}
          screenListeners={({route})=>{
               setTitle(route.name)
