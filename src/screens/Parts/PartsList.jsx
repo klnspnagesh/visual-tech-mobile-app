@@ -26,6 +26,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     const [partsDeleteModal, setPartsDeleteModal] = useState(false);
     const [deleteLoading, setDeleteLoading] = useState(false);
     const [deleteItem, setDeleteItem] = useState({});
+    const [toggleSerialsParts, setToggleSerialParts] = useState(true)
 
 
     const { cartCounter, setCartCounter, setPartSerialChecksApiData } = useTabData();
@@ -220,6 +221,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
             });
     }
 
+    const onToggleSerialParts = () => {
+        setToggleSerialParts(!toggleSerialsParts)
+    }
 
     return (
         <>
@@ -241,11 +245,13 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
                         handleBarcodeScan={handleBarcodeScan}
                         onDeletePress={onDeletePress}
                         navigateToPartsDetails={navigateToPartsDetails}
+                        onToggleSerialParts={onToggleSerialParts}
+                        toggleSerialsParts={toggleSerialsParts}
                         screenName={screenName}
                     />
                 )}
                 renderItem={({ item, section, index }) => {
-                    if (section.cost_method === '4') {
+                    if (section.cost_method === '4' && toggleSerialsParts) {
                         return (
                             <View
                                 style={styles.renderItemContainer(index === section?.data?.length - 1)}>

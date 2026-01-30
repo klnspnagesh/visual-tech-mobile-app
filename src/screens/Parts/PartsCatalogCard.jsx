@@ -11,6 +11,7 @@ import Colors from '../../utils/Colors';
 import {FontsFamily,} from '../../utils/Values';
 import CartItemCounter from '../../components/CartItemCounter';
 import BarCodeIcon from '../../assets/Images/Qr_code.svg';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 
 const PartsCatalogCard = ({
@@ -26,6 +27,8 @@ const PartsCatalogCard = ({
   handleBarcodeScan,
   onDeletePress,
   navigateToPartsDetails,
+  onToggleSerialParts,
+  toggleSerialsParts
 }) => {
   const { width } = Dimensions.get('window');
 
@@ -54,15 +57,16 @@ const PartsCatalogCard = ({
 
   return (
     <Pressable
-       onPress={()=>navigateToPartsDetails({...product, partslogo })}
+       onPress={onToggleSerialParts}
+       disabled={String(product?.cost_method) !== "4"}
       activeOpacity={0.9}
-      style={styles.card(product?.cost_method != "4")}
+      style={styles.card(product?.cost_method != "4" || !toggleSerialsParts)}
     >
    
 
         {/* ✅ CAMERA ICON TOP RIGHT */}
-        {product?.cost_method === "4" &&
         <View style={styles.cameraIconWrapper}>
+        {product?.cost_method === "4" &&
           <Pressable  onPress={()=>handleBarcodeScan(product)}>
             <BarCodeIcon
               width={28}
@@ -70,8 +74,11 @@ const PartsCatalogCard = ({
               style={{color:'red'}}
             />
           </Pressable>
+          }
+          <Pressable  onPress={()=>navigateToPartsDetails({...product, partslogo })} style={{marginTop:8}}>
+            <Icon name="information-circle-outline" size={28} color={"#222"}  />
+          </Pressable>
         </View>
-}
 
         {/* TOP ROW : IMAGE + DETAILS */}
         <View style={{ flexDirection: 'row' }}>
