@@ -9,14 +9,15 @@ import { FontsFamily, JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value, item   }) => {
+const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, onDeletePress, value, item, disable   }) => {
   return (
     <View style={styles.container}>
       <View style={styles.floatingContainer}>
 
           {value === 0 ? (
             <Pressable
-                onPress={()=>handleAddPress(item)}
+              disabled={disable}
+              onPress={()=>handleAddPress(item)} 
                 style={styles.animatedWrapper}>
               <Icon name="add" size={35} color={Colors.white}  />
             </Pressable>
@@ -25,13 +26,15 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
             style={styles.qtyInner}
           >
               <Pressable
-                onPress={() => handleDelete(item)}
+                disabled={disable}
+                onPress={() => onDeletePress(item)}
                 style={styles.qtyButtonFull}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
               >
               <Icon name="trash-outline" size={18} color={Colors.blue7}  />
             </Pressable>
             <Pressable
+              disabled={disable}
               onPress={()=>handleDecrement(item)}
               style={styles.qtyButtonFull}
                hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
@@ -45,11 +48,13 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
               keyboardType="number-pad"
               maxLength={3}
               returnKeyType='done'
+              editable={!disable}
             />
             <Pressable
               onPress={()=>handleIncrement(item)}
               style={styles.qtyButtonFull}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              disabled={disable}
             >
               <Icon name="add" size={22} color={Colors.blue7} />
             </Pressable>

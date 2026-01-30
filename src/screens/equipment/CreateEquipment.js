@@ -331,17 +331,6 @@ const [scrollToTop, setScrollToTop] = useState(null);
             await PostAttachMediaAsync(EqImageInpObj);
           }
 
-          // --- Get dataplate info for fetching manuals on Equipment Info screen ---
-          let dataplateInfo = null;
-          const dataplateInfoStr = await getUserFromStorageAsync(Strings.EQUIPMENT_DATAPLATE_INFO);
-          if (dataplateInfoStr) {
-            try {
-              dataplateInfo = JSON.parse(dataplateInfoStr);
-              await AsyncStorage.removeItem(Strings.EQUIPMENT_DATAPLATE_INFO);
-            } catch (parseError) {
-              console.error('Error parsing dataplate info:', parseError);
-            }
-          }
 
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
@@ -376,7 +365,6 @@ const [scrollToTop, setScrollToTop] = useState(null);
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
-              dataplateInfo: dataplateInfo,
             },
           });
 
