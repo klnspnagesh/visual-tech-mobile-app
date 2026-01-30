@@ -24,6 +24,7 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
+  TOKEN,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -68,6 +69,7 @@ import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WF
 import { isAudio, isImage, isPdf, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 
 const EquipmentCard = ({ 
   item,
@@ -640,8 +642,10 @@ const handleEquipNav = () => {
 };
 
 const goToEquipLink = async () => {
-  const url = `https://thankful-field-07bf45b0f.4.azurestaticapps.net/#/EquipmentChart/${item?.equipment_id}/${item?.work_order_id}`;
-
+ const token = await getUserFromStorageAsync(TOKEN);
+  const encoded = btoa(JSON.stringify(token));
+  const url = `https://thankful-field-07bf45b0f.4.azurestaticapps.net/#/EquipmentChart/${item?.equipment_id}/${item?.work_order_id}/${encoded}/2`;
+console.log(url,'urlurlurlurl')
   try {
     const supported = await Linking.canOpenURL(url);
 
