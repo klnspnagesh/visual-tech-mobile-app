@@ -15,7 +15,7 @@ import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, FlexProps, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
+import { alignProps, FlexProps, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
@@ -304,434 +304,427 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
 
     return (
         <>
-          <Collapse
+                    <Collapse
                 isExpanded={!collapseStates.details}
                 onToggle={() => toggleCollapse('details')}>
-            <CollapseHeader>
-              <Pressable
+                      <CollapseHeader>
+                        <Pressable
                             onPress={() => toggleCollapse('details')}
-                style={WoDetailsStyles.collapseHeaderView}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.DetailsStyles}>
-                    <View style={WoDetailsStyles.mainSub}>
-                      <ClipBoardIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={{ marginTop: 2 }}
-                      />
-
-                      <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
-                        Info
-                      </Text>
-                    </View>
-
-                    <View style={WoDetailsStyles.servicedatenewView}>
-                      <Pressable
-                        onPress={mapUrlHandler}
-                        disabled={!mapUrl}
-                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
-                      >
-                        <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                          <LocationIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{ color: iconColor }}
-                          />
-                        </View>
-                      </Pressable>
-
+                          style={WoDetailsStyles.collapseHeaderView}>
+                          <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                            <View style={WoDetailsStyles.DetailsStyles}>
+                              <View style={WoDetailsStyles.mainSub}>
+                                <ClipBoardIcon
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
+                                  style={{ marginTop: 2 }}
+                                />
+          
+                                <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
+                                  Info
+                                </Text>
+                              </View>
+          
+                              <View style={WoDetailsStyles.servicedatenewView}>
+                                <Pressable
+                                  onPress={mapUrlHandler}
+                                  disabled={!mapUrl}
+                                  hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
+                                >
+                                  <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                                    <LocationIcon
+                                      width={iconSizeValue}
+                                      height={iconSizeValue}
+                                      style={{ color: iconColor }}
+                                    />
+                                  </View>
+                                </Pressable>
+          
                                   {/* {communicationEnable === true && (
-                        <Pressable
-                          onPress={phoneLink}
-                           hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
-                          <View style={{ marginRight: 8 }}>
-                            <PhoneIcon
-                              width={iconSizeValue}
-                              height={iconSizeValue}
-                              style={{ color: Colors.black }}
-                            />
-                          </View>
-                        </Pressable>
+                                  <Pressable
+                                    onPress={phoneLink}
+                                     hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
+                                    <View style={{ marginRight: 8 }}>
+                                      <PhoneIcon
+                                        width={iconSizeValue}
+                                        height={iconSizeValue}
+                                        style={{ color: Colors.black }}
+                                      />
+                                    </View>
+                                  </Pressable>
                                   )} */}
                                   {/* {communicationEnable === true && (
-                        <Pressable
-                          onPress={navigateToCommuncation}
-                          style={{ marginRight: 8 }}>
-                          <View>
-                            <ChatIcon
-                              width={iconSizeValue}
-                              height={iconSizeValue}
-                            />
+                                  <Pressable
+                                    onPress={navigateToCommuncation}
+                                    style={{ marginRight: 8 }}>
+                                    <View>
+                                      <ChatIcon
+                                        width={iconSizeValue}
+                                        height={iconSizeValue}
+                                      />
+                                    </View>
+                                  </Pressable>
+                                  )} */}
+          
+                                {isInMemoryBoard ? (
+                                  <Pressable
+                                    testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
+                                    onPress={memoryBoardToggleHandler}
+                                    style={{ marginRight: 5 }}>
+                                    <BlueMemoryBoardIcon
+                                      width={iconSizeValue}
+                                      height={iconSizeValue}
+                                    />
+                                  </Pressable>
+                                ) : (
+                                  <Pressable
+                                    testID={WorkOrderTestIds.WoDetailsMemBoard}
+                                    onPress={addMeomoryboardHandler}> 
+                                    <MemoryBoardIcon
+                                      style={{ marginRight: 5 }}
+                                      width={iconSizeValue}
+                                      height={iconSizeValue}
+                                    />
+                                  </Pressable>
+                                )}
+                              </View>
+                            </View>
                           </View>
                         </Pressable>
-                                  )} */}
-
-                      {isInMemoryBoard ? (
-                        <Pressable
-                          testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
-                          onPress={memoryBoardToggleHandler}
-                          style={{ marginRight: 5 }}>
-                          <BlueMemoryBoardIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </Pressable>
-                      ) : (
-                        <Pressable
-                          testID={WorkOrderTestIds.WoDetailsMemBoard}
-                          onPress={addMeomoryboardHandler}> 
-                          <MemoryBoardIcon
-                            style={{ marginRight: 5 }}
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </Pressable>
-                      )}
-                    </View>
-                  </View>
-                </View>
-              </Pressable>
-            </CollapseHeader>
-            <CollapseBody>
-              <View style={WoDetailsStyles.detailsMainView}>
-                <View
-                  style={{
-                    flexGrow: 1,
-                    flexShrink: 1,
-                    flexBasis: 0,
-                    paddingRight: 8,
-                  }}>
-                  {isWoNameVisible && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <View>
-                        <Text
-                          style={WoDetailsStyles.servicetypeText(fontSize)}>
+                      </CollapseHeader>
+                      <CollapseBody>
+                        <View style={WoDetailsStyles.detailsMainView}>
+                          <View
+                            style={{
+                              flexGrow: 1,
+                              flexShrink: 1,
+                              flexBasis: 0,
+                              paddingRight: 8,
+                            }}>
+                            {isWoNameVisible && (
+                              <View style={WoDetailsStyles.servicedateView}>
+                                <View>
+                                  <Text
+                                    style={WoDetailsStyles.servicetypeText(fontSize)}>
                                             {woDetails?.name}
-                        </Text>
-                      </View>
-                    </View>
-                  )}
-                  {isCustomerNameVisible && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <View>
-                        <Text
-                          style={WoDetailsStyles.servicetypeText(fontSize)}>
-                          {customerName}
-                        </Text>
-                      </View>
-                    </View>
-                  )}
+                                  </Text>
+                                </View>
+                              </View>
+                            )}
+                            {isCustomerNameVisible && (
+                              <View style={WoDetailsStyles.servicedateView}>
+                                <View>
+                                  <Text
+                                    style={WoDetailsStyles.servicetypeText(fontSize)}>
+                                    {customerName}
+                                  </Text>
+                                </View>
+                              </View>
+                            )}
                             {woDetails?.Customer?.phone && (
-                    <View>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                              <View>
+                                <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                                         {woDetails?.Customer?.phone
                                             ? `${woDetails?.Customer?.phone.replace(
-                            /(\d{3})(\d{3})(\d{4})/,
-                            (_, areaCode, prefix, lineNumber) =>
-                              `${areaCode}-${prefix}-${lineNumber}`,
-                          )}`
-                          : ''}
-                      </Text>
-                    </View>
-                  )}
-
+                                      /(\d{3})(\d{3})(\d{4})/,
+                                      (_, areaCode, prefix, lineNumber) =>
+                                        `${areaCode}-${prefix}-${lineNumber}`,
+                                    )}`
+                                    : ''}
+                                </Text>
+                              </View>
+                            )}
+          
                             {woDetails?.Customer?.email && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                              <View style={WoDetailsStyles.servicedateView}>
+                                <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                                         {woDetails
                                             ? woDetails?.Customer?.email
-                          : ''}
-                      </Text>
-                    </View>
-                  )}
-
-                  {isAddressVisible && (
-                    <View>
-                        <View
-                          style={styles.addressView(orientation)}>
+                                    : ''}
+                                </Text>
+                              </View>
+                            )}
+          
+                            {isAddressVisible && (
+                              <View>
+                                  <View
+                                    style={styles.addressView(orientation)}>
                                         {woDetails?.woAdress && (
-                            <Text
-                              style={[
-                                WoDetailsStyles.servicetypeTextstreet(fontSize),
-                                { flexShrink: 1, flexWrap: 'wrap' },
-                              ]}>
-                              {[
+                                      <Text
+                                        style={[
+                                          WoDetailsStyles.servicetypeTextstreet(fontSize),
+                                          { flexShrink: 1, flexWrap: 'wrap' },
+                                        ]}>
+                                        {[
                                                     woDetails?.woAdress?.street_1,
                                                     woDetails?.woAdress?.city,
                                                     woDetails?.woAdress?.state,
                                                     woDetails?.woAdress?.country,
                                                     woDetails?.woAdress?.zip,
-                              ]
-                                .filter(Boolean)
-                                .join(', ')}
-                            </Text>
-                          )}
-                        </View>
-                      </View>
-                    )}
-
-                  {/* {...........* Reason................. */}
-                  {isReasonVisible && (
-                    <View
-                      ref={reasonViewRef}
-                      style={[
-                        WoDetailsStyles.descriptionView,
-                        {
-                          width:
-                            reasonStartY <= rightEndY - 1
-                              ? orientation !== Varaitions.LANDSCAPE
-                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                                : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
-                              : orientation !== Varaitions.LANDSCAPE
-                                ? WINDOWWIDTH - 2
-                                : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
-                                  paddingRight: 5, 
-                        },
-                      ]}>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Reason :
-                        <Text style={WoDetailsStyles.servicetypeReasonText(
-                              fontSize,
-                            )}>
-                          {' '}
-                                            {woDetails?.reason}
-                        </Text>
-                      </Text>
-                    </View>
-                  )}
-
-
-                </View>
-                <View
-                  style={{
-                    flexGrow: 0,
-                    flexShrink: 0,
-                    paddingLeft: 8,
-                    alignItems: 'flex-end',
-                  }}>
-                  {shouldShowWorkOrderType && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {woDetails.work_order_type}
-                      </Text>
-                    </View>
-                  )}
-
-                  {shouldShowCallType && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {woDetails?.call_type_code}
-                      </Text>
-                    </View>
-                  )}
-
-                  {isScheduledVisible && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {formatViewDate(woScheduledDate?.scheduled)}
-                      </Text>
-                    </View>
-                  )}
-
-                  {isScheduledTimeVisible && (
-                    <View>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
-                          .local()
-                          .format('h:mm A')
-                          .replace(':00', '')}
-                      </Text>
-                    </View>
-                  )}
-                  <Pressable
-                    testID={WorkOrderTestIds.woTagAddButton}
-                    onPress={addTagHandler}
-                    >
-                    <View
-                      ref={rightViewRef}
-                      style={WoDetailsStyles.DetailsRighttagView}>
-                      <Text
-                        style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                        Tag
-                      </Text>
-                      <EditPlusIcon
-                        width={14}
-                        height={14}
-                        style={{ color: Colors.black, marginLeft: 3 ,marginTop:1}}
-                      />
-                    </View>
-                  </Pressable>
-                </View>
-              </View>
-
-
-                {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
-                {isDescriptionVisible && (
-                  <View
-                    ref={descViewRef}
-                    style={
-                      WoDetailsStyles.descriptionText
-                    }>
-                    <View>
-                      <Text style={WoDetailsStyles.descriptionMainView(fontSize)}>
-                        Description :
-                      </Text>
-                    </View>
-                    <View style={{ marginTop: 1, }}>
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                                    {woDetails?.description}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-              {isWoCommentVisible && (
-                <View style={styles.wocomment}>
-                  <View>
-                    <Text style={WoDetailsStyles.descView(fontSize)}>
-                      Work Comment :
-                    </Text>
-                  </View>
-                  <View style={{marginTop:1}}>
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                                    {woDetails?.work_comment}
-                      </Text>
-                  </View>
-                </View>
-              )}
-                {isBillCommentVisible && (
-                  <View style={styles.wocomment}>
-                    <View>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Bill Comment :
-                      </Text>
-                    </View>
-                    <View style={{marginTop: 1 }}>
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                                    {woDetails?.bill_comment}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-                {workodrDetailsTags?.length > 0 && (
-                  <View
-                    ref={tagsViewRef}
-                    style={{
-                      width: containerWidth,
-                      flexDirection: !expanded ? 'row' : 'column'
-                    }}
-                  >
-                    <ScrollView
-                      horizontal={expanded ? false : true}
-                      showsVerticalScrollIndicator={false}
-                      style={{ width: !expanded ? '80%' : 'auto' }}
-                    >
-                      <View onLayout={(e) => {
-                        const totalWidth = e.nativeEvent.layout.width;
-                        setShowDots(totalWidth > scrollWidth);
-                      }}
-                        style={{
-                          flexDirection: 'row',
-                          flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                          marginRight: 15,
-                          paddingHorizontal: 10,
-                        }}
-                      >
-                        {workodrDetailsTags.map((it) => (
-                          <TagItems
-                            key={it.id}
-                            it={it}
-                            handlerLongClick={handlerLongClick}
-                          />
-                        ))}
-
-
-                      </View>
-
-                    </ScrollView>
-                    {!expanded && showDots && (
-                      <View
-                        style={{
-                          justifyContent: 'flex-end',
-                          alignItems: 'flex-end',
-                          paddingHorizontal: 10,
-                          alignSelf: 'flex-end',
-                        }}
-                      >
-                        <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={expandImagesHandler} />
-                      </View>
-                    )}
-                    {expanded && (
-                      <Pressable
-                        onPress={collapseImagesHandler}
-                        style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                      >
-                        <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                      </Pressable>
-                    )}
-                  </View>
-                )}
-
-
-              
-
-              {isTechnicianVisible && (
-                <>
-                  <View style={WoDetailsStyles.descriptiontechview}>
-                    <Text style={WoDetailsStyles.descView(fontSize)}>
-                      Techs :
-                    </Text>
-                  </View>
-
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      width: '98%',
-                      alignSelf: 'center',
-                      paddingHorizontal: 5,
-                    }}>
-                    {WoTechinicians.map((item) => (
-                      <View key={item?.id} style={WoDetailsStyles.techsView}>
-                        <Pressable
-                          onPress={()=>handleTechnicianModal(item)}>
-                          <View style={WoDetailsStyles.techsborderView}>
-                              <View style={styles.avatarMainView}>
-                                <View style={styles.avatarSubView}>
-                                  <Avatar.Text
-                                    size={avatariconSizeValue}
-                                    label={getNameInitials(item?.name)}
-                                    style={styles.avatar}
-                                    labelStyle={styles.labelStyles}
-                                  />
+                                        ]
+                                          .filter(Boolean)
+                                          .join(', ')}
+                                      </Text>
+                                    )}
+                                  </View>
                                 </View>
+                              )}
+          
+                            {/* {...........* Reason................. */}
+                            {isReasonVisible && (
+                              <View
+                                ref={reasonViewRef}
+                                style={[
+                                  WoDetailsStyles.descriptionView,
+                                  {
+                                    width:
+                                      reasonStartY <= rightEndY - 1
+                                        ? orientation !== Varaitions.LANDSCAPE
+                                          ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                                          : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
+                                        : orientation !== Varaitions.LANDSCAPE
+                                          ? WINDOWWIDTH - 2
+                                          : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                                            paddingRight: 5, 
+                                  },
+                                ]}>
+                                <Text style={WoDetailsStyles.descView(fontSize)}>
+                                  Reason :
+                                  <Text style={WoDetailsStyles.servicetypeReasonText(
+                                        fontSize,
+                                      )}>
+                                    {' '}
+                                            {woDetails?.reason}
+                                  </Text>
+                                </Text>
                               </View>
-                         
-
-                            <Text
-                              numberOfLines={1}
-                              style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
-                              {item?.name}
-                            </Text>
+                            )}
+          
+          
                           </View>
-                        </Pressable>
-                      </View>
-                    ))}
-                  </View>
-                </>
-              )}
-            </CollapseBody>
-          </Collapse>
+                          <View
+                            style={{
+                              flexGrow: 0,
+                              flexShrink: 0,
+                              paddingLeft: 8,
+                              alignItems: 'flex-end',
+                            }}>
+                            {shouldShowWorkOrderType && (
+                              <View style={WoDetailsStyles.servicedateView}>
+                                <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                                  {woDetails.work_order_type}
+                                </Text>
+                              </View>
+                            )}
+          
+                            {shouldShowCallType && (
+                              <View style={WoDetailsStyles.servicedateView}>
+                                <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                                  {woDetails?.call_type_code}
+                                </Text>
+                              </View>
+                            )}
+          
+                            {isScheduledVisible && (
+                              <View style={WoDetailsStyles.servicedateView}>
+                                <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                                  {formatViewDate(woScheduledDate?.scheduled)}
+                                </Text>
+                              </View>
+                            )}
+          
+                            {isScheduledTimeVisible && (
+                              <View>
+                                <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                                  {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                                    .local()
+                                    .format('h:mm A')
+                                    .replace(':00', '')}
+                                </Text>
+                              </View>
+                            )}
+                            <Pressable
+                              testID={WorkOrderTestIds.woTagAddButton}
+                              onPress={addTagHandler}
+                              >
+                              <View
+                                ref={rightViewRef}
+                                style={WoDetailsStyles.DetailsRighttagView}>
+                                <Text
+                                  style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
+                                  Tag
+                                </Text>
+                                <EditPlusIcon
+                                  width={14}
+                                  height={14}
+                                  style={{ color: Colors.black, marginLeft: 3 ,marginTop:1}}
+                                />
+                              </View>
+                            </Pressable>
+                          </View>
+                        </View>
+          
+          
+                          {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
+                          {isDescriptionVisible && (
+                            <View
+                              ref={descViewRef}
+                              style={
+                                WoDetailsStyles.descriptionText
+                              }>
+                              <View>
+                                <Text style={WoDetailsStyles.descriptionMainView(fontSize)}>
+                                  Description :
+                                </Text>
+                              </View>
+                              <View style={{ marginTop: 1, }}>
+                                <Text style={WoDetailsStyles.servicetypeReasonText(
+                                  fontSize,
+                                )}>
+                                  {' '}
+                                    {woDetails?.description}
+                                </Text>
+                              </View>
+                            </View>
+                          )}
+          
+                          {isWoCommentVisible && (
+                            <View style={styles.woBillHeadingView}>
+                              <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                                Work Comment :
+                              </Text>
+          
+                              <View style={{ flexShrink: 1 }}>
+                                <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                                  {' '}
+                                    {woDetails?.work_comment}
+                                </Text>
+                              </View>
+                            </View>
+                          )}
+          
+          
+          
+                          {isBillCommentVisible && (
+                            <View style={styles.woBillHeadingView}>
+                              <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                                Bill Comment :
+                              </Text>
+                              <View style={{ flexShrink: 1 }}>
+                                <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                                  {' '}
+                                    {woDetails?.bill_comment}
+                                </Text>
+                              </View>
+                            </View>
+                          )}
+          
+                          {workodrDetailsTags?.length > 0 && (
+                            <View
+                              ref={tagsViewRef}
+                              style={{
+                                width: containerWidth,
+                                flexDirection: !expanded ? 'row' : 'column'
+                              }}
+                            >
+                              <ScrollView
+                                horizontal={expanded ? false : true}
+                                showsVerticalScrollIndicator={false}
+                                style={{ width: !expanded ? '80%' : 'auto' }}
+                              >
+                                <View onLayout={(e) => {
+                                  const totalWidth = e.nativeEvent.layout.width;
+                                  setShowDots(totalWidth > scrollWidth);
+                                }}
+                                  style={{
+                                    flexDirection: 'row',
+                                    flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                                    marginRight: 15,
+                                    paddingHorizontal: 10,
+                                  }}
+                                >
+                                  {workodrDetailsTags.map((it) => (
+                                    <TagItems
+                                      key={it.id}
+                                      it={it}
+                                      handlerLongClick={handlerLongClick}
+                                    />
+                                  ))}
+          
+          
+                                </View>
+          
+                              </ScrollView>
+                              {!expanded && showDots && (
+                                <Pressable onPress={expandImagesHandler}
+                                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                                  style={Workorderstyles.iconHorizontal}
+                                >
+                                  <Icon name="ellipsis-horizontal" size={18} color="#555"  />
+                                </Pressable>
+                              )}
+                              {expanded && (
+                                <Pressable
+                                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                                  onPress={collapseImagesHandler}
+                                  style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                                >
+                                  <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                                </Pressable>
+                              )}
+                            </View>
+                          )}
+          
+          
+                        
+          
+                        {isTechnicianVisible && (
+                          <>
+                            <View style={WoDetailsStyles.descriptiontechview}>
+                              <Text style={WoDetailsStyles.descView(fontSize)}>
+                                Techs :
+                              </Text>
+                            </View>
+          
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                flexWrap: 'wrap',
+                                width: '98%',
+                                alignSelf: 'center',
+                                paddingHorizontal: 5,
+                              }}>
+                              {WoTechinicians.map((item) => (
+                                <View key={item?.id} style={WoDetailsStyles.techsView}>
+                                  <Pressable
+                                    onPress={()=>handleTechnicianModal(item)}>
+                                    <View style={WoDetailsStyles.techsborderView}>
+                                        <View style={styles.avatarMainView}>
+                                          <View style={styles.avatarSubView}>
+                                            <Avatar.Text
+                                              size={avatariconSizeValue}
+                                              label={getNameInitials(item?.name)}
+                                              style={styles.avatar}
+                                              labelStyle={styles.labelStyles}
+                                            />
+                                          </View>
+                                        </View>
+                                   
+          
+                                      <Text
+                                        numberOfLines={1}
+                                        style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
+                                        {item?.name}
+                                      </Text>
+                                    </View>
+                                  </Pressable>
+                                </View>
+                              ))}
+                            </View>
+                          </>
+                        )}
+                      </CollapseBody>
+                    </Collapse>
 
             {ColorModalVisible && (<ColorModal
                 handlecolorModal={() => setColorModalVisible(false)}
@@ -822,4 +815,16 @@ const styles = StyleSheet.create({
         height: 30, width: 30,
         justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER
     },
+      woBillHeadingText: (fontSize, FontsFamily) => ({
+        fontFamily: FontsFamily.SOFIAPROREGULAR,
+        fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+        color: Colors.black2,
+        marginRight: 6,
+        }),
+      woBillVaule: (fontSize, FontsFamily) => ({
+        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+        letterSpacing: 0.5,
+        color: Colors.black2,
+      })
 });
