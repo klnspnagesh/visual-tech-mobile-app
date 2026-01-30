@@ -22,7 +22,7 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps,FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -975,4 +975,23 @@ const styles = StyleSheet.create({
     marginTop: 7,
     width: '96%',
   },
+   woBillHeadingView: {
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    marginTop: 4,
+  },
+  woBillHeadingText: (fontSize, FontsFamily) => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    color: Colors.black2,
+    marginRight: 6,
+    }),
+  woBillVaule: (fontSize, FontsFamily) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black2,
+  })
 });

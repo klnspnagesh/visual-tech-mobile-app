@@ -215,6 +215,11 @@ const runModalCancelCallback = () => {
     dispatch({type:"SET_CART_COUNTER_BATCH", payload: data})
   }
 
+  const setPartSerialChecksApiData = (payload) => {
+
+    dispatch({type:"SET_PART_SERIAL_CHECKS_API_DATA", payload})
+  }
+
 const contextValue = {
       ...state,
       setworkflows,
@@ -253,6 +258,7 @@ const contextValue = {
       eqptScanLoader,
       setCartCounter,
       handleBulkDataCartCounter,
+      setPartSerialChecksApiData,
 
 }
   return (

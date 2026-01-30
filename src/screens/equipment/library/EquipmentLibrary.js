@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
   Pressable,
+  ActivityIndicator,
 } from 'react-native';
 import {
   Collapse,
@@ -15,7 +16,7 @@ import {
 } from 'accordion-collapse-react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
-import { IconSizes, increaseIconSize, FlexProps, LibraryCategories } from '../../../utils/Values';
+import { IconSizes, increaseIconSize, FlexProps, LibraryCategories, FontsFamily, FontsValues, increaseFontSize } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
 import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
@@ -25,17 +26,22 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
+import { ReadFilesFromLocalStorage, storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getViewEqptManualsAsync,
 } from '../../../services/EquipmentServices';
+import { getEquipmentManuals } from '../../../services/AIServices';
+import { generateUuidGlobal } from '../../../services/Uuid';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Colors from '../../../utils/Colors';
+import RNFS from 'react-native-fs';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -53,6 +59,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [manualsArray, setmanualsArray] = React.useState([]);
+  const [aiManualsArray, setAiManualsArray] = React.useState([]);
+  const [aiManualsLoading, setAiManualsLoading] = React.useState(false);
+  const [aiManualsFetchFailed, setAiManualsFetchFailed] = React.useState(false);
+  const [retryLoading, setRetryLoading] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
@@ -93,6 +103,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
       }
     } catch (error) {
       Alert.alert('Error', 'Failed to fetch manual.');
+    }
+  };
+
+  const openAiManual = async (manual) => {
+    try {
+      if (manual?.file_path) {
+        // Open from local file path
+        FileViewer.open(manual.file_path)
+          .then(() => {})
+          .catch(error => {
+            console.error('Error opening manual file:', error);
+            Alert.alert('Error', 'Failed to open manual. The file may have been deleted.');
+          });
+      } else {
+        Alert.alert('Error', 'No manual file found. Please try fetching manuals again.');
+      }
+    } catch (error) {
+      console.error('Error opening AI manual:', error);
+      Alert.alert('Error', 'Failed to open manual.');
     }
   };
 
@@ -199,9 +228,203 @@ const EquipmentLibrary = ({ route, navigation }) => {
     setmanualsArray(eqptManuals);
   };
 
+  const loadAiManuals = async () => {
+    try {
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+
+      // Check loading state
+      const isLoading = await AsyncStorage.getItem(loadingKey);
+      setAiManualsLoading(isLoading === 'true');
+
+      // Check failed state
+      const hasFailed = await AsyncStorage.getItem(failedKey);
+      setAiManualsFetchFailed(hasFailed === 'true');
+
+      // Load manuals
+      const storedManuals = await AsyncStorage.getItem(storageKey);
+      if (storedManuals) {
+        const parsedManuals = JSON.parse(storedManuals);
+        setAiManualsArray(parsedManuals);
+        console.log('AI Manuals loaded:', parsedManuals.length);
+      }
+    } catch (error) {
+      console.error('Error loading AI manuals:', error);
+    }
+  };
+
+  // Poll for loading state updates
+  React.useEffect(() => {
+    let intervalId;
+
+    if (aiManualsLoading) {
+      intervalId = setInterval(async () => {
+        const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+        const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+        const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+        const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+
+        const isLoading = await AsyncStorage.getItem(loadingKey);
+
+        if (isLoading !== 'true') {
+          setAiManualsLoading(false);
+
+          // Check if fetch failed
+          const hasFailed = await AsyncStorage.getItem(failedKey);
+          setAiManualsFetchFailed(hasFailed === 'true');
+
+          // Reload manuals
+          const storedManuals = await AsyncStorage.getItem(storageKey);
+          if (storedManuals) {
+            const parsedManuals = JSON.parse(storedManuals);
+            setAiManualsArray(parsedManuals);
+          }
+
+          clearInterval(intervalId);
+        }
+      }, 1000);
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [aiManualsLoading, route?.params?.equipmentId]);
+
+  const retryFetchManuals = async () => {
+    try {
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const paramsKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_PARAMS}_${equipmentId}`;
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+      const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
+
+      // Get stored fetch params
+      const paramsStr = await AsyncStorage.getItem(paramsKey);
+      if (!paramsStr) {
+        Alert.alert('Error', 'Unable to retry. Missing equipment information.');
+        return;
+      }
+
+      const params = JSON.parse(paramsStr);
+
+      setRetryLoading(true);
+      setAiManualsFetchFailed(false);
+      await AsyncStorage.setItem(loadingKey, 'true');
+      await AsyncStorage.setItem(failedKey, 'false');
+
+      console.log('Retrying manual fetch for:', params.manufacturer, params.model);
+
+      const manualsResponse = await getEquipmentManuals(
+        params.manufacturer,
+        params.model
+      );
+
+      console.log('Retry Manuals API Response:', JSON.stringify(manualsResponse, null, 2));
+
+      if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
+        const manualsToStore = [];
+
+        // Get existing manuals to check for duplicates and clean up old files
+        let existingManuals = [];
+        try {
+          const existingData = await AsyncStorage.getItem(storageKey);
+          if (existingData) {
+            existingManuals = JSON.parse(existingData);
+          }
+        } catch (parseError) {
+          console.error('Error parsing existing manuals:', parseError);
+        }
+
+        for (const manual of manualsResponse.data.manuals) {
+          try {
+            const manualName = manual.manual_name || 'Manual';
+
+            // Check if a manual with the same name already exists
+            const existingManual = existingManuals.find(
+              m => m.manual_name === manualName
+            );
+
+            // If exists, delete the old file
+            if (existingManual?.file_path) {
+              try {
+                const fileExists = await RNFS.exists(existingManual.file_path);
+                if (fileExists) {
+                  await RNFS.unlink(existingManual.file_path);
+                  console.log('Deleted existing manual file:', existingManual.file_path);
+                }
+              } catch (deleteError) {
+                console.error('Error deleting existing manual file:', deleteError);
+              }
+            }
+
+            const manualUuid = await generateUuidGlobal();
+            const manualFileName = `${manualName}_${manualUuid}.pdf`;
+
+            let localFilePath = '';
+
+            if (manual.manual_link) {
+              localFilePath = await storeLocalDeviceAttachments(
+                manualFileName,
+                manual.manual_link,
+              );
+            }
+
+            const manualObj = {
+              id: manualUuid,
+              manual_code: manualUuid,
+              manual_name: manualName,
+              // Don't store base64 data in AsyncStorage - it's too large and causes SQLITE_FULL error
+              // The file is already saved to local storage via storeLocalDeviceAttachments
+              manual_link: '',
+              manual_url: manual.manual_url || '',
+              manufacturer_code: params.manufacturer,
+              file_path: localFilePath,
+              equipment_id: equipmentId,
+            };
+
+            manualsToStore.push(manualObj);
+            console.log('Manual prepared:', manualFileName);
+          } catch (manualError) {
+            console.error('Error preparing manual:', manualError);
+          }
+        }
+
+        if (manualsToStore.length > 0) {
+          await AsyncStorage.setItem(storageKey, JSON.stringify(manualsToStore));
+          setAiManualsArray(manualsToStore);
+          console.log('Manuals stored in AsyncStorage:', storageKey);
+        }
+
+        await AsyncStorage.setItem(failedKey, 'false');
+        setAiManualsFetchFailed(false);
+      } else {
+        await AsyncStorage.setItem(failedKey, 'true');
+        setAiManualsFetchFailed(true);
+        Alert.alert('No Manuals Found', 'No manuals were found for this equipment.');
+      }
+    } catch (error) {
+      console.error('Error retrying manual fetch:', error);
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
+      await AsyncStorage.setItem(failedKey, 'true');
+      setAiManualsFetchFailed(true);
+      Alert.alert('Error', 'Failed to fetch manuals. Please try again.');
+    } finally {
+      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
+      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
+      await AsyncStorage.setItem(loadingKey, 'false');
+      setRetryLoading(false);
+    }
+  };
+
   React.useEffect(() => {
     getWoEquipmentAttachments();
     equipmentManuals();
+    loadAiManuals();
   }, [getWoEquipmentAttachments]);
 
   const NavigateToImage = (it, index) => {
@@ -313,7 +536,9 @@ const handleImageIndex = activeIndex => {
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
                     <View style={Workorderstyles.apiImage}>
-                      {galleryAttachments?.map((data, index) => (
+                      {galleryAttachments
+                        ?.filter(data => !isPdf(data?.file_type))
+                        ?.map((data, index) => (
                         <View
                           style={Workorderstyles.mediaimageLeft}
                           key={index}>
@@ -331,7 +556,7 @@ const handleImageIndex = activeIndex => {
                                     : data?.file_path,
                                 }}
                                 style={[
-                                  Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                  Workorderstyles.mediaImageStyle(iconSize),
                                   {
                                     transform: [
                                       {
@@ -354,7 +579,7 @@ const handleImageIndex = activeIndex => {
                                 key={data.id}
                                 source={require('../../../assets/Images/audio.png')}
                                 style={[
-                                  Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                  Workorderstyles.mediaImageStyle(iconSize),
                                   {
                                     transform: [
                                       {
@@ -376,11 +601,6 @@ const handleImageIndex = activeIndex => {
                               <Image
                                 source={require('../../../assets/Images/videoimage.png')}
                                 style={styles.excelandText(iconSize)}
-                              />
-                            ) : isPdf(data?.file_type) ? (
-                              <Image
-                                source={require('../../../assets/Images/pdfimg.jpg')}
-                                style={styles.pdfwordIcon(iconSize)}
                               />
                             ) : (
                               ''
@@ -441,7 +661,75 @@ const handleImageIndex = activeIndex => {
                         </Text>
                       </Pressable>
                     ))}
+                    {aiManualsArray?.map((item, index) => (
+                      <Pressable
+                        key={`ai-manual-${index}`}
+                        onPress={() => openAiManual(item)}
+                        style={{alignItems: 'center', margin: 5}}>
+                        <Image
+                          source={require('../../../assets/Images/pdfimg.jpg')}
+                          style={{height: 60, width: 60}}
+                        />
+                        <Text
+                          style={{
+                            width: 60,
+                            textAlign: 'center',
+                            fontSize: 10,
+                            color: 'blue',
+                            textDecorationLine: 'underline',
+                          }}>
+                          {item?.manual_name || item?.fileName || 'AI Manual'}
+                        </Text>
+                      </Pressable>
+                    ))}
+                    {galleryAttachments
+                      ?.filter(data => isPdf(data?.file_type))
+                      ?.map((item, index) => (
+                      <Pressable
+                        key={`pdf-attachment-${index}`}
+                        onPress={() => showPdfFun(item)}
+                        style={{alignItems: 'center', margin: 5}}>
+                        <Image
+                          source={require('../../../assets/Images/pdfimg.jpg')}
+                          style={{height: 60, width: 60}}
+                        />
+                        <Text
+                          style={{
+                            width: 60,
+                            textAlign: 'center',
+                            fontSize: 10,
+                            color: 'blue',
+                            textDecorationLine: 'underline',
+                          }}>
+                          {item?.attachment_name || 'PDF'}
+                        </Text>
+                      </Pressable>
+                    ))}
                   </View>
+                  {/* Show loading spinner while AI manuals are being fetched */}
+                  {(aiManualsLoading || retryLoading) && (
+                    <View style={styles.aiManualsLoadingContainer}>
+                      <ActivityIndicator size="small" color={Colors.blue} />
+                      <Text style={styles.aiManualsLoadingText(fontSize)}>
+                        Loading AI manuals...
+                      </Text>
+                    </View>
+                  )}
+                  {/* Show retry button if fetch failed and no AI manuals loaded */}
+                  {aiManualsFetchFailed && !aiManualsLoading && !retryLoading && aiManualsArray.length === 0 && (
+                    <View style={styles.retryContainer}>
+                      <Text style={styles.retryText(fontSize)}>
+                        Failed to load AI manuals
+                      </Text>
+                      <Pressable
+                        onPress={retryFetchManuals}
+                        style={styles.retryButton}>
+                        <Text style={styles.retryButtonText(fontSize)}>
+                          Retry
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
                 </View>
               )}
             </CollapseBody>
@@ -496,6 +784,42 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginLeft: 3,
     borderRadius: 5,
+  }),
+  aiManualsLoadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    marginTop: 10,
+  },
+  aiManualsLoadingText: fontSize => ({
+    marginLeft: 10,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray5,
+  }),
+  retryContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 15,
+    marginTop: 10,
+  },
+  retryText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray5,
+    marginBottom: 10,
+  }),
+  retryButton: {
+    backgroundColor: Colors.blue,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 5,
+  },
+  retryButtonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.white,
   }),
 });
 

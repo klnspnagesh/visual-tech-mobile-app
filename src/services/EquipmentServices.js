@@ -58,7 +58,7 @@ export const addEquipmentFun = async (
 
     const token = await getUserFromStorageAsync(TOKEN);
     let onlineInpObj = {...inpObj};
-    const {equipmentAdditionalFields, ...rest} = onlineInpObj;
+    const {equipmentAdditionalField, ...rest} = onlineInpObj;
     const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
       (acc, field) => {
         acc[field?.master_field] = field?.value || '';
@@ -178,7 +178,6 @@ export const addEquipmentFun = async (
       warranty_date,
       active,
       unit_reference,
-      equipmentAdditionalField,
       equipment_id,
     } = inpObj || {};
 
@@ -590,7 +589,7 @@ export const getEqptManualsAsync = async (manufacturecode, modalnumber) => {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
-        `/Manuals/Download/Manuals?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
+        `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}`,
       {
         method: APIMETHODS.GET,
         headers: {

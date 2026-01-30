@@ -457,14 +457,14 @@ const CustomerEditScreen = ({route, navigation}) => {
     const newValidationErrors = { ...validationErrors };
 
     const requiredFields = [
-      { key: 'Name', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME },
-      { key: 'Telephone', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE },
-      { key: 'Email', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL },
-      { key: 'Address', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS },
-      { key: 'City', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY },
-      { key: 'State', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE },
-      { key: 'Country', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY },
-      { key: 'Zip', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE },
+      { key: 'name', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME },
+      { key: 'telephone', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE },
+      { key: 'email', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL },
+      { key: 'address', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS },
+      { key: 'city', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY },
+      { key: 'state', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE },
+      { key: 'country', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY },
+      { key: 'zip_code', master: ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE },
     ];
 
     requiredFields.forEach(({ key, master }) => {

@@ -33,8 +33,8 @@ const BarcodeScannerModal = ({visible, onClose, onBarcodeScanned}) => {
   const {fontSize} = useFontSize();
   const [isScanning, setIsScanning] = useState(false);
   const [scannedCode, setScannedCode] = useState(null);
-  const scanIntervalRef = useRef(null);
-const scanningRef = useRef(false);
+  const scanningRef = useRef(false);
+  const isMountedRef = useRef(true);
 
   const getCameraByPosition = position => {
     if (!devices) return null;
@@ -60,13 +60,20 @@ const scanningRef = useRef(false);
   const backCamera = getCameraByPosition('back');
   const device = backCamera;
 
-const format = useCameraFormat(device, [
-  { fps: 30 },
-  { videoResolution: 'max' },
-  { photoResolution: 'max' },
-  { autoFocusSystem: 'phase-detection' },
-]);
+  const format = useCameraFormat(device, [
+    { fps: 30 },
+    { videoResolution: 'max' },
+    { photoResolution: 'max' },
+    { autoFocusSystem: 'phase-detection' },
+  ]);
 
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+      scanningRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const checkPermission = async () => {
@@ -79,118 +86,135 @@ const format = useCameraFormat(device, [
     if (visible) {
       setScannedCode(null);
       setIsScanning(false);
+    } else {
+      // Stop scanning when modal closes
+      scanningRef.current = false;
+      setIsScanning(false);
     }
-
-    return () => {
-      if (scanIntervalRef?.current) {
-        clearInterval(scanIntervalRef?.current);
-        scanIntervalRef.current = null;
-      }
-    };
-  }, [visible, hasPermission]);
+  }, [visible, hasPermission, requestPermission]);
 
   const scanBarcode = useCallback(async () => {
-    if (cameraRef.current && !isScanning && device) {
-      try {
+    if (!isMountedRef.current) return false;
+    if (!cameraRef.current || isScanning || !device) return false;
+
+    try {
+      if (isMountedRef.current) {
         setIsScanning(true);
-        const photo = await cameraRef.current.takePhoto({
-          qualityPrioritization: 'quality',
-          flash: 'off',
-          enableShutterSound: false,
-        });
+      }
 
-        const imagePath = photo.path;
+      const photo = await cameraRef.current.takePhoto({
+        qualityPrioritization: 'quality',
+        flash: 'off',
+        enableShutterSound: false,
+      });
 
-        // Remove file:// prefix if present for ML Kit
-        const cleanPath = Platform.OS==='ios' ? imagePath : imagePath.replace('file://', '');
+      if (!isMountedRef.current) return false;
 
+      const imagePath = photo.path;
+      const cleanPath = Platform.OS === 'ios' ? imagePath : imagePath.replace('file://', '');
+
+      try {
+        const barcodes = await BarcodeScanning.scan(imagePath);
+
+        if (!isMountedRef.current) return false;
+
+        if (barcodes && barcodes.length > 0) {
+          const barcode = barcodes[0];
+          const barcodeValue = barcode.value || '';
+
+          if (isMountedRef.current) {
+            setScannedCode(barcodeValue);
+            scanningRef.current = false;
+            setIsScanning(false);
+
+            if (onBarcodeScanned) {
+              onBarcodeScanned(barcodeValue);
+            }
+          }
+
+          if (onClose) {
+            setTimeout(() => {
+              if (isMountedRef.current) {
+                onClose();
+              }
+            }, 1500);
+          }
+          return true;
+        }
+      } catch (scanError) {
+        console.error('Barcode scanning error:', scanError);
+        // Try with file:// prefix as fallback
         try {
-          const barcodes = await BarcodeScanning.scan(imagePath);
+          const barcodes = await BarcodeScanning.scan(`file://${cleanPath}`);
+
+          if (!isMountedRef.current) return false;
 
           if (barcodes && barcodes.length > 0) {
             const barcode = barcodes[0];
             const barcodeValue = barcode.value || '';
 
-            setScannedCode(barcodeValue);
-            if (onBarcodeScanned) {
-              onBarcodeScanned(barcodeValue);
-            }
-
-            // Stop scanning and close after delay
-            setIsScanning(false);
-            if (scanIntervalRef?.current) {
-              clearInterval(scanIntervalRef?.current);
-              scanIntervalRef.current = null;
-            }
-
-            setTimeout(() => {
-              onClose();
-            }, 1500);
-            return true; // Found barcode
-          }
-        } catch (scanError) {
-          console.error('Barcode scanning error:', scanError);
-          // Try with file:// prefix as fallback
-          try {
-            const barcodes = await BarcodeScanning.scan(`file://${cleanPath}`);
-            if (barcodes && barcodes.length > 0) {
-              const barcode = barcodes[0];
-              const barcodeValue = barcode.value || '';
+            if (isMountedRef.current) {
               setScannedCode(barcodeValue);
+              scanningRef.current = false;
+              setIsScanning(false);
+
               if (onBarcodeScanned) {
                 onBarcodeScanned(barcodeValue);
               }
-              setIsScanning(false);
-              if (scanIntervalRef?.current) {
-                clearInterval(scanIntervalRef?.current);
-                scanIntervalRef.current = null;
-              }
-              setTimeout(() => {
-                onClose();
-              }, 1500);
-              return true;
             }
-          } catch (fallbackError) {
-            console.error('Fallback scan also failed:', fallbackError);
+
+            if (onClose) {
+              setTimeout(() => {
+                if (isMountedRef.current) {
+                  onClose();
+                }
+              }, 1500);
+            }
+            return true;
           }
+        } catch (fallbackError) {
+          console.error('Fallback scan also failed:', fallbackError);
         }
-      } catch (error) {
-        console.error('Photo capture error:', error);
-      } finally {
+      }
+    } catch (error) {
+      console.error('Photo capture error:', error);
+    } finally {
+      if (isMountedRef.current) {
         setIsScanning(false);
       }
     }
     return false;
   }, [device, isScanning, onBarcodeScanned, onClose]);
 
+  const startContinuousScanning = useCallback(() => {
+    if (!isMountedRef.current) return;
+    scanningRef.current = true;
 
-const startContinuousScanning = useCallback(() => {
-  scanningRef.current = true;
+    const scanLoop = async () => {
+      if (!scanningRef.current || !isMountedRef.current) return;
 
-  const scanLoop = async () => {
-    if (!scanningRef?.current) return;
+      const found = await scanBarcode();
 
-    const found = await scanBarcode();
+      if (!found && scanningRef.current && isMountedRef.current) {
+        setTimeout(scanLoop, 1500);
+      }
+    };
 
-    if (!found && scanningRef?.current) {
-      setTimeout(scanLoop, 1500); // controlled loop
+    scanLoop();
+  }, [scanBarcode]);
+
+  const stopContinuousScanning = useCallback(() => {
+    scanningRef.current = false;
+    if (isMountedRef.current) {
+      setIsScanning(false);
     }
-  };
-
-  scanLoop();
-}, [scanBarcode]);
-
-const stopContinuousScanning = useCallback(() => {
-  scanningRef.current = false;
-  setIsScanning(false);
-}, []);
+  }, []);
 
   useEffect(() => {
     if (visible && device && hasPermission && format) {
-      // Start continuous scanning when modal opens
       const timer = setTimeout(() => {
         startContinuousScanning();
-      }, 1000); // Wait 1 second for camera to initialize
+      }, 1000);
 
       return () => {
         clearTimeout(timer);
@@ -237,9 +261,9 @@ const stopContinuousScanning = useCallback(() => {
           enableZoomGesture={true}
           enableHighQualityPhotos={true}
           enableAutoFocus={true}
-            photoQualityBalance="quality"
-            outputOrientation="preview"
-            zoom={1}
+          photoQualityBalance="quality"
+          outputOrientation="preview"
+          zoom={1}
         />
 
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
@@ -248,7 +272,6 @@ const stopContinuousScanning = useCallback(() => {
 
         <View style={styles.scanArea}>
           <View style={styles.scanFrame}>
-            {/* Corner indicators */}
             <View style={[styles.corner, styles.topLeft]} />
             <View style={[styles.corner, styles.topRight]} />
             <View style={[styles.corner, styles.bottomLeft]} />

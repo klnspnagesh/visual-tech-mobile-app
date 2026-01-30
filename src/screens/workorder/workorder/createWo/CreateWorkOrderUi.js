@@ -73,6 +73,7 @@ import {
   loadAllDropdownData,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
+import { GENAI_MODEL } from '@env';
 
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
@@ -721,6 +722,35 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
     }));
     setgetAddFields(updatedFields);
   };
+
+const resolveScheduledDate = (scheduledValue) => {
+  if (!scheduledValue) return '';
+
+  const today = moment();
+  const value = scheduledValue.toString().trim().toLowerCase();
+
+  const relativeMap = {
+    today: today,
+    tomorrow: today.clone().add(1, 'day'),
+    '1 week': today.clone().add(1, 'week'),
+    '2 weeks': today.clone().add(2, 'weeks'),
+    '1 month': today.clone().add(1, 'month'),
+    '6 months': today.clone().add(6, 'months'),
+    '1 year': today.clone().add(1, 'year'),
+  };
+
+  if (relativeMap[value]) {
+    return relativeMap[value].format('YYYY-MM-DD');
+  }
+
+  const parsedDate = moment(scheduledValue);
+
+  if (parsedDate.isValid()) {
+    return parsedDate.local().format('YYYY-MM-DD');
+  }
+
+  return '';
+};
 
   const getAdditionalFields = React.useCallback(async () => {
   try {
@@ -1524,7 +1554,6 @@ const country = response.country
     }
 
   } catch (err) {
-    console.log(err,'errerrerr')
     if (fieldStatus === 'City' || fieldStatus === 'Zip') {
       setCityArry([]);
     }
@@ -1701,7 +1730,7 @@ const scheduledTimeFun = () => {
       description: workOrderData?.description,
     };
     const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
+      model: GENAI_MODEL,
       contents: `
           I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
           The response needs to be only a JSON. 
@@ -1946,6 +1975,27 @@ const handleDropdownOpen = (label, ref) => {
     setDropdownScrollDisable(true)
   };
 
+  const resolveScheduledTime = (timeValue) => {
+  if (!timeValue) return '';
+
+  const now = moment();
+  const value = timeValue.toString().trim().toLowerCase();
+
+  if (value === 'now') {
+    return now.format('hh:mm a');
+  }
+
+  const match = value.match(/(\d+)\s*hour/);
+
+  if (match) {
+    const hoursToAdd = parseInt(match[1], 10);
+    return now.clone().add(hoursToAdd, 'hours').format('hh:mm a');
+  }
+
+  const parsed = moment(timeValue, ['HH:mm:ss', 'hh:mm A', 'hh:mm a']);
+  return parsed.isValid() ? parsed.format('hh:mm a') : '';
+};
+
   const fetchPreferences = React.useCallback(async () => {
     try {
       const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
@@ -2007,6 +2057,8 @@ const handleDropdownOpen = (label, ref) => {
       setStatusTypeObj(statusObj);
       setCallTypeObj(callTypeobj);
       setReasonTypeObj(reasonTypeobj)
+      const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
+      const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
@@ -2022,9 +2074,9 @@ const handleDropdownOpen = (label, ref) => {
         work_comment: getValue(ORIGINALWOMASTERFIELDS.WOCOMMENT),
         bill_comment: getValue(ORIGINALWOMASTERFIELDS.BILLCOMMENT),
         scheduled:
-          getValue(ORIGINALWOMASTERFIELDS.WODATE) || scheduledDateFun(),
+          resolveScheduledDate(defaultScheduledPref) || scheduledDateFun(),
         scheduled_time:
-          getValue(ORIGINALWOMASTERFIELDS.WOTIME) || scheduledTimeFun(),
+          resolveScheduledTime(defaultSheduledTimePref) || scheduledTimeFun(),
         work_order_type: woTypeObj?.work_order_type_code || '',
         call_type_code: callTypeobj?.call_type_code || '',
         status: statusObj?.status || '',
@@ -2402,7 +2454,7 @@ const handleZipBasedcityStateSelect = async (item) => {
         <View style={CreateWoUiStyles.mainView}>
           <Pressable
             testID='createWoBackArrow'
-            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
             <View
@@ -4106,7 +4158,11 @@ const handleZipBasedcityStateSelect = async (item) => {
            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
           pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
           is24Hour={false}
-          date={new Date(prevTime)}
+          date={
+  workOrderData?.scheduled_time
+    ? moment(workOrderData.scheduled_time, ['hh:mm A', 'hh:mm a']).toDate()
+    : new Date(prevTime)
+}
           onConfirm={handleTimeConfirm}
           onCancel={() => handleTimePickerModal()}
         />

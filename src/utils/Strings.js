@@ -348,6 +348,11 @@ export default {
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
   EQUIPMENTIMAGE: 'EquipmentImage',
+  EQUIPMENT_DATAPLATE_INFO: 'EquipmentDataplateInfo',
+  EQUIPMENT_AI_MANUALS: 'EquipmentAIManuals',
+  EQUIPMENT_AI_MANUALS_LOADING: 'EquipmentAIManualsLoading',
+  EQUIPMENT_AI_MANUALS_FETCH_FAILED: 'EquipmentAIManualsFetchFailed',
+  EQUIPMENT_AI_MANUALS_FETCH_PARAMS: 'EquipmentAIManualsFetchParams',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
@@ -562,5 +567,7 @@ export default {
   DIVISION_COUNTRY:'division_country',
   APPMODE:'APP_MODE',
   LEAVETHESCREEN:'Are you sure you want to leave this screen?',
-  SAVEDSUCCESSFULLY:'Parts saved to cart successfully!'
+  SAVEDSUCCESSFULLY:'Parts saved to cart successfully!',
+  NO_PARTS : "No parts found",
+  TYPE_PART_TO_SEARCH : "Type a part name to search"
 };

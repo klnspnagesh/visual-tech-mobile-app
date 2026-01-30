@@ -47,7 +47,7 @@ import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import { LoginValidation } from './ValidateLogin';
 import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import { getEquipmentTypesAndPreferences, localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
+import { getAllTagMaintanceData, getEquipmentTypesAndPreferences, localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
 import { useFontSize } from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
@@ -195,9 +195,10 @@ const Login = ({ navigation, EsLintIssues }) => {
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
-        downloadTagsBasedOnSponsor(),
+        // downloadTagsBasedOnSponsor(),
         initialBrowseData(),
         localdbAllCountries(),
+        getAllTagMaintanceData(),
       ]);
     } catch (err) {
       throw err;
