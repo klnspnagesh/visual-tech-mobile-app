@@ -14,44 +14,66 @@ on:
           - Release
           - Release_Merge_Main
           - Main
+      build_type:
+        description: 'Build type'
+        required: false
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - debug
+      enable_cache:
+        description: 'Enable build caching'
+        required: false
+        default: true
+        type: boolean
 
 jobs:
   android-apk:
-    name: Build APK
+    name: Build APK (${{ inputs.build_type }})
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     env:
-
-      NODE_OPTIONS: --max_old_space_size=4096
+      NODE_OPTIONS: --max_old_space_size=6144
       USE_JAVA_17: "1"
-      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx2g"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx2g -Dorg.gradle.caching=true"
       CI: "true"
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Free up disk space
         run: |
-          echo "Available disk space before cleanup:"
+          echo "=== Available disk space before cleanup ==="
           df -h
 
-          echo "Removing unnecessary packages and files..."
+          echo "=== Removing unnecessary packages and files ==="
+          # Remove large unnecessary directories
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /opt/ghc
           sudo rm -rf /opt/hostedtoolcache/CodeQL
           sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo rm -rf /usr/local/lib/android/sdk/ndk-bundle
+          sudo rm -rf /usr/local/share/boost
 
-          # Clean apt cache
+          # Clean package manager caches
           sudo apt-get clean
+          sudo apt-get autoremove -y
 
-          # Remove docker images
-          docker rmi $(docker image ls -aq) 2>/dev/null || true
+          # Remove docker images and containers
+          docker system prune -af 2>/dev/null || true
 
-          echo "Available disk space after cleanup:"
+          # Remove temp files
+          sudo rm -rf /tmp/*
+
+          echo "=== Available disk space after cleanup ==="
           df -h
 
       - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.branch || github.ref }}
+          fetch-depth: 1  # Shallow clone for faster checkout
 
       - name: Setup Android SDK directory
         run: |
@@ -64,7 +86,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Cache Node modules
+        if: ${{ inputs.enable_cache }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
       - name: Install Watchman
         run: |
@@ -78,8 +112,20 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ env.USE_JAVA_17 == '1' && '21' || '11' }}
+          java-version: '21'
           cache: gradle
+
+      - name: Cache Gradle
+        if: ${{ inputs.enable_cache }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/.gradle
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
@@ -111,61 +157,149 @@ jobs:
 
       - name: Install dependencies
         run: |
-            echo "Using npm install"
+          echo "=== Installing npm dependencies ==="
+          if [ -d "node_modules" ]; then
+            echo "Using cached node_modules"
+            npm ci --prefer-offline --no-audit
+          else
+            echo "Fresh install"
             npm install --force
+          fi
+
+          echo "=== Checking installed packages ==="
+          npm list --depth=0 || true
 
       - name: Create Android keystore from secret
         run: |
+          echo "=== Setting up Android keystore ==="
           mkdir -p android/app
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/my-upload-key.keystore
-          ls -la android/app
+          echo "Keystore created successfully"
+          ls -la android/app/my-upload-key.keystore
 
       - name: Clean Android and Gradle caches
         run: |
+          echo "=== Preparing Android build environment ==="
           cd android
           chmod +x ./gradlew
+
           # Clean build outputs
-          ./gradlew clean
+          echo "Running Gradle clean..."
+          ./gradlew clean --no-daemon
+
           # Remove Gradle daemon to free memory
-          ./gradlew --stop
-          # Clear old Gradle caches
-          rm -rf ~/.gradle/caches/transforms-*
-          rm -rf ~/.gradle/caches/modules-*/modules-*.lock
+          ./gradlew --stop 2>/dev/null || true
+
+          # Clear old Gradle caches (only transforms, not everything)
+          if [ "${{ inputs.enable_cache }}" == "false" ]; then
+            echo "Cache disabled - cleaning Gradle caches"
+            rm -rf ~/.gradle/caches/transforms-*
+            rm -rf ~/.gradle/caches/modules-*/modules-*.lock
+          fi
+
           # Show disk usage
-          echo "Disk usage after cleanup:"
+          echo "=== Disk usage after cleanup ==="
           df -h
 
       - name: Pre-bundle sanity checks
         run: |
-          echo "Checking for known problematic asset path..."
+          echo "=== Running pre-build sanity checks ==="
+
+          # Check for problematic assets
           if [ ! -f src/assets/Images/FilterIcon.png ]; then
-            echo " Missing expected asset at src/assets/Images/FilterIcon.png"
-            echo "Listing src/assets tree for debugging:";
+            echo "⚠️  Missing expected asset at src/assets/Images/FilterIcon.png"
+            echo "Listing src/assets tree for debugging:"
             ls -laR src/assets || true
           else
-            echo " Found src/assets/Images/FilterIcon.png";
-          fi
-          echo "Scanning for dynamic image requires (may break Metro bundling)..."
-          # Warn (don’t fail) if dynamic require found
-          if grep -R "require(\s*FilterImg\s*)" -n src || grep -R "require(\s*.*\)" -n src/screens/communication/filters/CommunicationFilters.js | grep -E "require\(\s*FilterImg\s*\)"; then
-            echo "Detected dynamic require(FilterImg). Consider using a static import or literal require.";
+            echo "✓ Found src/assets/Images/FilterIcon.png"
           fi
 
-      - name: Build release APK
+          # Scan for dynamic requires
+          echo "Scanning for dynamic image requires..."
+          if grep -R "require(\s*FilterImg\s*)" -n src 2>/dev/null || \
+             grep -R "require(\s*.*\)" -n src/screens/communication/filters/CommunicationFilters.js 2>/dev/null | grep -E "require\(\s*FilterImg\s*\)"; then
+            echo "⚠️  Detected dynamic require(FilterImg). Consider using static imports."
+          else
+            echo "✓ No problematic dynamic requires found"
+          fi
+
+      - name: Build ${{ inputs.build_type }} APK
         working-directory: android
         run: |
-         # Build with reduced parallel workers to save memory and disk I/O
-         ./gradlew --no-daemon --max-workers=2 --stacktrace assembleRelease
+          echo "=== Building ${{ inputs.build_type }} APK ==="
 
-         # Show disk usage after build
-         echo "Disk usage after build:"
-         df -h
+          # Determine build command
+          BUILD_TASK="assemble${{ inputs.build_type == 'release' && 'Release' || 'Debug' }}"
 
-      - name: Upload release APK
+          # Show available memory
+          echo "Available memory:"
+          free -h
+
+          # Build with optimized settings
+          ./gradlew \
+            --no-daemon \
+            --max-workers=2 \
+            --parallel \
+            --build-cache \
+            --configuration-cache \
+            --stacktrace \
+            --info \
+            $BUILD_TASK
+
+          # Show build output
+          echo "=== Build completed ==="
+          ls -lh app/build/outputs/apk/${{ inputs.build_type }}/
+
+          # Show disk usage after build
+          echo "=== Disk usage after build ==="
+          df -h
+
+      - name: Get APK info
+        if: success()
+        working-directory: android/app/build/outputs/apk/${{ inputs.build_type }}
+        run: |
+          echo "=== APK Build Information ==="
+          for apk in *.apk; do
+            if [ -f "$apk" ]; then
+              echo "File: $apk"
+              echo "Size: $(du -h "$apk" | cut -f1)"
+              echo "SHA256: $(sha256sum "$apk" | cut -d' ' -f1)"
+              echo "---"
+            fi
+          done
+
+      - name: Upload ${{ inputs.build_type }} APK
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: android-apk-release
+          name: android-apk-${{ inputs.build_type }}-${{ github.run_number }}
           path: |
-            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/${{ inputs.build_type }}/*.apk
           if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ github.run_number }}
+          path: |
+            android/app/build/reports/
+            android/app/build/outputs/logs/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Build summary
+        if: always()
+        run: |
+          echo "=== Build Summary ===" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch**: ${{ inputs.branch }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build Type**: ${{ inputs.build_type }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build Number**: ${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status**: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f "android/app/build/outputs/apk/${{ inputs.build_type }}/app-${{ inputs.build_type }}.apk" ]; then
+            APK_SIZE=$(du -h "android/app/build/outputs/apk/${{ inputs.build_type }}/app-${{ inputs.build_type }}.apk" | cut -f1)
+            echo "- **APK Size**: $APK_SIZE" >> $GITHUB_STEP_SUMMARY
+          fi
