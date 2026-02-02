@@ -144,6 +144,7 @@ const MemoryBoardModalPreview = ({
                 valid && memoryNoteDataPreview.push(results.rows.item(i));
               }
               let mNote = memoryNoteDataPreview[0];
+              
               const descText = mNote?.note;
               setDescription(descText);
               setmemoryBoardNote(mNote);
@@ -179,21 +180,21 @@ const MemoryBoardModalPreview = ({
 
 
 useEffect(() => {
-    if (preview && preview.type === 'WORKORDER') {
+    if (preview && preview?.reference_type === notesTagsTypes['work_order']) {
       getMemoryInfoPreview(
         preview?.id ? preview.id : preview.reference_id,
         notesTagsTypes.work_order,
       );
-    } else if (preview && preview.type === 'WORKFLOW') {
+    } else if (preview && preview?.reference_type === notesTagsTypes['work_order_work_flow']) {
       getMemoryInfoPreview(
         preview?.work_order_workflow_id
           ? preview?.work_order_workflow_id
           : preview?.reference_id,
         notesTagsTypes.work_order_work_flow, //50
       );
-    } else if (preview && preview.equipment_id) {
+    } else if (preview && preview?.reference_type === notesTagsTypes['equipment']) {
       getMemoryInfoPreview(preview.equipment_id, notesTagsTypes.equipment); //11
-    } else if (preview && preview.type === 'CUSTOMER') {
+    } else if (preview && preview?.reference_type === notesTagsTypes['customer']) {
       getMemoryInfoPreview(preview?.reference_id, notesTagsTypes.customer); //10
     } else {
       return;
@@ -371,7 +372,7 @@ useEffect(() => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              {preview?.type === 'WORKORDER' && (
+              {preview?.reference_type === notesTagsTypes['work_order'] && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -563,7 +564,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {preview?.type === 'WORKFLOW' && (
+              {preview?.reference_type === notesTagsTypes['work_order_work_flow'] && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -747,7 +748,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {preview?.type === 'EQUIPMENT' && (
+              {preview?.reference_type === notesTagsTypes['equipment'] && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -938,7 +939,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {preview?.type === 'CUSTOMER' && (
+              {preview?.reference_type === notesTagsTypes['customer'] && (
                 <View
                   style={{
                     backgroundColor: 'white',

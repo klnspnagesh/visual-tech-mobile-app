@@ -1975,26 +1975,55 @@ const handleDropdownOpen = (label, ref) => {
     setDropdownScrollDisable(true)
   };
 
-  const resolveScheduledTime = (timeValue) => {
+
+
+
+const roundUpToNext30Min = (m) => {
+  const minutes = m.minutes();
+
+  if (minutes === 0) return m.clone().seconds(0);
+
+  if (minutes <= 30) {
+    return m.clone().minutes(30).seconds(0);
+  }
+
+  return m.clone().add(1, 'hour').minutes(0).seconds(0);
+};
+
+const resolveScheduledTime = (timeValue) => {
   if (!timeValue) return '';
 
   const now = moment();
   const value = timeValue.toString().trim().toLowerCase();
 
+  // ---- Existing: "now" ----
   if (value === 'now') {
-    return now.format('hh:mm a');
+    const roundedNow = roundUpToNext30Min(now);
+    return roundedNow.format('hh:mm a');
   }
 
+  // ---- Existing: "2 hour" etc ----
   const match = value.match(/(\d+)\s*hour/);
 
   if (match) {
     const hoursToAdd = parseInt(match[1], 10);
-    return now.clone().add(hoursToAdd, 'hours').format('hh:mm a');
+    const futureTime = now.clone().add(hoursToAdd, 'hours');
+    const roundedFuture = roundUpToNext30Min(futureTime);
+    return roundedFuture.format('hh:mm a');
   }
 
+  // ---- Existing: direct time formats ----
   const parsed = moment(timeValue, ['HH:mm:ss', 'hh:mm A', 'hh:mm a']);
-  return parsed.isValid() ? parsed.format('hh:mm a') : '';
+
+  if (parsed.isValid()) {
+    const roundedParsed = roundUpToNext30Min(parsed);
+    return roundedParsed.format('hh:mm a');
+  }
+
+  // ---- Existing fallback ----
+  return '';
 };
+
 
   const fetchPreferences = React.useCallback(async () => {
     try {
