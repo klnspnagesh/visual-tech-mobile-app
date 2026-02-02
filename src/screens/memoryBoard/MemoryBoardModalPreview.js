@@ -137,7 +137,6 @@ const MemoryBoardModalPreview = ({
           'SELECT * FROM recent_view WHERE reference_id=? AND reference_type=?',
           [MathTruncHandler(referenceId), referenceType],
           async (_, results) => {
-            console.log(results,'mNotemNote1234')
             if (results.rows.length > 0) {
               let memoryNoteDataPreview = [];
               for (let i = 0; i < results.rows.length; i++) {
