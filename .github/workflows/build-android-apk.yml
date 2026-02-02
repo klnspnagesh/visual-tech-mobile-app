@@ -37,7 +37,7 @@ jobs:
     env:
       NODE_OPTIONS: --max_old_space_size=6144
       USE_JAVA_17: "1"
-      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx2g -Dorg.gradle.caching=true"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx2g"
       CI: "true"
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
@@ -236,15 +236,17 @@ jobs:
           free -h
 
           # Build with optimized settings
+          # Note: --configuration-cache is disabled due to incompatibility with some React Native modules
+          # that execute Node.js commands during configuration time
           ./gradlew \
             --no-daemon \
             --max-workers=2 \
             --parallel \
             --build-cache \
-            --configuration-cache \
             --stacktrace \
-            --info \
-            $BUILD_TASK
+            $BUILD_TASK \
+            || { echo "Build failed, retrying without parallel flag..."; \
+                 ./gradlew --no-daemon --max-workers=2 --build-cache --stacktrace $BUILD_TASK; }
 
           # Show build output
           echo "=== Build completed ==="
