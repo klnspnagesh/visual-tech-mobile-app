@@ -266,17 +266,34 @@ const CustomerEditScreen = ({route, navigation}) => {
   });
 };
 
-  const handleAddDateConfirm = date => {
-    const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
-    const updatedFields = custAdditionalFields?.map((field, i) => {
-      return i === selectedAddFieldDate?.index
-        ? {...field, value: formattedDate}
-        : field;
-    });
-    handleAddFieldDateModal();
-    setcustAdditionalFields(updatedFields);
-    setdataChanged(true);
-  };
+ const handleAddDateConfirm = date => {
+  const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
+
+  const field = custAdditionalFields[selectedAddFieldDate?.index];
+
+  const updatedFields = custAdditionalFields.map((field, i) =>
+    i === selectedAddFieldDate?.index
+      ? { ...field, value: formattedDate }
+      : field
+  );
+
+  setcustAdditionalFields(updatedFields);
+
+  if (field?.name) {
+    setValidationErrors(prev => ({
+      ...prev,
+      [field.name]: false,
+    }));
+
+    setModalErrors(prev =>
+      prev.filter(k => k !== field.name)
+    );
+  }
+
+  handleAddFieldDateModal();
+  setdataChanged(true);
+};
+
 
   const getSelectedFieldDate = () => {
     const rawValue = custAdditionalFields?.[selectedAddFieldDate?.index]?.value;
@@ -329,22 +346,16 @@ const CustomerEditScreen = ({route, navigation}) => {
         item?.control_type === 'Date' ? (
           <Pressable
             onPress={() => showDatePicker(index, item.field_id, item)}>
-            <View
-              style={[{
-                flexDirection: 'row',
-                paddingHorizontal: 8,
-                borderColor: Colors.TXTINPT,
-                borderRadius: 8,
-                alignItems: 'center',
-                height: 36,
-                borderWidth: 1,
-                width:
-                  orientation === Varaitions.LANDSCAPE
-                    ? (WINDOWHEIGHT * 56) / 100
-                    : (WINDOWWIDTH * 62) / 100,
-              },
-              styles.fieldDisable(handleDisabledAdditionalField(item))
-              ]}>
+              <View
+                style={[
+                  styles.dateInputBox(
+                    validationErrors[item.name],
+                    orientation
+                  ),
+                  styles.fieldDisable(handleDisabledAdditionalField(item)),
+                ]}
+              >
+
               <Icon name="calendar" size={18} color="gray" />
               <Text
                 style={{
@@ -1525,4 +1536,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  dateInputBox: (hasError, orientation) => ({
+  flexDirection: 'row',
+  paddingHorizontal: 8,
+  borderRadius: 8,
+  alignItems: 'center',
+  height: 36,
+  borderWidth: 1,
+
+  width:
+    orientation === Varaitions.LANDSCAPE
+      ? (WINDOWHEIGHT * 56) / 100
+      : (WINDOWWIDTH * 62) / 100,
+
+  borderColor: hasError ? Colors.requiredRed : Colors.TXTINPT,
+}),
+
 });
