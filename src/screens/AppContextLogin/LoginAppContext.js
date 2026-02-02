@@ -16,6 +16,7 @@ export const initialState = {
   userDetails:{},
   isCommunicationTabEnable:false,
   isPartsEnable:false,
+  subscribedPackages:{},
 };
 
 const AppProvider = ({children}) => {
@@ -104,6 +105,12 @@ const AppProvider = ({children}) => {
       type: 'RESET_APP_CONTEXT_STATE'
     });
   }
+  const handleSubscribedPackages = (data) => {
+    dispatch({
+      type: 'SUBSCRIBED_PACKAGES',
+      payload: data
+    });
+  }
 
   return (
     <AppContext.Provider
@@ -126,7 +133,8 @@ const AppProvider = ({children}) => {
         setUserDetails,
         handleCommunicationTab,
         handlePartsTab,
-        handleResetAppContext
+        handleResetAppContext,
+        handleSubscribedPackages
       }}>
       {children}
     </AppContext.Provider>
