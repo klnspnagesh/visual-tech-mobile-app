@@ -1,3 +1,4 @@
+import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import Environment from "../config/Environment";
 import db from "../sqlDatabase/SqliteMainDb";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN } from "../utils/constants";
@@ -88,6 +89,31 @@ export const getTimeSheetService = async (item) => {
 };
 
 
+
+export const fetchLabourTimeSheetFromdb = async(sono) => {
+    return new Promise((resolve, reject) => {
+        db.transaction((tx) => {
+            tx.executeSql(
+                `SELECT * FROM time_sheet where work_order_id =? `,
+                [sono],
+                (_, results) => {
+                    if (results.rows.length > 0) {
+                        const dbStatus = results.rows.item(0);
+                        console.log(dbStatus,'dbStatusdbStatus')
+                        resolve(dbStatus); // return value
+                    } else {
+                        resolve(null); // or "To Do"
+                    }
+                },
+                (_, error) => {
+                    reject(error);
+                }
+            );
+        });
+    });
+};
+
+
 export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -134,6 +160,37 @@ export const fetchAssignmentStatusFromdb = async(sono) => {
             );
         });
     });
+};
+
+
+export const getTimeSheetAync = async () => {
+  const network = await InternetConnectionCheck();
+  try {
+    if (network) {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const response = await fetch(
+         Environment.middleWareUrl + `/PartsAndLabour/GetTimeSheet`,
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch timeshet');
+      }
+      const resJson = await response.json();
+      console.log(resJson,'resJsonrasdasdesJson')
+      return resJson;
+    } else {
+    }
+  } catch (error) {
+    console.log(error,'errror')
+    throw error;
+  }
 };
 
 
