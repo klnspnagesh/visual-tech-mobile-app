@@ -31,7 +31,6 @@ import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
-import { useFeatureFlags } from '../screens/login/pinStore';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
@@ -67,7 +66,7 @@ const LibraryComponent = ({ route, navigation }) => {
 
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
-  const {isPartsEnable} = UseAppContext()
+  const {subscribedPackages} = UseAppContext()
   const iconSizeValue = increaseIconSize(20, iconSize);
   const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle };
   const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
@@ -102,10 +101,7 @@ const tabBarItemStyleMemo = React.useMemo(() => {
     labelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
   };
 }, [IS_LARGE_SCREEN]);
-
-
-const features = useFeatureFlags();
-  const hasPartsLabour = features?.data?.packageAccess?.hasVisualTechPartsLabour;
+;
   return (
    <View style={styles.MainView}>
     <DynamicHeader
@@ -185,7 +181,7 @@ const features = useFeatureFlags();
           }}
         />
 
-        {hasPartsLabour && (
+        {subscribedPackages?.hasVisualTechPartsLabour && (
           <Tab.Screen
             name={Strings.REGISTRY}
             initialParams={route?.params}

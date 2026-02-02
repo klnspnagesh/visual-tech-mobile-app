@@ -96,6 +96,10 @@ const Reducer = (state,action) =>{
       return {
         ...state, isPartsEnable: action.payload
       }
+    case 'SUBSCRIBED_PACKAGES':
+      return {
+        ...state, subscribedPackages: action.payload
+      }
     case 'RESET_APP_CONTEXT_STATE':
       return initialState
         default:

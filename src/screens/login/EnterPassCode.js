@@ -39,7 +39,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { getPassCodePin, removePassCodePin } from './pinStore';
+import { getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
@@ -50,7 +50,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     handleEnabledTraining,
     setUserDetails,
     handleCommunicationTab,
-    handlePartsTab
+    handlePartsTab,
+    handleSubscribedPackages
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -134,6 +135,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
 
     try {
       const storedPassCode = await getPassCodePin(); // Keychain
+      const storedPackages = await useFeatureFlags();
+      handleSubscribedPackages(storedPackages)
       const correct = storedPassCode && next === storedPassCode;
 
       if (!isFromPinManager) {
