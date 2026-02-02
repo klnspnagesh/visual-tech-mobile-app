@@ -1173,10 +1173,13 @@ export const STATUS_MAP = {
     Travelling: "Travel",
     Started: "STARTED",
     Done: "DONE",
-    Suspend: "Suspend",
+    Suspend: "SUSPENDED",
     Departure: "Departed",
     "Undo Travel": "UndoTravel",
     "To Do": "NOTIFY",
+    "Resume":'Resume',
+    "Work Order Status":"Work Order Status"
+
 };
 
 

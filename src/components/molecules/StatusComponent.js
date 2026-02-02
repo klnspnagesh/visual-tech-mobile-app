@@ -18,12 +18,18 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import WoStatusUpdateModal from "../../screens/workflow/WorkFlowModals/WoStatusUpdateModal";
 import {
     fetchAssignmentStatusFromdb,
+    fetchLabourTimeSheetFromdb,
     statusChangeApi,
-    updateStatusForWorkOrderAndAssignment
+    updateStatusForWorkOrderAndAssignment,
+    updateTimeSheetStatus,
+    upsertTimeSheetStatus
 } from "../../services/StatusChangeService";
 import { SubNavigation } from "../../navigation/SubNavigation";
-import { BACKEND_TO_UI, ICONS, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
+import { BACKEND_TO_UI, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
 import db from "../../sqlDatabase/SqliteMainDb";
+import { generateUUID } from "../../services/uuidOperations";
+import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
+import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 
 
 
@@ -83,10 +89,12 @@ const StatusButton = memo(
 
 
 function StatusComponent({navigation,initialParams }) {
-    console.log(initialParams,'askdjhaksjdh')
+    //if stuatus === suspend. end time send
     const [current, setCurrent] = useState("");
     const [modalVisible, setModalVisible] = useState(false);
     const [loadingStatus, setLoadingStatus] = useState("");
+    const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
+
 
     // Stable navigation reference
     const navigationRef = useRef(navigation);
@@ -101,11 +109,9 @@ function StatusComponent({navigation,initialParams }) {
             const uiStatus =
                 BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
 
-            console.log(uiStatus, "uiStatusuiStatusuiStatus");
 
             setCurrent(uiStatus);
         } catch (error) {
-            console.log("Error fetching assignment status:", error);
         }
     }, [initialParams?.sono]);
 
@@ -113,11 +119,27 @@ function StatusComponent({navigation,initialParams }) {
 
 
     useEffect(() => {
-        if (initialParams?.sono){getAssignmentStatus()};
-    }, [initialParams?.sono, getAssignmentStatus]);
+        grounsdTimeSheet();
+    }, [grounsdTimeSheet]);
 
+const grounsdTimeSheet = useCallback(async()=>{
+    try {
+            //  if (initialParams?.sono){await getAssignmentStatus()};
 
+        const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(initialParams?.sono);
+        setCurrent(
+            dbLabourTimeSheet?.[0]
+                ? BACKEND_TO_UI[
+                      (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
+                          ?.trim()
+                          ?.toUpperCase()
+                  ] || "To Do"
+                : "To Do"
+        );
 
+    } catch (error) {
+    }
+},[initialParams?.sono,getAssignmentStatus])
     // Memoize visible list
     const listToShow = useMemo(() => {
         if (!current) return EMPTY;
@@ -132,14 +154,26 @@ function StatusComponent({navigation,initialParams }) {
     // Handle status change
     const handleStatusChange = useCallback(
         async (uiStatus) => {
+                   if(uiStatus === "Work Order Status"){
+                setModalVisible(true)
+                return
+            }
             setCurrent(uiStatus);
             setLoadingStatus(uiStatus);
 
             const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
-
             // Modal statuses
-            if (uiStatus === "Suspend" || uiStatus === "Departure") {
-                Alert.alert("Info", `Further details required for status: ${uiStatus}`);
+            if (uiStatus === "Suspend") {
+                const apiBody = {
+                    workorder_id: initialParams?.sono,
+                    laborstatus: uiStatus === "Suspend" ? "suspend" : "link",
+                    starttime: '0000',
+                    stoptime: rounded,
+                    reference_id: initialParams?.sono,
+                    reference_type: notesTagsTypes.work_order,
+                    uuid: await generateUUID(),
+                };
+                const changeFun = await statusChangeApi(apiBody);
                 setLoadingStatus("");
                 return;
             }
@@ -174,7 +208,7 @@ function StatusComponent({navigation,initialParams }) {
                 stoptime: uiStatus === "Done" ? rounded : "0000",
                 reference_id: 0,
                 reference_type: 0,
-                uuid: "b7a1c9e2-4f3ea9e44",
+                uuid: await generateUUID(),
             };
 
             try {
@@ -184,6 +218,8 @@ function StatusComponent({navigation,initialParams }) {
                     changeFun?.workorderstatus,
                     changeFun?.assignment_status
                 );
+                setassignmentStatus(changeFun?.assignment_status || '');
+                await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
             } finally {
                 setLoadingStatus("");
             }
@@ -192,7 +228,10 @@ function StatusComponent({navigation,initialParams }) {
     );
 
 
-
+    const handleNewStatusPush = () => {
+        setModalVisible(false)
+    }
+ 
     return (
         <>
             <View style={styles.container}>
@@ -213,6 +252,7 @@ function StatusComponent({navigation,initialParams }) {
                 navigation={navigation}
                 status={initialParams?.status}
                 sono={initialParams?.sono}
+                handleNewStatusPush={handleNewStatusPush}
             />
         </>
     );

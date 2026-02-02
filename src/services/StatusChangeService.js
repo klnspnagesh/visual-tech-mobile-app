@@ -90,28 +90,164 @@ export const getTimeSheetService = async (item) => {
 
 
 
-export const fetchLabourTimeSheetFromdb = async(sono) => {
-    return new Promise((resolve, reject) => {
-        db.transaction((tx) => {
-            tx.executeSql(
-                `SELECT * FROM time_sheet where work_order_id =? `,
-                [sono],
-                (_, results) => {
-                    if (results.rows.length > 0) {
-                        const dbStatus = results.rows.item(0);
-                        console.log(dbStatus,'dbStatusdbStatus')
-                        resolve(dbStatus); // return value
-                    } else {
-                        resolve(null); // or "To Do"
-                    }
-                },
-                (_, error) => {
-                    reject(error);
-                }
-            );
-        });
+export const fetchLabourTimeSheetFromdb = async (sono) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT *
+         FROM time_sheet
+         WHERE work_order_id = ?
+         ORDER BY work_order_timesheet_id DESC`,
+        [sono],
+        (_, results) => {
+          const rows = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            rows.push(results.rows.item(i));
+          }
+          resolve(rows);
+        },
+        (_, error) => {
+          reject(error);
+          return false;
+        }
+      );
     });
+  });
 };
+
+
+
+// export const updateTimeSheetStatus = async ({
+//   work_order_timesheet_id,
+//   end_time,
+//   status,
+// }) => {
+//   console.log(work_order_timesheet_id, end_time, status, 'updateTimeSheetStatusparams?????????')
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `UPDATE time_sheet
+//          SET end_time = ?,
+//              status = ?
+//          WHERE work_order_timesheet_id = ?`,
+//         [end_time, status, work_order_timesheet_id],
+//         (_, result) => {
+//           resolve(result.rowsAffected);
+//         },
+//         (_, error) => {
+//           reject(error);
+//           return false;
+//         }
+//       );
+//     });
+//   });
+// };
+
+
+export const updateTimeSheetStatus = (workOrderId,newStatus) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE time_sheet
+         SET status = ?
+         WHERE work_order_id = ?`,
+        [newStatus, workOrderId]
+      );
+    },
+    (error) => {
+      reject(error);
+    },
+    () => {
+      resolve(true);
+    });
+  });
+};
+
+
+export const setActiveWorkflow = async (
+  referenceId,
+  sono
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      // 1. Get the work_order_id for this reference_id
+      tx.executeSql(
+        `
+          SELECT work_order_id 
+          FROM time_sheet 
+          WHERE reference_id = ?
+          LIMIT 1
+        `,
+        [referenceId],
+        (_, { rows }) => {
+          if (rows.length === 0) {
+            reject(new Error(`No time_sheet found for reference_id ${referenceId}`));
+            return;
+          }
+
+
+          // 2. Update: this one → true, others in same work order → false
+          tx.executeSql(
+            `
+              UPDATE time_sheet
+              SET is_started_workflow = CASE 
+                WHEN reference_id = ? THEN 1
+                ELSE 0
+              END
+              WHERE work_order_id = ?
+            `,
+            [referenceId, sono],
+            (_, { rowsAffected }) => {
+              resolve(rowsAffected > 0);
+            },
+            (_, error) => {
+              reject(error);
+              return false;
+            }
+          );
+        },
+        (_, error) => {
+          console.error(error, 'flvrjkdvnjd>>>>>')
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
+/**
+ * Just reads the current status of a specific reference
+ */
+export const getStartedWorkflowsByWorkOrderId = async (work_order_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        SELECT reference_id
+        FROM time_sheet
+        WHERE work_order_id = ?
+          AND is_started_workflow = 1
+        `,
+        [work_order_id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const referenceId = results.rows.item(0).reference_id;
+            resolve(referenceId);
+          } else {
+            resolve(null); // No active workflow found
+          }
+        },
+        (_, error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
+
 
 
 export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus) => {
@@ -183,12 +319,10 @@ export const getTimeSheetAync = async () => {
         throw new Error('Failed to fetch timeshet');
       }
       const resJson = await response.json();
-      console.log(resJson,'resJsonrasdasdesJson')
       return resJson;
     } else {
     }
   } catch (error) {
-    console.log(error,'errror')
     throw error;
   }
 };

@@ -62,9 +62,8 @@ export default function LaborTimeSheet({ route, navigation }) {
         try {
             setLoading(true);
             const response = await getTimeSheetService(sono);
-            setData(response || []);
+            setData(response.objects || []);
         } catch (error) {
-            console.log("TimeSheet fetch error:", error);
         } finally {
             setLoading(false);
         }
@@ -124,7 +123,11 @@ export default function LaborTimeSheet({ route, navigation }) {
                         removeClippedSubviews={true}
                         contentContainerStyle={{ paddingBottom: 10 }}
                     />
+                  
                 </View>
+                  <View style={{marginTop:10, alignItems:'flex-end', marginRight:20}}> 
+                        <Text>{}</Text>
+                    </View>
             </View>
 
         </View>

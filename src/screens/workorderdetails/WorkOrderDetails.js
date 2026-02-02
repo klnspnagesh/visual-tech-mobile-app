@@ -1366,7 +1366,7 @@ const CONTACT_SIZE = { avatar: 30 };
                     style={
                       WoDetailsStyles.descriptionText
                     }>
-                    <View>
+                    <View >
                       <Text style={WoDetailsStyles.descriptionMainView(fontSize)}>
                         Description :
                       </Text>

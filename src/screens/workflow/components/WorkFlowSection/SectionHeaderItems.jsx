@@ -26,11 +26,7 @@ const SectionHeaderItems = ({
     sono,
     sectionWfId,
     navigation,
-    workflows,
-    handleClick,
-    workFlowTimers
 }) => {
-    console.log(workflows,'workflowsworkflows',workFlowTimers)
     const section = sectionWfId ? useWorkflowDataStore(
         state => state.workflowsById[sectionWfId]
     ) : null;
@@ -49,7 +45,7 @@ const SectionHeaderItems = ({
     const [serviceId, setServiceId] = React.useState('');
 
 
-    console.log('aksdksasdasdasad',workFlowTimers)
+    
     /* <=== EXPANSION SECTION START ===================================>*/
     const handleOpenCloseWorkFlows = useCallback(async (id) => {
         const savedState = await getUserFromStorageAsync(
@@ -192,9 +188,6 @@ const SectionHeaderItems = ({
                 navigation={navigation}
                 sono={sono}
                 statusData={statusData}
-                workflows = {workflows}
-                handleClick={handleClick}
-                workFlowTimers={workFlowTimers}
             />
 
             <View style={WorkFlowStyles.workorderLabelView}>
@@ -284,8 +277,7 @@ const SectionHeaderItems = ({
     )
 }
 
-// export default React.memo(SectionHeaderItems)
-export default SectionHeaderItems;
+export default React.memo(SectionHeaderItems)
 
 
 const styles = StyleSheet.create({

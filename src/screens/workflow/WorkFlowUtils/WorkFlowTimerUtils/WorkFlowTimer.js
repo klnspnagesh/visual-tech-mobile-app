@@ -4,7 +4,6 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors from "../../../../utils/Colors";
 
 const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
-    console.log(woWorkflowId, 'asjhfljshdglhsdg', TimerObj)
 
     let iconToShow;
 

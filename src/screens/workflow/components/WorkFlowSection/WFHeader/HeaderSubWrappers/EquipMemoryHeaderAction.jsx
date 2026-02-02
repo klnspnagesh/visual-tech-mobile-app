@@ -8,7 +8,7 @@ import BlueMemoryBoardIcon from '../../../../../../assets/Images/BlueMemoryBoard
 import MemoryBoardIcon from '../../../../../../assets/Images/MemoryBoard.svg';
 import ViewFormIconButton from '../../../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { WorkFlowStyles } from '../../../../WorkFlowStyles';
-import { ADDEQUIPMENT, CREATEEQUIPMENT, Status } from '../../../../../../utils/constants';
+import { ADDEQUIPMENT, CREATEEQUIPMENT, notesTagsTypes, Status } from '../../../../../../utils/constants';
 import { getUserFromStorageAsync } from '../../../../../../services/LocalStorage';
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
@@ -16,8 +16,11 @@ import { increaseIconSize } from '../../../../../../utils/Values';
 import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../../utils/Colors';
-import { fetchAssignmentStatusFromdb, statusChangeApi } from '../../../../../../services/StatusChangeService';
+import { fetchAssignmentStatusFromdb, getStartedWorkflowByReferenceId, getStartedWorkflowsByWorkOrderId, setActiveWorkflow, statusChangeApi } from '../../../../../../services/StatusChangeService';
 import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
+import useWorkflowDataStore from '../../../../WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore';
+import { generateUUID } from '../../../../../../services/uuidOperations';
 
 
 const EquipMemoryHeaderAction = ({
@@ -32,16 +35,17 @@ const EquipMemoryHeaderAction = ({
 
     blueMemoryBoardHandler,
     memoryBoardHandler,
-    workflows,
-    handleClick,
 }) => {
-    console.log('handleClick',handleClick)
+    const workflows = useWorkflowDataStore(state => state.workflows);
+
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
-    const [assignmentStatus, setassignmentStatus] = useState('');
     const iconSizeValue = increaseIconSize(22, iconSize);
     const [showLoader, setShowLoader] = useState(false);
-    const [workFlowTimers, setworkFlowTimers] = useState([]);
+    const workFlowTimers = useWorkflowUIStore(state => state.workFlowTimers);
+    const assignmentStatus = useWorkflowUIStore(state => state.assignmentStatus);
+    const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
+    const setworkFlowTimers = useWorkflowUIStore(state => state.setWorkFlowTimers);
     const [activeWorkflowId, setActiveWorkflowId] = useState(null);// running timer
     const [loadingWorkflowId, setLoadingWorkflowId] = useState(null);
     const [spinnerWorkflowId, setSpinnerWorkflowId] = useState(null); // workflow showing spinner
@@ -68,27 +72,79 @@ const EquipMemoryHeaderAction = ({
     };
   const  roundTime= getRoundedHHMM(now);
 
-    const handlePress = async () => {
-        try {
-            let apiObj = {
-                workorder_id: sono,
-                laborstatus: 'test',
-                starttime: roundTime,
-                reference_id: section?.work_order_workflow_id,
-                reference_type: '101',
-                uuid: "b7a1c9e2-4f3ea9e44",
-            };
-            console.log(apiObj?.reference_id,'aksjdhakjsdhaijsg')
-            const res = await statusChangeApi(apiObj);   // call API
-            setShowLoader(true);
-            console.log("API response:", res);
 
-        } catch (err) {
-            console.error("API error:", err);
-        } finally {
-            // setShowLoader(false);       // hide loader
+    const getAssignmentStatus = useCallback(async () => {
+        try {
+            const dbStatus = await fetchAssignmentStatusFromdb(sono);
+            setassignmentStatus(dbStatus);
+        } catch (error) {
+            console.error("Error fetching assignment status:", error);
         }
+    }, [sono, fetchAssignmentStatusFromdb]);
+
+
+    
+    const createWorkflowTimer = async (workflows) => {
+        const workflowTimer = {};
+        const startedWorkflowId = await getStartedWorkflowsByWorkOrderId(sono)
+        workflows?.forEach(item => {
+            const id = item?.work_order_workflow_id;
+            workflowTimer[id] = {
+                state: startedWorkflowId == id ? "running" : "start",
+                id: id,
+                startTime: null,
+                endTime: null
+            };
+        });
+        setworkFlowTimers(workflowTimer)
     };
+
+
+
+    const handleClick = useCallback(async (woWorkflowId) => {
+        const updated = {};
+        const prevRunningKey = Object.keys(workFlowTimers).find(
+            key => workFlowTimers[key]?.state === "running"
+        );
+        for (const key in workFlowTimers) {
+            const item = workFlowTimers[key];
+
+            if (item.id === woWorkflowId) {
+                updated[key] = {
+                    ...item,
+                    state: "running",
+                    startTime: roundTime,
+                    endTime: null,
+                };
+            }
+            else if (key === prevRunningKey) {
+                updated[key] = {
+                    ...item,
+                    state: "pause",
+                    endTime: roundTime,
+                };
+            }
+            else {
+                updated[key] = item;
+            }
+        }
+        setworkFlowTimers(updated);
+        //need to call statusChangeApi with link
+
+        const apiBody = {
+            workorder_id: sono,
+            laborstatus: 'LINK',
+            starttime: roundTime,
+            stoptime: '0000',
+            reference_id: woWorkflowId,
+            reference_type: notesTagsTypes.work_order_work_flow,
+            uuid: await generateUUID(),
+        };
+        const changeFun = await statusChangeApi(apiBody);
+        const res = await setActiveWorkflow(changeFun?.time_sheet?.reference_id, sono);
+    }, [roundTime, workFlowTimers,]);
+
+
 
 
     useEffect(() => {
@@ -96,6 +152,9 @@ const EquipMemoryHeaderAction = ({
         getUserFromStorageAsync('create_equipment').then(val => {
             if (mounted) setCreateEqpenable(!!val);
         });
+        getAssignmentStatus()
+        createWorkflowTimer(workflows)
+        getStartedWorkflowsByWorkOrderId(sono)
         return () => { mounted = false; };
     }, []);
 
@@ -247,7 +306,6 @@ const EquipMemoryHeaderAction = ({
     // play and pause functions
 
 const handlePlay = async (workflowId) => {
-    console.log(workflowId,'workflowIdworkflowId')
     try {
         // Start spinner on clicked workflow
         setSpinnerWorkflowId(workflowId);
@@ -280,7 +338,6 @@ const handlePlay = async (workflowId) => {
         // IMPORTANT: Spinner stays on (DO NOT remove here)
 
     } catch (err) {
-        console.log("Play Error:", err);
         setSpinnerWorkflowId(null);
     }
 };
@@ -306,7 +363,6 @@ const handlePause = async (workflowId) => {
         setSpinnerWorkflowId(null);
 
     } catch (err) {
-        console.log("Pause Error:", err);
     }
 };
 
@@ -321,26 +377,26 @@ const handlePause = async (workflowId) => {
             style={styles.headerSideActionsView}
         >
      {/* Timer BUTTON */}
- <WorkFlowTimer
-    woWorkflowId={section.work_order_workflow_id}
-    TimerObj={workFlowTimers[section.work_order_workflow_id]?.state} 
-    handleClick={handleClick}
-/>
-
+            {assignmentStatus == 'STARTED' && <WorkFlowTimer
+                woWorkflowId={section.work_order_workflow_id}
+                TimerObj={workFlowTimers[section.work_order_workflow_id]?.state}
+                handleClick={handleClick}
+            />
+            }
 
 
             {/* VIEW FORM BUTTON */}
-            {/* <ViewFormIconButton
+            <ViewFormIconButton
                 formItem={pendingFormSteps}
                 navigation={navigation}
                 sono={sono}
                 completeStepLevel={completeStepLevel}
                 interfacenumber={workflowHeaderRouteParams?.interfacenumber}
                 viewFormRequired={analyzedData?.viewFormRequired}
-            /> */}
+            />
 
             {/* EQUIPMENT ICONS */}
-            {/* {createEqpenable === true && (
+            {createEqpenable === true && (
                 <View style={{ paddingRight: 10 }}>
                     {section?.Equipments?.length > 0 ? (
                         <Pressable
@@ -375,10 +431,10 @@ const handlePause = async (workflowId) => {
                         </Pressable>
                     )}
                 </View>
-            )} */}
+            )}
 
             {/* MEMORY BOARD */}
-            {/* {section?.isInMemoryBoard ? (
+            {section?.isInMemoryBoard ? (
                 <Pressable
                     testID="mBoardBlue"
                     onPressIn={() => blueMemoryBoardHandler(section)}
@@ -402,7 +458,7 @@ const handlePause = async (workflowId) => {
                         style={WorkFlowStyles.usericon(iconSize)}
                     />
                 </Pressable>
-            )} */}
+            )}
         </View>
     );
 };
