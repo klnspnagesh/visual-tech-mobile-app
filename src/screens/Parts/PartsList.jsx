@@ -1,0 +1,330 @@
+import React, { useEffect, useState } from 'react'
+import { SectionList, StyleSheet, Text, View } from 'react-native';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import PartsCatalogCard from './PartsCatalogCard';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { deletePartApi } from '../../services/PartsService';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import SerialCatalogCard from './SerialCatalogCard';
+import BarcodeScanner from './modal/BarcodeScanner';
+import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
+import { alignProps, FontsFamily } from '../../utils/Values';
+import { SubNavigation } from '../../navigation/SubNavigation';
+
+
+const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) => {
+    const navigation = useNavigation();
+    const route = useRoute()
+    const [partDelLoader, setPartDelLoader] = useState(false);
+    const [wareHouseCode, setWareHouseCode] = useState(null);
+    const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
+    const [partslogo, setPartslogo] = useState('');
+    const [scannedSerialPart, setScannedSerialPart] = useState(null);
+    const [partsDeleteModal, setPartsDeleteModal] = useState(false);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [deleteItem, setDeleteItem] = useState({});
+    const [toggleSerialsParts, setToggleSerialParts] = useState(true)
+
+
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData } = useTabData();
+    
+    const getInitialData = async () => {
+        const partLogo = await getUserFromStorageAsync('companyLogo');
+        const wareHouseCodeValue = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+        
+        setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
+        setWareHouseCode(wareHouseCodeValue);
+    }
+    useEffect(() => {
+        getInitialData();
+    }, [])
+
+
+    const handleIncrement = (item) =>
+        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method });
+
+    const handleDecrement = (item) =>
+        cartCounter[item.part_number]?.count === 1
+            ? deleteApiCallHandler(item)
+            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method });
+
+    const deleteApiCallHandler = async (item) => {
+        const delObj = {
+            wono: route?.params.sono,
+            itemNo: item.part_number,
+            reference_id: route?.params.sono,
+            reference_type: notesTagsTypes.work_order,
+        };
+
+        const deleteApiObj = await deletePartApi(delObj);
+        if (deleteApiObj) {
+                    setPartSerialChecksApiData(prev => {
+            const updatedState = { ...prev };
+            delete updatedState[item?.part_number];
+            return updatedState;
+        });
+            screenName==="Registry" &&setFilteredData(prevData => prevData.filter(section => section.part_number !== item.part_number));
+            setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
+        }
+    };
+
+    const handleAddPress = (item) =>
+        setCartCounter({
+            part_number: item.part_number,
+            operation: 'ADD',
+            description: item.description,
+            isChange: true,
+            costMethod: item.cost_method,
+        });
+
+    const handleManualChange = (item, inputValue) => {
+        if (inputValue === '' || inputValue === '0') {
+            return setCartCounter({
+                part_number: item.part_number,
+                operation: 'INPUT',
+                quantity: 0,
+                isChange: true,
+                costMethod: item.cost_method,
+            });
+        }
+
+        const num = parseInt(inputValue, 10);
+        if (!isNaN(num) && num > 0) {
+            setCartCounter({
+                part_number: item.part_number,
+                operation: 'INPUT',
+                quantity: num,
+                isChange: true,
+                costMethod: item.cost_method,
+            });
+        }
+    };
+
+
+    const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod }) => {
+        handleSerialCheck(scannedSerialPart, partNumber, costMethod);
+    };
+
+    const handleSerialCheck = async (item, partNumber, costMethod) => {
+        await stateUpdateHandler(item, partNumber);
+        await cartHandler(item, partNumber, costMethod)
+        await serialCheck(item, partNumber)
+
+    };
+
+    const serialCheck = (item, partNumber) => {
+        setPartSerialChecksApiData(prev => {
+
+
+            return updateSerialChange(prev, partNumber, item.serialNo, item.matched);
+        });
+
+    }
+
+    const cartHandler = (item, partNumber) => {
+        
+        if(cartCounter[partNumber]?.count === 1 && !item.matched){
+            deleteApiCallHandler({ part_number: partNumber });
+        }
+        setCartCounter({
+            part_number: partNumber,
+            operation: item.matched ? "INC" : "DEC",
+            isChange: true,
+            costMethod: item.cost_method,
+        });
+    }
+
+    const stateUpdateHandler = (item, partNumber) => {
+        setFilteredData(prevData => prevData.find(section => section.part_number === partNumber)?.data.forEach(serialItem => {
+            if (serialItem.serialNo === item.serialNo) {
+                serialItem.matched = !serialItem.matched;
+            }
+        }) || prevData);
+    }
+
+    const updateSerialChange = (prevState, partNumber, serialNo, itemChecked) => {
+        const partData = prevState?.[partNumber] || {};
+        const prevValue = partData?.[serialNo]; // previous stored change
+
+        // If serial already stored and user clicks → remove (revert)
+        if (prevValue !== undefined) {
+            const updatedPart = { ...partData };
+            delete updatedPart[serialNo];
+
+            // Remove partNumber if empty
+            if (Object.keys(updatedPart).length === 0) {
+                const updatedState = { ...prevState };
+                delete updatedState[partNumber];
+                return updatedState;
+            }
+
+            return {
+                ...prevState,
+                [partNumber]: updatedPart,
+            };
+        }
+
+        // Add serial with its new value (opposite of initial item.checked)
+        return {
+            ...prevState,
+            [partNumber]: {
+                ...partData,
+                [serialNo]: itemChecked,
+            },
+        };
+    };
+
+    const handleBarcodeScan = (product) => {
+        handleCloseScanner(true);
+        setScannedSerialPart(product);
+    }
+
+    const handleBarcodeScanned = (barcode) => {
+        handleCloseScanner(false);
+        const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
+        if (serialPartItem) {
+            
+            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method);
+        }
+    }
+
+
+    const handleCloseScanner = (isOpen = false) => {
+        setBarcodeScannerVisible(isOpen);
+    };
+
+    const onDeletePress = (item) => {
+        setDeleteItem(item);
+        setPartsDeleteModal(true);
+    };
+
+    const onConfirmDeletePart = async () => {
+        try {
+            setDeleteLoading(true);
+            await deleteApiCallHandler(deleteItem);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setDeleteLoading(false);
+            setPartsDeleteModal(false);
+        }
+        };
+
+    const navigateToPartsDetails = (partObj) => {
+        SubNavigation({
+              to: PARTSDETAILS,
+              params: partObj,
+              navigation
+            });
+    }
+
+    const onToggleSerialParts = () => {
+        setToggleSerialParts(!toggleSerialsParts)
+    }
+
+    return (
+        <>
+            <SectionList
+                sections={data}
+                renderSectionHeader={({ section }) => (
+                    <PartsCatalogCard
+                        product={section}
+                        handleAddPress={handleAddPress}
+                        handleDecrement={handleDecrement}
+                        handleIncrement={handleIncrement}
+                        handleManualChange={handleManualChange}
+                        value={cartCounter[section.part_number]?.['count'] || 0}
+                        partDelLoader={partDelLoader}
+                        setPartDelLoader={setPartDelLoader}
+                        partslogo={partslogo}
+                        onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
+                        wareHouseCode={wareHouseCode}
+                        handleBarcodeScan={handleBarcodeScan}
+                        onDeletePress={onDeletePress}
+                        navigateToPartsDetails={navigateToPartsDetails}
+                        onToggleSerialParts={onToggleSerialParts}
+                        toggleSerialsParts={toggleSerialsParts}
+                        screenName={screenName}
+                    />
+                )}
+                renderItem={({ item, section, index }) => {
+                    if (section.cost_method === '4' && toggleSerialsParts) {
+                        return (
+                            <View
+                                style={styles.renderItemContainer(index === section?.data?.length - 1)}>
+                                <SerialCatalogCard
+                                    serialNo={item?.serialNo}
+                                    isLastItem={index === section?.data?.length - 1}
+                                    checked={item.matched}
+                                    onPress={() => handleSerialCheck(item, section?.part_number, section.cost_method)}
+                                />
+                            </View>
+                        );
+                    }
+                }}
+                stickySectionHeadersEnabled={false}
+                automaticallyAdjustKeyboardInsets={true}
+                keyboardShouldPersistTaps="handled"
+                keyExtractor={(_, index) => index.toString()}
+                refreshing={isRefresh}
+                onRefresh={onRefresh}
+                contentContainerStyle={styles.contantStyle}
+                ListEmptyComponent={() => (
+                    <Text style={styles.emptyText}>{screenName === "Registry" ? "No cart items" : "No Parts Found"}</Text>
+                )}
+            />
+            {barcodeScannerVisible && (<BarcodeScanner
+                visible={barcodeScannerVisible}
+                onClose={handleCloseScanner}
+                onBarcodeScanned={handleBarcodeScanned}
+            />)}
+
+            {partsDeleteModal && (
+                            <ContactDeleteModal
+                              isDeleteModal={partsDeleteModal}
+                              closeModal={() => setPartsDeleteModal(false)}
+                              handleDeleteItem={onConfirmDeletePart}
+                              deleteText={'Are you sure you want to delete the Part?'}
+                              deleteProgress={deleteLoading}
+                              deleteButtonText={Strings.DELETE}
+                              deleteProgressButtonText={Strings.DELETING}
+                              deleteCartLoader={deleteLoading}
+                            />
+                          )}
+        </>
+    )
+}
+
+export default PartsList
+
+const styles = StyleSheet.create({
+    renderItemContainer: (isIndexMatch) => ({
+        borderColor: '#ccc',
+        borderLeftWidth: 1.5,
+        borderRightWidth: 1.5,
+        borderBottomWidth:
+            isIndexMatch ? 1.5 : 0,
+        borderBottomEndRadius:
+            isIndexMatch ? 8 : 0,
+        borderBottomStartRadius:
+            isIndexMatch ? 8 : 0,
+        borderTopWidth: 0,
+        paddingHorizontal: 16,
+    }),
+    emptyText: {
+        textAlign: 'center',
+        marginTop: 20,
+        fontSize: 16,
+        color: Colors.gray1,
+        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    },
+    contantStyle: {
+        marginTop: 10,
+        width: '98%',
+        alignSelf: alignProps.SELFCENTER,
+        paddingBottom: 20,
+    },
+});

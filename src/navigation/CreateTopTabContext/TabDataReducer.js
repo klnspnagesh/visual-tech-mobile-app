@@ -16,6 +16,7 @@ export const initialState = {
   workodrDetailsTags: [],
   memoryBoardNote: [],
   showHideFields: [],
+  equipmentManuals:{},
   fetchFlag: false,
   fetchOdrFlag: false,
   removeWorkflowModalData: {
@@ -39,8 +40,9 @@ export const initialState = {
   eqptWoAttachments: [],
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
 eqptScanLoading:false,
-cartCounter:{}
-};
+cartCounter:{},
+partSerialChecksApiData:{}
+}
 
 
 
@@ -69,6 +71,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, WoTechinicians: action.payload};
     case 'SET_WORK_ORDER_LIST':
       return {...state, workOrderList: action.payload};
+    case 'SET_EQUIPMENT_MANUALS':
+      return {...state, equipmentManuals: action.payload};
     case 'SET_SCHEDULE_DATE':
       return {...state, woScheduledDate: action.payload};
     case 'SET_WORKODR_TAGS':
@@ -125,7 +129,7 @@ export const tabDataReducer = (state, action) => {
     
 
     case "SET_CART_COUNTER": {
-      const { part_number, description, operation, quantity, isChange } = action.payload;
+      const { part_number, description, operation, quantity, isChange, costMethod } = action.payload;
 
       // If part does not exist, create structure
       const currentItem = state.cartCounter[part_number] || { count: 0, description };
@@ -153,7 +157,8 @@ export const tabDataReducer = (state, action) => {
           [part_number]: {
             count: newQty,
             description: description ?? currentItem.description, // keep old if not provided
-            isChange: isChange ?? currentItem.isChange ?? false
+            isChange: isChange ?? currentItem.isChange ?? false,
+            costMethod:costMethod ?? currentItem.costMethod,
           },
         },
       };
@@ -176,11 +181,18 @@ export const tabDataReducer = (state, action) => {
         };
       }
       break;
-
+    
+    case "SET_PART_SERIAL_CHECKS_API_DATA": 
+        const updatedData =
+        typeof action.payload === "function"
+          ? action.payload(state.partSerialChecksApiData)
+          : action.payload;
+      return { ...state, partSerialChecksApiData: updatedData };
+    
 
     default:
       return state;
   }
-};
+};  
 
 export default tabDataReducer;

@@ -1,4 +1,4 @@
-import React, { useCallback, memo, useMemo,useEffect,useState} from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -8,29 +8,29 @@ import {
   Image,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import { SubNavigation } from '../../navigation/SubNavigation';
-import {
-  alignProps,
-  FlexProps,
-  FontsFamily,
-  JustifyContentProps,
-} from '../../utils/Values';
+import {FontsFamily,} from '../../utils/Values';
 import CartItemCounter from '../../components/CartItemCounter';
-import { PARTSDETAILS } from '../../utils/constants';
-import { useNavigation } from '@react-navigation/native';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import Strings from '../../utils/Strings';
-import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
+import BarCodeIcon from '../../assets/Images/Qr_code.svg';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 
-const { width } = Dimensions.get('window');
-
-const PartsCatalogCard = ({ product, handleAddPress, handleDecrement, handleIncrement,  handleManualChange, handleDelete, value,screenName,partslogo}) => {
-const [wareHouseCode, setWareHouseCode] = useState(null);
-  const [partsDeleteModal, setPartsDeleteModal] = useState(false);
-const [deleteLoading, setDeleteLoading] = useState(false);
-  const [deleteItem,setDeleteItem] = useState({});
-  const navigation = useNavigation()
+const PartsCatalogCard = ({
+  product,
+  handleAddPress,
+  handleDecrement,
+  handleIncrement,
+  handleManualChange,
+  value,
+  screenName,
+  partslogo,
+  wareHouseCode,
+  handleBarcodeScan,
+  onDeletePress,
+  navigateToPartsDetails,
+  onToggleSerialParts,
+  toggleSerialsParts
+}) => {
+  const { width } = Dimensions.get('window');
 
   const isSmallScreen = width < 375;
 
@@ -42,178 +42,157 @@ const [deleteLoading, setDeleteLoading] = useState(false);
     [isSmallScreen]
   );
 
-  const  itemType= product?.part_number ;
+  const itemType = product?.part_number;
   const category = product?.description;
-  const netPrice = product?.net_price ??   product?.unit_price ?? 0;
-  const stock =  product?.quantity_on_hand;
-  const manufactureCode = product?.manufacturer_code ?? "Code";
-  const logo = partslogo ? { uri: `file://${partslogo}` }  : require('../../assets/Images/nlogo.png')
-  const handlePartsDetails = useCallback(() => {
-    const partObj = {...product, partslogo}
-    SubNavigation({
-      to: PARTSDETAILS,
-      params: partObj,
-      navigation,
-    });
-  }, [navigation, product]);
+  const netPrice = product?.net_price ?? product?.unit_price ?? 0;
+  const stock = product?.quantity_on_hand;
+  const manufactureCode = product?.manufacturer_code ?? 'Code';
 
 
-  
-useEffect(() => {
-  const fetchWarehouseCode = async () => {
-    try {
-      const code = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
 
-      setWareHouseCode(code);
-    } catch (error) {
-      console.log("Error fetching warehouse code", error);
-    }
-  };
+  const price =
+    product?.line_item_count === value
+      ? product?.extended_price
+      : netPrice * value;
 
-  fetchWarehouseCode();
-}, []);
-
-
-const onDeletePress = (item) => {
-  setDeleteItem(item);
-  setPartsDeleteModal(true);
-};
-
-
-const onConfirmDeletePart = async () => {
-  try {
-    setDeleteLoading(true); 
-    await handleDelete(deleteItem);
-    setDeleteLoading(false);
-  } catch (e) {
-    console.error(e);
-  } finally {
-    setDeleteLoading(false);
-     setPartsDeleteModal(false)
-  }
-};
-
-const price = product?.line_item_count === value ? product?.extended_price : netPrice * value;
   return (
     <Pressable
-      onPress={handlePartsDetails}
+       onPress={onToggleSerialParts}
+       disabled={String(product?.cost_method) !== "4"}
       activeOpacity={0.9}
-      style={styles.touchContainer}
+      style={styles.card(product?.cost_method != "4" || !toggleSerialsParts)}
     >
-      <View style={styles.card}>
-        <View style={styles.imageContainer}>
-         <Image
-  source={logo}
-  style={{ height: 80, width: 90 }}
-  resizeMode="contain"
-/>
+   
 
+        {/* ✅ CAMERA ICON TOP RIGHT */}
+        <View style={styles.cameraIconWrapper}>
+        {product?.cost_method === "4" &&
+          <Pressable  onPress={()=>handleBarcodeScan(product)}>
+            <BarCodeIcon
+              width={28}
+              height={28}
+              style={{color:'red'}}
+            />
+          </Pressable>
+          }
+          <Pressable  onPress={()=>navigateToPartsDetails({...product, partslogo })} style={{marginTop:8}}>
+            <Icon name="information-circle-outline" size={28} color={"#222"}  />
+          </Pressable>
         </View>
 
-        <View style={styles.content}>
+        {/* TOP ROW : IMAGE + DETAILS */}
+        <View style={{ flexDirection: 'row' }}>
+          <View style={styles.imageContainer}>
+            <Image
+              source={partslogo}
+              style={{ height: 80, width: 90 }}
+              resizeMode="contain"
+            />
+          </View>
 
+          <View style={styles.content}>
             <Text style={[styles.title, { fontSize: sizes.title }]}>
               {category}
             </Text>
 
-          {manufactureCode &&
-            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              Manufacture # : {manufactureCode}
-            </Text>
-          }
-
-          {itemType &&
-            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              Part # : {itemType}
-            </Text>
-          }
-
-          <View style={{ flexDirection: 'row' }}>
-            {screenName==="Registry" && <Text style={[styles.subtitle, { width: 70 }]}>Net Price :</Text>}
-            <Text style={styles.valueText}>${netPrice}</Text>
-          </View>
-
-              {screenName==="Registry" ? 
+            {manufactureCode && (
               <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              Ext. Price  : ${price}
+                Manufacture # : {manufactureCode}
+              </Text>
+            )}
+
+            {itemType && (
+              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+                Part # : {itemType}
+              </Text>
+            )}
+
+            <View style={{ flexDirection: 'row' }}>
+              {screenName === 'Registry' && (
+                <Text style={[styles.subtitle, { width: 70 }]}>
+                  Net Price :
+                </Text>
+              )}
+              <Text style={styles.valueText}>${netPrice?.toFixed(2)}</Text>
+            </View>
+
+            {screenName === 'Registry' ? (
+              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+                Ext. Price : ${price?.toFixed(2)}
+              </Text>
+            ) : (
+              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+                Warehouse : {wareHouseCode}
+              </Text>
+            )}
+
+            <Text style={[styles.stock, { fontSize: sizes.font }]}>
+              {stock} in Stock
             </Text>
-           :
-            <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
-              Warehouse : {wareHouseCode}
-            </Text>
-         }
+
+            <View style={styles.floatingContainer}>
+              <CartItemCounter
+                handleAddPress={handleAddPress}
+                handleDecrement={handleDecrement}
+                onDeletePress={onDeletePress}
+                handleIncrement={handleIncrement}
+                handleManualChange={handleManualChange}
+                item={product}
+                value={value}
+                disable={String(product?.cost_method) === "4"}
+              />
+
+              
 
 
-          <Text style={[styles.stock, { fontSize: sizes.font }]}>
-            {stock} in Stock
-          </Text>
+         
 
-          <View style={styles.floatingContainer}>
-            <CartItemCounter
-              handleAddPress={handleAddPress}
-              handleDecrement={handleDecrement}
-              handleDelete={onDeletePress}
-              handleIncrement={handleIncrement}
-              handleManualChange={handleManualChange}
-              item={product}
-              value={value}
-            />
-            {partsDeleteModal && <ContactDeleteModal
-              isDeleteModal={partsDeleteModal}
-              closeModal={()=>setPartsDeleteModal(false)}
-              handleDeleteItem={onConfirmDeletePart}
-              deleteText={'Are you sure you want to delete the Part?'}
-              deleteProgress={deleteLoading}
-              deleteButtonText={Strings.DELETE}
-              deleteProgressButtonText={Strings.DELETING}
-              deleteCartLoader={deleteLoading}
-            />}
+            </View>
           </View>
         </View>
-      </View>
+
     </Pressable>
   );
 };
 
-export default memo(PartsCatalogCard, (prev, next) =>
-  prev.value === next.value
-);
-
+// export default memo(PartsCatalogCard, (prev, next) => prev.value === next.value);
+export default PartsCatalogCard;
 const styles = StyleSheet.create({
-  touchContainer: {
-    marginVertical: 5,
-  },
-  card: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    borderRadius: 10,
-    padding: 5,
+  card: (isCostMethod) => ({  
     borderWidth: 1.5,
-    borderColor: Colors.tochableColor,
-    alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.white,
-    position: 'relative',
+    borderColor: "#ccc",
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    backgroundColor: "#fff",
+    padding: 12,
+    borderBottomWidth: isCostMethod ? 1.5 :   0,
+    borderBottomStartRadius:  isCostMethod ?  8 : 0,
+    borderBottomEndRadius: isCostMethod ?  8 : 0,
+    marginTop: 10,
+    }),
+  /* ✅ CAMERA ICON STYLE */
+  cameraIconWrapper: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    zIndex: 20,
+    padding: 4,
   },
+
   imageContainer: {
-    width: 90,
-    borderRadius: 8,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-     marginRight: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     flex: 1,
-    // paddingRight: 40,
   },
   title: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
+    width:'70%'
   },
   subtitle: {
     color: '#666',
-  },
-  price: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black,
   },
   stock: {
     color: Colors.DEFAULTGREEN,

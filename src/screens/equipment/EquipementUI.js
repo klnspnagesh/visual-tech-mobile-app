@@ -1248,11 +1248,6 @@ if (aiWarrantyDate) {
       };
 
       await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
-      // Save manufacturer and model for fetching manuals later on save
-      await saveUserInLocalStorageAsync(
-        JSON.stringify({ manufacturer: aiManufacturer, model: aiModelNumber }),
-        Strings.EQUIPMENT_DATAPLATE_INFO
-      );
       setTempScanAttachments([EqImageInpObj]);
 
       setGalleryAttachments(prevAttachs => {
@@ -1686,6 +1681,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
             setEquipModels(combinedResponse);
             updateModelNumber(combinedResponse, equipType?.equipment_code);
             return;
+          } else if (modelNumber?.model && equipType?.equipment_code) {
+            return;
           } else {
             await applyManufacturerFallback({
               modalsResponse,
@@ -1732,6 +1729,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
             setEquipModels(combinedResponse);
             updateModelNumber(combinedResponse, manufactureID?.manufacturer_code);
 
+          } else if (modelNumber?.model && manufactureID?.manufacturer_code) {
+            return;
           } else {
             await applyEquipTypeFallback({
               modalsResponse,

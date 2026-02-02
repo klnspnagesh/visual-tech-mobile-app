@@ -486,6 +486,7 @@ const HomepageStack = () => (
       component={MyPDFViewer}
       options={{
         headerShown: true,
+        headerTitleAlign: 'center',
       }}
     />
     <Stack.Screen

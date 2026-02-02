@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text,View,Pressable} from 'react-native'
+import { Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
@@ -6,6 +6,7 @@ import ArrowIcon from '../assets/Images/arrow.svg';
 import ShareIcon from '../assets/Images/share.svg';
 import BarCodeIcon from '../assets/Images/Qr_code.svg';
 import CartIcon from '../assets/Images/Cart.svg';
+import SaveIcon from '../assets/Images/save.svg';
 import { useFontSize } from './FontSizeContext';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import {  Badge } from 'react-native-paper';
@@ -15,7 +16,7 @@ import Strings from '../utils/Strings';
 import { notesTagsTypes } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import BarcodeScannerModal from '../screens/Parts/modal/BarcodeScannerModal';
+import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 
 const { width } = Dimensions.get('window');
 
@@ -26,19 +27,24 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter} = useTabData();
+  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter} = useTabData();
   const [loading, setLoading] = useState(false);
-  const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
-  const [messageModalActions, setmessageModalActions] = useState({});
-      const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
+  const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
   
 
 
 
 
    const handleBackPress = () => {
-    navigation.goBack();
+    const hasChange = Object.values(cartCounter || {}).some(
+      item => item?.isChange === true
+    );
+    if(hasChange){
+     setMessageModalVisible(true);
+    } else {
+       navigation.goBack();
+    }
   };
 
 
@@ -47,30 +53,31 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   0
 );
 
-const saveTimerRef = useRef(null);
-useEffect(() => {
-  const cartValues = Object.values(cartCounter || {});
-  const hasChange = cartValues.some(item => item?.isChange);
 
-  if (!hasChange) return;
+const handleSerialPartdata = (partNumber, item) => {
+  if(item.costMethod === "4") {
+    const checked_serialnumbers = [];
+  const unchecked_serialnumbers = [];
 
-  // 🔁 reset debounce
-  if (saveTimerRef.current) {
-    clearTimeout(saveTimerRef.current);
-  }
-
-  saveTimerRef.current = setTimeout(() => {
-    setLoading(true)
-    handleSave();
-  }, 1000);
-
-  return () => {
-    if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current);
+  Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
+    const entry = { SerialNo: serialNo, matched: Boolean(value) };
+    if (value) {
+      checked_serialnumbers.push(entry);
+    } else {
+      unchecked_serialnumbers.push(entry);
     }
-  };
-}, [cartCounter]);
-
+  });
+   setPartSerialChecksApiData(prev => {
+    const updatedState = { ...prev };
+    delete updatedState[partNumber];
+    return updatedState;
+  });
+  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count};
+  }
+  else {
+    return { serialnumbers: [], qtyshipped: item.count }
+  }
+}
 
  const handleSave = async () => {
 
@@ -78,40 +85,42 @@ useEffect(() => {
     const hasChange = Object.values(cartCounter || {}).some(
       item => item?.isChange === true
     );
-
+    
     if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
       return;
     }
-
+    
     const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
     const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
     const referenceType = String(notesTagsTypes.work_order);
-
+    
     const apiCommonData = {
       schrowid: 0,
-      serialnumbers: "0",
+      // serialnumbers: [],
       whscode: wareHouseCode,
       reference_type: referenceType,
       userid: userId,
       wono: String(route?.params?.sono),
       interface_number: route?.params?.interfacenumber
-        ? String(route?.params?.interfacenumber)
-        : "",
+      ? String(route?.params?.interfacenumber)
+      : "",
     };
-
     // ✅ Build array
     const payload = Object.entries(cartCounter)
-      .filter(([_, item]) => item?.isChange)
-      .map(([part_number, item]) => ({
-        itemno: part_number,
-        qtyshipped: item.count,
-        description: item.description,
-        ...apiCommonData,
-      }));
-
+    .filter(([_, item]) => item?.isChange)
+    .map(([part_number, item]) => ({
+      itemno: part_number,
+      description: item.description,
+      ...handleSerialPartdata(part_number, item),
+      ...apiCommonData,
+    }));
     // ✅ Single API call with array
     if (payload.length > 0) {
-      await addPartToCartApi(payload);
+      setLoading(true);
+      const response = await addPartToCartApi(payload);
+      if(response?.length > 0){
+        handleCartNavigation();
+      }
     }
 
   } catch (err) {
@@ -127,16 +136,13 @@ useEffect(() => {
   }
 
   const closeMessageModal = () => {
-    setMessageModalVisible(false);
-    setShowMessage('');
-    setmessageModalActions({});
+    handleCancel()
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
     navigation.goBack();
   };
 
   const handleCancel = () =>{
     setMessageModalVisible(false);
-    setShowMessage('');
-    setmessageModalActions({});
   }
 
   const handleBarcodeScan = () => {
@@ -153,7 +159,6 @@ useEffect(() => {
   const handleCloseScanner = () => {
     setBarcodeScannerVisible(false);
   };
-
   return (
     <>
     <View style={styles.header}>
@@ -206,24 +211,32 @@ useEffect(() => {
 
               )}
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
+              
             </Pressable>
+            <Pressable onPress={handleSave}>
+            <View style={styles.padding8}>
+                 {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
+            </View>
+            </Pressable>
+
+          
         </View>
-          <ShowMessageModal
+          {messageModalVisible && <ShowMessageModal
           handleMessageModal={closeMessageModal}
           messageModalVisible={messageModalVisible}
-          showMessage={showMessage}
-          multipleActions={messageModalActions?.multipleActions}
-          primaryResponseButton={messageModalActions.primaryResponseButton}
-          secondaryResponseButton={messageModalActions.secondaryResponseButton}
+          showMessage={Strings.LEAVETHESCREEN}
+          multipleActions={true}
+          primaryResponseButton={"Yes"}
+          secondaryResponseButton={"Cancel"}
           closeModal={handleCancel}
-        />
+        />}
       </View> 
       
     </View>
 
     
     {headerTitle === 'Parts Catalog' && (
-      <BarcodeScannerModal
+      <BarcodeScanner
         visible={barcodeScannerVisible}
         onClose={handleCloseScanner}
         onBarcodeScanned={handleBarcodeScanned}
@@ -272,7 +285,7 @@ cartBadgeText: {
   textAlign: 'center',
 },
 padding8: {
-    padding: 8,
+    padding: 5,
     marginRight:5
 },
 badgeStyle:{

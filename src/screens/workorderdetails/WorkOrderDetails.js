@@ -24,7 +24,7 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps,FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -1382,36 +1382,30 @@ const CONTACT_SIZE = { avatar: 30 };
                   </View>
                 )}
 
-              {isWoCommentVisible && (
-                <View style={styles.wocomment}>
-                  <View>
-                    <Text style={WoDetailsStyles.descView(fontSize)}>
+                {isWoCommentVisible && (
+                  <View style={styles.woBillHeadingView}>
+                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
                       Work Comment :
                     </Text>
-                  </View>
-                  <View style={{marginTop:1}}>
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                        {WoData?.WorkOrderDetails?.work_comment}
-                      </Text>
-                  </View>
-                </View>
-              )}
-                {isBillCommentVisible && (
-                  <View style={styles.wocomment}>
-                    <View>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Bill Comment :
+
+                    <View style={{ flexShrink: 1 }}>
+                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                        {' '}{WoData?.WorkOrderDetails?.work_comment}
                       </Text>
                     </View>
-                    <View style={{marginTop: 1 }}>
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                        {WoData?.WorkOrderDetails?.bill_comment}
+                  </View>
+                )}
+
+
+
+                {isBillCommentVisible && (
+                  <View style={styles.woBillHeadingView}>
+                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                      Bill Comment :
+                    </Text>
+                    <View style={{ flexShrink: 1 }}>
+                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                        {' '}{WoData?.WorkOrderDetails?.bill_comment}
                       </Text>
                     </View>
                   </View>
@@ -1454,19 +1448,16 @@ const CONTACT_SIZE = { avatar: 30 };
 
                     </ScrollView>
                     {!expanded && showDots && (
-                      <View
-                        style={{
-                          justifyContent: 'flex-end',
-                          alignItems: 'flex-end',
-                          paddingHorizontal: 10,
-                          alignSelf: 'flex-end',
-                        }}
+                      <Pressable onPress={expandImagesHandler}
+                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                        style={Workorderstyles.iconHorizontal}
                       >
-                        <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={expandImagesHandler} />
-                      </View>
+                        <Icon name="ellipsis-horizontal" size={18} color="#555"  />
+                      </Pressable>
                     )}
                     {expanded && (
                       <Pressable
+                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
                         onPress={collapseImagesHandler}
                         style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
                       >
@@ -1495,7 +1486,7 @@ const CONTACT_SIZE = { avatar: 30 };
                       alignSelf: 'center',
                       paddingHorizontal: 5,
                     }}>
-                    {WoTechinicians.map((item) => (
+                    {WoTechinicians?.map((item) => (
                       <View key={item?.id} style={WoDetailsStyles.techsView}>
                         <Pressable
                           onPress={()=>handleTechnicianModal(item)}>
@@ -2014,4 +2005,23 @@ const styles = StyleSheet.create({
     marginTop: 7,
     width: '96%',
   },
+   woBillHeadingView: {
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    marginTop: 4,
+  },
+  woBillHeadingText: (fontSize, FontsFamily) => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    color: Colors.black2,
+    marginRight: 6,
+    }),
+  woBillVaule: (fontSize, FontsFamily) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black2,
+  })
 });

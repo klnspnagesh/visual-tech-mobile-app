@@ -1,0 +1,24 @@
+diff --git a/node_modules/react-native-paper/src/components/Checkbox/CheckboxIOS.tsx b/node_modules/react-native-paper/src/components/Checkbox/CheckboxIOS.tsx
+index e5f2c1a..2940faf 100644
+--- a/node_modules/react-native-paper/src/components/Checkbox/CheckboxIOS.tsx
++++ b/node_modules/react-native-paper/src/components/Checkbox/CheckboxIOS.tsx
+@@ -73,15 +73,16 @@ const CheckboxIOS = ({
+       accessibilityState={{ disabled, checked }}
+       accessibilityLiveRegion="polite"
+       style={styles.container}
++      // style={{}}
+       testID={testID}
+       theme={theme}
+     >
+-      <View style={{ opacity }}>
++      <View style={{ borderWidth: 2, borderColor: checked ? checkedColor : '#d3d3d3', backgroundColor: checked ? checkedColor: "", borderRadius:4}}>
+         <MaterialCommunityIcon
+           allowFontScaling={false}
+           name={icon}
+-          size={24}
+-          color={checkedColor}
++          size={16}
++          color={"#fff"}
+           direction="ltr"
+         />
+       </View>

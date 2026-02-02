@@ -2454,7 +2454,7 @@ const handleZipBasedcityStateSelect = async (item) => {
         <View style={CreateWoUiStyles.mainView}>
           <Pressable
             testID='createWoBackArrow'
-            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
             <View
@@ -3043,7 +3043,9 @@ const handleZipBasedcityStateSelect = async (item) => {
 
                                 <Pressable
                                   onPress={datePickerFun}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={Boolean(activeDropdownId)}
+                                  testID='createWoDateInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custdateInputView(
                                       validationErrors.date_Err,
@@ -3128,7 +3130,9 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   onPress={() => {
                                     handleTimePickerModal();
                                   }}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={Boolean(activeDropdownId)}
+                                  testID='createWoTimeInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custtimeInputView(
                                       validationErrors.time_Err,
@@ -3691,7 +3695,9 @@ const handleZipBasedcityStateSelect = async (item) => {
 
                                 <Pressable
                                   onPress={handleAllTechnicians}
-                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}>
+                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}
+                                  testID='createWoTechnicianInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custTechNameView(
                                       validationErrors.technician_Err,
