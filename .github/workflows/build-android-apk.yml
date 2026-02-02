@@ -207,7 +207,7 @@ jobs:
 
           # Check for problematic assets
           if [ ! -f src/assets/Images/FilterIcon.png ]; then
-            echo "⚠️  Missing expected asset at src/assets/Images/FilterIcon.png"
+            echo "Missing expected asset at src/assets/Images/FilterIcon.png"
             echo "Listing src/assets tree for debugging:"
             ls -laR src/assets || true
           else
@@ -218,7 +218,7 @@ jobs:
           echo "Scanning for dynamic image requires..."
           if grep -R "require(\s*FilterImg\s*)" -n src 2>/dev/null || \
              grep -R "require(\s*.*\)" -n src/screens/communication/filters/CommunicationFilters.js 2>/dev/null | grep -E "require\(\s*FilterImg\s*\)"; then
-            echo "⚠️  Detected dynamic require(FilterImg). Consider using static imports."
+            echo "Detected dynamic require(FilterImg). Consider using static imports."
           else
             echo "✓ No problematic dynamic requires found"
           fi
