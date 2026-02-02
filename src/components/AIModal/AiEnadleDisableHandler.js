@@ -4,7 +4,7 @@ import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import Colors from '../../utils/Colors';
 import { ModalTestIds } from '../../utils/AutomationTestId';
-import { useFeatureFlags } from '../../screens/login/pinStore';
+import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
 const AiEnableDisableHandler = ({
   isConnected,
@@ -16,8 +16,7 @@ const AiEnableDisableHandler = ({
   showCloseButton = true,
   disabled 
 }) => {
-  const features = useFeatureFlags();
-  const hasCommunications = features?.data?.packageAccess?.hasCommunications;
+  const {subscribedPackages} = UseAppContext()
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
@@ -30,7 +29,7 @@ const AiEnableDisableHandler = ({
                 hitSlop={{ top: 25, bottom: 25, left: 25, right: 0}} 
             testID={ModalTestIds.multiModalAiIcon} 
             onPress={aiHandler} disabled={disabled}>
-                {hasCommunications &&
+                {subscribedPackages?.hasAI &&
                   <MoleculeIcon width={iconSizeValue} height={iconSizeValue} />
                 }
             </Pressable>
