@@ -88,8 +88,18 @@ const EquipmentLibrary = ({ route, navigation }) => {
     try {
       const manualBase64 = manual?.manual_link;
       if (manualBase64) {
-        navigation.navigate(PDFVIEW, {
-          base64Data: manualBase64,
+        const localFilePath = await storeLocalDeviceAttachments(
+          manual?.manual_name,
+          manualBase64,
+        );
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: manual?.manual_name || '',
+            filePath: localFilePath,
+            action: 'view',
+          },
         });
       } else {
         Alert.alert('Error', 'No manual link found.');
