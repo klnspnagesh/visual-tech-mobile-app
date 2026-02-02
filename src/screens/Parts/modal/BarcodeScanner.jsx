@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Modal,
@@ -6,8 +6,15 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
+  Linking,
+  Platform,
 } from 'react-native';
-import { Camera, useCameraDevice, useCodeScanner } from 'react-native-vision-camera';
+import {
+  Camera,
+  useCameraDevice,
+  useCodeScanner,
+  useCameraPermission,
+} from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import {
@@ -21,10 +28,26 @@ import { useFontSize } from '../../../components/FontSizeContext';
 const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
   const { fontSize } = useFontSize();
   const device = useCameraDevice('back');
+  const { hasPermission, requestPermission } = useCameraPermission();
   const [scannedCode, setScannedCode] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Setup native barcode scanner
+  // Request permission when modal opens
+  useEffect(() => {
+    if (visible && !hasPermission) {
+      requestPermission();
+    }
+  }, [visible, hasPermission, requestPermission]);
+
+  // Reset state when modal opens
+  useEffect(() => {
+    if (visible) {
+      setScannedCode(null);
+      setIsProcessing(false);
+    }
+  }, [visible]);
+
+  // Barcode scanner
   const codeScanner = useCodeScanner({
     codeTypes: [
       'qr',
@@ -45,7 +68,6 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
       onBarcodeScanned?.(value);
       setIsProcessing(true);
 
-      // Close modal after 1.2s
       setTimeout(() => {
         setIsProcessing(false);
         onClose?.();
@@ -53,25 +75,80 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
     },
   });
 
-  // Reset scanned code when modal opens
-  useEffect(() => {
-    if (visible) {
-      setScannedCode(null);
-      setIsProcessing(false);
-    }
-  }, [visible]);
-
-  if (!device) {
+  // ─────────────────────────────────────────────
+  // iOS Simulator guard
+  // ─────────────────────────────────────────────
+  if (
+    Platform.OS === 'ios' &&
+    device &&
+    device.isPhysicalDevice === false
+  ) {
     return (
       <Modal visible={visible} transparent>
         <View style={styles.loadingView}>
-          <ActivityIndicator size="large" color={Colors.blue7} />
-          <Text style={styles.loadingText(fontSize)}>Loading camera...</Text>
+          <Text style={styles.loadingText(fontSize)}>
+            Camera is not available on iOS Simulator.
+            Please use a real device.
+          </Text>
+
+          <TouchableOpacity
+            onPress={onClose}
+            style={{ marginTop: 20 }}>
+            <Text style={styles.secondaryButtonText(fontSize)}>
+              Close
+            </Text>
+          </TouchableOpacity>
         </View>
       </Modal>
     );
   }
 
+  // ─────────────────────────────────────────────
+  // Permission not granted
+  // ─────────────────────────────────────────────
+  if (!hasPermission) {
+    return (
+      <Modal visible={visible} transparent>
+        <View style={styles.loadingView}>
+          <Text style={styles.loadingText(fontSize)}>
+            Camera permission is required to scan barcodes
+          </Text>
+
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => Linking.openSettings()}>
+            <Text style={styles.actionButtonText(fontSize)}>
+              Open Settings
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={onClose}>
+            <Text style={styles.secondaryButtonText(fontSize)}>
+              Cancel
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+    );
+  }
+
+  // ─────────────────────────────────────────────
+  // Device not ready
+  // ─────────────────────────────────────────────
+  if (!device) {
+    return (
+      <Modal visible={visible} transparent>
+        <View style={styles.loadingView}>
+          <ActivityIndicator size="large" color={Colors.blue7} />
+          <Text style={styles.loadingText(fontSize)}>Initializing camera...</Text>
+        </View>
+      </Modal>
+    );
+  }
+
+  // ─────────────────────────────────────────────
+  // Camera UI
+  // ─────────────────────────────────────────────
   return (
     <Modal
       visible={visible}
@@ -87,12 +164,10 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
           codeScanner={scannedCode ? undefined : codeScanner} // disable after first scan
         />
 
-        {/* Close button */}
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
           <Icon name="close" size={28} color={Colors.white} />
         </TouchableOpacity>
 
-        {/* Scan area overlay */}
         <View style={styles.scanArea}>
           <View style={styles.scanFrame}>
             <View style={[styles.corner, styles.topLeft]} />
@@ -114,7 +189,6 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
           )}
         </View>
 
-        {/* Show scanned code */}
         {scannedCode && (
           <View style={styles.resultContainer}>
             <Text style={styles.resultLabel(fontSize)}>Scanned Code</Text>
@@ -140,11 +214,43 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 50,
     right: 20,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 22,
     padding: 10,
     zIndex: 10,
   },
+  loadingView: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  loadingText: fontSize => ({
+    marginTop: 14,
+    color: Colors.white,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
+  actionButton: {
+    marginTop: 22,
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+    backgroundColor: Colors.blue7,
+    borderRadius: 10,
+  },
+  actionButtonText: fontSize => ({
+    color: Colors.white,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  secondaryButtonText: fontSize => ({
+    marginTop: 18,
+    color: Colors.white,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  }),
   scanArea: {
     position: 'absolute',
     top: '30%',
@@ -157,13 +263,13 @@ const styles = StyleSheet.create({
     height: 200,
     borderWidth: 2,
     borderColor: Colors.blue7,
-    borderRadius: 10,
+    borderRadius: 12,
     position: 'relative',
   },
   corner: {
     position: 'absolute',
-    width: 30,
-    height: 30,
+    width: 28,
+    height: 28,
     borderColor: Colors.blue7,
   },
   topLeft: {
@@ -171,36 +277,37 @@ const styles = StyleSheet.create({
     left: -2,
     borderTopWidth: 4,
     borderLeftWidth: 4,
-    borderTopLeftRadius: 10,
+    borderTopLeftRadius: 12,
   },
   topRight: {
     top: -2,
     right: -2,
     borderTopWidth: 4,
     borderRightWidth: 4,
-    borderTopRightRadius: 10,
+    borderTopRightRadius: 12,
   },
   bottomLeft: {
     bottom: -2,
     left: -2,
     borderBottomWidth: 4,
     borderLeftWidth: 4,
-    borderBottomLeftRadius: 10,
+    borderBottomLeftRadius: 12,
   },
   bottomRight: {
     bottom: -2,
     right: -2,
     borderBottomWidth: 4,
     borderRightWidth: 4,
-    borderBottomRightRadius: 10,
+    borderBottomRightRadius: 12,
   },
   scanHint: fontSize => ({
-    marginTop: 20,
+    marginTop: 18,
     color: Colors.white,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    padding: 8,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     borderRadius: 8,
     textAlign: 'center',
   }),
@@ -209,31 +316,19 @@ const styles = StyleSheet.create({
     bottom: 140,
     left: 20,
     right: 20,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    padding: 15,
-    borderRadius: 10,
+    backgroundColor: 'rgba(0,0,0,0.85)',
+    padding: 16,
+    borderRadius: 12,
   },
   resultLabel: fontSize => ({
     color: Colors.white,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    marginBottom: 4,
+    marginBottom: 6,
   }),
   resultCode: fontSize => ({
     color: Colors.blue7,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  }),
-  loadingView: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.85)',
-  },
-  loadingText: fontSize => ({
-    color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    marginTop: 10,
   }),
 });
