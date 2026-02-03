@@ -925,7 +925,7 @@ const woresponse = async sono => {
         // Fetch tags and flag in parallel
 
         const [workflowtagdetails, flag] = await Promise.all([
-          gettagDetails(sono, woworkflowitem.work_order_workflow_id),
+          gettagDetails(woworkflowitem.work_order_workflow_id),
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
@@ -1098,7 +1098,7 @@ export const woFlowResponse = async (sono, workflowId) => {
 
         // Fetch tags and flag in parallel
         const [workflowtagdetails, flag] = await Promise.all([
-          gettagDetails(sono, woworkflowitem.work_order_workflow_id),
+          gettagDetails(woworkflowitem.work_order_workflow_id),
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
@@ -1319,7 +1319,6 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
           // ... (Rest of your code)
 
           const workflowtagdetails = await gettagDetails(
-            MathTruncHandler(sono),
             woworkflowitem.work_order_workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
@@ -1533,7 +1532,6 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
           // ... (Rest of your code)
 
           const workflowtagdetails = await gettagDetails(
-            workOrderID,
             woworkflowitem.work_order_workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
