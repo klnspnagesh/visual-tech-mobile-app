@@ -148,6 +148,9 @@ const PartsCatalogCard = ({
          
 
             </View>
+        {product?.data?.length === 0 ? (
+      <Text>No serial parts to add</Text>
+    ) : null}
           </View>
         </View>
 
