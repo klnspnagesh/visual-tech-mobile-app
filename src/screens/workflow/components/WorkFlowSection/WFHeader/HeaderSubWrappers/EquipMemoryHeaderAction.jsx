@@ -21,6 +21,7 @@ import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlow
 import useWorkflowDataStore from '../../../../WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore';
 import { generateUUID } from '../../../../../../services/uuidOperations';
+import {upsertTimeSheet } from '../../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 
 
 const EquipMemoryHeaderAction = ({
@@ -141,7 +142,7 @@ const EquipMemoryHeaderAction = ({
             uuid: await generateUUID(),
         };
         const changeFun = await statusChangeApi(apiBody);
-        const res = await setActiveWorkflow(changeFun?.time_sheet?.reference_id, sono);
+        const res = await upsertTimeSheet(changeFun?.timesheet);
     }, [roundTime, workFlowTimers,]);
 
 

@@ -113,6 +113,9 @@ const tabBarItemStyleMemo = React.useMemo(() => {
   };
 }, [IS_LARGE_SCREEN]);
 ;
+
+  const features = useFeatureFlags();
+  const hasPartsLabour = features?.data?.packageAccess?.hasVisualTechPartsLabour;
   return (
    <View style={styles.MainView}>
     <DynamicHeader

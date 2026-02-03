@@ -23,7 +23,6 @@ export const statusChangeApi = async inpObj => {
 
     // Read raw response
     const rawText = await response.text();
-console.log('Status Change Response api call:', rawText);
 
     // Handle no-content responses
     if (!rawText || !rawText.trim()) {
@@ -164,57 +163,6 @@ export const updateTimeSheetStatus = (workOrderId,newStatus) => {
 };
 
 
-export const setActiveWorkflow = async (
-  referenceId,
-  sono
-) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      // 1. Get the work_order_id for this reference_id
-      tx.executeSql(
-        `
-          SELECT work_order_id 
-          FROM time_sheet 
-          WHERE reference_id = ?
-          LIMIT 1
-        `,
-        [referenceId],
-        (_, { rows }) => {
-          if (rows.length === 0) {
-            reject(new Error(`No time_sheet found for reference_id ${referenceId}`));
-            return;
-          }
-
-
-          // 2. Update: this one → true, others in same work order → false
-          tx.executeSql(
-            `
-              UPDATE time_sheet
-              SET is_started_workflow = CASE 
-                WHEN reference_id = ? THEN 1
-                ELSE 0
-              END
-              WHERE work_order_id = ?
-            `,
-            [referenceId, sono],
-            (_, { rowsAffected }) => {
-              resolve(rowsAffected > 0);
-            },
-            (_, error) => {
-              reject(error);
-              return false;
-            }
-          );
-        },
-        (_, error) => {
-          console.error(error, 'flvrjkdvnjd>>>>>')
-          reject(error);
-          return false;
-        }
-      );
-    });
-  });
-};
 
 /**
  * Just reads the current status of a specific reference
