@@ -136,7 +136,7 @@ const EquipMemoryHeaderAction = ({
             workorder_id: sono,
             laborstatus: 'LINK',
             starttime: roundTime,
-            stoptime: '0000',
+            stoptime: null,
             reference_id: woWorkflowId,
             reference_type: notesTagsTypes.work_order_work_flow,
             uuid: await generateUUID(),
@@ -292,80 +292,6 @@ const EquipMemoryHeaderAction = ({
 //         return updated;
 //     });
 // };
-
-
-
-
-
-
-
-
-
-
-
-
-    // play and pause functions
-
-const handlePlay = async (workflowId) => {
-    try {
-        // Start spinner on clicked workflow
-        setSpinnerWorkflowId(workflowId);
-
-        // If another workflow is running → pause it first
-        if (activeWorkflowId && activeWorkflowId !== workflowId) {
-            await statusChangeApi({
-                workorder_id: sono,
-                laborstatus: "PAUSE",
-                starttime: roundTime,
-                reference_id: activeWorkflowId,
-                reference_type: "101",
-                uuid: "b7a1c9e2-4f3ea9e44",
-            });
-        }
-
-        // Start this workflow
-        await statusChangeApi({
-            workorder_id: sono,
-            laborstatus: "RUNNING",
-            starttime: roundTime,
-            reference_id: workflowId,
-            reference_type: "101",
-            uuid: "b7a1c9e2-4f3ea9e44",
-        });
-
-        // Set new active workflow
-        setActiveWorkflowId(workflowId);
-
-        // IMPORTANT: Spinner stays on (DO NOT remove here)
-
-    } catch (err) {
-        setSpinnerWorkflowId(null);
-    }
-};
-
-
-const handlePause = async (workflowId) => {
-    try {
-        setSpinnerWorkflowId(workflowId);
-
-        await statusChangeApi({
-            workorder_id: sono,
-            laborstatus: "PAUSE",
-            starttime: roundTime,
-            reference_id: workflowId,
-            reference_type: "101",
-            uuid: "b7a1c9e2-4f3ea9e44",
-        });
-
-        // Stop active workflow
-        setActiveWorkflowId(null);
-
-        // Stop spinner now
-        setSpinnerWorkflowId(null);
-
-    } catch (err) {
-    }
-};
 
 
 

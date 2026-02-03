@@ -155,7 +155,7 @@ const grounsdTimeSheet = useCallback(async()=>{
     // Handle status change
     const handleStatusChange = useCallback(
         async (uiStatus) => {
-                   if(uiStatus === "Work Order Status"){
+            if (uiStatus === "Work Order Status") {
                 setModalVisible(true)
                 return
             }
@@ -166,15 +166,16 @@ const grounsdTimeSheet = useCallback(async()=>{
             // Modal statuses
             if (uiStatus === "Suspend") {
                 const apiBody = {
-                    workorder_id: initialParams?.sono,
+                    workorder_id: Number(initialParams?.sono),
                     laborstatus: uiStatus === "Suspend" ? "suspend" : "link",
-                    starttime: '0000',
+                    starttime: null,
                     stoptime: rounded,
-                    reference_id: initialParams?.sono,
+                    reference_id: Number(initialParams?.sono),
                     reference_type: notesTagsTypes.work_order,
                     uuid: await generateUUID(),
                 };
                 const changeFun = await statusChangeApi(apiBody);
+                await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
                 setLoadingStatus("");
                 return;
             }
@@ -200,6 +201,23 @@ const grounsdTimeSheet = useCallback(async()=>{
                 });
             }
             if (uiStatus === "Done") {
+                SubNavigation({
+                    to: TOP_TABS_NAVIGATION,
+                    params: {
+                        sono:initialParams?.sono,
+                        interfacenumber: initialParams?.interfacenumber,
+                        custNo: initialParams?.custNo,
+                        customerName: initialParams?.customerName,
+                        customerDesc: initialParams?.customerDesc,
+                        jobStatus: initialParams?.jobStatus,
+                        cookies: initialParams?.cookies,
+                        attachment: initialParams?.attachment,
+                        woObject: initialParams?.woObject,
+                        woName: initialParams?.woName,
+                        screen: WORK_FLOW,
+                    },
+                    navigation: navigationRef.current,
+                });
                 EventRegister.emit(
                     'EventListener for work order status change',
                     apiStatus,
@@ -209,12 +227,12 @@ const grounsdTimeSheet = useCallback(async()=>{
             const rounded = getRoundedHHMM(new Date());
 
             const apiObj = {
-                workorder_id: initialParams?.sono,
+                workorder_id: Number(initialParams?.sono),
                 laborstatus: apiStatus,
-                starttime: uiStatus === "Done" ? "0000" : rounded,
-                stoptime: uiStatus === "Done" ? rounded : "0000",
-                reference_id: 0,
-                reference_type: 0,
+                starttime: uiStatus === "Done" ? null : rounded,
+                stoptime: uiStatus === "Done" ? rounded : null,
+                reference_id: Number(initialParams?.sono),
+                reference_type: notesTagsTypes.work_order,
                 uuid: await generateUUID(),
             };
 
