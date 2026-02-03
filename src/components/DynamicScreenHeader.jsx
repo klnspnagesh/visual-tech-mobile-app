@@ -188,10 +188,10 @@ const handleSerialPartdata = (partNumber, item) => {
             height={iconSizeValue}
           />
         </Pressable> : <Pressable style={styles.padding8}>
-          <ShareIcon
+          {/* <ShareIcon
             width={iconSizeValue}
             height={iconSizeValue}
-          />
+          /> */}
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
 
