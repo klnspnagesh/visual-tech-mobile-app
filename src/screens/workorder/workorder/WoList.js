@@ -425,7 +425,7 @@ const [showDots, setShowDots] = React.useState(false);
                   hitSlop={Workorderstyles.hitSlopAvatar}
                   testID='woBlueMBoard'
                     style={Workorderstyles.statusTouchableOpacity}
-                    onPress={() => setAddMemoryBoardModalVisible(true, item)}
+                    onPress={() => setAddMemoryBoardModalVisible(true)}
                        >
                     <MemoryBoardIcon
                       width={iconSizeValue}

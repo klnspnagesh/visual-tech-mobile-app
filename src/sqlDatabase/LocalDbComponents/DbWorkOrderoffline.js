@@ -60,8 +60,7 @@ async function fetchCustomerDetails(customerId) {
               const customers = [];
               for (let i = 0; i < res.rows.length; i++) {
                 customers.push(res.rows.item(i));
-              }
-
+              }              
               resolve(customers[0]);
             },
             (_, error) => {
@@ -117,7 +116,7 @@ async function fetchTagDetails(workorderId) {
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT * FROM tag WHERE work_order_id=? AND sponsor_id=?',
+            'SELECT * FROM tag WHERE reference_id=? AND sponsor_id=?',
             [MathTruncHandler(workorderId), loggedInSponsor],
             async (_, res) => {
               const tags = [];

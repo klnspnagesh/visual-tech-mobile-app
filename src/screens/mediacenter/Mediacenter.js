@@ -44,7 +44,8 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
- 
+import { ActivityIndicator } from 'react-native-paper';
+
 const Mediacenter = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const isFocused = useIsFocused();
@@ -221,8 +222,9 @@ const Mediacenter = ({ route, navigation }) => {
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
- 
-      <ScrollView
+
+     {loading ? <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><ActivityIndicator size={'small'}/></View>:
+   <ScrollView
         keyboardShouldPersistTaps="always"
         refreshControl={
           <RefreshControl
@@ -230,6 +232,8 @@ const Mediacenter = ({ route, navigation }) => {
             onRefresh={onMediaCenterRefresh}
           />
         }>
+          
+
         <Collapse
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
@@ -248,7 +252,6 @@ const Mediacenter = ({ route, navigation }) => {
           </CollapseHeader>
  
           <CollapseBody>
-
             {memoryBoardNote?.length > 0 ? (
               <View style={{ flex: 1, alignItems: 'center' }}>
                 {memoryBoardNote?.map((item, index) => (
@@ -276,6 +279,7 @@ const Mediacenter = ({ route, navigation }) => {
  
         <View style={MediacenterStyles.bottomLineTop} />
       </ScrollView>
+          }
       {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

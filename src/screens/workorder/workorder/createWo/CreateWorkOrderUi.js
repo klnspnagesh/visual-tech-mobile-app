@@ -2607,6 +2607,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                       customerInputHeights,
                                       orientation,
                                     ),
+                                    { height:"auto"},
                                     styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit')
                                     ]}>
                                     <View
