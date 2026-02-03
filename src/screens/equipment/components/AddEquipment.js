@@ -264,9 +264,8 @@ const AddEquipment = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           `SELECT * FROM tag WHERE reference_id = ? 
-            AND reference_type = ${notesTagsTypes.equipment}
-            AND work_order_id = ?`,
-          [EquipmentId, route?.params?.sono],
+            AND reference_type = ${notesTagsTypes.equipment}`,
+          [EquipmentId],
           (tx, selectResults) => {
             if (selectResults?.rows?.length > 0) {
               let items = [];
