@@ -112,8 +112,10 @@ const AuthStack = ({route, routeCallBack}) => {
   }, []);
 
   const PassCodeChecking = async () => {
+    if((await AsyncStorage.getAllKeys()).length > 1) {
     const storeddPassCode = await getPassCodePin();
     setstoredPassCode(storeddPassCode);
+    }
   };
   return (
     <Stack.Navigator>

@@ -26,7 +26,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     const [partsDeleteModal, setPartsDeleteModal] = useState(false);
     const [deleteLoading, setDeleteLoading] = useState(false);
     const [deleteItem, setDeleteItem] = useState({});
-    const [toggleSerialsParts, setToggleSerialParts] = useState(true)
+    const [toggleSerialsParts, setToggleSerialParts] = useState(false)
 
 
     const { cartCounter, setCartCounter, setPartSerialChecksApiData } = useTabData();
@@ -178,12 +178,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     };
 
     const handleBarcodeScan = (product) => {
-        handleCloseScanner(true);
+        setBarcodeScannerVisible(true);
         setScannedSerialPart(product);
     }
 
     const handleBarcodeScanned = (barcode) => {
-        handleCloseScanner(false);
+        setBarcodeScannerVisible(false);
         const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
             
@@ -192,8 +192,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     }
 
 
-    const handleCloseScanner = (isOpen = false) => {
-        setBarcodeScannerVisible(isOpen);
+    const handleCloseScanner = () => {
+        setBarcodeScannerVisible(false);
     };
 
     const onDeletePress = (item) => {
@@ -221,8 +221,10 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
             });
     }
 
-    const onToggleSerialParts = () => {
+    const onToggleSerialParts = (data) => {
+        if(data?.length > 0) {
         setToggleSerialParts(!toggleSerialsParts)
+        }
     }
 
     return (
@@ -245,7 +247,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
                         handleBarcodeScan={handleBarcodeScan}
                         onDeletePress={onDeletePress}
                         navigateToPartsDetails={navigateToPartsDetails}
-                        onToggleSerialParts={onToggleSerialParts}
+                        onToggleSerialParts={()=>onToggleSerialParts(section?.data)}
                         toggleSerialsParts={toggleSerialsParts}
                         screenName={screenName}
                     />
