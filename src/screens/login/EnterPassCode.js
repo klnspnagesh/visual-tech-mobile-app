@@ -146,7 +146,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-           await getbackgroundDBdata();
+            getbackgroundDBdata();
             routeCallBack(true, state);
             handleIsFromPinManager(false);
             setValue('');

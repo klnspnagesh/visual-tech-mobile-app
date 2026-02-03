@@ -194,9 +194,9 @@ export const findByRecordeRcentViewExists = async (
            AND sponsor_id = ?`,
           [
             viewType,
-            String(referenceId),
+            MathTruncHandler(referenceId),
             referenceType,
-            String(workorderId),
+            MathTruncHandler(workorderId),
             loggedInSponsor,
           ],
           (_, results) => {

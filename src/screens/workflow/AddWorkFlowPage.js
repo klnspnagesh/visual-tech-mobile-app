@@ -144,6 +144,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
+  const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
 
   const isConnected = useIsConnected();
@@ -1108,6 +1109,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             placeholderTextColor={!hasWorkOrderId ? Colors.TXTINPT : undefined}
             value={item?.note}
             onChangeText={onNoteChange}
+            onFocus={()=> isAnyInputFocused.current = true}
           />
         </View>
       </View>
@@ -1292,6 +1294,7 @@ const handleBackButton = () => {
         style={{marginBottom:16}}
         contentContainerStyle={{paddingBottom: WINDOWHEIGHT * 0.06 }}
         onContentSizeChange={(contentWidth, contentHeight) => {
+            if(isAnyInputFocused.current) return;
               scrollToBottomRef?.current?.scrollToOffset({
               offset: contentHeight + WINDOWHEIGHT * 0.06,
               animated: true,
