@@ -30,6 +30,7 @@ import db from "../../sqlDatabase/SqliteMainDb";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
+import { EventRegister } from "react-native-event-listeners";
 
 
 
@@ -139,7 +140,7 @@ const grounsdTimeSheet = useCallback(async()=>{
 
     } catch (error) {
     }
-},[initialParams?.sono,getAssignmentStatus])
+},[initialParams?.sono, getAssignmentStatus])
     // Memoize visible list
     const listToShow = useMemo(() => {
         if (!current) return EMPTY;
@@ -158,7 +159,7 @@ const grounsdTimeSheet = useCallback(async()=>{
                 setModalVisible(true)
                 return
             }
-            setCurrent(uiStatus);
+            setCurrent(uiStatus === "Resume" ? "Started" : uiStatus);
             setLoadingStatus(uiStatus);
 
             const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
@@ -197,6 +198,12 @@ const grounsdTimeSheet = useCallback(async()=>{
                     },
                     navigation: navigationRef.current,
                 });
+            }
+            if (uiStatus === "Done") {
+                EventRegister.emit(
+                    'EventListener for work order status change',
+                    apiStatus,
+                );
             }
 
             const rounded = getRoundedHHMM(new Date());

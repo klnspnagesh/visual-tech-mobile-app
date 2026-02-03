@@ -121,7 +121,7 @@ const EquipMemoryHeaderAction = ({
             else if (key === prevRunningKey) {
                 updated[key] = {
                     ...item,
-                    state: "pause",
+                    state: "start",
                     endTime: roundTime,
                 };
             }

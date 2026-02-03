@@ -2,12 +2,8 @@ import db from '../SqliteMainDb';
 import { getTimeSheetService } from '../../services/StatusChangeService';
 
 export const localdbTimeSheet = async (woId) => {
-  console.log('entered', woId)
   // Alert.alert('entered')
   const allRecords = await getTimeSheetService(woId);
-  console.log(allRecords, 'allRecordsallRecords')
-
-
   //  if (!allRecords) return;
 
   try {
