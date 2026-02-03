@@ -90,9 +90,9 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [isChecked, setIsChecked] =useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
-  const state = UseAppContext();
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,handleEnabledTraining,setUserDetails, handleCommunicationTab, handlePartsTab } =
-    state;
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,
+    handleEnabledTraining,setUserDetails, handleCommunicationTab, handlePartsTab, handleSubscribedPackages } =
+    UseAppContext();
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
   EsLintIssues &&
@@ -330,6 +330,7 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
         uuidNo,
         traningCheck
       );
+      handleSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
       if (internetConnection) {
         await onlineLoginHandler(res);

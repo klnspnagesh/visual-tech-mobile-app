@@ -37,7 +37,7 @@ export const LoginValidation = async (username, password, companyId,uuidNo, tran
       
      await Keychain.setGenericPassword(
   'feature_flags',
-  JSON.stringify(res),
+  JSON.stringify(res?.data?.packageAccess),
   {
     service: FEATURE_FLAGS_SERVICE,
     accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,

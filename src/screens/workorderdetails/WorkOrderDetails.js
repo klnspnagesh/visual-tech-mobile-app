@@ -104,9 +104,7 @@ import ContactDeleteModal from './modals/ContactDeleteModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
-import { removeFeatureFlags, useFeatureFlags } from '../login/pinStore';
-import { navigate } from '../../navigation/NavigationRef';
-import LaborTimeSheet from '../Labors/LaborTimeSheet';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -537,8 +535,7 @@ const handleContactData = (res) => {
     };
   }, []);
 
- const features = useFeatureFlags();
-const hasCommunications = features?.data?.packageAccess?.hasCommunications;
+  const {subscribedPackages} = UseAppContext()
   const checkAndUpdateData = useCallback(async () => {
 
     const tabFlag = await getFlagForTabRender();
@@ -1134,7 +1131,7 @@ const CONTACT_SIZE = { avatar: 30 };
                         </View>
                       </Pressable>
 
-                      {hasCommunications && WoData?.WorkOrderDetails?.Customer?.phone && (
+                      {subscribedPackages?.hasCommunications && WoData?.WorkOrderDetails?.Customer?.phone && (
                         <Pressable
                           onPress={phoneLink}
                            hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
@@ -1147,7 +1144,7 @@ const CONTACT_SIZE = { avatar: 30 };
                           </View>
                         </Pressable>
                       )}
-                      {hasCommunications && (
+                      {subscribedPackages?.hasCommunications && (
                         <Pressable
                           onPress={navigateToCommuncation}
                           style={{ marginRight: 8 }}>
@@ -1794,7 +1791,7 @@ const CONTACT_SIZE = { avatar: 30 };
 
             </CollapseBody>
           </Collapse>
-        {hasCommunications !== false && (
+        {subscribedPackages?.hasCommunications !== false && (
             <Collapse
               isExpanded={!CommunicationsExpanded}
               onToggle={toggleCommunicationExpand}>

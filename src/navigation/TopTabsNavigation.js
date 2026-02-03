@@ -76,7 +76,7 @@ const LibraryComponent = ({ route, navigation }) => {
 
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
-  const {isPartsEnable} = UseAppContext()
+  const {subscribedPackages} = UseAppContext()
   const iconSizeValue = increaseIconSize(20, iconSize);
   const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle };
   const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
@@ -112,10 +112,7 @@ const tabBarItemStyleMemo = React.useMemo(() => {
     labelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
   };
 }, [IS_LARGE_SCREEN]);
-
-
-const features = useFeatureFlags();
-  const hasPartsLabour = features?.data?.packageAccess?.hasVisualTechPartsLabour;
+;
   return (
    <View style={styles.MainView}>
     <DynamicHeader

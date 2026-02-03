@@ -113,8 +113,8 @@ const Mediacenter = ({ route, navigation }) => {
  
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ? AND view_type = ?',
-          [String(MathTruncHandler(user_id)), loggedInSponsor,10],
+          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ? ORDER BY created_date DESC LIMIT 5',
+          [String(MathTruncHandler(user_id)), loggedInSponsor, 10],
           async (_, results) => {
             try {
                 let memoryNoteData = [];
@@ -124,6 +124,7 @@ const Mediacenter = ({ route, navigation }) => {
                 setLoading(true);
  
                 const filteredData = memoryNoteData;
+
                 let res = await fetchSingeResultSet(filteredData);
                 setmemoryBoardNote(res);
                 setLoading(false);
@@ -247,6 +248,7 @@ const Mediacenter = ({ route, navigation }) => {
           </CollapseHeader>
  
           <CollapseBody>
+
             {memoryBoardNote?.length > 0 ? (
               <View style={{ flex: 1, alignItems: 'center' }}>
                 {memoryBoardNote?.map((item, index) => (

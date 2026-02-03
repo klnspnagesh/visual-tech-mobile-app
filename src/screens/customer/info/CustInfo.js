@@ -73,7 +73,7 @@ import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
-import { useFeatureFlags } from '../../login/pinStore';
+import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
@@ -675,8 +675,7 @@ const navigateToCommuncation = () => {
           },
         })
   }
-  const features = useFeatureFlags();
-  const hasCommunications = features?.data?.packageAccess?.hasCommunications;
+ const {subscribedPackages} = UseAppContext()
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -733,7 +732,7 @@ const navigateToCommuncation = () => {
                             </View>
                           </Pressable>
 
-                        {hasCommunications && (
+                        {subscribedPackages?.hasCommunications && (
                           <Pressable
                            onPress={() => phoneLink(customerData?.[0]?.telephone)}
                                hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}
@@ -749,7 +748,7 @@ const navigateToCommuncation = () => {
                             </View>
                           </Pressable>
                         )}
-                        {hasCommunications && (
+                        {subscribedPackages?.hasCommunications && (
                           <Pressable style={{ marginRight: 3 }}
                            onPress={navigateToCommuncation}
                              hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
