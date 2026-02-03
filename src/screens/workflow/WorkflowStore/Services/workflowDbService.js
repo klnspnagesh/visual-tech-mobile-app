@@ -174,7 +174,7 @@ export const fetchNormalizedWorkflows = async (sono) => {
         // 4. Tags + memory-board flag
         // -----------------------------------------------------------------
         const [workflowtagdetails, flag] = await Promise.all([
-          gettagDetails(sono, wfId),
+          gettagDetails(wfId),
           findByRecordeRcentViewExists(
             10,
             wfId,
@@ -462,7 +462,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
     // STEP 6: Tags + memory board
     // -----------------------------------------------------------------------
     const [workflowtagdetails, flag] = await Promise.all([
-      gettagDetails(sono, wfId),
+      gettagDetails(wfId),
       findByRecordeRcentViewExists(
         10,
         wfId,
@@ -548,7 +548,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
         const workflow_parse = safeParse(woworkflowitem.attribute, [{}])[0] || {};
         const [woEquipment, workflowtagdetails, flag] = await Promise.all([
           fetchWOEquipmentDetails(wfId),
-          gettagDetails(workOrderID, wfId),
+          gettagDetails(wfId),
           findByRecordeRcentViewExists(10, wfId, notesTagsTypes.work_order_work_flow, workOrderID),
         ]);
 
@@ -760,7 +760,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
 
         const [equipment, tagDetails, recentViewFlag] = await Promise.all([
           fetchWOEquipmentDetails(wfId),
-          gettagDetails(workOrderID, wfId),
+          gettagDetails(wfId),
           findByRecordeRcentViewExists(
             10,
             wfId,
