@@ -223,8 +223,8 @@ const Mediacenter = ({ route, navigation }) => {
         navigation={navigation}
       />
 
-     {loading && <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><ActivityIndicator size={'small'}/></View>}
-     { !loading && <ScrollView
+     {loading ? <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><ActivityIndicator size={'small'}/></View>:
+   <ScrollView
         keyboardShouldPersistTaps="always"
         refreshControl={
           <RefreshControl
