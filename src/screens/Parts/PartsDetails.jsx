@@ -89,7 +89,7 @@ const PartsDetails = ({ navigation, route }) => {
         </View>
  
         {/* MANUALS */}
-        <View style={styles.section}>
+        {/* <View style={styles.section}>
           <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
             Product Detail Manual(s)
           </Text>
@@ -97,7 +97,7 @@ const PartsDetails = ({ navigation, route }) => {
  
         <View style={styles.manualThumbNailContainer}>
           <Text style={styles.manualTextStyle}>No Manuals Found</Text>
-        </View>
+        </View> */}
       </ScrollView>
     </View>
   );
