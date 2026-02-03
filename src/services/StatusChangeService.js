@@ -34,7 +34,6 @@ export const statusChangeApi = async inpObj => {
 
     // Handle HTTP errors
     if (!response.ok) {
-      console.error('Add part failed:', response.status, rawText);
       return {
         success: false,
         message: rawText,
@@ -45,14 +44,12 @@ export const statusChangeApi = async inpObj => {
     try {
       return JSON.parse(rawText);
     } catch (parseError) {
-      console.error('Invalid JSON:', rawText);
       return {
         success: false,
         message: 'Invalid server response',
       };
     }
   } catch (error) {
-    console.error('STATUS crashed:', error);
     return {
       success: false,
       message: 'Network or unexpected error',
@@ -115,34 +112,6 @@ export const fetchLabourTimeSheetFromdb = async (sono) => {
 };
 
 
-
-// export const updateTimeSheetStatus = async ({
-//   work_order_timesheet_id,
-//   end_time,
-//   status,
-// }) => {
-//   console.log(work_order_timesheet_id, end_time, status, 'updateTimeSheetStatusparams?????????')
-//   return new Promise((resolve, reject) => {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         `UPDATE time_sheet
-//          SET end_time = ?,
-//              status = ?
-//          WHERE work_order_timesheet_id = ?`,
-//         [end_time, status, work_order_timesheet_id],
-//         (_, result) => {
-//           resolve(result.rowsAffected);
-//         },
-//         (_, error) => {
-//           reject(error);
-//           return false;
-//         }
-//       );
-//     });
-//   });
-// };
-
-
 export const updateTimeSheetStatus = (workOrderId,newStatus) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -164,9 +133,7 @@ export const updateTimeSheetStatus = (workOrderId,newStatus) => {
 
 
 
-/**
- * Just reads the current status of a specific reference
- */
+
 export const getStartedWorkflowsByWorkOrderId = async (work_order_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -194,8 +161,6 @@ export const getStartedWorkflowsByWorkOrderId = async (work_order_id) => {
     });
   });
 };
-
-
 
 
 export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus) => {
@@ -274,5 +239,76 @@ export const getTimeSheetAync = async () => {
     throw error;
   }
 };
+
+
+export const updateTimeSheetasync = async (inputObj) => {
+  const network = await InternetConnectionCheck();
+  try {
+
+    const requestUrl = Environment.middleWareUrl + '/Maintenance/update/timesheet';
+    if (network) {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      };
+      const response = await fetch(requestUrl, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(inputObj),
+      });
+
+      const responseData = await response.json();
+      return responseData
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const updateStartEndTimeinLocalDb = (obj) => {
+  return new Promise((resolve, reject) => {
+    const newStartTime = obj?.start_time;
+    const newEndTime = obj?.end_time;
+    const timeSheetId = obj?.work_order_timesheet_id;
+
+    db.transaction((tx) => {
+      tx.executeSql(
+        `UPDATE time_sheet
+         SET start_time = ?, end_time = ?
+         WHERE work_order_timesheet_id = ?`,
+        [newStartTime, newEndTime, timeSheetId],
+        (_, result) => {
+          resolve(result);
+        },
+        (_, error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
+export const getUpdatedDataTime = (obj) => {
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        `select * from time_sheet
+         WHERE work_order_timesheet_id = ?`,
+        [obj],
+        (_, result) => {
+          resolve(result.rows.item(0));
+        },
+        (_, error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
 
 

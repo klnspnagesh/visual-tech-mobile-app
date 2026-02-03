@@ -1167,6 +1167,7 @@ export const CustomerSearchOptions = [
     DEPARTED: "Departure",
     UNDOTRAVEL: "Undo Travel",
     LINK: 'Started',   
+    RESUME:"Resume"
 };
 
 
@@ -1182,7 +1183,6 @@ export const STATUS_MAP = {
     "To Do": "NOTIFY",
     "Resume":'STARTED',
     "Work Order Status":"Work Order Status"
-
 };
 
 

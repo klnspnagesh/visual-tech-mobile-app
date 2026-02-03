@@ -12,7 +12,6 @@ import {
     TouchableOpacity,
     StyleSheet,
     ActivityIndicator,
-    Alert,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import WoStatusUpdateModal from "../../screens/workflow/WorkFlowModals/WoStatusUpdateModal";
@@ -21,16 +20,12 @@ import {
     fetchLabourTimeSheetFromdb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
-    updateTimeSheetStatus,
-    upsertTimeSheetStatus
 } from "../../services/StatusChangeService";
 import { SubNavigation } from "../../navigation/SubNavigation";
 import { BACKEND_TO_UI, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
-import db from "../../sqlDatabase/SqliteMainDb";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
-import { EventRegister } from "react-native-event-listeners";
 
 
 
@@ -51,7 +46,7 @@ const getRoundedHHMM = (date) => {
 const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
-
+{console.log(label,'labellabel',active)}
         return (
             <TouchableOpacity
                 disabled={loading}
@@ -90,7 +85,6 @@ const StatusButton = memo(
 
 
 function StatusComponent({navigation,initialParams }) {
-    //if stuatus === suspend. end time send
     const [current, setCurrent] = useState("");
     const [modalVisible, setModalVisible] = useState(false);
     const [loadingStatus, setLoadingStatus] = useState("");
@@ -106,11 +100,9 @@ function StatusComponent({navigation,initialParams }) {
     const getAssignmentStatus = useCallback(async () => {
         try {
             const dbStatus = await fetchAssignmentStatusFromdb(initialParams?.sono);
-
+            console.log(dbStatus, 'dbStatus>>>>')
             const uiStatus =
                 BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
-
-
             setCurrent(uiStatus);
         } catch (error) {
         }
@@ -140,7 +132,7 @@ const grounsdTimeSheet = useCallback(async()=>{
 
     } catch (error) {
     }
-},[initialParams?.sono, getAssignmentStatus])
+},[initialParams?.sono,getAssignmentStatus])
     // Memoize visible list
     const listToShow = useMemo(() => {
         if (!current) return EMPTY;
@@ -150,10 +142,11 @@ const grounsdTimeSheet = useCallback(async()=>{
         return STATUS_FLOW[current] || EMPTY;
     }, [current]);
 
+ const rounded = getRoundedHHMM(new Date());
 
 
     // Handle status change
-    const handleStatusChange = useCallback(
+   const handleStatusChange = useCallback(
         async (uiStatus) => {
             if (uiStatus === "Work Order Status") {
                 setModalVisible(true)
@@ -161,7 +154,7 @@ const grounsdTimeSheet = useCallback(async()=>{
             }
             setCurrent(uiStatus === "Resume" ? "Started" : uiStatus);
             setLoadingStatus(uiStatus);
-
+ 
             const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
             // Modal statuses
             if (uiStatus === "Suspend") {
@@ -176,10 +169,11 @@ const grounsdTimeSheet = useCallback(async()=>{
                 };
                 const changeFun = await statusChangeApi(apiBody);
                 await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+                console.log(changeFun, 'envgvsgg>>>>>>')
                 setLoadingStatus("");
                 return;
             }
-
+ 
             // Navigation for Started
             if (uiStatus === "Started") {
                 SubNavigation({
@@ -223,9 +217,9 @@ const grounsdTimeSheet = useCallback(async()=>{
                     apiStatus,
                 );
             }
-
+ 
             const rounded = getRoundedHHMM(new Date());
-
+ 
             const apiObj = {
                 workorder_id: Number(initialParams?.sono),
                 laborstatus: apiStatus,
@@ -235,9 +229,11 @@ const grounsdTimeSheet = useCallback(async()=>{
                 reference_type: notesTagsTypes.work_order,
                 uuid: await generateUUID(),
             };
-
+ 
             try {
+                console.log(apiObj, 'knvnvnjv>>>>>>', uiStatus)
                 const changeFun = await statusChangeApi(apiObj);
+                console.log(changeFun, 'jkfjdjkvdjvvdszv>>>>>>??????')
                 await updateStatusForWorkOrderAndAssignment(
                     initialParams?.sono,
                     changeFun?.workorderstatus,
@@ -253,10 +249,11 @@ const grounsdTimeSheet = useCallback(async()=>{
     );
 
 
+
     const handleNewStatusPush = () => {
         setModalVisible(false)
     }
- 
+ console.log(listToShow, current, 'asjfcjdafcnd>>>>>>')
     return (
         <>
             <View style={styles.container}>
