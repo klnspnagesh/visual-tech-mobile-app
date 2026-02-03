@@ -376,7 +376,7 @@ useEffect(() => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              {(preview?.reference_type === notesTagsTypes['work_order'] || preview.type === 'WORKORDER') && (
+              {(preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER') && (
                 <View
                   style={{
                     backgroundColor: 'white',
