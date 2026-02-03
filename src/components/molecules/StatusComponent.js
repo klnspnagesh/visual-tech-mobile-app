@@ -46,10 +46,9 @@ const getRoundedHHMM = (date) => {
 const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
-{console.log(label,'labellabel',active)}
         return (
             <TouchableOpacity
-                disabled={loading}
+                disabled={active || loading}
                 style={[
                     styles.tab,
                     active && styles.activeTab,
@@ -100,7 +99,6 @@ function StatusComponent({navigation,initialParams }) {
     const getAssignmentStatus = useCallback(async () => {
         try {
             const dbStatus = await fetchAssignmentStatusFromdb(initialParams?.sono);
-            console.log(dbStatus, 'dbStatus>>>>')
             const uiStatus =
                 BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
             setCurrent(uiStatus);
@@ -169,7 +167,6 @@ const grounsdTimeSheet = useCallback(async()=>{
                 };
                 const changeFun = await statusChangeApi(apiBody);
                 await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
-                console.log(changeFun, 'envgvsgg>>>>>>')
                 setLoadingStatus("");
                 return;
             }
@@ -231,9 +228,7 @@ const grounsdTimeSheet = useCallback(async()=>{
             };
  
             try {
-                console.log(apiObj, 'knvnvnjv>>>>>>', uiStatus)
                 const changeFun = await statusChangeApi(apiObj);
-                console.log(changeFun, 'jkfjdjkvdjvvdszv>>>>>>??????')
                 await updateStatusForWorkOrderAndAssignment(
                     initialParams?.sono,
                     changeFun?.workorderstatus,
@@ -253,7 +248,6 @@ const grounsdTimeSheet = useCallback(async()=>{
     const handleNewStatusPush = () => {
         setModalVisible(false)
     }
- console.log(listToShow, current, 'asjfcjdafcnd>>>>>>')
     return (
         <>
             <View style={styles.container}>
