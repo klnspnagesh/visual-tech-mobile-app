@@ -55,6 +55,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
+  const storedPackages = useFeatureFlags();
 
   const [value, setValue] = useState('');
   const [attempts, setAttempts] = useState(0);
@@ -135,7 +136,6 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
 
     try {
       const storedPassCode = await getPassCodePin(); // Keychain
-      const storedPackages = await useFeatureFlags();
       handleSubscribedPackages(storedPackages)
       const correct = storedPassCode && next === storedPassCode;
 
