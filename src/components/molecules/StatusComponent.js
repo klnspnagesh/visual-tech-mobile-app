@@ -22,24 +22,32 @@ import {
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
 import { SubNavigation } from "../../navigation/SubNavigation";
-import { BACKEND_TO_UI, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
+import { BACKEND_TO_UI, BOTTOM_TAB_NAVIGATION, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
+import Strings from "../../utils/Strings";
 
 
 
 const EMPTY = [];
 
+// const getRoundedHHMM = (date) => {
+//     let hours = date.getHours();
+//     let minutes = date.getMinutes();
+//     let rounded = Math.ceil(minutes / 5) * 5;
+//     if (rounded === 60) {
+//         rounded = 0;
+//         hours = (hours + 1) % 24;
+//     }
+//     return `${String(hours).padStart(2, "0")}${String(rounded).padStart(2, "0")}`;
+// };
+
 const getRoundedHHMM = (date) => {
-    let hours = date.getHours();
-    let minutes = date.getMinutes();
-    let rounded = Math.ceil(minutes / 5) * 5;
-    if (rounded === 60) {
-        rounded = 0;
-        hours = (hours + 1) % 24;
-    }
-    return `${String(hours).padStart(2, "0")}${String(rounded).padStart(2, "0")}`;
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+
+  return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
 };
 
 
@@ -130,7 +138,7 @@ const grounsdTimeSheet = useCallback(async()=>{
 
     } catch (error) {
     }
-},[initialParams?.sono,getAssignmentStatus])
+},[initialParams?.sono])
     // Memoize visible list
     const listToShow = useMemo(() => {
         if (!current) return EMPTY;
@@ -140,7 +148,6 @@ const grounsdTimeSheet = useCallback(async()=>{
         return STATUS_FLOW[current] || EMPTY;
     }, [current]);
 
- const rounded = getRoundedHHMM(new Date());
 
 
     // Handle status change
@@ -150,6 +157,9 @@ const grounsdTimeSheet = useCallback(async()=>{
                 setModalVisible(true)
                 return
             }
+
+        const rounded = getRoundedHHMM(new Date());
+
             setCurrent(uiStatus === "Resume" ? "Started" : uiStatus);
             setLoadingStatus(uiStatus);
  
@@ -167,6 +177,13 @@ const grounsdTimeSheet = useCallback(async()=>{
                 };
                 const changeFun = await statusChangeApi(apiBody);
                 await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+                SubNavigation({
+                    to: BOTTOM_TAB_NAVIGATION,
+                    params: {
+                        screen: Strings.WORKORDERS,
+                    },
+                    navigation: navigation,
+                });
                 setLoadingStatus("");
                 return;
             }
@@ -215,7 +232,6 @@ const grounsdTimeSheet = useCallback(async()=>{
                 );
             }
  
-            const rounded = getRoundedHHMM(new Date());
  
             const apiObj = {
                 workorder_id: Number(initialParams?.sono),

@@ -52,7 +52,7 @@
       "CREATE TABLE IF NOT EXISTS tag_maintenance (tag_maintenance_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INT NOT NULL, tag_data VARCHAR(250), created_by INT, modified_by INT, created_date TEXT DEFAULT CURRENT_TIMESTAMP, modified_date TEXT, color VARCHAR(20));",
 
 
-  "CREATE TABLE IF NOT EXISTS time_sheet(work_order_timesheet_id INTEGER PRIMARY KEY AUTOINCREMENT,work_order_id INTEGER,sponsor_id INTEGER, start_time TIMESTAMP, end_time TIMESTAMP, created_date TIMESTAMP, manual_start_time TIMESTAMP, manual_end_time TIMESTAMP, status VARCHAR(50), interface_number VARCHAR(50), technician_code VARCHAR(50), reference_id INTEGER, reference_type INTEGER, is_started_workflow BOOLEAN)"
+  "CREATE TABLE IF NOT EXISTS time_sheet(work_order_timesheet_id INTEGER PRIMARY KEY AUTOINCREMENT,work_order_id INTEGER,sponsor_id INTEGER, start_time TIMESTAMP, end_time TIMESTAMP, created_date TIMESTAMP, manual_start_time TIMESTAMP, manual_end_time TIMESTAMP, status VARCHAR(50), interface_number VARCHAR(50), technician_code VARCHAR(50), reference_id INTEGER, reference_type INTEGER, is_started_workflow BOOLEAN, uuid_id VARCHAR(200))"
  
   ]
 }

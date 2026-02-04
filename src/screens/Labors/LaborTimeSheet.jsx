@@ -35,11 +35,11 @@ const Row = memo(
     return (
       <View style={styles.row}>
         {/* WO Number */}
-        <View style={styles.colWO(orientation)}>
+        {/* <View style={styles.colWO(orientation)}>
           <Text style={styles.woText}>
             {item?.work_order_interface_number || item?.work_order_id}
           </Text>
-        </View>
+        </View> */}
 
         {/* Status */}
         <View style={styles.colActivity(orientation)}>
@@ -104,7 +104,6 @@ export default function LaborTimeSheet({ route, navigation }) {
     try {
       setLoading(true);
       const res = await fetchLabourTimeSheetFromdb(sono);
-      console.log(res,'akjshdjkash')
       setData(res || []);
     } finally {
       setLoading(false);
@@ -256,7 +255,7 @@ const calculateTotalHours = useCallback(() => {
       <View style={[styles.tableWrapper, { flex: 1 }]}>
         {data.length > 0 && (
           <View style={styles.headerRow}>
-            <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text>
+            {/* <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text> */}
             <Text style={[styles.headerText, { flex: 2.5 }]}>
               Assignment Status
             </Text>
