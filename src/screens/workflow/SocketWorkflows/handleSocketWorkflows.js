@@ -22,6 +22,8 @@ export async function processSocketWorkOrderData({
   customerId,
   additionalContacts,
   setAdditionalContacts,
+  workorderAttachments,
+  setWorkorderAttachments,
 }) {
 const workflows = useWorkflowDataStore.getState().workflows;
 const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflows;
@@ -99,7 +101,9 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
           sono,
           setServiceOrderNotes,
           setWorkOrderList,
-          setworkodrDetailsTags
+          setworkodrDetailsTags,
+          workorderAttachments,
+          setWorkorderAttachments,
         );
       } 
 
@@ -258,7 +262,9 @@ async function handleWorkOrderOperation(
   sono,
   setServiceOrderNotes,
   setWorkOrderList,
-  setworkodrDetailsTags
+  setworkodrDetailsTags,
+  workorderAttachments,
+  setWorkorderAttachments,
 ) {
   const updateStep = useWorkflowDataStore.getState().updateStep;
   const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
@@ -421,6 +427,7 @@ async function handleWorkOrderOperation(
     record1?.tableName === 'attachment'
   ) {
     const refId = record1?.objects[0]?.reference_id;
+    const refType = record1?.objects[0]?.reference_type;
     const newAttachment = record1?.objects[0];
 
     const attachSocket = await getAttachmentDetailsByFilename(
@@ -428,7 +435,12 @@ async function handleWorkOrderOperation(
       '',
       newAttachment.reference_id,
       newAttachment.filename,
+      refType,
     );
+
+    if(record1?.work_order_id == sono) {
+      setWorkorderAttachments([...workorderAttachments, attachSocket[0]])
+    }
 
     updateStep(refId, step => {
       const existing = Array.isArray(step.attachment_list)
@@ -486,6 +498,7 @@ async function handleWorkOrderOperation(
         '',
         newAttachment.reference_id,
         newAttachment.filename,
+        notesTagsTypes.work_order_step,
       );
       updateStep(refId, step => {
         const existing = Array.isArray(step.attachment_list)

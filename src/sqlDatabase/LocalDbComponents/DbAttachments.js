@@ -294,6 +294,7 @@ export const getAttachmentDetailsByFilename = async (
   work_order_workflow_id,
   work_order_step_id,
   file_name,
+  refType,
 ) => {
   return new Promise((resolve, reject) => {
     try {
@@ -304,7 +305,7 @@ export const getAttachmentDetailsByFilename = async (
           selectAttachmentByfileName,
           [
             Number(work_order_id),
-            notesTagsTypes.work_order_step,
+            refType,
             Number(work_order_step_id),
             file_name,
           ],
