@@ -62,6 +62,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const isFocused = useIsFocused();
+  const {workorderAttachments, setWorkorderAttachments} = useTabData();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -78,7 +79,6 @@ const Library = ({ route, navigation }) => {
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
-  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
@@ -190,14 +190,14 @@ const showWorkOrderMediaHandle = () => {
         cat?.includes(APPLICATIONSLASH)
         );
     });
-    setGalleryAttachments(galleryAttach);
+    setWorkorderAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);
   }, [route?.params?.sono]);
 
   React.useEffect(() => {
     getPreviousWorkorders();
-  }, [getPreviousWorkorders, isFocused]);
+  }, [getPreviousWorkorders]);
 
 
   function chunkArray(arr, size) {
@@ -223,13 +223,13 @@ const showWorkOrderMediaHandle = () => {
       setImageModalVisible(true);
       setImageindex(index);
       SetWoImage(it);
-      setGalleryAttachments(galleryAttachments);
+      setWorkorderAttachments(workorderAttachments);
     }
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(galleryAttachments[activeIndex]);
+    SetWoImage(workorderAttachments[activeIndex]);
   };
 
   React.useEffect(() => {
@@ -238,7 +238,7 @@ const showWorkOrderMediaHandle = () => {
       inpObj => {
         if (!inpObj?.file_type?.includes('application')) {
           // For gallery attachments
-          setGalleryAttachments(prevState => {
+          setWorkorderAttachments(prevState => {
             const existsIndex = prevState.findIndex(
               item =>
                 (item?.id && item.id === inpObj.id) ||
@@ -303,17 +303,17 @@ const removeAttachment = (attachName, options) => {
         )
     );
 
-  const currentIndex = galleryAttachments.findIndex(
+  const currentIndex = workorderAttachments.findIndex(
     item =>
       item?.attachment_name?.toString() === normalizedId ||
       item?.filename?.toString() === normalizedId
   );
 
-  const updatedGalleryAttachments = filterAttachments(galleryAttachments);
+  const updatedGalleryAttachments = filterAttachments(workorderAttachments);
   const updatedDocAttachments = filterAttachments(docAttachments);
 
-  if (updatedGalleryAttachments.length !== galleryAttachments.length) {
-    setGalleryAttachments(updatedGalleryAttachments);
+  if (updatedGalleryAttachments.length !== workorderAttachments.length) {
+    setWorkorderAttachments(updatedGalleryAttachments);
   }
   if (updatedDocAttachments.length !== docAttachments.length) {
     setDocAttachments(updatedDocAttachments);
@@ -328,10 +328,10 @@ const removeAttachment = (attachName, options) => {
       );
     });
   if (!updateIndex && currentIndex !== -1) {
-    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+    const isLastAttachment = currentIndex === workorderAttachments.length - 1;
     const nextIndex = isLastAttachment ? 0 : currentIndex+1;
      setImageindex(nextIndex-1);
-     SetWoImage(galleryAttachments[nextIndex]);
+     SetWoImage(workorderAttachments[nextIndex]);
     // handleImageIndex(nextIndex);
   }
 
@@ -361,7 +361,7 @@ const removeAttachment = (attachName, options) => {
                         style={LibraryStyles.forwardIcon(iconSize)}
                       />
                       <Text style={LibraryStyles.typeText(fontSize)}>
-                        {Strings.GALLERY} ({galleryAttachments?.length})
+                        {Strings.GALLERY} ({workorderAttachments?.length})
                       </Text>
                     </View>
                   </View>
@@ -372,7 +372,7 @@ const removeAttachment = (attachName, options) => {
               <View style={Workorderstyles.newViewTop}>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {galleryAttachments?.map((data, index) => (
+                    {workorderAttachments?.map((data, index) => (
                       <View
                         style={Workorderstyles.mediaimageLeft}
                         key={
@@ -467,9 +467,9 @@ const removeAttachment = (attachName, options) => {
                     ))}
                   </View>
                 )}
-                {imageViewExpanded && galleryAttachments?.length > 5 && (
+                {imageViewExpanded && workorderAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(galleryAttachments?.slice(5), 5).map(
+                    {chunkArray(workorderAttachments?.slice(5), 5).map(
                       (chunk, rowIndex) => {
                         const startIndex = 5 + rowIndex * 5;
 
@@ -654,7 +654,7 @@ const removeAttachment = (attachName, options) => {
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
-        workOrderAttachments={galleryAttachments}
+        workOrderAttachments={workorderAttachments}
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
