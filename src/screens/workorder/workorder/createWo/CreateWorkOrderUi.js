@@ -111,7 +111,7 @@ import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
-import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
+import { getStateByIdSearchAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 
 
 let previousDate = new Date();
@@ -2024,16 +2024,6 @@ const resolveScheduledTime = (timeValue) => {
   return '';
 };
 
-const getCountryFromDivision = async(key) =>{
-  const DivisionCountryPlace = await getUserFromStorageAsync(key)
-  const countryObj = countryArry.find(item=>item.country_name === DivisionCountryPlace);
-  const StatesListByCountryId = await getStatesAync(countryObj.country_id);
-  const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
-  await insertOrReplaceBulkObjects(insertStatesObj);
-  setStateArry(StatesListByCountryId);
-  setCountryTypeObj(countryObj);
-  return DivisionCountryPlace;
-}
 
   const fetchPreferences = React.useCallback(async () => {
     try {
@@ -2053,6 +2043,7 @@ const getCountryFromDivision = async(key) =>{
         );
         return;
       }
+
       const original_fields = parsedPreferences?.filter(
         item => !item?.additional,
       );
@@ -2097,13 +2088,12 @@ const getCountryFromDivision = async(key) =>{
       setReasonTypeObj(reasonTypeobj)
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
-      const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
         city: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCITY),
         state: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE),
-        country: countryValue,
+        country: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY),
         zip_code: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE),
         name:
           getValue(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ||
@@ -2359,12 +2349,7 @@ const handleStateSelect = async (item) => {
   setCityTypeObj(null);
   setCityArry([]);
   setdataChanged(true);
- setWorkOrderData(prev => ({
-    ...prev,
-    state: item?.state_name,
-    city: '',
-    zip_code: '',
-  }));
+
   try {
     let stateBasedCountry = await getCountryById(item?.country_id)
      const network = await InternetConnectionCheck();
@@ -2373,9 +2358,12 @@ const handleStateSelect = async (item) => {
     setCityArry(cityList);
      setWorkOrderData(prev => ({
     ...prev,
+    state: item?.state_name,
+    city: '',
+    zip_code: '',
     country:stateBasedCountry[0]?.country_name || '',
   }));
-  setCityTypeObj({});
+
   setvalidationErrors(prev => ({
     ...prev,
     state_Err: false,
@@ -2443,7 +2431,44 @@ stateList = stateObj;
 
 
 
-
+const handleZipBasedcityStateSelect = async (item) => {
+  setCityTypeObj(item);
+  setWorkOrderData(prev => ({
+    ...prev,
+    city: item?.city_name,
+    zip_code: item?.zip_code,
+  }));
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    country_Err: false,
+    zip_code_Err: false,
+  }));
+  setdataChanged(true);
+  try {
+    const stateList = await getStateById(item?.state_id);
+    const selectedState = stateList?.[0];
+    if (selectedState) {
+      setStateTypeObj(selectedState);
+      setWorkOrderData(prev => ({
+        ...prev,
+        state: selectedState.state_name,
+      }));
+      const countryList = await getCountryById(selectedState.country_id);
+      const selectedCountry = countryList?.[0];
+      if (selectedCountry) {
+        setCountryTypeObj(selectedCountry);
+        setWorkOrderData(prev => ({
+          ...prev,
+          country: selectedCountry.country_name,
+        }));
+      }
+    }
+  } catch (err) {
+    console.log("Error fetching state/country:", err);
+  }
+};
 
 
 
@@ -2816,7 +2841,7 @@ stateList = stateObj;
                                 </View>
                               </View>
                             )} 
-                {/* {isCustCountryFieldVisible && (
+                {isCustCountryFieldVisible && (
                       <CustomSearchDropdown
                         isLabelRequired={true}
                         ref={dropdownRefs.country}
@@ -2858,9 +2883,9 @@ stateList = stateObj;
                         onItemSelect={handleCountrySelect}
                         pointerEvents={Boolean(activeDropdownId)}
                         dropdownMargin={8}
-                        isDisabled={true}
+                        isDisabled={handleDisabledField('country_name')}
                       />
-                  )} */}
+                  )}
 
             
 
@@ -2915,7 +2940,6 @@ stateList = stateObj;
 
                   {isCustCityFieldVisible && (
                       <CustomSearchDropdown
-                      //  key={StateTypeObj?.state_id || 'city-reset'}   // 👈 IMPORTANT
                         isLabelRequired={true}
                         ref={dropdownRefs.city}
                         data={cityArry}
