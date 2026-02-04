@@ -118,6 +118,9 @@ const setcontactDisplayObj = contactDisplayObj => {
   const setAdditionalContacts = contacts => {
     dispatch({type: 'SET_ADDITIONAL_CONTACTS', payload: contacts});
   };
+  const setWorkorderAttachments = attachments => {
+    dispatch({type: 'SET_WORKORDER_ATTACHMENTS', payload: attachments});
+  }
   const setmemoryBoardNote = memoryBoardNote => {
     dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
   };
@@ -240,6 +243,7 @@ const contextValue = {
       setAdditionalFieldsRes,
       setcontactDisplayObj,
       setAdditionalContacts,
+      setWorkorderAttachments,
       setmemoryBoardNote,
       setShowHideFields,
       setwoScheduledDate,

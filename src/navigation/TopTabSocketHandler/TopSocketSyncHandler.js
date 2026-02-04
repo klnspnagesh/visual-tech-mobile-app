@@ -13,7 +13,8 @@ export default function TopSocketSyncHandler({
 
     const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
     const { setWorkOrderList, expandedSteps,
-        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts} = useTabData();
+        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts,
+      workorderAttachments, setWorkorderAttachments} = useTabData();
     // ------------- State -------------
 
     useEffect(() => {
@@ -77,6 +78,8 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       customerId,
       additionalContacts,
       setAdditionalContacts,
+      workorderAttachments,
+      setWorkorderAttachments,
     });
   } catch (error) {
     console.error("Error in handleSocketUpdate:", error);
