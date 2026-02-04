@@ -73,9 +73,10 @@ const CustomSearchDropdown = forwardRef(
     const debounceRef = useRef(null);
 
     useEffect(() => {
+
       if(value){
         setTextInput(value);
-      }else if(value === undefined){
+      }else if(value === undefined || value?.length === 0){
         setTextInput("");
       }
       else if(textInput.length > 0){
@@ -282,7 +283,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     height:36,
     paddingHorizontal: 4,
-    backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
+    backgroundColor: handleDropdown ? '#fff' : isDisabled ? '#fff' : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 40,
