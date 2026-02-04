@@ -114,7 +114,7 @@ const Mediacenter = ({ route, navigation }) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ?',
+          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ? ORDER BY created_date DESC LIMIT 5',
           [String(MathTruncHandler(user_id)), loggedInSponsor, 10],
           async (_, results) => {
             try {
