@@ -18,7 +18,11 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
-import { EquipmentWorkFlows_Values } from "../../../../../utils/constants";
+import { BACKEND_TO_UI, EquipmentWorkFlows_Values } from "../../../../../utils/constants";
+import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
+import { fetchIncompleteNormalizedWorkflows } from "../../../WorkflowStore/Services/workflowDbService";
+import { fetchLabourTimeSheetFromdb } from "../../../../../services/StatusChangeService";
+import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 
 
 
@@ -40,7 +44,8 @@ export default function WorkflowModalHost({
 
   const { yesOrNoModalData, removeWorkflowModalData } = useTabData();
   const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
-
+  const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
+  const setLoadingStatus = useWorkflowUIStore(state => state.setLoadingStatus);
   // ------------- Effects -------------
   useEffect(() => {
     if (workFlowModal === true) {
@@ -84,18 +89,31 @@ export default function WorkflowModalHost({
         setRequiredStepExistAllModalVisible(true);
     }, [sono]);
 
-  const viewRemainingOpenSteps = useCallback(async (val, id, type) => {
+  const viewRemainingOpenSteps = useCallback(async (val, id, type, wflows) => {
     if (type === 'all') {
-      const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore.getState().fetchIncompleteWorkflowsSteps;
+      const setData = useWorkflowDataStore.getState();
 
-      workflows.map(workflow =>
-        fetchIncompleteWorkflowsSteps(
-          sono,
-          workflow.work_order_workflow_id,
-          false,
-          val,
-        ),
+      const results = await Promise.all(
+        wflows.map(async (w) =>
+          await fetchIncompleteNormalizedWorkflows(
+            sono,
+            w.work_order_workflow_id,
+            false,
+            val,
+          )
+        )
       );
+      const allWorkflows = results.map(r => r.workflows).flat();
+      const allStepsById = results.reduce((acc, r) => ({ ...acc, ...r.stepsById }), {});
+      const allStepsByWorkflowId = results.reduce((acc, r) => ({ ...acc, ...r.stepsByWorkflowId }), {});
+
+      setData.setWorkflows({
+        workflows: allWorkflows,
+        stepsById: allStepsById,
+        stepsByWorkflowId: allStepsByWorkflowId,
+      });
+      setRequiredStepExistAllModalVisible(false); 
+
     }
   }, []);
 
@@ -135,6 +153,22 @@ export default function WorkflowModalHost({
     }
   };
 
+  const closeRequiredStepsExistAllModal = async () => {
+    if(workFlowStatus == 'DONE'){
+      const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono);
+      const labourPrevStatus = dbLabourTimeSheet?.[0]
+          ? BACKEND_TO_UI[
+          (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
+            ?.trim()
+            ?.toUpperCase()
+          ] || "To Do"
+          : "To Do"
+      setCurrentWoStatus(labourPrevStatus);
+      setLoadingStatus(labourPrevStatus);
+    }
+    setRequiredStepExistAllModalVisible(false);
+  }
+
   // ------------- Memoized Render -------------
   const renderedModals = useMemo(() => {
     return (
@@ -145,7 +179,7 @@ export default function WorkflowModalHost({
 
         {RequiredStepExistAllModalVisible && (
           <RequiredStepsExistAllModal
-            props={() => setRequiredStepExistAllModalVisible(false)}
+            props={closeRequiredStepsExistAllModal}
             props3={RequiredStepExistAllModalVisible}
             viewRemaingOpenStepsFun={viewRemainingOpenSteps}
             isAllStepsChecked={isAllStepsChecked}
@@ -155,6 +189,7 @@ export default function WorkflowModalHost({
             wflows={workflows}
             work_order_id={sono}
             status={workFlowStatus}
+            navigation={navigation}
           />
         )}
 

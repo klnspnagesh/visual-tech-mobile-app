@@ -17,6 +17,8 @@ const useWorkflowUIStore = create(set => ({
   statusData: {},
   workFlowTimers: {},
   assignmentStatus: '',
+  currentWoStatus: '',
+  loadingStatus: '',
 
 
   setLoading: (loading) => set({ loading }),
@@ -68,9 +70,16 @@ const useWorkflowUIStore = create(set => ({
     set({
       workFlowTimers: data,
     }),
+    setCurrentWoStatus: (data) =>
+    set({
+      currentWoStatus: data,
+    }),
     setAssignmentStatus: (data) =>
     set({
       assignmentStatus: data,
+    }),
+    setLoadingStatus: (data) => set({
+        loadingStatus: data,
     }),
 
   closeAttachNoteModal: () =>
@@ -95,6 +104,8 @@ const useWorkflowUIStore = create(set => ({
         woStepId: null,
       },
       workFlowTimers: {},
+      currentWoStatus: '',
+      loadingStatus: '',
     })
 }));
 

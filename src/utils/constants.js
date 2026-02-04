@@ -1210,3 +1210,11 @@ export const ICONS = {
     "Undo Travel": "undo",
     "Work Order Status": "work-outline",
 };
+
+
+export const getRoundedHHMM = (date) => {
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+
+  return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
+};

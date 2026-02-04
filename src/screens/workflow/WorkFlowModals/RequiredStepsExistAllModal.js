@@ -21,20 +21,52 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, getRoundedHHMM, notesTagsTypes, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { generateUUID } from '../../../services/uuidOperations';
+import { statusChangeApi } from '../../../services/StatusChangeService';
+import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
+import { point } from '@shopify/react-native-skia';
+import { SubNavigation } from '../../../navigation/SubNavigation';
+import Strings from '../../../utils/Strings';
 
-const RequiredStepsExistAllModal = ({...props}) => {
+const RequiredStepsExistAllModal = ({ navigation, ...props }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
   const {woDetails,setWoDetails} = useTabData();
+  const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
+
+
   const forciblyCompletesAll = async () => {
+    if (props?.status == 'DONE') {
+      const apiObj = {
+        workorder_id: Number(props?.work_order_id,),
+        laborstatus: props?.status,
+        starttime: null,
+        stoptime: getRoundedHHMM(new Date()),
+        reference_id: Number(props?.work_order_id),
+        reference_type: notesTagsTypes.work_order,
+        uuid: await generateUUID(),
+      };
+      const changeFun = await statusChangeApi(apiObj);
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+      setCurrentWoStatus('Done');
+      props?.props();
+      SubNavigation({
+        to: BOTTOM_TAB_NAVIGATION,
+        params: {
+          screen: Strings.WORKORDERS,
+        },
+        navigation: navigation,
+      });
+    }
     await props?.forciblyCompletesAll(
       props?.wflows,
       props?.work_order_id,
@@ -99,8 +131,8 @@ const RequiredStepsExistAllModal = ({...props}) => {
                         <Pressable
                           onPress={() => {
                             !props?.isAllStepsChecked
-                              ? props.viewRemaingOpenStepsFun(true, 0, 'all')
-                              : props.viewRemaingOpenStepsFun(false, 0, 'all');
+                              ? props.viewRemaingOpenStepsFun(true, 0, 'all', props?.wflows,)
+                              : props.viewRemaingOpenStepsFun(false, 0, 'all', props?.wflows,);
                             props.props();
                           }}>
                           <View style={styles.remainStepsSub}>
@@ -142,18 +174,8 @@ const RequiredStepsExistAllModal = ({...props}) => {
                           </View>
                         </Pressable>
                       ) : (
-                        <View style={styles.confirmSub}>
-                          <Text style={styles.confirmText(fontSize)}>
-                            Confirm
-                          </Text>
-                          <Icon
-                            name={IconNames.SAVE}
-                            size={increaseIconSize(
-                              IconSizes.SEMISMALL,
-                              iconSize,
-                            )}
-                            style={styles.confirmIconStyles}
-                          />
+                        <View>
+                       
                         </View>
                       )}
                     </View>

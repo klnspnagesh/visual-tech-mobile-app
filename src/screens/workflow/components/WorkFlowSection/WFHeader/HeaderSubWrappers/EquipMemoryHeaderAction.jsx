@@ -54,25 +54,11 @@ const EquipMemoryHeaderAction = ({
 
   const now = new Date();
     const getRoundedHHMM = (date) => {
-        let hours = date.getHours();
-        let minutes = date.getMinutes();
+        const hours = date.getHours();
+        const minutes = date.getMinutes();
 
-        // Round minutes to nearest 5 (rounded up)
-        let rounded = Math.ceil(minutes / 5) * 5;
-
-        // If rounded hits 60 → reset to 0 and increase hour
-        if (rounded === 60) {
-            rounded = 0;
-            hours = (hours + 1) % 24;
-        }
-
-        const hh = String(hours).padStart(2, "0");
-        const mm = String(rounded).padStart(2, "0");
-
-        return `${hh}${mm}`;
+        return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
     };
-  const  roundTime= getRoundedHHMM(now);
-
 
     const getAssignmentStatus = useCallback(async () => {
         try {
@@ -103,6 +89,7 @@ const EquipMemoryHeaderAction = ({
 
 
     const handleClick = useCallback(async (woWorkflowId) => {
+      const  roundTime= getRoundedHHMM(now);
         const updated = {};
         const prevRunningKey = Object.keys(workFlowTimers).find(
             key => workFlowTimers[key]?.state === "running"
@@ -134,7 +121,7 @@ const EquipMemoryHeaderAction = ({
 
         const apiBody = {
             workorder_id: sono,
-            laborstatus: 'LINK',
+            laborstatus: 'link',
             starttime: roundTime,
             stoptime: null,
             reference_id: woWorkflowId,
@@ -143,7 +130,7 @@ const EquipMemoryHeaderAction = ({
         };
         const changeFun = await statusChangeApi(apiBody);
         const res = await upsertTimeSheet(changeFun?.timesheet);
-    }, [roundTime, workFlowTimers,]);
+    }, [ workFlowTimers,]);
 
 
 
