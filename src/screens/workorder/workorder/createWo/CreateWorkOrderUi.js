@@ -1716,10 +1716,19 @@ const scheduledTimeFun = () => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
+  const aiEditMap = React.useMemo(() => {
+  const map = {};
+  showHideWoFields?.forEach(item => {
+    map[item.master_field] = item.ai_edit === true;
+  });
+  return map;
+}, [showHideWoFields]);
 
     const aiFunction = async () => {
+     
     try {
       setaiLoading(true); // Show loader before API call
+
     const ai = new GoogleGenAI({
       apiKey: secretKeys.aiKey,
     });
@@ -1744,11 +1753,12 @@ const scheduledTimeFun = () => {
       ? fencedMatch[1]
       : raw.replace(/(^`|`$)/g, '');
       const data = JSON.parse(jsonString);
+     
       setWorkOrderData(prev => ({
         ...prev,
-        name: workOrderData?.name?.length > 0 ? workOrderData?.name : data['name'],
+        name: aiEditMap.name ? data.name : prev.name,
         reason: data['reason'],
-        description: data['description'],
+        description: aiEditMap.description ? data.description : prev.description,
       }));
     } catch (errorMessage) {
       Alert.alert('AI Error', JSON.stringify(errorMessage));
@@ -2036,6 +2046,7 @@ const resolveScheduledTime = (timeValue) => {
       let parsedPreferences;
       try {
         parsedPreferences = JSON.parse(data[0].work_order_preferences);
+  
       } catch (jsonError) {
         console.error(
           'Failed to parse work_order_preferences JSON:',
