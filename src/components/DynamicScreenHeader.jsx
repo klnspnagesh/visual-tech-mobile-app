@@ -194,10 +194,7 @@ const handleSerialPartdata = (partNumber, item) => {
           /> */}
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
-
-
-
-            <Pressable style={styles.padding8} onPress={handleCartNavigation}>
+            <Pressable style={styles.padding8} onPress={handleBackPress}>
               {totalPartsCount > 0 && (
                 <Badge
                   visible={totalPartsCount}
