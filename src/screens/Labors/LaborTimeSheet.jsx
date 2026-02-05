@@ -85,7 +85,7 @@ const Row = memo(
 /* =======================================================
     ⭐ MAIN COMPONENT — HIGH PERFORMANCE VERSION
 ======================================================= */
-export default function LaborTimeSheet({ route, navigation }) {
+export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const { sono } = route?.params;
   const orientation = HandleModeChange();
 
@@ -103,7 +103,7 @@ export default function LaborTimeSheet({ route, navigation }) {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const res = await fetchLabourTimeSheetFromdb(sono);
+      const res = await fetchLabourTimeSheetFromdb(sono, assignmentId);
       setData(res || []);
     } finally {
       setLoading(false);

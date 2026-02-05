@@ -1,3 +1,4 @@
+import { MathTruncHandler } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import Environment from "../config/Environment";
 import db from "../sqlDatabase/SqliteMainDb";
@@ -86,15 +87,15 @@ export const getTimeSheetService = async (item) => {
 
 
 
-export const fetchLabourTimeSheetFromdb = async (sono) => {
+export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT *
          FROM time_sheet
-         WHERE work_order_id = ?
+         WHERE work_order_id = ? and assignment_id = ?
          ORDER BY work_order_timesheet_id DESC`,
-        [sono],
+        [sono, assignmentId],
         (_, results) => {
           const rows = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -112,24 +113,24 @@ export const fetchLabourTimeSheetFromdb = async (sono) => {
 };
 
 
-export const updateTimeSheetStatus = (workOrderId,newStatus) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE time_sheet
-         SET status = ?
-         WHERE work_order_id = ?`,
-        [newStatus, workOrderId]
-      );
-    },
-    (error) => {
-      reject(error);
-    },
-    () => {
-      resolve(true);
-    });
-  });
-};
+// export const updateTimeSheetStatus = (workOrderId,newStatus) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `UPDATE time_sheet
+//          SET status = ?
+//          WHERE work_order_id = ?`,
+//         [newStatus, workOrderId]
+//       );
+//     },
+//     (error) => {
+//       reject(error);
+//     },
+//     () => {
+//       resolve(true);
+//     });
+//   });
+// };
 
 
 
@@ -163,7 +164,7 @@ export const getStartedWorkflowsByWorkOrderId = async (work_order_id) => {
 };
 
 
-export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus) => {
+export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus, assignmentId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -176,8 +177,8 @@ export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assi
       tx.executeSql(
         `UPDATE assignment 
          SET status = ? 
-         WHERE work_order_id = ?`,
-        [assignStatus, workOrderId]
+         WHERE work_order_id = ? and assignment_id = ?`,
+        [assignStatus, workOrderId, assignmentId]
       );
     },
     (error) => {
@@ -267,28 +268,28 @@ export const updateTimeSheetasync = async (inputObj) => {
   }
 };
 
-export const updateStartEndTimeinLocalDb = (obj) => {
-  return new Promise((resolve, reject) => {
-    const newStartTime = obj?.start_time;
-    const newEndTime = obj?.end_time;
-    const timeSheetId = obj?.work_order_timesheet_id;
+// export const updateStartEndTimeinLocalDb = (obj) => {
+//   return new Promise((resolve, reject) => {
+//     const newStartTime = obj?.start_time;
+//     const newEndTime = obj?.end_time;
+//     const timeSheetId = obj?.work_order_timesheet_id;
 
-    db.transaction((tx) => {
-      tx.executeSql(
-        `UPDATE time_sheet
-         SET start_time = ?, end_time = ?
-         WHERE work_order_timesheet_id = ?`,
-        [newStartTime, newEndTime, timeSheetId],
-        (_, result) => {
-          resolve(result);
-        },
-        (_, error) => {
-          reject(error);
-        }
-      );
-    });
-  });
-};
+//     db.transaction((tx) => {
+//       tx.executeSql(
+//         `UPDATE time_sheet
+//          SET start_time = ?, end_time = ?
+//          WHERE work_order_timesheet_id = ?`,
+//         [newStartTime, newEndTime, timeSheetId],
+//         (_, result) => {
+//           resolve(result);
+//         },
+//         (_, error) => {
+//           reject(error);
+//         }
+//       );
+//     });
+//   });
+// };
 
 
 export const getUpdatedDataTime = (obj) => {
@@ -308,7 +309,6 @@ export const getUpdatedDataTime = (obj) => {
     });
   });
 };
-
 
 
 

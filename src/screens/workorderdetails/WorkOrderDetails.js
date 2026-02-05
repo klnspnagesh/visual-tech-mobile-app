@@ -1049,6 +1049,7 @@ const CONTACT_SIZE = { avatar: 30 };
       to: LABORTIMESHEET,
       params: {
         sono: sono,
+        assignmentId: route?.params?.assignmentId || route?.params?.assignment_id,
         // jobStatus: prevStatus,
         // custNo: custNo,
         // customerName: customerName,

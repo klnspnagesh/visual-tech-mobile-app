@@ -1165,7 +1165,7 @@ export const CustomerSearchOptions = [
     SUSPEND: "Suspend",
     SUSPENDED: "Suspend",
     DEPARTED: "Departure",
-    UNDOTRAVEL: "Undo Travel",
+    UNDOTRAVEL: "Travelling",
     LINK: 'Started',   
     RESUME:"Resume"
 };
@@ -1192,8 +1192,8 @@ export const STATUS_FLOW = {
     Acknowledge: ["Acknowledge", "Travelling", "Started"],
     Travelling: ["Travelling", "Started", "Undo Travel"],
     Started: ["Started", "Done", "Suspend", "Departure"],
-    Done: ["Done", "Suspend", "Departure", "Lunch"],
-    Suspend: ["Suspend", "Resume", "Work Order Status"],
+    Done: ["Done", "Suspend", "Departure"],
+    Suspend: ["Suspend"],
     Departure: ["Departure", "Work Order Status"],
     Resume: ["Started", "Done", "Suspend", "Departure"],
 };
@@ -1212,9 +1212,15 @@ export const ICONS = {
 };
 
 
-export const getRoundedHHMM = (date) => {
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
+export const getRoundedHHMM = () => {
 
+  const date = new Date();   // 👈 fresh current time
+ 
+  const hours = date.getHours();
+
+  const minutes = date.getMinutes();
+ 
   return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
+
 };
+ 

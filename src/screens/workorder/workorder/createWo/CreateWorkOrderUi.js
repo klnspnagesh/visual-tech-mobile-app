@@ -1473,7 +1473,6 @@ scrollToOriginal();
       };
 
       const woName = getWorkOrderName();
-
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
             interfacenumber:
@@ -1488,6 +1487,7 @@ scrollToOriginal();
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
+            assignmentId: res?.data?.assignMent?.assignment_id || 0,
           }
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
@@ -1873,6 +1873,7 @@ const handleBackButtonModal = () => {
         jobStatus: route?.params?.jobStatus,
         cookies: route?.params?.cookies || '',
         woName: route?.params?.woName || '',
+        assignmentId: route?.params?.assignment_id,
         // woObject: workOrderData,
         // route: route?.params?.route ? route?.params?.route : {},
         // screen: route?.params?.screen ? route?.params?.screen : '',

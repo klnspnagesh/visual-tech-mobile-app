@@ -16,7 +16,7 @@ import { increaseIconSize } from '../../../../../../utils/Values';
 import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../../utils/Colors';
-import { fetchAssignmentStatusFromdb, getStartedWorkflowByReferenceId, getStartedWorkflowsByWorkOrderId, setActiveWorkflow, statusChangeApi } from '../../../../../../services/StatusChangeService';
+import { fetchAssignmentStatusFromdb, getStartedWorkflowByReferenceId, getStartedWorkflowsByWorkOrderId, setActiveWorkflow, statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../../../../services/StatusChangeService';
 import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
 import useWorkflowDataStore from '../../../../WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore';
@@ -33,9 +33,9 @@ const EquipMemoryHeaderAction = ({
     sono,
     completeStepLevel,
     workflowHeaderRouteParams,
-
     blueMemoryBoardHandler,
     memoryBoardHandler,
+    assignmentId
 }) => {
     const workflows = useWorkflowDataStore(state => state.workflows);
 
@@ -86,8 +86,6 @@ const EquipMemoryHeaderAction = ({
         setworkFlowTimers(workflowTimer)
     };
 
-
-
     const handleClick = useCallback(async (woWorkflowId) => {
       const  roundTime= getRoundedHHMM(now);
         const updated = {};
@@ -121,15 +119,22 @@ const EquipMemoryHeaderAction = ({
 
         const apiBody = {
             workorder_id: sono,
-            laborstatus: 'link',
+            laborstatus: assignmentStatus === 'STARTED' ? 'link' : 'STARTED',
             starttime: roundTime,
             stoptime: null,
             reference_id: woWorkflowId,
             reference_type: notesTagsTypes.work_order_work_flow,
             uuid: await generateUUID(),
+            assignmentid: assignmentId || '',
         };
         const changeFun = await statusChangeApi(apiBody);
         const res = await upsertTimeSheet(changeFun?.timesheet);
+         await updateStatusForWorkOrderAndAssignment(
+            sono,
+            changeFun?.workorderstatus,
+            changeFun?.assignment_status,
+            assignmentId
+        );
     }, [ workFlowTimers,]);
 
 
@@ -291,7 +296,8 @@ const EquipMemoryHeaderAction = ({
             style={styles.headerSideActionsView}
         >
      {/* Timer BUTTON */}
-            {assignmentStatus == 'STARTED' && <WorkFlowTimer
+            {(assignmentStatus !== 'SUSPENDED' && section?.workflow_complete !== 1) &&
+             <WorkFlowTimer
                 woWorkflowId={section.work_order_workflow_id}
                 TimerObj={workFlowTimers[section.work_order_workflow_id]?.state}
                 handleClick={handleClick}

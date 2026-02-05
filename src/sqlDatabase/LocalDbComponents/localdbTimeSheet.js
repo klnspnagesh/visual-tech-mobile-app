@@ -4,7 +4,6 @@ import { getTimeSheetService } from '../../services/StatusChangeService';
 export const localdbTimeSheet = async (woId) => {
   // Alert.alert('entered')
   const allRecords = await getTimeSheetService(woId);
-  console.log(allRecords,'allRecordsallRecords')
   //  if (!allRecords) return;
 
   try {
@@ -33,10 +32,10 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
           manual_start_time,
           manual_end_time,
           status,
-          interface_number,
           technician_code,
           reference_id,
-          reference_type
+          reference_type,
+          assignment_id
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(work_order_timesheet_id)
@@ -49,10 +48,10 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
           manual_start_time    = excluded.manual_start_time,
           manual_end_time      = excluded.manual_end_time,
           status               = excluded.status,
-          interface_number     = excluded.interface_number,
           technician_code      = excluded.technician_code,
           reference_id         = excluded.reference_id,
-          reference_type       = excluded.reference_type
+          reference_type       = excluded.reference_type,
+          assignment_id        = excluded.assignment_id
         `,
         [
           item.work_order_timesheet_id,
@@ -64,10 +63,10 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
           item.manual_start_time || null,
           item.manual_end_time || null,
           item.status || item.timesheet_status,
-          item.interface_number,
           item.technician_code,
           item.reference_id,
           item.reference_type,
+          Number(item.assignment_id) 
         ],
         (_, result) => {
           resolve(result.rowsAffected);
@@ -94,7 +93,6 @@ export const upsertTimeSheet = async (data) => {
     manual_start_time,
     manual_end_time,
     status,
-    interface_number,
     technician_code,
     reference_id,
     reference_type,
@@ -118,13 +116,12 @@ export const upsertTimeSheet = async (data) => {
       manual_start_time,
       manual_end_time,
       status,
-      interface_number,
       technician_code,
       reference_id,
       reference_type,
       is_started_workflow
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(work_order_timesheet_id)
     DO UPDATE SET
       work_order_id       = excluded.work_order_id,
@@ -135,7 +132,6 @@ export const upsertTimeSheet = async (data) => {
       manual_start_time   = excluded.manual_start_time,
       manual_end_time     = excluded.manual_end_time,
       status              = excluded.status,
-      interface_number    = excluded.interface_number,
       technician_code     = excluded.technician_code,
       reference_id        = excluded.reference_id,
       reference_type      = excluded.reference_type,
@@ -152,18 +148,17 @@ export const upsertTimeSheet = async (data) => {
     manual_start_time,
     manual_end_time,
     status,
-    interface_number,
     technician_code,
     reference_id,
     reference_type,
-    Number(is_started_workflow),
+    is_started_workflow,
   ];
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
 
       // 1️⃣ Deactivate others ONLY if this one is started
-      if (Number(is_started_workflow) === 1) {
+      if (is_started_workflow === '1' || is_started_workflow === 1) {
         tx.executeSql(
           deactivateOthersQuery,
           [reference_id],

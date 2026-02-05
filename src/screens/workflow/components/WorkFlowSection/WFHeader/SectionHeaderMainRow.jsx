@@ -28,6 +28,7 @@ const SectionHeaderMainRow = ({
     completeStepLevel,
     navigation,
     sono,
+    assignmentId
 }) => {
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -450,6 +451,7 @@ const SectionHeaderMainRow = ({
                         workflowHeaderRouteParams={workflowHeaderRouteParams}
                         blueMemoryBoardHandler={blueMemoryBoardHandler}
                         memoryBoardHandler={memoryBoardHandler}
+                        assignmentId={assignmentId}
                     />
 
                 </View>

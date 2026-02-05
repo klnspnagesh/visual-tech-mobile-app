@@ -24,7 +24,7 @@ import {
 import { SubNavigation } from "../../navigation/SubNavigation";
 import { BACKEND_TO_UI, BOTTOM_TAB_NAVIGATION, EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
-import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
+import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 import Strings from "../../utils/Strings";
 import { EventRegister } from "react-native-event-listeners";
@@ -95,7 +95,7 @@ function StatusComponent({navigation,initialParams }) {
     const loadingStatus = useWorkflowUIStore(state => state.loadingStatus); 
     const setLoadingStatus = useWorkflowUIStore(state => state.setLoadingStatus);
     const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
-
+    const uniqueAssi = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
     // Stable navigation reference
     const navigationRef = useRef(navigation);
@@ -124,7 +124,7 @@ function StatusComponent({navigation,initialParams }) {
         try {
             //  if (initialParams?.sono){await getAssignmentStatus()};
 
-            const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(initialParams?.sono);
+            const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(initialParams?.sono, uniqueAssi);
             setCurrentWoStatus(
                 dbLabourTimeSheet?.[0]
                     ? BACKEND_TO_UI[
@@ -159,21 +159,15 @@ function StatusComponent({navigation,initialParams }) {
                 return
             }
 
-        const rounded = getRoundedHHMM(new Date());
+            
+        const rounded = getRoundedHHMM();
 
-            setCurrentWoStatus(uiStatus === "Resume" ? "Started" : uiStatus);
+            setCurrentWoStatus(uiStatus === "Resume" ? "Started" : uiStatus == "Undo Travel" ? "Travelling" : uiStatus);
             setLoadingStatus(uiStatus);
  
             const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
             // Modal statuses
             if (uiStatus === "Suspend") {
-                SubNavigation({
-                    to: BOTTOM_TAB_NAVIGATION,
-                    params: {
-                        screen: Strings.WORKORDERS,
-                    },
-                    navigation: navigation,
-                });
                 const apiBody = {
                     workorder_id: Number(initialParams?.sono),
                     laborstatus: uiStatus === "Suspend" ? "suspend" : "link",
@@ -182,10 +176,25 @@ function StatusComponent({navigation,initialParams }) {
                     reference_id: Number(initialParams?.sono),
                     reference_type: notesTagsTypes.work_order,
                     uuid: await generateUUID(),
+                    assignmentid: uniqueAssi || '',
                 };
                 const changeFun = await statusChangeApi(apiBody);
-                await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+
+                await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet, uniqueAssi);
+                await updateStatusForWorkOrderAndAssignment(
+                    initialParams?.sono,
+                    changeFun?.workorderstatus,
+                    changeFun?.assignment_status,
+                    uniqueAssi
+                );
                 setLoadingStatus("");
+                // SubNavigation({
+                //     to: BOTTOM_TAB_NAVIGATION,
+                //     params: {
+                //         screen: Strings.WORKORDERS,
+                //     },
+                //     navigation: navigation,
+                // });
                 return;
             }
  
@@ -233,6 +242,30 @@ function StatusComponent({navigation,initialParams }) {
                 );
                 return;
             }
+
+           if (uiStatus === "Undo Travel") {
+               const apiObj = {
+                   workorder_id: Number(initialParams?.sono),
+                   laborstatus: 'Travel',
+                   starttime: rounded,
+                   stoptime: null,
+                   reference_id: Number(initialParams?.sono),
+                   reference_type: notesTagsTypes.work_order,
+                   uuid: await generateUUID(),
+                   assignmentid: uniqueAssi || '',
+               };
+               const changeFun = await statusChangeApi(apiObj);
+
+               await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet, uniqueAssi);
+                              await updateStatusForWorkOrderAndAssignment(
+                   initialParams?.sono,
+                   changeFun?.workorderstatus,
+                   changeFun?.assignment_status,
+                   uniqueAssi
+               );
+               setLoadingStatus("");
+               return;
+           }
  
  
             const apiObj = {
@@ -243,17 +276,19 @@ function StatusComponent({navigation,initialParams }) {
                 reference_id: Number(initialParams?.sono),
                 reference_type: notesTagsTypes.work_order,
                 uuid: await generateUUID(),
+                assignmentid: uniqueAssi || '',
             };
  
             try {
                 const changeFun = await statusChangeApi(apiObj);
+                await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet, uniqueAssi);
                 await updateStatusForWorkOrderAndAssignment(
                     initialParams?.sono,
                     changeFun?.workorderstatus,
-                    changeFun?.assignment_status
+                    changeFun?.assignment_status,
+                    uniqueAssi
                 );
                 setassignmentStatus(changeFun?.assignment_status || '');
-                await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
             } finally {
                 setLoadingStatus("");
             }

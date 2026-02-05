@@ -32,6 +32,7 @@ export default function WorkflowModalHost({
   workflows,
   navigation,
   handleWoStatusFun,
+  assignmentId
 }) {
   // ------------- State -------------
   const [requiredCount, setRequiredCount] = useState(null);
@@ -113,9 +114,9 @@ export default function WorkflowModalHost({
         stepsByWorkflowId: allStepsByWorkflowId,
       });
       setRequiredStepExistAllModalVisible(false); 
-
+      
     }
-  }, []);
+  }, [sono]);
 
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -153,9 +154,10 @@ export default function WorkflowModalHost({
     }
   };
 
-  const closeRequiredStepsExistAllModal = async () => {
+  const closeRequiredStepsExistAllModal = async (assignmentId) => {
+
     if(workFlowStatus == 'DONE'){
-      const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono);
+      const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
       const labourPrevStatus = dbLabourTimeSheet?.[0]
           ? BACKEND_TO_UI[
           (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
@@ -164,7 +166,7 @@ export default function WorkflowModalHost({
           ] || "To Do"
           : "To Do"
       setCurrentWoStatus(labourPrevStatus);
-      setLoadingStatus(labourPrevStatus);
+      setLoadingStatus('');
     }
     setRequiredStepExistAllModalVisible(false);
   }
@@ -179,8 +181,8 @@ export default function WorkflowModalHost({
 
         {RequiredStepExistAllModalVisible && (
           <RequiredStepsExistAllModal
-            props={closeRequiredStepsExistAllModal}
-            props3={RequiredStepExistAllModalVisible}
+            onClose={closeRequiredStepsExistAllModal}
+            isOpen={RequiredStepExistAllModalVisible}
             viewRemaingOpenStepsFun={viewRemainingOpenSteps}
             isAllStepsChecked={isAllStepsChecked}
             nonRequiredCount={nonRequiredCount}
@@ -190,6 +192,7 @@ export default function WorkflowModalHost({
             work_order_id={sono}
             status={workFlowStatus}
             navigation={navigation}
+            assignmentId={assignmentId}
           />
         )}
 

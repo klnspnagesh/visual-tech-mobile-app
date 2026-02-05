@@ -445,31 +445,57 @@ export const getwoAttachmentDetails = async work_order_id => {
 //   return `${year}-${month}-${day}`;
 // }
 
-export async function fetchWoListBasedOnTech(techcode, sponsor) {
+export async function fetchWoListBasedOnTech() {
   try {
     const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
     const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-    // Determine tech_date based on viewLimit
     const TechncianDate = getDateRelativeToToday(viewLimit);
-    const presentDateRange = getDateRange(TechncianDate); // Get start & end dates
+    const presentDateRange = getDateRange(TechncianDate);
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    const sql = `
+      WITH assi_filt AS (
+        SELECT *
+        FROM assignment
+        WHERE technician_code = ?
+          AND sponsor_id      = ?
+          AND scheduled BETWEEN ? AND ?
+      ),
+      ranked AS (
+        SELECT
+          a.*,
+          ROW_NUMBER() OVER (
+            PARTITION BY a.assignment_id
+            ORDER BY a.scheduled DESC, a.scheduled_time DESC
+          ) AS rn
+        FROM assi_filt a
+      )
+      SELECT
+        wo.*,
+        r.assignment_id,
+        r.status          AS assignmentStatus,
+        r.scheduled,
+        r.scheduled_time,
+        r.technician_code
+      FROM ranked r
+      JOIN work_order wo
+        ON wo.work_order_id = r.work_order_id
+      WHERE r.rn = 1
+      ORDER BY r.scheduled, r.scheduled_time;
+    `;
+
+    const params = [
+      Tech_Id,
+      loggedInSponsor,
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+    ];
 
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT DISTINCT wo.*, wo.status AS assignmentStatus
-           FROM work_order wo 
-           INNER JOIN assignment assi 
-           ON wo.work_order_id = assi.work_order_id 
-           WHERE assi.scheduled >= ? AND assi.scheduled <= ? 
-           AND assi.technician_code = ? AND assi.sponsor_id=?
-           ORDER BY assi.scheduled , assi.scheduled_time ASC `,
-          [
-            presentDateRange.startDate,
-            presentDateRange.endDate,
-            Tech_Id,
-            loggedInSponsor,
-          ],
+          sql,
+          params,
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
@@ -543,7 +569,6 @@ const getDateRange = view_limit_name => {
 export async function fetchWoList(techcode, date, sponsor) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, date, sponsor);
-
     // Run all work order fetches in parallel
     const workorders = await Promise.all(
       wolist.map(async wo => {
@@ -554,6 +579,7 @@ export async function fetchWoList(techcode, date, sponsor) {
             wo.customer_id,
             [],
             wo.assignmentStatus,
+            wo.assignment_id
           );
 
           return workorder;
@@ -667,6 +693,7 @@ export async function fetchDetails(
   customer,
   additional_fields,
   assignmentStatus,
+  assignmentId
 ) {
   try {
     const [
@@ -723,6 +750,7 @@ const woDetailsObj = woDetails[0];
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,
       workflow_count: woWorkflowResponse.length,
+      assignmentId: Number(assignmentId) || '',
       Customer: {
         id: woDetailsObj?.customer_id || '',
         name: customers?.name || '',
