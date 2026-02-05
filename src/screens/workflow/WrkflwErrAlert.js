@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
  button: {
-  width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH*0.08 : WINDOWWIDTH*0.12 : WINDOWWIDTH*0.2,
+  padding:8,
   height:35,
      alignSelf:'flex-end',
      justifyContent:JustifyContentProps.CONTENTCENTER,
