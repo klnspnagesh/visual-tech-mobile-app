@@ -1975,7 +1975,7 @@ const styles = StyleSheet.create({
     width: '96%',
   },
    woBillHeadingView: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'flex-start',

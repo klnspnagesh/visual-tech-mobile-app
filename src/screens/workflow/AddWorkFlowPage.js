@@ -108,6 +108,7 @@ import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
+import WrkflwErrAlert from './WrkflwErrAlert';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,
@@ -142,6 +143,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [preNotesEdit, setPreNotesEdit] = useState({});
   const [isArrowDown, setIsArrowDown] = useState(false);
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [workflowErrorsModal , setWorkflowErrorsModal] = useState(false)
+  const [wrkflwErrData , setWrkFlwErrData] = useState([])
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -388,7 +391,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   const PostWorkFlows = async () => {
     try {
-
+    let  hasErrors = [];
       await handleScrollStorage(0);
       const user = await getUserFromStorageAsync(Strings.EMPID);
 
@@ -419,6 +422,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     if (isConnected) {
       const result = await insertData(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
+       hasErrors = result?.hasErrors || false;
     } else {
       const result = await insertDataOffline(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
@@ -432,6 +436,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   }
 
       setSpinnerSave(false);
+      setSpinnerSave(false);   // ✅ stop spinner here
+
+      if (hasErrors) {
+        setWorkflowErrorsModal(true);
+      } else {
+        navigation.goBack();
+      }
       // navigation.goBack();
     } catch (error) {
       console.error("Error in PostWorkFlows:", error);
@@ -515,7 +526,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             JSON.stringify(request_body),
           );
           let newWorkflowIds = [];
-
+          
           if (isConnected) {
             const response = await workflowApiCall(
               request_body,
@@ -523,10 +534,15 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               isConnected,
               transId,
             );
+            const hasErrors = response?.workflow?.workflowErrors?.length > 0;
+            if (hasErrors) {
+              setWrkFlwErrData(response?.workflow);
+              setWorkflowErrorsModal(true);
+            }
             newWorkflowIds = response?.workflow?.workflowData.map(
               wf => wf.WoWorkflow?.work_order_workflow_id,
             );
-            resolve({ newWorkflowIds });
+            resolve({ newWorkflowIds,hasErrors  });
             if (response?.success) {
                 const result = await insertWorkflowData( 
                   response?.workflow?.workflowData,
@@ -556,7 +572,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         }
 
         setSpinnerSave(false);
-        navigation.goBack();
+       
       } catch (error) {
         console.error(error, 'pjiu40yijegrgye4>>>>>>>')
         reject(error);
@@ -1167,6 +1183,10 @@ const handleBackButton = () => {
     navigation.goBack();
   }
 }
+const HandleWrkflwErrClose = () => {
+  navigation.goBack();
+  setWorkflowErrorsModal(false)
+}
   return (
     <View style={styles.mainView}>
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
@@ -1329,6 +1349,7 @@ const handleBackButton = () => {
         delobject={deleteobj}
         route={route}
       />
+     
       <WorningCancelDeleteModal
         isVisible={isModalVisible}
         onClose={() => {
@@ -1346,6 +1367,7 @@ const handleBackButton = () => {
         }}
         navigation={navigation}
       />
+    
       <WorkflowIsOnWorkOrderModal
         isVisible={workflowIsOnWorkOrderModalVisible}
         onClose={() => {
@@ -1366,6 +1388,12 @@ const handleBackButton = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
+        <WrkflwErrAlert 
+      visible ={workflowErrorsModal}
+      title = {"Workflows"}
+      message = {wrkflwErrData}
+       onClose = {HandleWrkflwErrClose}
+      />
     </View>
   );
 };

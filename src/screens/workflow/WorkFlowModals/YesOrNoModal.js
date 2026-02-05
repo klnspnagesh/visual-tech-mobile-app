@@ -1,3 +1,4 @@
+
 import React, { memo } from 'react';
 import {
   Modal,
@@ -7,21 +8,22 @@ import {
   ActivityIndicator,
   Pressable,
 } from 'react-native';
-import {Varaitions, WINDOWHEIGHT} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { FontsFamily } from '../../../utils/Values';
-
+import { alignProps, FontsFamily, JustifyContentProps } from '../../../utils/Values';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import { isTablet } from 'react-native-device-info';
 const YesOrNoModal = memo(() => {
   const orientation = HandleModeChange();
   const {yesOrNoModalData, handleYesOrNoModalData} = useTabData();
-
+ 
   const modalCloseHandler = () => {
     handleYesOrNoModalData({isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false})
   }
-
+ 
 const action = yesOrNoModalData.isAddOrRemoveText ? 'remove' : 'add';
 const isLoading = yesOrNoModalData.isLoadingOrCheck;
   return (
@@ -55,7 +57,7 @@ const isLoading = yesOrNoModalData.isLoadingOrCheck;
               </>
             ) : null}
           </Text>
-
+ 
           {yesOrNoModalData.isLoadingOrCheck ? (
             <ActivityIndicator size={50} color={Colors.blue7} />
           ) : (
@@ -72,9 +74,12 @@ const isLoading = yesOrNoModalData.isLoadingOrCheck;
                   style={{alignSelf: 'center'}}
                 />
               </View>
-
-              <Pressable onPress={modalCloseHandler} style={styles.closeButton}>
+ 
+              <Pressable onPress={modalCloseHandler} style={styles.actionButton}>
                 <Text style={styles.closeText}>Close</Text>
+                  <View style={styles.iconWrapper}>
+                    <CloseRoundIcon width={18} height={18} />
+                  </View>
               </Pressable>
             </View>
           )}
@@ -83,9 +88,9 @@ const isLoading = yesOrNoModalData.isLoadingOrCheck;
     </Modal>
   );
 });
-
+ 
 export default YesOrNoModal;
-
+ 
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
@@ -96,6 +101,7 @@ const styles = StyleSheet.create({
   closeButton: {
     alignSelf: 'flex-end',
     padding: 10,
+    marginTop:'8%'
   },
   closeText: {
     fontSize: 16,
@@ -112,10 +118,35 @@ const styles = StyleSheet.create({
     fontWeight: '300',
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
-
+ 
   workflowName: {
     fontWeight: '600',
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
-
+  actionButton: {
+    width: isTablet() ?Platform.OS === 'ios' ?WINDOWWIDTH*0.08: WINDOWWIDTH*0.12:WINDOWWIDTH*0.2,
+    alignSelf:'flex-end',
+    justifyContent:JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+    marginHorizontal: 10,
+    backgroundColor: Colors.white,
+    marginTop: isTablet()
+    ? Platform.OS === 'ios' ? '7%' : '9%'
+    : Platform.OS === 'ios' ? '-5%' : '-7%',
+    marginBottom: 10,
+    flexDirection:'row'
+  },
+    iconWrapper: {
+    height: 28,
+    width: 28,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    marginTop:2
+    // marginLeft: 5,
+  },
 });
+ 
