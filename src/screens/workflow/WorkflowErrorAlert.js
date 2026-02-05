@@ -8,11 +8,9 @@ import {
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
-import { WINDOWWIDTH } from '../../utils/constants';
-import { isTablet } from 'react-native-device-info';
 import { alignProps, JustifyContentProps } from '../../utils/Values';
 
-const WrkflwErrAlert = ({
+const WorkflowErrorAlert = ({
   visible,
   title,
   message,
@@ -58,7 +56,7 @@ const WrkflwErrAlert = ({
   );
 };
 
-export default React.memo(WrkflwErrAlert);
+export default React.memo(WorkflowErrorAlert);
 
 const styles = StyleSheet.create({
   overlay: {

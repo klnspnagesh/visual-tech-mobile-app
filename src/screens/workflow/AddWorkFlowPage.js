@@ -108,7 +108,7 @@ import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
-import WrkflwErrAlert from './WrkflwErrAlert';
+import WorkflowErrorAlert from './WorkflowErrorAlert';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,
@@ -144,7 +144,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [isArrowDown, setIsArrowDown] = useState(false);
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [workflowErrorsModal , setWorkflowErrorsModal] = useState(false)
-  const [wrkflwErrData , setWrkFlwErrData] = useState([])
+  const [workflowErrorData , setWorkFlowErrorData] = useState([])
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -536,7 +536,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             );
             const hasErrors = response?.workflow?.workflowErrors?.length > 0;
             if (hasErrors) {
-              setWrkFlwErrData(response?.workflow);
+              setWorkFlowErrorData(response?.workflow);
               setWorkflowErrorsModal(true);
             }
             newWorkflowIds = response?.workflow?.workflowData.map(
@@ -1388,10 +1388,10 @@ const HandleWrkflwErrClose = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
-        <WrkflwErrAlert 
+        <WorkflowErrorAlert 
       visible ={workflowErrorsModal}
       title = {"Workflows"}
-      message = {wrkflwErrData}
+      message = {workflowErrorData}
        onClose = {HandleWrkflwErrClose}
       />
     </View>
