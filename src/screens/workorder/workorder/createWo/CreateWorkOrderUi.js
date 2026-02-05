@@ -111,7 +111,7 @@ import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
-import { getStateByIdSearchAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
+import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 
 
 let previousDate = new Date();
@@ -1023,7 +1023,7 @@ const fetchFormattedPhone = async (contactList) => {
     city: item?.city || '',
     state: item?.state || '',
     zip_code: item?.zip_code || '',
-    country: item?.country || '',
+    country: item?.country || 'US',
   }));
 
   // 🔥 Now resolve the matching dropdown objects
@@ -1177,6 +1177,7 @@ const handleChangeText = (value, item) => {
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
+    console.log(workOrderData.country,'workOrderData.country',woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY))
     disableBackButton(navigation)
     let Errormsg = 0;
     if (
@@ -2034,6 +2035,20 @@ const resolveScheduledTime = (timeValue) => {
   return '';
 };
 
+const getCountryFromDivision = async(key) =>{
+  const DivisionCountryPlace = await getUserFromStorageAsync(key)
+  const countryObj = countryArry.find(item=>item.country_name === DivisionCountryPlace);
+  const StatesListByCountryId = await getStatesAync(countryObj.country_id);
+  const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
+  await insertOrReplaceBulkObjects(insertStatesObj);
+  setStateArry(StatesListByCountryId);
+  setCountryTypeObj(countryObj);
+   setvalidationErrors(prev => ({
+      ...prev,
+      country_Err: false,
+    }));
+  return DivisionCountryPlace;
+}
 
   const fetchPreferences = React.useCallback(async () => {
     try {
@@ -2099,12 +2114,13 @@ const resolveScheduledTime = (timeValue) => {
       setReasonTypeObj(reasonTypeobj)
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
+      const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
         city: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCITY),
         state: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE),
-        country: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY),
+        country: countryValue,
         zip_code: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE),
         name:
           getValue(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ||
@@ -2852,7 +2868,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                 </View>
                               </View>
                             )} 
-                {isCustCountryFieldVisible && (
+                {/* {isCustCountryFieldVisible && (
                       <CustomSearchDropdown
                         isLabelRequired={true}
                         ref={dropdownRefs.country}
@@ -2896,7 +2912,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('country_name')}
                       />
-                  )}
+                  )} */}
 
             
 
