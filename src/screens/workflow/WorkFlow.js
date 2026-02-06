@@ -335,7 +335,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           workflows={workflows}
           navigation={navigation}
           handleWoStatusFun={handleWoStatusFun}
-          assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || route?.params.woObject.assignmentId}
+          assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
         />
     
     </View>
