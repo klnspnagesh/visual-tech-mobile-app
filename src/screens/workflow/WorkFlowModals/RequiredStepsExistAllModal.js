@@ -97,7 +97,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
         visible={isOpen}>
         <Pressable
           style={CustomerModalStyles.mainView}
-          onPress={onClose}>
+          onPress={() => onClose(assignmentId)}>
           <View>
             <TouchableWithoutFeedback>
               <View style={CustomerModalStyles.newView(orientation)}>
@@ -117,7 +117,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                         </Text>
                       </View>
                       <View>
-                        <Pressable onPress={onClose}>
+                        <Pressable onPress={() => onClose(assignmentId)}>
                           <CloseIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
