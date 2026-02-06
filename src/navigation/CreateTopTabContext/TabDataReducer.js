@@ -85,7 +85,11 @@ export const tabDataReducer = (state, action) => {
     case 'SET_ADDITIONAL_CONTACTS':
       return {...state, additionalContacts: action.payload};
     case 'SET_WORKORDER_ATTACHMENTS':
-      return {...state, workorderAttachments: action.payload};
+      const attachmentData =
+        typeof action.payload === "function"
+          ? action.payload(state.workorderAttachments)
+          : action.payload;
+      return { ...state, workorderAttachments: attachmentData };
     case 'SET_MEMORY_BOARD_NOTE':
       return {...state, memoryBoardNote: action.payload};
     case 'SET_SHOW_HIDE_FIELDS':
