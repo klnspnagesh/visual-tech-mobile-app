@@ -494,7 +494,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           };
           request_body.data.workflows.push(workflow_object);
         }
-
+          let hasErrors = false;
+          let response
         if (request_body?.data?.workflows.length > 0) {
            addTransactionInUUID(request_body, request_body?.uuid);
            insertTransactionFun(
@@ -521,19 +522,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           let newWorkflowIds = [];
           
           if (isConnected) {
-            const response = await workflowApiCall(
+            response = await workflowApiCall(
               request_body,
               request_body?.uuid,
               isConnected,
               transId,
             );
-            const hasErrors = response?.workflow?.workflowErrors?.length > 0;
-            if (hasErrors) {
-              setSpinnerSave(false)
-              setWorkFlowErrorData(response?.workflow);
-              setWorkflowErrorsModal(true);
-              return
-            }
+            hasErrors = response?.workflow?.workflowErrors?.length > 0;
             newWorkflowIds = response?.workflow?.workflowData.map(
               wf => wf.WoWorkflow?.work_order_workflow_id,
             );
@@ -565,9 +560,15 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         } else {
           resolve({ result: null, newWorkflowIds: [] });
         }
-
-        setSpinnerSave(false);
-       navigation.goBack()
+        if (hasErrors) {
+          setSpinnerSave(false)
+          setWorkFlowErrorData(response?.workflow);
+          setWorkflowErrorsModal(true);
+          return
+        } else {
+          setSpinnerSave(false);
+          navigation.goBack()
+        }
       } catch (error) {
         console.error(error, 'pjiu40yijegrgye4>>>>>>>')
         reject(error);
