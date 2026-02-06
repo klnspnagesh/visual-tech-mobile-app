@@ -11,6 +11,7 @@ import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDb
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 export const useSocketInit = onUpdateEvent => {
+
   // ✅ Converted to custom hook
   const socketRef = useRef(null);
   const{setShowHideFields} = useTabData();

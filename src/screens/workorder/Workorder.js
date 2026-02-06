@@ -56,6 +56,7 @@ import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 
 const Workorder = ({navigation, route}) => {
   const { resetState, setShowHideFields} = useTabData();
@@ -372,6 +373,7 @@ const formattedDateHandler = async() => {
         const workorder = [];
         sortedArray.map(async workOrder => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
+          localdbTimeSheet(workOrder.id);
         });
         setWorkOrderList(sortedArray);
         setWoListforFilter(sortedArray);

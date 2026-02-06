@@ -14,8 +14,6 @@ export async function processSocketWorkOrderData({
   workOrderData,
   sono,
   resetFlagForSocketRender,
-  expandedSteps,
-  setExpandedSteps,
   setWorkOrderList,
   setServiceOrderNotes,
   setworkodrDetailsTags,

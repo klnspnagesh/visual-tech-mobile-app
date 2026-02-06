@@ -26,6 +26,7 @@ const SectionHeaderItems = ({
     sono,
     sectionWfId,
     navigation,
+    assignmentId
 }) => {
     const section = sectionWfId ? useWorkflowDataStore(
         state => state.workflowsById[sectionWfId]
@@ -188,6 +189,7 @@ const SectionHeaderItems = ({
                 navigation={navigation}
                 sono={sono}
                 statusData={statusData}
+                assignmentId={assignmentId}
             />
 
             <View style={WorkFlowStyles.workorderLabelView}>

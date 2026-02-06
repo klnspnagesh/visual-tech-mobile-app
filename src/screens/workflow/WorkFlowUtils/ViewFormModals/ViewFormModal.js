@@ -268,7 +268,7 @@ const getCachedSplitFields = async () => {
 // -------------------------------------------------------------------
 const styles = StyleSheet.create({
   addquipment: {
-    right: Platform.OS === 'android' ? 10 : 7,
+    marginRight: Platform.OS === 'android' ? 10 : 7,
   },
   iconButton: {
     backgroundColor: 'rgba(255,255,255,0.9)',
