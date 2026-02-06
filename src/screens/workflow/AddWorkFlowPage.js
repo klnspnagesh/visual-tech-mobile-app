@@ -436,13 +436,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   }
 
       setSpinnerSave(false);
-      setSpinnerSave(false);   // ✅ stop spinner here
-
-      if (hasErrors) {
-        setWorkflowErrorsModal(true);
-      } else {
-        navigation.goBack();
-      }
       // navigation.goBack();
     } catch (error) {
       console.error("Error in PostWorkFlows:", error);
@@ -536,8 +529,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             );
             const hasErrors = response?.workflow?.workflowErrors?.length > 0;
             if (hasErrors) {
+              setSpinnerSave(false)
               setWorkFlowErrorData(response?.workflow);
               setWorkflowErrorsModal(true);
+              return
             }
             newWorkflowIds = response?.workflow?.workflowData.map(
               wf => wf.WoWorkflow?.work_order_workflow_id,
@@ -572,7 +567,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         }
 
         setSpinnerSave(false);
-       
+       navigation.goBack()
       } catch (error) {
         console.error(error, 'pjiu40yijegrgye4>>>>>>>')
         reject(error);
@@ -1388,12 +1383,12 @@ const HandleWrkflwErrClose = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
-        <WorkflowErrorAlert 
+     { workflowErrorsModal &&  <WorkflowErrorAlert 
       visible ={workflowErrorsModal}
-      title = {"Workflows"}
+      title = {"Workflows Couldnot Found"}
       message = {workflowErrorData}
        onClose = {HandleWrkflwErrClose}
-      />
+      />}
     </View>
   );
 };

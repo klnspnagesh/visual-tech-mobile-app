@@ -8,7 +8,8 @@ import {
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
-import { alignProps, JustifyContentProps } from '../../utils/Values';
+import { ScrollView } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 
 const WorkflowErrorAlert = ({
   visible,
@@ -17,43 +18,57 @@ const WorkflowErrorAlert = ({
   onClose,
   cancelText = 'Cancel',
 }) => {
-  const errorText = message?.workflowErrors
-  ?.map(e => e.message)
-  .join('\n');
-  const errorName = message?.workflowErrors?.map(e => e.workflow_name)
-  .join('\n');
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.overlay}>
-        <View style={styles.box}>
-          
-          {!!title && (
+  const { width, height } = useWindowDimensions();
+const isLandscape = width > height;
+return (
+  <Modal
+    visible={visible}
+    transparent
+    animationType="fade"
+    onRequestClose={onClose}
+  >
+    <View style={styles.overlay}>
+      <View style={[
+        styles.box,
+        isLandscape && styles.boxLandscape
+      ]}>
+        {!!title && (
             <Text style={styles.title}>{title}</Text>
           )}
+        <ScrollView
+          showsVerticalScrollIndicator={true}
+          contentContainerStyle={{ paddingBottom: 10 }}
+        >
 
-            {!!errorText && (
-              <Text style={styles.message}>
-                {errorText}{' '}
-                <Text style={styles.errorIdText}>  '{errorName}'</Text>
-              </Text>
-            )}
-
-          <View style={styles.buttonRow}>
-            <Pressable style={styles.button} onPress={onClose}>
-              <Text style={styles.btnText}>{cancelText}</Text>
-              <CloseRoundIcon width={18} height={18} />
-            </Pressable>
-          </View>
-
-        </View>
+          
+         {!!message?.workflowErrors?.length && (
+  <View style={styles.listContainer}>
+    {message.workflowErrors.map((e, i) => (
+      <View key={i} style={styles.bulletRow}>
+        <Text style={styles.bullet}>•</Text>
+        <Text style={styles.errorIdText}>
+          '{e.workflow_name}'
+        </Text>
       </View>
-    </Modal>
-  );
+    ))}
+  </View>
+)}
+
+
+        </ScrollView>
+
+        <View style={styles.buttonRow}>
+          <Pressable style={styles.button} onPress={onClose}>
+            <Text style={styles.btnText}>{cancelText}</Text>
+            <CloseRoundIcon width={18} height={18} />
+          </Pressable>
+        </View>
+
+      </View>
+    </View>
+  </Modal>
+);
+
 };
 
 export default React.memo(WorkflowErrorAlert);
@@ -65,13 +80,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  box: {
-    width: '85%',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 18,
-    elevation: 6,
-  },
+ box: {
+  width: '85%',
+  maxHeight: '35%',  
+  backgroundColor: '#fff',
+  borderRadius: 12,
+  padding: 16,
+},
+
+boxLandscape: {
+  width: '70%',        
+  maxHeight: '70%',    
+},
+
+
   title: {
     fontSize: 18,
     fontWeight: '700',
@@ -86,19 +108,22 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 10,
   },
- button: {
-  padding:8,
-  height:35,
-     alignSelf:'flex-end',
-     justifyContent:JustifyContentProps.CONTENTCENTER,
-     alignItems:alignProps.ITEMSCENTER,
-     borderRadius: 8,
-     borderWidth: 1,
-     borderColor: Colors.gray4,
-     borderBottomWidth: 3,
-     backgroundColor: Colors.white,
-     flexDirection:'row'
+button: {
+  paddingHorizontal: 12,
+  paddingVertical: 8,
+  alignSelf: 'flex-end',
+
+  flexDirection: 'row',
+  alignItems: 'center',        // ⭐ key
+  justifyContent: 'center',
+
+  borderRadius: 8,
+  borderWidth: 1,
+  borderColor: Colors.gray4,
+  borderBottomWidth: 3,
+  backgroundColor: Colors.white,
 },
+
 
   cancelBtn: {
       backgroundColor: Colors.white,
@@ -106,14 +131,35 @@ const styles = StyleSheet.create({
        borderWidth: 1,
        borderBottomWidth: 3,
   },
-  btnText: {
-    color: '#080808',
-    fontWeight: '600',
-  },
-  errorIdText: {
+ btnText: {
+  color: '#080808',
+  fontWeight: '600',
+  includeFontPadding: false,   // ⭐ Android fix
+  textAlignVertical: 'center',
+},
+
+
+listContainer: {
+  marginTop: 10,
+},
+
+bulletRow: {
+  flexDirection: 'row',
+  alignItems: 'flex-start',
+  marginBottom: 6,
+},
+
+bullet: {
+  fontSize: 16,
+  marginRight: 8,
+  lineHeight: 22,
+},
+
+errorIdText: {
+  flex: 1,              // ← KEY
   color: 'red',
-  fontWeight: '700',
-  gap:20
+  fontSize: 14,
+  lineHeight: 22,
 },
 
 });
