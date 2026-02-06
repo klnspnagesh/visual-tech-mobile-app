@@ -70,7 +70,7 @@ const WorkFlowComponent = ({ route, navigation }) => {
 const LibraryComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
   return (
-    <View style={{ flex: 1, marginTop:30}}><Library route={params} navigation={navigation} /> </View>
+    <View style={{ flex: 1, marginTop:30}}><Library route={params} navigation={navigation} /></View>
   );
 };
 
@@ -195,7 +195,7 @@ const tabBarItemStyleMemo = React.useMemo(() => {
             }}
           />
 
-          {hasPartsLabour && (
+           {subscribedPackages?.hasVisualTechPartsLabour && (
             <Tab.Screen
               name={Strings.REGISTRY}
               initialParams={route?.params}
@@ -229,6 +229,7 @@ const tabBarItemStyleMemo = React.useMemo(() => {
         <TopSocketSyncHandler
           sono={params?.sono}
           customerId={params?.custNo}
+          assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         />
       )}
     </View>

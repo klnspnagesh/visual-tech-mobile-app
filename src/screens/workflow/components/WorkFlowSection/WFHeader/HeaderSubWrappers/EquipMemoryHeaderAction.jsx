@@ -128,6 +128,7 @@ const EquipMemoryHeaderAction = ({
             assignmentid: assignmentId || '',
         };
         const changeFun = await statusChangeApi(apiBody);
+        setCurrentWoStatus(changeFun?.timesheet?.status?.trim()?.toUpperCase() || "To Do");
         const res = await upsertTimeSheet(changeFun?.timesheet);
          await updateStatusForWorkOrderAndAssignment(
             sono,

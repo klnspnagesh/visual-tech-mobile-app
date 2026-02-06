@@ -97,6 +97,7 @@ export const upsertTimeSheet = async (data) => {
     reference_id,
     reference_type,
     is_started_workflow,
+    assignment_id
   } = data;
 
   const deactivateOthersQuery = `
@@ -119,9 +120,10 @@ export const upsertTimeSheet = async (data) => {
       technician_code,
       reference_id,
       reference_type,
-      is_started_workflow
+      is_started_workflow,
+      assignment_id
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(work_order_timesheet_id)
     DO UPDATE SET
       work_order_id       = excluded.work_order_id,
@@ -135,7 +137,8 @@ export const upsertTimeSheet = async (data) => {
       technician_code     = excluded.technician_code,
       reference_id        = excluded.reference_id,
       reference_type      = excluded.reference_type,
-      is_started_workflow = excluded.is_started_workflow;
+      is_started_workflow = excluded.is_started_workflow,
+      assignment_id       = excluded.assignment_id
   `;
 
   const upsertParams = [
@@ -152,6 +155,7 @@ export const upsertTimeSheet = async (data) => {
     reference_id,
     reference_type,
     is_started_workflow,
+    Number(assignment_id)
   ];
 
   return new Promise((resolve, reject) => {
