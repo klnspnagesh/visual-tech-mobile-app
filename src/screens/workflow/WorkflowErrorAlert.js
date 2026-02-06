@@ -23,6 +23,7 @@ const isLandscape = width > height;
 return (
   <Modal
     visible={visible}
+    supportedOrientations={['portrait','landscape']}
     transparent
     animationType="fade"
     onRequestClose={onClose}
