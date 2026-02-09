@@ -7,7 +7,7 @@ import Colors from '../utils/Colors';
 import TagItems from '../screens/workorder/workorder/tags/TagItems';
 
 const DynamicTagRow = ({
-  tags,
+  tags = [],
   expanded,
   setExpanded,
   onLongPressTag,
@@ -16,87 +16,117 @@ const DynamicTagRow = ({
   orientationKey,
 }) => {
   const [containerWidth, setContainerWidth] = useState(0);
-  const [contentWidth, setContentWidth] = useState(0);
-  const [showDots, setShowDots] = useState(false);
+  const [collapsedContentWidth, setCollapsedContentWidth] = useState(0);
 
-useEffect(() => {
-  if (!containerWidth || !contentWidth) return;
+  /**
+   * SINGLE SOURCE OF TRUTH
+   * Expansion is valid ONLY if collapsed row overflows
+   */
+  const canExpand = collapsedContentWidth > containerWidth;
 
-  if (!expanded) {
-    setShowDots(contentWidth > containerWidth);
-  }
-}, [containerWidth, contentWidth, expanded, orientationKey]);
+  /**
+   * Auto-collapse when expansion becomes invalid
+   */
+  useEffect(() => {
+    if (expanded && !canExpand) {
+      setExpanded(false);
+    }
+  }, [expanded, canExpand, setExpanded]);
 
   return (
     <View
-      style={[
-        {
-          width: '100%',
-          flexDirection: !expanded ? 'row' : 'column',
-        },
-        containerStyle,
-      ]}
-      onLayout={e => {
-        setContainerWidth(e.nativeEvent.layout.width);
-      }}
+      style={[{ width: '100%' }, containerStyle]}
+      onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}
     >
-      <ScrollView
-        horizontal={!expanded}
-        showsHorizontalScrollIndicator={false}
-        style={{ width: !expanded ? '80%' : 'auto' }}
-        // ✅ THIS IS THE KEY FIX
-        onContentSizeChange={w => {
-          setContentWidth(w);
+      {/* -------------------------------
+          VISIBLE TAGS
+      -------------------------------- */}
+      <View
+        style={{
+          flexDirection: expanded ? 'column' : 'row',
         }}
       >
-        <View
-          key={orientationKey}
-          style={{
-            flexDirection: 'row',
-            flexWrap: expanded ? 'wrap' : 'nowrap',
-          }}
+        <ScrollView
+          horizontal={!expanded}
+          showsHorizontalScrollIndicator={false}
+          style={{ width: expanded ? 'auto' : '80%' }}
         >
-          {tags?.map(it => (
-            <TagItems
-              key={it.id}
-              it={it}
-              handlerLongClick={onLongPressTag}
-            />
-          ))}
-
-          {/* Collapse arrow */}
-          {expanded && (
-            <Pressable
-              onPress={() => setExpanded(false)}
-              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-              style={{ marginLeft: 2, alignSelf: 'flex-end' }}
-            >
-              <Icon
-                name={Strings.UPARROW}
-                size={18}
-                color={Colors.black2}
+          <View
+            key={orientationKey}
+            style={{
+              flexDirection: 'row',
+              flexWrap: expanded ? 'wrap' : 'nowrap',
+            }}
+          >
+            {tags.map(it => (
+              <TagItems
+                key={it.id}
+                it={it}
+                handlerLongClick={onLongPressTag}
               />
-            </Pressable>
-          )}
-        </View>
-      </ScrollView>
+            ))}
 
-      {/* Ellipsis */}
-      {!expanded && showDots && (
-        <Pressable
-          onPress={() => setExpanded(true)}
-          hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-          style={iconStyle}
-        >
-          <Icon
-            name="ellipsis-horizontal"
-            size={18}
-            color="#555"
+            {/* UP ARROW */}
+            {expanded && canExpand && (
+              <Pressable
+                onPress={() => setExpanded(false)}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                style={{ marginLeft: 6, alignSelf: 'flex-end' }}
+              >
+                <Icon
+                  name={Strings.UPARROW}
+                  size={18}
+                  color={Colors.black2}
+                />
+              </Pressable>
+            )}
+          </View>
+        </ScrollView>
+
+        {/* ELLIPSIS */}
+        {!expanded && canExpand && (
+          <Pressable
+            onPress={() => setExpanded(true)}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            style={iconStyle}
+          >
+            <Icon
+              name="ellipsis-horizontal"
+              size={18}
+              color="#555"
+            />
+          </Pressable>
+        )}
+      </View>
+
+      {/* -------------------------------
+          HIDDEN MEASUREMENT ROW
+          (collapsed, nowrap, always accurate)
+      -------------------------------- */}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          opacity: 0,
+          zIndex: -1,
+          flexDirection: 'row',
+          flexWrap: 'nowrap',
+        }}
+        onLayout={e => {
+          setCollapsedContentWidth(e.nativeEvent.layout.width);
+        }}
+      >
+        {tags.map(it => (
+          <TagItems
+            key={`measure-${it.id}`}
+            it={it}
+            handlerLongClick={onLongPressTag}
           />
-        </Pressable>
-      )}
+        ))}
+      </View>
     </View>
   );
 };
 
 export default DynamicTagRow;
+ 
