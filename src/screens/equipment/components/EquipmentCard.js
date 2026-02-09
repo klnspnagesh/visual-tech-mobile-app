@@ -70,6 +70,7 @@ import { isAudio, isImage, isPdf, isVideo } from '../../workorder/workorder/work
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const EquipmentCard = ({ 
   item,
@@ -128,10 +129,9 @@ const EquipmentCard = ({
     const tagsViewRef = useRef(null);
 const [expanded, setExpanded] = useState(false);
 const [showDots, setShowDots] = useState(false);
-      const [orientationKey, setOrientationKey] = useState(0);
 
   const {getFlagForSocketRender,} = useWebSocket();
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -144,14 +144,7 @@ const [showDots, setShowDots] = useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth * 0.8;
   
-  useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -176,11 +169,6 @@ const [showDots, setShowDots] = useState(false);
       workflow_id: item?.workflow_id,
       workorder_workflow: item?.workorder_workflow_id || 0,
     }));
-    setTimeout(() => {
-      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-        setTagsStartY(pageY);
-      });
-    }, 100);
     setTagsArr(renameTagArr);
   }, [item]);
 
@@ -795,59 +783,16 @@ const goToEquipLink = async () => {
               </View>
           {cardViewExpanded === true && (
             <View>
-              <View
-                                  ref={tagsViewRef}
-                                  style={{
-                                    width: '100%',
-                                    flexDirection: !expanded ? 'row' : 'column'
-                                  }}
-                                >
-                                  <ScrollView
-                                    horizontal={expanded ? false : true}
-                                    showsVerticalScrollIndicator={false}
-                                    style={{ width: !expanded ? '80%' : 'auto' }}
-                                  >
-                                    <View onLayout={(e) => {
-                                      const totalWidth = e.nativeEvent.layout.width;
-                                      setShowDots(totalWidth > scrollWidth);
-                                    }} key={orientationKey}
-                                      style={{
-                                        flexDirection: 'row',
-                                        flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                                        marginRight: 15,
-                                        paddingHorizontal: 10,
-                                      }}
-                                    >
-                  {tagsArr?.map((it,id) => (
-                    <TagItems
-                      key={id}
-                      it={it}
-                      handlerLongClick={handlerLongClick}
-                    />
-                  ))}
-                </View>
-              </ScrollView>
-               {!expanded && showDots && (
-                                                    <View
-                                                      style={{
-                                                        justifyContent: 'flex-end',
-                                                        alignItems: 'flex-end',
-                                                        paddingHorizontal: 10,
-                                                        alignSelf: 'flex-end',
-                                                      }}
-                                                    >
-                                                      <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
-                                                    </View>
-                                                  )}
-                                                  {expanded && (
-                                                    <Pressable
-                                                      onPress={() => setExpanded(false)}
-                                                      style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                                                    >
-                                                      <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                                    </Pressable>
-                                                  )}
-              </View>
+                <DynamicTagRow
+                  tags={tagsArr}
+                  expanded={expanded}
+                  setExpanded={setExpanded}
+                  showDots={showDots}
+                  setShowDots={setShowDots}
+                  scrollWidth={scrollWidth}
+                  iconStyle={Workorderstyles.iconHorizontal}
+                  onLongPressTag={handlerLongClick}
+                />
             </View>
           )}
           <View style={styles.equipmentImageContainer}>
