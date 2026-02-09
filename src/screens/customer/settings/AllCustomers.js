@@ -76,35 +76,21 @@ const DEBOUNCE_DELAY = 1200; // ms
 
  const getCustomersList = async () => {
   setLoading(true);
-
-  try {
-    if(!isConnected){
-  //   const res = await getAllCustomersSearch('', 1, PAGE_SIZE);
-  //   setCustomerList(res?.data || []);
-  //   setFilteredCustomerList(res?.data || []);
-  //     setLoading(false);
-  //   const count = await getAllCustomersCount();
-  //   setTotalCount(count);
-
-  //   const totalPages = Math.ceil(count / PAGE_SIZE);
-  //   setHasMore(totalPages > 1);
-
-
-  //   setPageNo(2); // next page
-  // }else{
-    const response = await getAllExistedCustomers();
+   try {
+     const response = await getAllExistedCustomers();
      setCustomerList(response);
      setFilteredCustomerList(response);
-  // }
-  }} catch (e) {
-    console.error('Initial customer load error:', e);
-  } finally {
-    setLoading(false);
-  }
+   } catch (e) {
+     console.error('Initial customer load error:', e);
+   } finally {
+     setLoading(false);
+   }
 }
 
 useEffect(() => {
+  if(!isConnected){
     getCustomersList();
+  }
   }, []);
 
   const customerExistorNot = async item => {
@@ -148,7 +134,11 @@ const handleSearchChange = text => {
   if (!text || !text.trim()) {
     setCustSearchLoad(true);
     setHasMore(true);
-    setFilteredCustomerList(isConnected ? [] : customerList);
+    if (isConnected) {
+      setFilteredCustomerList([]);
+    } else {
+      setFilteredCustomerList(customerList);
+    }
     setCustSearchLoad(false);
     return;
   }
