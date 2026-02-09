@@ -78,34 +78,34 @@ const DEBOUNCE_DELAY = 1200; // ms
   setLoading(true);
 
   try {
-    if(isConnected){
-    const res = await getAllCustomersSearch('', 1, PAGE_SIZE);
-    setCustomerList(res?.data || []);
-    setFilteredCustomerList(res?.data || []);
-      setLoading(false);
-    const count = await getAllCustomersCount();
-    setTotalCount(count);
+    if(!isConnected){
+  //   const res = await getAllCustomersSearch('', 1, PAGE_SIZE);
+  //   setCustomerList(res?.data || []);
+  //   setFilteredCustomerList(res?.data || []);
+  //     setLoading(false);
+  //   const count = await getAllCustomersCount();
+  //   setTotalCount(count);
 
-    const totalPages = Math.ceil(count / PAGE_SIZE);
-    setHasMore(totalPages > 1);
+  //   const totalPages = Math.ceil(count / PAGE_SIZE);
+  //   setHasMore(totalPages > 1);
 
 
-    setPageNo(2); // next page
-  }else{
+  //   setPageNo(2); // next page
+  // }else{
     const response = await getAllExistedCustomers();
      setCustomerList(response);
      setFilteredCustomerList(response);
-  }
-  } catch (e) {
+  // }
+  }} catch (e) {
     console.error('Initial customer load error:', e);
   } finally {
     setLoading(false);
   }
 }
 
-// useEffect(() => {
-//     getCustomersList();
-//   }, []);
+useEffect(() => {
+    getCustomersList();
+  }, []);
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
@@ -148,8 +148,19 @@ const handleSearchChange = text => {
   if (!text || !text.trim()) {
     setCustSearchLoad(true);
     setHasMore(true);
-    setFilteredCustomerList(customerList);
+    setFilteredCustomerList(isConnected ? [] : customerList);
     setCustSearchLoad(false);
+    return;
+  }
+
+  if (!isConnected) {
+    const search = text?.toLowerCase() || '';
+    const filteredCustomers = customerList?.filter(item =>
+      item?.name?.toLowerCase()?.includes(search) ||
+      item?.address?.toLowerCase()?.includes(search) ||
+      item?.telephone?.includes(search)
+    );
+    setFilteredCustomerList(filteredCustomers);
     return;
   }
 
@@ -160,7 +171,7 @@ const handleSearchChange = text => {
 };
 
 const getCustomerOnSearch = async value => {
-  if (!value || !value.trim()) return;
+  if (!value || !value.trim() || !isConnected) return;
 
   setCustSearchLoad(true);
   setSearchTerm(value);
@@ -178,7 +189,7 @@ const getCustomerOnSearch = async value => {
 
 const loadMoreCustomers = async () => {
 
-  if (loadingMore || !hasMore || filteredCustomerList.length >= totalCount) return;
+  if (loadingMore || !hasMore || filteredCustomerList.length >= totalCount || !isConnected) return;
 
   setLoadingMore(true);
 
