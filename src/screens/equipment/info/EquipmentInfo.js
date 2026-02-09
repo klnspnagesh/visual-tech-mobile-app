@@ -62,6 +62,8 @@ import { generateUuidGlobal } from '../../../services/Uuid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Strings from '../../../utils/Strings';
 import RNFS from 'react-native-fs';
+import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
+import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -559,62 +561,18 @@ const EquipmentInfo = ({route, navigation}) => {
                   </View>
                           
                 </View>
-                 <View
-                                     ref={tagsViewRef}
-                                     style={{
-                                       width: '100%',
-                                       flexDirection: !expanded ? 'row' : 'column'
-                                     }}
-                                   >
-                                     <ScrollView
-                                       horizontal={expanded ? false : true}
-                                       showsVerticalScrollIndicator={false}
-                                       style={{ width: !expanded ? '80%' : 'auto' }}
-                                     >
-                                       <View onLayout={(e) => {
-                                         const totalWidth = e.nativeEvent.layout.width;
-                                         setShowDots(totalWidth > scrollWidth);
-                                       }} key={orientationKey}
-                                         style={{
-                                           flexDirection: 'row',
-                                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                                           marginRight: 15,
-                                           paddingHorizontal: 10,
-                                         }}
-                                       >
-                  {equipTags?.map((it, index2) => (
-                    <TagItems
-                      key={it?.id || it?.tag_id}
-                      it={it}
-                      item={data}
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
-                      isEquipmentTag={true}
-                    />
-                  ))}
-                  </View>
-                  </ScrollView>
-                   {!expanded && showDots && (
-                                                        <View
-                                                          style={{
-                                                            justifyContent: 'flex-end',
-                                                            alignItems: 'flex-end',
-                                                            paddingHorizontal: 10,
-                                                            alignSelf: 'flex-end',
-                                                          }}
-                                                        >
-                                                          <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
-                                                        </View>
-                                                      )}
-                                                      {expanded && (
-                                                        <Pressable
-                                                          onPress={() => setExpanded(false)}
-                                                          style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                                                        >
-                                                          <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                                        </Pressable>
-                                                      )}
-                </View>
+                 <DynamicTagRow
+  // ref={tagsViewRef}     // ✅ now works
+  tags={equipTags}
+  expanded={expanded}
+  setExpanded={setExpanded}
+  showDots={showDots}
+  setShowDots={setShowDots}
+  scrollWidth={scrollWidth}
+  iconStyle={Workorderstyles.iconHorizontal}
+  // orientationKey={orientationKey}
+  onLongPressTag={handlerLongClick}
+/>
                 <View
                   style={{
                     paddingHorizontal: 5,
