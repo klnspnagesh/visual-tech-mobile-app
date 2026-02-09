@@ -70,7 +70,7 @@ const PartsScreen = ({ navigation, route }) => {
 
   const getPartsList = async (searchText = '') => {
     
-    if(searchText.trim().length > 0){
+    if(searchText && searchText?.trim()?.length > 0){
     const PartsObj = {
       itemNo: searchText,
       wono: route?.params?.sono,

@@ -257,6 +257,7 @@ export const SETTINGS_CUSTOMER = 'SETTINGS_CUSTOMER';
 export const CUSTOMER = 'Customer';
 export const CUSTOMERCONTACTS = 'CustomerContacts';
 export const WORKFLOW = 'WorkFlow';
+export const LABORTIMESHEET = 'LABORTIMESHEET';
 export const EQUIPMENT = 'Equipment';
 export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
 export const LIBRARY = 'Library';
@@ -1151,3 +1152,75 @@ export const CustomerSearchOptions = [
   { id: '4', label: 'Phone Number', key: 'phone' },
   { id: '5', label: 'Email', key: 'email' },
 ];
+
+
+
+ export const BACKEND_TO_UI = {
+    NOTIFY: "To Do",
+    ACKNOWLEDGE: "Acknowledge",
+    TRAVEL: "Travelling",
+    TRAVELING: "Travelling",
+    STARTED: "Started",
+    DONE: "Done",
+    SUSPEND: "Suspend",
+    SUSPENDED: "Suspend",
+    DEPARTED: "Departure",
+    UNDOTRAVEL: "Travelling",
+    LINK: 'Started',   
+    RESUME:"Resume"
+};
+
+
+//api call
+export const STATUS_MAP = {
+    Acknowledge: "ACKNOWLEDGE",
+    Travelling: "Travel",
+    Started: "STARTED",
+    Done: "DONE",
+    Suspend: "SUSPENDED",
+    Departure: "Departed",
+    "Undo Travel": "UndoTravel",
+    "To Do": "NOTIFY",
+    "Resume":'STARTED',
+    "Work Order Status":"Work Order Status"
+};
+
+
+//ui display
+export const STATUS_FLOW = {
+    NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
+    Acknowledge: ["Acknowledge", "Travelling", "Started"],
+    Travelling: ["Travelling", "Started", "Undo Travel"],
+    Started: ["Started", "Done", "Suspend", "Departure"],
+    Done: ["Done", "Suspend", "Departure"],
+    Suspend: ["Suspend"],
+    Departure: ["Departure", "Work Order Status"],
+    Resume: ["Started", "Done", "Suspend", "Departure"],
+};
+
+export const ICONS = {
+    "To Do": null,
+    Acknowledge: "thumb-up",
+    Travelling: "directions-car",
+    Started: "play-circle-outline",
+    Done: "emoji-events",
+    Suspend: "pause-circle-filled",
+    Departure: "flight-takeoff",
+    Resume: "play-arrow",
+    "Undo Travel": "undo",
+    "Work Order Status": "work-outline",
+};
+
+
+export const getRoundedHHMM = () => {
+
+  const date = new Date();   // 👈 fresh current time
+ 
+  const hours = date.getHours();
+
+  const minutes = date.getMinutes();
+ 
+  return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
+
+};
+ 

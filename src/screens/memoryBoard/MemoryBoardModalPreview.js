@@ -144,6 +144,7 @@ const MemoryBoardModalPreview = ({
                 valid && memoryNoteDataPreview.push(results.rows.item(i));
               }
               let mNote = memoryNoteDataPreview[0];
+              
               const descText = mNote?.note;
               setDescription(descText);
               setmemoryBoardNote(mNote);
@@ -179,21 +180,25 @@ const MemoryBoardModalPreview = ({
 
 
 useEffect(() => {
-    if (preview && preview.type === 'WORKORDER') {
+    if (preview &&
+       (preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER')) {
       getMemoryInfoPreview(
         preview?.id ? preview.id : preview.reference_id,
         notesTagsTypes.work_order,
       );
-    } else if (preview && preview.type === 'WORKFLOW') {
+    } else if (preview &&
+       (preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW')) {
       getMemoryInfoPreview(
         preview?.work_order_workflow_id
           ? preview?.work_order_workflow_id
           : preview?.reference_id,
         notesTagsTypes.work_order_work_flow, //50
       );
-    } else if (preview && preview.equipment_id) {
+    } else if (preview &&
+       (preview?.reference_type === notesTagsTypes['equipment'] || preview?.equipment_id)) {
       getMemoryInfoPreview(preview.equipment_id, notesTagsTypes.equipment); //11
-    } else if (preview && preview.type === 'CUSTOMER') {
+    } else if (preview &&
+       (preview?.reference_type === notesTagsTypes['customer'] || preview?.type === 'CUSTOMER')) {
       getMemoryInfoPreview(preview?.reference_id, notesTagsTypes.customer); //10
     } else {
       return;
@@ -371,7 +376,7 @@ useEffect(() => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              {preview?.type === 'WORKORDER' && (
+              {(preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -393,8 +398,8 @@ useEffect(() => {
                     justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
-                    <View style={{flexDirection: 'row'}}>
-                      <Text style={styles.headertext(fontSize)}>
+                    <View style={styles.memoryBoardHeaderName}>
+                      <Text style={styles.headertext(fontSize)} numberOfLines={2}>
                         {preview?.name} #{''}
                           {preview?.interfacenumber
                             ? preview.interfacenumber
@@ -403,17 +408,17 @@ useEffect(() => {
                               : preview?.id}
                       </Text>
                     </View>
-
-                  <AiEnableDisableHandler
-                    isConnected={IsConnected}
-                    aiEnable={aiEnable}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    disabled={isRemoveProgress}
-                    iconSizeValue={22}
-                  />
-
+                    <View>
+                      <AiEnableDisableHandler
+                          isConnected={IsConnected}
+                          aiEnable={aiEnable}
+                          aiLoading={aiLoading}
+                          aiHandler={aiHandler}
+                          handleCancelButton={handleCancelButton}
+                          disabled={isRemoveProgress}
+                          iconSizeValue={22}
+                        />
+                    </View>
                   </View>
 
                   <View>
@@ -456,7 +461,7 @@ useEffect(() => {
                     </Text>
                   </View>
 
-                  <View>
+                  <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
                         onPress={async () => {
@@ -563,7 +568,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {preview?.type === 'WORKFLOW' && (
+              {(preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -585,25 +590,26 @@ useEffect(() => {
                     justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
-                    <View style={{flexDirection: 'row'}}>
+                    <View style={styles.memoryBoardHeaderName}>
                       <Text
                         style={styles.headertext(fontSize)}
-                        numberOfLines={1}>
+                        numberOfLines={2}>
                         {preview?.workflow_name
                           ? preview?.workflow_name
                           : preview?.label}
                       </Text>
                     </View>
-
-                  <AiEnableDisableHandler
-                    isConnected={IsConnected}
-                    aiEnable={aiEnable}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    disabled={isRemoveProgress}
-                    iconSizeValue={22}
-                  />
+                      <View>
+                        <AiEnableDisableHandler
+                          isConnected={IsConnected}
+                          aiEnable={aiEnable}
+                          aiLoading={aiLoading}
+                          aiHandler={aiHandler}
+                          handleCancelButton={handleCancelButton}
+                          disabled={isRemoveProgress}
+                          iconSizeValue={22}
+                        />
+                      </View>
                   </View>
 
                   <View>
@@ -647,7 +653,7 @@ useEffect(() => {
                     </Text>
                   </View>
 
-                  <View>
+                  <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
                         onPress={async () => {
@@ -747,7 +753,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {preview?.type === 'EQUIPMENT' && (
+              {(preview?.reference_type === notesTagsTypes['equipment'] || preview?.equipment_id) && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -769,17 +775,17 @@ useEffect(() => {
                     justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
-                    <View>
+                    <View style={styles.memoryBoardHeaderName}>
                       <Text
                         style={styles.headertextid(fontSize)}
-                        numberOfLines={1}>
+                        numberOfLines={2}>
                         {preview?.equipment_type}/
                         {preview?.manufacturer?.manufacturer_name
                           ? preview?.manufacturer?.manufacturer_name
                           : preview?.manufacturer_code}
                       </Text>
                     </View>
-                  
+                  <View>
                   <AiEnableDisableHandler
                     isConnected={IsConnected}
                     aiEnable={aiEnable}
@@ -789,6 +795,7 @@ useEffect(() => {
                     disabled={isRemoveProgress}
                     iconSizeValue={22} // optional
                   />
+                  </View>
                   </View>
                   <View style={{paddingHorizontal: 3}}>
                     <Text
@@ -837,7 +844,7 @@ useEffect(() => {
                       {remainingChars}/{maxChars}
                     </Text>
                   </View>
-                  <View style={{flex: 1}}>
+                  <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
                         onPress={async () => {
@@ -938,7 +945,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {preview?.type === 'CUSTOMER' && (
+              {(preview?.reference_type === notesTagsTypes['customer'] || preview?.type === 'CUSTOMER') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -960,16 +967,17 @@ useEffect(() => {
                     justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
-                    <View style={{flexDirection: 'row'}}>
+                    <View style={styles.memoryBoardHeaderName}>
                       <Text
                         style={styles.headertext(fontSize)}
-                        numberOfLines={1}>
+                        numberOfLines={2}>
                         {preview?.customer_name
                           ? preview?.customer_name
                           : preview?.name}
                       </Text>
                     </View>
                  
+                 <View>
                   <AiEnableDisableHandler
                     isConnected={IsConnected}
                     aiEnable={aiEnable}
@@ -979,6 +987,7 @@ useEffect(() => {
                     disabled={isRemoveProgress}
                     iconSizeValue={22} // optional
                   />
+                  </View>
                   </View>
                   <View>
                     <Text
@@ -1030,7 +1039,7 @@ useEffect(() => {
                     </Text>
                   </View>
 
-                  <View>
+                  <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
                         onPress={async () => {
@@ -1161,7 +1170,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-    maxWidth: 250,
+    // maxWidth: 250,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   headertextid: fontSize => ({
@@ -1169,12 +1178,14 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     // paddingHorizontal: 3,
-    maxWidth: 250,
+    // maxWidth: 250,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'flex-start',
+    width: '100%',
+    paddingTop: 8,
   },
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
@@ -1268,4 +1279,12 @@ const styles = StyleSheet.create({
     color: Colors.gray3,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+  memoryBoardHeaderName: {
+    flex: 1,
+    flexShrink: 1,
+    marginRight: 8,
+  },
+  buttonsView: {
+    paddingBottom: 5
+  }
 });

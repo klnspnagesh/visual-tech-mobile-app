@@ -34,10 +34,12 @@ export const LoginValidation = async (username, password, companyId,uuidNo, tran
       );
 
       const res = await loginAsync(username, password, companyId,uuidNo, inpObj, traningCheck);
-      
+      if(!res?.success) {
+          return false
+      }
      await Keychain.setGenericPassword(
   'feature_flags',
-  JSON.stringify(res),
+  JSON.stringify(res?.data?.packageAccess),
   {
     service: FEATURE_FLAGS_SERVICE,
     accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,

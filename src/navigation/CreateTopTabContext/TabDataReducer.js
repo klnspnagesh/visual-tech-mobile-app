@@ -12,10 +12,12 @@ export const initialState = {
   statusData: {},
   contactDisplayObj: {},
   additionalContacts: [],
+  workorderAttachments: [],
   woScheduledDate: [],
   workodrDetailsTags: [],
   memoryBoardNote: [],
   showHideFields: [],
+  equipmentManuals:{},
   fetchFlag: false,
   fetchOdrFlag: false,
   removeWorkflowModalData: {
@@ -70,6 +72,8 @@ export const tabDataReducer = (state, action) => {
       return {...state, WoTechinicians: action.payload};
     case 'SET_WORK_ORDER_LIST':
       return {...state, workOrderList: action.payload};
+    case 'SET_EQUIPMENT_MANUALS':
+      return {...state, equipmentManuals: action.payload};
     case 'SET_SCHEDULE_DATE':
       return {...state, woScheduledDate: action.payload};
     case 'SET_WORKODR_TAGS':
@@ -80,6 +84,12 @@ export const tabDataReducer = (state, action) => {
       return {...state, contactDisplayObj: action.payload};
     case 'SET_ADDITIONAL_CONTACTS':
       return {...state, additionalContacts: action.payload};
+    case 'SET_WORKORDER_ATTACHMENTS':
+      const attachmentData =
+        typeof action.payload === "function"
+          ? action.payload(state.workorderAttachments)
+          : action.payload;
+      return { ...state, workorderAttachments: attachmentData };
     case 'SET_MEMORY_BOARD_NOTE':
       return {...state, memoryBoardNote: action.payload};
     case 'SET_SHOW_HIDE_FIELDS':

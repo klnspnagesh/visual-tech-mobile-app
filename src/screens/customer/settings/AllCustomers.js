@@ -76,36 +76,22 @@ const DEBOUNCE_DELAY = 1200; // ms
 
  const getCustomersList = async () => {
   setLoading(true);
-
-  try {
-    if(isConnected){
-    const res = await getAllCustomersSearch('', 1, PAGE_SIZE);
-    setCustomerList(res?.data || []);
-    setFilteredCustomerList(res?.data || []);
-      setLoading(false);
-    const count = await getAllCustomersCount();
-    setTotalCount(count);
-
-    const totalPages = Math.ceil(count / PAGE_SIZE);
-    setHasMore(totalPages > 1);
-
-
-    setPageNo(2); // next page
-  }else{
-    const response = await getAllExistedCustomers();
+   try {
+     const response = await getAllExistedCustomers();
      setCustomerList(response);
      setFilteredCustomerList(response);
-  }
-  } catch (e) {
-    console.error('Initial customer load error:', e);
-  } finally {
-    setLoading(false);
-  }
+   } catch (e) {
+     console.error('Initial customer load error:', e);
+   } finally {
+     setLoading(false);
+   }
 }
 
-// useEffect(() => {
-//     getCustomersList();
-//   }, []);
+useEffect(() => {
+  if(!isConnected){
+    getCustomersList();
+  }
+  }, []);
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
@@ -148,8 +134,23 @@ const handleSearchChange = text => {
   if (!text || !text.trim()) {
     setCustSearchLoad(true);
     setHasMore(true);
-    setFilteredCustomerList(customerList);
+    if (isConnected) {
+      setFilteredCustomerList([]);
+    } else {
+      setFilteredCustomerList(customerList);
+    }
     setCustSearchLoad(false);
+    return;
+  }
+
+  if (!isConnected) {
+    const search = text?.toLowerCase() || '';
+    const filteredCustomers = customerList?.filter(item =>
+      item?.name?.toLowerCase()?.includes(search) ||
+      item?.address?.toLowerCase()?.includes(search) ||
+      item?.telephone?.includes(search)
+    );
+    setFilteredCustomerList(filteredCustomers);
     return;
   }
 
@@ -160,7 +161,7 @@ const handleSearchChange = text => {
 };
 
 const getCustomerOnSearch = async value => {
-  if (!value || !value.trim()) return;
+  if (!value || !value.trim() || !isConnected) return;
 
   setCustSearchLoad(true);
   setSearchTerm(value);
@@ -178,7 +179,7 @@ const getCustomerOnSearch = async value => {
 
 const loadMoreCustomers = async () => {
 
-  if (loadingMore || !hasMore || filteredCustomerList.length >= totalCount) return;
+  if (loadingMore || !hasMore || filteredCustomerList.length >= totalCount || !isConnected) return;
 
   setLoadingMore(true);
 

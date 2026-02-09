@@ -108,6 +108,7 @@ import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
+import WorkflowErrorAlert from './WorkflowErrorAlert';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,
@@ -142,8 +143,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [preNotesEdit, setPreNotesEdit] = useState({});
   const [isArrowDown, setIsArrowDown] = useState(false);
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [workflowErrorsModal , setWorkflowErrorsModal] = useState(false)
+  const [workflowErrorData , setWorkFlowErrorData] = useState([])
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
+  const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
 
   const isConnected = useIsConnected();
@@ -387,7 +391,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   const PostWorkFlows = async () => {
     try {
-
+    let  hasErrors = [];
       await handleScrollStorage(0);
       const user = await getUserFromStorageAsync(Strings.EMPID);
 
@@ -418,6 +422,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     if (isConnected) {
       const result = await insertData(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
+       hasErrors = result?.hasErrors || false;
     } else {
       const result = await insertDataOffline(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
@@ -489,7 +494,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           };
           request_body.data.workflows.push(workflow_object);
         }
-
+          let hasErrors = false;
+          let response
         if (request_body?.data?.workflows.length > 0) {
            addTransactionInUUID(request_body, request_body?.uuid);
            insertTransactionFun(
@@ -514,18 +520,19 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             JSON.stringify(request_body),
           );
           let newWorkflowIds = [];
-
+          
           if (isConnected) {
-            const response = await workflowApiCall(
+            response = await workflowApiCall(
               request_body,
               request_body?.uuid,
               isConnected,
               transId,
             );
+            hasErrors = response?.workflow?.workflowErrors?.length > 0;
             newWorkflowIds = response?.workflow?.workflowData.map(
               wf => wf.WoWorkflow?.work_order_workflow_id,
             );
-            resolve({ newWorkflowIds });
+            resolve({ newWorkflowIds,hasErrors  });
             if (response?.success) {
                 const result = await insertWorkflowData( 
                   response?.workflow?.workflowData,
@@ -553,9 +560,15 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         } else {
           resolve({ result: null, newWorkflowIds: [] });
         }
-
-        setSpinnerSave(false);
-        navigation.goBack();
+        if (hasErrors) {
+          setSpinnerSave(false)
+          setWorkFlowErrorData(response?.workflow);
+          setWorkflowErrorsModal(true);
+          return
+        } else {
+          setSpinnerSave(false);
+          navigation.goBack()
+        }
       } catch (error) {
         console.error(error, 'pjiu40yijegrgye4>>>>>>>')
         reject(error);
@@ -1108,6 +1121,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             placeholderTextColor={!hasWorkOrderId ? Colors.TXTINPT : undefined}
             value={item?.note}
             onChangeText={onNoteChange}
+            onFocus={()=> isAnyInputFocused.current = true}
           />
         </View>
       </View>
@@ -1164,6 +1178,10 @@ const handleBackButton = () => {
     enableBackButton(navigation);
     navigation.goBack();
   }
+}
+const HandleWrkflwErrClose = () => {
+  navigation.goBack();
+  setWorkflowErrorsModal(false)
 }
   return (
     <View style={styles.mainView}>
@@ -1292,6 +1310,7 @@ const handleBackButton = () => {
         style={{marginBottom:16}}
         contentContainerStyle={{paddingBottom: WINDOWHEIGHT * 0.06 }}
         onContentSizeChange={(contentWidth, contentHeight) => {
+            if(isAnyInputFocused.current) return;
               scrollToBottomRef?.current?.scrollToOffset({
               offset: contentHeight + WINDOWHEIGHT * 0.06,
               animated: true,
@@ -1326,6 +1345,7 @@ const handleBackButton = () => {
         delobject={deleteobj}
         route={route}
       />
+     
       <WorningCancelDeleteModal
         isVisible={isModalVisible}
         onClose={() => {
@@ -1343,6 +1363,7 @@ const handleBackButton = () => {
         }}
         navigation={navigation}
       />
+    
       <WorkflowIsOnWorkOrderModal
         isVisible={workflowIsOnWorkOrderModalVisible}
         onClose={() => {
@@ -1362,6 +1383,12 @@ const handleBackButton = () => {
        {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
+      />}
+     { workflowErrorsModal &&  <WorkflowErrorAlert 
+      visible ={workflowErrorsModal}
+      title = {"Workflows Couldnot Found"}
+      message = {workflowErrorData}
+       onClose = {HandleWrkflwErrClose}
       />}
     </View>
   );

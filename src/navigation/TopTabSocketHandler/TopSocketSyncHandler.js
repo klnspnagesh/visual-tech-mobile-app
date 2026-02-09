@@ -2,18 +2,24 @@ import { useEffect, useMemo } from "react";
 import { useWebSocket } from "../../screens/WebSocket/WebSocketContext";
 import { useTabData } from "../CreateTopTabContext/TabDataContext";
 import { processSocketWorkOrderData } from "../../screens/workflow/SocketWorkflows/handleSocketWorkflows";
-import { notesTagsTypes } from "../../utils/constants";
+import { BACKEND_TO_UI, notesTagsTypes } from "../../utils/constants";
 import { EventRegister } from "react-native-event-listeners";
+import { fetchLabourTimeSheetFromdb } from "../../services/StatusChangeService";
+import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 
 
 export default function TopSocketSyncHandler({
     sono,
-    customerId
+    customerId,
+    assignmentId
 }) {
 
     const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
     const { setWorkOrderList, expandedSteps,
-        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts} = useTabData();
+        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts,
+      workorderAttachments, setWorkorderAttachments} = useTabData();
+      const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
+
     // ------------- State -------------
 
     useEffect(() => {
@@ -63,20 +69,39 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       }
     }
 
+    if (socketPayload?.[0].tableName === "time_sheet") {
+      const uniqueAssignId = socketPayload?.[0]?.objects?.[0]?.assignment_id;
+      if (Number(uniqueAssignId) === Number(assignmentId)) {
+            const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
+            setCurrentWoStatus(
+                dbLabourTimeSheet?.[0]
+                    ? BACKEND_TO_UI[
+                    (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
+                        ?.trim()
+                        ?.toUpperCase()
+                    ] || "To Do"
+                    : "To Do"
+            );
+
+      } else {
+        return; // Skip processing if assignmentId does not match
+      }
+    }
+
     // 🚀 ALWAYS process socket payload (light processing)
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,
       workOrderData: socketPayload,
       sono,
       resetFlagForSocketRender,
-      expandedSteps,
-      setExpandedSteps,
       setWorkOrderList,
       setServiceOrderNotes,
       setworkodrDetailsTags,
       customerId,
       additionalContacts,
       setAdditionalContacts,
+      workorderAttachments,
+      setWorkorderAttachments,
     });
   } catch (error) {
     console.error("Error in handleSocketUpdate:", error);

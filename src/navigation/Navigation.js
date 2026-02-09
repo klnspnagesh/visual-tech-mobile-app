@@ -45,6 +45,7 @@ import {
   LABORDETAILS,
   PARTSSCREEN,
   LABORSCREEN,
+  LABORTIMESHEET,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -97,6 +98,7 @@ import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
+import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 
 const Stack = createNativeStackNavigator();
 
@@ -112,8 +114,10 @@ const AuthStack = ({route, routeCallBack}) => {
   }, []);
 
   const PassCodeChecking = async () => {
+    if((await AsyncStorage.getAllKeys()).length > 1) {
     const storeddPassCode = await getPassCodePin();
     setstoredPassCode(storeddPassCode);
+    }
   };
   return (
     <Stack.Navigator>
@@ -184,6 +188,13 @@ const HomepageStack = () => (
       component={WorkFlow}
       options={{
         headerShown: true,
+      }}
+    />
+        <Stack.Screen
+      name={LABORTIMESHEET}
+      component={LaborTimeSheet}
+      options={{
+         headerShown: false,
       }}
     />
     <Stack.Screen
@@ -477,6 +488,7 @@ const HomepageStack = () => (
       component={MyPDFViewer}
       options={{
         headerShown: true,
+        headerTitleAlign: 'center',
       }}
     />
     <Stack.Screen

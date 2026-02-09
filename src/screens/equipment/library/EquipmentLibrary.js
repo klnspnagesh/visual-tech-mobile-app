@@ -39,13 +39,16 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Colors from '../../../utils/Colors';
 import RNFS from 'react-native-fs';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-
+  const {
+    setEquipmentManuals,
+    equipmentManuals,
+  } = useTabData();
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
 
@@ -58,13 +61,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
-  const [manualsArray, setmanualsArray] = React.useState([]);
-  const [aiManualsArray, setAiManualsArray] = React.useState([]);
-  const [aiManualsLoading, setAiManualsLoading] = React.useState(false);
-  const [aiManualsFetchFailed, setAiManualsFetchFailed] = React.useState(false);
-  const [retryLoading, setRetryLoading] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [manualsLoading, setManualsLoading] = React.useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -85,18 +84,22 @@ const EquipmentLibrary = ({ route, navigation }) => {
     }
   };
 
-  const openManuals = async (manualCode, manualName, manufCode) => {
+  const openManuals = async (manual) => {
     try {
-      const viewManuals = await getViewEqptManualsAsync(
-        manualCode,
-        manualName,
-        manufCode,
-      );
-      const manualBase64 = viewManuals?.manual?.manual_link;
-
+      const manualBase64 = manual?.manual_link;
       if (manualBase64) {
-        navigation.navigate(PDFVIEW, {
-          base64Data: manualBase64,
+        const localFilePath = await storeLocalDeviceAttachments(
+          manual?.manual_name,
+          manualBase64,
+        );
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: manual?.manual_name || '',
+            filePath: localFilePath,
+            action: 'view',
+          },
         });
       } else {
         Alert.alert('Error', 'No manual link found.');
@@ -223,209 +226,52 @@ const EquipmentLibrary = ({ route, navigation }) => {
     });
   }, [route.params.equipmentId]);
 
-  const equipmentManuals = async () => {
-    const eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber);
-    setmanualsArray(eqptManuals);
+  React.useEffect(() => {
+    getWoEquipmentAttachments();
+    getManuals();
+  }, [route?.params?.equipmentId])
+
+  const getManuals = async () => {
+    if(equipmentManuals?.equipment_id &&
+       equipmentManuals?.equipment_id == route?.params?.equipmentId &&
+       equipmentManuals?.manuals?.length > 0
+      ){
+      return;
+    }
+    setEquipmentManuals({});
+    setManualsLoading(true);
+    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber);
+    if(eqptManuals?.success){
+      setEquipmentManuals({
+        equipment_id: route?.params?.equipmentId,
+        database_type: eqptManuals?.database || '',
+        manuals: eqptManuals?.manuals,
+      })
+    }else{
+      await loadAiManuals();
+    }
+    setManualsLoading(false);
   };
 
   const loadAiManuals = async () => {
     try {
-      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
-      const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
-      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
-      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
-
-      // Check loading state
-      const isLoading = await AsyncStorage.getItem(loadingKey);
-      setAiManualsLoading(isLoading === 'true');
-
-      // Check failed state
-      const hasFailed = await AsyncStorage.getItem(failedKey);
-      setAiManualsFetchFailed(hasFailed === 'true');
-
-      // Load manuals
-      const storedManuals = await AsyncStorage.getItem(storageKey);
-      if (storedManuals) {
-        const parsedManuals = JSON.parse(storedManuals);
-        setAiManualsArray(parsedManuals);
-        console.log('AI Manuals loaded:', parsedManuals.length);
+      setManualsLoading(true);
+      const aiManualsResponse = await getEquipmentManuals(
+        manufacturecode,
+        modalnumber,
+      );
+      if (aiManualsResponse?.success) {
+        setEquipmentManuals({
+        equipment_id: route?.params?.equipmentId,
+        database_type: aiManualsResponse?.data?.database || aiManualsResponse?.data?.source || '',
+        manuals: aiManualsResponse?.data?.manuals,
+      })
       }
+      setManualsLoading(false);
     } catch (error) {
       console.error('Error loading AI manuals:', error);
     }
   };
-
-  // Poll for loading state updates
-  React.useEffect(() => {
-    let intervalId;
-
-    if (aiManualsLoading) {
-      intervalId = setInterval(async () => {
-        const equipmentId = MathTruncHandler(route?.params?.equipmentId);
-        const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
-        const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
-        const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
-
-        const isLoading = await AsyncStorage.getItem(loadingKey);
-
-        if (isLoading !== 'true') {
-          setAiManualsLoading(false);
-
-          // Check if fetch failed
-          const hasFailed = await AsyncStorage.getItem(failedKey);
-          setAiManualsFetchFailed(hasFailed === 'true');
-
-          // Reload manuals
-          const storedManuals = await AsyncStorage.getItem(storageKey);
-          if (storedManuals) {
-            const parsedManuals = JSON.parse(storedManuals);
-            setAiManualsArray(parsedManuals);
-          }
-
-          clearInterval(intervalId);
-        }
-      }, 1000);
-    }
-
-    return () => {
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
-    };
-  }, [aiManualsLoading, route?.params?.equipmentId]);
-
-  const retryFetchManuals = async () => {
-    try {
-      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
-      const paramsKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_PARAMS}_${equipmentId}`;
-      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
-      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
-      const storageKey = `${Strings.EQUIPMENT_AI_MANUALS}_${equipmentId}`;
-
-      // Get stored fetch params
-      const paramsStr = await AsyncStorage.getItem(paramsKey);
-      if (!paramsStr) {
-        Alert.alert('Error', 'Unable to retry. Missing equipment information.');
-        return;
-      }
-
-      const params = JSON.parse(paramsStr);
-
-      setRetryLoading(true);
-      setAiManualsFetchFailed(false);
-      await AsyncStorage.setItem(loadingKey, 'true');
-      await AsyncStorage.setItem(failedKey, 'false');
-
-      console.log('Retrying manual fetch for:', params.manufacturer, params.model);
-
-      const manualsResponse = await getEquipmentManuals(
-        params.manufacturer,
-        params.model
-      );
-
-      console.log('Retry Manuals API Response:', JSON.stringify(manualsResponse, null, 2));
-
-      if (manualsResponse?.success && manualsResponse?.data?.manuals?.length > 0) {
-        const manualsToStore = [];
-
-        // Get existing manuals to check for duplicates and clean up old files
-        let existingManuals = [];
-        try {
-          const existingData = await AsyncStorage.getItem(storageKey);
-          if (existingData) {
-            existingManuals = JSON.parse(existingData);
-          }
-        } catch (parseError) {
-          console.error('Error parsing existing manuals:', parseError);
-        }
-
-        for (const manual of manualsResponse.data.manuals) {
-          try {
-            const manualName = manual.manual_name || 'Manual';
-
-            // Check if a manual with the same name already exists
-            const existingManual = existingManuals.find(
-              m => m.manual_name === manualName
-            );
-
-            // If exists, delete the old file
-            if (existingManual?.file_path) {
-              try {
-                const fileExists = await RNFS.exists(existingManual.file_path);
-                if (fileExists) {
-                  await RNFS.unlink(existingManual.file_path);
-                  console.log('Deleted existing manual file:', existingManual.file_path);
-                }
-              } catch (deleteError) {
-                console.error('Error deleting existing manual file:', deleteError);
-              }
-            }
-
-            const manualUuid = await generateUuidGlobal();
-            const manualFileName = `${manualName}_${manualUuid}.pdf`;
-
-            let localFilePath = '';
-
-            if (manual.manual_link) {
-              localFilePath = await storeLocalDeviceAttachments(
-                manualFileName,
-                manual.manual_link,
-              );
-            }
-
-            const manualObj = {
-              id: manualUuid,
-              manual_code: manualUuid,
-              manual_name: manualName,
-              // Don't store base64 data in AsyncStorage - it's too large and causes SQLITE_FULL error
-              // The file is already saved to local storage via storeLocalDeviceAttachments
-              manual_link: '',
-              manual_url: manual.manual_url || '',
-              manufacturer_code: params.manufacturer,
-              file_path: localFilePath,
-              equipment_id: equipmentId,
-            };
-
-            manualsToStore.push(manualObj);
-            console.log('Manual prepared:', manualFileName);
-          } catch (manualError) {
-            console.error('Error preparing manual:', manualError);
-          }
-        }
-
-        if (manualsToStore.length > 0) {
-          await AsyncStorage.setItem(storageKey, JSON.stringify(manualsToStore));
-          setAiManualsArray(manualsToStore);
-          console.log('Manuals stored in AsyncStorage:', storageKey);
-        }
-
-        await AsyncStorage.setItem(failedKey, 'false');
-        setAiManualsFetchFailed(false);
-      } else {
-        await AsyncStorage.setItem(failedKey, 'true');
-        setAiManualsFetchFailed(true);
-        Alert.alert('No Manuals Found', 'No manuals were found for this equipment.');
-      }
-    } catch (error) {
-      console.error('Error retrying manual fetch:', error);
-      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
-      const failedKey = `${Strings.EQUIPMENT_AI_MANUALS_FETCH_FAILED}_${equipmentId}`;
-      await AsyncStorage.setItem(failedKey, 'true');
-      setAiManualsFetchFailed(true);
-      Alert.alert('Error', 'Failed to fetch manuals. Please try again.');
-    } finally {
-      const equipmentId = MathTruncHandler(route?.params?.equipmentId);
-      const loadingKey = `${Strings.EQUIPMENT_AI_MANUALS_LOADING}_${equipmentId}`;
-      await AsyncStorage.setItem(loadingKey, 'false');
-      setRetryLoading(false);
-    }
-  };
-
-  React.useEffect(() => {
-    getWoEquipmentAttachments();
-    equipmentManuals();
-    loadAiManuals();
-  }, [getWoEquipmentAttachments]);
 
   const NavigateToImage = (it, index) => {
     if (isPdf(it?.file_type)) {
@@ -602,6 +448,11 @@ const handleImageIndex = activeIndex => {
                                 source={require('../../../assets/Images/videoimage.png')}
                                 style={styles.excelandText(iconSize)}
                               />
+                            ) : isPdf(data?.file_type) ? (
+                              <Image
+                                source={require('../../../assets/Images/pdfimg.jpg')}
+                                style={styles.pdfwordIcon(iconSize)}
+                              />
                             ) : (
                               ''
                             )}
@@ -632,97 +483,56 @@ const handleImageIndex = activeIndex => {
 
             <CollapseBody>
               {ManualsExpanded && (
-                <View style={{padding: 15}}>
-                  <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
-                    {manualsArray?.manuals?.map(item => (
-                      <Pressable
-                        key={item.id}
-                        onPress={() =>
-                          openManuals(
-                            item?.manual_code,
-                            item?.manual_name,
-                            item?.manufacturer_code,
-                          )
-                        }
-                        style={{alignItems: 'center', margin: 5}}>
-                        <Image
-                          source={require('../../../assets/Images/pdfimg.jpg')}
-                          style={{height: 60, width: 60}}
-                        />
-                        <Text
-                          style={{
-                            width: 60,
-                            textAlign: 'center',
-                            fontSize: 10,
-                            color: 'blue',
-                            textDecorationLine: 'underline',
-                          }}>
-                          {item?.manual_name}
-                        </Text>
-                      </Pressable>
-                    ))}
-                    {aiManualsArray?.map((item, index) => (
-                      <Pressable
-                        key={`ai-manual-${index}`}
-                        onPress={() => openAiManual(item)}
-                        style={{alignItems: 'center', margin: 5}}>
-                        <Image
-                          source={require('../../../assets/Images/pdfimg.jpg')}
-                          style={{height: 60, width: 60}}
-                        />
-                        <Text
-                          style={{
-                            width: 60,
-                            textAlign: 'center',
-                            fontSize: 10,
-                            color: 'blue',
-                            textDecorationLine: 'underline',
-                          }}>
-                          {item?.manual_name || item?.fileName || 'AI Manual'}
-                        </Text>
-                      </Pressable>
-                    ))}
-                    {galleryAttachments
-                      ?.filter(data => isPdf(data?.file_type))
-                      ?.map((item, index) => (
-                      <Pressable
-                        key={`pdf-attachment-${index}`}
-                        onPress={() => showPdfFun(item)}
-                        style={{alignItems: 'center', margin: 5}}>
-                        <Image
-                          source={require('../../../assets/Images/pdfimg.jpg')}
-                          style={{height: 60, width: 60}}
-                        />
-                        <Text
-                          style={{
-                            width: 60,
-                            textAlign: 'center',
-                            fontSize: 10,
-                            color: 'blue',
-                            textDecorationLine: 'underline',
-                          }}>
-                          {item?.attachment_name || 'PDF'}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                  {/* Show loading spinner while AI manuals are being fetched */}
-                  {(aiManualsLoading || retryLoading) && (
+                <View style={{padding: 5}}>
+                  {equipmentManuals?.manuals?.length > 0 && (
+                    <>
+                    <Text style={styles.manualTypeText(fontSize)}>{`${equipmentManuals?.database_type} manuals` || ''}</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                        {equipmentManuals?.manuals?.map((item, index) => {
+                          return (
+                            <Pressable
+                              key={index}
+                              onPress={() => openManuals(item)}
+                              style={({ pressed }) => ({
+                                alignItems: 'center',
+                                margin: 5,
+                                opacity: pressed ? 0.5 : 1,
+                              })}
+                            >
+                              <View style={styles.manualAttachmentView}>
+                                <Image
+                                  source={require('../../../assets/Images/pdfimg.jpg')}
+                                  style={{ height: 60, width: 60 }}
+                                />
+                              </View>
+                             
+                              <Text style={styles.manualName}>
+                                {item?.manual_name}
+                              </Text>
+  
+                            </Pressable>
+                          );
+                        })}
+                    </View>
+                    </>
+                  )}
+                  {/* Show loading spinner while manuals are being fetched */}
+                  {manualsLoading && (
                     <View style={styles.aiManualsLoadingContainer}>
                       <ActivityIndicator size="small" color={Colors.blue} />
                       <Text style={styles.aiManualsLoadingText(fontSize)}>
-                        Loading AI manuals...
+                        Loading manuals...
                       </Text>
                     </View>
                   )}
-                  {/* Show retry button if fetch failed and no AI manuals loaded */}
-                  {aiManualsFetchFailed && !aiManualsLoading && !retryLoading && aiManualsArray.length === 0 && (
+                  {/* Show retry button if fetch failed and no manuals loaded */}
+                  {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && (
                     <View style={styles.retryContainer}>
                       <Text style={styles.retryText(fontSize)}>
-                        Failed to load AI manuals
+                        Failed to load manuals. You can retry to get AI manuals.
                       </Text>
                       <Pressable
-                        onPress={retryFetchManuals}
+                        onPress={loadAiManuals}
                         style={styles.retryButton}>
                         <Text style={styles.retryButtonText(fontSize)}>
                           Retry
@@ -821,6 +631,26 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.white,
   }),
+  manualTypeText: fontSize => ({
+      fontFamily: FontsFamily.SOFIAPROBOLD,
+      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+      color: Colors.black,
+      paddingLeft: 5,
+      // marginTop: ,
+    }),
+  manualAttachmentView: {
+    height: 60,
+    width: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  manualName: {
+    width: 60,
+    textAlign: 'center',
+    fontSize: 10,
+    color: 'blue',
+    textDecorationLine: 'underline',
+  }
 });
 
 export default EquipmentLibrary;

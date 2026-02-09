@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Dimensions,
   Pressable,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -38,6 +39,7 @@ import {
   getCountryCodeFromName,
   ADDEQUIPMENT,
   ContactDisplayFields,
+  LABORTIMESHEET,
 } from '../../utils/constants';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -81,6 +83,7 @@ import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ChatIcon from '../../assets/Images/chat.svg';
 import LocationIcon from '../../assets/Images/location.svg';
+import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
@@ -104,7 +107,7 @@ import DetailContactsSection from './WorkorderContainer/DetailSection/DetailCont
 import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEquipmentSection';
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
-import { removeFeatureFlags, useFeatureFlags } from '../login/pinStore';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -522,8 +525,7 @@ const handleContactData = (res) => {
     };
   }, []);
 
- const features = useFeatureFlags();
-const hasCommunications = features?.data?.packageAccess?.hasCommunications;
+  const {subscribedPackages} = UseAppContext()
   const checkAndUpdateData = useCallback(async () => {
 
     const tabFlag = await getFlagForTabRender();
@@ -829,7 +831,6 @@ const isFieldVisible = fieldName =>
 
 
 
-
   return (
     <ScrollView
       ref={scrollRef}
@@ -976,7 +977,7 @@ const styles = StyleSheet.create({
     width: '96%',
   },
    woBillHeadingView: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'flex-start',

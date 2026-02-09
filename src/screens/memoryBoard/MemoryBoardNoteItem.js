@@ -33,7 +33,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
 
 
   const renderNoteType = () => {
-    if (item.type === 'WORKORDER') {
+    if (item?.reference_type === notesTagsTypes['work_order']) {
       return (
         <Pressable
           onPress={() => {
@@ -98,7 +98,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
           </View>
         </Pressable>
       );
-    } else if (item?.type === 'EQUIPMENT') {
+    } else if (item?.reference_type === notesTagsTypes['equipment']) {
       return (
         <Pressable
           onPress={() => {
@@ -189,7 +189,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
           </View>
         </Pressable>
       );
-    } else if (item?.type === 'WORKFLOW') {
+    } else if (item?.reference_type === notesTagsTypes['work_order_work_flow']) {
       return (
         <Pressable
           onPress={() => {
@@ -255,7 +255,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
           </View>
         </Pressable>
       );
-    } else if (item?.type === 'CUSTOMER') {
+    } else if (item?.reference_type === notesTagsTypes['customer']) {
       return (
         <Pressable
           onPress={() => {

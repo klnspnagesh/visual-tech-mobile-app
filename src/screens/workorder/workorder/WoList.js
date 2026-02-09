@@ -381,6 +381,7 @@ const [showDots, setShowDots] = React.useState(false);
               woObject: item,
               woName: item?.name || '',
               screen: Strings.DETAILS,
+              assignmentId: item?.assignment_id,
             },
             navigation: navigation,
           });
@@ -425,7 +426,7 @@ const [showDots, setShowDots] = React.useState(false);
                   hitSlop={Workorderstyles.hitSlopAvatar}
                   testID='woBlueMBoard'
                     style={Workorderstyles.statusTouchableOpacity}
-                    onPress={() => setAddMemoryBoardModalVisible(true, item)}
+                    onPress={() => setAddMemoryBoardModalVisible(true)}
                        >
                     <MemoryBoardIcon
                       width={iconSizeValue}
@@ -663,6 +664,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: WORK_FLOW,
+                          assignmentId: item?.assignment_id,
                         },
                         navigation: navigation,
                       });
@@ -682,6 +684,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: WORK_FLOW,
+                          assignmentId: item?.assignment_id,
                         },
                         navigation: navigation,
                       });
@@ -771,6 +774,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: MEDIA,
+                          assignmentId: item?.assignment_id,
                         },
                         navigation: navigation,
                       });

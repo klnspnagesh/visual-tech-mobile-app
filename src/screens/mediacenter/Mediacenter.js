@@ -44,6 +44,7 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { ActivityIndicator } from 'react-native-paper';
 
 const Mediacenter = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -53,15 +54,15 @@ const Mediacenter = ({ route, navigation }) => {
   const [wExpanded, setwExpanded] = React.useState(false);
   const [dExpanded, setdExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
-
+ 
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState('');
-
+ 
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [refreshing, setRefreshing] = useState(false);
-
+ 
   const funExpand = item => {
     switch (item) {
       case LibraryCategories.PHOTOS:
@@ -77,7 +78,7 @@ const Mediacenter = ({ route, navigation }) => {
         break;
     }
   };
-
+ 
   const showPdfFun = async data => {
     const res = await getWorkorderAttachments(
       data.id,
@@ -105,32 +106,29 @@ const Mediacenter = ({ route, navigation }) => {
       }
     }
   };
-
+ 
   const getMemoryInfo = React.useCallback(async () => {
     try {
       const user_id = await getUserFromStorageAsync(Strings.USER_ID);
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-
+ 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-          [String(MathTruncHandler(user_id)), loggedInSponsor],
+          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ? ORDER BY created_date DESC LIMIT 5',
+          [String(MathTruncHandler(user_id)), loggedInSponsor, 10],
           async (_, results) => {
             try {
-              // if (results.rows.length > 0) {    
                 let memoryNoteData = [];
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
                 }
                 setLoading(true);
-
+ 
                 const filteredData = memoryNoteData;
+
                 let res = await fetchSingeResultSet(filteredData);
                 setmemoryBoardNote(res);
                 setLoading(false);
-              // } else {
-              //   console.log('No records found in recent_view');
-              // }
             } catch (innerErr) {
               console.error('Error inside SQL success callback:', innerErr);
               setLoading(false);
@@ -146,8 +144,8 @@ const Mediacenter = ({ route, navigation }) => {
       setLoading(false);
     }
   }, []);
-
-
+ 
+ 
   useFocusEffect(
     React.useCallback(() => {
       if (memoryBoardNote?.length === 0) {
@@ -155,7 +153,7 @@ const Mediacenter = ({ route, navigation }) => {
       }
     }, [getMemoryInfo]),
   );
-
+ 
   function chunkArray(arr, size) {
     const chunkedArr = [];
     let index = 0;
@@ -166,7 +164,7 @@ const Mediacenter = ({ route, navigation }) => {
     }
     return chunkedArr;
   }
-
+ 
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith(PICK_MEDIA.APPLICATION)) {
       showPdfFun(it);
@@ -177,13 +175,13 @@ const Mediacenter = ({ route, navigation }) => {
       setGalleryAttachments(galleryAttachments);
     }
   };
-
+ 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(galleryAttachments[activeIndex]);
     setGalleryAttachments(galleryAttachments);
   };
-
+ 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
@@ -194,13 +192,13 @@ const Mediacenter = ({ route, navigation }) => {
       );
     });
   };
-
+ 
   const onMediaCenterRefresh = () => {
     setRefreshing(true);
     getMemoryInfo();
     setRefreshing(false);
   };
-
+ 
   const onRefresh = async editedNote => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
@@ -211,7 +209,7 @@ const Mediacenter = ({ route, navigation }) => {
       ),
     );
   };
-
+ 
   const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View style={MediacenterStyles.mainView}>
@@ -225,7 +223,8 @@ const Mediacenter = ({ route, navigation }) => {
         navigation={navigation}
       />
 
-      <ScrollView
+     {loading ? <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><ActivityIndicator size={'small'}/></View>:
+   <ScrollView
         keyboardShouldPersistTaps="always"
         refreshControl={
           <RefreshControl
@@ -233,6 +232,8 @@ const Mediacenter = ({ route, navigation }) => {
             onRefresh={onMediaCenterRefresh}
           />
         }>
+          
+
         <Collapse
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
@@ -249,7 +250,7 @@ const Mediacenter = ({ route, navigation }) => {
               </View>
             </Pressable>
           </CollapseHeader>
-
+ 
           <CollapseBody>
             {memoryBoardNote?.length > 0 ? (
               <View style={{ flex: 1, alignItems: 'center' }}>
@@ -275,9 +276,10 @@ const Mediacenter = ({ route, navigation }) => {
             )}
           </CollapseBody>
         </Collapse>
-
+ 
         <View style={MediacenterStyles.bottomLineTop} />
       </ScrollView>
+          }
       {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
@@ -291,9 +293,9 @@ const Mediacenter = ({ route, navigation }) => {
     </View>
   );
 };
-
+ 
 export default Mediacenter;
-
+ 
 const styles = StyleSheet.create({
   documentSubView: { paddingHorizontal: 3 },
   documentView: { paddingHorizontal: 3 },

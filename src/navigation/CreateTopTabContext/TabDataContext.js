@@ -62,6 +62,11 @@ export const TabDataProvider = ({children}) => {
       dispatch({ type: 'SET_WORK_ORDER_LIST', payload: workOrderList });
     }
   };
+
+  const setEquipmentManuals = equipmentManuals => {
+    dispatch({ type: 'SET_EQUIPMENT_MANUALS', payload: equipmentManuals });
+  }
+
   const setSelectedItem = selectedItem => {
     dispatch({type: 'SET_SELECTED_ITEM', payload: selectedItem});
   };
@@ -113,6 +118,9 @@ const setcontactDisplayObj = contactDisplayObj => {
   const setAdditionalContacts = contacts => {
     dispatch({type: 'SET_ADDITIONAL_CONTACTS', payload: contacts});
   };
+  const setWorkorderAttachments = attachments => {
+    dispatch({type: 'SET_WORKORDER_ATTACHMENTS', payload: attachments});
+  }
   const setmemoryBoardNote = memoryBoardNote => {
     dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
   };
@@ -231,9 +239,11 @@ const contextValue = {
       setWoTechinicians,
       setStatusData,
       setWorkOrderList,
+      setEquipmentManuals,
       setAdditionalFieldsRes,
       setcontactDisplayObj,
       setAdditionalContacts,
+      setWorkorderAttachments,
       setmemoryBoardNote,
       setShowHideFields,
       setwoScheduledDate,

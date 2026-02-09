@@ -44,6 +44,7 @@ import {
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import ShakeReportModal from '../utils/ShakeReportModal';
+import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -118,6 +119,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         socketData = await SocketChangesFunction(dataBatch);
       }
       socketData && (await saveFlagForSocketRender({flag: true, data}));
+    } else if (data?.[0]?.tableName === 'time_sheet') {
+     await upsertTimeSheet(data?.[0]?.objects?.[0]);
+      await saveFlagForSocketRender({flag: true, data});
     } else {
       await SocketChangesFunction(data, saveFlagForSocketRender);
       // (await saveFlagForSocketRender({flag: true, data}));

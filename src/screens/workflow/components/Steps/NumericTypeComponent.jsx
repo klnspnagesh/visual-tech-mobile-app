@@ -655,7 +655,7 @@ const onBlurInput = () => {
                           const sanitizedText = isNumberPad
                             ? (isPhoneInput
                               ? String(bufferText).replace(/[^0-9-]/g, '')
-                              : String(bufferText).replace(/[^0-9]/g, '')
+                              : String(bufferText).replace(/[^0-9.]/g, '')
                             )
                             : bufferText;
 
@@ -671,7 +671,7 @@ const onChangeInputText = (txt) => {
       item?.numeric_unit !== 'Email input');
 
   const sanitizedText = isNumberPad
-    ? (txt?.replace(/[^0-9]/g, '') ?? '')
+    ? (txt?.replace(/[^0-9.]/g, '') ?? '')
     : (txt ?? '');
 
   handleTextChange(
@@ -1634,7 +1634,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                           item?.numeric_type === 'General Fields' &&
                             (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
                             ? 'default'
-                            : 'number-pad'
+                            : 'decimal-pad'
                         }
                         placeholder={
                           item?.numeric_type === 'General Fields'

@@ -52,15 +52,14 @@ export const inserttaglistFn = async item => {
   return tagArray;
 };
 
-export const gettagDetails = async (work_order_id, WoWfId) => {
+export const gettagDetails = async (WoWfId) => {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type = ? AND sponsor_id = ?',
+          'SELECT * FROM tag WHERE reference_id = ? AND reference_type = ? AND sponsor_id = ?',
           [
-            MathTruncHandler(work_order_id),
             MathTruncHandler(WoWfId),
             notesTagsTypes.work_order_work_flow,
             MathTruncHandler(loggedInSponsor),

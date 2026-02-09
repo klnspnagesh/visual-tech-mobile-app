@@ -10,14 +10,14 @@ import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/Db
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { getPdfmapping_fields } from '../viewFormUtils';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { notesTagsTypes } from '../../../../utils/constants';
+import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import Colors from '../../../../utils/Colors';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import Strings from '../../../../utils/Strings';
 import { isTablet } from 'react-native-device-info';
-
+ import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 
 export default function ViewFormIconButton({
@@ -33,7 +33,7 @@ export default function ViewFormIconButton({
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const iconSize = 24;
-
+const orientation = HandleModeChange();
 let masterFieldCache = null;
 
 const getCachedMasterFields = async () => {
@@ -234,7 +234,7 @@ const getCachedSplitFields = async () => {
             ) }
           </Pressable>
         }
-        contentStyle={styles.menuContent}>
+         contentStyle={styles.menuContent(orientation)}>
         {formItem.map((item, idx) => (
           <React.Fragment key={item.id}>
             <Menu.Item
@@ -268,21 +268,22 @@ const getCachedSplitFields = async () => {
 // -------------------------------------------------------------------
 const styles = StyleSheet.create({
   addquipment: {
-    right: Platform.OS === 'android' ? 10 : 7,
+    marginRight: Platform.OS === 'android' ? 10 : 7,
   },
   iconButton: {
     backgroundColor: 'rgba(255,255,255,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  menuContent: {
+ menuContent: orientation => ({
      borderRadius: 12,
     elevation: 10,
     backgroundColor:'rgba(231, 226, 226, 1)',
     minWidth: 150,
-     right:  '10%' ,
-    bottom: Platform.OS==='ios' ? isTablet() ? 0 : 15 : 0
-  },
+      right: orientation === Varaitions.LANDSCAPE ? Platform.OS==='ios' ? '-185%':  '10%' : '10%',
+    bottom: orientation === Varaitions.LANDSCAPE ? isTablet() ? 0 : 1 :Platform.OS==='ios' ? 20 :0,
+    top:orientation === Varaitions.LANDSCAPE ? Platform.OS==='ios' ? isTablet()?'1%':'25%':  '0%' : Platform.OS==='ios'?isTablet()?'10%':'-20%':'0%'
+ }),
   menuTitle: {
     fontSize: 15,
     color: '#333',

@@ -111,7 +111,7 @@ import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
-import { getStateByIdSearchAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
+import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 
 
 let previousDate = new Date();
@@ -1023,7 +1023,7 @@ const fetchFormattedPhone = async (contactList) => {
     city: item?.city || '',
     state: item?.state || '',
     zip_code: item?.zip_code || '',
-    country: item?.country || '',
+    country: item?.country || 'US',
   }));
 
   // 🔥 Now resolve the matching dropdown objects
@@ -1177,6 +1177,7 @@ const handleChangeText = (value, item) => {
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
+    console.log(workOrderData.country,'workOrderData.country',woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY))
     disableBackButton(navigation)
     let Errormsg = 0;
     if (
@@ -1473,7 +1474,6 @@ scrollToOriginal();
       };
 
       const woName = getWorkOrderName();
-
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
             interfacenumber:
@@ -1488,6 +1488,7 @@ scrollToOriginal();
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
+            assignmentId: res?.data?.assignMent?.assignment_id || 0,
           }
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
@@ -1716,10 +1717,19 @@ const scheduledTimeFun = () => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
+  const aiEditMap = React.useMemo(() => {
+  const map = {};
+  showHideWoFields?.forEach(item => {
+    map[item.master_field] = item.ai_edit === true;
+  });
+  return map;
+}, [showHideWoFields]);
 
     const aiFunction = async () => {
+     
     try {
       setaiLoading(true); // Show loader before API call
+
     const ai = new GoogleGenAI({
       apiKey: secretKeys.aiKey,
     });
@@ -1744,11 +1754,12 @@ const scheduledTimeFun = () => {
       ? fencedMatch[1]
       : raw.replace(/(^`|`$)/g, '');
       const data = JSON.parse(jsonString);
+     
       setWorkOrderData(prev => ({
         ...prev,
-        name: workOrderData?.name?.length > 0 ? workOrderData?.name : data['name'],
+        name: aiEditMap.name ? data.name : prev.name,
         reason: data['reason'],
-        description: data['description'],
+        description: aiEditMap.description ? data.description : prev.description,
       }));
     } catch (errorMessage) {
       Alert.alert('AI Error', JSON.stringify(errorMessage));
@@ -1873,6 +1884,7 @@ const handleBackButtonModal = () => {
         jobStatus: route?.params?.jobStatus,
         cookies: route?.params?.cookies || '',
         woName: route?.params?.woName || '',
+        assignmentId: route?.params?.assignment_id,
         // woObject: workOrderData,
         // route: route?.params?.route ? route?.params?.route : {},
         // screen: route?.params?.screen ? route?.params?.screen : '',
@@ -1975,26 +1987,69 @@ const handleDropdownOpen = (label, ref) => {
     setDropdownScrollDisable(true)
   };
 
-  const resolveScheduledTime = (timeValue) => {
+
+
+
+const roundUpToNext30Min = (m) => {
+  const minutes = m.minutes();
+
+  if (minutes === 0) return m.clone().seconds(0);
+
+  if (minutes <= 30) {
+    return m.clone().minutes(30).seconds(0);
+  }
+
+  return m.clone().add(1, 'hour').minutes(0).seconds(0);
+};
+
+const resolveScheduledTime = (timeValue) => {
   if (!timeValue) return '';
 
   const now = moment();
   const value = timeValue.toString().trim().toLowerCase();
 
+  // ---- Existing: "now" ----
   if (value === 'now') {
-    return now.format('hh:mm a');
+    const roundedNow = roundUpToNext30Min(now);
+    return roundedNow.format('hh:mm a');
   }
 
+  // ---- Existing: "2 hour" etc ----
   const match = value.match(/(\d+)\s*hour/);
 
   if (match) {
     const hoursToAdd = parseInt(match[1], 10);
-    return now.clone().add(hoursToAdd, 'hours').format('hh:mm a');
+    const futureTime = now.clone().add(hoursToAdd, 'hours');
+    const roundedFuture = roundUpToNext30Min(futureTime);
+    return roundedFuture.format('hh:mm a');
   }
 
+  // ---- Existing: direct time formats ----
   const parsed = moment(timeValue, ['HH:mm:ss', 'hh:mm A', 'hh:mm a']);
-  return parsed.isValid() ? parsed.format('hh:mm a') : '';
+
+  if (parsed.isValid()) {
+    const roundedParsed = roundUpToNext30Min(parsed);
+    return roundedParsed.format('hh:mm a');
+  }
+
+  // ---- Existing fallback ----
+  return '';
 };
+
+const getCountryFromDivision = async(key) =>{
+  const DivisionCountryPlace = await getUserFromStorageAsync(key)
+  const countryObj = countryArry.find(item=>item.country_name === DivisionCountryPlace);
+  const StatesListByCountryId = await getStatesAync(countryObj.country_id);
+  const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
+  await insertOrReplaceBulkObjects(insertStatesObj);
+  setStateArry(StatesListByCountryId);
+  setCountryTypeObj(countryObj);
+   setvalidationErrors(prev => ({
+      ...prev,
+      country_Err: false,
+    }));
+  return DivisionCountryPlace;
+}
 
   const fetchPreferences = React.useCallback(async () => {
     try {
@@ -2007,6 +2062,7 @@ const handleDropdownOpen = (label, ref) => {
       let parsedPreferences;
       try {
         parsedPreferences = JSON.parse(data[0].work_order_preferences);
+  
       } catch (jsonError) {
         console.error(
           'Failed to parse work_order_preferences JSON:',
@@ -2059,12 +2115,13 @@ const handleDropdownOpen = (label, ref) => {
       setReasonTypeObj(reasonTypeobj)
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
+      const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
         city: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCITY),
         state: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE),
-        country: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY),
+        country: countryValue,
         zip_code: getValue(ORIGINALWOMASTERFIELDS.CUSTOMERZIPCODE),
         name:
           getValue(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ||
@@ -2578,6 +2635,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                       customerInputHeights,
                                       orientation,
                                     ),
+                                    { height:"auto"},
                                     styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit')
                                     ]}>
                                     <View
@@ -2811,7 +2869,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                 </View>
                               </View>
                             )} 
-                {isCustCountryFieldVisible && (
+                {/* {isCustCountryFieldVisible && (
                       <CustomSearchDropdown
                         isLabelRequired={true}
                         ref={dropdownRefs.country}
@@ -2855,7 +2913,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                         dropdownMargin={8}
                         isDisabled={handleDisabledField('country_name')}
                       />
-                  )}
+                  )} */}
 
             
 
@@ -3043,7 +3101,9 @@ const handleZipBasedcityStateSelect = async (item) => {
 
                                 <Pressable
                                   onPress={datePickerFun}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={Boolean(activeDropdownId)}
+                                  testID='createWoDateInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custdateInputView(
                                       validationErrors.date_Err,
@@ -3128,7 +3188,9 @@ const handleZipBasedcityStateSelect = async (item) => {
                                   onPress={() => {
                                     handleTimePickerModal();
                                   }}
-                                  disabled={Boolean(activeDropdownId)}>
+                                  disabled={Boolean(activeDropdownId)}
+                                  testID='createWoTimeInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custtimeInputView(
                                       validationErrors.time_Err,
@@ -3691,7 +3753,9 @@ const handleZipBasedcityStateSelect = async (item) => {
 
                                 <Pressable
                                   onPress={handleAllTechnicians}
-                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}>
+                                  disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}
+                                  testID='createWoTechnicianInput'
+                                  >
                                   <View
                                     style={[CreateWoUiStyles.custTechNameView(
                                       validationErrors.technician_Err,
