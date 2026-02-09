@@ -247,7 +247,6 @@ const [showDots, setShowDots] = React.useState(false);
                 }>
                 <View style={WorkFlowStyles.tagsView}>
                     <DynamicTagRow
-  // ref={tagsViewRef}     // ✅ now works
   tags={section?.tags}
   expanded={expanded}
   setExpanded={setExpanded}
@@ -255,19 +254,8 @@ const [showDots, setShowDots] = React.useState(false);
   setShowDots={setShowDots}
   scrollWidth={scrollWidth}
   iconStyle={Workorderstyles.iconHorizontal}
-  //  orientationKey={orientationKey}
   onLongPressTag={handlerLongClick}
 />
-                    {/* <View
-                        style={styles.flexRowWrap}>
-                        {section?.tags?.length > 0 && section?.tags?.map((it, i) => (
-                            <TagItems
-                                key={i}
-                                it={it}
-                                handlerLongClick={handlerLongClick}
-                            />
-                        ))}
-                    </View> */}
                 </View>
             </View>
             <View style={styles.paddingH8}>

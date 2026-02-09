@@ -1418,8 +1418,6 @@ const CONTACT_SIZE = { avatar: 30 };
   iconStyle={Workorderstyles.iconHorizontal}
   onLongPressTag={handlerLongClick}
 />
-                {/* )} */}
-
 
               
 

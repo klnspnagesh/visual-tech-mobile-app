@@ -169,11 +169,6 @@ const [showDots, setShowDots] = useState(false);
       workflow_id: item?.workflow_id,
       workorder_workflow: item?.workorder_workflow_id || 0,
     }));
-    // setTimeout(() => {
-    //   tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-    //     setTagsStartY(pageY);
-    //   });
-    // }, 100);
     setTagsArr(renameTagArr);
   }, [item]);
 

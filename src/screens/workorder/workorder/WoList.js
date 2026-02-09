@@ -254,15 +254,7 @@ const [showDots, setShowDots] = React.useState(false);
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
- setTimeout(() => {
-      // rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-      //   setRightEndY(pageY + height);
-      // });
 
-      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-        setTagsStartY(pageY);
-      });
-    }, 100);
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
