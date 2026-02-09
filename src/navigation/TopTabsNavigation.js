@@ -31,11 +31,17 @@ import Colors from '../utils/Colors';
 import Environment from '../config/Environment';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
+import { useFeatureFlags } from '../screens/login/pinStore';
+import StatusComponent from '../components/molecules/StatusComponent';
 
 const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
   const params = route?.params?.params ?? route;
-  return <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />;
+  return (
+    <View style={{ flex: 1, marginTop:30}}>
+      <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />
+    </View>
+  );
 };
 
 
@@ -50,18 +56,22 @@ const WorkFlowComponent = ({ route, navigation }) => {
   }, []);
 
   return (
+     <View style={{ flex: 1, marginTop:30}}>
     <WorkFlow
       route={params}
       navigation={navigation}
       handleWoStatusFun={handleWoStatusFun}
       jobStatus={jobStatus}
     />
+    </View>
   );
 };
 
 const LibraryComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
-  return <Library route={params} navigation={navigation} />;
+  return (
+    <View style={{ flex: 1, marginTop:30}}><Library route={params} navigation={navigation} /></View>
+  );
 };
 
 const TopTabsNavigation = ({ route, navigation, }) => {
@@ -80,6 +90,7 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
+  
   const WoStatusFun = useCallback(
     (res) => {
       if (res?.data?.status) {
@@ -102,6 +113,9 @@ const tabBarItemStyleMemo = React.useMemo(() => {
   };
 }, [IS_LARGE_SCREEN]);
 ;
+
+  const features = useFeatureFlags();
+  const hasPartsLabour = features?.data?.packageAccess?.hasVisualTechPartsLabour;
   return (
    <View style={styles.MainView}>
     <DynamicHeader
@@ -111,7 +125,7 @@ const tabBarItemStyleMemo = React.useMemo(() => {
         handleWoStatusFun={WoStatusFun}
       />
        
-
+      <View style={{ position: 'relative', flex: 1 }}>
           <Tab.Navigator
         screenOptions={{
           tabBarLabelPosition: tabBarItemStyleMemo.labelPosition,
@@ -131,7 +145,7 @@ const tabBarItemStyleMemo = React.useMemo(() => {
             component={WorkdetailsComponent}
             initialParams={route?.params}
             options={{
-
+              sceneStyle: { backgroundColor: Colors.white },
               tabBarIcon: ({ focused }) => focused ? (
                 <FileIcon
                   {...tabIconDimensions}
@@ -177,32 +191,45 @@ const tabBarItemStyleMemo = React.useMemo(() => {
                   {...tabIconDimensions}
                 />
               ),
-            unmountOnBlur: true,
-          }}
-        />
-
-        {subscribedPackages?.hasVisualTechPartsLabour && (
-          <Tab.Screen
-            name={Strings.REGISTRY}
-            initialParams={route?.params}
-            component={Registry}
-            options={{
-              tabBarIcon: ({ focused }) =>
-                focused ? (
-                  <RegistryActive {...tabIconDimensions} />
-                ) : (
-                  <RegistryInActive {...tabIconDimensions} />
-                ),
               unmountOnBlur: true,
             }}
           />
-        )}
-      </Tab.Navigator>
 
+           {subscribedPackages?.hasVisualTechPartsLabour && (
+            <Tab.Screen
+              name={Strings.REGISTRY}
+              initialParams={route?.params}
+              component={Registry}
+              options={{
+                tabBarIcon: ({ focused }) =>
+                  focused ? (
+                    <RegistryActive {...tabIconDimensions} />
+                  ) : (
+                    <RegistryInActive {...tabIconDimensions} />
+                  ),
+              }}
+            />
+          )}
+        </Tab.Navigator>
+     <View 
+  style={[
+    styles.statusWrapper,
+    {
+      top: IS_LARGE_SCREEN ? 48 : 60,
+    },
+  ]}
+>
+  <StatusComponent
+    initialParams={route?.params}
+    navigation={navigation}
+  />
+</View>
+      </View>
       {params && (
         <TopSocketSyncHandler
           sono={params?.sono}
           customerId={params?.custNo}
+          assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         />
       )}
     </View>
@@ -221,6 +248,7 @@ const styles = StyleSheet.create({
   tabBarItemStyle: {
     padding: 0,
     paddingVertical: 2,
+    elevation: 8,
   },
   tabBarLabelStyle: {
     fontSize: 14,
@@ -229,12 +257,35 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontFamily: 'Roboto',
     textAlign: 'center',
+    
   },
-  tabBarIndicatorStyle: { backgroundColor: Colors.LibText },
+  tabBarIndicatorStyle: { backgroundColor: Colors.LibText},
   landscapeTabItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     columnGap: 6, // Optional: adds clean spacing between icon and text
   },
+  statusWrapper: {
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  backgroundColor: 'white',
+  // paddingVertical: 4,
+  zIndex: 999,
+
+  // ⭐ Shadow / Elevation line fix
+  // borderTopWidth: 0.5,
+  // borderBottomColor: '#dedede',
+
+  // ⭐ Android shadow
+  // elevation: 8,
+
+  // ⭐ iOS shadow
+  // shadowColor: '#000',
+  // shadowOpacity: 0.1,
+  // shadowRadius: 4,
+  // shadowOffset: { width: 0, height: 2 },
+},
+
 });

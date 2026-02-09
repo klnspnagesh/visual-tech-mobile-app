@@ -21,31 +21,72 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, getRoundedHHMM, notesTagsTypes, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { generateUUID } from '../../../services/uuidOperations';
+import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../services/StatusChangeService';
+import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
+import { point } from '@shopify/react-native-skia';
+import { SubNavigation } from '../../../navigation/SubNavigation';
+import Strings from '../../../utils/Strings';
 
-const RequiredStepsExistAllModal = ({...props}) => {
+const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, isAllStepsChecked, nonRequiredCount, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, navigation, assignmentId }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
   const {woDetails,setWoDetails} = useTabData();
-  const forciblyCompletesAll = async () => {
-    await props?.forciblyCompletesAll(
-      props?.wflows,
-      props?.work_order_id,
-      props?.status,
+  const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
+
+
+  const forciblyCompletesLocalAll = async () => {
+    if (status == 'DONE') {
+      const apiObj = {
+        workorder_id: Number(work_order_id),
+        laborstatus: status,
+        starttime: null,
+        stoptime: getRoundedHHMM(new Date()),
+        reference_id: Number(work_order_id),
+        reference_type: notesTagsTypes.work_order,
+        uuid: await generateUUID(),
+        assignmentid: assignmentId || '',
+      };
+      const changeFun = await statusChangeApi(apiObj);
+      await updateStatusForWorkOrderAndAssignment(
+        work_order_id,
+        changeFun?.workorderstatus,
+        changeFun?.assignment_status,
+        assignmentId
+      );
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet, assignmentId);
+      setCurrentWoStatus('Done');
+      onClose(assignmentId);
+      SubNavigation({
+        to: BOTTOM_TAB_NAVIGATION,
+        params: {
+          screen: Strings.WORKORDERS,
+        },
+        navigation: navigation,
+      });
+    }
+    await forciblyCompletesAll(
+      wflows,
+      work_order_id,
+      status,
     );
     EventRegister.emit(
       'Wo status change',
-      props?.status,
+      status,
     );
-    setWoDetails({...woDetails, status: props?.status});
+    setWoDetails({...woDetails, status: status});
   };
+
+  
   return (
     <View>
       <Modal
@@ -53,10 +94,10 @@ const RequiredStepsExistAllModal = ({...props}) => {
         supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
-        visible={props.props3}>
+        visible={isOpen}>
         <Pressable
           style={CustomerModalStyles.mainView}
-          onPress={props.props}>
+          onPress={() => onClose(assignmentId)}>
           <View>
             <TouchableWithoutFeedback>
               <View style={CustomerModalStyles.newView(orientation)}>
@@ -70,13 +111,13 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       }}>
                       <View>
                         <Text style={styles.titleOfModal(fontSize)}>
-                          {props?.requiredCount > 0
+                          {requiredCount > 0
                             ? 'Required Steps Exist'
                             : 'Open Steps Remaining'}
                         </Text>
                       </View>
                       <View>
-                        <Pressable onPress={props.props}>
+                        <Pressable onPress={() => onClose(assignmentId)}>
                           <CloseIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -88,8 +129,8 @@ const RequiredStepsExistAllModal = ({...props}) => {
 
                   <View>
                     <View style={styles.remainSteps}>
-                      {props?.requiredCount === 0 &&
-                      props?.nonRequiredCount === 0 ? (
+                      {requiredCount === 0 &&
+                      nonRequiredCount === 0 ? (
                         <View style={styles.remainStepsSub}>
                           <Text style={styles.cancelTxt(fontSize)}>
                             View Remaining Open Steps
@@ -98,10 +139,10 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       ) : (
                         <Pressable
                           onPress={() => {
-                            !props?.isAllStepsChecked
-                              ? props.viewRemaingOpenStepsFun(true, 0, 'all')
-                              : props.viewRemaingOpenStepsFun(false, 0, 'all');
-                            props.props();
+                            !isAllStepsChecked
+                              ? viewRemaingOpenStepsFun(true, 0, 'all', wflows)
+                              : viewRemaingOpenStepsFun(false, 0, 'all', wflows);
+                            onClose(assignmentId);
                           }}>
                           <View style={styles.remainStepsSub}>
                             <Text style={styles.cancelTxt(fontSize)}>
@@ -115,7 +156,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
 
                   <View>
                     <View style={styles.concelModal}>
-                      <Pressable onPress={props.props}>
+                      <Pressable onPress={() => onClose(assignmentId)}>
                         <View style={styles.cancelModalSub}>
                           <Text style={styles.cancelTxt(fontSize)}>Cancel</Text>
                           <Icon
@@ -126,9 +167,9 @@ const RequiredStepsExistAllModal = ({...props}) => {
                           />
                         </View>
                       </Pressable>
-                      {props?.requiredCount === 0 ? (
+                      {requiredCount === 0 ? (
                         <Pressable
-                          onPress={forciblyCompletesAll}>
+                          onPress={forciblyCompletesLocalAll}>
                           <View style={styles.confirmNoBlur}>
                             <Text style={styles.cancelTxt(fontSize)}>
                               Confirm
@@ -142,18 +183,8 @@ const RequiredStepsExistAllModal = ({...props}) => {
                           </View>
                         </Pressable>
                       ) : (
-                        <View style={styles.confirmSub}>
-                          <Text style={styles.confirmText(fontSize)}>
-                            Confirm
-                          </Text>
-                          <Icon
-                            name={IconNames.SAVE}
-                            size={increaseIconSize(
-                              IconSizes.SEMISMALL,
-                              iconSize,
-                            )}
-                            style={styles.confirmIconStyles}
-                          />
+                        <View>
+                       
                         </View>
                       )}
                     </View>

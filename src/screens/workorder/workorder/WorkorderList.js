@@ -35,7 +35,7 @@ const WorkorderList = ({
       {filteredWorkOrders?.length > 0 ? (
         <FlatList
           data={filteredWorkOrders}
-          keyExtractor={item => item?.id?.toString()}
+          keyExtractor={item =>  item?.assignment_id?.toString() || item?.assignmentId?.toString()}
           initialNumToRender={5}
           onEndReached={loadMoreData}
           onEndReachedThreshold={0.1}
