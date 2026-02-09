@@ -101,6 +101,7 @@ export default function WorkflowModalHost({
             w.work_order_workflow_id,
             false,
             val,
+            assignmentId
           )
         )
       );

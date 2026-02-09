@@ -230,6 +230,7 @@ export const getPdfmapping_fields = async (
   calculationFields,
   remoteFields,
   navigation,
+  assignmentId
 ) => {
   try {
     const [sponsor_id, techCode, division_id] = await Promise.all([
@@ -387,6 +388,7 @@ export const getPdfmapping_fields = async (
           workorder_workflow: workorder_workflow_id,
           workflow_id,
           item: selectedstep,
+          assignmentId
         },
       });
 

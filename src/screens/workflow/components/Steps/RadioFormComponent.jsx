@@ -23,7 +23,7 @@ import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
-const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
+const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
   //  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(item?.choice_result != null ? Number(item.choice_result) : null);
   const orientation = HandleModeChange()
@@ -268,7 +268,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           newWorkflowIds,
           preNotesEdit: {},
           combinedLineData: [],
-          removeIds
+          removeIds,
+          assignmentId
         });
 
         // handleYesOrNoModalData({ isOpen: false });
@@ -353,6 +354,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               const addedWorkflow = await fetchSingleNormalizedWorkflow(
                 sono,
                 workflowData?.work_order_workflow_id,
+                assignmentId
               );
             } catch (err) {
               console.error('Offline workflow error:', err);

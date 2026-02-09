@@ -52,7 +52,6 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useRoute } from '@react-navigation/native';
 import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';

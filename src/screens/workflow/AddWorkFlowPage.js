@@ -118,6 +118,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {fontSize, iconSize} = useFontSize();
   
   const {sono} = route?.params;
+  const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
   const [specificWorkFlow, setspecificWorkFlow] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredWorkflows, setFilteredWorkflows] = useState([]);
@@ -429,7 +430,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
 
     // 5️⃣ Batch update
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds });
+    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds, assignmentId });
     handleLineNumberUpdate(newdragarray);
   } catch (error) {
     console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);

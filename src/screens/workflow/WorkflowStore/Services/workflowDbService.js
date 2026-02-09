@@ -2,6 +2,7 @@
 //  fetchNormalizedWorkflows – FULL REPLACEMENT
 // ──────────────────────────────────────────────────────────────────────
 import { MathTruncHandler } from "../../../../components/MathTruncHandler";
+import { getIsStartedWfByWoWfId } from "../../../../services/StatusChangeService";
 import { getAttachmentDetails } from "../../../../sqlDatabase/LocalDbComponents/DbAttachments";
 import { getnotesDetails } from "../../../../sqlDatabase/LocalDbComponents/DbNotes";
 import { gettagDetails } from "../../../../sqlDatabase/LocalDbComponents/DbTags";
@@ -25,7 +26,7 @@ const safeParse = (str, fallback) => {
   }
 };
 
-export const fetchNormalizedWorkflows = async (sono) => {
+export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
   try {
     const workordworkflowarray = (await getWoWorkFlow(sono).catch(() => [])) || [];
     const workflows = [];
@@ -173,7 +174,7 @@ export const fetchNormalizedWorkflows = async (sono) => {
         // -----------------------------------------------------------------
         // 4. Tags + memory-board flag
         // -----------------------------------------------------------------
-        const [workflowtagdetails, flag] = await Promise.all([
+        const [workflowtagdetails, flag, isStartedWorkflow] = await Promise.all([
           gettagDetails(wfId),
           findByRecordeRcentViewExists(
             10,
@@ -181,8 +182,11 @@ export const fetchNormalizedWorkflows = async (sono) => {
             notesTagsTypes.work_order_work_flow,
             sono
           ),
+          assignmentId
+            ? getIsStartedWfByWoWfId(sono, wfId, assignmentId)
+            : Promise.resolve(false),
         ]);
-
+        
         // -----------------------------------------------------------------
         // 5. Push the final workflow object
         // -----------------------------------------------------------------
@@ -211,6 +215,7 @@ export const fetchNormalizedWorkflows = async (sono) => {
           })),
           Equipments: woEquipment,
           workflow_complete: woworkflowitem.workflow_complete,
+          is_started_workflow: isStartedWorkflow || false,
         });
       })
     );
@@ -224,7 +229,7 @@ export const fetchNormalizedWorkflows = async (sono) => {
 
 
 // workflowDbService.js
-export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
+export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignmentId) => {
   try {
     const wfId = MathTruncHandler(workflowId);
 
@@ -461,7 +466,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
     // -----------------------------------------------------------------------
     // STEP 6: Tags + memory board
     // -----------------------------------------------------------------------
-    const [workflowtagdetails, flag] = await Promise.all([
+    const [workflowtagdetails, flag, isStartedWorkflow] = await Promise.all([
       gettagDetails(wfId),
       findByRecordeRcentViewExists(
         10,
@@ -469,6 +474,9 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
         notesTagsTypes.work_order_work_flow,
         sono
       ),
+      assignmentId
+        ? getIsStartedWfByWoWfId(sono, wfId, assignmentId)
+        : Promise.resolve(false),
     ]);
 
     const workflowObj = {
@@ -496,6 +504,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId) => {
       })),
       Equipments: woEquipment,
       workflow_complete: woworkflowitem?.workflow_complete,
+      is_started_workflow: isStartedWorkflow || false,
     };
 
     return {
@@ -520,6 +529,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
   workflowItemID,
   stepCompleted = false,
   stepRequired = true,
+  assignmentId
 ) => {
   try {
     const workordworkflowarray = await getWoWorkFlowbasedonId(workOrderID, workflowItemID);
@@ -546,10 +556,13 @@ export const fetchIncompleteNormalizedWorkflows = async (
         if (!incompleteSteps?.length) return;
 
         const workflow_parse = safeParse(woworkflowitem.attribute, [{}])[0] || {};
-        const [woEquipment, workflowtagdetails, flag] = await Promise.all([
+        const [woEquipment, workflowtagdetails, flag, isStartedWorkflow] = await Promise.all([
           fetchWOEquipmentDetails(wfId),
           gettagDetails(wfId),
           findByRecordeRcentViewExists(10, wfId, notesTagsTypes.work_order_work_flow, workOrderID),
+          assignmentId
+            ? getIsStartedWfByWoWfId(workOrderID, wfId, assignmentId)
+            : Promise.resolve(false),
         ]);
 
         // Initialize for this workflow
@@ -709,6 +722,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
           })),
           Equipments: woEquipment,
           workflow_complete: woworkflowitem.workflow_complete,
+          is_started_workflow: isStartedWorkflow || false,
         });
       })
     );
@@ -726,7 +740,8 @@ export const fetchIncompleteNormalizedWorkflows = async (
 export const fetchNonCompletedNormalizedWorkflows = async (
   sono,
   stepCompleted = false,
-  stepRequired = false
+  stepRequired = false,
+  assignmentId
 ) => {
   const workOrderID = MathTruncHandler(sono);
 
@@ -758,7 +773,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
 
         const workflowMeta = safeParse(wfItem.attribute, [{}])[0] || {};
 
-        const [equipment, tagDetails, recentViewFlag] = await Promise.all([
+        const [equipment, tagDetails, recentViewFlag, isStartedWorkflow] = await Promise.all([
           fetchWOEquipmentDetails(wfId),
           gettagDetails(wfId),
           findByRecordeRcentViewExists(
@@ -767,6 +782,9 @@ export const fetchNonCompletedNormalizedWorkflows = async (
             notesTagsTypes.work_order_work_flow,
             workOrderID
           ),
+          assignmentId
+            ? getIsStartedWfByWoWfId(workOrderID, wfId, assignmentId)
+            : Promise.resolve(false),
         ]);
 
         stepsByWorkflowId[wfId] = [];

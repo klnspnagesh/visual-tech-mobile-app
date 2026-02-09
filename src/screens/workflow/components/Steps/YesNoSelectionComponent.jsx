@@ -19,6 +19,7 @@ const YesNoSelectionComponent = ({ item,
     navigation,
     route,
     sono,
+    assignmentId,
     // completeStepLevel,
 })=>{
   const [collapsed, setCollapsed] = useState(false);
@@ -135,6 +136,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
         item={item}
         completeStepLevel={completeStepLevel}
         sono={sono}
+        assignmentId={assignmentId}
       />
 
       <RenderNoteComponent

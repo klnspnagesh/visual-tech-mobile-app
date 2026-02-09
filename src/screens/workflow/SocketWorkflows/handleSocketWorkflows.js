@@ -22,6 +22,7 @@ export async function processSocketWorkOrderData({
   setAdditionalContacts,
   workorderAttachments,
   setWorkorderAttachments,
+  assignmentId
 }) {
 const workflows = useWorkflowDataStore.getState().workflows;
 const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflows;
@@ -64,6 +65,7 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
             workflowOnlyRecords,
             sono,
             workflows,
+            assignmentId
           );
         }
       } else if (
@@ -155,6 +157,7 @@ const handleWorkflowSocket = async (
   workflowOnlyRecords,
   sono,
   workflows,
+  assignmentId,
 ) => {
   const setNewWorkflow = useWorkflowDataStore.getState().setNewWorkflow;
   try {
@@ -189,7 +192,7 @@ const handleWorkflowSocket = async (
     const fetchedList = await Promise.all(
       [...newWorkflowIds].map(async (workflowId) => {
         try {
-          return await fetchSingleNormalizedWorkflow(sono, workflowId);
+          return await fetchSingleNormalizedWorkflow(sono, workflowId, assignmentId);
         } catch (err) {
           console.error("Fetch failed for", workflowId, err);
           return null;

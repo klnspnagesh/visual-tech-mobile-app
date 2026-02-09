@@ -27,6 +27,7 @@ export default function ViewFormIconButton({
   completeStepLevel,
   interfacenumber,
   viewFormRequired,
+  assignmentId
 }) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false); 
@@ -116,7 +117,7 @@ const getCachedSplitFields = async () => {
           calculationFields,
           remoteFields,
           navigation,
-          ''
+          assignmentId
         );
 
         if (response?.success && response?.data?.[0]) {

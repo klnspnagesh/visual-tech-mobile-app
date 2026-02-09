@@ -22,7 +22,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 
 const MultipleChoiceComponent = ({item, sono,
-    route,navigation
+    route,navigation, assignmentId
 }) => {
   const { fontSize } = useFontSize()
   const [errorModal, setErrorModal] = useState({
@@ -114,6 +114,7 @@ const handleCheckbox = useCallback(async (item) => {
         item={item}
         completeStepLevel={completeStepLevel}
         sono={sono}
+        assignmentId={assignmentId}
       />
 
       <RenderNoteComponent

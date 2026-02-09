@@ -10,7 +10,8 @@ const RecursiveStep = React.memo(
     node,
     navigation,
     route,
-    sono
+    sono,
+    assignmentId,
   }) => {
     const hasChildren = node.children?.length > 0;
     const expanded = useWorkflowUIStore(state => state.expandedSteps[node.id]);
@@ -30,6 +31,7 @@ const RecursiveStep = React.memo(
               navigation={navigation}
               route={route}
               sono={sono}
+              assignmentId={assignmentId}
             />
           </View>
         </Pressable>
@@ -44,6 +46,7 @@ const RecursiveStep = React.memo(
                   navigation={navigation}
                   route={route}
                   sono={sono}
+                  assignmentId={assignmentId}
                 />
                 <View style={WorkFlowStyles.labelGap} />
               </View>

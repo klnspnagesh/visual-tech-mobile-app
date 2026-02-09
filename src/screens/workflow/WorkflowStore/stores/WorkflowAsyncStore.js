@@ -18,7 +18,7 @@ const useWorkflowAsyncStore = create(() => ({
   // ───────────────────────────
   // MAIN FETCH
   // ───────────────────────────
-  fetchWorkflows: async (sono) => {
+  fetchWorkflows: async (sono, assignmentId) => {
     const setUI = useWorkflowUIStore.getState();
     const setData = useWorkflowDataStore.getState();
 
@@ -27,7 +27,7 @@ const useWorkflowAsyncStore = create(() => ({
 
     try {
       const { workflows, stepsById, stepsByWorkflowId } =
-        await fetchNormalizedWorkflows(sono);
+        await fetchNormalizedWorkflows(sono, assignmentId);
       setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
     } catch (err) {
       console.error("fetchWorkflows error", err);
@@ -46,7 +46,8 @@ const useWorkflowAsyncStore = create(() => ({
     newWorkflowIds = [],
     preNotesEdit = {},
     combinedLineData = [],
-    removeIds = []
+    removeIds = [],
+    assignmentId = null
   }) => {
     const dataStore = useWorkflowDataStore;
     // const setUI = useWorkflowUIStore.getState();
@@ -57,7 +58,7 @@ const useWorkflowAsyncStore = create(() => ({
         const ids = newWorkflowIds
           .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
         if (ids.length > 0) {
-          fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id)));
+          fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id, assignmentId)));
           // setUI.toggleNewSections(ids, { defaultCollapsed: true });
         }
       }
@@ -245,7 +246,7 @@ const useWorkflowAsyncStore = create(() => ({
   // ───────────────────────────
   // INCOMPLETE WORKFLOWS
   // ───────────────────────────
-  fetchIncompleteWorkflowsSteps: async (sono, WorkflowId, stepComp, stepReq) => {
+  fetchIncompleteWorkflowsSteps: async (sono, WorkflowId, stepComp, stepReq, assignmentId) => {
     const setUI = useWorkflowUIStore.getState();
     const setData = useWorkflowDataStore.getState();
 
@@ -254,7 +255,7 @@ const useWorkflowAsyncStore = create(() => ({
 
     try {
       const res = await fetchIncompleteNormalizedWorkflows(
-        sono, WorkflowId, stepComp, stepReq
+        sono, WorkflowId, stepComp, stepReq, assignmentId
       );
       setData.setWorkflows(res);
     } finally {
@@ -266,7 +267,7 @@ const useWorkflowAsyncStore = create(() => ({
   // ───────────────────────────
   // NON-COMPLETED WORKFLOWS
   // ───────────────────────────
-  fetchNonCompletedWorkflows: async (sono, stepReq, openFlag) => {
+  fetchNonCompletedWorkflows: async (sono, stepReq, openFlag, assignmentId) => {
     const setUI = useWorkflowUIStore.getState();
     const setData = useWorkflowDataStore.getState();
 
@@ -275,7 +276,7 @@ const useWorkflowAsyncStore = create(() => ({
 
     try {
       const res = await fetchNonCompletedNormalizedWorkflows(
-        sono, stepReq, openFlag
+        sono, stepReq, openFlag, assignmentId
       );
       setData.setWorkflows(res);
     } finally {
