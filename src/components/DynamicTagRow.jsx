@@ -58,7 +58,7 @@ const DynamicTagRow = ({
               flexWrap: expanded ? 'wrap' : 'nowrap',
             }}
           >
-            {tags.map(it => (
+            {tags?.map(it => (
               <TagItems
                 key={it.id}
                 it={it}
@@ -116,7 +116,7 @@ const DynamicTagRow = ({
           setCollapsedContentWidth(e.nativeEvent.layout.width);
         }}
       >
-        {tags.map(it => (
+        {tags?.map(it => (
           <TagItems
             key={`measure-${it.id}`}
             it={it}
