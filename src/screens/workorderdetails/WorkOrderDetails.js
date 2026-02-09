@@ -66,7 +66,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 
 
-import TagItems from '../workorder/workorder/tags/TagItems';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import Loader from '../../utils/Loader';
 import { WorkFlowStyles } from '../workflow/WorkFlowStyles';
@@ -140,7 +139,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     useState(false);
   const [DeleteTag, SetDeleteTag] = useState({});
-const [orientationKey, setOrientationKey] = React.useState(0);
   const {
     serviceOrderNotes,
     setServiceOrderNotes,
@@ -216,7 +214,7 @@ const [orientationKey, setOrientationKey] = React.useState(0);
   const isFocused = useIsFocused();
 const [expanded, setExpanded] = useState(false);
 const [showDots, setShowDots] = useState(false);
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= rightEndY - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -229,7 +227,6 @@ const [showDots, setShowDots] = useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth * 0.8;
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -1064,12 +1061,6 @@ const CONTACT_SIZE = { avatar: 30 };
     });
   }
 
-  React.useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
 
   return (
     <ScrollView
@@ -1417,62 +1408,7 @@ const CONTACT_SIZE = { avatar: 30 };
                   </View>
                 )}
 
-                {/* {workodrDetailsTags?.length > 0 && ( 
-                  // <View
-                  //   ref={tagsViewRef}
-                  //   style={{
-                  //     width: containerWidth,
-                  //     flexDirection: !expanded ? 'row' : 'column'
-                  //   }}
-                  // >
-                  //   <ScrollView
-                  //     horizontal={expanded ? false : true}
-                  //     showsVerticalScrollIndicator={false}
-                  //     style={{ width: !expanded ? '80%' : 'auto' }}
-                  //   >
-                  //     <View onLayout={(e) => {
-                  //       const totalWidth = e.nativeEvent.layout.width;
-                  //       setShowDots(totalWidth > scrollWidth);
-                  //     }}
-                  //       style={{
-                  //         flexDirection: 'row',
-                  //         flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                  //         marginRight: 15,
-                  //         paddingHorizontal: 10,
-                  //       }}
-                  //     >
-                  //       {workodrDetailsTags.map((it) => (
-                  //         <TagItems
-                  //           key={it.id}
-                  //           it={it}
-                  //           handlerLongClick={handlerLongClick}
-                  //         />
-                  //       ))}
-
-
-                  //     </View>
-
-                  //   </ScrollView>
-                  //   {!expanded && showDots && (
-                  //     <Pressable onPress={expandImagesHandler}
-                  //       hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                  //       style={Workorderstyles.iconHorizontal}
-                  //     >
-                  //       <Icon name="ellipsis-horizontal" size={18} color="#555"  />
-                  //     </Pressable>
-                  //   )}
-                  //   {expanded && (
-                  //     <Pressable
-                  //       hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                  //       onPress={collapseImagesHandler}
-                  //       style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                  //     >
-                  //       <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                  //     </Pressable>
-                  //   )}
-                  // </View>*/}
            <DynamicTagRow
-  // ref={tagsViewRef}     // ✅ now works
   tags={workodrDetailsTags}
   expanded={expanded}
   setExpanded={setExpanded}
@@ -1480,7 +1416,6 @@ const CONTACT_SIZE = { avatar: 30 };
   setShowDots={setShowDots}
   scrollWidth={scrollWidth}
   iconStyle={Workorderstyles.iconHorizontal}
-  // orientationKey={orientationKey}
   onLongPressTag={handlerLongClick}
 />
                 {/* )} */}

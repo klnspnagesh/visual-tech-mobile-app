@@ -29,7 +29,6 @@ import Colors from '../../../utils/Colors';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CommonEquipObj from '../CommonEquipObj';
-import TagItems from '../../workorder/workorder/tags/TagItems';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
@@ -42,9 +41,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
-import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import Icon from 'react-native-vector-icons/Ionicons';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
@@ -67,7 +64,6 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
-  const isConnected = useIsConnected();
   const { statusData } = useTabData();
   const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
@@ -102,9 +98,8 @@ const EquipmentInfo = ({route, navigation}) => {
       const tagsViewRef = useRef(null);
       const [expanded, setExpanded] = useState(false);
       const [showDots, setShowDots] = useState(false);
-            const [orientationKey, setOrientationKey] = useState(0);
       
-       const containerWidth =
+       const scrollWidth =
           tagsStartY <= 100 - 1
             ? orientation !== 'LANDSCAPE'
               ? WINDOWWIDTH* 0.68
@@ -117,14 +112,8 @@ const EquipmentInfo = ({route, navigation}) => {
             ? WINDOWWIDTH * 1.6
             : WINDOWWIDTH * 1.9;
       
-        const scrollWidth = containerWidth * 0.8;
         
-        useEffect(() => {
-          const sub = Dimensions.addEventListener('change', () => {
-            setOrientationKey(prev => prev + 1); // forces re-render
-          });
-          return () => sub?.remove();
-        }, []);
+
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = increaseIconSize(22, iconSize);
   useEffect(() => {
@@ -561,18 +550,16 @@ const EquipmentInfo = ({route, navigation}) => {
                   </View>
                           
                 </View>
-                 <DynamicTagRow
-  // ref={tagsViewRef}     // ✅ now works
-  tags={equipTags}
-  expanded={expanded}
-  setExpanded={setExpanded}
-  showDots={showDots}
-  setShowDots={setShowDots}
-  scrollWidth={scrollWidth}
-  iconStyle={Workorderstyles.iconHorizontal}
-  // orientationKey={orientationKey}
-  onLongPressTag={handlerLongClick}
-/>
+                <DynamicTagRow
+                  tags={equipTags}
+                  expanded={expanded}
+                  setExpanded={setExpanded}
+                  showDots={showDots}
+                  setShowDots={setShowDots}
+                  scrollWidth={scrollWidth}
+                  iconStyle={Workorderstyles.iconHorizontal}
+                  onLongPressTag={handlerLongClick}
+                />
                 <View
                   style={{
                     paddingHorizontal: 5,

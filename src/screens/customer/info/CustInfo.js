@@ -7,7 +7,6 @@ import {
   StyleSheet,
   FlatList,
   Pressable,
-  Dimensions,
 } from 'react-native';
 import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
@@ -39,7 +38,6 @@ import { getContactList } from '../../../services/CreateWoService';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import TagItems from '../../workorder/workorder/tags/TagItems';
 import { getCusttagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
@@ -77,12 +75,11 @@ import ContactCard from '../../workorder/workorder/createWo/CustomCreateUICompon
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
-import Icon from 'react-native-vector-icons/Ionicons';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+  const { getFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -131,10 +128,8 @@ const CustInfo = ({ route, navigation }) => {
   const [tagsStartY, setTagsStartY] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const [showDots, setShowDots] = React.useState(false);
-  const [orientationKey, setOrientationKey] = React.useState(0);
-  const [tagContainerWidth, setTagContainerWidth] = useState(0);
   const orientation = HandleModeChange();
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -147,7 +142,6 @@ const CustInfo = ({ route, navigation }) => {
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth;
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
     const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
     const targetObj = {
@@ -183,12 +177,7 @@ const CustInfo = ({ route, navigation }) => {
       setCustomerNotesData(prevNotes => [targetObj, ...prevNotes]);
     }
   };
-  React.useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
+
   const funExpand = item => {
     switch (item) {
       case Strings.WODETAILSDETAILS:
@@ -805,7 +794,6 @@ const navigateToCommuncation = () => {
                             </Pressable>
                           </View>
                         ) : (
-                          //
                           <Pressable
                             testID={CustomerTestIds.custMemBoard}
                             onPress={() => {
@@ -916,7 +904,6 @@ const navigateToCommuncation = () => {
                   <View
                     style={{ alignItems: 'flex-end', paddingRight: 8 }}></View>
    <DynamicTagRow
-     // ref={tagsViewRef}     // ✅ now works
      tags={equipTags}
      expanded={expanded}
      setExpanded={setExpanded}
@@ -924,7 +911,6 @@ const navigateToCommuncation = () => {
      setShowDots={setShowDots}
      scrollWidth={scrollWidth}
      iconStyle={Workorderstyles.iconHorizontal}
-     // orientationKey={orientationKey}
      onLongPressTag={handlerLongClick}
    />
                 </View>

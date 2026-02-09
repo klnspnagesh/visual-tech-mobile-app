@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import Strings from '../utils/Strings';
@@ -35,28 +35,29 @@ const DynamicTagRow = ({
 
   return (
     <View
-      style={[{ width: '100%' }, containerStyle]}
+      style={[styles.container, containerStyle]}
       onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}
     >
       {/* -------------------------------
           VISIBLE TAGS
       -------------------------------- */}
       <View
-        style={{
-          flexDirection: expanded ? 'column' : 'row',
-        }}
+        style={[
+          styles.rowBase,
+          expanded ? styles.rowExpanded : styles.rowCollapsed,
+        ]}
       >
         <ScrollView
           horizontal={!expanded}
           showsHorizontalScrollIndicator={false}
-          style={{ width: expanded ? 'auto' : '80%' }}
+          style={expanded ? styles.scrollExpanded : styles.scrollCollapsed}
         >
           <View
             key={orientationKey}
-            style={{
-              flexDirection: 'row',
-              flexWrap: expanded ? 'wrap' : 'nowrap',
-            }}
+            style={[
+              styles.tagsContainer,
+              expanded ? styles.wrap : styles.noWrap,
+            ]}
           >
             {tags?.map(it => (
               <TagItems
@@ -70,8 +71,8 @@ const DynamicTagRow = ({
             {expanded && canExpand && (
               <Pressable
                 onPress={() => setExpanded(false)}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                style={{ marginLeft: 6, alignSelf: 'flex-end' }}
+                hitSlop={styles.hitSlop}
+                style={styles.upArrow}
               >
                 <Icon
                   name={Strings.UPARROW}
@@ -87,7 +88,7 @@ const DynamicTagRow = ({
         {!expanded && canExpand && (
           <Pressable
             onPress={() => setExpanded(true)}
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            hitSlop={styles.hitSlop}
             style={iconStyle}
           >
             <Icon
@@ -101,20 +102,13 @@ const DynamicTagRow = ({
 
       {/* -------------------------------
           HIDDEN MEASUREMENT ROW
-          (collapsed, nowrap, always accurate)
       -------------------------------- */}
       <View
         pointerEvents="none"
-        style={{
-          position: 'absolute',
-          opacity: 0,
-          zIndex: -1,
-          flexDirection: 'row',
-          flexWrap: 'nowrap',
-        }}
-        onLayout={e => {
-          setCollapsedContentWidth(e.nativeEvent.layout.width);
-        }}
+        style={styles.hiddenMeasureRow}
+        onLayout={e =>
+          setCollapsedContentWidth(e.nativeEvent.layout.width)
+        }
       >
         {tags?.map(it => (
           <TagItems
@@ -129,4 +123,61 @@ const DynamicTagRow = ({
 };
 
 export default DynamicTagRow;
- 
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+  },
+
+  rowBase: {
+    flexDirection: 'row',
+  },
+
+  rowExpanded: {
+    flexDirection: 'column',
+  },
+
+  rowCollapsed: {
+    flexDirection: 'row',
+  },
+
+  scrollExpanded: {
+    width: 'auto',
+  },
+
+  scrollCollapsed: {
+    width: '80%',
+  },
+
+  tagsContainer: {
+    flexDirection: 'row',
+  },
+
+  wrap: {
+    flexWrap: 'wrap',
+  },
+
+  noWrap: {
+    flexWrap: 'nowrap',
+  },
+
+  upArrow: {
+    marginLeft: 6,
+    alignSelf: 'flex-end',
+  },
+
+  hitSlop: {
+    top: 6,
+    bottom: 6,
+    left: 6,
+    right: 6,
+  },
+
+  hiddenMeasureRow: {
+    position: 'absolute',
+    opacity: 0,
+    zIndex: -1,
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+  },
+});

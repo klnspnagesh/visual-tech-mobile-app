@@ -9,7 +9,6 @@ import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../.
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
 import { WorkflowsTestIds } from '../../../../utils/AutomationTestId';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
-import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
 import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
@@ -53,9 +52,8 @@ const SectionHeaderItems = ({
       const orientation = HandleModeChange();
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
-      const [orientationKey, setOrientationKey] = React.useState(0);
 
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -68,7 +66,6 @@ const [showDots, setShowDots] = React.useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth;
 
     
     /* <=== EXPANSION SECTION START ===================================>*/

@@ -40,7 +40,6 @@ import {
   LettersSpacing,
 } from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -112,9 +111,8 @@ const WoList = ({item, params, navigation, isFocused}) => {
     const tagsViewRef = React.useRef(null);
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
-      const [orientationKey, setOrientationKey] = React.useState(0);
 
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -127,14 +125,8 @@ const [showDots, setShowDots] = React.useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth;
   
-  React.useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
+
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
@@ -594,7 +586,6 @@ const [showDots, setShowDots] = React.useState(false);
             {woViewExpanded === true && (
               <View>
 <DynamicTagRow
-  // ref={tagsViewRef}     // ✅ now works
   tags={tagsArr}
   expanded={expanded}
   setExpanded={setExpanded}
@@ -602,7 +593,6 @@ const [showDots, setShowDots] = React.useState(false);
   setShowDots={setShowDots}
   scrollWidth={scrollWidth}
   iconStyle={Workorderstyles.iconHorizontal}
-  //  orientationKey={orientationKey}
   onLongPressTag={handlerLongClick}
 />
 

@@ -129,10 +129,9 @@ const EquipmentCard = ({
     const tagsViewRef = useRef(null);
 const [expanded, setExpanded] = useState(false);
 const [showDots, setShowDots] = useState(false);
-      const [orientationKey, setOrientationKey] = useState(0);
 
   const {getFlagForSocketRender,} = useWebSocket();
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -145,14 +144,7 @@ const [showDots, setShowDots] = useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth * 0.8;
   
-  useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -796,18 +788,16 @@ const goToEquipLink = async () => {
               </View>
           {cardViewExpanded === true && (
             <View>
-                               <DynamicTagRow
-  // ref={tagsViewRef}     // ✅ now works
-  tags={tagsArr}
-  expanded={expanded}
-  setExpanded={setExpanded}
-  showDots={showDots}
-  setShowDots={setShowDots}
-  scrollWidth={scrollWidth}
-  iconStyle={Workorderstyles.iconHorizontal}
-  // orientationKey={orientationKey}
-  onLongPressTag={handlerLongClick}
-/>
+                <DynamicTagRow
+                  tags={tagsArr}
+                  expanded={expanded}
+                  setExpanded={setExpanded}
+                  showDots={showDots}
+                  setShowDots={setShowDots}
+                  scrollWidth={scrollWidth}
+                  iconStyle={Workorderstyles.iconHorizontal}
+                  onLongPressTag={handlerLongClick}
+                />
             </View>
           )}
           <View style={styles.equipmentImageContainer}>

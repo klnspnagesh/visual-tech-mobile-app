@@ -245,7 +245,6 @@ const [scrollToTop, setScrollToTop] = useState(null);
           work_order_workflow_id,
           sanitizedInpObj,
         );
-console.log(resOfAddEquip,'resOfAddEquipresOfAddEquip')
         if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;
 
