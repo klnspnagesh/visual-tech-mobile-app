@@ -20,6 +20,7 @@ export const WorningCancelDeleteModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
+
   },
   fisrtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -29,7 +30,9 @@ export const WorningCancelDeleteModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 17) / 100,
+    // height: (WINDOWHEIGHT * 17) / 100,
+    height:'auto',
+    padding:10,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,

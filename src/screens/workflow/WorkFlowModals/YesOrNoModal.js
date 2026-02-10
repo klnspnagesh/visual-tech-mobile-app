@@ -108,13 +108,14 @@ const styles = StyleSheet.create({
   },
   modalContent: orientation => ({
     backgroundColor: '#fff',
-    height: (WINDOWHEIGHT * 16) / 100,
+    height:'auto',
+    minHeight:'15%',
     borderRadius: 10,
     width: orientation === Varaitions.LANDSCAPE ? '50%' : '90%',
   }),
   modalText: {
     padding: 10,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '300',
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
   actionButton: {
-    width: isTablet() ?Platform.OS === 'ios' ?WINDOWWIDTH*0.08: WINDOWWIDTH*0.12:WINDOWWIDTH*0.2,
+    width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH*0.08: WINDOWWIDTH*0.12 : WINDOWWIDTH*0.2,
     alignSelf:'flex-end',
     justifyContent:JustifyContentProps.CONTENTCENTER,
     alignItems:alignProps.ITEMSCENTER,
