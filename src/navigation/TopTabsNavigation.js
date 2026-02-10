@@ -111,7 +111,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
       { key: 'media', title: Strings.MEDIACENTER2 },
     ];
 
-    if (subscribedPackages?.hasVisualTechPartsLabour) {
+    if (subscribedPackages?.hasVisualTechParts) {
       base.push({ key: 'registry', title: Strings.REGISTRY });
     }
 
@@ -186,49 +186,21 @@ const TopTabsNavigation = ({ route, navigation }) => {
         iconProps={tabIconDimensions}
         isLargeScreen={IS_LARGE_SCREEN}
       />
-
-      <View style={styles.statusBox}>
-        <StatusComponent
-          initialParams={route?.params}
-          navigation={navigation}
-        />
-      </View>
+            {subscribedPackages?.hasVisualTechLabor && (
+              <View style={styles.statusBox}>
+                <StatusComponent
+                  initialParams={route?.params}
+                  navigation={navigation}
+                />
+              </View>
+            )}
     </View>
   )}
 
         style={{ marginbackgroundColor: Colors.white }}
       />
 
-           {/* {subscribedPackages?.hasVisualTechPartsLabour && (
-            <Tab.Screen
-              name={Strings.REGISTRY}
-              initialParams={route?.params}
-              component={Registry}
-              options={{
-                tabBarIcon: ({ focused }) =>
-                  focused ? (
-                    <RegistryActive {...tabIconDimensions} />
-                  ) : (
-                    <RegistryInActive {...tabIconDimensions} />
-                  ),
-              }}
-            />
-          )}
-        </Tab.Navigator>
-     <View 
-  style={[
-    styles.statusWrapper,
-    {
-      top: IS_LARGE_SCREEN ? 48 : 60,
-    },
-  ]}
->
-  <StatusComponent
-    initialParams={route?.params}
-    navigation={navigation}
-  />
-</View> */}
-      {/* </View> */}
+        
       {params && (
         <TopSocketSyncHandler
           sono={params?.sono}
@@ -253,13 +225,19 @@ const styles = StyleSheet.create({
   iconStyle: {
     padding: 0,
   },
-  statusBox: {
+statusBox: {
   width: '100%',
   backgroundColor: '#fff',
   marginVertical:5,
   paddingHorizontal:5,
-  borderBottomWidth: 1,
   borderColor: '#e3e3e3',
   alignItems: 'center',
+  elevation: 4,
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.25,
+  shadowRadius: 3.5,
+
 },
+
 });

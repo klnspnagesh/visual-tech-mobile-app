@@ -94,11 +94,6 @@ const AppProvider = ({children}) => {
             payload:isVisible
         });
   }
-  const handlePartsTab = (isVisible) => {
-    dispatch({type: 'SET_PARTS_TAB',
-            payload:isVisible
-        });
-  }
 
   const handleResetAppContext = () => {
     dispatch({
@@ -132,7 +127,6 @@ const AppProvider = ({children}) => {
         handleEnabledTraining,
         setUserDetails,
         handleCommunicationTab,
-        handlePartsTab,
         handleResetAppContext,
         handleSubscribedPackages
       }}>
