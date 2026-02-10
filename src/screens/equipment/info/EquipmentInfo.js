@@ -29,7 +29,6 @@ import Colors from '../../../utils/Colors';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CommonEquipObj from '../CommonEquipObj';
-import TagItems from '../../workorder/workorder/tags/TagItems';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
@@ -42,9 +41,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
-import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import Icon from 'react-native-vector-icons/Ionicons';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
@@ -62,10 +59,11 @@ import { generateUuidGlobal } from '../../../services/Uuid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Strings from '../../../utils/Strings';
 import RNFS from 'react-native-fs';
+import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
+import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
-  const isConnected = useIsConnected();
   const { statusData } = useTabData();
   const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
@@ -100,9 +98,8 @@ const EquipmentInfo = ({route, navigation}) => {
       const tagsViewRef = useRef(null);
       const [expanded, setExpanded] = useState(false);
       const [showDots, setShowDots] = useState(false);
-            const [orientationKey, setOrientationKey] = useState(0);
       
-       const containerWidth =
+       const scrollWidth =
           tagsStartY <= 100 - 1
             ? orientation !== 'LANDSCAPE'
               ? WINDOWWIDTH* 0.68
@@ -115,14 +112,8 @@ const EquipmentInfo = ({route, navigation}) => {
             ? WINDOWWIDTH * 1.6
             : WINDOWWIDTH * 1.9;
       
-        const scrollWidth = containerWidth * 0.8;
         
-        useEffect(() => {
-          const sub = Dimensions.addEventListener('change', () => {
-            setOrientationKey(prev => prev + 1); // forces re-render
-          });
-          return () => sub?.remove();
-        }, []);
+
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = increaseIconSize(22, iconSize);
   useEffect(() => {
@@ -559,62 +550,16 @@ const EquipmentInfo = ({route, navigation}) => {
                   </View>
                           
                 </View>
-                 <View
-                                     ref={tagsViewRef}
-                                     style={{
-                                       width: '100%',
-                                       flexDirection: !expanded ? 'row' : 'column'
-                                     }}
-                                   >
-                                     <ScrollView
-                                       horizontal={expanded ? false : true}
-                                       showsVerticalScrollIndicator={false}
-                                       style={{ width: !expanded ? '80%' : 'auto' }}
-                                     >
-                                       <View onLayout={(e) => {
-                                         const totalWidth = e.nativeEvent.layout.width;
-                                         setShowDots(totalWidth > scrollWidth);
-                                       }} key={orientationKey}
-                                         style={{
-                                           flexDirection: 'row',
-                                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                                           marginRight: 15,
-                                           paddingHorizontal: 10,
-                                         }}
-                                       >
-                  {equipTags?.map((it, index2) => (
-                    <TagItems
-                      key={it?.id || it?.tag_id}
-                      it={it}
-                      item={data}
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
-                      isEquipmentTag={true}
-                    />
-                  ))}
-                  </View>
-                  </ScrollView>
-                   {!expanded && showDots && (
-                                                        <View
-                                                          style={{
-                                                            justifyContent: 'flex-end',
-                                                            alignItems: 'flex-end',
-                                                            paddingHorizontal: 10,
-                                                            alignSelf: 'flex-end',
-                                                          }}
-                                                        >
-                                                          <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
-                                                        </View>
-                                                      )}
-                                                      {expanded && (
-                                                        <Pressable
-                                                          onPress={() => setExpanded(false)}
-                                                          style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                                                        >
-                                                          <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                                        </Pressable>
-                                                      )}
-                </View>
+                <DynamicTagRow
+                  tags={equipTags}
+                  expanded={expanded}
+                  setExpanded={setExpanded}
+                  showDots={showDots}
+                  setShowDots={setShowDots}
+                  scrollWidth={scrollWidth}
+                  iconStyle={Workorderstyles.iconHorizontal}
+                  onLongPressTag={handlerLongClick}
+                />
                 <View
                   style={{
                     paddingHorizontal: 5,

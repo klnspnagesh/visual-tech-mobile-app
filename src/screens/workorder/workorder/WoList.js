@@ -40,7 +40,6 @@ import {
   LettersSpacing,
 } from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -75,6 +74,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
+import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -111,29 +111,22 @@ const WoList = ({item, params, navigation, isFocused}) => {
     const tagsViewRef = React.useRef(null);
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
-      const [orientationKey, setOrientationKey] = React.useState(0);
 
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
-        : isTablet
+        : isTablet()
         ? WINDOWWIDTH * 1.4
         : WINDOWWIDTH * 1.6
       : orientation !== 'LANDSCAPE'
       ? WINDOWWIDTH
-      : isTablet
+      : isTablet()
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth * 0.8;
   
-  React.useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
+
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
@@ -261,15 +254,7 @@ const [showDots, setShowDots] = React.useState(false);
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
- setTimeout(() => {
-      // rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-      //   setRightEndY(pageY + height);
-      // });
 
-      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-        setTagsStartY(pageY);
-      });
-    }, 100);
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
@@ -592,57 +577,16 @@ const [showDots, setShowDots] = React.useState(false);
 
             {woViewExpanded === true && (
               <View>
-  <View
-                     ref={tagsViewRef}
-                     style={{
-                       width: '100%',
-                       flexDirection: !expanded ? 'row' : 'column'
-                     }}
-                   >
-                     <ScrollView
-                       horizontal={expanded ? false : true}
-                       showsVerticalScrollIndicator={false}
-                       style={{ width: !expanded ? '80%' : 'auto' }}
-                     >
-                       <View onLayout={(e) => {
-                         const totalWidth = e.nativeEvent.layout.width;
-                         setShowDots(totalWidth > scrollWidth);
-                       }} key={orientationKey}
-                         style={{
-                           flexDirection: 'row',
-                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                           marginRight: 15,
-                           paddingHorizontal: 10,
-                         }}
-                       >
-                    {tagsArr?.map(it => (
-                      <TagItems
-                        key={it.id}
-                        it={it}
-                        item={item}
-                        handlerLongClick={handlerLongClick}
-                      />
-                    ))}
-                  </View>
-                </ScrollView>
-                  {!expanded && showDots && (
-                    <Pressable onPress={() => setExpanded(true)}
-                      hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                      style={Workorderstyles.iconHorizontal}
-                    >
-                      <Icon name="ellipsis-horizontal" size={18} color="#555" />
-                    </Pressable>
-                  )}
-                  {expanded && (
-                    <Pressable
-                      hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                      onPress={() => setExpanded(false)}
-                      style={{ alignSelf: 'flex-end', marginTop: 5, marginRight: 10 }}
-                    >
-                      <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                    </Pressable>
-                  )}
-               </View>
+<DynamicTagRow
+  tags={tagsArr}
+  expanded={expanded}
+  setExpanded={setExpanded}
+  showDots={showDots}
+  setShowDots={setShowDots}
+  scrollWidth={scrollWidth}
+  iconStyle={Workorderstyles.iconHorizontal}
+  onLongPressTag={handlerLongClick}
+/>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <Pressable

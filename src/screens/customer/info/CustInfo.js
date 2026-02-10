@@ -18,6 +18,7 @@ import {
   getCountryCodeFromName,
   ContactDisplayFields,
   BOTTOM_TAB_NAVIGATION,
+  WINDOWWIDTH,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -37,7 +38,6 @@ import { getContactList } from '../../../services/CreateWoService';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import TagItems from '../../workorder/workorder/tags/TagItems';
 import { getCusttagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
@@ -74,10 +74,12 @@ import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
+import { isTablet } from 'react-native-device-info';
+import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+  const { getFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -123,7 +125,22 @@ const CustInfo = ({ route, navigation }) => {
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [contactDelete, setContactDelete] = useState(false);
+  const [tagsStartY, setTagsStartY] = React.useState(0);
+  const [expanded, setExpanded] = React.useState(false);
+  const [showDots, setShowDots] = React.useState(false);
   const orientation = HandleModeChange();
+ const scrollWidth =
+    tagsStartY <= 100 - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet()
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet()
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
     const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
@@ -777,7 +794,6 @@ const navigateToCommuncation = () => {
                             </Pressable>
                           </View>
                         ) : (
-                          //
                           <Pressable
                             testID={CustomerTestIds.custMemBoard}
                             onPress={() => {
@@ -887,27 +903,16 @@ const navigateToCommuncation = () => {
                   </View>
                   <View
                     style={{ alignItems: 'flex-end', paddingRight: 8 }}></View>
-                  <View style={Workorderstyles.tagView}>
-                    <ScrollView
-                      contentContainerStyle={{ flexGrow: 1 }}
-                      horizontal={false}
-                      showsVerticalScrollIndicator={false}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          flexWrap: 'wrap',
-                          padding: 3,
-                        }}>
-                        {equipTags.map(it => (
-                          <TagItems
-                            key={it.id}
-                            it={it}
-                            handlerLongClick={handlerLongClick}
-                          />
-                        ))}
-                      </View>
-                    </ScrollView>
-                  </View>
+   <DynamicTagRow
+     tags={equipTags}
+     expanded={expanded}
+     setExpanded={setExpanded}
+     showDots={showDots}
+     setShowDots={setShowDots}
+     scrollWidth={scrollWidth}
+     iconStyle={Workorderstyles.iconHorizontal}
+     onLongPressTag={handlerLongClick}
+   />
                 </View>
               )}
             </View>
