@@ -14,7 +14,7 @@ import moment from 'moment';
 import { mobileNumberValidation, emailValidation } from '../../../../utils/MobileEmailValidations';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { ContentTypes, inputErrors, mappingsMeasurement, Varaitions } from '../../../../utils/constants';
+import { ContentTypes, inputErrors, mappingsMeasurement, numericUnitShortcuts, Varaitions } from '../../../../utils/constants';
 import { FontsFamily } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -1698,7 +1698,7 @@ const isNumericInput =
                               style={styles.numericUnitContainer}>
                               <Text
                                 style={styles.numericUnitText}>
-                                {item.numeric_unit}
+                                {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
                             </View>
                           ) : (
@@ -1708,7 +1708,7 @@ const isNumericInput =
                               <Text
                                 style={styles.numericUnitText}
                               >
-                                {item.numeric_unit}
+                                {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
   
                             </View>
