@@ -41,7 +41,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
-  const [communicationEnable, setCommunicationenable] = useState(false);
   useEffect(() => {
   let sortedData = [];
   if (searchQuery.trim() === '') {
@@ -109,10 +108,6 @@ try {
     try {
       const res = await getContactList(route?.params?.customerIdforContact);
       const reverse = res.reverse();
-      const communication_enable = await getUserFromStorageAsync(
-        'communication_enable',
-      );
-      setCommunicationenable(communication_enable);
       setcustomerAllContactsList(reverse);
     } catch (error) { }
   }, [route?.params?.customerIdforContact]);
@@ -199,7 +194,6 @@ try {
         <ContactCard
           item={item}
           size={{ avatar: 30, icon: 22, }}
-          communicationEnable={communicationEnable}
           onPressEdit={() => !route.params.custinfoParam && handleContactPress(item)}
           onContactImagePress={() => handleContactImagePress(item)}
           navigation={navigation}

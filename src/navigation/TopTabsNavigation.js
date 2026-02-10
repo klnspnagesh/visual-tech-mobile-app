@@ -191,14 +191,14 @@ const TopTabsNavigation = ({ route, navigation }) => {
     </View>
 
     {/* STATUS WITHOUT SHADOW */}
-    {/* {subscribedPackages?.hasVisualTechLabor && ( */}
+   {subscribedPackages?.hasVisualTechLabor && ( 
       <View style={styles.statusBox}>
         <StatusComponent
           initialParams={route?.params}
           navigation={navigation}
         />
       </View>
-    {/* )} */}
+   )}
 
   </View>
 )}

@@ -58,7 +58,6 @@ const AddMemoryBoardNote = ({
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiEnable, setAienable] = useState(false);
 
   const isConnected = useIsConnected();
   const memoryNoteRef = useRef(null);
@@ -82,15 +81,9 @@ const AddMemoryBoardNote = ({
     }
   };
 
-  const getEnablevalues = async () => {
-    const enableAiIcon = await getUserFromStorageAsync(
-      'enabled_ai',
-    );
-    setAienable(enableAiIcon);
-  };
+
 
   useEffect(() => {
-    getEnablevalues();
     if (handleModal) {
       const timeout = setTimeout(() => {
         memoryNoteRef.current?.focus();
@@ -242,7 +235,6 @@ const AddMemoryBoardNote = ({
                   />
                   <AiEnableDisableHandler
                     isConnected={isConnected}
-                    aiEnable={aiEnable}
                     aiLoading={aiLoading}
                     aiHandler={aiHandler}
                     handleCancelButton={handleCancelButton}

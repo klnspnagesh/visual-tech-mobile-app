@@ -83,7 +83,6 @@ const AddEditNoteNewModal = React.memo(({
   const [noteId, setNoteId] = useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiEnable, setAienable] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [inputHeight, setInputHeight] = useState(100); // initial height
   const [openModal, setOpenModal] = useState(NoteModalVisible)
@@ -121,13 +120,8 @@ const AddEditNoteNewModal = React.memo(({
     };
   }, [keyboardVisible]);
 
-const getEnablevalues = async () => {
-    const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI);
-    setAienable(enableAiIcon);
-};
 
   useEffect(() => {
-    getEnablevalues();
     getWorkOrdersDetails();
     setDiscription(flag ? '' : item?.content || item?.note);
     setTitle(item?.title ? item?.title : '');
@@ -619,7 +613,6 @@ const getEnablevalues = async () => {
 
                   <AiEnableDisableHandler
                     isConnected={isConnected}
-                    aiEnable={aiEnable}
                     aiLoading={aiLoading}
                     aiHandler={aiHandler}
                     handleCancelButton={handleCancelButton}

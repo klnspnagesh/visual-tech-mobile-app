@@ -49,8 +49,6 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     handleIsFromPinManager,
     handleEnabledTraining,
     setUserDetails,
-    handleCommunicationTab,
-    handlePartsTab,
     handleSubscribedPackages
   } = UseAppContext();
   const orientation = HandleModeChange();
@@ -74,13 +72,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
-      const comm = await getUserFromStorageAsync('communication_enable');
-      const isPartsHide = await getUserFromStorageAsync('parts_enable'); 
-
-      handleCommunicationTab(comm);
       setUserDetails(resp);
       setStoredUser(user);
-      handlePartsTab(isPartsHide)
     }
     initialLoad();
 

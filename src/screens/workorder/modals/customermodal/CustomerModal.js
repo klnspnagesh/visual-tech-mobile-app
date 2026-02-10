@@ -23,8 +23,7 @@ import Strings from '../../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {getSponsorCountry, getUserFromStorageAsync} from '../../../../services/LocalStorage';
-import DeviceInfo from 'react-native-device-info';
+import {getSponsorCountry} from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import {getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
@@ -32,6 +31,7 @@ import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
 import { Avatar } from 'react-native-paper';
+import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -39,7 +39,6 @@ const CustomerModal = ({
   customerItem,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const navigation = useNavigation();
   const custItem = customerItem?.Customer?.id;
   const wonum = customerItem?.id;
@@ -48,19 +47,13 @@ const CustomerModal = ({
   const interface_number = customerItem?.interfacenumber;
   let orientation = HandleModeChange();
 
+  const {subscribedPackages} = UseAppContext()
+  console.log(subscribedPackages,'subscribedPackages')
+
   const handleCustomerCloseModal = () => {
     closeCustomerModal();
   };
-  useEffect(() => {
-    const updateCommunication = async () => {
-      const communication_enable = await getUserFromStorageAsync(
-        'communication_enable',
-      );
-      setCommunicationenable(communication_enable);
-    };
-    updateCommunication();
-  }, []);
-  const isTablet = DeviceInfo.isTablet();
+
   const primaryContact_note =
     Array.isArray(customerItem?.primaryContact) &&
     customerItem?.primaryContact[0]?.note !== null &&
@@ -204,7 +197,7 @@ const CustomerModal = ({
                       justifyContent: 'center',
                       marginTop: 4,
                     }}>
-                    {communicationEnable === true && (
+                    {subscribedPackages?.hasCommunications && (
                       <Pressable
                         onPress={() => phoneLink(telephone?.telephone)}>
                         <View
@@ -234,7 +227,7 @@ const CustomerModal = ({
                         </View>
                       </Pressable>
                     )}
-                    {communicationEnable === true && (
+                    {subscribedPackages?.hasCommunications && (
                       <Pressable
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {

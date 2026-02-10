@@ -153,8 +153,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
-  const [aiEnable, setAienable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [countryArry, setCountryArry] =  useState([]);
@@ -561,14 +559,8 @@ const roundUpToNextHalfHour = timeString => {
     });
   }, []);
 
-    const getEnablevalues = async () => {
-      const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI);
-      setAienable(enableAiIcon);
-    };
-
 
   React.useEffect(() => {
-    getEnablevalues();
     getAllAssignments();
     getAdditionalFields();
   }, [getAdditionalFields]);
@@ -1614,10 +1606,6 @@ const country = response.country
     const fetchData = async () => {
       const create_contact = await getUserFromStorageAsync('create_contact');
       setCreateCnctenable(create_contact);
-      const communication_enable = await getUserFromStorageAsync(
-        'communication_enable',
-      );
-      setCommunicationenable(communication_enable);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
         if (cusID) {
@@ -2535,7 +2523,6 @@ const handleZipBasedcityStateSelect = async (item) => {
           <View style={CreateWoUiStyles.moleculeIcon}>
             <AiEnableDisableHandler
               isConnected={isConnected}
-              aiEnable={aiEnable}
               aiLoading={aiLoading}
               aiHandler={aiFunction}
               iconSizeValue={22} // optional
@@ -3894,7 +3881,6 @@ const handleZipBasedcityStateSelect = async (item) => {
                           <ContactCard
                             item={customerContact}
                             size={{ avatar: 30, icon: 22, }}
-                            communicationEnable={communicationEnable}
                             onPressEdit={handleAllContactModal}
                             onLongPressDelete={handleContactDeleteModal}
                             navigation={navigation}

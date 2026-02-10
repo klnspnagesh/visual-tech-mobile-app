@@ -25,9 +25,6 @@ import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
 const ContactCard = ({
   item,
   size,
-  communicationEnable,
-
-  // callbacks
   onPressEdit,
   onLongPressDelete,
   onContactImagePress,
@@ -210,19 +207,16 @@ const handlePhoneIcon = async () => {
           {/* RIGHT: ICONS */}
           {subscribedPackages?.hasCommunications && (
             <View style={styles.contactIconsView}>
-        {Boolean(item?.telephone?.length) && (
+              {Boolean(item?.telephone?.length) && (
                 <Pressable onPress={handlePhoneIcon}>
-                   <PhoneIcon
+                  <PhoneIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
                     style={{ color: Colors.black, marginRight: 10 }}
                   />
                 </Pressable>
               )}
-
-              <Pressable
-                onPress={handleChatIcon}
-              >
+              <Pressable onPress={handleChatIcon}>
                 <ChatIcon width={iconSizeValue} height={iconSizeValue} />
               </Pressable>
             </View>

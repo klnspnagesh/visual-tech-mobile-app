@@ -6,9 +6,7 @@ import {
   Linking,
   StyleSheet,
   RefreshControl,
-  Dimensions,
   Pressable,
-  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -191,10 +189,9 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setSelectedNoteId2(noteId);
   };
 
-    const avatariconSizeValue = increaseIconSize(30, iconSize);
+  const avatariconSizeValue = increaseIconSize(30, iconSize);
   const [selComTypeModal, setSelComTypeModal] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [contactDelete, setContactDelete] = useState(false);
@@ -545,10 +542,6 @@ const handleContactData = (res) => {
   }, [ triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
-    const communication_enable = await getUserFromStorageAsync(
-      'communication_enable',
-    );
-    setCommunicationenable(communication_enable);
     const equipment_enable = await getUserFromStorageAsync('create_equipment');
     setCreateEqpenable(equipment_enable);
   };
@@ -791,7 +784,6 @@ const CONTACT_SIZE = { avatar: 30 };
           <ContactCard
             item={item}
             size={CONTACT_SIZE} // memoized constant
-            communicationEnable={communicationEnable}
             onPressEdit={handleEdit}
             onLongPressDelete={handleDelete}
             navigation={navigation}
@@ -1516,7 +1508,6 @@ const CONTACT_SIZE = { avatar: 30 };
                   <ContactCard
                     item={contactDisplayObj}
                     size={{avatar: 30,icon: 22}}
-                    communicationEnable={communicationEnable}
                     onPressEdit={editContactHandler}
                     onLongPressDelete={deleteContactHandler}
                     navigation={navigation}
