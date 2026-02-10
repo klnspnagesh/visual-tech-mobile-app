@@ -1,0 +1,135 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  Pressable,
+  Text,
+  StyleSheet,
+  Animated,
+} from 'react-native';
+import Colors from '../utils/Colors';
+
+import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import WfWrenchIcon from '../assets/Images/WfWrench.svg';
+import WrenchOutLineIcon from '../assets/Images/WrenchOutline.svg';
+import MediaIcon from '../assets/Images/bookOutline.svg';
+import ManualsIcon from '../assets/Images/Manuals.svg';
+import RegistryActive from "../assets/Images/RegistryActive.svg";
+import RegistryInActive from "../assets/Images/RegistryInActive.svg";
+
+const ICONS = {
+  details: [FileIcon, FileOutlineIcon],
+  workflow: [WfWrenchIcon, WrenchOutLineIcon],
+  media: [ManualsIcon, MediaIcon],
+  registry: [RegistryActive, RegistryInActive],
+};
+
+const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen }) => {
+
+  const translateX = useRef(new Animated.Value(0)).current;
+  const [tabWidth, setTabWidth] = useState(0);
+
+  const onLayout = (e) => {
+    const width = e.nativeEvent.layout.width;
+    const newTabWidth = width / navigationState.routes.length;
+
+    if (newTabWidth !== tabWidth) {
+      setTabWidth(newTabWidth);
+    }
+  };
+
+  // 🔥 animate underline
+  useEffect(() => {
+    if (!tabWidth) return;
+
+    Animated.spring(translateX, {
+      toValue: navigationState.index * tabWidth,
+      useNativeDriver: true,
+    }).start();
+  }, [navigationState.index, tabWidth]);
+
+  return (
+    <View onLayout={onLayout} style={styles.container}>
+
+      {/* Animated underline */}
+      {tabWidth > 0 && (
+        <Animated.View
+          style={[
+            styles.indicator,
+            {
+              width: tabWidth,
+              transform: [{ translateX }],
+            },
+          ]}
+        />
+      )}
+
+      {navigationState.routes.map((route, index) => {
+        const focused = navigationState.index === index;
+        const [ActiveIcon, InactiveIcon] = ICONS[route.key];
+        const Icon = focused ? ActiveIcon : InactiveIcon;
+
+        return (
+          <Pressable
+            key={route.key}
+            onPress={() => jumpTo(route.key)}
+            style={[
+              styles.item,
+              isLargeScreen && styles.landscapeItem,
+            ]}
+          >
+            <Icon {...iconProps} />
+            <Text
+              style={[
+                styles.label,
+                { color: focused ? '#050709' : '#ccc' },
+              ]}
+            >
+              {route.title}
+            </Text>
+          </Pressable>
+        );
+      })}
+
+    </View>
+  );
+};
+
+export default React.memo(CustomTabBar);
+
+// --------------------------------------------------
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    backgroundColor: Colors.white,
+    position: 'relative',
+    elevation:5,
+    shadowOpacity:5
+  },
+
+  item: {
+    flex: 1,
+    paddingVertical: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  landscapeItem: {
+    flexDirection: 'row',
+    columnGap: 6,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: 'Roboto',
+  },
+
+  indicator: {
+    position: 'absolute',
+    bottom: 0,
+    height: 2,
+    backgroundColor: Colors.LibText,
+  },
+});

@@ -1060,8 +1060,6 @@ const CONTACT_SIZE = { avatar: 30 };
       navigation: navigation,
     });
   }
-
-
   return (
     <ScrollView
       ref={scrollRef}

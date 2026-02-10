@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     backgroundColor: Colors.INWHITE,
-    marginTop:32
+    // marginTop:32
   },
   header: {
     flexDirection: FlexProps.DIRECTIONROW,
