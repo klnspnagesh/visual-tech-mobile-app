@@ -104,8 +104,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Colors.white,
     position: 'relative',
-    elevation:5,
-    shadowOpacity:5
   },
 
   item: {

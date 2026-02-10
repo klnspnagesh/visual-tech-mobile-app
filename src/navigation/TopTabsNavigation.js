@@ -179,24 +179,29 @@ const TopTabsNavigation = ({ route, navigation }) => {
         lazy   // 🔥 same behavior as unmountOnBlur but faster
         swipeEnabled
         renderTabBar={(props) => (
-    <View>
-      {/* TAB BAR */}
+  <View>
+
+    {/* TAB BAR WITH SHADOW */}
+    <View style={styles.tabBarShadowParent}>
       <CustomTabBar
         {...props}
         iconProps={tabIconDimensions}
         isLargeScreen={IS_LARGE_SCREEN}
       />
-            {subscribedPackages?.hasVisualTechLabor && (
-              <View style={styles.statusBox}>
-                <StatusComponent
-                  initialParams={route?.params}
-                  navigation={navigation}
-                />
-              </View>
-            )}
     </View>
-  )}
 
+    {/* STATUS WITHOUT SHADOW */}
+    {/* {subscribedPackages?.hasVisualTechLabor && ( */}
+      <View style={styles.statusBox}>
+        <StatusComponent
+          initialParams={route?.params}
+          navigation={navigation}
+        />
+      </View>
+    {/* )} */}
+
+  </View>
+)}
         style={{ marginbackgroundColor: Colors.white }}
       />
 
@@ -233,11 +238,25 @@ statusBox: {
   borderColor: '#e3e3e3',
   alignItems: 'center',
   elevation: 4,
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.25,
-  shadowRadius: 3.5,
+  shadowColor: '#777',
+  shadowOffset: { width: 0, height: 1},
+  shadowOpacity: 0.1,
+  shadowRadius: 1,
 
+},
+tabBarShadowParent: {
+  backgroundColor: Colors.white,
+
+  // iOS shadow
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 3 },
+  shadowOpacity: 0.1,
+  shadowRadius: 4,
+
+  // Android
+  elevation: 6,
+
+  zIndex: 5,
 },
 
 });
