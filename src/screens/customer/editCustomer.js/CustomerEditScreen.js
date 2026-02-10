@@ -1136,7 +1136,7 @@ const fetchFormattedPhone = async (contactList) => {
                   </View>
                 )}
 
-                {/* Country */}
+                {/* Country
                 {isCustCountryFieldVisible && (
                     <CustomSearchDropdown
                       isLabelRequired={true}
@@ -1165,39 +1165,8 @@ const fetchFormattedPhone = async (contactList) => {
                       dropdownMargin={8}
                       isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY)}
                     />
-                )}
-
-                {/* State */}
-                {isCustStateFieldVisible && (
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.state}
-                      data={stateArry}
-                      dropDownLabel={
-                        handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)?.name ||
-                        'State'
-                      }
-                      dropdownIdLabel={'state_name'}
-                      dropdownNameLabel={'state_name'}
-                      isHighlight={validationErrors.state}
-                      isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
-                      value={StateTypeObj?.state_name || customerData?.state}
-                      placeholder={'State'}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      openAbove={openAboveMap['State']}
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) setDropdownScrollDisable(false);
-                        handleDropdownOpen(label, dropdownRefs.state);
-                      }}
-                      onItemSelect={handleStateSelect}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      dropdownMargin={8}
-                      isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
-                    />
-                )}
-
+                )} */}
+               
                 {/* City */}
                 {isCustCityFieldVisible && (
                     <CustomSearchDropdown
@@ -1227,6 +1196,37 @@ const fetchFormattedPhone = async (contactList) => {
                       dropdownMargin={8}
                       isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY)}
                     />
+                )}
+
+                {/* State */}
+                {isCustStateFieldVisible && (
+                  <CustomSearchDropdown
+                    isLabelRequired={true}
+                    ref={dropdownRefs.state}
+                    data={stateArry}
+                    dropDownLabel={
+                      handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)?.name ||
+                      'State'
+                    }
+                    dropdownIdLabel={'state_name'}
+                    dropdownNameLabel={'state_name'}
+                    isHighlight={validationErrors.state}
+                    isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
+                    value={StateTypeObj?.state_name || customerData?.state}
+                    placeholder={'State'}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    openAbove={openAboveMap['State']}
+                    onDropDownActive={label => {
+                      handleBgColorForDropDown(label);
+                      if (!label) setDropdownScrollDisable(false);
+                      handleDropdownOpen(label, dropdownRefs.state);
+                    }}
+                    onItemSelect={handleStateSelect}
+                    pointerEvents={Boolean(activeDropdownId)}
+                    dropdownMargin={8}
+                    isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
+                  />
                 )}
 
                 {/* Zip */}
@@ -1261,9 +1261,6 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
               </View>
           )}
-
-
-
 
 
           {isContactFieldVisible && (

@@ -259,7 +259,6 @@ const Login = ({ navigation, EsLintIssues }) => {
   handleSetInitialLogin(isFirstLogin);
   handleEnabledTraining(responseData?.enabled_training === '1');
   handleCommunicationTab(String(responseData?.communication_enable) === '1')
-  handlePartsTab(isPartsEnable)
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
