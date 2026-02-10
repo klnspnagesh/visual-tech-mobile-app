@@ -48,7 +48,6 @@ const CustomerModal = ({
   let orientation = HandleModeChange();
 
   const {subscribedPackages} = UseAppContext()
-  console.log(subscribedPackages,'subscribedPackages')
 
   const handleCustomerCloseModal = () => {
     closeCustomerModal();

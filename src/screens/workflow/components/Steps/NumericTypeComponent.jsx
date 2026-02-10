@@ -689,6 +689,17 @@ const KeyboradCloseForTimeOrDate = ()=>{
  Keyboard.dismiss();
                               setSeperateTimeModalIsVisible(true);
 }
+
+const isNumericInput =
+  Platform.OS === 'ios' &&
+  (
+    item?.numeric_type !== 'General Fields' ||
+    (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit !== 'Text Input' &&
+      item?.numeric_unit !== 'Email input'
+    )
+  );
   return (
     <>
     
@@ -1622,7 +1633,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                         <View>
                       <TextInput
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
-                             returnKeyType="done"
+                             returnKeyType={isNumericInput ? "done" : 'default'}
                         // disableFullscreenUI={true}
                         // editable={true}
                         onFocus={onFocusInput}
