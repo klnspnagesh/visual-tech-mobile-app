@@ -33,7 +33,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {Varaitions} from '../../../utils/constants';
+import {tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -54,6 +54,7 @@ const WoStatusUpdateModal = ({
   navigation,
   status,
   sono,
+  assignmentId,
   handleNewStatusPush,
   handleWorkFlowHeaderModal,
   route,
@@ -112,6 +113,10 @@ const WoStatusUpdateModal = ({
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
+    if(status == 'Departed'){
+      handleNewStatusPush(newstatus, assignmentId)
+      return
+    }
     let res;
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
@@ -195,38 +200,73 @@ const WoStatusUpdateModal = ({
   };
 
 
-  useEffect(() => {
-    if (modalVisible) {
-      setSearch('');
-      setFilteredStatus(allStatus);
-      setSelectedStatus(status);
-      setStatusUpdagte(status);
-    }
-  }, [modalVisible]);
+  // useEffect(() => {
+  //   if (modalVisible) {
+  //     setSearch('');
+  //     setFilteredStatus(allStatus);
+  //     setSelectedStatus(status);
+  //     setStatusUpdagte(status);
+  //   }
+  // }, [modalVisible]);
+  
 
 
 
-  useEffect(() => {
-    const fetchAllStatus = async () => {
-      try {
-        const data = await loadAllDropdownData();
-        const sortedData = data?.allStatus?.sort((a, b) =>
-          a?.status?.localeCompare(b?.status),
-        );
-        setallStatus(sortedData || []);
-        setFilteredStatus(sortedData || []);
-      } catch (err) {
-        console.log('Error fetching statuses:', err);
-      } finally {
-        setIsDataLoaded(true); // ✅ ensure always updated
+  // at top-level (outside component or inside component but outside useEffect)
+const ALLOWED_STATUSES = [
+  'PSEARCH',
+  'COMPL',
+  'QUOTEC',
+  'MANAGER',
+  'CONT',
+  'ACCTG',
+  'INST',
+  'REVIEW',
+];
+const ALLOWED_SET = new Set(ALLOWED_STATUSES);
+const ORDER_INDEX = Object.fromEntries(ALLOWED_STATUSES.map((k, i) => [k, i]));
+
+useEffect(() => {
+
+  fetchAllStatus();
+}, [status]);
+
+  const fetchAllStatus = async () => {
+    try {
+      const data = await loadAllDropdownData();
+
+      const sortedData =
+        data?.allStatus?.sort((a, b) =>
+          (a?.status || '').localeCompare(b?.status || '')
+        ) || [];
+
+      // always keep the full sorted list if you need it elsewhere
+      setallStatus(sortedData);
+
+      if (status === 'Departed') {
+        // ✅ whitelist + stable order based on ALLOWED_STATUSES
+        const filtered = sortedData
+          .filter(s => ALLOWED_SET.has(String(s?.status || '').toUpperCase().trim()))
+          .sort((a, b) => {
+            const ak = String(a?.status || '').toUpperCase().trim();
+            const bk = String(b?.status || '').toUpperCase().trim();
+            return (ORDER_INDEX[ak] ?? 999) - (ORDER_INDEX[bk] ?? 999);
+          });
+
+        setFilteredStatus(filtered);
+      } else {
+        // existing behavior: just use all sorted
+        setFilteredStatus(sortedData);
       }
-    };
-    fetchAllStatus();
-  }, []);
+    } catch (err) {
+    } finally {
+      setIsDataLoaded(true);
+    }
+  };
 
   const handleCloseModal = () => {
-    handleStatusChange(status);
     handleModal();
+    handleStatusChange(status);
   };
 
 
@@ -413,26 +453,30 @@ const WoStatusUpdateModal = ({
                       isIconVisible={true}
                     />
                   }
-                  <FlatList
-                    key={flatListKey}
-                    data={filteredStatus}
-                    numColumns={numColumns}
-                    keyExtractor={(item, index) => index.toString()}
-                    contentContainerStyle={{
-                      paddingBottom: 16,
-                      flexGrow: 1,
-                    }}
-                    ListEmptyComponent={renderEmptyList}
-                    renderItem={renderStatusItem}
-                  />
-                </View>
-                <WoStatusBottomButtons
+                  <View style={{ flexShrink: 1 }}>
+                      <FlatList
+                        key={flatListKey}
+                        data={filteredStatus}
+                        numColumns={numColumns}
+                        keyExtractor={(item, index) => index.toString()}
+                        contentContainerStyle={{
+                          paddingBottom: 16,
+                          alignSelf: 'flex-start',
+                        }}
+                        ListEmptyComponent={renderEmptyList}
+                        renderItem={renderStatusItem}
+                      />
+                  <WoStatusBottomButtons
                   fontSize={fontSize}
                   loading={loading}
                   onCancel={handleCloseModal}
                   onChangeStatus={() => handleChangeStatusFun(statusUpdagte, true)}
                   disabled={isChangeStatusDisabled}
                 />
+                    </View>
+
+                  </View>
+
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -488,13 +532,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
-    position: 'absolute',
-    bottom: 15,
-    left: 0,
-    right: 0,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-   alignItems:alignProps.ITEMSCENTER,
+    alignItems:alignProps.ITEMSCENTER,
     borderColor: Colors.gray4,
     shadowColor: Colors.shadow,
     shadowOffset: { width: 0, height: -2 },

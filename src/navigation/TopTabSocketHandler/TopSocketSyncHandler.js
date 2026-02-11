@@ -40,9 +40,9 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
 
     // EARLY FILTER for work_order / tag / recent_view
     const needWoRender = payloadArray.some(item => {
-      const obj = item.objects?.[0];
+      const obj = item?.objects?.[0];
 
-      switch (item.tableName) {
+      switch (item?.tableName) {
         case "work_order":
           return true;
 
@@ -66,11 +66,11 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         const isMemoryBoardDelete =
           payloadArray[0]?.tableName === 'recent_view' &&
           payloadArray[0]?.operation === 'DELETE';
-          EventRegister.emit("DETAIL_SYNC_CALL", !isMemoryBoardDelete);
+          EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
       }
     }
 
-    if (socketPayload?.[0].tableName === "time_sheet") {
+    if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "time_sheet") {
       const uniqueAssignId = socketPayload?.[0]?.objects?.[0]?.assignment_id;
       const RefFromPayload = socketPayload?.[0]?.objects?.[0]?.reference_id;
       if (Number(uniqueAssignId) === Number(assignmentId)) {
@@ -104,6 +104,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         return; // Skip processing if assignmentId does not match
       }
     }
+
 
     // 🚀 ALWAYS process socket payload (light processing)
     await processSocketWorkOrderData({

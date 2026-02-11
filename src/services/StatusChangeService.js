@@ -213,6 +213,30 @@ export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assi
   });
 };
 
+
+export const fetchIsStartedbyRefId = async(sono, assignmentId) => {
+  console.log(sono, assignmentId, "fetchIsStartedbyRefId params?????");
+    return new Promise((resolve, reject) => {
+        db.transaction((tx) => {
+            tx.executeSql(
+                `SELECT is_started_workflow FROM time_sheet WHERE reference_id = ? and assignment_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
+                [Number(sono), Number(assignmentId)],
+                (_, results) => {
+                    if (results.rows.length > 0) {
+                        const dbStatus = results.rows.item(0)?.is_started_workflow;
+                        resolve(dbStatus); // return value
+                    } else {
+                        resolve(null); // or "To Do"
+                    }
+                },
+                (_, error) => {
+                    reject(error);
+                }
+            );
+        });
+    });
+};
+
 export const fetchAssignmentStatusFromdb = async(sono) => {
     return new Promise((resolve, reject) => {
         db.transaction((tx) => {

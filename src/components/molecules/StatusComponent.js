@@ -4,7 +4,8 @@ import React, {
     useMemo,
     useCallback,
     useEffect,
-    useRef
+    useRef,
+    use
 } from "react";
 import {
     View,
@@ -28,6 +29,7 @@ import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 import Strings from "../../utils/Strings";
 import { EventRegister } from "react-native-event-listeners";
+import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 
 
 
@@ -51,7 +53,7 @@ const StatusButton = memo(
         const iconName = ICONS[label];
         return (
             <TouchableOpacity
-                disabled={active || loading}
+                // disabled={active || loading}
                 style={[
                     styles.tab,
                     active && styles.activeTab,
@@ -83,6 +85,7 @@ const StatusButton = memo(
         prev.active === next.active &&
         prev.loading === next.loading
 );
+
 
 
 
@@ -124,6 +127,10 @@ function StatusComponent({navigation,initialParams }) {
             //  if (initialParams?.sono){await getAssignmentStatus()};
 
             const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(initialParams?.sono, assignmentid);
+            if(dbLabourTimeSheet?.[0]?.is_departed == 1){
+                setCurrentWoStatus("Departure");
+                return;
+            }
             setCurrentWoStatus(
                 dbLabourTimeSheet?.[0]
                     ? BACKEND_TO_UI[
@@ -155,7 +162,7 @@ function StatusComponent({navigation,initialParams }) {
     async (uiStatus) => {
       if (uiStatus === 'Work Order Status') {
         setModalVisible(true);
-        return;
+        return; 
       }
 
       const sono = Number(initialParams?.sono);
@@ -186,6 +193,7 @@ function StatusComponent({navigation,initialParams }) {
             woObject: initialParams?.woObject,
             woName: initialParams?.woName,
             screen: WORK_FLOW,
+            assignmentId: assignmentid,
           },
           navigation: navigationRef.current,
         });
@@ -195,7 +203,7 @@ function StatusComponent({navigation,initialParams }) {
         try {
           const res = await statusChangeApi(body);
           if (res?.timesheet) {
-            await insertOrUpdateTimeSheetFromStatusChange(res.timesheet, assignmentid);
+            await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
           }
           await updateStatusForWorkOrderAndAssignment(
             initialParams?.sono,
@@ -230,9 +238,44 @@ function StatusComponent({navigation,initialParams }) {
 
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
+        const workflowsById = useWorkflowDataStore.getState().workflowsById;
+        const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
+        if (areAllWfComplete) {
+          return doStatusChange({
+            workorder_id: sono,
+            laborstatus: apiStatus,
+            starttime: null,
+            stoptime: rounded,
+            reference_id: sono,
+            reference_type: notesTagsTypes.work_order,
+            uuid: await generateUUID(),
+            assignmentid,
+          }, { setAssign: true });
+        }
+        // navToWorkFlow();
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        return;
+      }
+
+      if (uiStatus === 'Departure') {
         navToWorkFlow();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
+      }
+
+       if (uiStatus === 'Lunch') {
+         return doStatusChange({
+          workorder_id: sono,
+          laborstatus: 'Lunch',
+          LunchStatus: "LUN",
+          starttime: rounded,
+          stoptime: null,
+          reference_id: sono,
+          reference_type: notesTagsTypes.unapplied_time,
+          uuid: await generateUUID(),
+          DepartStatus: '',
+          assignmentid,
+        }, { setAssign: true });
       }
 
       // Suspend → special laborstatus
@@ -246,29 +289,21 @@ function StatusComponent({navigation,initialParams }) {
           reference_type: notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
-        });
-
-        // SubNavigation({
-        //     to: BOTTOM_TAB_NAVIGATION,
-        //     params: {
-        //         screen: Strings.WORKORDERS,
-        //     },
-        //     navigation: navigation,
-        // });
+        }, { setAssign: true });
       }
 
       // Undo Travel → special laborstatus
       if (uiStatus === 'Undo Travel') {
         return doStatusChange({
           workorder_id: sono,
-          laborstatus: 'Travel',
+          laborstatus: 'UndoTravel',
           starttime: rounded,
           stoptime: null,
           reference_id: sono,
           reference_type: notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
-        });
+        }, { setAssign: true });
       }
 
       // Default
@@ -309,14 +344,14 @@ function StatusComponent({navigation,initialParams }) {
                 ))}
             </View>
 
-            <WoStatusUpdateModal
+            {modalVisible && <WoStatusUpdateModal
                 modalVisible={modalVisible}
                 handleModal={() => setModalVisible(false)}
                 navigation={navigation}
                 status={initialParams?.status}
                 sono={initialParams?.sono}
                 handleNewStatusPush={handleNewStatusPush}
-            />
+            />}
         </>
     );
 }

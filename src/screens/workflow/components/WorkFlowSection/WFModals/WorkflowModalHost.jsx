@@ -18,11 +18,14 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
-import { BACKEND_TO_UI, EquipmentWorkFlows_Values } from "../../../../../utils/constants";
+import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { fetchIncompleteNormalizedWorkflows } from "../../../WorkflowStore/Services/workflowDbService";
-import { fetchLabourTimeSheetFromdb } from "../../../../../services/StatusChangeService";
+import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
+import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
+import { generateUUID } from "../../../../../services/uuidOperations";
+import { insertOrUpdateTimeSheetFromStatusChange } from "../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 
 
 
@@ -35,13 +38,14 @@ export default function WorkflowModalHost({
   assignmentId
 }) {
   // ------------- State -------------
+    const {woDetails,setWoDetails} = useTabData();
   const [requiredCount, setRequiredCount] = useState(null);
   const [nonRequiredCount, setNonRequiredCount] = useState(null);
   const [RequiredStepExistAllModalVisible, setRequiredStepExistAllModalVisible] =
     useState(false);
   const [workFlowStatus, setWorkFlowStatus] = useState(null);
   const [isAllStepsChecked, setIsAllStepsChecked] = useState(false);
-  const [CompleteWoModalVisible, setCompleteWoModalVisible] = useState(false);
+  const [statusUpdateVisible, setStatusUpdateVisible] = useState(false);
 
   const { yesOrNoModalData, removeWorkflowModalData } = useTabData();
   const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
@@ -121,6 +125,10 @@ export default function WorkflowModalHost({
 
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (status === 'Departed') {
+      setWorkFlowStatus(status);
+      setStatusUpdateVisible(true)
+    }
     if (!Array.isArray(wflows)) {
       console.error('Invalid workflow input:', wflows);
       return;
@@ -171,6 +179,49 @@ export default function WorkflowModalHost({
     }
     setRequiredStepExistAllModalVisible(false);
   }
+  
+  const handleNewStatusPush = async (newstatus, assignmentId) => {
+        const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
+    try {
+          const apiObj = {
+            workorder_id: Number(sono),
+            laborstatus: workFlowStatus,
+            starttime: null,
+            stoptime: getRoundedHHMM(new Date()),
+            reference_id: Number(sono),
+            reference_type: notesTagsTypes.work_order,
+            uuid: await generateUUID(),
+            assignmentid: assignmentId || '',
+            DepartStatus: newstatus,
+            LunchStatus: "",
+          };
+          const changeFun = await statusChangeApi(apiObj);
+          await updateStatusForWorkOrderAndAssignment(
+            sono,
+            changeFun?.workorderstatus,
+            changeFun?.assignment_status,
+            assignmentId
+          );
+           EventRegister.emit(
+                'Wo status change',
+                newstatus,
+              );
+              setWoDetails({...woDetails, status: newstatus});
+          await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+         setStatusUpdateVisible(false)  
+             } catch (error) {
+        console.error("Error in handleClick:", error);
+    } finally{
+        setLoadingStatus('');
+    }
+  };
+
+  const handleCloseStatusUpdateModal = () => {
+    setRequiredStepExistAllModalVisible(false);
+    setStatusUpdateVisible(false)
+  }
+
+
 
   // ------------- Memoized Render -------------
   const renderedModals = useMemo(() => {
@@ -197,22 +248,26 @@ export default function WorkflowModalHost({
           />
         )}
 
-        {/* {CompleteWoModalVisible && (
-          <CompleteWoModal
-            handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
-            handleWoCloseModal={CompleteWoModalVisible}
-          />
-        )} */}
+        {statusUpdateVisible && <WoStatusUpdateModal
+          modalVisible={statusUpdateVisible}
+          handleModal={handleCloseStatusUpdateModal}
+          navigation={navigation}
+          status={workFlowStatus}
+          sono={sono}
+          assignmentId={assignmentId}
+          handleNewStatusPush={handleNewStatusPush}
+        />}
       </>
     );
   }, [
     yesOrNoModalData.isOpen,
     removeWorkflowModalData.isOpen,
     RequiredStepExistAllModalVisible,
-    CompleteWoModalVisible,
     requiredCount,
     nonRequiredCount,
     isAllStepsChecked,
+    workFlowStatus,
+    statusUpdateVisible
   ]);
 
   return renderedModals;

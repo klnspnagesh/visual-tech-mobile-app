@@ -51,7 +51,16 @@ const WorkFlow = ({
 }) => {
  
   const sono = route?.params?.sono;
-  const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
+  const params = route?.params ?? {};
+const woObject = params.woObject ?? {};
+
+const assignmentId =
+  params.assignmentId ??
+  woObject.assignmentId ??
+  params.assignment_id ??
+  woObject.assignment_id ??
+  '';
+
   const isFocused = useIsFocused();
 
 

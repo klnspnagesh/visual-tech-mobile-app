@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createMaterialTopTabNavigator, MaterialTopTabBar } from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import WorkOrderDetails from '../screens/workorderdetails/WorkOrderDetails';
@@ -38,7 +38,7 @@ const Tab = createMaterialTopTabNavigator();
 const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
   const params = route?.params?.params ?? route;
   return (
-    <View style={{ flex: 1, marginTop:30}}>
+    <View style={{ flex: 1 }}>
       <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />
     </View>
   );
@@ -49,20 +49,20 @@ const WorkFlowComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
   const jobStatus = params?.jobStatus;
 
-  const handleWoStatusFun = React.useCallback((res) => {
+  const handleWoStatusFun = useCallback((res) => {
     if (res?.data?.status) {
       saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
   }, []);
 
   return (
-     <View style={{ flex: 1, marginTop:30}}>
-    <WorkFlow
-      route={params}
-      navigation={navigation}
-      handleWoStatusFun={handleWoStatusFun}
-      jobStatus={jobStatus}
-    />
+    <View style={{ flex: 1 }}>
+      <WorkFlow
+        route={params}
+        navigation={navigation}
+        handleWoStatusFun={handleWoStatusFun}
+        jobStatus={jobStatus}
+      />
     </View>
   );
 };
@@ -70,9 +70,27 @@ const WorkFlowComponent = ({ route, navigation }) => {
 const LibraryComponent = ({ route, navigation }) => {
   const params = route?.params?.params ?? route;
   return (
-    <View style={{ flex: 1, marginTop:30}}><Library route={params} navigation={navigation} /></View>
+    <View style={{ flex: 1 }}>
+      <Library route={params} navigation={navigation} />
+    </View>
   );
 };
+
+/** ---------- Custom Tab Bar (default top bar + StatusComponent) ---------- */
+const CustomTopTabBar = React.memo((props) => {
+  const { initialParams } = props;
+  return (
+    <View style={{ backgroundColor: Colors.white, paddingBottom: 6 }}>
+      <MaterialTopTabBar {...props} />
+      <View style={styles.filterContainer}>
+        <StatusComponent
+          initialParams={initialParams}
+          navigation={props.navigation}
+        />
+      </View>
+    </View>
+  );
+});
 
 const TopTabsNavigation = ({ route, navigation, }) => {
   const { iconSize } = useFontSize();
@@ -82,7 +100,6 @@ const TopTabsNavigation = ({ route, navigation, }) => {
   const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
   const [params, setParams] = useState({});
 
-  // ✅ Width-based logic (replaces orientation)
   const { width } = useWindowDimensions();
   const IS_LARGE_SCREEN = width > 500;
 
@@ -90,72 +107,64 @@ const TopTabsNavigation = ({ route, navigation, }) => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
-  
-  const WoStatusFun = useCallback(
-    (res) => {
-      if (res?.data?.status) {
-        setParams(prev => ({
-          ...prev,
-          jobStatus: res.data.status,
-        }));
+  const WoStatusFun = useCallback((res) => {
+    if (res?.data?.status) {
+      setParams(prev => ({
+        ...prev,
+        jobStatus: res.data.status,
+      }));
+      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
+    }
+  }, []);
 
-        saveUserInLocalStorageAsync(res.data.status, 'PrevS');
-      }
-    },
-    []
-  );
+  const tabBarItemStyleMemo = useMemo(() => {
+    return {
+      labelStyle: [styles.tabBarItemStyle, IS_LARGE_SCREEN ? styles.landscapeTabItem : null],
+      labelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
+    };
+  }, [IS_LARGE_SCREEN]);
 
-const tabBarItemStyleMemo = React.useMemo(() => {
-  
-  return {
-    labelStyle: [styles.tabBarItemStyle, IS_LARGE_SCREEN ? styles.landscapeTabItem : null],
-    labelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
-  };
-}, [IS_LARGE_SCREEN]);
-;
-
-  const features = useFeatureFlags();
-  const hasPartsLabour = features?.data?.packageAccess?.hasVisualTechPartsLabour;
   return (
    <View style={styles.MainView}>
     <DynamicHeader
         title={_title}
         route={params}
+        sono={params?.sono}
+        assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         navigation={navigation}
         handleWoStatusFun={WoStatusFun}
       />
-       
-      <View style={{ position: 'relative', flex: 1 }}>
-          <Tab.Navigator
-        screenOptions={{
-          tabBarLabelPosition: tabBarItemStyleMemo.labelPosition,
-          tabBarItemStyle: tabBarItemStyleMemo.labelStyle,
-          tabBarLabelStyle: styles.tabBarLabelStyle,
-          tabBarActiveTintColor: '#050709',
-          tabBarInactiveTintColor: '#ccc',
-          tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
-        sceneStyle: { backgroundColor: Colors.white},
-        }}
-         screenListeners={({route})=>{
-              setTitle(route.name)
-          }}  
-      >
+
+      <View style={{ flex: 1 }}>
+        <Tab.Navigator
+          tabBar={(tbProps) => (
+            <CustomTopTabBar
+              {...tbProps}
+              initialParams={route?.params}
+            />
+          )}
+          screenOptions={{
+            tabBarLabelPosition: tabBarItemStyleMemo.labelPosition,
+            tabBarItemStyle: tabBarItemStyleMemo.labelStyle,
+            tabBarLabelStyle: styles.tabBarLabelStyle,
+            tabBarActiveTintColor: '#050709',
+            tabBarInactiveTintColor: '#ccc',
+            tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
+            sceneContainerStyle: { backgroundColor: Colors.white },
+            tabBarStyle: { backgroundColor: Colors.white, elevation: 4, shadowOpacity: 0.15 },
+          }}
+          screenListeners={({ route }) => {
+            setTitle(route.name);
+          }}
+        >
           <Tab.Screen
             name={Strings.DETAILS}
             component={WorkdetailsComponent}
             initialParams={route?.params}
             options={{
-              sceneStyle: { backgroundColor: Colors.white },
-              tabBarIcon: ({ focused }) => focused ? (
-                <FileIcon
-                  {...tabIconDimensions}
-                />
-              ) : (
-                <FileOutlineIcon
-                  {...tabIconDimensions}
-                />
-              ),
-              unmountOnBlur: true
+              tabBarIcon: ({ focused }) =>
+                focused ? <FileIcon {...tabIconDimensions} /> : <FileOutlineIcon {...tabIconDimensions} />,
+              unmountOnBlur: true,
             }}
           />
 
@@ -164,66 +173,35 @@ const tabBarItemStyleMemo = React.useMemo(() => {
             component={WorkFlowComponent}
             initialParams={route?.params}
             options={{
-              tabBarIcon: ({ focused }) => focused ? (
-                <WfWrenchIcon
-                  {...tabIconDimensions}
-                />
-              ) : (
-                <WrenchOutLineIcon
-                  {...tabIconDimensions}
-                />
-              ),
-              unmountOnBlur: true
+              tabBarIcon: ({ focused }) =>
+                focused ? <WfWrenchIcon {...tabIconDimensions} /> : <WrenchOutLineIcon {...tabIconDimensions} />,
+              unmountOnBlur: true,
             }}
           />
 
           <Tab.Screen
             name={Strings.MEDIACENTER2}
-            initialParams={route?.params}
             component={LibraryComponent}
+            initialParams={route?.params}
             options={{
-              tabBarIcon: ({ focused }) => focused ? (
-                <ManualsIcon
-                  {...tabIconDimensions}
-                />
-              ) : (
-                <MediaIcon
-                  {...tabIconDimensions}
-                />
-              ),
+              tabBarIcon: ({ focused }) =>
+                focused ? <ManualsIcon {...tabIconDimensions} /> : <MediaIcon {...tabIconDimensions} />,
               unmountOnBlur: true,
             }}
           />
 
-           {subscribedPackages?.hasVisualTechPartsLabour && (
+          {subscribedPackages?.hasVisualTechPartsLabour && (
             <Tab.Screen
               name={Strings.REGISTRY}
-              initialParams={route?.params}
               component={Registry}
+              initialParams={route?.params}
               options={{
                 tabBarIcon: ({ focused }) =>
-                  focused ? (
-                    <RegistryActive {...tabIconDimensions} />
-                  ) : (
-                    <RegistryInActive {...tabIconDimensions} />
-                  ),
+                  focused ? <RegistryActive {...tabIconDimensions} /> : <RegistryInActive {...tabIconDimensions} />,
               }}
             />
           )}
         </Tab.Navigator>
-     <View 
-  style={[
-    styles.statusWrapper,
-    {
-      top: IS_LARGE_SCREEN ? 48 : 60,
-    },
-  ]}
->
-  <StatusComponent
-    initialParams={route?.params}
-    navigation={navigation}
-  />
-</View>
       </View>
       {params && (
         <TopSocketSyncHandler
@@ -238,6 +216,9 @@ const tabBarItemStyleMemo = React.useMemo(() => {
 
 export default TopTabsNavigation;
 const styles = StyleSheet.create({
+  filterContainer: {
+    marginTop: 6,
+  },
   MainView: {
     flex: 1,
     backgroundColor:Colors.white,

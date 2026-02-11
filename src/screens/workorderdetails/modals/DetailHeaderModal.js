@@ -527,7 +527,7 @@ const DetailHeaderModal = ({
           navigation={navigation}
         />
       </Modal>
-      <WoStatusUpdateModal
+      {workFlowStatusModalVisible && <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
@@ -535,7 +535,7 @@ const DetailHeaderModal = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
+      />}
       <SharingOptionsModal
         visible={sharingModal}
         close={() => setSharingModal(false)}

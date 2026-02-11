@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
-import React, { useState, useCallback} from 'react'
+import React, { useState, useCallback, useEffect} from 'react'
 import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
 import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
@@ -22,6 +22,7 @@ import DynamicTagRow from '../../../../components/DynamicTagRow';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
+import { fetchIsStartedbyRefId } from '../../../../services/StatusChangeService';
 
 
 const SectionHeaderItems = ({
@@ -40,6 +41,8 @@ const SectionHeaderItems = ({
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
     );
+    const loadingStatus = useWorkflowUIStore(state => state.loadingStatus);
+    
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
 
     const [DeleteTag, SetDeleteTag] = useState({});
@@ -52,6 +55,7 @@ const SectionHeaderItems = ({
       const orientation = HandleModeChange();
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
+const [labourStatus, setLabourStatus] = React.useState(null);
 
  const scrollWidth =
     tagsStartY <= 100 - 1
@@ -194,10 +198,21 @@ const [showDots, setShowDots] = React.useState(false);
         );
     }, []);
 
-
+    useEffect(() => {
+        if (loadingStatus !== '') return;
+        const labourStatus = async () => {
+            try {
+                const dbLabourStatus = await fetchIsStartedbyRefId(sono, assignmentId);
+                setLabourStatus(dbLabourStatus);
+            } catch (error) {
+                console.error("Error fetching labour timesheet status:", error);
+            }
+        };
+        labourStatus();
+    }, [loadingStatus]);
     /* <-------- TagModal SECTION END -------------------------->*/
     return (
-        <View
+        <View pointerEvents= {labourStatus == 0 ? Status.NONE : Status.AUTO}
             style={styles.sectionHeaderContainerStyles(
                 isCollapsed,
             )}>

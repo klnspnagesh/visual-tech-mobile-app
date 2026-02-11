@@ -504,9 +504,7 @@ const loadMoreCustomers = async () => {
         </View>
       ) : (
         <FlatList
-          data={filteredCustomerList.sort((a, b) =>
-            a?.name?.localeCompare(b?.name),
-          )}
+          data={filteredCustomerList}
           keyExtractor={(_,i) => i.toString()}
           renderItem={renderCustomer}
           showsVerticalScrollIndicator={true}
