@@ -437,16 +437,15 @@ const formattedDateHandler = async() => {
     
     if (Array.isArray(workOrderData) && workOrderData.length > 0) {
       const entry = workOrderData[0];
-      const table = entry?.tableName;
-      const operation = entry?.operation;
-      const obj = entry?.objects?.[0];
-
+      const table = Array.isArray(entry) ? entry[0]?.tableName : entry?.tableName;
+      const operation = Array.isArray(entry) ? entry[0]?.operation : entry?.operation;
+      const obj = Array.isArray(entry) ? entry[0]?.objects?.[0] : entry?.objects?.[0];
       const needsFetch =
         table === 'work_order' ||
         (table === 'work_order_workflow' && operation === 'INSERT') ||
         table === 'work_order_equipment' ||
         (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
-        table === 'attachment';
+        table === 'attachment' || table === 'tag' && obj?.reference_type === notesTagsTypes.work_order;
 
       if (needsFetch) {
         try {
@@ -460,7 +459,7 @@ const formattedDateHandler = async() => {
 
     if (
       typeof workOrderData === 'object' &&
-      (workOrderData?.tableName === 'work_order_workflow' || workOrderData?.tableName === 'recent_view') &&
+      (workOrderData?.tableName === 'work_order_workflow' || workOrderData?.tableName === 'recent_view' || workOrderData?.tableName === 'tag') &&
       workOrderData?.operation === 'DELETE'
     ) {
       try {

@@ -39,6 +39,7 @@ import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -313,7 +314,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
 
   return (
-    <View style={styles.flexContainer}>
+    <KeyboardAvoidingView style={styles.flexContainer} behavior={Platform.OS === 'android' && 'translate-with-padding'} keyboardVerticalOffset={220}>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -338,7 +339,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
         />
     
-    </View>
+    </KeyboardAvoidingView>
   );
 };
   const getItemLayout = (sections, index) => {
@@ -638,7 +639,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 export default WorkFlow;
 
 const styles = StyleSheet.create({
-  flexContainer:{flex:1, overflow:'hidden'},
+  flexContainer:{flex:1},
   checkbox: { backgroundColor: 'red' },
   indicator: {
     width: 5,

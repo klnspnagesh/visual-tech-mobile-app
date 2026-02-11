@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
-import { TabView, SceneMap } from 'react-native-tab-view';
+import { TabView } from 'react-native-tab-view';
 
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -19,35 +19,25 @@ import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 import { useFontSize } from '../components/FontSizeContext';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
-import FileIcon from '../assets/Images/File.svg';
-import FileOutlineIcon from '../assets/Images/FileOutline.svg';
-import WfWrenchIcon from '../assets/Images/WfWrench.svg';
-import WrenchOutLineIcon from '../assets/Images/WrenchOutline.svg';
-import MediaIcon from '../assets/Images/bookOutline.svg';
-import ManualsIcon from '../assets/Images/Manuals.svg';
-import RegistryActive from "../assets/Images/RegistryActive.svg";
-import RegistryInActive from "../assets/Images/RegistryInActive.svg";
-
-import CustomTabBar from './TopTabsTabBar'; // 👈 new lightweight tab bar
+import CustomTabBar from './TopTabsTabBar';
 import StatusComponent from '../components/molecules/StatusComponent';
 
 // --------------------------------------------------
 
 const WorkdetailsComponent = ({ params, navigation, syncFlag }) => (
-  <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} />
 );
 
 const WorkFlowComponent = ({ params, navigation }) => {
-
   const handleWoStatusFun = useCallback((res) => {
     if (res?.data?.status) {
       saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
   }, []);
-
-  return (     
+console.log(params,'params1234')
+  return (
     <WorkFlow
-      route={params}
+      route={{params}}
       navigation={navigation}
       handleWoStatusFun={handleWoStatusFun}
       jobStatus={params?.jobStatus}
@@ -56,7 +46,7 @@ const WorkFlowComponent = ({ params, navigation }) => {
 };
 
 const LibraryComponent = ({ params, navigation }) => (
-  <Library route={params} navigation={navigation} />
+  <Library route={{params}} navigation={navigation} />
 );
 
 // --------------------------------------------------
@@ -80,16 +70,12 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   const IS_LARGE_SCREEN = layout.width > 500;
 
-  const [index, setIndex] = useState(0);
-
   // ---------- params sync ----------
-
   useEffect(() => {
     setParams(route?.params?.params ?? route?.params);
   }, [route?.params]);
 
   // ---------- status handler ----------
-
   const WoStatusFun = useCallback((res) => {
     if (!res?.data?.status) return;
 
@@ -101,10 +87,8 @@ const TopTabsNavigation = ({ route, navigation }) => {
     saveUserInLocalStorageAsync(res.data.status, 'PrevS');
   }, []);
 
-  // ---------- routes (memoized) ----------
-
+  // ---------- routes ----------
   const routes = useMemo(() => {
-
     const base = [
       { key: 'details', title: Strings.DETAILS },
       { key: 'workflow', title: Strings.WORKFLOW },
@@ -116,50 +100,77 @@ const TopTabsNavigation = ({ route, navigation }) => {
     }
 
     return base;
-
   }, [subscribedPackages]);
 
-  // ---------- scene renderer ----------
+  // ---------- initial index (MATCH BY TITLE) ----------
+  const initialIndex = useMemo(() => {
+    const screen = route?.params?.screen;
 
-  const renderScene = useMemo(() => SceneMap({
+    if (!screen || !routes?.length) return 0;
 
-    details: () => (
-      <WorkdetailsComponent
-        params={{params}}
-        navigation={navigation}
-      />
-    ),
+    const foundIndex = routes.findIndex(
+      r => r.title?.toLowerCase() === screen?.toLowerCase()
+    );
 
-    workflow: () => (
-      <WorkFlowComponent
-        params={{params}}
-        navigation={navigation}
-      />
-    ),
+    return foundIndex !== -1 ? foundIndex : 0;
 
-    media: () => (
-      <LibraryComponent
-        params={{params}}
-        navigation={navigation}
-      />
-    ),
+  }, [routes, route?.params?.screen]);
 
-    registry: () => (
-      <Registry
-        route={{params}}
-        navigation={navigation}
-      />
-    ),
+  const [index, setIndex] = useState(initialIndex);
 
-  }), [params, navigation]);
+  // ---------- render scene ----------
+const renderScene = useCallback(
+  ({ route }) => {
+
+    if (!params || Object.keys(params).length === 0) {
+      return null; // wait until params are ready
+    }
+
+    switch (route.key) {
+
+      case 'details':
+        return (
+          <WorkdetailsComponent
+            params={params}
+            navigation={navigation}
+          />
+        );
+
+      case 'workflow':
+        return (
+          <WorkFlowComponent
+            params={params}
+            navigation={navigation}
+          />
+        );
+
+      case 'media':
+        return (
+          <LibraryComponent
+            params={params}
+            navigation={navigation}
+          />
+        );
+
+      case 'registry':
+        return (
+          <Registry
+            route={{ params }}
+            navigation={navigation}
+          />
+        );
+
+      default:
+        return null;
+    }
+  },
+  [params, navigation]
+);
 
   // ---------- title sync ----------
-
   useEffect(() => {
     setTitle(routes[index]?.title);
   }, [index, routes]);
-
-  // --------------------------------------------------
 
   return (
     <View style={styles.MainView}>
@@ -176,44 +187,39 @@ const TopTabsNavigation = ({ route, navigation }) => {
         renderScene={renderScene}
         onIndexChange={setIndex}
         initialLayout={{ width: layout.width }}
-        lazy   // 🔥 same behavior as unmountOnBlur but faster
+        lazy
+        lazyPreloadDistance={1}
         swipeEnabled
         renderTabBar={(props) => (
-  <View>
+          <View>
+            <View style={styles.tabBarShadowParent}>
+              <CustomTabBar
+                {...props}
+                iconProps={tabIconDimensions}
+                isLargeScreen={IS_LARGE_SCREEN}
+              />
+            </View>
 
-    {/* TAB BAR WITH SHADOW */}
-    <View style={styles.tabBarShadowParent}>
-      <CustomTabBar
-        {...props}
-        iconProps={tabIconDimensions}
-        isLargeScreen={IS_LARGE_SCREEN}
-      />
-    </View>
-
-    {/* STATUS WITHOUT SHADOW */}
-    {/* {subscribedPackages?.hasVisualTechLabor && ( */}
-      <View style={styles.statusBox}>
-        <StatusComponent
-          initialParams={route?.params}
-          navigation={navigation}
-        />
-      </View>
-    {/* )} */}
-
-  </View>
-)}
-        style={{ marginbackgroundColor: Colors.white }}
+            <View style={styles.statusBox}>
+              <StatusComponent
+                initialParams={route?.params}
+                navigation={navigation}
+              />
+            </View>
+          </View>
+        )}
+        style={{ backgroundColor: Colors.white }}
       />
 
-        
       {params && (
         <TopSocketSyncHandler
           sono={params?.sono}
           customerId={params?.custNo}
-          assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
+          assignmentId={
+            params?.assignmentId || params?.woObject?.assignmentId
+          }
         />
       )}
-
     </View>
   );
 };
@@ -230,33 +236,26 @@ const styles = StyleSheet.create({
   iconStyle: {
     padding: 0,
   },
-statusBox: {
-  width: '100%',
-  backgroundColor: '#fff',
-  marginVertical:5,
-  paddingHorizontal:5,
-  borderColor: '#e3e3e3',
-  alignItems: 'center',
-  elevation: 4,
-  shadowColor: '#777',
-  shadowOffset: { width: 0, height: 1},
-  shadowOpacity: 0.1,
-  shadowRadius: 1,
-
-},
-tabBarShadowParent: {
-  backgroundColor: Colors.white,
-
-  // iOS shadow
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 3 },
-  shadowOpacity: 0.1,
-  shadowRadius: 4,
-
-  // Android
-  elevation: 6,
-
-  zIndex: 5,
-},
-
+  statusBox: {
+    width: '100%',
+    backgroundColor: '#fff',
+    marginVertical: 5,
+    paddingHorizontal: 5,
+    borderColor: '#e3e3e3',
+    alignItems: 'center',
+    elevation: 4,
+    shadowColor: '#777',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 1,
+  },
+  tabBarShadowParent: {
+    backgroundColor: Colors.white,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 6,
+    zIndex: 5,
+  },
 });

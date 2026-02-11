@@ -41,24 +41,54 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
             setSelectedItem(item);
           }}>
           <View>
-            <View
-              style={{
-                paddingHorizontal: 7,
-                flexDirection: 'row',
-                marginTop: 5,
-              }}>
-              <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
+           <View
+  style={{
+    paddingHorizontal: 7,
+    flexDirection: 'row',
+    marginTop: 5,
+    alignItems: 'center',
+  }}
+>
+  <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
 
-              <Text
-                style={{
-                  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  color: 'black',
-                  paddingHorizontal: 5,
-                }}>
-                Work Order #{MathTruncHandler(item.interface_number) || MathTruncHandler(item.work_order_id)}
-              </Text>
-            </View>
+<View
+  style={{
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 5,
+    flex: 1,
+  }}
+>
+  {/* Work Order Name */}
+  <Text
+    numberOfLines={1}
+    ellipsizeMode="tail"
+    style={{
+      maxWidth: '60%',   // 👈 limit to 60%
+      fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+      fontFamily: FontsFamily.SOFIAPROBOLD,
+      color: 'black',
+    }}
+  >
+    {item?.name}
+  </Text>
+
+  {/* Work Order Number */}
+  <Text
+    numberOfLines={1}
+    style={{
+      fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+      fontFamily: FontsFamily.SOFIAPROBOLD,
+      color: 'black',
+    }}
+  >
+    {' '}
+    #{MathTruncHandler(item.interface_number) ||
+      MathTruncHandler(item.work_order_id)}
+  </Text>
+</View>
+
+</View>
             <View>
               <View style={{flexDirection: 'row', paddingHorizontal: 9}}>
                 <Text
