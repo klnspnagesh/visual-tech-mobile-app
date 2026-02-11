@@ -461,14 +461,14 @@ const getCachedSplitFields = async () => {
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {
+            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
             await updateStepComplete(woItem?.workorder_step_id, false);
-            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
           }
         }
       } else {
         if (woItem.step_complete === 0) {
+          await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
           await updateStepComplete(woItem?.workorder_step_id, false);
-          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
         }
       } 
     }

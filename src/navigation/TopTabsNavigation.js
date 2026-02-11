@@ -200,12 +200,15 @@ const renderScene = useCallback(
               />
             </View>
 
+             {/* STATUS WITHOUT SHADOW */}
+   {subscribedPackages?.hasVisualTechLabor && ( 
             <View style={styles.statusBox}>
               <StatusComponent
                 initialParams={route?.params}
                 navigation={navigation}
               />
             </View>
+   )}
           </View>
         )}
         style={{ backgroundColor: Colors.white }}

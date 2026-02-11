@@ -86,7 +86,6 @@ const MemoryBoardModalPreview = ({
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiEnable, setAienable] = useState(false);
   
 
   const IsConnected = useIsConnected();
@@ -281,14 +280,7 @@ useEffect(() => {
   };
 
 
-  const getEnablevalues = async () => {
-    const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI)
-    setAienable(enableAiIcon);
-  };
-
-
   useEffect(() => {
-    getEnablevalues();
     if (handleModal) {
       const timeout = setTimeout(() => {
         memoryPreviewNoteRef.current?.focus();
@@ -411,7 +403,6 @@ useEffect(() => {
                     <View>
                       <AiEnableDisableHandler
                           isConnected={IsConnected}
-                          aiEnable={aiEnable}
                           aiLoading={aiLoading}
                           aiHandler={aiHandler}
                           handleCancelButton={handleCancelButton}
@@ -602,7 +593,6 @@ useEffect(() => {
                       <View>
                         <AiEnableDisableHandler
                           isConnected={IsConnected}
-                          aiEnable={aiEnable}
                           aiLoading={aiLoading}
                           aiHandler={aiHandler}
                           handleCancelButton={handleCancelButton}
@@ -788,7 +778,6 @@ useEffect(() => {
                   <View>
                   <AiEnableDisableHandler
                     isConnected={IsConnected}
-                    aiEnable={aiEnable}
                     aiLoading={aiLoading}
                     aiHandler={aiHandler}
                     handleCancelButton={handleCancelButton}
@@ -980,7 +969,6 @@ useEffect(() => {
                  <View>
                   <AiEnableDisableHandler
                     isConnected={IsConnected}
-                    aiEnable={aiEnable}
                     aiLoading={aiLoading}
                     aiHandler={aiHandler}
                     handleCancelButton={handleCancelButton}
