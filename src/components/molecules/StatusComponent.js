@@ -127,7 +127,7 @@ function StatusComponent({navigation,initialParams }) {
             //  if (initialParams?.sono){await getAssignmentStatus()};
 
             const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(initialParams?.sono, assignmentid);
-            if(dbLabourTimeSheet?.[0]?.is_departed == 1){
+            if(Number(dbLabourTimeSheet?.[0]?.is_departed) == 1){
                 setCurrentWoStatus("Departure");
                 return;
             }
@@ -376,7 +376,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 4,
         backgroundColor: "#fff",
-        marginVertical:5
     },
     activeTab: {
         backgroundColor: "#2F80ED",

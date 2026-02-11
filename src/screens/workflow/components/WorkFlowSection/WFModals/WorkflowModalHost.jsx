@@ -196,6 +196,7 @@ export default function WorkflowModalHost({
             LunchStatus: "",
           };
           const changeFun = await statusChangeApi(apiObj);
+          await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
           await updateStatusForWorkOrderAndAssignment(
             sono,
             changeFun?.workorderstatus,
@@ -207,7 +208,6 @@ export default function WorkflowModalHost({
                 newstatus,
               );
               setWoDetails({...woDetails, status: newstatus});
-          await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
          setStatusUpdateVisible(false)  
              } catch (error) {
         console.error("Error in handleClick:", error);

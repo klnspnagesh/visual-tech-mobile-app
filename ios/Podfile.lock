@@ -1604,7 +1604,7 @@ PODS:
     - React-Core
   - react-native-orientation-locker (1.7.0):
     - React-Core
-  - react-native-pager-view (6.9.1):
+  - react-native-pager-view (8.0.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1627,6 +1627,7 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
+    - SwiftUIIntrospect (~> 1.0)
     - Yoga
   - react-native-pdf (6.7.7):
     - DoubleConversion
@@ -2621,6 +2622,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - Yoga
   - SocketRocket (0.7.1)
+  - SwiftUIIntrospect (1.3.0)
   - TOCropViewController (2.7.4)
   - VisionCamera (4.7.2):
     - VisionCamera/Core (= 4.7.2)
@@ -2770,6 +2772,7 @@ SPEC REPOS:
     - nanopb
     - PromisesObjC
     - SocketRocket
+    - SwiftUIIntrospect
     - TOCropViewController
     - ZXingObjC
 
@@ -3077,7 +3080,7 @@ SPEC CHECKSUMS:
   react-native-keyboard-controller: 140bd6036203cf520c811ec7ea67950a6332ff68
   react-native-netinfo: f0a9899081c185db1de5bb2fdc1c88c202a059ac
   react-native-orientation-locker: 5819fd23ca89cbac0d736fb4314745f62716d517
-  react-native-pager-view: cff95a8d4b2a254b4ee016c0120c92059f2ec1fb
+  react-native-pager-view: eb3db91cfbb3220e07b7ff0127103b7946c48fd4
   react-native-pdf: aed9f1095e017e3a5eebbea994fc7c933935cec8
   react-native-progress-bar-android: 092e6a794f158642692f25c8839d9aa8eb779afb
   react-native-safe-area-context: f2239c6eb3752c012c89f25aabb436a18d4265e6
@@ -3137,6 +3140,7 @@ SPEC CHECKSUMS:
   RNSVG: ab2249cc665e5d0b2d30657a766a86c99a649a65
   RNVectorIcons: ce6c966578fd7134980ba7ceaf27a3c616159052
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
+  SwiftUIIntrospect: fee9aa07293ee280373a591e1824e8ddc869ba5d
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
   VisionCamera: 2230ecfd78a1f6cddd8be0fe4e6589f21a6385e1
   Yoga: 29f74a5b77dca8c37669e1e1e867e5f4e12407df
