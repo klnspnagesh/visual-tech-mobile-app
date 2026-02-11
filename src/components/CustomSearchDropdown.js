@@ -37,6 +37,9 @@ const CustomSearchDropdown = forwardRef(
   (
     {
       data,
+      totalList,
+      isTotalListFilter,
+      getAllListInsideDropdown,
       dropDownLabel,
       isRequired,
       placeholder,
@@ -98,8 +101,13 @@ const CustomSearchDropdown = forwardRef(
       setTextInput(text);
 
       if (!isApiSearch) {
+        if(!text?.trim() && isTotalListFilter){
+          getAllListInsideDropdown(dropdownNameLabel);
+          return;
+        }
         const lowerText = text.toLowerCase();
-        const filtered = data.filter(item => {
+        const dropdownList = isTotalListFilter ? totalList : data;
+        const filtered = dropdownList?.filter(item => {
           const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
           const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
           return nameMatch || descriptionMatch;
@@ -111,7 +119,7 @@ const CustomSearchDropdown = forwardRef(
         }
         debounceRef.current = setTimeout(() => {
           getModelOnSearch(text, dropDownLabel);
-        }, 1200);
+        }, 600);
       }
     };
 
@@ -153,7 +161,7 @@ const CustomSearchDropdown = forwardRef(
     };
 
     const loadMoreOnScroll = () => {
-      if (PaginationHanlder && !value && shouldLoadAtEnd) {
+      if (PaginationHanlder && shouldLoadAtEnd) {
         PaginationHanlder();
       }
     };
@@ -195,7 +203,7 @@ const CustomSearchDropdown = forwardRef(
               onDropDownActive(dropDownLabel);
             }}
             onBlur={() => {
-              if (value !== undefined && value?.toLowerCase() !== textInput?.toLowerCase()) {
+              if (value !== undefined && value?.toLowerCase() !== textInput?.toLowerCase() && !isApiSearch) {
                 onItemSelect({})
                 // setTextInput(value);
               }
