@@ -215,7 +215,6 @@ export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assi
 
 
 export const fetchIsStartedbyRefId = async(sono, assignmentId) => {
-  console.log(sono, assignmentId, "fetchIsStartedbyRefId params?????");
     return new Promise((resolve, reject) => {
         db.transaction((tx) => {
             tx.executeSql(
