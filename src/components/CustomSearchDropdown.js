@@ -195,7 +195,7 @@ const CustomSearchDropdown = forwardRef(
               onDropDownActive(dropDownLabel);
             }}
             onBlur={() => {
-              if (value !== undefined && value !== textInput) {
+              if (value !== undefined && value?.toLowerCase() !== textInput?.toLowerCase()) {
                 onItemSelect({})
                 // setTextInput(value);
               }
