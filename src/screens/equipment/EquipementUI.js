@@ -628,15 +628,15 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     // }else{
       equipTypesAndManufacturers = await getManfAndEquipTypesFromDb();
     // }
-    const modalsResponse = await getEquipmentModelNumers(EQUIPMENTMODELS);
+    // const modalsResponse = await getEquipmentModelNumers(EQUIPMENTMODELS);
 
-    if (Array.isArray(modalsResponse) && modalsResponse.length > 0) {
-      setEquipModels(modalsResponse);
-      setBackupEquipModels(modalsResponse);
-    } else {
-      setEquipModels([]);
-      setBackupEquipModels([]);
-    }
+    // if (Array.isArray(modalsResponse) && modalsResponse.length > 0) {
+    //   setEquipModels(modalsResponse);
+    //   setBackupEquipModels(modalsResponse);
+    // } else {
+    //   setEquipModels([]);
+    //   setBackupEquipModels([]);
+    // }
     setEquipTypeArr(equipTypesAndManufacturers?.equipTypes);
     setBackupEquipTypeArr(equipTypesAndManufacturers?.equipTypes);
     setManfArr(equipTypesAndManufacturers?.manufacturers);
@@ -1624,7 +1624,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
   const updateModelNumber = (sourceArr, relevantItem) => {
     setModelNumber(prev => {
-      if (prev?.category === 'manual') return prev;
+      // if (prev?.category === 'manual') return prev;
+      if (prev?.model) return prev;
       if (sourceArr?.length === 1) return sourceArr[0] ?? {};
       if (relevantItem && prev?.model) return prev;
       return {};
@@ -1771,7 +1772,12 @@ const dropdownErrorModalScroll = (fieldRef) => {
     if(isPageApiCalling) return;
     setIsPageApiCalling(true);
     const pageNum = pageNo + 1;
-    const dynamicUrl = `${EQUIPMENTMODELS}?pageNo=${pageNum}`
+    let dynamicUrl;
+    if(modelNumber?.model){
+      dynamicUrl = `${EQUIPMENTMODELS}?model=${modelNumber?.model}&pageNo=${pageNum}`
+    }else{
+      dynamicUrl = `${EQUIPMENTMODELS}?pageNo=${pageNum}`
+    }
     const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
     if(modalsResponse?.length > 0) {
     setEquipModels(prev => [...prev, ...modalsResponse]);
@@ -1793,9 +1799,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         })
       }
     if (text?.trim()?.length <= 0) {
-      if (!!equipType && !!manufactureID){
-        setEquipModels(backupEquipModels);
-      }
+        setEquipModels([]);
       return;
     }
     const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(text)}`
@@ -1864,6 +1868,16 @@ const dropdownErrorModalScroll = (fieldRef) => {
       equipment_type: '',
     })
     // setEquipModels(backupEquipModels);
+  }
+
+  const getAllListInsideDropdown = (labelName) => {
+    if (labelName === 'equipment_code') {
+      setEquipTypeArr(backupEquipTypeArr);
+      setEquipType({});
+    } else {
+      setManfArr(backupManfacturerArr);
+      setManfactureID({});
+    }
   }
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
@@ -1952,6 +1966,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       isLabelRequired={true}
                       ref={dropdownRefs.equipmentType}
                       data={equipTypeArr}
+                      getAllListInsideDropdown={getAllListInsideDropdown}
+                      totalList={backupEquipTypeArr}
+                      isTotalListFilter={true}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                         equipementUI_keys.Equipment_Type,
@@ -2091,6 +2108,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       isLabelRequired={true}
                       ref={dropdownRefs.manufacturer}
                       data={manfArr}
+                      getAllListInsideDropdown={getAllListInsideDropdown}
+                      totalList={backupManfacturerArr}
+                      isTotalListFilter={true}
                       dropDownLabel={getFieldName(
                         ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                         equipementUI_keys.Equipment_Manufacturer,
