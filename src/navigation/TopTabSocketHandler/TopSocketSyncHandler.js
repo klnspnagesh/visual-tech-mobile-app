@@ -37,7 +37,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     const payloadArray = Array.isArray(socketPayload)
       ? socketPayload
       : [socketPayload];
-
     // EARLY FILTER for work_order / tag / recent_view
     const needWoRender = payloadArray.some(item => {
       const obj = item?.objects?.[0];
@@ -104,8 +103,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         return; // Skip processing if assignmentId does not match
       }
     }
-
-
     // 🚀 ALWAYS process socket payload (light processing)
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,

@@ -88,14 +88,6 @@ const Reducer = (state,action) =>{
        return {
         ...state, userDetails: action.payload
        };
-    case 'SET_COMMUNICATION_TAB':
-      return {
-        ...state, isCommunicationTabEnable: action.payload
-      }
-    case 'SET_PARTS_TAB':
-      return {
-        ...state, isPartsEnable: action.payload
-      }
     case 'SUBSCRIBED_PACKAGES':
       return {
         ...state, subscribedPackages: action.payload

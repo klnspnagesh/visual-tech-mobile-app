@@ -71,6 +71,7 @@ import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import { getCitiesByStateId, getStatesByCountry, loadAllDropdownData } from '../../equipment/components/EquipDropDownAPI';
 import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 import { localdbAllCities, localdbAllStates } from '../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
+import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -107,7 +108,6 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const [createCnctenable, setCreateCnctenable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [dataChanged, setdataChanged] = useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
@@ -124,6 +124,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [errorModal, setErrorModal] = useState(false);
     const [modalErrors, setModalErrors] = useState([]);
     const [dynamicFieldErrors, setDynamicFieldErrors] = useState({});
+
 
   const scrollRef = useRef(null);
   const dropdownRefs = {
@@ -545,10 +546,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         const create_contact = await getUserFromStorageAsync('create_contact');
 
         setCreateCnctenable(create_contact);
-        const communication_enable = await getUserFromStorageAsync(
-          'communication_enable',
-        );
-        setCommunicationenable(communication_enable);
+
         const res = await getContactList(custNo);
         const updatedContacts = await fetchFormattedPhone(res);
         const primaryContact = updatedContacts?.find(contact => contact?.contact_id == customerData?.contact_id);
@@ -1136,7 +1134,7 @@ const fetchFormattedPhone = async (contactList) => {
                   </View>
                 )}
 
-                {/* Country */}
+                {/* Country
                 {isCustCountryFieldVisible && (
                     <CustomSearchDropdown
                       isLabelRequired={true}
@@ -1165,39 +1163,8 @@ const fetchFormattedPhone = async (contactList) => {
                       dropdownMargin={8}
                       isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY)}
                     />
-                )}
-
-                {/* State */}
-                {isCustStateFieldVisible && (
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.state}
-                      data={stateArry}
-                      dropDownLabel={
-                        handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)?.name ||
-                        'State'
-                      }
-                      dropdownIdLabel={'state_name'}
-                      dropdownNameLabel={'state_name'}
-                      isHighlight={validationErrors.state}
-                      isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
-                      value={StateTypeObj?.state_name || customerData?.state}
-                      placeholder={'State'}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      openAbove={openAboveMap['State']}
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) setDropdownScrollDisable(false);
-                        handleDropdownOpen(label, dropdownRefs.state);
-                      }}
-                      onItemSelect={handleStateSelect}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      dropdownMargin={8}
-                      isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
-                    />
-                )}
-
+                )} */}
+               
                 {/* City */}
                 {isCustCityFieldVisible && (
                     <CustomSearchDropdown
@@ -1227,6 +1194,37 @@ const fetchFormattedPhone = async (contactList) => {
                       dropdownMargin={8}
                       isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY)}
                     />
+                )}
+
+                {/* State */}
+                {isCustStateFieldVisible && (
+                  <CustomSearchDropdown
+                    isLabelRequired={true}
+                    ref={dropdownRefs.state}
+                    data={stateArry}
+                    dropDownLabel={
+                      handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)?.name ||
+                      'State'
+                    }
+                    dropdownIdLabel={'state_name'}
+                    dropdownNameLabel={'state_name'}
+                    isHighlight={validationErrors.state}
+                    isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
+                    value={StateTypeObj?.state_name || customerData?.state}
+                    placeholder={'State'}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    openAbove={openAboveMap['State']}
+                    onDropDownActive={label => {
+                      handleBgColorForDropDown(label);
+                      if (!label) setDropdownScrollDisable(false);
+                      handleDropdownOpen(label, dropdownRefs.state);
+                    }}
+                    onItemSelect={handleStateSelect}
+                    pointerEvents={Boolean(activeDropdownId)}
+                    dropdownMargin={8}
+                    isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
+                  />
                 )}
 
                 {/* Zip */}
@@ -1261,9 +1259,6 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
               </View>
           )}
-
-
-
 
 
           {isContactFieldVisible && (
@@ -1307,7 +1302,6 @@ const fetchFormattedPhone = async (contactList) => {
                       avatar: 30,
                       icon: 22,
                     }}
-                    communicationEnable={communicationEnable}
                     onPressEdit={handleContactEdit}
                     onLongPressDelete={openContactDeleteModal}
                     navigation={navigation}

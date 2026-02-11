@@ -116,7 +116,6 @@ const CustInfo = ({ route, navigation }) => {
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [createCnctenable, setCreateCnctenable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState({});
   const [showHideFields, setShowHideFields] = React.useState([]);
@@ -357,10 +356,7 @@ const fetchFormattedPhone = async (contactList) => {
     const checkMemoryBoard = async () => {
       const create_contact = await getUserFromStorageAsync('create_contact');
       setCreateCnctenable(create_contact);
-      const communication_enable = await getUserFromStorageAsync(
-        'communication_enable',
-      );
-      setCommunicationenable(communication_enable);
+
       const flag = await findByCustomerRcentViewExists(
         10,
         route?.params?.custItem,
@@ -586,7 +582,6 @@ const fetchFormattedPhone = async (contactList) => {
       <ContactCard
         item={item}
         size={size}
-        communicationEnable={communicationEnable}
         onPressEdit={() => handleContactEdit(item)}
         onLongPressDelete={() => itemToBeDeleted(item, primaryContact)}
         navigation={navigation}
@@ -968,7 +963,6 @@ const navigateToCommuncation = () => {
                         <ContactCard
                           item={custPrimaryContact}
                           size={{avatar: 30,icon: 22}}
-                          communicationEnable={communicationEnable}
                           onPressEdit={() => handleContactEdit(custPrimaryContact)}
                           onLongPressDelete={() => itemToBeDeleted(custPrimaryContact, true)}
                           navigation={navigation}

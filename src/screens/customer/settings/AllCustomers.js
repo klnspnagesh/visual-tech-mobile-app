@@ -122,6 +122,7 @@ useEffect(() => {
     });
   };
 
+
 const handleSearchChange = text => {
   setSearchTerm(text);
 
@@ -129,9 +130,8 @@ const handleSearchChange = text => {
   if (searchDebounceRef.current) {
     clearTimeout(searchDebounceRef.current);
   }
-
-  // if input cleared → reset list immediately
-  if (!text || !text.trim()) {
+ 
+  if (!text || !text.trim() || text.trim().length < 3) {
     setCustSearchLoad(true);
     setHasMore(true);
     if (isConnected) {
@@ -142,9 +142,9 @@ const handleSearchChange = text => {
     setCustSearchLoad(false);
     return;
   }
-
+ 
   if (!isConnected) {
-    const search = text?.toLowerCase() || '';
+    const search = text?.toLowerCase();
     const filteredCustomers = customerList?.filter(item =>
       item?.name?.toLowerCase()?.includes(search) ||
       item?.address?.toLowerCase()?.includes(search) ||
@@ -153,26 +153,33 @@ const handleSearchChange = text => {
     setFilteredCustomerList(filteredCustomers);
     return;
   }
-
-  // debounce API call
+ 
   searchDebounceRef.current = setTimeout(() => {
     getCustomerOnSearch(text);
   }, DEBOUNCE_DELAY);
 };
+ 
+const getCustomerOnSearch = async (value) => {
+  const trimmedValue = value?.trim();
 
-const getCustomerOnSearch = async value => {
-  if (!value || !value.trim() || !isConnected) return;
+  if (!trimmedValue || trimmedValue.length < 3 || !isConnected) return;
 
   setCustSearchLoad(true);
-  setSearchTerm(value);
   setPageNo(1);
 
-  const res = await getAllCustomersSearch(value, 1, PAGE_SIZE);
-  setFilteredCustomerList(res?.data || []);
-  setTotalCount(res?.count || 0);
-  setHasMore(res?.data?.length === PAGE_SIZE);
-  setCustSearchLoad(false);
+  try {
+    const res = await getAllCustomersSearch(trimmedValue, 1, PAGE_SIZE);
+
+    setFilteredCustomerList(res?.data || []);
+    setTotalCount(res?.count || 0);
+    setHasMore(res?.data?.length === PAGE_SIZE);
+  } catch (error) {
+    console.log('Search API error:', error);
+  } finally {
+    setCustSearchLoad(false);
+  }
 };
+
 
 
 

@@ -376,6 +376,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 4,
         backgroundColor: "#fff",
+        marginVertical:5
     },
     activeTab: {
         backgroundColor: "#2F80ED",

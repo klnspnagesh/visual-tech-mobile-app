@@ -14,7 +14,7 @@ import moment from 'moment';
 import { mobileNumberValidation, emailValidation } from '../../../../utils/MobileEmailValidations';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { ContentTypes, inputErrors, mappingsMeasurement, Varaitions } from '../../../../utils/constants';
+import { ContentTypes, inputErrors, mappingsMeasurement, numericUnitShortcuts, Varaitions } from '../../../../utils/constants';
 import { FontsFamily } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -132,11 +132,6 @@ const NumericTypeComponent = ({item, route, sono , navigation,
 
     const isFocused = focusedIdsRef.current.has(id);
 
-    // if (!isFocused && serverNote && serverNote !== buf) {
-    //   console.log('hiiiiiiiiiiiii')
-    //   inputBuffer.current[id] = serverNote;
-    //   return serverNote;
-    // }
 
     return buf ?? serverNote ?? '';
   };
@@ -685,10 +680,20 @@ const onChangeInputText = (txt) => {
 const onKeyboardClose = () => {
   Keyboard.dismiss();
 }
-const KeyboradCloseForTimeOrDate = ()=>{
- Keyboard.dismiss();
-                              setSeperateTimeModalIsVisible(true);
-}
+  const KeyboradCloseForTimeOrDate = () => {
+    Keyboard.dismiss();
+    setSeperateTimeModalIsVisible(true);
+  }
+  const isNumericInput =
+  Platform.OS === 'ios' &&
+  (
+    item?.numeric_type !== 'General Fields' ||
+    (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit !== 'Text Input' &&
+      item?.numeric_unit !== 'Email input'
+    )
+  );
   return (
     <>
     
@@ -1622,7 +1627,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                         <View>
                       <TextInput
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
-                             returnKeyType="done"
+                             returnKeyType={isNumericInput ? "done" : 'default'}
                         // disableFullscreenUI={true}
                         // editable={true}
                         onFocus={onFocusInput}
@@ -1646,7 +1651,6 @@ const KeyboradCloseForTimeOrDate = ()=>{
                             : 'Enter Value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        // numberOfLines={1}
                         textAlign="left"
                         maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
                         submitBehavior="submit"
@@ -1687,7 +1691,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                               style={styles.numericUnitContainer}>
                               <Text
                                 style={styles.numericUnitText}>
-                                {item.numeric_unit}
+                                {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
                             </View>
                           ) : (
@@ -1697,7 +1701,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                               <Text
                                 style={styles.numericUnitText}
                               >
-                                {item.numeric_unit}
+                                {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
   
                             </View>

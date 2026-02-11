@@ -91,7 +91,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,
-    handleEnabledTraining,setUserDetails, handleCommunicationTab, handlePartsTab, handleSubscribedPackages } =
+    handleEnabledTraining,setUserDetails, handleSubscribedPackages } =
     UseAppContext();
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -254,19 +254,13 @@ const Login = ({ navigation, EsLintIssues }) => {
 
     const responseData = res?.data;
   const isFirstLogin = true;  
-  const isPartsEnable = responseData?.hasVisualTechPartsLabour
   // 🔹 update context
   handleSetInitialLogin(isFirstLogin);
   handleEnabledTraining(responseData?.enabled_training === '1');
-  handleCommunicationTab(String(responseData?.communication_enable) === '1')
-  handlePartsTab(isPartsEnable)
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
       create_contact: responseData?.create_contact === '1',
-      communication_enable: responseData?.communication_enable === '1',
-      parts_enable: isPartsEnable,
-      enabled_ai: responseData?.enabled_ai === '1',
       enabled_training:  responseData?.enabled_training === '1',
       [Strings.TECHEMAIL]: responseData?.email,
       [Strings.VIEWLIMIT]: responseData?.viewLimit,

@@ -351,16 +351,19 @@ export const getPdfmapping_fields = async (
 
       const form = pdfDoc.getForm();
 
-      fillSimpleFields({
-        form,
-        localMap,
-        calcMap,
-        remoteMap,
-        dataSources,
-        masterData,
-        caliculation_data,
-      });
-
+      try {
+        fillSimpleFields({
+          form,
+          localMap,
+          calcMap,
+          remoteMap,
+          dataSources,
+          masterData,
+          caliculation_data,
+        });
+      } catch (err) {
+      }
+      try{
       await fillStepFields({
         form,
         workflowSteps,
@@ -368,6 +371,8 @@ export const getPdfmapping_fields = async (
         choiceMap,
         noteSummary,
       });
+      } catch (err) {
+      }
 
       const bytes = await pdfDoc.save({
         useObjectStreams: false,

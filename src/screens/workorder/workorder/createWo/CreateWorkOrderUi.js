@@ -153,8 +153,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
-  const [aiEnable, setAienable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [countryArry, setCountryArry] =  useState([]);
@@ -561,14 +559,8 @@ const roundUpToNextHalfHour = timeString => {
     });
   }, []);
 
-    const getEnablevalues = async () => {
-      const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI);
-      setAienable(enableAiIcon);
-    };
-
 
   React.useEffect(() => {
-    getEnablevalues();
     getAllAssignments();
     getAdditionalFields();
   }, [getAdditionalFields]);
@@ -1009,8 +1001,7 @@ const fetchFormattedPhone = async (contactList) => {
 
 
   const getUserFromStorage = async (item) => {
-
-  // Set basic data
+const DivisionCountryPlace = await getUserFromStorageAsync(Strings.DIVISION_COUNTRY);
   setCustomerId(item.customer_id);
   setcustomerName(item.name);
   setiscontactEmpty(false);
@@ -1023,14 +1014,14 @@ const fetchFormattedPhone = async (contactList) => {
     city: item?.city || '',
     state: item?.state || '',
     zip_code: item?.zip_code || '',
-    country: item?.country || 'US',
+    country: item?.country || DivisionCountryPlace,
   }));
 
   // 🔥 Now resolve the matching dropdown objects
 
   // 1. Country
   const matchedCountry = countryArry.find(c => 
-    c.country_name?.toLowerCase() === (item?.country || '').toLowerCase()
+    c.country_name?.toLowerCase() === (item?.country || DivisionCountryPlace).toLowerCase()
   );
   setCountryTypeObj(matchedCountry || {});
 
@@ -1177,7 +1168,6 @@ const handleChangeText = (value, item) => {
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
-    console.log(workOrderData.country,'workOrderData.country',woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY))
     disableBackButton(navigation)
     let Errormsg = 0;
     if (
@@ -1616,10 +1606,6 @@ const country = response.country
     const fetchData = async () => {
       const create_contact = await getUserFromStorageAsync('create_contact');
       setCreateCnctenable(create_contact);
-      const communication_enable = await getUserFromStorageAsync(
-        'communication_enable',
-      );
-      setCommunicationenable(communication_enable);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
         if (cusID) {
@@ -2537,7 +2523,6 @@ const handleZipBasedcityStateSelect = async (item) => {
           <View style={CreateWoUiStyles.moleculeIcon}>
             <AiEnableDisableHandler
               isConnected={isConnected}
-              aiEnable={aiEnable}
               aiLoading={aiLoading}
               aiHandler={aiFunction}
               iconSizeValue={22} // optional
@@ -2638,6 +2623,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                     { height:"auto"},
                                     styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit')
                                     ]}>
+                                      <View pointerEvents="none">
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
                                       <TextInput
@@ -2690,6 +2676,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                                         />
                                       </View>
                                     </View>
+                                  </View>
                                   </View>
                                 </Pressable>
                               </View>
@@ -2915,7 +2902,54 @@ const handleZipBasedcityStateSelect = async (item) => {
                       />
                   )} */}
 
-            
+             {isCustCityFieldVisible && (
+                      <CustomSearchDropdown
+                        isLabelRequired={true}
+                        ref={dropdownRefs.city}
+                        data={cityArry}
+                        dropDownLabel={getFieldLabel(
+                          'city_name',
+                          createworkorderUI_keys.City,
+                        )}
+                        // dropDownDescription={'country_name'}
+                        dropdownIdLabel={'city_name'}
+                        dropdownNameLabel={
+                          'city_name'
+                        }
+                        isHighlight={validationErrors.city_Err}
+                        isRequired={isFieldRequired(
+                           ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
+                        )}
+                        value={CityTypeObj?.city_name || workOrderData?.city}
+                        placeholder={
+                          createworkorderUI_keys.City
+                        }
+                             getModelOnSearch={getLocationOnSearch}
+                          isApiSearch={true}
+                        activeDropdownId={activeDropdownId}
+                        setActiveDropdownId={setActiveDropdownId}
+                        openAbove={
+                          openAboveMap[
+                          createworkorderUI_keys.City
+                          ]
+                        } // Pass it in
+                        onDropDownActive={label => {
+                          handleBgColorForDropDown(label);
+                          if (!label) {
+                            setDropdownScrollDisable(Boolean(label));
+                          }
+                          handleDropdownOpen(
+                            label,
+                            dropdownRefs.city,
+                          );
+                        }}
+                       onItemSelect={handleCitySelect}
+
+                        pointerEvents={Boolean(activeDropdownId)}
+                        dropdownMargin={8}
+                        isDisabled={handleDisabledField('city_name')}
+                      />
+                  )}
 
 
                 {isCustStateFieldVisible && (
@@ -2966,54 +3000,7 @@ const handleZipBasedcityStateSelect = async (item) => {
                       />
                   )}
 
-                  {isCustCityFieldVisible && (
-                      <CustomSearchDropdown
-                        isLabelRequired={true}
-                        ref={dropdownRefs.city}
-                        data={cityArry}
-                        dropDownLabel={getFieldLabel(
-                          'city_name',
-                          createworkorderUI_keys.City,
-                        )}
-                        // dropDownDescription={'country_name'}
-                        dropdownIdLabel={'city_name'}
-                        dropdownNameLabel={
-                          'city_name'
-                        }
-                        isHighlight={validationErrors.city_Err}
-                        isRequired={isFieldRequired(
-                           ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
-                        )}
-                        value={CityTypeObj?.city_name || workOrderData?.city}
-                        placeholder={
-                          createworkorderUI_keys.City
-                        }
-                             getModelOnSearch={getLocationOnSearch}
-                          isApiSearch={true}
-                        activeDropdownId={activeDropdownId}
-                        setActiveDropdownId={setActiveDropdownId}
-                        openAbove={
-                          openAboveMap[
-                          createworkorderUI_keys.City
-                          ]
-                        } // Pass it in
-                        onDropDownActive={label => {
-                          handleBgColorForDropDown(label);
-                          if (!label) {
-                            setDropdownScrollDisable(Boolean(label));
-                          }
-                          handleDropdownOpen(
-                            label,
-                            dropdownRefs.city,
-                          );
-                        }}
-                       onItemSelect={handleCitySelect}
-
-                        pointerEvents={Boolean(activeDropdownId)}
-                        dropdownMargin={8}
-                        isDisabled={handleDisabledField('city_name')}
-                      />
-                  )}
+                 
 
                   {isCustZipCodeFieldVisible && (
                       <CustomSearchDropdown
@@ -3894,7 +3881,6 @@ const handleZipBasedcityStateSelect = async (item) => {
                           <ContactCard
                             item={customerContact}
                             size={{ avatar: 30, icon: 22, }}
-                            communicationEnable={communicationEnable}
                             onPressEdit={handleAllContactModal}
                             onLongPressDelete={handleContactDeleteModal}
                             navigation={navigation}
