@@ -34,7 +34,6 @@ const WorkFlowComponent = ({ params, navigation }) => {
       saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
   }, []);
-console.log(params,'params1234')
   return (
     <WorkFlow
       route={{params}}
