@@ -36,7 +36,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     const payloadArray = Array.isArray(socketPayload)
       ? socketPayload
       : [socketPayload];
-
     // EARLY FILTER for work_order / tag / recent_view
     const needWoRender = payloadArray.some(item => {
       const obj = item.objects?.[0];
@@ -69,7 +68,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       }
     }
 
-    if (socketPayload?.[0].tableName === "time_sheet") {
+    if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "time_sheet") {
       const uniqueAssignId = socketPayload?.[0]?.objects?.[0]?.assignment_id;
       if (Number(uniqueAssignId) === Number(assignmentId)) {
             const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
@@ -87,7 +86,6 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         return; // Skip processing if assignmentId does not match
       }
     }
-
     // 🚀 ALWAYS process socket payload (light processing)
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,

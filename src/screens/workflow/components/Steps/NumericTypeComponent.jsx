@@ -132,11 +132,6 @@ const NumericTypeComponent = ({item, route, sono , navigation,
 
     const isFocused = focusedIdsRef.current.has(id);
 
-    // if (!isFocused && serverNote && serverNote !== buf) {
-    //   console.log('hiiiiiiiiiiiii')
-    //   inputBuffer.current[id] = serverNote;
-    //   return serverNote;
-    // }
 
     return buf ?? serverNote ?? '';
   };
@@ -685,12 +680,11 @@ const onChangeInputText = (txt) => {
 const onKeyboardClose = () => {
   Keyboard.dismiss();
 }
-const KeyboradCloseForTimeOrDate = ()=>{
- Keyboard.dismiss();
-                              setSeperateTimeModalIsVisible(true);
-}
-
-const isNumericInput =
+  const KeyboradCloseForTimeOrDate = () => {
+    Keyboard.dismiss();
+    setSeperateTimeModalIsVisible(true);
+  }
+  const isNumericInput =
   Platform.OS === 'ios' &&
   (
     item?.numeric_type !== 'General Fields' ||
@@ -1657,7 +1651,6 @@ const isNumericInput =
                             : 'Enter Value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        // numberOfLines={1}
                         textAlign="left"
                         maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
                         submitBehavior="submit"
