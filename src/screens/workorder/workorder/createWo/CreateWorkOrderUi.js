@@ -3486,16 +3486,20 @@ const handleZipBasedcityStateSelect = async (item) => {
                               </View>
                             )}
 
-                            {/* //Description */}
-                            {isDescriptionFieldVisible && (
+                           
+
+                           
+
+                            {/* //BillComment */}
+                            {isbillCommentFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
-                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION) ? 'none' : 'auto'}
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT) ? 'none' : 'auto' }
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WODESCRIPTION,
-                                      createworkorderUI_keys.Description,
+                                      ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                      createworkorderUI_keys.Bill_Comment,
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
@@ -3505,14 +3509,14 @@ const handleZipBasedcityStateSelect = async (item) => {
                                       fontSize,
                                     )}>
                                     {getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.WODESCRIPTION,
-                                      createworkorderUI_keys.Description,
+                                      ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                      createworkorderUI_keys.Bill_Comment,
                                     )}
                                     :
                                   </Text>
 
                                   {isFieldRequired(
-                                    ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+                                    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
                                   ) && (
                                     <View style={CreateWoUiStyles.MarginProp}>
                                       <Text style={CreateWoUiStyles.starfields}>
@@ -3523,45 +3527,40 @@ const handleZipBasedcityStateSelect = async (item) => {
                                 </View>
 
                                 <View
-                                  style={[CreateWoUiStyles.custdiscInputView(
-                                    validationErrors.note_Err,
-                                    inputHeights,
+                                  style={[CreateWoUiStyles.custReasonView(
+                                    validationErrors.billComment_Err,
                                     orientation,
                                   ),
-                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION))
+                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT))
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
-                                    testID={WorkOrderTestIds.WoDescription}
+                                      testID={WorkOrderTestIds.WoBillComment}
+                                      multiline={true}
+                                      maxLength={100}
+                                      editable={!Boolean(activeDropdownId)}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
                                         ),
-                                        Platform.OS === 'android' && {height: inputHeights},
                                       ]}
-                                      maxLength={2000}
-                                      editable={!Boolean(activeDropdownId)}
-                                      multiline={true}
                                       placeholder={
-                                        createworkorderUI_keys.Description_Placeholder
+                                        createworkorderUI_keys.Bill_Comment_Placeholder
                                       }
                                       placeholderTextColor={Colors.black}
-                                      value={String(workOrderData?.description)}
-                                      onChangeText={text => handleFieldChange('description', text, 'note_Err')}
-                                      onContentSizeChange={e => {
-                                        const newHeight = e.nativeEvent.contentSize.height;
-                                        setInputHeights(Math.max(36, newHeight)); // minimum height 40
-                                      }}
+                                      value={String(
+                                        workOrderData?.bill_comment,
+                                      )}
+                                        onChangeText={text => handleFieldChange('bill_comment', text, 'billComment_Err')}
                                       returnKeyType="done"
-                                      submitBehavior="submit"
+                                      submitBehavior="blurAndSubmit"
                                       onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
                                     />
                                   </View>
                                 </View>
                               </View>
                             )}
-
-                            {/* //Wocomment */}
+                             {/* //Wocomment */}
 
                             {isworkCommentFieldVisible && (
                               <View
@@ -3632,17 +3631,16 @@ const handleZipBasedcityStateSelect = async (item) => {
                                 </View>
                               </View>
                             )}
-
-                            {/* //BillComment */}
-                            {isbillCommentFieldVisible && (
+                             {/* //Description */}
+                            {isDescriptionFieldVisible && (
                               <View
                                 style={CreateWoUiStyles.custEquipNbrView}
-                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT) ? 'none' : 'auto' }
+                                pointerEvents={handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION) ? 'none' : 'auto'}
                                 onLayout={event => {
                                   fieldRefs.current[
                                     getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.BILLCOMMENT,
-                                      createworkorderUI_keys.Bill_Comment,
+                                      ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+                                      createworkorderUI_keys.Description,
                                     )
                                   ] = event.nativeEvent.layout;
                                 }}>
@@ -3652,14 +3650,14 @@ const handleZipBasedcityStateSelect = async (item) => {
                                       fontSize,
                                     )}>
                                     {getFieldLabel(
-                                      ORIGINALWOMASTERFIELDS.BILLCOMMENT,
-                                      createworkorderUI_keys.Bill_Comment,
+                                      ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+                                      createworkorderUI_keys.Description,
                                     )}
                                     :
                                   </Text>
 
                                   {isFieldRequired(
-                                    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                    ORIGINALWOMASTERFIELDS.WODESCRIPTION,
                                   ) && (
                                     <View style={CreateWoUiStyles.MarginProp}>
                                       <Text style={CreateWoUiStyles.starfields}>
@@ -3670,33 +3668,37 @@ const handleZipBasedcityStateSelect = async (item) => {
                                 </View>
 
                                 <View
-                                  style={[CreateWoUiStyles.custReasonView(
-                                    validationErrors.billComment_Err,
+                                  style={[CreateWoUiStyles.custdiscInputView(
+                                    validationErrors.note_Err,
+                                    inputHeights,
                                     orientation,
                                   ),
-                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT))
+                                  styles.fieldDisable(handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION))
                                   ]}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
-                                      testID={WorkOrderTestIds.WoBillComment}
-                                      multiline={true}
-                                      maxLength={100}
-                                      editable={!Boolean(activeDropdownId)}
+                                    testID={WorkOrderTestIds.WoDescription}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
                                         ),
+                                        Platform.OS === 'android' && {height: inputHeights},
                                       ]}
+                                      maxLength={2000}
+                                      editable={!Boolean(activeDropdownId)}
+                                      multiline={true}
                                       placeholder={
-                                        createworkorderUI_keys.Bill_Comment_Placeholder
+                                        createworkorderUI_keys.Description_Placeholder
                                       }
                                       placeholderTextColor={Colors.black}
-                                      value={String(
-                                        workOrderData?.bill_comment,
-                                      )}
-                                        onChangeText={text => handleFieldChange('bill_comment', text, 'billComment_Err')}
+                                      value={String(workOrderData?.description)}
+                                      onChangeText={text => handleFieldChange('description', text, 'note_Err')}
+                                      onContentSizeChange={e => {
+                                        const newHeight = e.nativeEvent.contentSize.height;
+                                        setInputHeights(Math.max(36, newHeight)); // minimum height 40
+                                      }}
                                       returnKeyType="done"
-                                      submitBehavior="blurAndSubmit"
+                                      submitBehavior="submit"
                                       onSubmitEditing={() => Keyboard.dismiss()} // 👈 closes keyboard
                                     />
                                   </View>

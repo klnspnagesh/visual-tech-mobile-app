@@ -1344,24 +1344,15 @@ const CONTACT_SIZE = { avatar: 30 };
               </View>
 
 
-                {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
-                {isDescriptionVisible && (
-                  <View
-                    ref={descViewRef}
-                    style={
-                      WoDetailsStyles.descriptionText
-                    }>
-                    <View >
-                      <Text style={WoDetailsStyles.descriptionMainView(fontSize)}>
-                        Description :
-                      </Text>
-                    </View>
-                    <View style={{ marginTop: 1, }}>
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                        {WoData?.WorkOrderDetails?.description}
+               
+                 {isBillCommentVisible && (
+                  <View style={styles.woBillHeadingView}>
+                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                      Bill Comment :
+                    </Text>
+                    <View style={{ flexShrink: 1 }}>
+                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                        {' '}{WoData?.WorkOrderDetails?.bill_comment}
                       </Text>
                     </View>
                   </View>
@@ -1380,17 +1371,24 @@ const CONTACT_SIZE = { avatar: 30 };
                     </View>
                   </View>
                 )}
-
-
-
-                {isBillCommentVisible && (
-                  <View style={styles.woBillHeadingView}>
-                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
-                      Bill Comment :
-                    </Text>
-                    <View style={{ flexShrink: 1 }}>
-                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
-                        {' '}{WoData?.WorkOrderDetails?.bill_comment}
+               {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
+                {isDescriptionVisible && (
+                  <View
+                    ref={descViewRef}
+                    style={
+                      WoDetailsStyles.descriptionText
+                    }>
+                    <View >
+                      <Text style={WoDetailsStyles.descriptionMainView(fontSize)}>
+                        Description :
+                      </Text>
+                    </View>
+                    <View style={{ marginTop: 1, }}>
+                      <Text style={WoDetailsStyles.servicetypeReasonText(
+                        fontSize,
+                      )}>
+                        {' '}
+                        {WoData?.WorkOrderDetails?.description}
                       </Text>
                     </View>
                   </View>
