@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react'
-import { SectionList, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react'
+import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import { notesTagsTypes, partsCostMethod, PARTSDETAILS } from '../../utils/constants';
 import SerialCatalogCard from './SerialCatalogCard';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
@@ -26,10 +26,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     const [partsDeleteModal, setPartsDeleteModal] = useState(false);
     const [deleteLoading, setDeleteLoading] = useState(false);
     const [deleteItem, setDeleteItem] = useState({});
-    const [toggleSerialsParts, setToggleSerialParts] = useState(false)
+    const [toggleSerialsParts, setToggleSerialParts] = useState({});
 
-
-    const { cartCounter, setCartCounter, setPartSerialChecksApiData } = useTabData();
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData } = useTabData();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -109,10 +108,13 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     };
 
     const handleSerialCheck = async (item, partNumber, costMethod) => {
+        console.log(item, partNumber, costMethod, "e7534654238642343")
+
+        if(costMethod !== "7" ) {
         await stateUpdateHandler(item, partNumber);
         await cartHandler(item, partNumber, costMethod)
         await serialCheck(item, partNumber)
-
+        }
     };
 
     const serialCheck = (item, partNumber) => {
@@ -124,8 +126,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
 
     }
 
-    const cartHandler = (item, partNumber) => {
-        
+    const cartHandler = (item, partNumber, costMethod) => {
+        console.log(item, "caertHnasmfpdsfd")
         if(cartCounter[partNumber]?.count === 1 && !item.matched){
             deleteApiCallHandler({ part_number: partNumber });
         }
@@ -133,7 +135,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
             part_number: partNumber,
             operation: item.matched ? "INC" : "DEC",
             isChange: true,
-            costMethod: item.cost_method,
+            costMethod: costMethod,
         });
     }
 
@@ -166,13 +168,25 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
                 [partNumber]: updatedPart,
             };
         }
-
+        console.log({
+            ...prevState,
+            [partNumber]: {
+                ...partData,
+                [serialNo]: {
+                    ...partData?.[serialNo],
+                    checked: itemChecked
+                },
+            },
+        })
         // Add serial with its new value (opposite of initial item.checked)
         return {
             ...prevState,
             [partNumber]: {
                 ...partData,
-                [serialNo]: itemChecked,
+                [serialNo]: {
+                    ...partData?.[serialNo],
+                    checked: itemChecked
+                },
             },
         };
     };
@@ -221,11 +235,43 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
             });
     }
 
-    const onToggleSerialParts = (data) => {
-        if(data?.length > 0) {
-        setToggleSerialParts(!toggleSerialsParts)
-        }
+    const onToggleSerialParts = ({partNumber, isSerialExist}) => {
+        setToggleSerialParts((prev)=>{
+            const val = {
+                ...prev,
+                [partNumber]: !prev[partNumber]
+                
+            }
+            
+                return val
+            })
+        // }
     }
+
+    const handleEditCost = (cost, item, section) => {
+        // handleSerialCheck(item, section?.part_number, section.cost_method, cost);
+handleAddPress(section)
+          setFilteredData(prevData => prevData.find(data => data.part_number === section?.part_number)?.data.forEach(serialItem => {
+            if (serialItem.serialNo === item.serialNo) {
+                serialItem.matched = cost > 0;
+            }
+        }) || prevData);
+
+      setPartSerialChecksApiData(prev => {
+                
+            return {...prev,
+            [section?.part_number]: {
+                ...prev?.[section?.part_number],
+                [item?.serialNo]: {
+                    ...prev?.[section?.part_number]?.[item?.serialNo],
+                    isChecked: cost > 0,
+                    cost:cost
+                },
+            },
+        }
+        });
+    }
+    // console.log(data,partSerialChecksApiData, partSerialChecksApiData["Testing_7-IN"]?.cost)
 
     return (
         <>
@@ -247,21 +293,28 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
                         handleBarcodeScan={handleBarcodeScan}
                         onDeletePress={onDeletePress}
                         navigateToPartsDetails={navigateToPartsDetails}
-                        onToggleSerialParts={()=>onToggleSerialParts(section?.data)}
-                        toggleSerialsParts={toggleSerialsParts}
+                        onToggleSerialParts={()=>onToggleSerialParts({partNumber: section?.part_number, isSerialExist:section?.data.length > 0})}
+                        toggleSerialsParts={toggleSerialsParts[section?.part_number]}
+                        disbleToggleSerialParts={section?.data.length < 1}
                         screenName={screenName}
                     />
                 )}
                 renderItem={({ item, section, index }) => {
-                    if (section.cost_method === '4' && toggleSerialsParts) {
+                    if (partsCostMethod.includes(section.cost_method) && toggleSerialsParts[section?.part_number]) {
                         return (
                             <View
                                 style={styles.renderItemContainer(index === section?.data?.length - 1)}>
+                                    {/* {console.log(item, "746743542356486")} */}
                                 <SerialCatalogCard
                                     serialNo={item?.serialNo}
                                     isLastItem={index === section?.data?.length - 1}
-                                    checked={item.matched}
-                                    onPress={() => handleSerialCheck(item, section?.part_number, section.cost_method)}
+                                    checked={item.matched} //ref:  || item?.edit_cost
+                                    cost={item?.cost}
+                                    editCost={partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.cost  ?? item?.edit_cost ?? ""}
+                                    defaultEditCost={item?.edit_cost}
+                                    onPress={() => handleSerialCheck(item, section?.part_number, section?.cost_method)}
+                                    onChangeText={(cost)=>handleEditCost(cost, item, section)}
+                                    costMethod={section?.cost_method}
                                 />
                             </View>
                         );

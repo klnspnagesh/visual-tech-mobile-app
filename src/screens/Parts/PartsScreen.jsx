@@ -25,7 +25,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import PartsList from './PartsList';
 
 const PartsScreen = ({ navigation, route }) => {
-  const { handleBulkDataCartCounter } = useTabData();
+  const { handleBulkDataCartCounter, cartCounter, partSerialChecksApiData } = useTabData();
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -56,7 +56,9 @@ const PartsScreen = ({ navigation, route }) => {
 
 
   const prepopulateCart = (apiData) => {
+    console.log(apiData, "apiData")
     const bulkCart = apiData.reduce((acc, item) => {
+      if(item?.line_item_count > 0) {
       acc[item.part_number] = {
         count: item.line_item_count || 0,
         description: item.description || '',
@@ -64,6 +66,7 @@ const PartsScreen = ({ navigation, route }) => {
         costMethod: item.cost_method || '',
       };
       return acc;
+    }
     }, {});
     handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
   };
@@ -102,7 +105,7 @@ const PartsScreen = ({ navigation, route }) => {
 
   const handleCartResponse = (res) => {
     if (res?.length > 0) {
-
+      console.log(res, "data_______________________")
       setFilteredData(res);
       prepopulateCart(res);
 

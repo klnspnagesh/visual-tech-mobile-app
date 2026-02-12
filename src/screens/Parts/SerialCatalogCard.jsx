@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import React from "react";
+import { StyleSheet, View, Text, TextInput } from "react-native";
 import Colors from "../../utils/Colors";
 import { Checkbox } from "react-native-paper";
 
@@ -7,7 +7,12 @@ export default function SerialCatalogCard({
   serialNo,
   isLastItem,
   checked,
-  onPress
+  onPress,
+  cost,
+  editCost,
+  onChangeText,
+  defaultEditCost,
+  costMethod
 }) {
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
@@ -23,6 +28,25 @@ export default function SerialCatalogCard({
           onPress={onPress}
         />
       </View>
+      {costMethod === "7" && (
+        <View style={styles.textInputContainer}>
+          <TextInput
+            value={String(editCost)}
+            maxLength={10}
+            onChangeText={onChangeText}
+            placeholder="Enter Cost"
+            // onBlur={() => {
+            //   if (editCost <= 0 && checked) {
+            //     onPress()
+            //   }
+            // }}
+            style={styles.textInput}
+            placeholderTextColor={"#ccc"}
+            keyboardType={"decimal-pad"}
+          />
+          <Text style={styles.cost}> / {cost}</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -46,4 +70,23 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#222",
   },
+  textInputContainer: {
+    margin: 8,
+    flexDirection: "row",
+    alignItems: "center"
+  },
+  textInput: {
+    borderWidth: 1,
+    borderColor: "#dcdcdc",
+    borderRadius: 8,
+    fontSize: 16,
+    fontWeight: "500", width: 100,
+    color: "#222"
+  },
+  cost: {
+    fontSize: 16,
+    fontWeight: "700",
+    width: 100,
+    color: "#222"
+  }
 });
