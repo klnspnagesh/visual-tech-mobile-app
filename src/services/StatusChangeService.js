@@ -132,7 +132,30 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
 //   });
 // };
 
-
+export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT is_started_workflow
+          FROM time_sheet
+          WHERE reference_id = ? AND assignment_id = ? AND work_order_id = ?`,
+        [woWfId, assignmentId, work_order_id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const isStartedWorkflow = results.rows.item(0)?.is_started_workflow || 0;
+            resolve(isStartedWorkflow);
+          } else {
+            resolve(false); // No record found, assume not started
+          }
+        },
+        (_, error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
 
 
 export const getStartedWorkflowsByWorkOrderId = async (work_order_id) => {
@@ -188,6 +211,29 @@ export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assi
       resolve(true);
     });
   });
+};
+
+
+export const fetchIsStartedbyRefId = async(sono, assignmentId) => {
+    return new Promise((resolve, reject) => {
+        db.transaction((tx) => {
+            tx.executeSql(
+                `SELECT is_started_workflow FROM time_sheet WHERE reference_id = ? and assignment_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
+                [Number(sono), Number(assignmentId)],
+                (_, results) => {
+                    if (results.rows.length > 0) {
+                        const dbStatus = results.rows.item(0)?.is_started_workflow;
+                        resolve(dbStatus); // return value
+                    } else {
+                        resolve(null); // or "To Do"
+                    }
+                },
+                (_, error) => {
+                    reject(error);
+                }
+            );
+        });
+    });
 };
 
 export const fetchAssignmentStatusFromdb = async(sono) => {

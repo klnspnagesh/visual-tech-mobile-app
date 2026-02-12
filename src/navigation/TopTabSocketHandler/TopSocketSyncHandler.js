@@ -1,11 +1,12 @@
-import { useEffect, useMemo } from "react";
+import { use, useEffect, useMemo } from "react";
 import { useWebSocket } from "../../screens/WebSocket/WebSocketContext";
 import { useTabData } from "../CreateTopTabContext/TabDataContext";
 import { processSocketWorkOrderData } from "../../screens/workflow/SocketWorkflows/handleSocketWorkflows";
 import { BACKEND_TO_UI, notesTagsTypes } from "../../utils/constants";
 import { EventRegister } from "react-native-event-listeners";
-import { fetchLabourTimeSheetFromdb } from "../../services/StatusChangeService";
+import { fetchLabourTimeSheetFromdb, getStartedWorkflowsByWorkOrderId } from "../../services/StatusChangeService";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
+import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 
 
 export default function TopSocketSyncHandler({
@@ -38,9 +39,9 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       : [socketPayload];
     // EARLY FILTER for work_order / tag / recent_view
     const needWoRender = payloadArray.some(item => {
-      const obj = item.objects?.[0];
+      const obj = item?.objects?.[0];
 
-      switch (item.tableName) {
+      switch (item?.tableName) {
         case "work_order":
           return true;
 
@@ -64,13 +65,15 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         const isMemoryBoardDelete =
           payloadArray[0]?.tableName === 'recent_view' &&
           payloadArray[0]?.operation === 'DELETE';
-          EventRegister.emit("DETAIL_SYNC_CALL", !isMemoryBoardDelete);
+          EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
       }
     }
 
     if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "time_sheet") {
       const uniqueAssignId = socketPayload?.[0]?.objects?.[0]?.assignment_id;
+      const RefFromPayload = socketPayload?.[0]?.objects?.[0]?.reference_id;
       if (Number(uniqueAssignId) === Number(assignmentId)) {
+        if( Number(RefFromPayload) === Number(sono)) {
             const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
             setCurrentWoStatus(
                 dbLabourTimeSheet?.[0]
@@ -81,7 +84,21 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
                     ] || "To Do"
                     : "To Do"
             );
+        } else {
 
+          const { workflowsById, updateWorkflow } = useWorkflowDataStore.getState();
+          const target = Number(socketPayload?.[0]?.objects?.[0]?.is_started_workflow);
+          if (!target) {
+            return;
+          }
+          Object.keys(workflowsById).forEach((id) => {
+            updateWorkflow(id, (wf) => ({
+              ...wf,
+              is_started_workflow: String(id) === String(RefFromPayload) ? 1 : 0,
+            }));
+          });
+
+        }
       } else {
         return; // Skip processing if assignmentId does not match
       }
@@ -100,6 +117,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       setAdditionalContacts,
       workorderAttachments,
       setWorkorderAttachments,
+      assignmentId
     });
   } catch (error) {
     console.error("Error in handleSocketUpdate:", error);

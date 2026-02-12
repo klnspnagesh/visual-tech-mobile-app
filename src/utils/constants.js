@@ -773,6 +773,7 @@ export const notesTagsTypes = {
   work_order_work_flow: 101,
   work_order_step: 102,
   work_order_workflow_step: 102,
+  unapplied_time: 120,
 };
 
 export const mappingsMeasurement = {
@@ -1167,7 +1168,9 @@ export const CustomerSearchOptions = [
     DEPARTED: "Departure",
     UNDOTRAVEL: "Travelling",
     LINK: 'Started',   
-    RESUME:"Resume"
+    RESUME:"Resume",
+    UNDO: 'Undo',
+    LUNCH: 'Lunch',
 };
 
 
@@ -1182,7 +1185,7 @@ export const STATUS_MAP = {
     "Undo Travel": "UndoTravel",
     "To Do": "NOTIFY",
     "Resume":'STARTED',
-    "Work Order Status":"Work Order Status"
+    "Lunch": "LUNCH"
 };
 
 
@@ -1191,11 +1194,14 @@ export const STATUS_FLOW = {
     NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
     Acknowledge: ["Acknowledge", "Travelling", "Started"],
     Travelling: ["Travelling", "Started", "Undo Travel"],
-    Started: ["Started", "Done", "Suspend", "Departure"],
+    Started: ["Started", "Done", "Suspend", "Departure", "Lunch"],
     Done: ["Done", "Suspend", "Departure"],
     Suspend: ["Suspend"],
-    Departure: ["Departure", "Work Order Status"],
+    Departure: ["Departure"],
     Resume: ["Started", "Done", "Suspend", "Departure"],
+    Undo: ["Undo"],
+    Departed: ["Departed"],
+    Lunch: ["Lunch"],
 };
 
 export const ICONS = {

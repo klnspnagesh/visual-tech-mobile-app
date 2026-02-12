@@ -52,6 +52,16 @@ const WorkFlow = ({
 }) => {
  
   const sono = route?.params?.sono;
+  const params = route?.params ?? {};
+const woObject = params.woObject ?? {};
+
+const assignmentId =
+  params.assignmentId ??
+  woObject.assignmentId ??
+  params.assignment_id ??
+  woObject.assignment_id ??
+  '';
+
   const isFocused = useIsFocused();
 
 
@@ -112,7 +122,7 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
     try {
       const ifExist = await countByServiceOrderId(sono);
       if (ifExist > 0) {
-        await fetchWorkflows(sono);
+        await fetchWorkflows(sono, assignmentId);
       } else {
         setInitialLoading(false);
       }
@@ -131,48 +141,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
     getWoResponse();
   }
 
-  // const checkAndUpdateData = async () => {
-  //   if (loading) return;
-    // const parsedTabFlag = await getFlagForTabRender();
-    // const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    // let reference_id = null;
-    // const isArrayPayload = Array.isArray(workOrderData);
-    // const needWoRender =
-    //   isArrayPayload &&
-    //   workOrderData.some(item => {
-    //     const obj = item.objects?.[0];
-    //     reference_id = obj?.reference_id;
-    //     return (
-    //       item.tableName === 'recent_view' &&
-    //       obj?.reference_type === notesTagsTypes.work_order_work_flow
-    //     );
-    //   });
-    // if (needWoRender) {
-    //   savePushInMemoryBoard(reference_id.toString());
-    // }
-    // await
-    //  processSocketWorkOrderData({
-    //   fetchFlag,
-    //   workOrderData,
-    //   sono,
-    //   workflows,
-    //   setworkflows,
-    //   resetFlagForSocketRender,
-    //   expandedSteps,
-    //   setExpandedSteps,
-    //   setWorkOrderList,
-    //   setServiceOrderNotes,
-    //   setworkodrDetailsTags
-    // });
-    // if (workflows?.length === 0 || parsedTabFlag) {
-    //   getWoResponse();
-    // }
-
-    // if (parsedTabFlag) {
-      // setLoading(true);
-      // resetFlagForTabRender();
-    // }
-  // }
 
 
 
@@ -185,69 +153,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
-
-
-  // React.useEffect(() => {
-  //   const expanded = EventRegister.addEventListener(
-  //     'EXPANDED_ALL_WORKFLOWS',
-  //     async () => {
-  //       setExpandAllWorkflows(!expandAllWorkflows);
-  //     },
-  //   );
-  //   return () => {
-  //     EventRegister.removeEventListener(expanded);
-  //   };
-  // }, [expandAllWorkflows]);
-
-  const extractIds = (list) => {
-    const ids = [];
-    list.forEach(item => {
-      if (item.hasOwnProperty('work_order_workflow_id')) {
-        ids.push(item.work_order_workflow_id);
-      }
-    });
-    return ids;
-  }
-
-
-  const deleteWorkflowsOnRefresh = async (workFlowRes) => {
-    const workflowPayload = (workFlowRes?.data ?? []).find(
-      item => item?.tableName === 'work_order_workflow'
-    );
-
-    const serverWorkflowIds = new Set(
-      workflowPayload?.objects?.map(obj =>
-        String(obj?.work_order_workflow_id)
-      ) ?? []
-    );
-
-    const deletedWorkflows = (workflows ?? []).filter(w =>
-      !serverWorkflowIds.has(String(w?.work_order_workflow_id))
-    );
-
-    const deletedIds = new Set(
-      deletedWorkflows?.map(d => String(d.work_order_workflow_id)) ?? []
-    );
-
-    setworkflows(prev =>
-      prev.filter(w => !deletedIds.has(String(w.work_order_workflow_id)))
-    );
-
-    await Promise.all(
-      deletedWorkflows.map(w => {
-        const id = w?.work_order_workflow_id;
-        const equipment_id = w?.Equipments?.[0]?.equipment_id;
-
-        return Promise.all([
-          deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
-          deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
-          deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id),
-          deleteWorkorderWorkflowBasedOnId(id, Number(equipment_id), setWorkOrderList, sono),
-          deleteWorkorderWorkflowBasedOnIdTag(id),
-        ]);
-      })
-    ).catch(err => {});
-  }
 
 
   const onRefresh = async () => {
@@ -336,7 +241,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           workflows={workflows}
           navigation={navigation}
           handleWoStatusFun={handleWoStatusFun}
-          assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
+          assignmentId={assignmentId}
         />
     
     </KeyboardAvoidingView>
@@ -399,6 +304,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
 
     const sono = route?.params?.sono;
+    const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
 
 
 
@@ -542,7 +448,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       interfacenumber: route.params?.interfacenumber,
       customerName: route.params?.customerName,
       customerDesc: route.params?.customerDesc,
-      woObject: route.params?.woObject
+      woObject: route.params?.woObject,
+      assignmentId: assignmentId,
     }), [route?.params]);
 
     const SectionRenderHeader = useCallback(({ section }) => {
@@ -553,7 +460,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             workflowHeaderRouteParams={workflowHeaderRouteParams}
             sono={sono}
             navigation={navigation}
-            assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
+            assignmentId={assignmentId}
           />
         </View>
       )
@@ -599,6 +506,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           navigation={navigation}
           route={route}
           sono={sono}
+          assignmentId={assignmentId}
         />
       );
     }, (prev, next) => prev.item.id === next.item.id); 

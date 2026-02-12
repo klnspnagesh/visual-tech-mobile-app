@@ -177,6 +177,8 @@ const renderScene = useCallback(
       <DynamicHeader
         title={title}
         route={params}
+        sono={params?.sono}
+        assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         navigation={navigation}
         handleWoStatusFun={WoStatusFun}
       />

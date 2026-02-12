@@ -15,7 +15,6 @@ const useWorkflowUIStore = create(set => ({
     woStepId: null,
   },
   statusData: {},
-  workFlowTimers: {},
   assignmentStatus: '',
   currentWoStatus: '',
   loadingStatus: '',
@@ -66,10 +65,6 @@ const useWorkflowUIStore = create(set => ({
     set({
       statusData: data,
     }),
-    setWorkFlowTimers: (data) =>
-    set({
-      workFlowTimers: data,
-    }),
     setCurrentWoStatus: (data) =>
     set({
       currentWoStatus: data,
@@ -103,7 +98,6 @@ const useWorkflowUIStore = create(set => ({
         type: null,
         woStepId: null,
       },
-      workFlowTimers: {},
       currentWoStatus: '',
       loadingStatus: '',
     })

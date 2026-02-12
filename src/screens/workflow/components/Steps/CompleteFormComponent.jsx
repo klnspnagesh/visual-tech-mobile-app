@@ -20,7 +20,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 
 const CompleteFormComponent = ({ item, route, sono,
-    navigation
+    navigation, assignmentId
 }) => {
     const { fontSize } = useFontSize();
     item = {
@@ -123,6 +123,7 @@ const CompleteFormComponent = ({ item, route, sono,
                 isCompleteFormComponent={true}
                 interfacenumber={route?.params?.interfacenumber}
                 navigation={navigation}
+                assignmentId={assignmentId}
             />
 
         <RenderNoteComponent

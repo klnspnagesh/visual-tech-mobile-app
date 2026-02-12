@@ -564,8 +564,6 @@ const handleContactData = (res) => {
     );
     if(flag){
       setIsInMemoryBoard(true);
-    }else{
-      setIsInMemoryBoard(syncResp);
     }
   };
 

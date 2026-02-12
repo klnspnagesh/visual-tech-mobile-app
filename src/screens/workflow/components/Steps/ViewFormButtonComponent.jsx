@@ -26,7 +26,7 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
 
-const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber}) => {
+const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId}) => {
     const [loading, setLoading] = useState(false);
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -406,6 +406,7 @@ const getCachedSplitFields = async () => {
       calculationFields,
       remoteFields,
       navigation,
+      assignmentId
     );
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');

@@ -41,6 +41,7 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
+    assignmentId
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -866,7 +867,7 @@ const PdfComView = ({route, navigation}) => {
         };
 
         await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
-        fetchWorkflows(MathTruncHandler(workorder));
+        fetchWorkflows(MathTruncHandler(workorder), assignmentId);
         allowNavigationRef.current = true;
         navigation.goBack();
       }

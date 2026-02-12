@@ -122,6 +122,7 @@ const SectionHeaderMainRow = ({
                         id,
                         false,
                         val2 ?? true,
+                        assignmentId
                     );
                 } else if (type === 'all') {
                     workflows.map(workflow =>
@@ -130,15 +131,16 @@ const SectionHeaderMainRow = ({
                             workflow.work_order_workflow_id,
                             false,
                             val,
+                            assignmentId
                         ),
                     );
                 } else if (type === 'header') {
                     if (val2 === 'all') {
                         await getWoResponse();
                     } else if (val2 === 'open') {
-                        fetchNonCompletedWorkflows(sono, false, false);
+                        fetchNonCompletedWorkflows(sono, false, false, assignmentId);
                     } else if (val2 === 'required') {
-                        fetchNonCompletedWorkflows(sono, false, true);
+                        fetchNonCompletedWorkflows(sono, false, true, assignmentId);
                     } else {
                         console.warn('Unknown val2 mode:', val2);
                     }
@@ -165,7 +167,7 @@ const SectionHeaderMainRow = ({
         try {
             const ifExist = await countByServiceOrderId(sono);
             if (ifExist > 0) {
-                await fetchWorkflows(sono);
+                await fetchWorkflows(sono, assignmentId);
             }
         } catch (error) {
             console.error('❌ getWoResponse error:', error);

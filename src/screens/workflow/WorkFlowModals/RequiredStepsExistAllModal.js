@@ -45,6 +45,9 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
 
 
   const forciblyCompletesLocalAll = async () => {
+    const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
+    setLoadingStatus(status)
+    try{
     if (status == 'DONE') {
       const apiObj = {
         workorder_id: Number(work_order_id),
@@ -63,27 +66,30 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
         changeFun?.assignment_status,
         assignmentId
       );
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet, assignmentId);
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
       setCurrentWoStatus('Done');
       onClose(assignmentId);
-      SubNavigation({
-        to: BOTTOM_TAB_NAVIGATION,
-        params: {
-          screen: Strings.WORKORDERS,
-        },
-        navigation: navigation,
-      });
+
+    } else if (status == 'Departed') {
+      await onClose(assignmentId);
+    } else {
+     EventRegister.emit(
+      'Wo status change',
+      status,
+    );
+    setWoDetails({...woDetails, status: status});
+    }
+  } catch (error) {
+        console.error("Error in forciblyCompletesLocalAll:", error);
+    } finally{
+        setLoadingStatus('');
     }
     await forciblyCompletesAll(
       wflows,
       work_order_id,
       status,
     );
-    EventRegister.emit(
-      'Wo status change',
-      status,
-    );
-    setWoDetails({...woDetails, status: status});
+
   };
 
   
