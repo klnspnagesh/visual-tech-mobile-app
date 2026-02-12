@@ -1,133 +1,181 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { createMaterialTopTabNavigator, MaterialTopTabBar } from '@react-navigation/material-top-tabs';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
+import { TabView } from 'react-native-tab-view';
+
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import WorkOrderDetails from '../screens/workorderdetails/WorkOrderDetails';
-import Strings from '../utils/Strings';
-import {
-  increaseIconSize,
-} from '../utils/Values';
-import {
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import { WORK_ORDER_DETAILS } from '../utils/constants'; // Removed unused Varaitions
-import DynamicHeader from '../components/molecules/DynamicHeader';
-import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
-
-import FileIcon from '../assets/Images/File.svg';
-import FileOutlineIcon from '../assets/Images/FileOutline.svg';
-import WfWrenchIcon from '../assets/Images/WfWrench.svg';
-import WrenchOutLineIcon from '../assets/Images/WrenchOutline.svg';
-import MediaIcon from '../assets/Images/bookOutline.svg';
-import ManualsIcon from '../assets/Images/Manuals.svg';
-import RegistryActive from "../assets/Images/RegistryActive.svg";
-import RegistryInActive from "../assets/Images/RegistryInActive.svg";
-
-import { useFontSize } from '../components/FontSizeContext';
 import Registry from '../screens/Registry/Registry';
+
+import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
-import Environment from '../config/Environment';
+import { increaseIconSize } from '../utils/Values';
+import { WORK_ORDER_DETAILS } from '../utils/constants';
+
+import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
+
+import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
+import { useFontSize } from '../components/FontSizeContext';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
-import { useFeatureFlags } from '../screens/login/pinStore';
+
+import CustomTabBar from './TopTabsTabBar';
 import StatusComponent from '../components/molecules/StatusComponent';
 
-const Tab = createMaterialTopTabNavigator();
-const WorkdetailsComponent = ({ route, navigation, syncFlag }) => {
-  const params = route?.params?.params ?? route;
-  return (
-    <View style={{ flex: 1 }}>
-      <WorkOrderDetails route={params} navigation={navigation} syncFlag={syncFlag} />
-    </View>
-  );
-};
+// --------------------------------------------------
 
+const WorkdetailsComponent = ({ params, navigation, syncFlag }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} />
+);
 
-const WorkFlowComponent = ({ route, navigation }) => {
-  const params = route?.params?.params ?? route;
-  const jobStatus = params?.jobStatus;
-
+const WorkFlowComponent = ({ params, navigation }) => {
   const handleWoStatusFun = useCallback((res) => {
     if (res?.data?.status) {
       saveUserInLocalStorageAsync(res.data.status, 'PrevS');
     }
   }, []);
-
   return (
-    <View style={{ flex: 1 }}>
-      <WorkFlow
-        route={params}
-        navigation={navigation}
-        handleWoStatusFun={handleWoStatusFun}
-        jobStatus={jobStatus}
-      />
-    </View>
+    <WorkFlow
+      route={{params}}
+      navigation={navigation}
+      handleWoStatusFun={handleWoStatusFun}
+      jobStatus={params?.jobStatus}
+    />
   );
 };
 
-const LibraryComponent = ({ route, navigation }) => {
-  const params = route?.params?.params ?? route;
-  return (
-    <View style={{ flex: 1 }}>
-      <Library route={params} navigation={navigation} />
-    </View>
-  );
-};
+const LibraryComponent = ({ params, navigation }) => (
+  <Library route={{params}} navigation={navigation} />
+);
 
-/** ---------- Custom Tab Bar (default top bar + StatusComponent) ---------- */
-const CustomTopTabBar = React.memo((props) => {
-  const { initialParams } = props;
-  return (
-    <View style={{ backgroundColor: Colors.white, paddingBottom: 6 }}>
-      <MaterialTopTabBar {...props} />
-      <View style={styles.filterContainer}>
-        <StatusComponent
-          initialParams={initialParams}
-          navigation={props.navigation}
-        />
-      </View>
-    </View>
-  );
-});
+// --------------------------------------------------
 
-const TopTabsNavigation = ({ route, navigation, }) => {
+const TopTabsNavigation = ({ route, navigation }) => {
+
   const { iconSize } = useFontSize();
-  const {subscribedPackages} = UseAppContext()
+  const { subscribedPackages } = UseAppContext();
+  const layout = useWindowDimensions();
+
   const iconSizeValue = increaseIconSize(20, iconSize);
-  const tabIconDimensions = { width: iconSizeValue, height: iconSizeValue, style: styles.iconStyle };
-  const [_title, setTitle] = useState(WORK_ORDER_DETAILS);
+
+  const tabIconDimensions = {
+    width: iconSizeValue,
+    height: iconSizeValue,
+    style: styles.iconStyle,
+  };
+
+  const [title, setTitle] = useState(WORK_ORDER_DETAILS);
   const [params, setParams] = useState({});
 
-  const { width } = useWindowDimensions();
-  const IS_LARGE_SCREEN = width > 500;
+  const IS_LARGE_SCREEN = layout.width > 500;
 
+  // ---------- params sync ----------
   useEffect(() => {
-    setParams(route?.params?.params ? route?.params?.params : route?.params);
+    setParams(route?.params?.params ?? route?.params);
   }, [route?.params]);
 
+  // ---------- status handler ----------
   const WoStatusFun = useCallback((res) => {
-    if (res?.data?.status) {
-      setParams(prev => ({
-        ...prev,
-        jobStatus: res.data.status,
-      }));
-      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
-    }
+    if (!res?.data?.status) return;
+
+    setParams(prev => ({
+      ...prev,
+      jobStatus: res.data.status,
+    }));
+
+    saveUserInLocalStorageAsync(res.data.status, 'PrevS');
   }, []);
 
-  const tabBarItemStyleMemo = useMemo(() => {
-    return {
-      labelStyle: [styles.tabBarItemStyle, IS_LARGE_SCREEN ? styles.landscapeTabItem : null],
-      labelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
-    };
-  }, [IS_LARGE_SCREEN]);
+  // ---------- routes ----------
+  const routes = useMemo(() => {
+    const base = [
+      { key: 'details', title: Strings.DETAILS },
+      { key: 'workflow', title: Strings.WORKFLOW },
+      { key: 'media', title: Strings.MEDIACENTER2 },
+    ];
+
+    if (subscribedPackages?.hasVisualTechParts) {
+      base.push({ key: 'registry', title: Strings.REGISTRY });
+    }
+
+    return base;
+  }, [subscribedPackages]);
+
+  // ---------- initial index (MATCH BY TITLE) ----------
+  const initialIndex = useMemo(() => {
+    const screen = route?.params?.screen;
+
+    if (!screen || !routes?.length) return 0;
+
+    const foundIndex = routes.findIndex(
+      r => r.title?.toLowerCase() === screen?.toLowerCase()
+    );
+
+    return foundIndex !== -1 ? foundIndex : 0;
+
+  }, [routes, route?.params?.screen]);
+
+  const [index, setIndex] = useState(initialIndex);
+
+  // ---------- render scene ----------
+const renderScene = useCallback(
+  ({ route }) => {
+
+    if (!params || Object.keys(params).length === 0) {
+      return null; // wait until params are ready
+    }
+
+    switch (route.key) {
+
+      case 'details':
+        return (
+          <WorkdetailsComponent
+            params={params}
+            navigation={navigation}
+          />
+        );
+
+      case 'workflow':
+        return (
+          <WorkFlowComponent
+            params={params}
+            navigation={navigation}
+          />
+        );
+
+      case 'media':
+        return (
+          <LibraryComponent
+            params={params}
+            navigation={navigation}
+          />
+        );
+
+      case 'registry':
+        return (
+          <Registry
+            route={{ params }}
+            navigation={navigation}
+          />
+        );
+
+      default:
+        return null;
+    }
+  },
+  [params, navigation]
+);
+
+  // ---------- title sync ----------
+  useEffect(() => {
+    setTitle(routes[index]?.title);
+  }, [index, routes]);
 
   return (
-   <View style={styles.MainView}>
-    <DynamicHeader
-        title={_title}
+    <View style={styles.MainView}>
+
+      <DynamicHeader
+        title={title}
         route={params}
         sono={params?.sono}
         assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
@@ -135,79 +183,45 @@ const TopTabsNavigation = ({ route, navigation, }) => {
         handleWoStatusFun={WoStatusFun}
       />
 
-      <View style={{ flex: 1 }}>
-        <Tab.Navigator
-          tabBar={(tbProps) => (
-            <CustomTopTabBar
-              {...tbProps}
-              initialParams={route?.params}
-            />
-          )}
-          screenOptions={{
-            tabBarLabelPosition: tabBarItemStyleMemo.labelPosition,
-            tabBarItemStyle: tabBarItemStyleMemo.labelStyle,
-            tabBarLabelStyle: styles.tabBarLabelStyle,
-            tabBarActiveTintColor: '#050709',
-            tabBarInactiveTintColor: '#ccc',
-            tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
-            sceneContainerStyle: { backgroundColor: Colors.white },
-            tabBarStyle: { backgroundColor: Colors.white, elevation: 4, shadowOpacity: 0.15 },
-          }}
-          screenListeners={({ route }) => {
-            setTitle(route.name);
-          }}
-        >
-          <Tab.Screen
-            name={Strings.DETAILS}
-            component={WorkdetailsComponent}
-            initialParams={route?.params}
-            options={{
-              tabBarIcon: ({ focused }) =>
-                focused ? <FileIcon {...tabIconDimensions} /> : <FileOutlineIcon {...tabIconDimensions} />,
-              unmountOnBlur: true,
-            }}
-          />
+      <TabView
+        navigationState={{ index, routes }}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+        initialLayout={{ width: layout.width }}
+        lazy
+        lazyPreloadDistance={1}
+        swipeEnabled
+        renderTabBar={(props) => (
+          <View>
+            <View style={styles.tabBarShadowParent}>
+              <CustomTabBar
+                {...props}
+                iconProps={tabIconDimensions}
+                isLargeScreen={IS_LARGE_SCREEN}
+              />
+            </View>
 
-          <Tab.Screen
-            name={Strings.WORKFLOW}
-            component={WorkFlowComponent}
-            initialParams={route?.params}
-            options={{
-              tabBarIcon: ({ focused }) =>
-                focused ? <WfWrenchIcon {...tabIconDimensions} /> : <WrenchOutLineIcon {...tabIconDimensions} />,
-              unmountOnBlur: true,
-            }}
-          />
+             {/* STATUS WITHOUT SHADOW */}
+   {subscribedPackages?.hasVisualTechLabor && ( 
+            <View style={styles.statusBox}>
+              <StatusComponent
+                initialParams={route?.params}
+                navigation={navigation}
+              />
+            </View>
+   )}
+          </View>
+        )}
+        style={{ backgroundColor: Colors.white }}
+      />
 
-          <Tab.Screen
-            name={Strings.MEDIACENTER2}
-            component={LibraryComponent}
-            initialParams={route?.params}
-            options={{
-              tabBarIcon: ({ focused }) =>
-                focused ? <ManualsIcon {...tabIconDimensions} /> : <MediaIcon {...tabIconDimensions} />,
-              unmountOnBlur: true,
-            }}
-          />
-
-          {subscribedPackages?.hasVisualTechPartsLabour && (
-            <Tab.Screen
-              name={Strings.REGISTRY}
-              component={Registry}
-              initialParams={route?.params}
-              options={{
-                tabBarIcon: ({ focused }) =>
-                  focused ? <RegistryActive {...tabIconDimensions} /> : <RegistryInActive {...tabIconDimensions} />,
-              }}
-            />
-          )}
-        </Tab.Navigator>
-      </View>
       {params && (
         <TopSocketSyncHandler
           sono={params?.sono}
           customerId={params?.custNo}
-          assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
+          assignmentId={
+            params?.assignmentId || params?.woObject?.assignmentId
+          }
         />
       )}
     </View>
@@ -215,58 +229,37 @@ const TopTabsNavigation = ({ route, navigation, }) => {
 };
 
 export default TopTabsNavigation;
+
+// --------------------------------------------------
+
 const styles = StyleSheet.create({
-  filterContainer: {
-    marginTop: 6,
-  },
   MainView: {
     flex: 1,
-    backgroundColor:Colors.white,
+    backgroundColor: Colors.white,
   },
   iconStyle: {
     padding: 0,
   },
-  tabBarItemStyle: {
-    padding: 0,
-    paddingVertical: 2,
-    elevation: 8,
-  },
-  tabBarLabelStyle: {
-    fontSize: 14,
-    letterSpacing: 0.1,
-    lineHeight: 20,
-    fontWeight: '700',
-    fontFamily: 'Roboto',
-    textAlign: 'center',
-    
-  },
-  tabBarIndicatorStyle: { backgroundColor: Colors.LibText},
-  landscapeTabItem: {
-    flexDirection: 'row',
+  statusBox: {
+    width: '100%',
+    backgroundColor: '#fff',
+    marginVertical: 5,
+    paddingHorizontal: 5,
+    borderColor: '#e3e3e3',
     alignItems: 'center',
-    justifyContent: 'center',
-    columnGap: 6, // Optional: adds clean spacing between icon and text
+    elevation: 4,
+    shadowColor: '#777',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 1,
   },
-  statusWrapper: {
-  position: 'absolute',
-  left: 0,
-  right: 0,
-  backgroundColor: 'white',
-  // paddingVertical: 4,
-  zIndex: 999,
-
-  // ⭐ Shadow / Elevation line fix
-  // borderTopWidth: 0.5,
-  // borderBottomColor: '#dedede',
-
-  // ⭐ Android shadow
-  // elevation: 8,
-
-  // ⭐ iOS shadow
-  // shadowColor: '#000',
-  // shadowOpacity: 0.1,
-  // shadowRadius: 4,
-  // shadowOffset: { width: 0, height: 2 },
-},
-
+  tabBarShadowParent: {
+    backgroundColor: Colors.white,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 6,
+    zIndex: 5,
+  },
 });

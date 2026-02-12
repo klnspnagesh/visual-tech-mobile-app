@@ -22,6 +22,7 @@ import useWorkflowDataStore from '../../../../WorkflowStore/stores/WorkflowDataS
 import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore';
 import { generateUUID } from '../../../../../../services/uuidOperations';
 import {upsertTimeSheet } from '../../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 
 
 const EquipMemoryHeaderAction = ({
@@ -39,6 +40,7 @@ const EquipMemoryHeaderAction = ({
 }) => {
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
+    const { subscribedPackages } = UseAppContext();
     const iconSizeValue = increaseIconSize(22, iconSize);
     const assignmentStatus = useWorkflowUIStore(state => state.assignmentStatus);
     const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
@@ -164,7 +166,10 @@ const EquipMemoryHeaderAction = ({
 
 
     /* <-------- EQUIP SECTION END -------------------------->*/
-
+    const showTimer =
+        subscribedPackages?.hasVisualTechLabor &&
+        assignmentStatus !== 'SUSPENDED' &&
+        section?.workflow_complete !== 1;
 
 
 
@@ -174,7 +179,7 @@ const EquipMemoryHeaderAction = ({
             style={styles.headerSideActionsView}
         >
      {/* Timer BUTTON */}
-            {(assignmentStatus !== 'SUSPENDED' && section?.workflow_complete !== 1) &&
+           {showTimer && 
              <WorkFlowTimer
                 woWorkflowId={section.work_order_workflow_id}
                 TimerObj={!!section?.is_started_workflow ? "running" : "start"}
