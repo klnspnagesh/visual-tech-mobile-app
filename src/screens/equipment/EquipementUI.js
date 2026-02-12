@@ -1958,7 +1958,148 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     <Text style={styles.errorTextColor}>{scanEquipErrors.model}</Text>
                   </View>
                 )}
+                    {/* ....................serial.................. */}
+                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
+                  <View
+                    onLayout={event => {
+                      fieldRefs.current[
+                        getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                          equipementUI_keys.Serial_Number,
+                        )
+                      ] = event.nativeEvent.layout;
+                    }}>
+                    <View
+                      style={EquipmentUiStyles.EquipView(orientation)}
+                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) ? 'none' : 'auto'}
+                    >
+                      <View>
+                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                          {getFieldName(
+                            ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                            equipementUI_keys.Serial_Number,
+                          )}
+                          :
+                          {isFieldRequired(
+                            ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                          ) && (
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
+                        </Text>
+                      </View>
+                      <View
+                        style={[EquipmentUiStyles.custserialnameInputView(
+                          highlightedFields,
+                          equipementUI_keys.Serial_Number,
+                          serial,
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL))
+                        ]}>
+                        <View style={EquipmentUiStyles.textinputIcon}>
+                          <TextInput
+                          testID={EquipmentTestIds.equipSerial}
+                            editable={!Boolean(activeDropdownId)}
+                            style={[
+                              EquipmentUiStyles.eqptIdView(fontSize),
+                              { height: equipmentSerialHeights },
+                              {
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALL,
+                                  fontSize,
+                                ),
+                                color: Colors.black,
+                                // paddingVertical: 0,
+                              },
+                            ]}
+                            multiline={true}
+                            maxLength={50}
+                            placeholder={
+                              equipementUI_keys.SerialNumber_Placeholder
+                            }
+                            placeholderTextColor={Colors.black}
+                            value={serial || String(equipSeqNo)}
+                            onChangeText={handleSerialNumberChange}
+                            onContentSizeChange={e => {
+                              if (equipSeqNo?.length > 50) {
+                                setEquipmentSerialHeights(
+                                  0 + e.nativeEvent.contentSize.height,
+                                );
+                              } else {
+                                setEquipmentSerialHeights(36);
+                              }
+                            }}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                )}
 
+                   {/*............. MANUFACTURER.......... */}
+                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
+                    <CustomSearchDropdown
+                      isLabelRequired={true}
+                      ref={dropdownRefs.manufacturer}
+                      data={manfArr}
+                      getAllListInsideDropdown={getAllListInsideDropdown}
+                      totalList={backupManfacturerArr}
+                      isTotalListFilter={true}
+                      dropDownLabel={getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                        equipementUI_keys.Equipment_Manufacturer,
+                      )}
+                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
+                      dropdownIdLabel={'manufacturer_id'}
+                      dropdownNameLabel={
+                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                      }
+                      isHighlight={highlightedFields.includes(
+                        equipementUI_keys.Equipment_Manufacturer,
+                      )}
+                      isRequired={isFieldRequired(
+                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                      )}
+                      value={
+                        manufactureID?.[
+                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                        ]
+                      }
+                      placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                      activeDropdownId={activeDropdownId}
+                      setActiveDropdownId={setActiveDropdownId}
+                      pointerEvents={Boolean(activeDropdownId)}
+                      openAbove={
+                        openAboveMap[equipementUI_keys.Equipment_Manufacturer]
+                      } // Pass it in
+                      onDropDownActive={label => {
+                        handleBgColorForDropDown(label);
+                        if (!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
+                        handleDropdownOpen(label, dropdownRefs.manufacturer);
+                      }}
+                      dropdownMargin={4}
+                      onItemSelect={item => {
+                        setHasEdited(true);
+                        const higlitField = highlightedFields.filter(
+                          value =>
+                            value !== equipementUI_keys.Equipment_Manufacturer,
+                        );
+                        setHighlightedFields(higlitField);
+                        setManfactureID(item);
+                        onSelectEquipTypeOrManufacturer(item,ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
+                      }}
+                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
+                    />
+                )}
+                {!!scanEquipErrors?.manufacturer?.trim() && (
+                  <View style={styles.scanEquipErrorView}>
+                    <Text style={styles.errorTextColor}>{scanEquipErrors.manufacturer}</Text>
+                  </View>
+                )}
                 {/* EQUIPMENT TYPE DROPDOWN */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   
@@ -2102,94 +2243,27 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   </View>
                 )}
 
-                {/*............. MANUFACTURER.......... */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.manufacturer}
-                      data={manfArr}
-                      getAllListInsideDropdown={getAllListInsideDropdown}
-                      totalList={backupManfacturerArr}
-                      isTotalListFilter={true}
-                      dropDownLabel={getFieldName(
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                        equipementUI_keys.Equipment_Manufacturer,
-                      )}
-                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
-                      dropdownIdLabel={'manufacturer_id'}
-                      dropdownNameLabel={
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
-                      }
-                      isHighlight={highlightedFields.includes(
-                        equipementUI_keys.Equipment_Manufacturer,
-                      )}
-                      isRequired={isFieldRequired(
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                      )}
-                      value={
-                        manufactureID?.[
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
-                        ]
-                      }
-                      placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      openAbove={
-                        openAboveMap[equipementUI_keys.Equipment_Manufacturer]
-                      } // Pass it in
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) {
-                          setDropdownScrollDisable(Boolean(label))
-                        }
-                        handleDropdownOpen(label, dropdownRefs.manufacturer);
-                      }}
-                      dropdownMargin={4}
-                      onItemSelect={item => {
-                        setHasEdited(true);
-                        const higlitField = highlightedFields.filter(
-                          value =>
-                            value !== equipementUI_keys.Equipment_Manufacturer,
-                        );
-                        setHighlightedFields(higlitField);
-                        setManfactureID(item);
-                        onSelectEquipTypeOrManufacturer(item,ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
-                      }}
-                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
-                    />
-                )}
-                {!!scanEquipErrors?.manufacturer?.trim() && (
-                  <View style={styles.scanEquipErrorView}>
-                    <Text style={styles.errorTextColor}>{scanEquipErrors.manufacturer}</Text>
-                  </View>
-                )}
-
-
-                {/* ....................serial.................. */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
+                 {/* ........................warrentydate........... */}
+                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE) && (
                   <View
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                          equipementUI_keys.Serial_Number,
+                          ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                          equipementUI_keys.Warranty_Date,
                         )
                       ] = event.nativeEvent.layout;
                     }}>
-                    <View
-                      style={EquipmentUiStyles.EquipView(orientation)}
-                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) ? 'none' : 'auto'}
-                    >
+                    <View style={EquipmentUiStyles.EquipView(orientation)}>
                       <View>
                         <Text style={EquipmentUiStyles.headingText(fontSize)}>
                           {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                            equipementUI_keys.Serial_Number,
+                            ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                            equipementUI_keys.Warranty_Date,
                           )}
                           :
                           {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                            ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
                           ) && (
                               <Text style={EquipmentUiStyles.requiredAsterisk}>
                                 {' '}
@@ -2198,54 +2272,135 @@ const dropdownErrorModalScroll = (fieldRef) => {
                             )}
                         </Text>
                       </View>
-                      <View
-                        style={[EquipmentUiStyles.custserialnameInputView(
+
+                      <Pressable
+                        onPress={() => {
+                          handleDatePickerModalWarranty();
+                          Keyboard.dismiss();
+                        }}
+                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
+                        style={[EquipmentUiStyles.custnameInputView(
                           highlightedFields,
-                          equipementUI_keys.Serial_Number,
-                          serial,
+                          equipementUI_keys.Warranty_Date,
+                          orientation,
                         ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL))
+                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE))
                         ]}>
-                        <View style={EquipmentUiStyles.textinputIcon}>
+                        <View
+                          pointerEvents="none"
+                          style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
-                          testID={EquipmentTestIds.equipSerial}
-                            editable={!Boolean(activeDropdownId)}
+                            testID='WarrentyDate'
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              { height: equipmentSerialHeights },
-                              {
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALL,
-                                  fontSize,
-                                ),
-                                color: Colors.black,
-                                // paddingVertical: 0,
-                              },
+                              { paddingVertical: 0 },
                             ]}
-                            multiline={true}
-                            maxLength={50}
-                            placeholder={
-                              equipementUI_keys.SerialNumber_Placeholder
-                            }
+                            editable={false}
+                            placeholder={'Select Warranty Date'}
                             placeholderTextColor={Colors.black}
-                            value={serial || String(equipSeqNo)}
-                            onChangeText={handleSerialNumberChange}
-                            onContentSizeChange={e => {
-                              if (equipSeqNo?.length > 50) {
-                                setEquipmentSerialHeights(
-                                  0 + e.nativeEvent.contentSize.height,
-                                );
-                              } else {
-                                setEquipmentSerialHeights(36);
-                              }
+                            value={convertToDateFormat(String(warrantyDate))}
+                            onChangeText={() => {
+                              const higlitField = highlightedFields.filter(
+                                it => it !== equipementUI_keys.Warranty_Date,
+                              );
+
+                              setHighlightedFields(higlitField);
                             }}
                           />
+                          <View style={CreateWoUiStyles.edgeiconStyle}>
+                            <Icon
+                              name={'calendar'}
+                              size={increaseIconSize(
+                                IconSizes.LITTLESMALL,
+                                iconSize,
+                              )}
+                              color={'gray'}
+                            />
+                          </View>
                         </View>
-                      </View>
+                      </Pressable>
                     </View>
                   </View>
                 )}
+                 {/* ......................installdate............. */}
+                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE) && (
+                  <View
+                    onLayout={event => {
+                      fieldRefs.current[
+                        getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                          equipementUI_keys.Install_Date,
+                        )
+                      ] = event.nativeEvent.layout;
+                    }}>
+                    <View style={EquipmentUiStyles.EquipView(orientation)}>
+                      <View>
+                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                          {getFieldName(
+                            ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                            equipementUI_keys.Install_Date,
+                          )}
+                          :
+                          {isFieldRequired(
+                            ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                          ) && (
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
+                        </Text>
+                      </View>
 
+                      <Pressable
+                        onPress={() => {
+                          handleDatePickerModal();
+                          Keyboard.dismiss();
+                        }}
+                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)}
+                        style={[EquipmentUiStyles.custnameInputView(
+                          highlightedFields,
+                          equipementUI_keys.Install_Date,
+                          orientation,
+                        ),
+                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE))
+                        ]}>
+                        <View
+                          pointerEvents="none"
+                          style={{ ...EquipmentUiStyles.textinputIcon }}>
+                          <TextInput
+                           testID='InstallDate'
+                            style={[
+                              EquipmentUiStyles.eqptIdView(fontSize),
+                              { paddingVertical: 0 },
+                            ]}
+                            editable={false}
+                            placeholder={'Select Install Date'}
+                            placeholderTextColor={Colors.black}
+                            value={convertToDateFormat(String(installDate))}
+                            onChangeText={() => {
+                              const higlitField = highlightedFields.filter(
+                                it => it !== equipementUI_keys.Install_Date,
+                              );
+
+                              setHighlightedFields(higlitField);
+                            }}
+                          />
+                          <View style={CreateWoUiStyles.edgeiconStyle}>
+                            <Icon
+                              name={'calendar'}
+                              size={increaseIconSize(
+                                IconSizes.LITTLESMALL,
+                                iconSize,
+                              )}
+                              color={'gray'}
+                            />
+                          </View>
+                        </View>
+                      </Pressable>
+                    </View>
+                  </View>
+                )}
                 {/* ....................note................... */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && (
                   <View
@@ -2325,166 +2480,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     </View>
                   </View>
                 )}
-
-                {/* ......................installdate............. */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-                          equipementUI_keys.Install_Date,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-                            equipementUI_keys.Install_Date,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-
-                      <Pressable
-                        onPress={() => {
-                          handleDatePickerModal();
-                          Keyboard.dismiss();
-                        }}
-                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)}
-                        style={[EquipmentUiStyles.custnameInputView(
-                          highlightedFields,
-                          equipementUI_keys.Install_Date,
-                          orientation,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE))
-                        ]}>
-                        <View
-                          pointerEvents="none"
-                          style={{ ...EquipmentUiStyles.textinputIcon }}>
-                          <TextInput
-                           testID='InstallDate'
-                            style={[
-                              EquipmentUiStyles.eqptIdView(fontSize),
-                              { paddingVertical: 0 },
-                            ]}
-                            editable={false}
-                            placeholder={'Select Install Date'}
-                            placeholderTextColor={Colors.black}
-                            value={convertToDateFormat(String(installDate))}
-                            onChangeText={() => {
-                              const higlitField = highlightedFields.filter(
-                                it => it !== equipementUI_keys.Install_Date,
-                              );
-
-                              setHighlightedFields(higlitField);
-                            }}
-                          />
-                          <View style={CreateWoUiStyles.edgeiconStyle}>
-                            <Icon
-                              name={'calendar'}
-                              size={increaseIconSize(
-                                IconSizes.LITTLESMALL,
-                                iconSize,
-                              )}
-                              color={'gray'}
-                            />
-                          </View>
-                        </View>
-                      </Pressable>
-                    </View>
-                  </View>
-                )}
-
-                {/* ........................warrentydate........... */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                          equipementUI_keys.Warranty_Date,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                            equipementUI_keys.Warranty_Date,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-
-                      <Pressable
-                        onPress={() => {
-                          handleDatePickerModalWarranty();
-                          Keyboard.dismiss();
-                        }}
-                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
-                        style={[EquipmentUiStyles.custnameInputView(
-                          highlightedFields,
-                          equipementUI_keys.Warranty_Date,
-                          orientation,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE))
-                        ]}>
-                        <View
-                          pointerEvents="none"
-                          style={EquipmentUiStyles.textinputIcon}>
-                          <TextInput
-                            testID='WarrentyDate'
-                            style={[
-                              EquipmentUiStyles.eqptIdView(fontSize),
-                              { paddingVertical: 0 },
-                            ]}
-                            editable={false}
-                            placeholder={'Select Warranty Date'}
-                            placeholderTextColor={Colors.black}
-                            value={convertToDateFormat(String(warrantyDate))}
-                            onChangeText={() => {
-                              const higlitField = highlightedFields.filter(
-                                it => it !== equipementUI_keys.Warranty_Date,
-                              );
-
-                              setHighlightedFields(higlitField);
-                            }}
-                          />
-                          <View style={CreateWoUiStyles.edgeiconStyle}>
-                            <Icon
-                              name={'calendar'}
-                              size={increaseIconSize(
-                                IconSizes.LITTLESMALL,
-                                iconSize,
-                              )}
-                              color={'gray'}
-                            />
-                          </View>
-                        </View>
-                      </Pressable>
-                    </View>
-                  </View>
-                )}
+               
 
                 {/* STATUS */}
                 {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
@@ -3095,3 +3091,4 @@ const styles = StyleSheet.create({
     color: 'red',
   }
 });
+
