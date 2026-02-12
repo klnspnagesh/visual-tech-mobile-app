@@ -1316,3 +1316,4 @@ export const numericUnitShortcuts = {
   'units': 'U',
 };
  
+export const partsCostMethod = ["4", "7"] 
