@@ -53,7 +53,7 @@ const StatusButton = memo(
         const iconName = ICONS[label];
         return (
             <TouchableOpacity
-                // disabled={active || loading}
+                disabled={active || loading}
                 style={[
                     styles.tab,
                     active && styles.activeTab,
