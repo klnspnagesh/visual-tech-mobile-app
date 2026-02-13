@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TextInput, Alert, Pressable, TouchableWithoutFeedback } from 'react-native'
+import { StyleSheet, Text, View, TextInput, Alert, Pressable, TouchableWithoutFeedback, Platform } from 'react-native'
 import React, { forwardRef } from 'react'
 import Colors from '../utils/Colors';
 import { FontsFamily, FontsValues } from '../utils/Values';
@@ -68,10 +68,9 @@ const CustomTextInputField = forwardRef((
         </View>
     )
 })
-
-
+ 
+ 
 export default CustomTextInputField;
-
 const styles = StyleSheet.create({
     labelText: {
         fontFamily: FontsFamily.SOFIAPRO,
@@ -89,7 +88,10 @@ const styles = StyleSheet.create({
         borderColor: errorBorder ? "#f00" : '#ccc',
         borderWidth: 1,
         borderRadius: 8,
-        backgroundColor: isDisabled ? Colors.gray5 : ''
+        backgroundColor: isDisabled ? Colors.gray5 : '',
+         minHeight: Platform.OS ==='ios' && 40,
+                paddingTop:Platform.OS ==='ios' && 6,
+                paddingVertical:Platform.OS ==='ios' &&10
     }),
     rightIconView: {
         alignSelf: 'center',
@@ -99,7 +101,8 @@ const styles = StyleSheet.create({
       paddingLeft: 8
     },
     textContainer: {
-        flex: 1
+        flex: 1,
+       
     }
 
 })

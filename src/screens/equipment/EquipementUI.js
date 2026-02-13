@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
   Platform,
   Pressable,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -1870,8 +1871,12 @@ const dropdownErrorModalScroll = (fieldRef) => {
       nestedScrollEnabled={!dropdownScrollDisable}
       ref={scrollRef}
     >
-      <View style={{flex: 1}}>
-          <View style={{marginHorizontal: 8}} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
+      <TouchableWithoutFeedback
+      onPress={Keyboard.dismiss}
+      accessible={false}
+    >
+      <View style={styles.afterKeybordAvaidView}>
+          <View style={styles.marginView} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <Pressable
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
@@ -2525,6 +2530,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             }}
           />)}
       </View>
+      </TouchableWithoutFeedback>
     </KeyboardAwareScrollView>
   );
 };
@@ -2532,6 +2538,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
 export default EquipementUI;
 
 const styles = StyleSheet.create({
+  marginView: {marginHorizontal: 8,  },
+  afterKeybordAvaidView: {flex: 1,  },
   pickerComponentStyleIOS: (orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
                    alignItems: 'center',
                    justifyContent: 'center',  }),

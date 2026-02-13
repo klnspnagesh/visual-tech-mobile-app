@@ -2711,8 +2711,9 @@ const personIcon = () => {
   style={CreateWoUiStyles.scrollTopView}
   nestedScrollEnabled={!dropdownScrollDisable}
                   ref={scrollRef}>
-                    <TouchableWithoutFeedback>
-                      <View style={{marginHorizontal: 8}}>
+                    <TouchableWithoutFeedback  onPress={Keyboard.dismiss}
+                          accessible={false}>
+                      <View style={styles.marginParentView}>
                         <Pressable
                           onPress={WoExpandedFun}
                           disabled={Boolean(activeDropdownId)}>
@@ -3781,6 +3782,7 @@ const personIcon = () => {
 export default CreateWorkOrderUi;
 
 const styles = StyleSheet.create({
+  marginParentView: {marginHorizontal: 8,  },
   pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',  }),
   pickerContainerStyleIOS: (orientation)=>({flexDirection:
                         orientation === Varaitions.LANDSCAPE ? 'row' : 'column',

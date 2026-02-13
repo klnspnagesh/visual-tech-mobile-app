@@ -355,7 +355,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
-paddingHorizontal:4,
+minHeight:Platform.OS === 'ios' && 40,
+    paddingHorizontal: 4,
     backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
@@ -365,7 +366,7 @@ paddingHorizontal:4,
     letterSpacing: 0.5,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center',
-    // paddingVertical: Platform.OS === 'ios' ? 6 : 4,
+    paddingVertical: Platform.OS === 'ios' && 6,
     // minHeight:36
   }),
 

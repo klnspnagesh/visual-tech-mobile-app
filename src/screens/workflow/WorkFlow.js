@@ -39,7 +39,7 @@ import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -219,7 +219,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
 
   return (
-    <KeyboardAvoidingView style={styles.flexContainer} behavior={Platform.OS === 'android' && 'translate-with-padding'} keyboardVerticalOffset={220}>
+   <KeyboardStickyView
+  style={{ flex: 1 }}
+  offset={{opened: Platform.OS === 'ios'? 350 : 0}}
+>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -244,7 +247,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           assignmentId={assignmentId}
         />
     
-    </KeyboardAvoidingView>
+    </KeyboardStickyView>
   );
 };
   const getItemLayout = (sections, index) => {
