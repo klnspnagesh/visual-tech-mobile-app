@@ -1872,7 +1872,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
     >
       <View style={EquipmentInfoStyles.container}>
      
-          <View style={{ width: '98%', alignSelf: 'center' }} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
+          <View style={{ flex: 1, alignSelf: 'center',marginHorizontal: 10}} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <Pressable
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
@@ -1885,7 +1885,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
               <View
                 style={[
                   Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999},
-                  {marginHorizontal: 4}
                 ]}>
 
               {/*............. MODEL NUMBER.......... */}
@@ -2145,7 +2144,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   Keyboard.dismiss();
                 }}
               >
-
                 <CustomTextInputField
                   onLayout={event => {
                     fieldRefs.current[
@@ -2555,7 +2553,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // backgroundColor: 'red',
     justifyContent: JustifyContentProps.FLEXSTART,
-    paddingHorizontal: 5,
+    // paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
