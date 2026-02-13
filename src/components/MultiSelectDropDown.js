@@ -54,9 +54,13 @@ const MultiSelectDropDown = forwardRef(
       openAbove,
       heightHandlerValues,
       isDisabled,
+      preferancesVisibilty,
     },
     ref,
   ) => {
+    if (!preferancesVisibilty) {
+      return;
+    }
     const { fontSize, iconSize } = useFontSize();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
@@ -165,7 +169,7 @@ const MultiSelectDropDown = forwardRef(
       <View
         style={[
           styles.container(dropdownMargin),
-          !isLabelRequired && { width: '100%', alignSelf: 'center' },
+          // !isLabelRequired && { width: '100%', alignSelf: 'center' },
           handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
         pointerEvents={isDisabled ? 'none' : 'auto'}
@@ -331,7 +335,7 @@ export default MultiSelectDropDown;
 
 const styles = StyleSheet.create({
   container: (margin = 8) => ({
-    marginHorizontal: margin,
+    // marginHorizontal: margin,
     marginTop: 4,
   }),
   labelDrpDown:{ color: 'black', fontFamily: FontsFamily.SOFIAPRO },
@@ -361,8 +365,8 @@ paddingHorizontal:4,
     letterSpacing: 0.5,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center',
-    paddingVertical: Platform.OS === 'ios' ? 6 : 4,
-    minHeight:36
+    // paddingVertical: Platform.OS === 'ios' ? 6 : 4,
+    // minHeight:36
   }),
 
   dropdownItem: {

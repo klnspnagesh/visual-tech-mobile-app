@@ -34,30 +34,21 @@ const CustomTextInputField = forwardRef((
     return (
         <View
             onLayout={onLayout}
-            style={{}}
             pointerEvents={isDisabled ? 'none' : 'auto'}
         >
-            <Text style={styles.labelText}>{label}: {required && <Text style={{ color: "#f00" }}>*</Text>}</Text>
+            <Text style={styles.labelText}>
+                {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
+            </Text>
             {/* <TouchableWithoutFeedback onPress={handlePress}> */}
-            <View style={{
-                flexDirection: "row",
-                borderColor: errorBorder ? "#f00" : '#ccc',
-                borderWidth: 1,
-                borderRadius: 8,
-                backgroundColor: isDisabled ? Colors.gray5 : ''
-            }}>
-                <View style={{ flex: 1 }}>
+            <View style={styles.fieldBoxView(errorBorder, isDisabled)}>
+                <View style={styles.textContainer}>
                     <TextInput
                         ref={ref}
                         multiline={multiline}
                         value={value}
                         placeholder={placeholder}
                         onChangeText={onChangeText}
-                        style={{
-                            // textAlignVertical: 'top',
-                            paddingLeft: 8,
-
-                        }}
+                        style={styles.inputText}
                         editable={editable}
                         placeholderTextColor={Colors.black}
                         maxLength={maxLength}
@@ -67,13 +58,7 @@ const CustomTextInputField = forwardRef((
                     />
                 </View>
                 {rightIconRequire && LogoComponent &&
-                    <View style={{
-                        alignSelf: 'center',
-                        marginRight: 12,
-                        // position: 'absolute',
-                        // right: 4,
-                        // top: 4,
-                    }}>
+                    <View style={styles.rightIconView}>
                         <LogoComponent />
                     </View>
                 }
@@ -96,4 +81,25 @@ const styles = StyleSheet.create({
         marginVertical: 4,
         // paddingHorizontal: 8,
     },
+    requiredIconColor: {
+        color: "#f00"
+    },
+    fieldBoxView: (errorBorder, isDisabled) => ({
+        flexDirection: "row",
+        borderColor: errorBorder ? "#f00" : '#ccc',
+        borderWidth: 1,
+        borderRadius: 8,
+        backgroundColor: isDisabled ? Colors.gray5 : ''
+    }),
+    rightIconView: {
+        alignSelf: 'center',
+        marginRight: 12,
+    },
+    inputText: {
+      paddingLeft: 8
+    },
+    textContainer: {
+        flex: 1
+    }
+
 })

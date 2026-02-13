@@ -1870,9 +1870,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
       nestedScrollEnabled={!dropdownScrollDisable}
       ref={scrollRef}
     >
-      <View style={EquipmentInfoStyles.container}>
-     
-          <View style={{ flex: 1, alignSelf: 'center',marginHorizontal: 10}} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
+      <View style={{flex: 1}}>
+          <View style={{marginHorizontal: 8}} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <Pressable
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
