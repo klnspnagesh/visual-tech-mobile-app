@@ -452,7 +452,9 @@ export async function fetchWoListBasedOnTech() {
     const TechncianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(TechncianDate);
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const doneStatuses = ["Done", "Suspended", "Departure"].map(s => s.toLowerCase());
 
+    const placeholders = doneStatuses.map(() => '?').join(',');
     const sql = `
       WITH assi_filt AS (
         SELECT *
@@ -468,7 +470,7 @@ export async function fetchWoListBasedOnTech() {
             PARTITION BY a.assignment_id
             ORDER BY a.scheduled DESC, a.scheduled_time DESC
           ) AS rn
-        FROM assi_filt a
+        FROM assi_filt a WHERE LOWER(a.status) NOT IN (${placeholders})
       )
       SELECT
         wo.*,
@@ -480,7 +482,7 @@ export async function fetchWoListBasedOnTech() {
       FROM ranked r
       JOIN work_order wo
         ON wo.work_order_id = r.work_order_id
-      WHERE r.rn = 1
+      
       ORDER BY r.scheduled, r.scheduled_time;
     `;
 
@@ -489,8 +491,8 @@ export async function fetchWoListBasedOnTech() {
       loggedInSponsor,
       presentDateRange.startDate,
       presentDateRange.endDate,
+      ...doneStatuses
     ];
-
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
