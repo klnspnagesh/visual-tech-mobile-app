@@ -61,10 +61,11 @@ import Strings from '../../../utils/Strings';
 import RNFS from 'react-native-fs';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
+import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
-  const { statusData } = useTabData();
+  const statusData = useLabourStore(state => state.statusData);
   const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
   const [eqptAdditionalFields, seteqptAdditionalFields] = useState(true);

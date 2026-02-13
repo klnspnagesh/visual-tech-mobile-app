@@ -26,6 +26,7 @@ import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
 import { generateUUID } from "../../../../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange } from "../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
+import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 
 
 
@@ -49,8 +50,8 @@ export default function WorkflowModalHost({
 
   const { yesOrNoModalData, removeWorkflowModalData } = useTabData();
   const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
-  const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
-  const setLoadingStatus = useWorkflowUIStore(state => state.setLoadingStatus);
+  const setCurrentWoStatus = useLabourStore(state => state.setCurrentWoStatus);
+  const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
   // ------------- Effects -------------
   useEffect(() => {
     if (workFlowModal === true) {

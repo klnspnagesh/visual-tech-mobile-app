@@ -26,10 +26,9 @@ import { SubNavigation } from "../../navigation/SubNavigation";
 import { BACKEND_TO_UI, BOTTOM_TAB_NAVIGATION, EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
-import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
-import Strings from "../../utils/Strings";
 import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
+import useLabourStore from "./LabourStore";
 
 
 
@@ -89,14 +88,14 @@ const StatusButton = memo(
 
 
 
-function StatusComponent({navigation,initialParams }) {
-    const currentWoStatus = useWorkflowUIStore(state => state.currentWoStatus);
-    const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
+function LabourStatusFilter({navigation,initialParams }) {
+    const currentWoStatus = useLabourStore(state => state.currentWoStatus);
+    const setCurrentWoStatus = useLabourStore(state => state.setCurrentWoStatus);
     const [modalVisible, setModalVisible] = useState(false);
     // const [loadingStatus, setLoadingStatus] = useState("");
-    const loadingStatus = useWorkflowUIStore(state => state.loadingStatus); 
-    const setLoadingStatus = useWorkflowUIStore(state => state.setLoadingStatus);
-    const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
+    const loadingStatus = useLabourStore(state => state.loadingStatus); 
+    const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
+    const setAssignmentStatus = useLabourStore(state => state.setAssignmentStatus);
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
     // Stable navigation reference
@@ -211,7 +210,7 @@ function StatusComponent({navigation,initialParams }) {
             res?.assignment_status,
             assignmentid
           );
-          if (setAssign) setassignmentStatus(res?.assignment_status || '');
+          if (setAssign) setAssignmentStatus(res?.assignment_status || '');
           return res;
         } finally {
           setLoadingStatus('');
@@ -356,7 +355,7 @@ function StatusComponent({navigation,initialParams }) {
     );
 }
 
-export default memo(StatusComponent);
+export default memo(LabourStatusFilter);
 
 const styles = StyleSheet.create({
     container: {

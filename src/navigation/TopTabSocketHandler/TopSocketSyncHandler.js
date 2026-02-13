@@ -5,8 +5,8 @@ import { processSocketWorkOrderData } from "../../screens/workflow/SocketWorkflo
 import { BACKEND_TO_UI, notesTagsTypes } from "../../utils/constants";
 import { EventRegister } from "react-native-event-listeners";
 import { fetchLabourTimeSheetFromdb, getStartedWorkflowsByWorkOrderId } from "../../services/StatusChangeService";
-import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
+import useLabourStore from "../../components/TopDetailLabour/LabourStore";
 
 
 export default function TopSocketSyncHandler({
@@ -19,7 +19,7 @@ export default function TopSocketSyncHandler({
     const { setWorkOrderList, expandedSteps,
         setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts,
       workorderAttachments, setWorkorderAttachments} = useTabData();
-      const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
+      const setCurrentWoStatus = useLabourStore(state => state.setCurrentWoStatus);
 
     // ------------- State -------------
 

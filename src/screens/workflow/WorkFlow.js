@@ -6,7 +6,8 @@ import {
   RefreshControl,
   SectionList,
   Pressable,
-  Platform
+  Platform,
+  Alert
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
@@ -40,6 +41,7 @@ import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -453,6 +455,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     }), [route?.params]);
 
     const SectionRenderHeader = useCallback(({ section }) => {
+      const {labourStatus} = useLabourStore.getState()
       return (
         <View key={section?.wf?.work_order_workflow_id}>
           <SectionHeaderItems
@@ -462,6 +465,13 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             navigation={navigation}
             assignmentId={assignmentId}
           />
+
+          {labourStatus == null && (
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={openAcknowledgeAlert}
+            />
+          )}
         </View>
       )
     }, []);

@@ -68,9 +68,9 @@ import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { isAudio, isImage, isPdf, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import DynamicTagRow from '../../../components/DynamicTagRow';
+import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 
 const EquipmentCard = ({ 
   item,
@@ -91,7 +91,7 @@ const EquipmentCard = ({
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(23, iconSize);
   const navigation = useNavigation();

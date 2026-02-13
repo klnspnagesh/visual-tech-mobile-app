@@ -20,7 +20,8 @@ import { useFontSize } from '../components/FontSizeContext';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
-import StatusComponent from '../components/molecules/StatusComponent';
+import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
+
 
 // --------------------------------------------------
 
@@ -204,7 +205,7 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
    {subscribedPackages?.hasVisualTechLabor && ( 
             <View style={styles.statusBox}>
-              <StatusComponent
+              <LabourStatusFilter
                 initialParams={route?.params}
                 navigation={navigation}
               />

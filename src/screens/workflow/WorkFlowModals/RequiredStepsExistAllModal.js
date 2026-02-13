@@ -31,21 +31,18 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 import { generateUUID } from '../../../services/uuidOperations';
 import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../services/StatusChangeService';
 import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
-import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
-import { point } from '@shopify/react-native-skia';
-import { SubNavigation } from '../../../navigation/SubNavigation';
-import Strings from '../../../utils/Strings';
+import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, isAllStepsChecked, nonRequiredCount, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, navigation, assignmentId }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
   const {woDetails,setWoDetails} = useTabData();
-  const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
+  const setCurrentWoStatus = useLabourStore(state => state.setCurrentWoStatus);
 
 
   const forciblyCompletesLocalAll = async () => {
-    const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
+    const setLoadingStatus = useLabourStore.getState().setLoadingStatus;
     setLoadingStatus(status)
     try{
     if (status == 'DONE') {

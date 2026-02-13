@@ -23,6 +23,7 @@ import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
 import { fetchIsStartedbyRefId } from '../../../../services/StatusChangeService';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 
 const SectionHeaderItems = ({
@@ -37,7 +38,7 @@ const SectionHeaderItems = ({
     ) : null;
     const { fontSize } = useFontSize();
     const { setWorkOrderList } = useTabData();
-    const statusData = useWorkflowUIStore(state => state.statusData);
+    const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
     );

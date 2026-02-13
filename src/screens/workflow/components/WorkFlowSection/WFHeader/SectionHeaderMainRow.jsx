@@ -18,7 +18,7 @@ import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEva
 import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
-import useWorkflowUIStore from '../../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../../components/TopDetailLabour/LabourStore';
 
 const SectionHeaderMainRow = ({
     section,
@@ -49,7 +49,7 @@ const SectionHeaderMainRow = ({
     const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
     const stepsById = useWorkflowDataStore(state => state.stepsById);
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
-    const statusData = useWorkflowUIStore(state => state.statusData);
+    const statusData = useLabourStore(state => state.statusData);
     
     const { analyzedData, pendingFormSteps } = useMemo(() => {
         const tree = stepsByWorkflowId?.[section?.work_order_workflow_id] || [];

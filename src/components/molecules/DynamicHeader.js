@@ -72,7 +72,7 @@ import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../TopDetailLabour/LabourStore';
 const DynamicHeader = ({
   route,
   navigation,
@@ -82,8 +82,8 @@ const DynamicHeader = ({
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const {woDetails,setWoDetails,showHideFields} = useTabData();
-  const setStatusData = useWorkflowUIStore(state => state.setStatusData);
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const setStatusData = useLabourStore(state => state.setStatusData);
+  const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
