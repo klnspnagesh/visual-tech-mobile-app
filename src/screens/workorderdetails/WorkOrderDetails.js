@@ -1027,6 +1027,14 @@ const CONTACT_SIZE = { avatar: 30 };
       to: NOTES,
       params: {
         sono: sono,
+        jobStatus: prevStatus,
+        custNo: custNo,
+        customerName: customerName,
+        action: Strings.WORKORDERNOTE,
+        navFalsey: true,
+        isDetailsNotes: true,
+        interface_number: route?.params?.interfacenumber ? route?.params?.interfacenumber : sono,
+        on_Press: Strings.WONOTES,
       },
       navigation: navigation,
     });
