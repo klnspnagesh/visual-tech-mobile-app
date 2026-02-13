@@ -3,13 +3,15 @@ import { create } from 'zustand';
 const useLabourStore = create(set => ({
 
   statusData: {},
+
   assignmentStatus: '',
   currentWoStatus: '',
   loadingStatus: '',
   labourStatus: {
-    currentLabourStatus : null,
-    isWfStarted: null
+    currentLabourStatus : 'Open',
+    isWfStarted: 1
   },
+
 
     setStatusData: (data) =>
         set({
@@ -28,10 +30,25 @@ const useLabourStore = create(set => ({
     }),
 
 
+    setLabourStatus: (updater) =>
+        set((state) => ({
+            labourStatus: {
+                ...state.labourStatus,
+                ...(typeof updater === 'function'
+                    ? updater(state.labourStatus)
+                    : updater),
+            },
+        })),
+
+
     clearLabourUI: () =>
     set({
       currentWoStatus: '',
       loadingStatus: '',
+      labourStatus: {
+        currentLabourStatus: null,
+        isWfStarted: null
+      }
     })
 }));
 

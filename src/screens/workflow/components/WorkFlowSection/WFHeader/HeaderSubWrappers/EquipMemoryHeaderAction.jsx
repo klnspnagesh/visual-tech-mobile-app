@@ -23,6 +23,7 @@ import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore
 import { generateUUID } from '../../../../../../services/uuidOperations';
 import {upsertTimeSheet } from '../../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
+import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
 
 
 const EquipMemoryHeaderAction = ({
@@ -42,8 +43,8 @@ const EquipMemoryHeaderAction = ({
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const { subscribedPackages } = UseAppContext();
     const iconSizeValue = increaseIconSize(22, iconSize);
-    const assignmentStatus = useWorkflowUIStore(state => state.assignmentStatus);
-    const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
+    const assignmentStatus = useLabourStore(state => state.assignmentStatus);
+    const setassignmentStatus = useLabourStore(state => state.setAssignmentStatus);
 
   const now = new Date();
     const getRoundedHHMM = (date) => {

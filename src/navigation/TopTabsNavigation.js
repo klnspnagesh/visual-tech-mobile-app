@@ -10,7 +10,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { WORK_ORDER_DETAILS } from '../utils/constants';
+import { BACKEND_TO_UI, WORK_ORDER_DETAILS } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -21,6 +21,8 @@ import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
+import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
+import useLabourStore from '../components/TopDetailLabour/LabourStore';
 
 
 // --------------------------------------------------
@@ -72,8 +74,21 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   // ---------- params sync ----------
   useEffect(() => {
-    setParams(route?.params?.params ?? route?.params);
-  }, [route?.params]);
+    if (route?.params?.params ?? route?.params) {
+       setParams(route?.params?.params ?? route?.params);
+      fetchTimeSheetData(route?.params?.params ?? route?.params);
+    }
+  }, [route]);
+
+  const fetchTimeSheetData = async (params) => {
+    const { setLabourStatus } = useLabourStore.getState();
+    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono, params?.assignmentId || params?.woObject?.assignmentId);
+
+    setLabourStatus({
+      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet?.status] || 'Open',
+      isWfStarted: dbLabourTimeSheet?.is_started_workflow || false
+    });
+  }
 
   // ---------- status handler ----------
   const WoStatusFun = useCallback((res) => {
@@ -203,14 +218,14 @@ const renderScene = useCallback(
             </View>
 
              {/* STATUS WITHOUT SHADOW */}
-   {subscribedPackages?.hasVisualTechLabor && ( 
-            <View style={styles.statusBox}>
-              <LabourStatusFilter
-                initialParams={route?.params}
-                navigation={navigation}
-              />
-            </View>
-   )}
+            {subscribedPackages?.hasVisualTechLabor && (
+              <View style={styles.statusBox}>
+                <LabourStatusFilter
+                  initialParams={params}
+                  navigation={navigation}
+                />
+              </View>
+            )}
           </View>
         )}
         style={{ backgroundColor: Colors.white }}

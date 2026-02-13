@@ -52,7 +52,7 @@ const StatusButton = memo(
         const iconName = ICONS[label];
         return (
             <TouchableOpacity
-                disabled={active || loading}
+                // disabled={active || loading}
                 style={[
                     styles.tab,
                     active && styles.activeTab,
@@ -89,80 +89,30 @@ const StatusButton = memo(
 
 
 function LabourStatusFilter({navigation,initialParams }) {
-    const currentWoStatus = useLabourStore(state => state.currentWoStatus);
-    const setCurrentWoStatus = useLabourStore(state => state.setCurrentWoStatus);
-    const [modalVisible, setModalVisible] = useState(false);
+    const labourStatus = useLabourStore(state => state.labourStatus);
+    const setLabourStatus = useLabourStore(state => state.setLabourStatus);
     // const [loadingStatus, setLoadingStatus] = useState("");
     const loadingStatus = useLabourStore(state => state.loadingStatus); 
     const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
     const setAssignmentStatus = useLabourStore(state => state.setAssignmentStatus);
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
-    // Stable navigation reference
-    const navigationRef = useRef(navigation);
-    navigationRef.current = navigation;
-
-
-    // Fetch DB status
-    const getAssignmentStatus = useCallback(async () => {
-        try {
-            const dbStatus = await fetchAssignmentStatusFromdb(initialParams?.sono);
-            const uiStatus =
-                BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
-            setCurrentWoStatus(uiStatus);
-        } catch (error) {
-        }
-    }, [initialParams?.sono]);
-
-
-
-
-    useEffect(() => {
-        grounsdTimeSheet();
-    }, [grounsdTimeSheet]);
-
-    const grounsdTimeSheet = useCallback(async () => {
-        try {
-            //  if (initialParams?.sono){await getAssignmentStatus()};
-
-            const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(initialParams?.sono, assignmentid);
-            if(Number(dbLabourTimeSheet?.[0]?.is_departed) == 1){
-                setCurrentWoStatus("Departure");
-                return;
-            }
-            setCurrentWoStatus(
-                dbLabourTimeSheet?.[0]
-                    ? BACKEND_TO_UI[
-                    (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
-                        ?.trim()
-                        ?.toUpperCase()
-                    ] || "To Do"
-                    : "To Do"
-            );
-
-        } catch (error) {
-        }
-    }, [initialParams?.sono])
 
 
     // Memoize visible list
-    const listToShow = useMemo(() => {
-        if (!currentWoStatus) return EMPTY;
+  const listToShow = useMemo(() => {
+    if (!labourStatus?.currentLabourStatus) return EMPTY;
 
-        if (currentWoStatus === "To Do") return STATUS_FLOW.NONE;
+    if (labourStatus?.currentLabourStatus === "Open") return STATUS_FLOW.NONE;
 
-        return STATUS_FLOW[currentWoStatus] || EMPTY;
-    }, [currentWoStatus]);
+    return STATUS_FLOW[labourStatus?.currentLabourStatus] || EMPTY;
+  }, [labourStatus?.currentLabourStatus]);
 
 
 
     // Handle status change
   const handleStatusChange = useCallback(
     async (uiStatus) => {
-      if (uiStatus === 'Work Order Status') {
-        setModalVisible(true);
-        return; 
-      }
 
       const sono = Number(initialParams?.sono);
       const rounded = getRoundedHHMM();
@@ -175,7 +125,7 @@ function LabourStatusFilter({navigation,initialParams }) {
             ? 'Travelling'
             : uiStatus;
 
-      setCurrentWoStatus(normalized);
+      setLabourStatus({ currentLabourStatus: normalized });
 
       const navToWorkFlow = () =>
         SubNavigation({
@@ -194,7 +144,7 @@ function LabourStatusFilter({navigation,initialParams }) {
             screen: WORK_FLOW,
             assignmentId: assignmentid,
           },
-          navigation: navigationRef.current,
+          navigation: navigation,
         });
 
       const doStatusChange = async (body, { setAssign = false } = {}) => {
@@ -325,10 +275,6 @@ function LabourStatusFilter({navigation,initialParams }) {
 
 
 
-    const handleNewStatusPush = () => {
-        setModalVisible(false)
-    }
-    
     return (
         <>
             <View style={styles.container}>
@@ -336,21 +282,12 @@ function LabourStatusFilter({navigation,initialParams }) {
                     <StatusButton
                         key={label}
                         label={label}
-                        active={label === currentWoStatus}
+                        active={label === labourStatus?.currentLabourStatus}
                         loading={loadingStatus === label}
                         onPress={() => handleStatusChange(label)}
                     />
                 ))}
             </View>
-
-            {modalVisible && <WoStatusUpdateModal
-                modalVisible={modalVisible}
-                handleModal={() => setModalVisible(false)}
-                navigation={navigation}
-                status={initialParams?.status}
-                sono={initialParams?.sono}
-                handleNewStatusPush={handleNewStatusPush}
-            />}
         </>
     );
 }
