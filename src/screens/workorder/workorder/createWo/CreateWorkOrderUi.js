@@ -2797,6 +2797,7 @@ const personIcon = () => {
                       placeholder={createworkorderUI_keys.Name_Placeholder}
                       value={workOrderData?.name}
                       editable={!Boolean(activeDropdownId)}
+                      maxLength={500}
                       label={
                         getFieldLabel(
                           ORIGINALWOMASTERFIELDS.WORKORDERNAME,
@@ -3394,6 +3395,7 @@ const personIcon = () => {
                     testID={WorkOrderTestIds.WoBillComment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
+                    maxLength={100}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(
@@ -3453,6 +3455,7 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
+                    maxLength={2000}
                     label={
                       getFieldLabel(
                         ORIGINALWOMASTERFIELDS.WODESCRIPTION,
