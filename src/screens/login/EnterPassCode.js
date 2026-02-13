@@ -41,7 +41,7 @@ import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { useAuthStore } from '../../store/globalStore';
+import { setToken } from '../../store/globalStore';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
@@ -55,7 +55,6 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
   const storedPackages = useFeatureFlags();
-  const {setToken} = useAuthStore();
 
   const [value, setValue] = useState('');
   const [attempts, setAttempts] = useState(0);
