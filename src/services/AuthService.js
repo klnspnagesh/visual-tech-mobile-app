@@ -37,8 +37,11 @@ import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { useAuthStore } from '../store/globalStore';
+import { setAuthToken } from '../screens/login/pinStore';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
+  const {setToken} = useAuthStore.getState();
   const network = await InternetConnectionCheck();
   let loginData = {
     username: username,
@@ -97,6 +100,8 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
               resJson?.data?.technician_name,
               EMP_NAME,
             );
+            setToken(resJson?.data.token);
+            setAuthToken(resJson?.data?.token)
             await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
             await saveUserInLocalStorageAsync(
               resJson?.data?.contact_number,
