@@ -1,5 +1,7 @@
-import { StyleSheet, Text, View, TextInput, Alert, Pressable } from 'react-native'
+import { StyleSheet, Text, View, TextInput, Alert, Pressable, TouchableWithoutFeedback } from 'react-native'
 import React, { forwardRef } from 'react'
+import Colors from '../utils/Colors';
+import { FontsFamily, FontsValues } from '../utils/Values';
 const CustomTextInputField = forwardRef((
     {
         placeholder,
@@ -10,47 +12,74 @@ const CustomTextInputField = forwardRef((
         errorMessage = "",
         multiline = true,
         editable = true,
-        leftIconRequire = false,
+        rightIconRequire = false,
         LogoComponent,
+        label,
+        maxLength,
+        keyboardType = 'default',
+        errorBorder,
+        preferancesVisibilty = true,
+        testID,
+        isDisabled = false,
+        onLayout,
     }, ref) => {
-        const handlePress = () => {
-    if (ref?.current) {
-      ref.current.focus(); // focus the TextInput
+    if (!preferancesVisibilty) {
+        return null
     }
-  }
+    const handlePress = () => {
+        if (ref?.current) {
+            ref.current.focus(); // focus the TextInput
+        }
+    }
     return (
-        <View style={{}}>
-            <Text>Test Name: {required && <Text style={{ color: "#f00" }}>*</Text>}</Text>
-            <Pressable style={{ flexDirection: "row", borderColor: error ? "#f00" : '#ccc', borderWidth: 1, borderRadius: 8 }}
-            onPress={handlePress}
-            >
-                <View style={{ padding: 4 }}>
+        <View
+            onLayout={onLayout}
+            style={{}}
+            pointerEvents={isDisabled ? 'none' : 'auto'}
+        >
+            <Text style={styles.labelText}>{label}: {required && <Text style={{ color: "#f00" }}>*</Text>}</Text>
+            {/* <TouchableWithoutFeedback onPress={handlePress}> */}
+            <View style={{
+                flexDirection: "row",
+                borderColor: errorBorder ? "#f00" : '#ccc',
+                borderWidth: 1,
+                borderRadius: 8,
+                backgroundColor: isDisabled ? Colors.gray5 : ''
+            }}>
+                <View style={{ flex: 1 }}>
                     <TextInput
-                        on
                         ref={ref}
                         multiline={multiline}
                         value={value}
                         placeholder={placeholder}
                         onChangeText={onChangeText}
                         style={{
-                            textAlignVertical: 'top',
-                            paddingRight: 20,
+                            // textAlignVertical: 'top',
+                            paddingLeft: 8,
 
                         }}
                         editable={editable}
+                        placeholderTextColor={Colors.black}
+                        maxLength={maxLength}
+                        returnKeyType='done'
+                        keyboardType={keyboardType}
+                        testID={testID}
                     />
                 </View>
-                {leftIconRequire && LogoComponent &&
+                {rightIconRequire && LogoComponent &&
                     <View style={{
-                        position: 'absolute',
-                        right: 4,
-                        top: 2,
+                        alignSelf: 'center',
+                        marginRight: 12,
+                        // position: 'absolute',
+                        // right: 4,
+                        // top: 4,
                     }}>
                         <LogoComponent />
                     </View>
                 }
-            </Pressable>
-            {error && <Text style={{ color: "#f00", fontSize: 12 }}>{errorMessage}</Text>}
+            </View>
+            {/* </TouchableWithoutFeedback> */}
+            {/* {error && <Text style={{ color: "#f00", fontSize: 12 }}>{errorMessage}</Text>} */}
         </View>
     )
 })
@@ -58,4 +87,13 @@ const CustomTextInputField = forwardRef((
 
 export default CustomTextInputField;
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+    labelText: {
+        fontFamily: FontsFamily.SOFIAPRO,
+        letterSpacing: 0.5,
+        color: Colors.black,
+        fontSize: FontsValues.SEMIMEDIUM,
+        marginVertical: 4,
+        // paddingHorizontal: 8,
+    },
+})

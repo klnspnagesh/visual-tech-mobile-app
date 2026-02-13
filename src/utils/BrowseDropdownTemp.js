@@ -52,7 +52,7 @@ const BrowseDropdown = forwardRef(
       <CustomSearchDropdown
         ref={ref}
         heightHandlerValues={heightHandlerValues}
-        isLabelRequired={false}
+        isLabelRequired={true}
         data={dropdownData}
         dropDownLabel={browseData?.name}
         dropdownIdLabel={'field_id'}

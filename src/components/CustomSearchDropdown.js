@@ -62,9 +62,14 @@ const CustomSearchDropdown = forwardRef(
       getModelOnSearch,
       isApiSearch,
       shouldLoadAtEnd,
+      preferancesVisibilty = true,
+      fieldError,
     },
     ref,
   ) => {
+    if(!preferancesVisibilty){
+      return null;
+    }
     const { fontSize, iconSize } = useFontSize();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
@@ -170,7 +175,7 @@ const CustomSearchDropdown = forwardRef(
       <View
         style={[
           styles.container(dropdownMargin),
-          !isLabelRequired && { width: '100%', alignSelf: 'center' },
+          // isLabelRequired && { width: '100%', alignSelf: 'center' },
           handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
         pointerEvents={isDisabled ? 'none' : 'auto'}
@@ -261,6 +266,12 @@ const CustomSearchDropdown = forwardRef(
             />
           </View>
         )}
+
+        {!!fieldError?.trim() && (
+          <View style={styles.scanEquipErrorView}>
+            <Text style={styles.errorTextColor}>{fieldError}</Text>
+          </View>
+        )}
       </View>
     );
   },
@@ -270,7 +281,7 @@ export default CustomSearchDropdown;
 
 const styles = StyleSheet.create({
   container: (margin = 8) => ({
-    marginHorizontal: margin,
+    // marginHorizontal: margin,
     marginTop: 4,
   }),
   dropdownLabelStyle: fontSize => ({
@@ -288,7 +299,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
-    height:36,
+    // height:36,
     paddingHorizontal: 4,
     backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
@@ -322,9 +333,9 @@ const styles = StyleSheet.create({
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
-      position: 'absolute',
-      top: openAbove ? 'auto' : '100%',
-      bottom: openAbove ? '100%' : 'auto',
+      // position: 'absolute',
+      // top: openAbove ? 'auto' : '100%',
+      // bottom: openAbove ? '100%' : 'auto',
       overflow: 'scroll',
       left: 0,
       right: 0,
@@ -382,4 +393,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 5,
   },
+  scanEquipErrorView: {
+    alignItems: 'flex-start',
+    marginLeft: 4,
+  },
+  errorTextColor: {
+    color: 'red',
+  }
 });
