@@ -1937,7 +1937,8 @@ const handleDropdownOpen = (label, ref) => {
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
     //   // Now scroll to input
-    //   shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
+    //   shouldOpenAbove ? setDropdownScrollDisable(true) : 
+    scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -2570,14 +2571,26 @@ const personIcon = () => {
           }
         }}
         browseData={item}
-        validationError={
-          dynamicFieldErrors[item.field_id]
-        }
+        validationError={hasError}
         onChangeTextUpdate={handleChangeText}
         activeDropdownId={activeDropdownId}
         setActiveDropdownId={setActiveDropdownId}
         openAbove={openAboveMap[item?.name]}
         heightHandlerValues={heightHandlerValues}
+        onDropDownActive={bool => {
+
+          setDropdownZIndex(bool);
+          if (!bool) {
+            setDropdownScrollDisable(Boolean(bool))
+          }
+          handleBgColorForDropDown(bool);
+          handleAdditDropdownOpen(
+            bool,
+            dropdownRefs.additionalField.current.get(
+              item?.field_id,
+            ),
+          );
+        }}
         isDisabled={isDisabled}
         setdataChanged={setdataChanged}
       />
