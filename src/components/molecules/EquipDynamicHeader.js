@@ -418,7 +418,8 @@ const EquipDynamicHeader = ({
               }}>
               <View>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                  {route?.params?.equipmentName && route.params.equipmentName}
+                   {route?.params?.equipObj?.note}
+
                 </Text>
               </View>
               <View style={{marginTop: 1}}>

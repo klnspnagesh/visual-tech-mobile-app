@@ -1,9 +1,8 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  Dimensions,
   Pressable,
   Image,
 } from 'react-native';
@@ -12,6 +11,7 @@ import {FontsFamily,} from '../../utils/Values';
 import CartItemCounter from '../../components/CartItemCounter';
 import BarCodeIcon from '../../assets/Images/Qr_code.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { partsCostMethod } from '../../utils/constants';
 
 
 const PartsCatalogCard = ({
@@ -28,26 +28,16 @@ const PartsCatalogCard = ({
   onDeletePress,
   navigateToPartsDetails,
   onToggleSerialParts,
-  toggleSerialsParts
+  toggleSerialsParts,
+  disbleToggleSerialParts
 }) => {
-  const { width } = Dimensions.get('window');
-
-  const isSmallScreen = width < 375;
-
-  const sizes = useMemo(
-    () => ({
-      font: isSmallScreen ? 14 : 15,
-      title: isSmallScreen ? 18 : 18,
-    }),
-    [isSmallScreen]
-  );
 
   const itemType = product?.part_number;
   const category = product?.description;
   const netPrice = product?.net_price ?? product?.unit_price ?? 0;
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
-
+  const isCostMethod = partsCostMethod.includes(product?.cost_method)
 
 
   const price =
@@ -58,9 +48,9 @@ const PartsCatalogCard = ({
   return (
     <Pressable
        onPress={onToggleSerialParts}
-       disabled={String(product?.cost_method) !== "4"}
+       disabled={!isCostMethod || disbleToggleSerialParts}
       activeOpacity={0.9}
-      style={styles.card(product?.cost_method != "4" || !toggleSerialsParts)}
+      style={styles.card(!isCostMethod || !toggleSerialsParts)}
     >
    
 
@@ -85,24 +75,24 @@ const PartsCatalogCard = ({
           <View style={styles.imageContainer}>
             <Image
               source={partslogo}
-              style={{ height: 80, width: 90 }}
+              style={{ height: 64, width: 64 }}
               resizeMode="contain"
             />
           </View>
 
           <View style={styles.content}>
-            <Text style={[styles.title, { fontSize: sizes.title }]}>
+            <Text style={styles.title}>
               {category}
             </Text>
 
             {manufactureCode && (
-              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              <Text style={styles.subtitle}>
                 Manufacture # : {manufactureCode}
               </Text>
             )}
 
             {itemType && (
-              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              <Text style={styles.subtitle}>
                 Part # : {itemType}
               </Text>
             )}
@@ -117,16 +107,16 @@ const PartsCatalogCard = ({
             </View>
 
             {screenName === 'Registry' ? (
-              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              <Text style={styles.subtitle}>
                 Ext. Price : ${price?.toFixed(2)}
               </Text>
             ) : (
-              <Text style={[styles.subtitle, { fontSize: sizes.font - 2 }]}>
+              <Text style={styles.subtitle}>
                 Warehouse : {wareHouseCode}
               </Text>
             )}
 
-            <Text style={[styles.stock, { fontSize: sizes.font }]}>
+            <Text style={styles.stock}>
               {stock} in Stock
             </Text>
 
@@ -139,7 +129,7 @@ const PartsCatalogCard = ({
                 handleManualChange={handleManualChange}
                 item={product}
                 value={value}
-                disable={String(product?.cost_method) === "4"}
+                disable={isCostMethod}
               />
 
               
@@ -148,7 +138,7 @@ const PartsCatalogCard = ({
          
 
             </View>
-        {product?.cost_method === "4" && product?.data?.length === 0 ? (
+        {isCostMethod && product?.data?.length === 0 ? (
       <Text>No serial parts to add</Text>
     ) : null}
           </View>
@@ -192,15 +182,18 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
-    width:'70%'
+    width:'70%',
+    fontSize:14,
   },
   subtitle: {
     color: '#666',
+    fontSize: 12,
   },
   stock: {
     color: Colors.DEFAULTGREEN,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginTop: 4,
+    fontSize: 12,
   },
   floatingContainer: {
     position: 'absolute',
