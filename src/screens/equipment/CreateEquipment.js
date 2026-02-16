@@ -438,6 +438,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
   const HandleCloseErrorModal = () => {
     setErrorModal(false);
     setModalErrors([]);
+    Keyboard.dismiss();
   };
   return (
 

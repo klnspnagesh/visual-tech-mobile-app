@@ -109,6 +109,7 @@ import CustomIcon from '../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
+import CustomTextInputField from '../../components/CustomTextInputField';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,
@@ -1073,9 +1074,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const labelStyle = hasWorkOrderId
     ? styles.labeltxt(isAttached, fontSize)
     : styles.selectedopts(fontSize);
-  const inputNoteStyle = hasWorkOrderId
-    ? styles.previousSelecetedInputBlur
-    : styles.inputNoteNoblur;
 
   return (
     <Pressable
@@ -1101,8 +1099,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           </Text>
           </View>
         </View>
-        <View style={inputNoteStyle}>
-          <TextInput
+        <View style={styles.inputNoteNoblur}>
+          <CustomTextInputField 
+           multiline={true}
+            placeholder={item?.note ? item?.note : 'Input Note'}
+            placeholderTextColor={!hasWorkOrderId ? Colors.TXTINPT : undefined}
+            value={item?.note}
+            onChangeText={onNoteChange}
+            onFocus={()=> isAnyInputFocused.current = true}
+          />
+          {/* <TextInput
             style={{
               marginLeft: 16,
               marginRight: 10,
@@ -1123,7 +1129,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             value={item?.note}
             onChangeText={onNoteChange}
             onFocus={()=> isAnyInputFocused.current = true}
-          />
+          /> */}
         </View>
       </View>
     </Pressable>

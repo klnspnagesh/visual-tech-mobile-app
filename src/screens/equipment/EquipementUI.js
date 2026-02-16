@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
   Platform,
   Pressable,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -84,6 +85,9 @@ import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { uploadDataplate } from '../../services/AIServices';
+import CustomTextInputField from '../../components/CustomTextInputField';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useAuthStore } from '../../store/globalStore';
 
 const EquipementUI = ({
   data,
@@ -175,7 +179,7 @@ const EquipementUI = ({
   const [shouldLoadAtEnd, setShouldLoadAtEnd] = useState(true);
 
   const uuid = Uuid();
-
+  const equipmentPreferences = useAuthStore.getState().preferences.equipment;
   const statusArray = [
     { status: 'Active', statusId: 1 },
     { status: 'Inactive', statusId: 0 },
@@ -355,9 +359,11 @@ const EquipementUI = ({
       const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({ spaceAbove, spaceBelow });
-      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       setDropdownScrollDisable(true)
-      // shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
+      // Alert.alert("sdsds", JSON.stringify(shouldOpenAbove))
+      // shouldOpenAbove ? setDropdownScrollDisable(true) :
+       scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -499,104 +505,102 @@ const EquipementUI = ({
     setShowHideFields,
     setAdditionalFields,
     data,
-    getData,
   ) => {
     try {
-      const response = await getDynamicPreferences(PREFERENCES.Equipment);
-      const raw = response?.[0]?.equipment_preferences;
+      if (!equipmentPreferences?.length) return;
 
-      if (!raw) {
-        console.warn('No preferences found for equipment.');
-        return;
+      const originalFields = [];
+      const additionalFields = [];
+      const fieldMap = {};
+
+      // 🔥 Single loop split + map build
+      for (const pref of equipmentPreferences) {
+        if (pref?.additional) {
+          additionalFields.push({
+              ...pref,
+              value: pref.default_value ?? '',
+            });
+        } else {
+          originalFields.push(pref);
+          fieldMap[pref?.master_field] = pref;
+        }
       }
-
-      let parsed;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (err) {
-        console.error('Failed to parse equipment_preferences JSON:', err);
-        return;
-      }
-
-      const originalFields = parsed.filter(item => !item?.additional);
-      const additionalFields = parsed.filter(item => item?.additional);
-
+      // Show original fields immediately
       setShowHideFields(originalFields);
 
+      // =====================
+      // EDIT MODE
+      // =====================
       if (type === 'Edit') {
-        if (Object.keys(data?.equipObj || {})?.length > 0) {
-          const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(data?.equipObj?.equipment_type);
-          const mappedFields = additionalfields.map(item => {
-            const key = item?.master_field;
-            const value = data?.equipObj?.[key] ?? '';
-            return { ...item, value };
-          });
+        if (data?.equipObj && Object.keys(data.equipObj).length > 0) {
+          const additionalfields =
+            await getEquipmentAddPreferencesBasedOnEquipType(
+              data?.equipObj?.equipment_type
+            );
+
+          const mappedFields = additionalfields.map(item => ({
+            ...item,
+            value: data?.equipObj?.[item?.master_field] ?? '',
+          }));
+
           setAdditionalFields(mappedFields);
         } else {
           setAdditionalFields(additionalFields);
         }
+        return; // stop here for edit
       }
 
+      // =====================
+      // ADD MODE
+      // =====================
       if (type === 'Add') {
-        setEquipLoc(
-          originalFields?.find(
-            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
-          )?.default_value || '',
-        );
-        setEquipSeqNo(
-          originalFields?.find(
-            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-          )?.default_value || '',
-        );
-        setEquipNote(
-          originalFields?.find(
-            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-          )?.default_value || '',
-        );
-        const equipmentTypeValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-        )?.default_value;
-        const manufacturerValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-        )?.default_value;
+        const presentDate = moment().format('YYYY-MM-DD');
+
+        const getDefault = key =>
+          fieldMap[key]?.default_value || '';
+
+        // 🔥 No more .find()
+        setEquipLoc(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION));
+        setEquipSeqNo(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL));
+        setEquipNote(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTNOTE));
+
+        const equipmentTypeValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
+
+        const manufacturerValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
+
         const matchedEquipType =
           equipement_type?.find(
             it =>
               it?.equipment_code?.toLowerCase() ===
-              equipmentTypeValue?.toLowerCase(),
+              equipmentTypeValue?.toLowerCase()
           ) ?? {};
+
         const matchedManType =
           manufacture_type?.find(
             it =>
               it?.manufacturer_code?.toLowerCase() ===
-              manufacturerValue?.toLowerCase(),
+              manufacturerValue?.toLowerCase()
           ) ?? {};
+
         setEquipType(matchedEquipType);
         setManfactureID(matchedManType);
-        const installDateValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-        )?.default_value;
-        const warrantyDateValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-        )?.default_value;
-        const presentDate = moment().format('YYYY-MM-DD');
-        if (installDateValue?.trim() !== '') {
-          handleDateConfirm(installDateValue);
-        } else {
-          setInstallDate(presentDate);
-        }
-        if (warrantyDateValue?.trim() !== '') {
-          handleDateConfirmWarranty(warrantyDateValue);
-        } else {
-          setWarrantyDate('');
-        }
 
-        setAdditionalFields(
-          additionalFields?.map(item => ({
-            ...item,
-            value: item?.default_value || '',
-          })),
+        const installDateValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE);
+
+        const warrantyDateValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE);
+
+        setInstallDate(
+          installDateValue?.trim() ? installDateValue : presentDate
         );
+
+        setWarrantyDate(
+          warrantyDateValue?.trim() ? warrantyDateValue : ''
+        );
+        setAdditionalFields(additionalFields);
       }
     } catch (err) {
       console.error('Error while fetching preferences:', err);
@@ -782,164 +786,129 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     return dateStr;
   };
   const renderItemFun = (item, index) => {
+    const isDate = item?.control_type === 'Date';
+    const isBrowseAdditional =
+      item?.additional === true && item?.control_type === 'Browse';
+
+    const isDisabled = handleDisabledAdditionalField(item);
+    const hasError = emptyRequiredFields?.includes(item?.field_id);
+
+    const isDropdownActive = item?.name === activeDropdownId;
+
+    const placeholderMap = {
+      Numeric: 'Enter Numeric Value',
+      integer: 'Enter Numbers',
+      Character: 'Enter Text',
+      Date: 'Select Date',
+    };
+
+    const keyboardMap = {
+      Numeric: 'numeric',
+      integer: 'phone-pad',
+    };
+
+    const placeholder =
+      placeholderMap[item?.control_type] || 'Enter Value';
+
+    const keyboardType =
+      keyboardMap[item?.control_type] || 'default';
+
+    const multiline = item?.control_type !== 'Numeric';
+
+    const renderBrowse = () => (
+      <BrowseDropdown
+        ref={el => {
+          if (el) {
+            dropdownRefs.additionalField.current.set(
+              item?.field_id,
+              el,
+            );
+          }
+        }}
+        browseData={item}
+        validationError={hasError}
+        onChangeTextUpdate={onChangeTextHandler}
+        activeDropdownId={activeDropdownId}
+        setActiveDropdownId={setActiveDropdownId}
+        openAbove={openAboveMap[item?.name]}
+        heightHandlerValues={heightHandlerValues}
+        onDropDownActive={bool => {
+
+          setDropdownZIndex(bool);
+          if (!bool) {
+            setDropdownScrollDisable(Boolean(bool))
+          }
+          handleBgColorForDropDown(bool);
+          handleAdditDropdownOpen(
+            bool,
+            dropdownRefs.additionalField.current.get(
+              item?.field_id,
+            ),
+          );
+        }}
+        isDisabled={isDisabled}
+        setdataChanged={setHasEdited}
+      />
+    );
+
+    const renderTextInput = () => (
+      <CustomTextInputField
+        placeholder={placeholder}
+        value={item?.value}
+        editable={!Boolean(activeDropdownId)}
+        label={item?.name}
+        required={item?.required}
+        errorBorder={hasError}
+        onChangeText={text => onChangeTextHandler(text, item)}
+        multiline={multiline}
+        keyboardType={keyboardType}
+        isDisabled={isDisabled}
+      />
+    );
+
+    const renderDate = () => (
+      <Pressable
+        onPress={() => {
+          showDatePicker(index, item.field_id, item);
+          Keyboard.dismiss();
+        }}
+        disabled={Boolean(activeDropdownId)}
+      >
+        <CustomTextInputField
+          testID="addFieldsEqpDate"
+          placeholder="Select Date"
+          value={formatViewDate(item?.value)}
+          editable={false}
+          label={item?.name}
+          required={item?.required}
+          errorBorder={hasError}
+          rightIconRequire
+          LogoComponent={dateIcon}
+          isDisabled={isDisabled}
+        />
+      </Pressable>
+    );
+
     return (
       <View
-        key={index + 'aa'}
+        key={`${index}aa`}
         style={[
           Platform.OS === 'ios' && {
-            zIndex: item?.name === activeDropdownId ? 999 : 0,
+            zIndex: isDropdownActive ? 999 : 0,
           },
         ]}
-        pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
+        pointerEvents={isDisabled ? 'none' : 'auto'}
       >
         <View
           ref={ref => {
             fieldRefs.current[item?.name] = ref;
           }}
-          style={styles.addItemViewStyle}>
-          <View
-            style={{
-              flexDirection: 'row',
-              paddingLeft: 10,
-              justifyContent: 'space-between',
-              flex: 1,
-            }}>
-            <Text
-              style={{
-                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                color: Colors.black,
-              }}>
-              {item?.name}
-            </Text>
-          </View>
-
-          <Text>
-            : {!item?.required && '   '}
-            {item?.required && <Text style={{ color: 'red' }}> *</Text>}
-          </Text>
-
-
-          {item.control_type !== 'Date' ? (
-            item?.additional === true && item?.control_type === 'Browse' ? (
-              <View
-                style={{
-                  marginLeft: 10,
-                  marginTop: -6,
-                  width: '65%',
-                }}>
-                <BrowseDropdown
-                  ref={el => {
-                    if (el)
-                      dropdownRefs.additionalField.current.set(
-                        item?.field_id,
-                        el,
-                      );
-                  }}
-                  browseData={item}
-                  validationError={emptyRequiredFields?.includes(
-                    item?.field_id,
-                  )}
-                  onChangeTextUpdate={onChangeTextHandler}
-                  activeDropdownId={activeDropdownId}
-                  setActiveDropdownId={setActiveDropdownId}
-                  openAbove={openAboveMap[item?.name]}
-                  heightHandlerValues={heightHandlerValues}
-                  onDropDownActive={bool => {
-                    setDropdownZIndex(bool);
-                    if (!bool) {
-                      setDropdownScrollDisable(Boolean(bool))
-                    }
-                    handleBgColorForDropDown(bool);
-                    handleAdditDropdownOpen(
-                      bool,
-                      dropdownRefs.additionalField.current.get(
-                        item?.field_id,
-                      ),
-                    );
-                  }}
-                  isDisabled={handleDisabledAdditionalField(item)}
-                  setdataChanged={setHasEdited}
-                />
-              </View>
-            ) : (
-              <TextInput
-                style={[
-                  styles.addInputStyle(
-                    emptyRequiredFields,
-                    item?.field_id,
-                    fontSize,
-                  ),
-                  { paddingTop: 8 },
-                  styles.fieldDisable(handleDisabledAdditionalField(item))
-                ]}
-                multiline={item.control_type === 'Numeric'
-                  ? false : true}
-                paddingVertical={6}
-                editable={!Boolean(activeDropdownId)}
-                returnKeyType='done'
-                textAlign="left"
-                textAlignVertical="top"
-                placeholder={
-                  item.control_type === 'Numeric'
-                    ? 'Enter Numeric Value'
-                    : item.control_type === 'integer'
-                      ? 'Enter Numbers'
-                      : item.control_type === 'Character'
-                        ? 'Enter Text'
-                        : item.control_type === 'Date'
-                          ? 'Select Date'
-                          : 'Enter Value'
-                }
-                placeholderTextColor={Colors.black}
-                keyboardType={
-                  item.control_type === 'Numeric'
-                    ? 'numeric'
-                    : item.control_type === 'integer'
-                      ? 'phone-pad'
-                      : 'default'
-                }
-                value={item?.value}
-                onChangeText={text => onChangeTextHandler(text, item)}
-              />
-            )
-          ) : (
-            <Pressable
-              testID='addFieldsEqpDate'
-              onPress={() => {
-                showDatePicker(index, item.field_id, item);
-                Keyboard.dismiss();
-              }}
-              disabled={Boolean(activeDropdownId)}
-              style={[styles.addInputdateStyle(
-                emptyRequiredFields,
-                item?.field_id,
-                fontSize,
-              ),
-              styles.fieldDisable(handleDisabledAdditionalField(item))
-              ]}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  height: 'auto',
-                  marginTop: 5,
-                }}>
-                <Icon
-                  name="calendar"
-                  size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
-                  color="gray"
-                />
-                <Text
-                  style={{
-                    marginRight: 8,
-                    color: Colors.black,
-                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                  }}>
-                  {' '}
-                  {formatViewDate(item?.value)}
-                </Text>
-              </View>
-            </Pressable>
-          )}
+        >
+          {isDate
+            ? renderDate()
+            : isBrowseAdditional
+              ? renderBrowse()
+              : renderTextInput()}
         </View>
       </View>
     );
@@ -1879,20 +1848,34 @@ const dropdownErrorModalScroll = (fieldRef) => {
       setManfactureID({});
     }
   }
+
+  const dateIcon = () => {
+    return (
+        <Icon
+          name={'calendar'}
+          size={increaseIconSize(
+            IconSizes.LITTLESMALL,
+            iconSize,
+          )}
+          color={'gray'}
+        />
+    )
+  }
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? "padding" : 'height'}
-      keyboardVerticalOffset={0}
+    <KeyboardAwareScrollView
+      keyboardShouldPersistTaps={'handled'}
+      enableOnAndroid={true}
+      extraHeight={150}
+      scrollEnabled={!dropdownScrollDisable}
+      nestedScrollEnabled={!dropdownScrollDisable}
+      ref={scrollRef}
     >
-      <View style={EquipmentInfoStyles.container}>
-        <ScrollView
-          scrollEnabled={!dropdownScrollDisable}
-          automaticallyAdjustKeyboardInsets={true}
-          keyboardShouldPersistTaps={'handled'}
-          nestedScrollEnabled={!dropdownScrollDisable}
-          contentContainerStyle={{ flexGrow: 1 }}
-          ref={scrollRef}>
-          <View style={{ width: '98%', alignSelf: 'center' }} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
+      <TouchableWithoutFeedback
+      onPress={Keyboard.dismiss}
+      accessible={false}
+    >
+      <View style={styles.afterKeybordAvaidView}>
+          <View style={styles.marginView} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <Pressable
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
@@ -1901,657 +1884,335 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 <Text style={styles.addTextStyles(fontSize)}>Info</Text>
               </View>
             </Pressable>
-            {InfoViewExpanded === true && (
+            {InfoViewExpanded && (
               <View
                 style={[
-                  Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999 },
+                  Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999},
                 ]}>
 
-                {/*............. MODEL NUMBER.......... */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
-                 
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.model}
-                      data={equipModels}
-                      dropDownLabel={getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                          equipementUI_keys.Model_Number,
-                        )}
-                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMODAL}
-                      dropdownIdLabel={'model'}
-                      dropdownNameLabel={'model'}
-                      isHighlight={highlightedFields.includes(
-                        equipementUI_keys.Model_Number,
-                      )}
-                      isRequired={isFieldRequired(
-                        ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                      )}
-                      value={
-                        modelNumber?.['model']
-                      }
-                      placeholder={equipementUI_keys.ModelNumber_Placeholder}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      openAbove={
-                        openAboveMap[equipementUI_keys.Model_Number]
-                      } // Pass it in
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) {
-                          setDropdownScrollDisable(Boolean(label))
-                        }
-                        handleDropdownOpen(label, dropdownRefs.model);
-                      }}
-                      dropdownMargin={4}
-                      onItemSelect={item => OnModelItemSelect(item)}
-                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
-                      PaginationHanlder={PaginationHanlder}
-                      getModelOnSearch={getModelOnSearch}
-                      isApiSearch={true}
-                      shouldLoadAtEnd={shouldLoadAtEnd}
-                    />
+              {/*............. MODEL NUMBER.......... */}
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.model}
+                data={equipModels}
+                dropDownLabel={getFieldName(
+                  ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                  equipementUI_keys.Model_Number,
                 )}
-                {!!scanEquipErrors?.model?.trim() && (
-                  <View style={styles.scanEquipErrorView}>
-                    <Text style={styles.errorTextColor}>{scanEquipErrors.model}</Text>
-                  </View>
+                dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMODAL}
+                dropdownIdLabel={'model'}
+                dropdownNameLabel={'model'}
+                isHighlight={highlightedFields.includes(
+                  equipementUI_keys.Model_Number,
                 )}
-                    {/* ....................serial.................. */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                          equipementUI_keys.Serial_Number,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View
-                      style={EquipmentUiStyles.EquipView(orientation)}
-                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) ? 'none' : 'auto'}
-                    >
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                            equipementUI_keys.Serial_Number,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-                      <View
-                        style={[EquipmentUiStyles.custserialnameInputView(
-                          highlightedFields,
-                          equipementUI_keys.Serial_Number,
-                          serial,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL))
-                        ]}>
-                        <View style={EquipmentUiStyles.textinputIcon}>
-                          <TextInput
-                          testID={EquipmentTestIds.equipSerial}
-                            editable={!Boolean(activeDropdownId)}
-                            style={[
-                              EquipmentUiStyles.eqptIdView(fontSize),
-                              { height: equipmentSerialHeights },
-                              {
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALL,
-                                  fontSize,
-                                ),
-                                color: Colors.black,
-                                // paddingVertical: 0,
-                              },
-                            ]}
-                            multiline={true}
-                            maxLength={50}
-                            placeholder={
-                              equipementUI_keys.SerialNumber_Placeholder
-                            }
-                            placeholderTextColor={Colors.black}
-                            value={serial || String(equipSeqNo)}
-                            onChangeText={handleSerialNumberChange}
-                            onContentSizeChange={e => {
-                              if (equipSeqNo?.length > 50) {
-                                setEquipmentSerialHeights(
-                                  0 + e.nativeEvent.contentSize.height,
-                                );
-                              } else {
-                                setEquipmentSerialHeights(36);
-                              }
-                            }}
-                          />
-                        </View>
-                      </View>
-                    </View>
-                  </View>
+                isRequired={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
                 )}
+                value={
+                  modelNumber?.['model']
+                }
+                placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
+                openAbove={
+                  openAboveMap[equipementUI_keys.Model_Number]
+                } // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  if (!label) {
+                    setDropdownScrollDisable(Boolean(label))
+                  }
+                  handleDropdownOpen(label, dropdownRefs.model);
+                }}
+                dropdownMargin={4}
+                onItemSelect={item => OnModelItemSelect(item)}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
+                PaginationHanlder={PaginationHanlder}
+                getModelOnSearch={getModelOnSearch}
+                isApiSearch={true}
+                shouldLoadAtEnd={shouldLoadAtEnd}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
+                fieldError={scanEquipErrors?.model}
+              />
 
-                   {/*............. MANUFACTURER.......... */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.manufacturer}
-                      data={manfArr}
-                      getAllListInsideDropdown={getAllListInsideDropdown}
-                      totalList={backupManfacturerArr}
-                      isTotalListFilter={true}
-                      dropDownLabel={getFieldName(
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                        equipementUI_keys.Equipment_Manufacturer,
-                      )}
-                      dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
-                      dropdownIdLabel={'manufacturer_id'}
-                      dropdownNameLabel={
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
-                      }
-                      isHighlight={highlightedFields.includes(
-                        equipementUI_keys.Equipment_Manufacturer,
-                      )}
-                      isRequired={isFieldRequired(
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                      )}
-                      value={
-                        manufactureID?.[
-                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
-                        ]
-                      }
-                      placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      openAbove={
-                        openAboveMap[equipementUI_keys.Equipment_Manufacturer]
-                      } // Pass it in
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) {
-                          setDropdownScrollDisable(Boolean(label))
-                        }
-                        handleDropdownOpen(label, dropdownRefs.manufacturer);
-                      }}
-                      dropdownMargin={4}
-                      onItemSelect={item => {
-                        setHasEdited(true);
-                        const higlitField = highlightedFields.filter(
-                          value =>
-                            value !== equipementUI_keys.Equipment_Manufacturer,
-                        );
-                        setHighlightedFields(higlitField);
-                        setManfactureID(item);
-                        onSelectEquipTypeOrManufacturer(item,ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
-                      }}
-                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
-                    />
+              {/* EQUIPMENT TYPE DROPDOWN */}
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.equipmentType}
+                data={equipTypeArr}
+                getAllListInsideDropdown={getAllListInsideDropdown}
+                totalList={backupEquipTypeArr}
+                isTotalListFilter={true}
+                dropDownLabel={getFieldName(
+                  ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                  equipementUI_keys.Equipment_Type,
                 )}
-                {!!scanEquipErrors?.manufacturer?.trim() && (
-                  <View style={styles.scanEquipErrorView}>
-                    <Text style={styles.errorTextColor}>{scanEquipErrors.manufacturer}</Text>
-                  </View>
+                dropDownDescription={equipementUI_keys.Equipment_Type_Description}
+                dropdownIdLabel={'equipment_type_id'}
+                dropdownNameLabel={'equipment_code'}
+                isHighlight={
+                  (highlightedFields.includes(
+                    equipementUI_keys.Equipment_Type,
+                  ) ||
+                    highlightedFields.includes(
+                      equipementUI_keys.EquipType,
+                    )) &&
+                  !equipType?.['equipment_code']
+                }
+                isRequired={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                 )}
-                {/* EQUIPMENT TYPE DROPDOWN */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
-                  
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.equipmentType}
-                      data={equipTypeArr}
-                      getAllListInsideDropdown={getAllListInsideDropdown}
-                      totalList={backupEquipTypeArr}
-                      isTotalListFilter={true}
-                      dropDownLabel={getFieldName(
-                        ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-                        equipementUI_keys.Equipment_Type,
-                      )}
-                      dropDownDescription={equipementUI_keys.Equipment_Type_Description}
-                      dropdownIdLabel={'equipment_type_id'}
-                      dropdownNameLabel={'equipment_code'}
-                      isHighlight={
-                        (highlightedFields.includes(
-                          equipementUI_keys.Equipment_Type,
-                        ) ||
-                          highlightedFields.includes(
-                            equipementUI_keys.EquipType,
-                          )) &&
-                        !equipType?.['equipment_code']
-                      }
-                      isRequired={isFieldRequired(
-                        ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-                      )}
-                      value={equipType?.['equipment_code']}
-                      placeholder={equipementUI_keys.EquipType_Placeholder}
-                      openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) {
-                          setDropdownScrollDisable(Boolean(label))
-                        }
-                        handleDropdownOpen(label, dropdownRefs.equipmentType);
-                      }}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      onItemSelect={item => {
-                        setHasEdited(true);
-                        const higlitField = highlightedFields.filter(
-                          value => value !== equipementUI_keys.Equipment_Type,
-                        );
-                        setHighlightedFields(higlitField);
-                        setEquipType(item);
-                        onSelectEquipTypeOrManufacturer(item,ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
-                      }}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      dropdownMargin={4}
-                      isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
-                    />
-                )}
-                {!!scanEquipErrors?.equipment_type?.trim() && (
-                  <View style={styles.scanEquipErrorView}>
-                    <Text style={styles.errorTextColor}>{scanEquipErrors.equipment_type}</Text>
-                  </View>
-                )}
+                value={equipType?.['equipment_code']}
+                placeholder={equipementUI_keys.EquipType_Placeholder}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  if (!label) {
+                    setDropdownScrollDisable(Boolean(label))
+                  }
+                  handleDropdownOpen(label, dropdownRefs.equipmentType);
+                }}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                onItemSelect={item => {
+                  setHasEdited(true);
+                  const higlitField = highlightedFields.filter(
+                    value => value !== equipementUI_keys.Equipment_Type,
+                  );
+                  setHighlightedFields(higlitField);
+                  setEquipType(item);
+                  onSelectEquipTypeOrManufacturer(item, ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
+                }}
+                pointerEvents={Boolean(activeDropdownId)}
+                dropdownMargin={4}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
+                fieldError={scanEquipErrors?.equipment_type}
+              />
 
-                {/* .............Location............ */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
-                          equipementUI_keys.Equipment_Loacation,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View
-                      style={EquipmentUiStyles.EquipView(orientation)}
-                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) ? 'none' : 'auto'}
-                    >
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
-                            equipementUI_keys.Equipment_Loacation,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-                      <Pressable>
-                        <View
-                          style={[EquipmentUiStyles.fieldInputView(
-                            highlightedFields,
-                            equipementUI_keys.Equipment_Loacation,
-                            orientation,
-                          ),
-                          styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION))
-                          ]}
-                        >
-                          <View style={EquipmentUiStyles.textinputIcon}>
-                            <TextInput
-                              testID={EquipmentTestIds.equipLocation}
-                              style={[
-                                EquipmentUiStyles.eqptIdView(fontSize),
-                                {
-                                  height: equipmentLocationHeights,
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SMALL,
-                                    fontSize,
-                                  ),
-                                  color: Colors.black,
-                                  // paddingVertical: 0,
-                                },
-                              ]}  
-                              multiline={true}
-                              editable={!Boolean(activeDropdownId)}
-                              placeholder={
-                                equipementUI_keys.EquipLocation_Placeholder
-                              }
-                              placeholderTextColor={Colors.black}
-                              value={equipLoc}
-                              onChangeText={handleEquipmentLocationChange}
-                              onContentSizeChange={e => {
-                                if (equipLoc?.length > 40) {
-                                  setEquipmentLocationHeights(
-                                    0 + e.nativeEvent.contentSize.height,
-                                  );
-                                } else {
-                                  setEquipmentLocationHeights(36);
-                                }
-                              }}
-                            />
-                          </View>
-                        </View>
-                      </Pressable>
-                    </View>
-                  </View>
+              {/* .............Location............ */}
+              <CustomTextInputField
+                onLayout={event => {
+                  fieldRefs.current[
+                    getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+                      equipementUI_keys.Equipment_Loacation,
+                    )
+                  ] = event.nativeEvent.layout;
+                }}
+                testID={EquipmentTestIds.equipLocation}
+                placeholder={
+                  equipementUI_keys.EquipLocation_Placeholder
+                }
+                value={equipLoc}
+                editable={!Boolean(activeDropdownId)}
+                label={
+                  getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+                    equipementUI_keys.Equipment_Loacation,
+                  )
+                }
+                required={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
                 )}
+                errorBorder={highlightedFields?.includes(equipementUI_keys.Equipment_Loacation)}
+                onChangeText={handleEquipmentLocationChange}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION)}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION)}
+              />  
 
-                 {/* ........................warrentydate........... */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                          equipementUI_keys.Warranty_Date,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                            equipementUI_keys.Warranty_Date,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-
-                      <Pressable
-                        onPress={() => {
-                          handleDatePickerModalWarranty();
-                          Keyboard.dismiss();
-                        }}
-                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
-                        style={[EquipmentUiStyles.custnameInputView(
-                          highlightedFields,
-                          equipementUI_keys.Warranty_Date,
-                          orientation,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE))
-                        ]}>
-                        <View
-                          pointerEvents="none"
-                          style={EquipmentUiStyles.textinputIcon}>
-                          <TextInput
-                            testID='WarrentyDate'
-                            style={[
-                              EquipmentUiStyles.eqptIdView(fontSize),
-                              { paddingVertical: 0 },
-                            ]}
-                            editable={false}
-                            placeholder={'Select Warranty Date'}
-                            placeholderTextColor={Colors.black}
-                            value={convertToDateFormat(String(warrantyDate))}
-                            onChangeText={() => {
-                              const higlitField = highlightedFields.filter(
-                                it => it !== equipementUI_keys.Warranty_Date,
-                              );
-
-                              setHighlightedFields(higlitField);
-                            }}
-                          />
-                          <View style={CreateWoUiStyles.edgeiconStyle}>
-                            <Icon
-                              name={'calendar'}
-                              size={increaseIconSize(
-                                IconSizes.LITTLESMALL,
-                                iconSize,
-                              )}
-                              color={'gray'}
-                            />
-                          </View>
-                        </View>
-                      </Pressable>
-                    </View>
-                  </View>
+              {/*............. MANUFACTURER.......... */}
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.manufacturer}
+                data={manfArr}
+                getAllListInsideDropdown={getAllListInsideDropdown}
+                totalList={backupManfacturerArr}
+                isTotalListFilter={true}
+                dropDownLabel={getFieldName(
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                  equipementUI_keys.Equipment_Manufacturer,
                 )}
-                 {/* ......................installdate............. */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-                          equipementUI_keys.Install_Date,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View style={EquipmentUiStyles.EquipView(orientation)}>
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-                            equipementUI_keys.Install_Date,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-
-                      <Pressable
-                        onPress={() => {
-                          handleDatePickerModal();
-                          Keyboard.dismiss();
-                        }}
-                        disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)}
-                        style={[EquipmentUiStyles.custnameInputView(
-                          highlightedFields,
-                          equipementUI_keys.Install_Date,
-                          orientation,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE))
-                        ]}>
-                        <View
-                          pointerEvents="none"
-                          style={{ ...EquipmentUiStyles.textinputIcon }}>
-                          <TextInput
-                           testID='InstallDate'
-                            style={[
-                              EquipmentUiStyles.eqptIdView(fontSize),
-                              { paddingVertical: 0 },
-                            ]}
-                            editable={false}
-                            placeholder={'Select Install Date'}
-                            placeholderTextColor={Colors.black}
-                            value={convertToDateFormat(String(installDate))}
-                            onChangeText={() => {
-                              const higlitField = highlightedFields.filter(
-                                it => it !== equipementUI_keys.Install_Date,
-                              );
-
-                              setHighlightedFields(higlitField);
-                            }}
-                          />
-                          <View style={CreateWoUiStyles.edgeiconStyle}>
-                            <Icon
-                              name={'calendar'}
-                              size={increaseIconSize(
-                                IconSizes.LITTLESMALL,
-                                iconSize,
-                              )}
-                              color={'gray'}
-                            />
-                          </View>
-                        </View>
-                      </Pressable>
-                    </View>
-                  </View>
+                dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
+                dropdownIdLabel={'manufacturer_id'}
+                dropdownNameLabel={
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                }
+                isHighlight={highlightedFields.includes(
+                  equipementUI_keys.Equipment_Manufacturer,
                 )}
-                {/* ....................note................... */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && (
-                  <View
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-                          equipementUI_keys.Note,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <View
-                      style={EquipmentUiStyles.EquipView(orientation)}
-                      pointerEvents={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) ? 'none' : 'auto'}
-                    >
-                      <View>
-                        <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                          {getFieldName(
-                            ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-                            equipementUI_keys.Note,
-                          )}
-                          :
-                          {isFieldRequired(
-                            ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-                          ) && (
-                              <Text style={EquipmentUiStyles.requiredAsterisk}>
-                                {' '}
-                                *
-                              </Text>
-                            )}
-                        </Text>
-                      </View>
-                      <Pressable>
-                        <View
-                          style={[EquipmentUiStyles.fieldInputView(
-                            highlightedFields,
-                            equipementUI_keys.Note,
-                            // orientation,
-                          ),
-                          styles.fieldDisable(handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE))
-                          ]}>
-                          <View style={EquipmentUiStyles.textinputIcon}>
-                            <TextInput
-                            testID={EquipmentTestIds.equipNotes}
-                              editable={!Boolean(activeDropdownId)}
-                              style={[
-                                EquipmentUiStyles.eqptIdView(fontSize),
-                                { height: inputHeight },
-                                {
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SMALL,
-                                    fontSize,
-                                  ),
-                                  color: Colors.black,
-                                  // paddingVertical: 0,
-                                },
-                              ]}
-                              placeholder={equipementUI_keys.Note_Placeholder}
-                              placeholderTextColor={Colors.black}
-                              value={equipNote}
-                              multiline={true}
-                              onContentSizeChange={e => {
-                                if (equipNote?.length > 50) {
-                                  setInputHeight(
-                                    0 + e.nativeEvent.contentSize.height,
-                                  );
-                                } else {
-                                  setInputHeight(36);
-                                }
-                              }}
-                              onChangeText={handleNoteChange}
-                              maxLength={480}
-                            />
-                          </View>
-                        </View>
-                      </Pressable>
-                    </View>
-                  </View>
+                isRequired={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                 )}
-               
+                value={
+                  manufactureID?.[
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                  ]
+                }
+                placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
+                openAbove={
+                  openAboveMap[equipementUI_keys.Equipment_Manufacturer]
+                } // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  if (!label) {
+                    setDropdownScrollDisable(Boolean(label))
+                  }
+                  handleDropdownOpen(label, dropdownRefs.manufacturer);
+                }}
+                dropdownMargin={4}
+                onItemSelect={item => {
+                  setHasEdited(true);
+                  const higlitField = highlightedFields.filter(
+                    value =>
+                      value !== equipementUI_keys.Equipment_Manufacturer,
+                  );
+                  setHighlightedFields(higlitField);
+                  setManfactureID(item);
+                  onSelectEquipTypeOrManufacturer(item, ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
+                }}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
+                fieldError={scanEquipErrors?.manufacturer}
+              />
 
-                {/* STATUS */}
-                {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
-                  <View
-                    style={
-                      Platform.OS === 'ios' && {
-                        zIndex: 997,
-                        width: '98%',
-                        alignSelf: 'center',
-                      }
-                    }
-                    onLayout={event => {
-                      fieldRefs.current[
-                        getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                          equipementUI_keys.Equipment_Status,
-                        )
-                      ] = event.nativeEvent.layout;
-                    }}>
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.status}
-                      data={statusArray}
-                      dropDownLabel={getFieldName(
-                        ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                        equipementUI_keys.Equipment_Status,
-                      )}
-                      dropdownIdLabel={'statusId'}
-                      dropdownNameLabel={ORIGINALEQPTMASTERFIELDS.EQPTSTATUS}
-                      isHighlight={highlightedFields.includes(
-                        equipementUI_keys.Equipment_Status,
-                      )}
-                      isRequired={isFieldRequired(
-                        ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                      )}
-                      value={
-                        params?.type === 'Add'
-                          ? selectedStatus?.['status']
-                            ? selectedStatus?.['status']
-                            : showHideFields?.find(
-                              i =>
-                                i?.master_field ===
-                                ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                            )?.default_value
-                          : selectedStatus?.['status']
-                      }
-                      placeholder={'status'}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      openAbove={
-                        openAboveMap[equipementUI_keys.Equipment_Status]
-                      }
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) {
-                          setDropdownScrollDisable(Boolean(label))
-                        }
-                        handleDropdownOpen(label, dropdownRefs.status);
-                      }}
-                      onItemSelect={item => {
-                        const higlitField = highlightedFields.filter(
-                          value => value !== equipementUI_keys.Equipment_Status,
-                        );
-                        setHasEdited(true);
-                        setHighlightedFields(higlitField);
-                        setselectedStatus(item);
-                      }}
-                    />
-                  </View>
-                )} */}
+              {/* ....................serial.................. */}
+              <CustomTextInputField
+                onLayout={event => {
+                  fieldRefs.current[
+                    getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                      equipementUI_keys.Serial_Number,
+                    )
+                  ] = event.nativeEvent.layout;
+                }}
+                testID={EquipmentTestIds.equipSerial}
+                placeholder={equipementUI_keys.SerialNumber_Placeholder}
+                value={serial || String(equipSeqNo)}
+                editable={!Boolean(activeDropdownId)}
+                maxLength={50}
+                label={
+                  getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                    equipementUI_keys.Serial_Number,
+                  )
+                }
+                required={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                )}
+                errorBorder={highlightedFields?.includes(equipementUI_keys.Serial_Number)}
+                onChangeText={handleSerialNumberChange}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)}
+              />
+
+              {/* ....................note................... */}
+              <CustomTextInputField
+                onLayout={event => {
+                  fieldRefs.current[
+                    getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                      equipementUI_keys.Note,
+                    )
+                  ] = event.nativeEvent.layout;
+                }}
+                testID={EquipmentTestIds.equipNotes}
+                placeholder={equipementUI_keys.Note_Placeholder}
+                value={equipNote}
+                editable={!Boolean(activeDropdownId)}
+                maxLength={480}
+                label={
+                  getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                    equipementUI_keys.Note,
+                  )
+                }
+                required={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                )}
+                errorBorder={highlightedFields?.includes(equipementUI_keys.Note)}
+                onChangeText={handleNoteChange}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)}
+              />
+
+              {/* ......................installdate............. */}
+              <Pressable
+                onPress={() => {
+                  handleDatePickerModal();
+                  Keyboard.dismiss();
+                }}
+              >
+                <CustomTextInputField
+                  onLayout={event => {
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                        equipementUI_keys.Install_Date,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}
+                  testID='InstallDate'
+                  placeholder={'Select Install Date'}
+                  value={convertToDateFormat(String(installDate))}
+                  editable={false}
+                  label={
+                    getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                      equipementUI_keys.Install_Date,
+                    )
+                  }
+                  required={isFieldRequired(
+                    ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                  )}
+                  errorBorder={highlightedFields?.includes(equipementUI_keys.Install_Date)}
+                  rightIconRequire={true}
+                  LogoComponent={dateIcon}
+                  preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)}
+                  isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)}
+                />
+              </Pressable>
+
+              {/* ........................warrentydate........... */}
+              <Pressable
+                onPress={() => {
+                  handleDatePickerModalWarranty();
+                  Keyboard.dismiss();
+                }}
+              >
+                <CustomTextInputField
+                  onLayout={event => {
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                        equipementUI_keys.Warranty_Date,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}
+                  testID='WarrentyDate'
+                  placeholder={'Select Warranty Date'}
+                  value={convertToDateFormat(String(warrantyDate))}
+                  editable={false}
+                  label={
+                    getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                      equipementUI_keys.Warranty_Date,
+                    )
+                  }
+                  required={isFieldRequired(
+                    ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                  )}
+                  errorBorder={highlightedFields?.includes(equipementUI_keys.Warranty_Date)}
+                  rightIconRequire={true}
+                  LogoComponent={dateIcon}
+                  preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
+                  isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
+                />
+              </Pressable>
               </View>
             )}
 
@@ -2575,19 +2236,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
               </View>
             </Pressable>)}
 
-            {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
-            {/* {AddfieldsExpanded === true && (
             
-            <FlatList
-              data={preferenceData?.filter((item)=>item?.additional)
-                ?.sort((a, b) => a.field_id - b.field_id)
-              }
-              initialNumToRender={addtionalFields?.length}
-              keyExtractor={item => item?.field_id}
-              renderItem={renderItemFun}
-              keyboardShouldPersistTaps={'handled'}
-            />
-          )} */}
             {AddfieldsExpanded === true &&
               filteredAdditionalFields
                 ?.sort((a, b) => a.field_id - b.field_id)
@@ -2774,7 +2423,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             </View>
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
-          <DateTimePickerModal
+          {datePickerModalVisible && (<DateTimePickerModal
             isVisible={datePickerModalVisible}
             modalPropsIOS={styles.modalPropsIOS}
              backdropStyleIOS={styles.backdropStyleIOS}
@@ -2792,8 +2441,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
             //   handleDatePickerModal();
             // }} // Your reset function
             clearTextIOS="Reset" // Optionally customize the button text
-          />
-          <DateTimePickerModal
+          />)}
+          {warrantyDatePickerModalVisible && (<DateTimePickerModal
             isVisible={warrantyDatePickerModalVisible}
             modalPropsIOS={styles.modalPropsIOS}
              backdropStyleIOS={styles.backdropStyleIOS}
@@ -2811,8 +2460,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
             //   handleDatePickerModalWarranty();
             // }} // Your reset function
             clearTextIOS="Reset" // Optionally customize the button text
-          />
-          <DateTimePickerModal
+          />)}
+          {addfieldsDatePickerStatus && (<DateTimePickerModal
             isVisible={addfieldsDatePickerStatus}
              modalPropsIOS={styles.modalPropsIOS}
              backdropStyleIOS={styles.backdropStyleIOS}
@@ -2841,7 +2490,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             //   });
             // }} // Your reset function
             clearTextIOS="Reset" // Optionally customize the button text
-          />
+          />)}
 
           {ImageModalVisible && <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
@@ -2858,15 +2507,18 @@ const dropdownErrorModalScroll = (fieldRef) => {
             TotalAttachmentsFilter={TotalAttachmentsFilter}
             specificStepItem={attachmentItem?.reference_id}
           />}
-          <WorkOrderErrorModal
+          {errorModal && (<WorkOrderErrorModal
             errorModal={errorModal}
             HandleCloseErrorModal={HandleCloseErrorModal}
             // dynamicFieldErrors={dynamicFieldErrors}
             modalErrors={modalErrors}
             onErrorPress={handleErrorPress}
-          />
-          <EquipScanErrorModal visible={equiScanModal} closeModal={() => setEquiScanModal(false)} />
-          <EquipAttachmentModal
+          />)}
+          {equiScanModal && (<EquipScanErrorModal 
+            visible={equiScanModal} 
+            closeModal={() => setEquiScanModal(false)} 
+          />)}
+          {equipAttachModal && (<EquipAttachmentModal
             visible={equipAttachModal}
             onClose={closeEqAttachModal}
             onCameraPress={() => {
@@ -2875,16 +2527,18 @@ const dropdownErrorModalScroll = (fieldRef) => {
             onGalleryPress={() => {
               setShowGalleryModal(!openGallery);
             }}
-          />
-        </ScrollView>
+          />)}
       </View>
-    </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
+    </KeyboardAwareScrollView>
   );
 };
 
 export default EquipementUI;
 
 const styles = StyleSheet.create({
+  marginView: {marginHorizontal: 8,  },
+  afterKeybordAvaidView: {flex: 1,  },
   pickerComponentStyleIOS: (orientation)=> ({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
                    alignItems: 'center',
                    justifyContent: 'center',  }),
@@ -2905,7 +2559,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // backgroundColor: 'red',
     justifyContent: JustifyContentProps.FLEXSTART,
-    paddingHorizontal: 5,
+    // paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -2925,147 +2579,6 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     marginLeft: 2,
   }),
-  addItemViewStyle: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '98%',
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 6,
-    justifyContent: 'space-between',
-  },
-
-  addInputStyle: (emptyRequiredFields, field, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.14,
-    color: Colors.details,
-    width: '65%',
-    // height: (WINDOWHEIGHT * 4.3) / 100,
-    height: 36,
-    marginLeft: 10,
-    borderRadius: 8,
-    paddingLeft: 10,
-    paddingVertical: 0,
-    borderWidth: 1,
-    borderColor: emptyRequiredFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-    minHeight: 34,
-    flexWrap: 'wrap',
-  }),
-
-  addInputdateStyle: (emptyRequiredFields, field, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.14,
-    color: Colors.details,
-    width: '65%',
-    height: 'auto',
-    // marginLeft: 10,
-    borderRadius: 8,
-    paddingLeft: 10,
-    paddingVertical: 0,
-    borderWidth: 1,
-    borderColor: emptyRequiredFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-    minHeight: 34,
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-  }),
-
-  dropdown: (highlightedFields, field) => ({
-    height: 40,
-    borderRadius: 7,
-    alignItems: alignProps.ITEMSCENTER,
-    // marginTop: 5,
-    borderWidth: 1,
-    borderColor: highlightedFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-    // backgroundColor: 'red',
-  }),
-  dropdowns: {
-    position: 'relative',
-    // marginTop: 40,
-    // top: 60 + 12 + 5, // adjust if needed based on your layout
-    // left: 16,
-    // right: 16,
-    maxHeight: 200,
-    width: '100%',
-    borderRadius: 8,
-    backgroundColor: '#fff',
-    overflow: 'hidden',
-    // borderColor: '#ccc',
-    // borderWidth: 1,
-    zIndex: 999, // 💡 make sure it’s above other elements
-    // elevation: 10, // 💡 Android support
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: '#fff',
-  },
-
-  dropdownmanufacturer: (highlightedFields, field) => ({
-    width: '99%',
-    height: 40,
-    borderRadius: 7,
-    marginTop: 5,
-    borderWidth: 1,
-    borderColor: highlightedFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-  }),
-
-  inputSearchStyle: (highlightedFields, field) => ({
-    height: 38,
-    borderRadius: 5,
-    borderWidth: 1,
-    paddingHorizontal: 5,
-    borderColor: highlightedFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-    paddingVertical: 0,
-    // fontSize: 16, // 👈 Increase font size for both text and placeholder
-    // textAlignVertical: 'center', // 👈 Make sure text is vertically centered
-  }),
-
-  fullScreenCamera: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 1,
-  },
-  openCameraButton: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    zIndex: 2,
-  },
-  cameraIcon: {
-    width: 50,
-    height: 50,
-  },
-  cameraButtonContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'flex-end',
-    marginBottom: 20,
-  },
-  cameraButton: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   MarginProp: {
     marginRight: 5,
   },
@@ -3073,22 +2586,5 @@ const styles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
-  MarginProp: {
-    marginRight: 5,
-  },
-  StarMandate: {
-    color: 'red',
-    marginTop: 3,
-  },
-  fieldDisable: (value) => ({
-    backgroundColor: value ? Colors.gray5 : '',
-  }),
-  scanEquipErrorView: {
-    alignItems: 'flex-start',
-    marginLeft: 4,
-  },
-  errorTextColor: {
-    color: 'red',
-  }
 });
 
