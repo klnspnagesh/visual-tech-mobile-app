@@ -669,7 +669,7 @@ const fetchFormattedPhone = async (contactList) => {
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({spaceAbove, spaceBelow});
-      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
       setDropdownScrollDisable(true)
       // shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });

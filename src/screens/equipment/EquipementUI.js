@@ -358,7 +358,7 @@ const EquipementUI = ({
       const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({ spaceAbove, spaceBelow });
-      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       setDropdownScrollDisable(true)
       // Alert.alert("sdsds", JSON.stringify(shouldOpenAbove))
       // shouldOpenAbove ? setDropdownScrollDisable(true) :
