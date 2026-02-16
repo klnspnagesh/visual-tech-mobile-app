@@ -38,7 +38,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
   const {woDetails,setWoDetails} = useTabData();
-  const setCurrentWoStatus = useLabourStore(state => state.setCurrentWoStatus);
+  const setLabourStatus = useLabourStore(state => state.setLabourStatus);
 
 
   const forciblyCompletesLocalAll = async () => {
@@ -64,10 +64,9 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
         assignmentId
       );
       await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
-      setCurrentWoStatus('Done');
+      setLabourStatus({currentLabourStatus: status});
       onClose(assignmentId);
-
-    } else if (status == 'Departed') {
+    } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
     } else {
      EventRegister.emit(

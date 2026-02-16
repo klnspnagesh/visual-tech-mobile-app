@@ -455,43 +455,84 @@ export async function fetchWoListBasedOnTech() {
     const doneStatuses = ["Done", "Suspended", "Departure"].map(s => s.toLowerCase());
 
     const placeholders = doneStatuses.map(() => '?').join(',');
+
     const sql = `
-      WITH assi_filt AS (
-        SELECT *
-        FROM assignment
-        WHERE technician_code = ?
-          AND sponsor_id      = ?
-          AND scheduled BETWEEN ? AND ?
-      ),
-      ranked AS (
-        SELECT
-          a.*,
-          ROW_NUMBER() OVER (
-            PARTITION BY a.assignment_id
-            ORDER BY a.scheduled DESC, a.scheduled_time DESC
-          ) AS rn
-        FROM assi_filt a WHERE LOWER(a.status) NOT IN (${placeholders})
-      )
-      SELECT
-        wo.*,
-        r.assignment_id,
-        r.status          AS assignmentStatus,
-        r.scheduled,
-        r.scheduled_time,
-        r.technician_code
-      FROM ranked r
-      JOIN work_order wo
-        ON wo.work_order_id = r.work_order_id
-      
-      ORDER BY r.scheduled, r.scheduled_time;
-    `;
+  WITH assi_filt AS (
+    SELECT *
+    FROM assignment
+    WHERE technician_code = ?
+      AND sponsor_id      = ?
+      AND scheduled BETWEEN ? AND ?
+  ),
+
+  ranked AS (
+    SELECT
+      a.*,
+      ROW_NUMBER() OVER (
+        PARTITION BY a.assignment_id
+        ORDER BY a.scheduled DESC, a.scheduled_time DESC
+      ) AS rn
+    FROM assi_filt a
+  ),
+
+  -- 🔹 NEW: reference_type = 120 assignments with work_order_id = 0
+  ref120 AS (
+    SELECT
+      a.*,
+      1 AS rn
+    FROM assignment a
+    WHERE a.reference_type = 120
+      AND a.work_order_id = 0
+      AND a.technician_code = ?
+      AND a.sponsor_id = ?
+      AND a.scheduled BETWEEN ? AND ?
+  )
+
+  SELECT
+    wo.*,
+    r.assignment_id,
+    r.status          AS assignmentStatus,
+    r.scheduled,
+    r.scheduled_time,
+    r.technician_code,
+    r.reference_type,
+
+  FROM ranked r
+  JOIN work_order wo
+    ON wo.work_order_id = r.work_order_id
+  WHERE r.rn = 1
+
+  UNION ALL
+
+  SELECT
+    wo.*,
+    r.assignment_id,
+    r.status          AS assignmentStatus,
+    r.scheduled,
+    r.scheduled_time,
+    r.technician_code,
+    r.reference_type,
+    r.interface_number
+  FROM ref120 r
+  LEFT JOIN work_order wo
+    ON wo.work_order_id = r.work_order_id
+
+  ORDER BY scheduled, scheduled_time;
+`;
 
     const params = [
+      // existing
       Tech_Id,
       loggedInSponsor,
       presentDateRange.startDate,
       presentDateRange.endDate,
-      ...doneStatuses
+
+      // for reference_type = 120
+      Tech_Id,
+      loggedInSponsor,
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+      // ...doneStatuses
     ];
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {

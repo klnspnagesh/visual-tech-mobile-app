@@ -101,7 +101,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
           for (let i = 0; i < results.rows.length; i++) {
             rows.push(results.rows.item(i));
           }
-          resolve(rows[0]);
+          resolve(rows);
         },
         (_, error) => {
           reject(error);

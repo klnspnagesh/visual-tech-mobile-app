@@ -74,11 +74,9 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   // ---------- params sync ----------
   useEffect(() => {
-    if (route?.params?.params ?? route?.params) {
-       setParams(route?.params?.params ?? route?.params);
+      setParams(route?.params?.params ?? route?.params);
       fetchTimeSheetData(route?.params?.params ?? route?.params);
-    }
-  }, [route]);
+  }, [route?.params]);
 
   const fetchTimeSheetData = async (params) => {
     const { setLabourStatus } = useLabourStore.getState();
@@ -221,7 +219,7 @@ const renderScene = useCallback(
             {subscribedPackages?.hasVisualTechLabor && (
               <View style={styles.statusBox}>
                 <LabourStatusFilter
-                  initialParams={params}
+                  initialParams={route?.params?.params ?? route?.params}
                   navigation={navigation}
                 />
               </View>

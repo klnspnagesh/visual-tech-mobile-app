@@ -207,24 +207,32 @@ function LabourStatusFilter({navigation,initialParams }) {
       }
 
       if (uiStatus === 'Departure') {
-        navToWorkFlow();
+        // navToWorkFlow();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
       }
 
        if (uiStatus === 'Lunch') {
-         return doStatusChange({
-          workorder_id: sono,
-          laborstatus: 'Lunch',
-          LunchStatus: "LUN",
-          starttime: rounded,
-          stoptime: null,
-          reference_id: sono,
-          reference_type: notesTagsTypes.unapplied_time,
-          uuid: await generateUUID(),
-          DepartStatus: '',
-          assignmentid,
-        }, { setAssign: true });
+
+        //  const workflowsById = useWorkflowDataStore.getState().workflowsById;
+        //  const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
+        // if (areAllWfComplete) {
+        //  return doStatusChange({
+        //   workorder_id: sono,
+        //   laborstatus: 'Lunch',
+        //   LunchStatus: "LUN",
+        //   starttime: rounded,
+        //   stoptime: null,
+        //   reference_id: sono,
+        //   reference_type: notesTagsTypes.unapplied_time,
+        //   uuid: await generateUUID(),
+        //   DepartStatus: '',
+        //   assignmentid,
+        // }, { setAssign: true });
+        // }
+        // navToWorkFlow();
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        return;
       }
 
       // Suspend → special laborstatus

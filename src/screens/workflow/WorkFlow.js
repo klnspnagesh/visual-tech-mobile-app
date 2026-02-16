@@ -14,6 +14,7 @@ import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
   notesTagsTypes,
+  Status,
   WINDOWHEIGHT,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
@@ -454,10 +455,25 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       assignmentId: assignmentId,
     }), [route?.params]);
 
-    const SectionRenderHeader = useCallback(({ section }) => {
-      const {labourStatus} = useLabourStore.getState()
+    const SectionRenderHeader = React.memo(function SectionRenderHeader({
+      section,
+      workflowHeaderRouteParams,
+      sono,
+      navigation,
+      assignmentId,
+    }) {
+      const currentLabourStatus = useLabourStore(
+        s => s.labourStatus?.currentLabourStatus
+      );
+      const isWfStarted = useLabourStore(
+        s => s.labourStatus?.isWfStarted
+      );
+
       return (
-        <View key={section?.wf?.work_order_workflow_id}>
+        <View
+          key={section?.wf?.work_order_workflow_id}
+          pointerEvents={isWfStarted == 0 ? Status.NONE : Status.AUTO}
+        >
           <SectionHeaderItems
             sectionWfId={section?.wf?.work_order_workflow_id}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
@@ -466,16 +482,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             assignmentId={assignmentId}
           />
 
-          {labourStatus == null && (
+          {currentLabourStatus == 'Open' && (
             <Pressable
               style={StyleSheet.absoluteFill}
-              onPress={openAcknowledgeAlert}
+              onPress={() => Alert.alert('kmvkvv')}
             />
           )}
         </View>
-      )
-    }, []);
-
+      );
+    });
     const keyExtractor = useCallback(
       (item) => item?.id?.toString() || Math.random().toString(),
       []
@@ -528,7 +543,15 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           <SectionList
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
-            renderSectionHeader={SectionRenderHeader}
+            renderSectionHeader={({ section }) => (
+              <SectionRenderHeader
+                section={section}
+                workflowHeaderRouteParams={workflowHeaderRouteParams}
+                sono={sono}
+                navigation={navigation}
+                assignmentId={assignmentId}
+              />
+            )}
             renderItem={({ item }) => <SectionRenderItems item={item} />}
             initialNumToRender={8}
             maxToRenderPerBatch={4}

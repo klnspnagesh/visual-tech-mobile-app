@@ -46,8 +46,8 @@ const useLabourStore = create(set => ({
       currentWoStatus: '',
       loadingStatus: '',
       labourStatus: {
-        currentLabourStatus: null,
-        isWfStarted: null
+        currentLabourStatus: 'Open',
+        isWfStarted: 1
       }
     })
 }));
