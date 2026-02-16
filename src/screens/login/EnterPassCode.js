@@ -39,8 +39,9 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
+import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
+import { setToken } from '../../store/globalStore';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
@@ -129,6 +130,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
 
     try {
       const storedPassCode = await getPassCodePin(); // Keychain
+      const storedAuthToken = await getAuthToken();
+      setToken(storedAuthToken)
       handleSubscribedPackages(storedPackages)
       const correct = storedPassCode && next === storedPassCode;
 

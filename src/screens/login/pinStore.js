@@ -4,6 +4,8 @@ import * as Keychain from 'react-native-keychain';
 import { useEffect, useState } from 'react';
 const PIN_SERVICE = 'ninepack_pin_v1';
 const FEATURE_FLAGS_SERVICE = 'ninepack_feature_flags_v1';
+const TOKEN_SERVICE = 'ninepack_token_v1';
+
 export const useFeatureFlags = () => {
   const [features, setFeatures] = useState(null);
 
@@ -65,3 +67,44 @@ export async function removeFeatureFlags() {
 export async function hasPassCodePin() {
   return !!(await getPassCodePin());
 }
+
+
+// Store the API Token 
+export async function setAuthToken(token) {
+  try {
+    await Keychain.setGenericPassword('auth_token', token, {
+      service: TOKEN_SERVICE,
+      accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED, // only accessible when device is unlocked
+    });
+    return true;
+  } catch (e) {
+    console.error('Failed to store token', e);
+    return false;
+  }
+}
+
+export async function getAuthToken() {
+  try {
+    const creds = await Keychain.getGenericPassword({ service: TOKEN_SERVICE });
+    return creds ? creds.password : null;
+  } catch (e) {
+    console.error('Failed to get token', e);
+    return null;
+  }
+}
+
+export async function removeAuthToken() {
+  try {
+    await Keychain.resetGenericPassword({ service: TOKEN_SERVICE });
+    return true;
+  } catch (e) {
+    console.error('Failed to remove token', e);
+    return false;
+  }
+}
+
+export async function hasAuthToken() {
+  return !!(await getToken());
+}
+
+
