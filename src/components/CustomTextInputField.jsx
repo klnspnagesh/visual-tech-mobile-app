@@ -36,9 +36,9 @@ const CustomTextInputField = forwardRef((
             onLayout={onLayout}
             pointerEvents={isDisabled ? 'none' : 'auto'}
         >
-            <Text style={styles.labelText}>
+           {label &&  <Text style={styles.labelText}>
                 {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
-            </Text>
+            </Text> }
             {/* <TouchableWithoutFeedback onPress={handlePress}> */}
             <View style={styles.fieldBoxView(errorBorder, isDisabled)}>
                 <View style={styles.textContainer}>
