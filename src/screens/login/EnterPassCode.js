@@ -126,7 +126,6 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             await getAllTagMaintanceData();
   }
   const setZustandPreferences = async () => {
-    console.log('hiiiiiiiii')
     const preferenceTypes = {
       equipment: PREFERENCES.Equipment,
       work_order: PREFERENCES.WorkOrder,
@@ -140,7 +139,6 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
           getDynamicPreferences(type)
         )
       );
-      console.log(responses,'responses')
       const preferences = entries.reduce((acc, [key], index) => {
         const raw =
           responses[index]?.[0]?.[`${key}_preferences`];
@@ -148,7 +146,6 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
         acc[key] = safeParse(raw);
         return acc;
       }, {});
-      console.log(preferences,'preferences')
       setPrefrences(preferences);
     } catch (error) {
       console.error(error);
