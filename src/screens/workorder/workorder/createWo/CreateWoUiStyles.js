@@ -556,14 +556,12 @@ const CreateWoUiStyles = StyleSheet.create({
   InfoView: {
     flexDirection: 'row',
     marginTop: 4,
-    marginHorizontal: FontsValues.SMALLSEMI,
+    // marginHorizontal: FontsValues.SMALLSEMI,
   },
 
   InfoView1: {
     justifyContent: 'space-between',
     flexDirection: 'row',
-    // marginTop: 10,
-    marginHorizontal: FontsValues.SMALLSEMI,
   },
 
   custEquipNbrText: {
@@ -1378,7 +1376,7 @@ const CreateWoUiStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   iconImg: {},
-  marginView: {marginTop: 4,marginHorizontal:8,flex:1},
+  marginView: {marginTop: 4,flex:1},
   custContactBorderView: (orientation) => ({
     paddingHorizontal: 5,
     height: 'auto',

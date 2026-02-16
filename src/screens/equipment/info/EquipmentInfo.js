@@ -62,10 +62,12 @@ import RNFS from 'react-native-fs';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
+import { useAuthStore } from '../../../store/globalStore';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const statusData = useLabourStore(state => state.statusData);
+  const equipmentPreferences = useAuthStore.getState().preferences.equipment;
   const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
   const [eqptAdditionalFields, seteqptAdditionalFields] = useState(true);
@@ -149,22 +151,37 @@ const EquipmentInfo = ({route, navigation}) => {
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
 
   const getAdditionalFieldsFun = useCallback(async () => {
-    const addFieldsBasedOnEquipType = await getEquipmentAddPreferencesBasedOnEquipType(data?.equipment_type);
-    const res = await getDynamicPreferences(PREFERENCES.Equipment);
-    const parsed = JSON.parse(res[0].equipment_preferences);
-    const original_fields = parsed?.filter(item => !item?.additional);
-    setShowHideFields([...original_fields, ...addFieldsBasedOnEquipType]);
-    const filteredAndUpdatedFields = addFieldsBasedOnEquipType
-      ?.filter(
-        item => Object.keys(data).includes(item.master_field),
-      )
-      .map(item => ({
-        ...item,
-        value: data[item.master_field] ?? '',
-      }));
+  if (!data?.equipment_type) return;
 
-    setAdditionalFields(filteredAndUpdatedFields);
-  }, [data]);
+  try {
+    const original_fields = [];
+    const updatedFields = [];
+    const dataKeys = new Set(Object.keys(data));
+
+    for (const item of equipmentPreferences || []) {
+      if (!item?.additional) {
+        original_fields.push(item);
+      }
+    }
+    setShowHideFields(original_fields);
+
+    const addFieldsBasedOnEquipType =
+      await getEquipmentAddPreferencesBasedOnEquipType(
+        data?.equipment_type
+      );
+    for (const item of addFieldsBasedOnEquipType || []) {
+      if (dataKeys.has(item.master_field)) {
+        updatedFields.push({
+          ...item,
+          value: data[item.master_field] ?? '',
+        });
+      }
+    }
+    setAdditionalFields(updatedFields);
+  } catch (err) {
+    console.error(err);
+  }
+}, [data?.equipment_type, equipmentPreferences]);
 
   const getManufacturerName = async () => {
     const manfItem = await getManufacturerItem(data?.manufacturer_code);

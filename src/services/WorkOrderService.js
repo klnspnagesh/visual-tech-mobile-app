@@ -25,7 +25,8 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
- 
+import { setPrefrences } from '../store/globalStore';
+import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -504,6 +505,15 @@ export const downloadPreferences = async () => {
       tableName: response?.data?.tableName,
     };
     await insertOrReplaceBulkObjects(insert_body);
+
+    const obj = insert_body?.objects?.[0];
+    if (!obj) return;
+    setPrefrences({
+      work_order: safeParse(obj.work_order_preferences),
+      equipment: safeParse(obj.equipment_preferences),
+      customer: safeParse(obj.customer_preferences),
+      contact: safeParse(obj.contact_preferences),
+    });
   } catch (error) {
     console.error('Error in localdbAllTechnicians:', error.message);
   }

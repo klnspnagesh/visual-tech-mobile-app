@@ -1401,6 +1401,7 @@ const onKeyboardClose = () => {
                                 <View style={styles.ViewFlex}>
                                   <View style={WorkFlowStyles.timeInputFieldView}>
                                     <TextInput
+                                    testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
@@ -1531,6 +1532,7 @@ const onKeyboardClose = () => {
                             activeOpacity={0.8}
                             >
                               <TextInput
+                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
                                 // editable={statusData?.complete_status != 1}
@@ -1550,6 +1552,7 @@ const onKeyboardClose = () => {
                             style={styles.flexRowAlignCenter}>
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={minInputRef}
                               editable={statusData?.complete_status != 1}
                               style={
@@ -1589,6 +1592,7 @@ const onKeyboardClose = () => {
                             <Text style={styles.mr2}>Max:</Text>
   
                             <TextInput
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={maxInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1626,6 +1630,7 @@ const onKeyboardClose = () => {
                       ) : (
                         <View>
                       <TextInput
+                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
                              returnKeyType={isNumericInput ? "done" : 'default'}
                         // disableFullscreenUI={true}
@@ -1742,6 +1747,7 @@ const onKeyboardClose = () => {
            
               </View>
               {startDateModalIsVisible && (<DateTimePickerModal
+              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         isVisible={startDateModalIsVisible}
                         mode={'date'}
                          modalPropsIOS={styles.modalPropsIOS}
@@ -1777,6 +1783,7 @@ const onKeyboardClose = () => {
                         }
                       />)}
                       {endDateModalIsVisible && (<DateTimePickerModal
+                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 isVisible={endDateModalIsVisible}
                                 mode={'date'}
                                  modalPropsIOS={styles.modalPropsIOS}
@@ -1833,6 +1840,7 @@ const onKeyboardClose = () => {
           content={item?.content_note}
         />)}
         {startTimeModalIsVisible && (<DateTimePickerModal
+        testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                   isVisible={startTimeModalIsVisible}
                   mode={'time'}
                   modalPropsIOS={styles.modalPropsIOS}
@@ -1858,6 +1866,7 @@ const onKeyboardClose = () => {
                 
                 
                 {endTimeModalIsVisible && (<DateTimePickerModal
+                testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                   isVisible={endTimeModalIsVisible}
                   modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
@@ -1892,6 +1901,7 @@ const onKeyboardClose = () => {
                           primaryResponseButton={Strings.BTNPOSITIVE}
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
           isVisible={seperateTimeModalIsVisible}
           modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}

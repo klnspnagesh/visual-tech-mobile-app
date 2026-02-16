@@ -452,7 +452,6 @@ export async function fetchWoListBasedOnTech() {
     const TechncianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(TechncianDate);
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const doneStatuses = ["Done", "Suspended", "Departure"].map(s => s.toLowerCase());
 
     const placeholders = doneStatuses.map(() => '?').join(',');
 
