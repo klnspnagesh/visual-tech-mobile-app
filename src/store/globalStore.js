@@ -35,5 +35,4 @@ export const setToken = (newToken) => {
 
 export const setPrefrences = (payload) => {
   useAuthStore.getState().setPrefrences(payload);
-  token = newToken;
 };
