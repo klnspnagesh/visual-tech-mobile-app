@@ -367,7 +367,7 @@ minHeight:Platform.OS === 'ios' && 40,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center',
     paddingVertical: Platform.OS === 'ios' && 6,
-    // minHeight:36
+    minHeight:40
   }),
 
   dropdownItem: {

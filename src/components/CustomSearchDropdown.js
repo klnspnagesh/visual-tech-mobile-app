@@ -22,7 +22,8 @@ import {
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
-import { WINDOWHEIGHT } from '../utils/constants';
+import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const EmptyListComponent = (filteredData, textInput,originalData) => {
    if (originalData?.length === 0) {
@@ -71,6 +72,7 @@ const CustomSearchDropdown = forwardRef(
       return null;
     }
     const { fontSize, iconSize } = useFontSize();
+    const orientation = HandleModeChange();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
@@ -251,6 +253,7 @@ const CustomSearchDropdown = forwardRef(
                 openAbove,
                 heightHandlerValues,
                 isLabelRequired,
+                orientation,
               )}
               // initialNumToRender={30}
               maxItemsInRecyclePool={100}
@@ -323,13 +326,14 @@ const styles = StyleSheet.create({
     openAbove,
     heightHandlerValues,
     isLabelRequired,
+    orientation,
   ) => {
     const calulatedHeight = openAbove
       ? isLabelRequired
         ? screenHeight - 200
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
       : isLabelRequired
-        ? screenHeight - 155
+        ? orientation === Varaitions.LANDSCAPE ? screenHeight - 120 : screenHeight - 155
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
