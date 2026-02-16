@@ -113,6 +113,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
+import { useAuthStore } from '../../../../store/globalStore';
 
 
 let previousDate = new Date();
@@ -167,6 +168,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
  
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
+  const workorderPreferences = useAuthStore.getState().preferences.work_order;
 
   const orientation = HandleModeChange();
 
@@ -833,15 +835,23 @@ const resolveScheduledDate = (scheduledValue) => {
             // 3️⃣ Prepare additional fields if editing
             let updatedFields = [];
             if (route?.params?.type === 'Edit') {
-              const prefData = await getDynamicPreferences(PREFERENCES.WorkOrder);
-              const parsedPreferences = JSON.parse(prefData[0].work_order_preferences || '[]');
- 
-              const original_fields = parsedPreferences.filter(item => !item?.additional);
+
+              const original_fields = [];
+              const additional_fields = [];
+              for (const pref of workorderPreferences) {
+                if (pref?.additional) {
+                  additional_fields.push({
+                    ...pref,
+                    value: pref.default_value ?? '',
+                  });
+                } else {
+                  original_fields.push(pref);
+                }
+              }
               if (creationType !== creationTypes.DUPLICATE) {
                 setShowHideWoFields(original_fields);
               }
  
-              const additional_fields = parsedPreferences.filter(item => item?.additional);
               updatedFields = additional_fields.map(field => {
                 const fieldName = field.master_field;
                 return { ...field, value: workOrderDetails?.[fieldName] ?? '' };
@@ -2041,27 +2051,20 @@ const getCountryFromDivision = async(key) =>{
 
   const fetchPreferences = React.useCallback(async () => {
     try {
-      const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
-      if (!data?.[0]?.work_order_preferences) {
-        console.warn('No preferences found for workorder.');
-        return;
+      const original_fields = [];
+      const additional_fields = []
+
+      for (const pref of workorderPreferences) {
+        if (pref?.additional) {
+          additional_fields.push({
+              ...pref,
+              value: pref.default_value ?? '',
+            });
+        } else {
+          original_fields.push(pref);
+        }
       }
 
-      let parsedPreferences;
-      try {
-        parsedPreferences = JSON.parse(data[0].work_order_preferences);
-  
-      } catch (jsonError) {
-        console.error(
-          'Failed to parse work_order_preferences JSON:',
-          jsonError,
-        );
-        return;
-      }
-
-      const original_fields = parsedPreferences?.filter(
-        item => !item?.additional,
-      );
       setShowHideWoFields(original_fields);
 
       const getValue = field =>
@@ -2127,21 +2130,14 @@ const getCountryFromDivision = async(key) =>{
         status: statusObj?.status || '',
       }));
       }
-      const additional_fields = parsedPreferences?.filter(
-        item => item?.additional,
-      );
+      if (creationType !== creationTypes.DUPLICATE) {
+        setgetAddFields(additional_fields);
 
-      creationType !== creationTypes.DUPLICATE && setgetAddFields(
-        additional_fields?.map(item => ({
-          ...item,
-          value: item?.default_value || '',
-        })),
-      );
-
-      creationType !== creationTypes.DUPLICATE && setWorkOrderData(prev => ({
-        ...prev,
-        work_order_additional_fields: additional_fields,
-      }));
+        setWorkOrderData(prev => ({
+          ...prev,
+          work_order_additional_fields: additional_fields,
+        }));
+      }
     } catch (err) {
       console.error('Error while fetching preferences:', err);
     }

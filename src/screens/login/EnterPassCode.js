@@ -26,7 +26,7 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import {  Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import {  PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import { getModifiedWoByDate, getSpecificUserDetails, loginAsync } from '../../services/AuthService';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -41,7 +41,9 @@ import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setToken } from '../../store/globalStore';
+import { setPrefrences, setToken } from '../../store/globalStore';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
@@ -123,6 +125,35 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             await insertOrReplaceBulkObjects(res);
             await getAllTagMaintanceData();
   }
+  const setZustandPreferences = async () => {
+    console.log('hiiiiiiiii')
+    const preferenceTypes = {
+      equipment: PREFERENCES.Equipment,
+      work_order: PREFERENCES.WorkOrder,
+      customer: PREFERENCES.Customer,
+      contact: PREFERENCES.Contact,
+    };
+    try {
+      const entries = Object.entries(preferenceTypes);
+      const responses = await Promise.all(
+        entries.map(([, type]) =>
+          getDynamicPreferences(type)
+        )
+      );
+      console.log(responses,'responses')
+      const preferences = entries.reduce((acc, [key], index) => {
+        const raw =
+          responses[index]?.[0]?.[`${key}_preferences`];
+
+        acc[key] = safeParse(raw);
+        return acc;
+      }, {});
+      console.log(preferences,'preferences')
+      setPrefrences(preferences);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   // ---- Event-driven submission when 4 digits entered ----
   const submitIfComplete = async (next) => {
     if (next.length !== codeLength || runningRef.current) return;
@@ -142,6 +173,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+            setZustandPreferences();
             getbackgroundDBdata();
             routeCallBack(true, state);
             handleIsFromPinManager(false);
