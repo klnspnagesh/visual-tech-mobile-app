@@ -87,6 +87,7 @@ import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, ge
 import { uploadDataplate } from '../../services/AIServices';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useAuthStore } from '../../store/globalStore';
 
 const EquipementUI = ({
   data,
@@ -178,7 +179,7 @@ const EquipementUI = ({
   const [shouldLoadAtEnd, setShouldLoadAtEnd] = useState(true);
 
   const uuid = Uuid();
-
+  const equipmentPreferences = useAuthStore.getState().preferences.equipment;
   const statusArray = [
     { status: 'Active', statusId: 1 },
     { status: 'Inactive', statusId: 0 },
@@ -504,104 +505,102 @@ const EquipementUI = ({
     setShowHideFields,
     setAdditionalFields,
     data,
-    getData,
   ) => {
     try {
-      const response = await getDynamicPreferences(PREFERENCES.Equipment);
-      const raw = response?.[0]?.equipment_preferences;
+      if (!equipmentPreferences?.length) return;
 
-      if (!raw) {
-        console.warn('No preferences found for equipment.');
-        return;
+      const originalFields = [];
+      const additionalFields = [];
+      const fieldMap = {};
+
+      // 🔥 Single loop split + map build
+      for (const pref of equipmentPreferences) {
+        if (pref?.additional) {
+          additionalFields.push({
+              ...pref,
+              value: pref.default_value ?? '',
+            });
+        } else {
+          originalFields.push(pref);
+          fieldMap[pref?.master_field] = pref;
+        }
       }
-
-      let parsed;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (err) {
-        console.error('Failed to parse equipment_preferences JSON:', err);
-        return;
-      }
-
-      const originalFields = parsed.filter(item => !item?.additional);
-      const additionalFields = parsed.filter(item => item?.additional);
-
+      // Show original fields immediately
       setShowHideFields(originalFields);
 
+      // =====================
+      // EDIT MODE
+      // =====================
       if (type === 'Edit') {
-        if (Object.keys(data?.equipObj || {})?.length > 0) {
-          const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(data?.equipObj?.equipment_type);
-          const mappedFields = additionalfields.map(item => {
-            const key = item?.master_field;
-            const value = data?.equipObj?.[key] ?? '';
-            return { ...item, value };
-          });
+        if (data?.equipObj && Object.keys(data.equipObj).length > 0) {
+          const additionalfields =
+            await getEquipmentAddPreferencesBasedOnEquipType(
+              data?.equipObj?.equipment_type
+            );
+
+          const mappedFields = additionalfields.map(item => ({
+            ...item,
+            value: data?.equipObj?.[item?.master_field] ?? '',
+          }));
+
           setAdditionalFields(mappedFields);
         } else {
           setAdditionalFields(additionalFields);
         }
+        return; // stop here for edit
       }
 
+      // =====================
+      // ADD MODE
+      // =====================
       if (type === 'Add') {
-        setEquipLoc(
-          originalFields?.find(
-            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
-          )?.default_value || '',
-        );
-        setEquipSeqNo(
-          originalFields?.find(
-            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-          )?.default_value || '',
-        );
-        setEquipNote(
-          originalFields?.find(
-            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-          )?.default_value || '',
-        );
-        const equipmentTypeValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-        )?.default_value;
-        const manufacturerValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-        )?.default_value;
+        const presentDate = moment().format('YYYY-MM-DD');
+
+        const getDefault = key =>
+          fieldMap[key]?.default_value || '';
+
+        // 🔥 No more .find()
+        setEquipLoc(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION));
+        setEquipSeqNo(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL));
+        setEquipNote(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTNOTE));
+
+        const equipmentTypeValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
+
+        const manufacturerValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
+
         const matchedEquipType =
           equipement_type?.find(
             it =>
               it?.equipment_code?.toLowerCase() ===
-              equipmentTypeValue?.toLowerCase(),
+              equipmentTypeValue?.toLowerCase()
           ) ?? {};
+
         const matchedManType =
           manufacture_type?.find(
             it =>
               it?.manufacturer_code?.toLowerCase() ===
-              manufacturerValue?.toLowerCase(),
+              manufacturerValue?.toLowerCase()
           ) ?? {};
+
         setEquipType(matchedEquipType);
         setManfactureID(matchedManType);
-        const installDateValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-        )?.default_value;
-        const warrantyDateValue = originalFields?.find(
-          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-        )?.default_value;
-        const presentDate = moment().format('YYYY-MM-DD');
-        if (installDateValue?.trim() !== '') {
-          handleDateConfirm(installDateValue);
-        } else {
-          setInstallDate(presentDate);
-        }
-        if (warrantyDateValue?.trim() !== '') {
-          handleDateConfirmWarranty(warrantyDateValue);
-        } else {
-          setWarrantyDate('');
-        }
 
-        setAdditionalFields(
-          additionalFields?.map(item => ({
-            ...item,
-            value: item?.default_value || '',
-          })),
+        const installDateValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE);
+
+        const warrantyDateValue =
+          getDefault(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE);
+
+        setInstallDate(
+          installDateValue?.trim() ? installDateValue : presentDate
         );
+
+        setWarrantyDate(
+          warrantyDateValue?.trim() ? warrantyDateValue : ''
+        );
+        setAdditionalFields(additionalFields);
       }
     } catch (err) {
       console.error('Error while fetching preferences:', err);

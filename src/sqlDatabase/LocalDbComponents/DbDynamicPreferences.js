@@ -1,4 +1,5 @@
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { setPrefrences } from '../../store/globalStore';
 import {PREFERENCES} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
@@ -69,6 +70,12 @@ export const upsertDivision = (data_object, preference_type) => {
   if (!columnName) {
     console.warn(`Unknown preference_type: ${preference_type}`);
     return Promise.resolve(null);
+  }
+
+  if(preference_type === 'workorder'){
+    setPrefrences({work_order: preference_data})
+  }else{
+    setPrefrences({[preference_type]: preference_data})
   }
 
   return new Promise((resolve, reject) => {

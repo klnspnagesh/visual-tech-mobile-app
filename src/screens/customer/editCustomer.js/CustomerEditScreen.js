@@ -79,6 +79,7 @@ import CustomTextInputField from '../../../components/CustomTextInputField';
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
+  const customerPreferences = useAuthStore.getState().preferences.customer;
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [addfieldsViewExpand, setAddFieldsViewExpand] = React.useState(true);
@@ -720,24 +721,18 @@ const fetchFormattedPhone = async (contactList) => {
 
   const fetchAndSetPreferences = async type => {
     try {
-      const response = await getDynamicPreferences(PREFERENCES.Customer);
-      const raw = response?.[0]?.customer_preferences;
-      if (!raw) {
-        console.warn('No preferences found for equipment.');
-        return;
-      }
-      let parsed;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (err) {
-        console.error('Failed to parse contact_preferences JSON:', err);
-        return;
-      }
+      const originalFields = [];
+      const additionalFields = [];
 
-      const originalFields = parsed.filter(item => !item?.additional);
+      for (const pref of customerPreferences) {
+        if (pref?.additional) {
+          additionalFields.push({pref});
+        } else {
+          originalFields.push(pref);
+        }
+      }
 
       setShowHideFields(originalFields);
-      const additionalFields = parsed.filter(item => item?.additional);
       // setcustAdditionalFields(additionalFields);
 
       if (Object.keys(customerData)) {
