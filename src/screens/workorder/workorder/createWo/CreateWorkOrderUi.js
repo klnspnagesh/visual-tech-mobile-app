@@ -1944,7 +1944,7 @@ const handleDropdownOpen = (label, ref) => {
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({ spaceAbove, spaceBelow });
-      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
 
     //   // Now scroll to input
     //   shouldOpenAbove ? setDropdownScrollDisable(true) : 
