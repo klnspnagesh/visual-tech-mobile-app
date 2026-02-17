@@ -21,12 +21,14 @@ import RNFS from 'react-native-fs';
 import {Video} from 'react-native-compressor';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
   completeStepLevel,  }) => {
     const isConnected = useIsConnected()
-    const [workOrderAttachments, setWorkOrderAttachments] = useState([]);
+    const {setWorkorderAttachments} = useTabData();
+    const [workflowAttachments, setWorflowAttachments] = useState([]);
       const [cameraModalVisible, setcameraModalVisible] = useState(false);
       const [videoModalVisible, setvideoModalVisible] = useState(false);
         const [cameraSwitch, setcameraSwitch] = useState(false);
@@ -46,7 +48,7 @@ const RenderWorkFlowAttachments = ({route,
 
   useEffect(() => {
     const attachments = item?.attachment_list ?? [];
-      setWorkOrderAttachments(attachments);
+      setWorflowAttachments(attachments);
   }, [item?.attachment_list]);
 
 
@@ -85,7 +87,8 @@ const RenderWorkFlowAttachments = ({route,
       resallowAttachment: true,
       attachment_list: [...(item.attachment_list || []), img],
     };
-    setWorkOrderAttachments(stepUpdate?.attachment_list);
+    setWorflowAttachments(stepUpdate?.attachment_list);
+    setWorkorderAttachments(prev => ([...prev, img]))
     const dataFlag = await checkStepRules({
       item: stepUpdate,
       autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
@@ -117,7 +120,7 @@ const RenderWorkFlowAttachments = ({route,
       await completeStepLevel(stepUpdate);
     }
 
-    // setWorkOrderAttachments(item?.attachment_list);
+    // setWorflowAttachments(item?.attachment_list);
     handleCloseModal()
     item?.type === 'Signature' ? await PostAttachMediaAsync({ ...inpObj, ...img }) : await PostAttachMediaAsync(inpObj);
   };
@@ -254,8 +257,8 @@ const RenderWorkFlowAttachments = ({route,
       resallowAttachment: true,
       attachment_list: [...(item.attachment_list || []), img],
     };
-    setWorkOrderAttachments(stepUpdate?.attachment_list);
-
+    setWorflowAttachments(stepUpdate?.attachment_list);
+    setWorkorderAttachments(prev => ([...prev, img]))
     const checkFlag = await checkStepRules({
       item: stepUpdate,
       autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
@@ -397,13 +400,13 @@ const RenderWorkFlowAttachments = ({route,
 
   
         const normalizedId = attachName?.toString();
-        const currentIndex = workOrderAttachments.findIndex(
-          AttachItem =>
-            AttachItem?.attachment_name?.toString() === normalizedId ||
-            AttachItem?.filename?.toString() === normalizedId,
-        );
+        // const currentIndex = workflowAttachments.findIndex(
+        //   AttachItem =>
+        //     AttachItem?.attachment_name?.toString() === normalizedId ||
+        //     AttachItem?.filename?.toString() === normalizedId,
+        // ); 
   
-        const afterDeleteNote = workOrderAttachments.filter(
+        const afterDeleteNote = workflowAttachments.filter(
           AttachItem =>
             !(
               AttachItem?.attachment_name?.toString() === normalizedId ||
@@ -459,9 +462,15 @@ const RenderWorkFlowAttachments = ({route,
   
         //   setActiveAttachment(nextIndex);
         // }
-        setWorkOrderAttachments([...afterDeleteNote]);
+        setWorflowAttachments([...afterDeleteNote]);
+        setWorkorderAttachments(prev => (
+          prev?.filter(img =>
+          !(img?.attachment_name?.toString() === normalizedId ||
+            img?.filename?.toString() === normalizedId)
+          )
+        ))
       },
-      [workOrderAttachments],
+      [workflowAttachments],
     );
 
            const showWoListFun = flag => {
@@ -472,10 +481,10 @@ const RenderWorkFlowAttachments = ({route,
       <>
         <View style={WorkFlowStyles.attachmentView}>
          
-            {workOrderAttachments.length > 0  && (<WorkFlowAttachments
-              key={workOrderAttachments?.filename || workOrderAttachments?.attachment_name}
+            {workflowAttachments.length > 0  && (<WorkFlowAttachments
+              key={workflowAttachments?.filename || workflowAttachments?.attachment_name}
               showwoListModal={showwoListModal}
-              media={workOrderAttachments}
+              media={workflowAttachments}
               route={route}
               showWoListFun={showWoListFun}
               deleteAttachment={deleteAttachment}

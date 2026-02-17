@@ -22,6 +22,7 @@ const CustomTextInputField = forwardRef((
         testID,
         isDisabled = false,
         onLayout,
+        onFocus,
     }, ref) => {
     if (!preferancesVisibilty) {
         return null
@@ -55,6 +56,7 @@ const CustomTextInputField = forwardRef((
                         returnKeyType='done'
                         keyboardType={keyboardType}
                         testID={testID}
+                        onFocus={onFocus}
                     />
                 </View>
                 {rightIconRequire && LogoComponent &&

@@ -2660,7 +2660,9 @@ const personIcon = () => {
         style={{
           flex: 1,
           backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
-        }}>
+        }}
+        pointerEvents={spinnerSave ? 'none' : 'auto'}
+        >
         <View style={CreateWoUiStyles.mainView}>
           <Pressable
             testID='createWoBackArrow'

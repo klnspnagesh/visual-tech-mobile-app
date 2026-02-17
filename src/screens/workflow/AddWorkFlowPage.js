@@ -147,6 +147,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [workflowErrorsModal , setWorkflowErrorsModal] = useState(false)
   const [workflowErrorData , setWorkFlowErrorData] = useState([])
+  const [unSelectingItem, setUnSelectingItem] = useState(false);
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -902,7 +903,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     // Update combinedWorkflowsRef with the filtered combinedList
     combinedWorkflowsRef.current = target;
-
+    setUnSelectingItem(true);
     
   }
   const takeAction = useCallback(
@@ -943,7 +944,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     combinedWorkflowsRef.current = deletedWFArr;
     setPreviousSelecetedWorkflows(deletedWFArr);
     
-
+    setUnSelectingItem(true);
     // Update any other states if necessary
     setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
   }, []);
@@ -1317,11 +1318,17 @@ const HandleWrkflwErrClose = () => {
         style={{marginBottom:16}}
         contentContainerStyle={{paddingBottom: WINDOWHEIGHT * 0.06 }}
         onContentSizeChange={(contentWidth, contentHeight) => {
-            if(isAnyInputFocused.current) return;
-              scrollToBottomRef?.current?.scrollToOffset({
-              offset: contentHeight + WINDOWHEIGHT * 0.06,
-              animated: true,
-              });
+            if(unSelectingItem){
+              setUnSelectingItem(false);
+              isAnyInputFocused.current = false;
+              return;
+            } else if (isAnyInputFocused.current) {
+              return;
+            }
+            scrollToBottomRef?.current?.scrollToOffset({
+            offset: contentHeight + WINDOWHEIGHT * 0.06,
+            animated: true,
+            });
         }}
       />
       </View>
