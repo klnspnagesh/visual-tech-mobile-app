@@ -66,7 +66,6 @@ const NotesItem = ({
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
-  const [name, setname] = useState('');
   const [techAvatar, setTechAvatar] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
@@ -105,10 +104,8 @@ const NotesItem = ({
   };
 
   const getUserFromStorage = React.useCallback(async () => {
-    const name = await getUserFromStorageAsync(EMP_NAME);
-    const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
-    setname(name);
-    setTechAvatar(JSON.parse(item?.userDetails)?.fullname);
+   
+    setTechAvatar(NoteOwner);
   }, []);
 
   React.useEffect(() => {
