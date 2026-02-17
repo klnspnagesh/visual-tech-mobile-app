@@ -69,6 +69,7 @@ import CustomCheckbox from '../../utils/CustomCheckbox';
 import { LoginTestIds } from '../../utils/AutomationTestId';
 import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
+import { removePassCodePin } from './pinStore';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -314,6 +315,7 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     }
 
     try {
+      removePassCodePin()
       setSignInLoad(true);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
       const uuidNo = await generateUuiduuidv4();

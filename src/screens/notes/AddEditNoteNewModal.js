@@ -202,6 +202,8 @@ const AddEditNoteNewModal = React.memo(({
                   uuid_id: data?.notesResponse?.uuid_id,
                   workorder_id: data?.notesResponse?.work_order_id,
                   userDetails:JSON.stringify(userDetails),
+                  created_date: data?.notesResponse?.created_date,
+                  modified_date: data?.notesResponse?.modified_date,
                 },
               },
 
@@ -723,7 +725,7 @@ const styles = StyleSheet.create({
   modalfirst: {
     height: '100%',
     width: '100%',
-    backgroundColor: Colors.modalbgColor,
+    backgroundColor: 'rgba(0, 0, 0, 0.2)',
   },
   modalOverlay: {
   flex: 1,

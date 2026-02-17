@@ -114,16 +114,15 @@ const Mediacenter = ({ route, navigation }) => {
  
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ? ORDER BY created_date DESC LIMIT 5',
+          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ? ORDER BY recent_view_id DESC',
           [String(MathTruncHandler(user_id)), loggedInSponsor, 10],
           async (_, results) => {
             try {
                 let memoryNoteData = [];
-                for (let i = 0; i < results.rows.length; i++) {
+                for (let i = 0; i < 5; i++) { // we are limitting the loop to top 5 records
                   memoryNoteData.push(results.rows.item(i));
                 }
                 setLoading(true);
- 
                 const filteredData = memoryNoteData;
 
                 let res = await fetchSingeResultSet(filteredData);
@@ -148,9 +147,9 @@ const Mediacenter = ({ route, navigation }) => {
  
   useFocusEffect(
     React.useCallback(() => {
-      if (memoryBoardNote?.length === 0) {
+      // if (memoryBoardNote?.length === 0) {
         getMemoryInfo();
-      }
+      // }
     }, [getMemoryInfo]),
   );
  
