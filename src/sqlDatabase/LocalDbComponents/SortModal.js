@@ -9,12 +9,11 @@ import {
   InteractionManager
 } from 'react-native';
  
-const RIGHT_GAP = 10; // gap from right side
-const MAX_WIDTH = 175; // maximum modal width
+const RIGHT_GAP = 10;
+const MAX_WIDTH = 175;
  
 const SortModal = ({ visible, onClose, buttonRef, children }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-
   const [overlayOpacity] = useState(new Animated.Value(0));
   const [buttonLayout, setButtonLayout] = useState({
     x: 0,
@@ -69,7 +68,6 @@ const measureButton = () => {
     setModalLeft(left);
   });
 };
-
 useEffect(() => {
   if (!visible) {
     Animated.timing(overlayOpacity, {
@@ -79,26 +77,25 @@ useEffect(() => {
     }).start();
     return;
   }
-
   const timeout = setTimeout(() => {
     requestAnimationFrame(() => {
       measureButton();
     });
   }, 100); // slightly more delay for rotation stability
-
   Animated.timing(overlayOpacity, {
     toValue: 1,
     duration: 200,
     useNativeDriver: true,
   }).start();
-
+ 
   return () => clearTimeout(timeout);
 }, [visible, screenWidth]); // 🔥 remove screenHeight
-
+ 
+ 
   if (!visible) return null;
-
+ 
 return (
-  <Modal transparent visible={visible} animationType="none">
+  <Modal transparent visible={visible} animationType="none" supportedOrientations={['landscape','portrait']}>
     <Animated.View
       style={[
         StyleSheet.absoluteFill,
@@ -110,7 +107,6 @@ return (
         style={StyleSheet.absoluteFill}
         onPress={onClose}
       />
-
       {/* Dropdown */}
       <View
         style={[

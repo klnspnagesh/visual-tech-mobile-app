@@ -137,6 +137,15 @@ const handleCopy = (item) => {
     })
     : [];
 
+  const formatTitle = (title) => {
+    if (!title) return '';
+
+    return title
+      .replace(/\s+/g, ' ')   // remove extra spaces
+      .replace(/[-_]/g, ' ')  // replace - and _
+      .replace(/^./, char => char.toUpperCase()); // capitalize first letter
+  };
+
 
   return (
     <View style={styles.mainView}>
@@ -150,11 +159,7 @@ const handleCopy = (item) => {
 
         <View style={styles.titleStyle}>
           <Text style={styles.mainStyle}>
-            {totalObj?.title
-              ?.trim()
-              .toLowerCase()
-              .replace(/[_\s]+/g, ' ')
-              .replace(/^./, (char) => char.toUpperCase())}
+            {formatTitle(totalObj?.title)}
           </Text>
         </View>
       </View>

@@ -56,18 +56,21 @@ const PartsCatalogCard = ({
 
         {/* ✅ CAMERA ICON TOP RIGHT */}
         <View style={styles.cameraIconWrapper}>
-        {product?.cost_method === "4" &&
-          <Pressable  onPress={()=>handleBarcodeScan(product)}>
-            <BarCodeIcon
-              width={28}
-              height={28}
-              style={{color:'red'}}
-            />
+        <View style={{ flexDirection: 'row' }}>
+          <Pressable onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: 10}}>
+            <Icon name="information-circle-outline" size={30} color={"#222"} />
           </Pressable>
+          {product?.cost_method === "4" &&
+            <Pressable onPress={() => handleBarcodeScan(product)}>
+              <BarCodeIcon
+                width={28}
+                height={28}
+                style={{ color: 'red' }}
+              />
+            </Pressable>
           }
-          <Pressable  onPress={()=>navigateToPartsDetails({...product, partslogo })} style={{marginTop:8}}>
-            <Icon name="information-circle-outline" size={28} color={"#222"}  />
-          </Pressable>
+        </View>
+        
         </View>
 
         {/* TOP ROW : IMAGE + DETAILS */}

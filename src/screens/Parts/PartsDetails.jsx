@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   useWindowDimensions,
+  Pressable,
 } from 'react-native';
  
 import {
@@ -17,7 +18,7 @@ import {
 } from '../../utils/Values';
  
 import Colors from '../../utils/Colors';
-import DynamicScreenHeader from '../../components/DynamicScreenHeader';
+import ArrowIcon from '../../assets/Images/arrow.svg';
  
 const PartsDetails = ({ navigation, route }) => {
   const partDetails = route?.params || {};
@@ -25,16 +26,35 @@ const PartsDetails = ({ navigation, route }) => {
   const isSmallScreen = width < 375;
   const isLandscape = width > height;
 
+  const handleBackPress = ()=>{
+    navigation.goBack()
+  }
+
   const sectionTitleSize = isSmallScreen ? 16 : 18;
   // const extendedPrice = partDetails?.net_price * cartCounter?.[partDetails?.part_number]?.count ?? partDetails?.unit_price * cartCounter?.[partDetails?.part_number]?.count ?? 0
   return (
     <View style={styles.container}>
-      {/* 🔒 Fixed Header */}
-      <DynamicScreenHeader
-        navigation={navigation}
-        headerTitle="Part Details"
-      />
- 
+      <View style={styles.header}>
+        <Pressable
+          onPress={handleBackPress}
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          style={({ pressed }) => [
+            styles.padding8,
+            pressed && styles.pressedOpacity
+          ]}
+        >
+          <ArrowIcon
+            width={28}
+            height={28}
+          />
+        </Pressable>
+        <View style={{ width: '90%', justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={[styles.headerTitle]}>
+            Part Details
+          </Text>
+        </View>
+
+      </View>
       {/* 🔄 Scrollable Content */}
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -138,14 +158,12 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
   },
- 
-  fieldRow: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignItems: 'flex-start',
-    paddingVertical: 3,
-  },
- 
+fieldRow: {
+  flexDirection: 'row',
+  justifyContent: 'center',   // 👈 center horizontally
+  alignItems: 'center',
+  paddingVertical: 4,
+},
   label: {
     width: 160,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -187,6 +205,19 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
   },
+    header: {
+      flexDirection: FlexProps.DIRECTIONROW,
+      alignItems: alignProps.ITEMSCENTER,
+      backgroundColor: Colors.white,
+      borderBottomWidth: 2,
+      borderBottomColor: Colors.blue7,
+    },
+    headerTitle: {
+      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      color: Colors.black,
+      letterSpacing: 0.5,
+      fontSize:17
+    },
  
   cancelButton: {
     width: '45%',
@@ -205,5 +236,12 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
+  },
+  padding8: {
+    padding: 5,
+    marginRight:5
+},
+  pressedOpacity: {
+    opacity: 0.5,
   },
 });
