@@ -1936,6 +1936,94 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 fieldError={scanEquipErrors?.model}
               />
 
+              {/* ....................serial.................. */}
+              <CustomTextInputField
+                onLayout={event => {
+                  fieldRefs.current[
+                    getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                      equipementUI_keys.Serial_Number,
+                    )
+                  ] = event.nativeEvent.layout;
+                }}
+                testID={EquipmentTestIds.equipSerial}
+                placeholder={equipementUI_keys.SerialNumber_Placeholder}
+                value={serial || String(equipSeqNo)}
+                editable={!Boolean(activeDropdownId)}
+                maxLength={50}
+                label={
+                  getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                    equipementUI_keys.Serial_Number,
+                  )
+                }
+                required={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                )}
+                errorBorder={highlightedFields?.includes(equipementUI_keys.Serial_Number)}
+                onChangeText={handleSerialNumberChange}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)}
+              />
+
+              {/*............. MANUFACTURER.......... */}
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.manufacturer}
+                data={manfArr}
+                getAllListInsideDropdown={getAllListInsideDropdown}
+                totalList={backupManfacturerArr}
+                isTotalListFilter={true}
+                dropDownLabel={getFieldName(
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                  equipementUI_keys.Equipment_Manufacturer,
+                )}
+                dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
+                dropdownIdLabel={'manufacturer_id'}
+                dropdownNameLabel={
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                }
+                isHighlight={highlightedFields.includes(
+                  equipementUI_keys.Equipment_Manufacturer,
+                )}
+                isRequired={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                )}
+                value={
+                  manufactureID?.[
+                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                  ]
+                }
+                placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
+                openAbove={
+                  openAboveMap[equipementUI_keys.Equipment_Manufacturer]
+                } // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  if (!label) {
+                    setDropdownScrollDisable(Boolean(label))
+                  }
+                  handleDropdownOpen(label, dropdownRefs.manufacturer);
+                }}
+                dropdownMargin={4}
+                onItemSelect={item => {
+                  setHasEdited(true);
+                  const higlitField = highlightedFields.filter(
+                    value =>
+                      value !== equipementUI_keys.Equipment_Manufacturer,
+                  );
+                  setHighlightedFields(higlitField);
+                  setManfactureID(item);
+                  onSelectEquipTypeOrManufacturer(item, ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
+                }}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
+                fieldError={scanEquipErrors?.manufacturer}
+              />
+
               {/* EQUIPMENT TYPE DROPDOWN */}
               <CustomSearchDropdown
                 isLabelRequired={true}
@@ -2022,123 +2110,42 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION)}
               />  
 
-              {/*............. MANUFACTURER.......... */}
-              <CustomSearchDropdown
-                isLabelRequired={true}
-                ref={dropdownRefs.manufacturer}
-                data={manfArr}
-                getAllListInsideDropdown={getAllListInsideDropdown}
-                totalList={backupManfacturerArr}
-                isTotalListFilter={true}
-                dropDownLabel={getFieldName(
-                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                  equipementUI_keys.Equipment_Manufacturer,
-                )}
-                dropDownDescription={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC}
-                dropdownIdLabel={'manufacturer_id'}
-                dropdownNameLabel={
-                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
-                }
-                isHighlight={highlightedFields.includes(
-                  equipementUI_keys.Equipment_Manufacturer,
-                )}
-                isRequired={isFieldRequired(
-                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                )}
-                value={
-                  manufactureID?.[
-                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
-                  ]
-                }
-                placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                pointerEvents={Boolean(activeDropdownId)}
-                openAbove={
-                  openAboveMap[equipementUI_keys.Equipment_Manufacturer]
-                } // Pass it in
-                onDropDownActive={label => {
-                  handleBgColorForDropDown(label);
-                  if (!label) {
-                    setDropdownScrollDisable(Boolean(label))
+              {/* ........................warrentydate........... */}
+              <Pressable
+                onPress={() => {
+                  handleDatePickerModalWarranty();
+                  Keyboard.dismiss();
+                }}
+              >
+                <CustomTextInputField
+                  onLayout={event => {
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                        equipementUI_keys.Warranty_Date,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}
+                  testID='WarrentyDate'
+                  placeholder={'Select Warranty Date'}
+                  value={convertToDateFormat(String(warrantyDate))}
+                  editable={false}
+                  label={
+                    getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                      equipementUI_keys.Warranty_Date,
+                    )
                   }
-                  handleDropdownOpen(label, dropdownRefs.manufacturer);
-                }}
-                dropdownMargin={4}
-                onItemSelect={item => {
-                  setHasEdited(true);
-                  const higlitField = highlightedFields.filter(
-                    value =>
-                      value !== equipementUI_keys.Equipment_Manufacturer,
-                  );
-                  setHighlightedFields(higlitField);
-                  setManfactureID(item);
-                  onSelectEquipTypeOrManufacturer(item, ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
-                }}
-                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
-                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
-                fieldError={scanEquipErrors?.manufacturer}
-              />
-
-              {/* ....................serial.................. */}
-              <CustomTextInputField
-                onLayout={event => {
-                  fieldRefs.current[
-                    getFieldName(
-                      ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                      equipementUI_keys.Serial_Number,
-                    )
-                  ] = event.nativeEvent.layout;
-                }}
-                testID={EquipmentTestIds.equipSerial}
-                placeholder={equipementUI_keys.SerialNumber_Placeholder}
-                value={serial || String(equipSeqNo)}
-                editable={!Boolean(activeDropdownId)}
-                maxLength={50}
-                label={
-                  getFieldName(
-                    ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                    equipementUI_keys.Serial_Number,
-                  )
-                }
-                required={isFieldRequired(
-                  ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                )}
-                errorBorder={highlightedFields?.includes(equipementUI_keys.Serial_Number)}
-                onChangeText={handleSerialNumberChange}
-                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)}
-                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL)}
-              />
-
-              {/* ....................note................... */}
-              <CustomTextInputField
-                onLayout={event => {
-                  fieldRefs.current[
-                    getFieldName(
-                      ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-                      equipementUI_keys.Note,
-                    )
-                  ] = event.nativeEvent.layout;
-                }}
-                testID={EquipmentTestIds.equipNotes}
-                placeholder={equipementUI_keys.Note_Placeholder}
-                value={equipNote}
-                editable={!Boolean(activeDropdownId)}
-                maxLength={480}
-                label={
-                  getFieldName(
-                    ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-                    equipementUI_keys.Note,
-                  )
-                }
-                required={isFieldRequired(
-                  ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-                )}
-                errorBorder={highlightedFields?.includes(equipementUI_keys.Note)}
-                onChangeText={handleNoteChange}
-                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)}
-                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)}
-              />
+                  required={isFieldRequired(
+                    ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                  )}
+                  errorBorder={highlightedFields?.includes(equipementUI_keys.Warranty_Date)}
+                  rightIconRequire={true}
+                  LogoComponent={dateIcon}
+                  preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
+                  isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
+                />
+              </Pressable>
 
               {/* ......................installdate............. */}
               <Pressable
@@ -2177,42 +2184,35 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 />
               </Pressable>
 
-              {/* ........................warrentydate........... */}
-              <Pressable
-                onPress={() => {
-                  handleDatePickerModalWarranty();
-                  Keyboard.dismiss();
-                }}
-              >
-                <CustomTextInputField
-                  onLayout={event => {
-                    fieldRefs.current[
-                      getFieldName(
-                        ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                        equipementUI_keys.Warranty_Date,
-                      )
-                    ] = event.nativeEvent.layout;
-                  }}
-                  testID='WarrentyDate'
-                  placeholder={'Select Warranty Date'}
-                  value={convertToDateFormat(String(warrantyDate))}
-                  editable={false}
-                  label={
+              {/* ....................note................... */}
+              <CustomTextInputField
+                onLayout={event => {
+                  fieldRefs.current[
                     getFieldName(
-                      ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                      equipementUI_keys.Warranty_Date,
+                      ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                      equipementUI_keys.Note,
                     )
-                  }
-                  required={isFieldRequired(
-                    ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                  )}
-                  errorBorder={highlightedFields?.includes(equipementUI_keys.Warranty_Date)}
-                  rightIconRequire={true}
-                  LogoComponent={dateIcon}
-                  preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
-                  isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE)}
-                />
-              </Pressable>
+                  ] = event.nativeEvent.layout;
+                }}
+                testID={EquipmentTestIds.equipNotes}
+                placeholder={equipementUI_keys.Note_Placeholder}
+                value={equipNote}
+                editable={!Boolean(activeDropdownId)}
+                maxLength={480}
+                label={
+                  getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                    equipementUI_keys.Note,
+                  )
+                }
+                required={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                )}
+                errorBorder={highlightedFields?.includes(equipementUI_keys.Note)}
+                onChangeText={handleNoteChange}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTNOTE)}
+              />
               </View>
             )}
 
