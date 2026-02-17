@@ -138,7 +138,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
     deleteWfEquipFun(
       equipId,
       woWfId,
-      setWorkOrderList
     );
     await completeStepLevel(workflowSteps);
   }, []);

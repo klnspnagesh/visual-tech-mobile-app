@@ -130,7 +130,7 @@ const [showDots, setShowDots] = React.useState(false);
     const equipmentUpdate = useCallback(
     async (equipId, woWfId, workflowSteps) => {
         if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
-            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId);
             return;
         }
 
@@ -142,10 +142,10 @@ const [showDots, setShowDots] = React.useState(false);
             return acc;
         }, []);
         if (stepObjects.length === 0) {
-            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId);
             return;
         } else {
-            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId);
         }
         await Promise.all(
             stepObjects.map(step =>

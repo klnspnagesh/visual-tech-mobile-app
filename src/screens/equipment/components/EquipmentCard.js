@@ -71,6 +71,7 @@ import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
+import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 
 const EquipmentCard = ({ 
   item,
@@ -87,6 +88,7 @@ const EquipmentCard = ({
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
+  const { setWorkOrderList } = useTabData();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -444,11 +446,22 @@ const [showDots, setShowDots] = useState(false);
         woId || route?.params?.sono,
         route?.params?.custNo || route?.params?.custItem,
       );
-      equipmentUpdate(
-        String(eqpDeleteItem?.equipment_id),
-        wowfId,
-        workflowSteps
-      );
+      if (deleteProp !== equipmentDeleteProp?.workorder) {
+        equipmentUpdate(
+          String(eqpDeleteItem?.equipment_id),
+          wowfId,
+          workflowSteps
+        );
+      } else {
+        for (const wowfId of woWfIds?.ids) {
+          await deleteWorkflowEquipFun(
+            eqpDeleteItem?.equipment_id,
+            wowfId,
+            setWorkOrderList,
+            eqpDeleteItem?.work_order_id || route?.params?.sono
+          );
+        }
+      }
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
       );
