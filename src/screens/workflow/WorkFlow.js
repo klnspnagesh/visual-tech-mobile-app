@@ -478,17 +478,16 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       return <View style={styles.itemSeparator} />;
     };
 
- const SectionEmptyItems = () => {
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Text>{Strings.NOWORKFLOWS}</Text>
-    </View>
-  );
-};
+    const SectionEmptyItems = () => {
+      return (
+        <View style={styles.sectionEmptyItem}>
+          <Text>{Strings.NOWORKFLOWS}</Text>
+        </View>
+      );
+    };
 
     const SectionFooterItems = useCallback(() => {
       return (
-          <View style={styles.fixedFooter}>
         <WorkflowFooterSection
           workflows={workflows}
           jobStatus={jobStatus}
@@ -496,7 +495,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           sono={sono}
           handleWoStatusFun={handleWoStatusFun}
         />
-        </View>
 
       );
     }, [workflows, jobStatus]);
@@ -517,75 +515,49 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     }, (prev, next) => prev.item.id === next.item.id); 
 
 
-return (
-  <View style={styles.container}>
-    <SectionList
-      sections={processedWorkflows}
-      keyExtractor={keyExtractor}
-      renderSectionHeader={SectionRenderHeader}
-      renderItem={({ item }) => <SectionRenderItems item={item} />}
-      initialNumToRender={8}
-      maxToRenderPerBatch={4}
-      windowSize={5}
-      removeClippedSubviews={true}
-      updateCellsBatchingPeriod={100}
-      stickySectionHeadersEnabled
-      showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-      keyboardShouldPersistTaps="handled"
-      style={{ flex: 1 }}
-     contentContainerStyle={{
-  flexGrow: 1,
-  justifyContent: workflows.length === 0 ? 'center' : 'flex-start',
-  paddingBottom: 140,
-}}
-      ListEmptyComponent={SectionEmptyItems}
-    />
+    return (
+      <>
+        <View style={styles.flexContainer} collapsable={false}>
+          <SectionList
+            sections={processedWorkflows}
+            keyExtractor={keyExtractor}
+            renderSectionHeader={SectionRenderHeader}
+            renderItem={({ item }) => <SectionRenderItems item={item} />}
+            initialNumToRender={8}
+            maxToRenderPerBatch={4}
+            windowSize={5}                   
+            removeClippedSubviews={true} 
+            updateCellsBatchingPeriod={100}
+            stickySectionHeadersEnabled={true}
+            showsVerticalScrollIndicator={false}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            scrollEventThrottle={16}
+            keyboardShouldPersistTaps="handled"
+            style={WorkFlowStyles.mainView}
+            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
+            onScrollToIndexFailed={() => { }}
+            ListEmptyComponent={SectionEmptyItems}
+            ListFooterComponent={SectionFooterItems}
+            automaticallyAdjustKeyboardInsets={true}
+          />
+        </View>
 
-    {/* FIXED FOOTER */}
-    <View style={styles.fixedFooter}>
-      <WorkflowFooterSection
-        workflows={workflows}
-        jobStatus={jobStatus}
-        navigation={navigation}
-        sono={sono}
-        handleWoStatusFun={handleWoStatusFun}
-      />
-    </View>
-
-  </View>
-);
-
+      </>
+    );
   }
 
 
 export default WorkFlow;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  flexContainer:{flex:1},
+  checkbox: { backgroundColor: 'red' },
+  indicator: {
+    width: 5,
+    backgroundColor: Colors.blue7, // Customize the color here
+    borderRadius: 4,
   },
-
-  fixedFooter: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#fff',
-
-    paddingBottom: Platform.OS === 'ios' ? 20 : 10,
-    paddingTop: 10,
-
-    elevation: 15, // Android
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-  },sectionEmptyItem:{
-    flex:1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    // height: 100,
-  }
+editPlusIcon:{color: 'black', marginLeft: 3},
+itemSeparator:{height: 1, width: '100%', backgroundColor: '#fff'},
+sectionEmptyItem:{flex: 1, justifyContent: 'center', alignItems: 'center'}
 });

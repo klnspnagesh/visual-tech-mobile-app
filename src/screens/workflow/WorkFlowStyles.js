@@ -81,7 +81,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  bottomView: { marginBottom: 5 },
+  bottomView: { marginBottom: 50 },
   dropDownIcon: { marginLeft: 40 },
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
