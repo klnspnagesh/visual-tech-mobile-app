@@ -295,7 +295,6 @@ const Notes = ({route, navigation}) => {
         if (note.note_id.toString() === noteObj?.id.toString()) {
           return {...note, note: noteObj?.note,created_date:noteObj?.created_date,modified_date:noteObj?.modified_date}; // Replace the old note with the edited instantNote
         } else {
-          console.log(note,'noteasdasnote')
           return note;
         }
       });
