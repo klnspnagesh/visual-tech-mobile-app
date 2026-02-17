@@ -108,7 +108,7 @@ const Notes = ({route, navigation}) => {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = noteList.map(note => {
         if (note.note_id.toString() === noteData?.id.toString()) {
-          return {...note, note: noteData?.note}; // Replace the old note with the edited instantNote
+          return {...note, note: noteData?.note,created_date:noteData?.created_date,modified_date:noteData?.modified_date}; // Replace the old note with the edited instantNote
         } else {
           return note;
         }
@@ -293,8 +293,9 @@ const Notes = ({route, navigation}) => {
     if (isEdited) {
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (note.note_id.toString() === noteObj?.id.toString()) {
-          return {...note, note: noteObj?.note}; // Replace the old note with the edited instantNote
+          return {...note, note: noteObj?.note,created_date:noteObj?.created_date,modified_date:noteObj?.modified_date}; // Replace the old note with the edited instantNote
         } else {
+          console.log(note,'noteasdasnote')
           return note;
         }
       });

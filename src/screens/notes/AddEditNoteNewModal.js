@@ -197,6 +197,8 @@ const AddEditNoteNewModal = React.memo(({
                   transaction_id: data?.notesResponse?.transaction_id,
                   uuid_id: data?.notesResponse?.uuid_id,
                   workorder_id: data?.notesResponse?.work_order_id,
+                  created_date: data?.notesResponse?.created_date,
+                  modified_date: data?.notesResponse?.modified_date,
                 },
               },
 

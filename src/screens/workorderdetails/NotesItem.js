@@ -179,8 +179,8 @@ const NotesItem = ({
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.created_date).format(YEARMONTHDATE.MMDDYYYY)}{' '}
-                    - {moment(item?.created_date).format(YEARMONTHDATE.HHMMA)}
+                    {moment(item?.modified_date).format(YEARMONTHDATE.MMDDYYYY)}{' '}
+                    - {moment(item?.modified_date).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
 
