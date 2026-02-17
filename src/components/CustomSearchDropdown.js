@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
         ? screenHeight - 200
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
       : isLabelRequired
-        ? orientation === Varaitions.LANDSCAPE ? screenHeight - 120 : screenHeight - 155
+        ? orientation === Varaitions.LANDSCAPE ? screenHeight - 120 : screenHeight - 180
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
