@@ -297,6 +297,7 @@ const [showDots, setShowDots] = useState(false);
       const updatedNotes = prevNotes.filter(
         note => parseInt(note.note_id) !== parseInt(deletedNoteId),
       );
+      console.log(updatedNotes,"updatedNotes")
       return updatedNotes;
     });
   };
@@ -614,6 +615,7 @@ const handleContactData = (res) => {
 
 
   function mapSourceToTarget(sourceObj) {
+    console.log(sourceObj,"sourceObj")
     const noteData = sourceObj.data.note;
     const targetObj = {
       work_order_id: noteData.workorder_id,
@@ -629,6 +631,7 @@ const handleContactData = (res) => {
       note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
+      userDetails: noteData?.userDetails
     };
     return targetObj;
   }

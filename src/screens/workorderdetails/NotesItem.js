@@ -14,7 +14,6 @@ import { WoDetailsStyles } from './WoDetailsStyles';
 import {
   newFigmaScreens,
   IconSizes,
-  JustifyContentProps,
   YEARMONTHDATE,
   IconNames,
   increaseIconSize,
@@ -23,15 +22,12 @@ import Colors from '../../utils/Colors';
 
 import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
 
-import { EMP_NAME } from '../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import { HandleModeChange } from '../../utils/OrientationChange';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
-import Strings from '../../utils/Strings';
 import UserAvatar from 'react-native-user-avatar';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
@@ -71,7 +67,7 @@ const NotesItem = ({
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
   const navigation = useNavigation();
-  const NoteOwner =  JSON.parse(item?.userDetails)?.fullname ?? ''
+
   const orientation = HandleModeChange();
   useEffect(() => {
     setSelectedItemId('');
@@ -102,15 +98,10 @@ const NotesItem = ({
     setIconPosition(position);
     setNotesHistoryModalVisible(true);
   };
-
-  const getUserFromStorage = React.useCallback(async () => {
-   
-    setTechAvatar(NoteOwner);
-  }, []);
-
-  React.useEffect(() => {
-    getUserFromStorage();
-  }, [getUserFromStorage]);
+  
+  useEffect(() => {
+    setTechAvatar(JSON.parse(item?.userDetails)?.fullname);
+  }, [item]);
 
   EsLintIssue && handleOpenModal();
 
@@ -119,16 +110,14 @@ const NotesItem = ({
     setNotesHistoryModalVisible(false);
   };
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+
   return (
     <View>
       <View
         key={index}
-        style={[
-          WoDetailsStyles.NotesDisplayMainView,
-          MathTruncHandler(selectedNoteId) ===
-            MathTruncHandler(item?.note_id) && styles.SelectedNote,
-        ]}>
+        style={
+          WoDetailsStyles.NotesDisplayMainView
+        }>
         <Pressable
         testID={WorkOrderTestIds.notesCradClick}
           style={{
@@ -167,7 +156,7 @@ const NotesItem = ({
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
-                   {NoteOwner}
+                    {JSON.parse(item?.userDetails)?.fullname}
                   </Text>
                   <Text style={styles.itemYou(fontSize)}></Text>
                 </View>
@@ -307,18 +296,6 @@ const styles = StyleSheet.create({
   custContentView: { marginTop: 3 },
   itemYou: fontSize => ({ marginLeft: 10 }),
   itemTitle: { flexDirection: 'row' },
-  SelectedNote: {
-    // flex: 1,
-    //  justifyContent: JustifyContentProps.CONTENTCENTER,
-    //  alignSelf: 'center',
-    // // padding: 10,
-    // width:WINDOWWIDTH*99.5/100,
-    //  backgroundColor: '#E9EBEC',
-    //  borderWidth:1,
-    // // borderColor:Colors.gray4,
-    //  width: '98%',
-    // borderRadius: 4,
-  },
 });
 
 export default NotesItem;
