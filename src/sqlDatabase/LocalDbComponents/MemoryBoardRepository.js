@@ -107,17 +107,9 @@ const fetchSingeResultSet = request => {
             );
           });
         });
-console.log(
-  'WORKFLOW DEBUG:',
-  cleanId,
-  typeof cleanId,
-  'reference_id:',
-  typeof requestBody.reference_id,
-  requestBody.reference_id
-);
+
         // ✅ Always keep memory item (even if join fails)
         let response = {...requestBody};
-console.log(response,'response1234',row);
         if (row) {
           if (referenceType === 'WORKORDER') {
              response.type = 'WORKORDER';
@@ -156,7 +148,6 @@ console.log(response,'response1234',row);
             response.type = 'CUSTOMER';
           }
         }
-console.log(response,'endofPage')
         results.push(response);
       }
 
