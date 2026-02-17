@@ -100,7 +100,8 @@ const NotesItem = ({
   };
   
   useEffect(() => {
-    setTechAvatar(JSON.parse(item?.userDetails)?.fullname);
+    const name = JSON.parse(item?.userDetails)?.fullname ?? "";
+    setTechAvatar(name);
   }, [item]);
 
   EsLintIssue && handleOpenModal();
@@ -156,7 +157,7 @@ const NotesItem = ({
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
-                    {JSON.parse(item?.userDetails)?.fullname}
+                    {techAvatar}
                   </Text>
                   <Text style={styles.itemYou(fontSize)}></Text>
                 </View>
