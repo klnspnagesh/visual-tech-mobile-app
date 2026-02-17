@@ -7,6 +7,7 @@ import { getUserFromStorageAsync } from "./LocalStorage";
 
 export const statusChangeApi = async inpObj => {
   try {
+    console.log(inpObj, 'inpObj>>>>>>>')
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
@@ -40,7 +41,7 @@ export const statusChangeApi = async inpObj => {
         message: rawText,
       };
     }
-
+console.log(JSON.parse(rawText), 'rawText>>>>>>>')
     // Safe JSON parsing
     try {
       return JSON.parse(rawText);
@@ -78,6 +79,7 @@ export const getTimeSheetService = async (item) => {
         throw new Error('Failed to fetch contacts');
       }
       const resJson = await response.json();
+      console.log(resJson, 'resJson>>>>>>>')
       return resJson;
    
   } catch (error) {

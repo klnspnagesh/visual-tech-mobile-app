@@ -217,7 +217,7 @@ export default function WorkflowModalHost({
                 'Wo status change',
                 newstatus,
               );
-              setWoDetails({...woDetails, status: newstatus});
+          setWoDetails({...woDetails, status: newstatus});
          setStatusUpdateVisible(false)  
              } catch (error) {
         console.error("Error in handleClick:", error);
@@ -242,6 +242,9 @@ export default function WorkflowModalHost({
     }
     const changeFun = await statusChangeApi(reqBody);
     await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+    if(changeFun?.assignment){
+    await insertAssignments(changeFun?.assignment ? [changeFun.assignment] : []);
+    }
     await updateStatusForWorkOrderAndAssignment(
       sono,
       changeFun?.workorderstatus,
@@ -261,7 +264,9 @@ export default function WorkflowModalHost({
       assignmentid: assignmentId || '',
     }
     const lunchChangeFun = await statusChangeApi(lunchReqBody);
+    if(lunchChangeFun?.assignment){
     await insertAssignments(lunchChangeFun?.assignment ? [lunchChangeFun.assignment] : []);
+    }
     // await insertOrUpdateTimeSheetFromStatusChange(lunchChangeFun?.timesheet);
     // await updateStatusForWorkOrderAndAssignment(
     //   sono,

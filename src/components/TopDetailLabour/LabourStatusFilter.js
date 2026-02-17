@@ -29,6 +29,7 @@ import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../
 import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 import useLabourStore from "./LabourStore";
+import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 
 
 
@@ -52,7 +53,7 @@ const StatusButton = memo(
         const iconName = ICONS[label];
         return (
             <TouchableOpacity
-                // disabled={active || loading}
+                disabled={active || loading}
                 style={[
                     styles.tab,
                     active && styles.activeTab,
@@ -171,8 +172,14 @@ function LabourStatusFilter({navigation,initialParams }) {
         setLoadingStatus(uiStatus);
         try {
           const res = await statusChangeApi(body);
+          if (!res) {
+            throw new Error('No response from status change API');
+          }
           if (res?.timesheet) {
             await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
+          }
+          if (res?.assignment) {
+            await insertAssignments(res?.assignment ? [res.assignment] : []);
           }
           await updateStatusForWorkOrderAndAssignment(
             initialParams?.sono || 0,
@@ -182,14 +189,16 @@ function LabourStatusFilter({navigation,initialParams }) {
           );
           if (setAssign) setAssignmentStatus(res?.assignment_status || '');
           return res;
-        } finally {
+        } catch (error) {
+          console.error('Error in status change:', error);
+         } finally {
           setLoadingStatus('');
         }
       };
 
       // Started → navigate and log time
       if (uiStatus === 'Started') {
-        navToWorkFlow();
+        // navToWorkFlow();
         return doStatusChange(
           {
             workorder_id: isLunchTask ? interface_number : sono,

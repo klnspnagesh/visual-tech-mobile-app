@@ -6,7 +6,7 @@ import { processWorkflowCompletion } from '../../workflow/components/utils/Compl
 import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 
-  const updateMainWorkflowArray = useWorkflowDataStore.getState().updateMainWorkflowArray;
+  const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
   const updateStep = useWorkflowDataStore.getState().updateStep; 
 
 
@@ -21,7 +21,7 @@ export const createWorkflowEquipFun = async (
   const stepsById = useWorkflowDataStore.getState().stepsById;
   const workflowSteps = await getWorkflowStepsForEquipment(item?.equipment_id, woWfId, sono);
     if (!workflowSteps.length) {
-      updateMainWorkflowArray(
+      updateWorkflowArray(
       woWfId,
       "Equipments",
       () => [item]
@@ -29,7 +29,7 @@ export const createWorkflowEquipFun = async (
       return;
     }
     const workorder_step_id = workflowSteps?.[0]?.work_order_workflow_step_id;
-    updateMainWorkflowArray(
+    updateWorkflowArray(
       woWfId,
       "Equipments",
       () => [item]
@@ -76,7 +76,7 @@ export const deleteWorkflowEquipFun = async (
       sono,
     });
   }
-  updateMainWorkflowArray(
+  updateWorkflowArray(
     woWfId,
     "Equipments",
     list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
@@ -96,7 +96,7 @@ export const deleteWfEquipFun = async (
   setWorkOrderList,
 ) => {
   const equip_Id = Number(equipId);
-  updateMainWorkflowArray(
+  updateWorkflowArray(
     woWfId,
     "Equipments",
     list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)

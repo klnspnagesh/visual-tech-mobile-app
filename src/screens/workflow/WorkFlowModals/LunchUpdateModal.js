@@ -38,7 +38,7 @@ const LunchUpdateModal = ({
 
           {/* ===== Header ===== */}
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>Lunch</Text>
+            <Text style={styles.headerTitle}>Break for Lunch</Text>
 
             <Pressable onPress={handleModal} hitSlop={10}>
               <CloseIcon
