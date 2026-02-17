@@ -72,7 +72,7 @@ const NotesItem = ({
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
   const navigation = useNavigation();
-
+  const NoteOwner =  JSON.parse(item?.userDetails)?.fullname ?? ''
   const orientation = HandleModeChange();
   useEffect(() => {
     setSelectedItemId('');
@@ -170,7 +170,7 @@ const NotesItem = ({
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
-                    {JSON.parse(item?.userDetails)?.fullname}
+                   {NoteOwner}
                   </Text>
                   <Text style={styles.itemYou(fontSize)}></Text>
                 </View>

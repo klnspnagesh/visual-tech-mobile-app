@@ -138,7 +138,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
     return [...accordionData]
       .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()))
       .filter(item => item.title.toLowerCase().includes(query))
-      .filter(item => item?.content && item?.content?.length > 0);
+      // .filter(item => item?.content && item?.content?.length > 0);
   }, [searchQuery, accordionData]);
 
   return (
