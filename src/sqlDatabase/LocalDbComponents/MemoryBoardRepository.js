@@ -43,32 +43,26 @@ const fetchSingeResultSet = request => {
         if (!referenceType) continue;
 
         let query = '';
-        let params =[cleanId];
+        let params =referenceType === 'WORKFLOW' ? [Number(cleanId)] : [cleanId];
 
         // ---------------- WORKFLOW ----------------
         if (referenceType === 'WORKFLOW') {
-          query = `
-            SELECT wow.work_order_id, wow.label_workflow, wow.note,
-                   wo.customer_id, wo.status, wo.interface_number,
-                   c.name AS customer_name
-            FROM work_order_workflow wow
-            LEFT JOIN work_order wo 
-              ON wow.work_order_id = wo.work_order_id
-            LEFT JOIN customer c 
-              ON wo.customer_id = c.customer_id
-            WHERE wow.work_order_workflow_id = ?
-          `;
+          query = 'SELECT wow.work_order_id, wow.label_workflow AS workflow_label, wow.note AS workflow_note, wo.customer_id, wo.status, wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
         }
 
         // ---------------- EQUIPMENT ----------------
         else if (referenceType === 'EQUIPMENT') {
-          query = `
-            SELECT rv.*, eq.*
-            FROM recent_view rv
-            LEFT JOIN equipment eq 
-              ON rv.reference_id = eq.equipment_id
-            WHERE eq.equipment_id = ?
-          `;
+         query = `
+    SELECT
+      rv.*,
+      rv.note AS recent_view_note,    
+      eq.*,
+      eq.note AS equipment_note       
+    FROM recent_view rv
+    LEFT JOIN equipment eq
+      ON rv.reference_id = eq.equipment_id
+    WHERE eq.equipment_id = ?
+  `;
         }
 
         // ---------------- WORKORDER ----------------
@@ -113,10 +107,17 @@ const fetchSingeResultSet = request => {
             );
           });
         });
-
+console.log(
+  'WORKFLOW DEBUG:',
+  cleanId,
+  typeof cleanId,
+  'reference_id:',
+  typeof requestBody.reference_id,
+  requestBody.reference_id
+);
         // ✅ Always keep memory item (even if join fails)
         let response = {...requestBody};
-
+console.log(response,'response1234',row);
         if (row) {
           if (referenceType === 'WORKORDER') {
              response.type = 'WORKORDER';
@@ -129,21 +130,22 @@ const fetchSingeResultSet = request => {
           }
 
           else if (referenceType === 'WORKFLOW') {
-            response.label = row.label_workflow;
-            response.desc = row.note;
-            response.work_order_id = row.work_order_id;
-            response.customer_id = row.customer_id;
-            response.customer_name = row.customer_name;
-            response.status = row.status;
-            response.interface_number = row.interface_number;
-            response.type = 'WORKFLOW';
-          }
+  response.type = 'WORKFLOW';
+  response.label = row?.workflow_label;   // ✅ FIXED
+  response.desc = row?.workflow_note;
+  response.work_order_id = row?.work_order_id;
+  response.customer_id = row?.customer_id;
+  response.customer_name = row?.customer_name;
+  response.status = row?.status;
+  response.interface_number = row?.interface_number;
+}
 
           else if (referenceType === 'EQUIPMENT') {
             response.equipment_name =
               getEquipType(row.equipment_type)?.equipment_type_name;
             response.model_number = row.model_number;
             response.serial_number = row.serial_number;
+            response.recent_view_note = row?.recent_view_note;
             response.type = 'EQUIPMENT';
             response = {...response, ...row};
           }
@@ -154,7 +156,7 @@ const fetchSingeResultSet = request => {
             response.type = 'CUSTOMER';
           }
         }
-
+console.log(response,'endofPage')
         results.push(response);
       }
 

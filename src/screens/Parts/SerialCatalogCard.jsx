@@ -81,7 +81,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     fontSize: 16,
     fontWeight: "500", width: 100,
-    color: "#222"
+    color: "#222",
+    padding:6,
+    
   },
   cost: {
     fontSize: 16,

@@ -72,6 +72,7 @@ const executeBatch = (tx, queries, tableName) => {
           (tx, results) => {
           },
           (tx, error) => {
+            console.log(error,tableName,'hyedgcfuegsbcfcju')
           },
         );
       });

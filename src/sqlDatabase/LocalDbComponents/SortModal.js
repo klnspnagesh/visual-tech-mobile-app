@@ -2,103 +2,156 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   Animated,
-  Dimensions,
   StyleSheet,
-  Pressable
+  Pressable,
+  Modal,
+  useWindowDimensions,
+  InteractionManager
 } from 'react-native';
  
-const RIGHT_GAP = 10; // gap from right side
-const MAX_WIDTH = 175; // maximum modal width
+const RIGHT_GAP = 10;
+const MAX_WIDTH = 175;
  
 const SortModal = ({ visible, onClose, buttonRef, children }) => {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+ 
   const [overlayOpacity] = useState(new Animated.Value(0));
-  const [buttonLayout, setButtonLayout] = useState({ x: 0, y: 0, width: 0, height: 0 });
-  const [modalWidth, setModalWidth] = useState(0);
+  const [buttonLayout, setButtonLayout] = useState({
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+  });
+  const [modalWidth, setModalWidth] = useState(MAX_WIDTH);
   const [modalLeft, setModalLeft] = useState(0);
-  const [windowDimensions, setWindowDimensions] = useState(Dimensions.get('window'));
+ 
  
   useEffect(() => {
-    // Listen for orientation changes
-    const subscription = Dimensions.addEventListener('change', ({ window }) => {
-      setWindowDimensions(window);
+  if (!visible) {
+    Animated.timing(overlayOpacity, {
+      toValue: 0,
+      duration: 150,
+      useNativeDriver: true,
+    }).start();
+    return;
+  }
+ 
+  const timeout = setTimeout(() => {
+    measureButton();
+  }, 50); // small delay fixes wrong measurement after rotation
+ 
+  Animated.timing(overlayOpacity, {
+    toValue: 1,
+    duration: 200,
+    useNativeDriver: true,
+  }).start();
+ 
+  return () => clearTimeout(timeout);
+ 
+}, [visible, screenWidth, screenHeight]);
+ 
+ 
+const measureButton = () => {
+  if (!buttonRef?.current) return;
+ 
+  buttonRef.current.measureInWindow((px, py, width, height) => {
+    if (!width || !height) return;
+ 
+    const widthToUse = Math.min(MAX_WIDTH, screenWidth - RIGHT_GAP * 2);
+ 
+    let left = px + width - widthToUse;
+ 
+    left = Math.max(RIGHT_GAP, left);
+    left = Math.min(left, screenWidth - widthToUse - RIGHT_GAP);
+ 
+    setButtonLayout({ x: px, y: py, width, height });
+    setModalWidth(widthToUse);
+    setModalLeft(left);
+  });
+};
+ 
+useEffect(() => {
+  if (!visible) {
+    Animated.timing(overlayOpacity, {
+      toValue: 0,
+      duration: 150,
+      useNativeDriver: true,
+    }).start();
+    return;
+  }
+ 
+  const timeout = setTimeout(() => {
+    requestAnimationFrame(() => {
+      measureButton();
     });
+  }, 100); // slightly more delay for rotation stability
  
-    return () => {
-      subscription?.remove?.();
-    };
-  }, []);
+  Animated.timing(overlayOpacity, {
+    toValue: 1,
+    duration: 200,
+    useNativeDriver: true,
+  }).start();
  
-  useEffect(() => {
-    if (visible && buttonRef?.current) {
-      buttonRef.current.measure((fx, fy, width, height, px, py) => {
-        setButtonLayout({ x: px, y: py, width, height });
+  return () => clearTimeout(timeout);
+}, [visible, screenWidth]); // 🔥 remove screenHeight
  
-        // Determine modal width based on current window width
-        const availableWidth = px + width - RIGHT_GAP;
-        const widthToUse = Math.min(MAX_WIDTH, availableWidth);
-        setModalWidth(widthToUse);
- 
-        // Position modal so right edge aligns with button's right edge
-        setModalLeft(px + width - widthToUse);
- 
-        Animated.timing(overlayOpacity, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-      });
-    } else {
-      Animated.timing(overlayOpacity, {
-        toValue: 0,
-        duration: 200,
-        useNativeDriver: true,
-      }).start();
-    }
-  }, [visible, buttonRef, windowDimensions]); // recalc when window size changes
  
   if (!visible) return null;
  
-  return (
-    <Animated.View style={[styles.dropdownOverlay, { opacity: overlayOpacity, height: windowDimensions.height }]}>
-      <Pressable style={styles.flexFill} onPress={onClose} />
+return (
+  <Modal transparent visible={visible} animationType="none" supportedOrientations={['landscape','portrait']}>
+    <Animated.View
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: 'rgba(0,0,0,0.2)', opacity: overlayOpacity }
+      ]}
+    >
+      {/* Background press area */}
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={onClose}
+      />
+ 
+      {/* Dropdown */}
       <View
         style={[
           styles.dropdownContainer,
           {
-            top: buttonLayout.y + buttonLayout.height,
+            position: 'absolute',
+            top: buttonLayout.y + buttonLayout.height + 2,
             left: modalLeft,
             width: modalWidth,
-            marginTop:2
           },
         ]}
       >
         {children}
       </View>
     </Animated.View>
-  );
+  </Modal>
+);
+ 
 };
  
 const styles = StyleSheet.create({
-  dropdownOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
+  overlay: {
+    flex: 1,
     backgroundColor: 'rgba(0,0,0,0.2)',
-    zIndex: 1000,
   },
-  flexFill: { flex: 1 },
+  flexFill: {
+    flex: 1,
+  },
   dropdownContainer: {
     position: 'absolute',
     backgroundColor: 'white',
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 6,
-     padding: 5,
+    padding: 5,
     shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 4,
+    elevation: 6,
   },
 });
  

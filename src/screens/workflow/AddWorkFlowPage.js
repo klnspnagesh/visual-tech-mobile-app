@@ -56,6 +56,7 @@ import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import {
   bulkUpdateUsers,
+  deleteRecentViewOnWorkorderWFById,
   deleteWorkorderWorkflowBasedOnId,
   deleteWorkorderWorkflowBasedOnIdTag,
   deleteWorkorderWorkflowsData,
@@ -769,8 +770,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             setWorkOrderList,
             sono,
           ),
-
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
+          deleteRecentViewOnWorkorderWFById(work_order_workflow_id)
         ]).catch(_error => { });
       } catch (error) {
         // Optionally handle/log the error here
