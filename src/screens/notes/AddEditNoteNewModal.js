@@ -184,7 +184,11 @@ const AddEditNoteNewModal = React.memo(({
               noteIdForUrl || item?.reference_id,
             );
             const {data} = response;
-
+            const userDetails = {
+              fullname: data?.notesResponse?.userDetails?.first_name + ' ' + data?.notesResponse?.userDetails?.last_name,
+              user_id: data?.notesResponse?.userDetails?.user_id,
+              technician_code: data?.notesResponse?.userDetails?.technician_code,
+            }
             res = {
               data: {
                 note: {
@@ -197,6 +201,7 @@ const AddEditNoteNewModal = React.memo(({
                   transaction_id: data?.notesResponse?.transaction_id,
                   uuid_id: data?.notesResponse?.uuid_id,
                   workorder_id: data?.notesResponse?.work_order_id,
+                  userDetails:JSON.stringify(userDetails),
                   created_date: data?.notesResponse?.created_date,
                   modified_date: data?.notesResponse?.modified_date,
                 },
@@ -232,7 +237,11 @@ const AddEditNoteNewModal = React.memo(({
                 item,
                 noteIdForUrl ? noteIdForUrl : item?.reference_id,
               );
-
+  const userDetails = {
+              fullname: offlineData?.data?.notesResponse?.userDetails?.first_name + ' ' + offlineData?.data?.notesResponse?.userDetails?.last_name,
+              user_id: offlineData?.data?.notesResponse?.userDetails?.user_id,
+              technician_id: offlineData?.data?.notesResponse?.technician_id,
+            }
               res = {
                 data: {
                   note: {
@@ -251,6 +260,7 @@ const AddEditNoteNewModal = React.memo(({
                       offlineData?.data?.notesResponse?.work_order_id,
                     created_date:
                       offlineData?.data?.notesResponse?.created_date,
+                      userDetails: JSON.stringify(userDetails),
                   },
                 },
                 reason: Mediacenter_values.Req_success,

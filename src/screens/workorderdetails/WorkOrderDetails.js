@@ -629,6 +629,7 @@ const handleContactData = (res) => {
       note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
+      userDetails: noteData?.userDetails
     };
     return targetObj;
   }

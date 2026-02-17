@@ -93,7 +93,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
               } else {
                 // note_id does not exist, perform an insert
                 tx.executeSql(
-                  'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                  'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id, userDetails) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
                   [
                     it.note_id,
                     it.workorder_id,
@@ -108,6 +108,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                     it.modified_date || '',
                     it.uuid_id,
                     it.transaction_id,
+                    it.userDetails,
                   ],
                   (txinsert, insertResults) => {
                     if (insertResults.rowsAffected > 0) {

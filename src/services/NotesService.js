@@ -133,6 +133,7 @@ export const addWorkFlowNotesAsync = async (
             modified_date: resJson?.data?.notesResponse?.modified_date,
             transId: transId[0]?.transaction_id,
             note_id: resJson?.data?.notesResponse?.note_id,
+            userDetails: JSON.stringify(resJson?.data?.notesResponse?.userDetails),
           },
         ];
 
