@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
@@ -108,26 +108,38 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     };
 
     const handleSerialCheck = async (item, partNumber, costMethod) => {
-        console.log(item, partNumber, costMethod, "e7534654238642343")
+        const isEnterTotalCost = costMethod === "7" && !item.matched;
 
         if(costMethod !== "7" ) {
         await stateUpdateHandler(item, partNumber);
         await cartHandler(item, partNumber, costMethod)
         await serialCheck(item, partNumber)
+    }
+    if(costMethod === "7" && !item.matched) {
+        
+            await stateUpdateHandler(item, partNumber);
+            // await cartHandler(item, partNumber, costMethod)
+            setCartCounter({
+            part_number: partNumber,
+            operation: 'ADD',
+            // description: item.description,
+            isChange: true,
+            costMethod: costMethod,
+        });
+            await serialCheck(item, partNumber, isEnterTotalCost)
         }
     };
 
-    const serialCheck = (item, partNumber) => {
+    const serialCheck = (item, partNumber, isEnterTotalCost) => {
         setPartSerialChecksApiData(prev => {
 
 
-            return updateSerialChange(prev, partNumber, item.serialNo, item.matched);
+            return updateSerialChange(prev, partNumber, item, isEnterTotalCost);
         });
 
     }
 
     const cartHandler = (item, partNumber, costMethod) => {
-        console.log(item, "caertHnasmfpdsfd")
         if(cartCounter[partNumber]?.count === 1 && !item.matched){
             deleteApiCallHandler({ part_number: partNumber });
         }
@@ -147,14 +159,14 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
         }) || prevData);
     }
 
-    const updateSerialChange = (prevState, partNumber, serialNo, itemChecked) => {
+    const updateSerialChange = (prevState, partNumber, item, isEnterTotalCost) => {
         const partData = prevState?.[partNumber] || {};
-        const prevValue = partData?.[serialNo]; // previous stored change
-
+        const prevValue = partData?.[item?.serialNo]; // previous stored change
+        const costObject = isEnterTotalCost ? { cost: Number(item?.cost) + Number(item?.old_edit_cost) } : {};
         // If serial already stored and user clicks → remove (revert)
         if (prevValue !== undefined) {
             const updatedPart = { ...partData };
-            delete updatedPart[serialNo];
+            delete updatedPart[item?.serialNo];
 
             // Remove partNumber if empty
             if (Object.keys(updatedPart).length === 0) {
@@ -172,9 +184,10 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
             ...prevState,
             [partNumber]: {
                 ...partData,
-                [serialNo]: {
-                    ...partData?.[serialNo],
-                    checked: itemChecked
+                [item?.serialNo]: {
+                    ...partData?.[item?.serialNo],
+                    checked: item?.matched,
+                    ...costObject
                 },
             },
         })
@@ -183,9 +196,10 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
             ...prevState,
             [partNumber]: {
                 ...partData,
-                [serialNo]: {
-                    ...partData?.[serialNo],
-                    checked: itemChecked
+                [item?.serialNo]: {
+                    ...partData?.[item?.serialNo],
+                    checked: item?.matched,
+                    ...costObject
                 },
             },
         };
@@ -248,30 +262,52 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
         // }
     }
 
-    const handleEditCost = (cost, item, section) => {
-        // handleSerialCheck(item, section?.part_number, section.cost_method, cost);
-handleAddPress(section)
-          setFilteredData(prevData => prevData.find(data => data.part_number === section?.part_number)?.data.forEach(serialItem => {
-            if (serialItem.serialNo === item.serialNo) {
-                serialItem.matched = cost > 0;
-            }
-        }) || prevData);
-
-      setPartSerialChecksApiData(prev => {
-                
-            return {...prev,
-            [section?.part_number]: {
-                ...prev?.[section?.part_number],
-                [item?.serialNo]: {
-                    ...prev?.[section?.part_number]?.[item?.serialNo],
-                    isChecked: cost > 0,
-                    cost:cost
-                },
-            },
+   const handleEditCost = (cost, item, section) => {
+        const numericCost = Number(cost);
+        const totalCost = Number(item?.cost) + Number(item?.old_edit_cost)
+        let errorMessage = "";
+        if(numericCost > totalCost) {
+            // Alert.alert("Error Cost", "Edit cost cannot be greater than total cost");
+            errorMessage = "New edit cost must be less than or equal to total cost"
         }
-        });
+        else if(numericCost < item?.edit_cost) {
+            // Alert.alert("Invalid Cost", "Edit cost cannot be lesser than previous edit cost");
+            errorMessage = "Edit cost cannot be lesser than prevoius edit cost";
+        }
+
+        // if (numericCost >= item?.edit_cost && numericCost <= item?.cost) {
+            // ✅ Valid — update state
+            setPartSerialChecksApiData(prev => ({
+                ...prev,
+                [section?.part_number]: {
+                    ...prev?.[section?.part_number],
+                    [item?.serialNo]: {
+                        ...prev?.[section?.part_number]?.[item?.serialNo],
+                        isChecked: numericCost > 0,
+                        cost: String(numericCost),
+                        errorMsg: errorMessage,
+                    }
+                }
+            }));
+
+            handleAddPress(section);
+
+            setFilteredData(prevData =>
+                prevData.map(data =>
+                    data.part_number === section?.part_number
+                        ? {
+                                ...data,
+                                data: data.data.map(serialItem =>
+                                    serialItem.serialNo === item.serialNo
+                                        ? { ...serialItem, matched: numericCost > 0 }
+                                        : serialItem
+                                )
+                            }
+                        : data
+                )
+            );
+        // }
     }
-    // console.log(data,partSerialChecksApiData, partSerialChecksApiData["Testing_7-IN"]?.cost)
 
     return (
         <>
@@ -304,7 +340,6 @@ handleAddPress(section)
                         return (
                             <View
                                 style={styles.renderItemContainer(index === section?.data?.length - 1)}>
-                                    {/* {console.log(item, "746743542356486")} */}
                                 <SerialCatalogCard
                                     serialNo={item?.serialNo}
                                     isLastItem={index === section?.data?.length - 1}
@@ -315,6 +350,7 @@ handleAddPress(section)
                                     onPress={() => handleSerialCheck(item, section?.part_number, section?.cost_method)}
                                     onChangeText={(cost)=>handleEditCost(cost, item, section)}
                                     costMethod={section?.cost_method}
+                                    costErrorMsg={partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.errorMsg}
                                 />
                             </View>
                         );

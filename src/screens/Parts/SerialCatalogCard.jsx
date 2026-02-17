@@ -12,7 +12,8 @@ export default function SerialCatalogCard({
   editCost,
   onChangeText,
   defaultEditCost,
-  costMethod
+  costMethod,
+  costErrorMsg
 }) {
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
@@ -29,23 +30,21 @@ export default function SerialCatalogCard({
         />
       </View>
       {costMethod === "7" && (
+        <>
         <View style={styles.textInputContainer}>
           <TextInput
             value={String(editCost)}
             maxLength={10}
             onChangeText={onChangeText}
             placeholder="Enter Cost"
-            // onBlur={() => {
-            //   if (editCost <= 0 && checked) {
-            //     onPress()
-            //   }
-            // }}
             style={styles.textInput}
             placeholderTextColor={"#ccc"}
             keyboardType={"decimal-pad"}
           />
           <Text style={styles.cost}> / {cost}</Text>
         </View>
+        {costErrorMsg && <Text style={styles.error}>{costErrorMsg}</Text>}
+        </>
       )}
     </View>
   );
@@ -81,12 +80,20 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     fontSize: 16,
     fontWeight: "500", width: 100,
-    color: "#222"
+    color: "#222",
+    padding:6,
+    
   },
   cost: {
     fontSize: 16,
     fontWeight: "700",
     width: 100,
     color: "#222"
+  },
+  error:{
+    color: "red",
+    fontSize: 12,
+    marginTop: 5,
+    marginLeft: 8
   }
 });

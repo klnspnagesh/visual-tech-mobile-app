@@ -73,7 +73,7 @@ const executeBatch = (tx, queries, tableName) => {
           (tx, results) => {
           },
           (tx, error) => {
-            console.error(error, 'Error executing query in table:', tableName);
+            console.error(error,tableName,'SQL Script Error')
           },
         );
       });

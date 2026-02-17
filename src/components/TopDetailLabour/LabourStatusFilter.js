@@ -334,14 +334,16 @@ function LabourStatusFilter({navigation,initialParams }) {
 export default memo(LabourStatusFilter);
 
 const styles = StyleSheet.create({
-    container: {
-        flexDirection: "row",
-        columnGap: 6,
-        width: "100%",
-        paddingHorizontal: 3,
-        flexWrap: "wrap",
-        backgroundColor: "white",
-    },
+  container: {
+    flexDirection: "row",
+    columnGap: 6,
+    width: "100%",
+    paddingHorizontal: 3,
+    flexWrap: "wrap",
+    backgroundColor: "white",
+    rowGap: 5,
+    paddingBottom: 5
+  },
     tab: {
         flexDirection: "row",
         alignItems: "center",

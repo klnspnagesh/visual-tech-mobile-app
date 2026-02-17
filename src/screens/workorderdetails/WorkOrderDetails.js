@@ -588,7 +588,11 @@ const handleContactData = (res) => {
           MathTruncHandler(note.note_id).toString() ===
           MathTruncHandler(noteData?.id).toString()
         ) {
-          return { ...note, note: noteData?.note };
+          return {
+            ...note, note: noteData?.note,
+            created_date: noteData?.created_date,
+            modified_date: noteData?.modified_date
+          };
         } else {
           return note;
         }
@@ -625,6 +629,7 @@ const handleContactData = (res) => {
       note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
+      userDetails: noteData?.userDetails
     };
     return targetObj;
   }
