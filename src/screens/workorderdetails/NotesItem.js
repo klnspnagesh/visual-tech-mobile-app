@@ -108,7 +108,7 @@ const NotesItem = ({
     const name = await getUserFromStorageAsync(EMP_NAME);
     const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
     setname(name);
-    setTechAvatar(avatar);
+    setTechAvatar(JSON.parse(item?.userDetails)?.fullname);
   }, []);
 
   React.useEffect(() => {
@@ -170,7 +170,7 @@ const NotesItem = ({
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
-                    {name}
+                    {JSON.parse(item?.userDetails)?.fullname}
                   </Text>
                   <Text style={styles.itemYou(fontSize)}></Text>
                 </View>
