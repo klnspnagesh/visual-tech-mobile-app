@@ -91,22 +91,34 @@ const StatusButton = memo(
 function LabourStatusFilter({navigation,initialParams }) {
     const labourStatus = useLabourStore(state => state.labourStatus);
     const setLabourStatus = useLabourStore(state => state.setLabourStatus);
+    const lunchLabourStatus = useLabourStore(state => state.lunchLabourStatus);
+    const setLunchLabourStatus = useLabourStore(state => state.setLunchLabourStatus);
     // const [loadingStatus, setLoadingStatus] = useState("");
     const loadingStatus = useLabourStore(state => state.loadingStatus); 
     const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
     const setAssignmentStatus = useLabourStore(state => state.setAssignmentStatus);
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
+  const isLunchTask = useMemo(() => {
+
+    return (
+      initialParams?.woObject?.isTaskLunch ??
+      (initialParams?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time) ? true : false
+    );
+  }, [initialParams?.sono, initialParams?.woObject]);
 
 
     // Memoize visible list
   const listToShow = useMemo(() => {
+
+    if(isLunchTask) return STATUS_FLOW["Lunch"] || EMPTY;
+
     if (!labourStatus?.currentLabourStatus) return EMPTY;
 
     if (labourStatus?.currentLabourStatus === "Open") return STATUS_FLOW.NONE;
 
     return STATUS_FLOW[labourStatus?.currentLabourStatus] || EMPTY;
-  }, [labourStatus?.currentLabourStatus]);
+  }, [labourStatus?.currentLabourStatus, lunchLabourStatus]);
 
 
 
@@ -115,6 +127,11 @@ function LabourStatusFilter({navigation,initialParams }) {
     async (uiStatus) => {
 
       const sono = Number(initialParams?.sono);
+      const interface_number =
+        initialParams?.interfacenumber ??
+        initialParams?.woObject?.interface_number ??
+        '';
+
       const rounded = getRoundedHHMM();
       const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
 
@@ -125,8 +142,11 @@ function LabourStatusFilter({navigation,initialParams }) {
             ? 'Travelling'
             : uiStatus;
 
-      setLabourStatus({ currentLabourStatus: normalized });
-
+      if (isLunchTask) {
+        setLunchLabourStatus(normalized);
+      } else {
+        setLabourStatus({ currentLabourStatus: normalized });
+      }
       const navToWorkFlow = () =>
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -155,7 +175,7 @@ function LabourStatusFilter({navigation,initialParams }) {
             await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
           }
           await updateStatusForWorkOrderAndAssignment(
-            initialParams?.sono,
+            initialParams?.sono || 0,
             res?.workorderstatus,
             res?.assignment_status,
             assignmentid
@@ -172,12 +192,13 @@ function LabourStatusFilter({navigation,initialParams }) {
         navToWorkFlow();
         return doStatusChange(
           {
-            workorder_id: sono,
+            workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
+            LunchStatus: isLunchTask ? "Lunch" : null,
             starttime: rounded,
             stoptime: null,
-            reference_id: sono,
-            reference_type: notesTagsTypes.work_order,
+            reference_id: isLunchTask ? interface_number : sono,
+            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
             uuid: await generateUUID(),
             assignmentid,
           },
@@ -191,12 +212,13 @@ function LabourStatusFilter({navigation,initialParams }) {
         const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
         if (areAllWfComplete) {
           return doStatusChange({
-            workorder_id: sono,
+            workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
+            LunchStatus: isLunchTask ? "Lunch" : null,
             starttime: null,
             stoptime: rounded,
-            reference_id: sono,
-            reference_type: notesTagsTypes.work_order,
+            reference_id: isLunchTask ? interface_number : sono,
+            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
@@ -266,12 +288,13 @@ function LabourStatusFilter({navigation,initialParams }) {
       // Default
       return doStatusChange(
         {
-          workorder_id: sono,
+          workorder_id: isLunchTask ? interface_number : sono,
           laborstatus: apiStatus,
+          LunchStatus: isLunchTask ? "Lunch" : null,
           starttime: rounded,
           stoptime: null,
-          reference_id: sono,
-          reference_type: notesTagsTypes.work_order,
+          reference_id: isLunchTask ? interface_number : sono,
+          reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
         },
@@ -282,7 +305,6 @@ function LabourStatusFilter({navigation,initialParams }) {
   );
 
 
-
     return (
         <>
             <View style={styles.container}>
@@ -290,7 +312,7 @@ function LabourStatusFilter({navigation,initialParams }) {
                     <StatusButton
                         key={label}
                         label={label}
-                        active={label === labourStatus?.currentLabourStatus}
+                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
                         loading={loadingStatus === label}
                         onPress={() => handleStatusChange(label)}
                     />

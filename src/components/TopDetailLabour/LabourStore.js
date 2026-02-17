@@ -11,6 +11,7 @@ const useLabourStore = create(set => ({
     currentLabourStatus : 'Open',
     isWfStarted: 1
   },
+  lunchLabourStatus: 'Open',
 
 
     setStatusData: (data) =>
@@ -28,7 +29,9 @@ const useLabourStore = create(set => ({
     setLoadingStatus: (data) => set({
         loadingStatus: data,
     }),
-
+    setLunchLabourStatus: (data) => set({
+        lunchLabourStatus: data,
+    }),
 
     setLabourStatus: (updater) =>
         set((state) => ({

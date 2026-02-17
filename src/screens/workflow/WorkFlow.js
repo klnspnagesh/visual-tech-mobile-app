@@ -465,17 +465,17 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       navigation,
       assignmentId,
     }) {
-      const currentLabourStatus = useLabourStore(
-        s => s.labourStatus?.currentLabourStatus
-      );
-      const isWfStarted = useLabourStore(
-        s => s.labourStatus?.isWfStarted
-      );
+      // const currentLabourStatus = useLabourStore(
+      //   s => s.labourStatus?.currentLabourStatus
+      // );
+      // const isWfStarted = useLabourStore(
+      //   s => s.labourStatus?.isWfStarted
+      // );
 
       return (
         <View
           key={section?.wf?.work_order_workflow_id}
-          pointerEvents={isWfStarted == 0 ? Status.NONE : Status.AUTO}
+          // pointerEvents={isWfStarted == 0 ? Status.NONE : Status.AUTO}
         >
           <SectionHeaderItems
             sectionWfId={section?.wf?.work_order_workflow_id}
@@ -484,13 +484,13 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             navigation={navigation}
             assignmentId={assignmentId}
           />
-
+{/* 
           {currentLabourStatus == 'Open' && (
             <Pressable
               style={StyleSheet.absoluteFill}
               onPress={() => Alert.alert('kmvkvv')}
             />
-          )}
+          )} */}
         </View>
       );
     });

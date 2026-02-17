@@ -10,7 +10,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { BACKEND_TO_UI, WORK_ORDER_DETAILS } from '../utils/constants';
+import { BACKEND_TO_UI, notesTagsTypes, WORK_ORDER_DETAILS } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -23,6 +23,7 @@ import CustomTabBar from './TopTabsTabBar';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
 import useLabourStore from '../components/TopDetailLabour/LabourStore';
+import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
 
 
 // --------------------------------------------------
@@ -59,6 +60,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
   const { subscribedPackages } = UseAppContext();
   const layout = useWindowDimensions();
 
+
   const iconSizeValue = increaseIconSize(20, iconSize);
 
   const tabIconDimensions = {
@@ -79,13 +81,17 @@ const TopTabsNavigation = ({ route, navigation }) => {
   }, [route?.params]);
 
   const fetchTimeSheetData = async (params) => {
-    const { setLabourStatus } = useLabourStore.getState();
+    const { setLabourStatus, setLunchLabourStatus } = useLabourStore.getState();
     const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono, params?.assignmentId || params?.woObject?.assignmentId);
-
-    setLabourStatus({
-      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet?.status] || 'Open',
-      isWfStarted: dbLabourTimeSheet?.is_started_workflow || false
+    if(dbLabourTimeSheet.length === 0 && (params?.woObject?.isTaskLunch || params?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time)){
+     setLunchLabourStatus(BACKEND_TO_UI[params?.jobStatus?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || 'Open');
+    } else{
+      setLabourStatus({
+      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open',
+      isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
+    }
+    
   }
 
   // ---------- status handler ----------
@@ -102,6 +108,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   // ---------- routes ----------
   const routes = useMemo(() => {
+    if (params && (params?.woObject?.isTaskLunch || params?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time)) return [{ key: 'details', title: Strings.DETAILS }];
     const base = [
       { key: 'details', title: Strings.DETAILS },
       { key: 'workflow', title: Strings.WORKFLOW },
@@ -113,7 +120,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
     }
 
     return base;
-  }, [subscribedPackages]);
+  }, [subscribedPackages, params?.jobStatus]);
 
   // ---------- initial index (MATCH BY TITLE) ----------
   const initialIndex = useMemo(() => {
@@ -137,6 +144,12 @@ const renderScene = useCallback(
 
     if (!params || Object.keys(params).length === 0) {
       return null; // wait until params are ready
+    }
+
+    if(route.key === 'details' && params?.woObject?.isTaskLunch || params?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time) {
+      return (
+        <LunchWoDetails route={{params}} navigation={navigation} />
+      );
     }
 
     switch (route.key) {

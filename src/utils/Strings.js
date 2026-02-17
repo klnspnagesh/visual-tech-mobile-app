@@ -569,5 +569,6 @@ export default {
   LEAVETHESCREEN:'Are you sure you want to leave this screen?',
   SAVEDSUCCESSFULLY:'Parts saved to cart successfully!',
   NO_PARTS : "No parts found",
-  TYPE_PART_TO_SEARCH : "Type a part name to search"
+  TYPE_PART_TO_SEARCH : "Type a part name to search",
+  LUNCH: 'LUNCH',
 };
