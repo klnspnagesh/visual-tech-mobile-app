@@ -26,7 +26,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
             style={styles.qtyInner}
           >
               <Pressable
-                disabled={disable}
+                // disabled={disable}
                 onPress={() => onDeletePress(item)}
                 style={styles.qtyButtonFull}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
