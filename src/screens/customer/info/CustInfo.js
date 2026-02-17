@@ -165,7 +165,7 @@ const CustInfo = ({ route, navigation }) => {
           MathTruncHandler(note.note_id).toString() ===
           MathTruncHandler(noteID).toString()
         ) {
-          return { ...note, note: noteObj?.note };
+          return { ...note, note: noteObj?.note,modified_date: noteObj?.modified_date ,created_date: noteObj?.created_date};
         } else {
           return note;
         }

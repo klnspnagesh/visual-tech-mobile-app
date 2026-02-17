@@ -14,7 +14,6 @@ const MAX_WIDTH = 175;
  
 const SortModal = ({ visible, onClose, buttonRef, children }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
- 
   const [overlayOpacity] = useState(new Animated.Value(0));
   const [buttonLayout, setButtonLayout] = useState({
     x: 0,
@@ -24,8 +23,8 @@ const SortModal = ({ visible, onClose, buttonRef, children }) => {
   });
   const [modalWidth, setModalWidth] = useState(MAX_WIDTH);
   const [modalLeft, setModalLeft] = useState(0);
- 
- 
+
+
   useEffect(() => {
   if (!visible) {
     Animated.timing(overlayOpacity, {
@@ -35,41 +34,40 @@ const SortModal = ({ visible, onClose, buttonRef, children }) => {
     }).start();
     return;
   }
- 
+
   const timeout = setTimeout(() => {
     measureButton();
   }, 50); // small delay fixes wrong measurement after rotation
- 
+
   Animated.timing(overlayOpacity, {
     toValue: 1,
     duration: 200,
     useNativeDriver: true,
   }).start();
- 
+
   return () => clearTimeout(timeout);
- 
+
 }, [visible, screenWidth, screenHeight]);
- 
- 
+
+
 const measureButton = () => {
   if (!buttonRef?.current) return;
- 
+
   buttonRef.current.measureInWindow((px, py, width, height) => {
     if (!width || !height) return;
- 
+
     const widthToUse = Math.min(MAX_WIDTH, screenWidth - RIGHT_GAP * 2);
- 
+
     let left = px + width - widthToUse;
- 
+
     left = Math.max(RIGHT_GAP, left);
     left = Math.min(left, screenWidth - widthToUse - RIGHT_GAP);
- 
+
     setButtonLayout({ x: px, y: py, width, height });
     setModalWidth(widthToUse);
     setModalLeft(left);
   });
 };
- 
 useEffect(() => {
   if (!visible) {
     Animated.timing(overlayOpacity, {
@@ -79,13 +77,11 @@ useEffect(() => {
     }).start();
     return;
   }
- 
   const timeout = setTimeout(() => {
     requestAnimationFrame(() => {
       measureButton();
     });
   }, 100); // slightly more delay for rotation stability
- 
   Animated.timing(overlayOpacity, {
     toValue: 1,
     duration: 200,
@@ -111,7 +107,6 @@ return (
         style={StyleSheet.absoluteFill}
         onPress={onClose}
       />
- 
       {/* Dropdown */}
       <View
         style={[
@@ -129,9 +124,7 @@ return (
     </Animated.View>
   </Modal>
 );
- 
 };
- 
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
@@ -154,7 +147,4 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
 });
- 
 export default SortModal;
- 
- 
