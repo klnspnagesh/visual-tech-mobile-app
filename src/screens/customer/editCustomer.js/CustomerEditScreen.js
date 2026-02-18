@@ -75,6 +75,7 @@ import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderError
 import { localdbAllCities, localdbAllStates } from '../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import CustomTextInputField from '../../../components/CustomTextInputField';
+import { useAuthStore } from '../../../store/globalStore';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
