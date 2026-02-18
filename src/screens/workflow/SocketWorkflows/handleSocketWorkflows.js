@@ -337,11 +337,9 @@ setServiceOrderNotes(existingNotes => {
       note => String(note.note_id) === String(newNoteId),
     );
 
-    // ✅ don't push if same note_id exists
     if (alreadyExists) {
       return safeNotes;
     }
-
     return [...safeNotes, newNote];
   }
 
