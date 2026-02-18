@@ -1191,7 +1191,8 @@ export const STATUS_MAP = {
 
 //ui display
 export const STATUS_FLOW = {
-    NONE: ["Open", "Acknowledge", "Travelling", "Started"],
+    NONE: [],
+    OPEN: ["Open", "Acknowledge", "Travelling", "Started"],
     Acknowledge: ["Acknowledge", "Travelling", "Started"],
     Travelling: ["Travelling", "Started", "Undo Travel"],
     Started: ["Started", "Done", "Suspend", "Departure", "Lunch"],
@@ -1201,7 +1202,7 @@ export const STATUS_FLOW = {
     Resume: ["Started", "Done", "Suspend", "Departure"],
     Undo: ["Undo"],
     Departed: ["Departed"],
-    Lunch: ["Travelling", "Started", "Done"],
+    Lunch: [ "Started", "Done"],
 };
 
 export const ICONS = {

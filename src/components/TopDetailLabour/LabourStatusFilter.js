@@ -89,7 +89,7 @@ const StatusButton = memo(
 
 
 
-function LabourStatusFilter({navigation,initialParams }) {
+function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const labourStatus = useLabourStore(state => state.labourStatus);
     const setLabourStatus = useLabourStore(state => state.setLabourStatus);
     const lunchLabourStatus = useLabourStore(state => state.lunchLabourStatus);
@@ -101,10 +101,9 @@ function LabourStatusFilter({navigation,initialParams }) {
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
   const isLunchTask = useMemo(() => {
-
     return (
       initialParams?.woObject?.isTaskLunch ??
-      (initialParams?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time) ? true : false
+        (initialParams?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time) ? true : false
     );
   }, [initialParams?.sono, initialParams?.woObject]);
 
@@ -113,10 +112,8 @@ function LabourStatusFilter({navigation,initialParams }) {
   const listToShow = useMemo(() => {
 
     if(isLunchTask) return STATUS_FLOW["Lunch"] || EMPTY;
-
     if (!labourStatus?.currentLabourStatus) return EMPTY;
-
-    if (labourStatus?.currentLabourStatus === "Open") return STATUS_FLOW.NONE;
+    if (labourStatus?.currentLabourStatus === "Open") return STATUS_FLOW.OPEN;
 
     return STATUS_FLOW[labourStatus?.currentLabourStatus] || EMPTY;
   }, [labourStatus?.currentLabourStatus, lunchLabourStatus]);
@@ -148,25 +145,6 @@ function LabourStatusFilter({navigation,initialParams }) {
       } else {
         setLabourStatus({ currentLabourStatus: normalized });
       }
-      const navToWorkFlow = () =>
-        SubNavigation({
-          to: TOP_TABS_NAVIGATION,
-          params: {
-            sono: initialParams?.sono,
-            interfacenumber: initialParams?.interfacenumber,
-            custNo: initialParams?.custNo,
-            customerName: initialParams?.customerName,
-            customerDesc: initialParams?.customerDesc,
-            jobStatus: initialParams?.jobStatus,
-            cookies: initialParams?.cookies,
-            attachment: initialParams?.attachment,
-            woObject: initialParams?.woObject,
-            woName: initialParams?.woName,
-            screen: WORK_FLOW,
-            assignmentId: assignmentid,
-          },
-          navigation: navigation,
-        });
 
       const doStatusChange = async (body, { setAssign = false } = {}) => {
         setLoadingStatus(uiStatus);
@@ -198,7 +176,7 @@ function LabourStatusFilter({navigation,initialParams }) {
 
       // Started → navigate and log time
       if (uiStatus === 'Started') {
-        // navToWorkFlow();
+        onGoToWorkflow?.();
         return doStatusChange(
           {
             workorder_id: isLunchTask ? interface_number : sono,
@@ -232,13 +210,13 @@ function LabourStatusFilter({navigation,initialParams }) {
             assignmentid,
           }, { setAssign: true });
         }
-        // navToWorkFlow();
+        onGoToWorkflow?.();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
       }
 
       if (uiStatus === 'Departure') {
-        // navToWorkFlow();
+        onGoToWorkflow?.();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
       }
@@ -313,6 +291,9 @@ function LabourStatusFilter({navigation,initialParams }) {
     [initialParams?.sono]
   );
 
+  if (listToShow.length === 0) {
+    return null;
+  }
 
     return (
         <>

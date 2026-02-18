@@ -39,7 +39,7 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchOpenWoList, fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -540,6 +540,22 @@ const formattedDateHandler = async() => {
     }
   };
 
+  const getAssaignmentViaOpen = useCallback(async (item) => {
+    try {
+      const network = await InternetConnectionCheck();
+       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+        const Wores = item ? await fetchOpenWoList(techId) : await fetchWoList(techId, loggedInSponsor);
+        const sortedArray = [...Wores.WorkOrderList].sort(
+          network ? sortByDateAndId : sortByDateOnly
+        );
+        setWorkOrderList(sortedArray);
+        setWoListforFilter(sortedArray);
+    } catch(error){
+      console.error('Error in getAssaignmentViaOpen:', error);
+    }
+  }, []);
+
 
   return (
     <View style={Workorderstyles.mainView}>
@@ -561,6 +577,7 @@ const formattedDateHandler = async() => {
           workOder={true}
           isFocused={isFocused}
           woListLenth={workOrderList?.length}
+          getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
         {woListforFilter?.length > 0 && (
           <View style={{marginTop: 6,marginHorizontal:12}}>

@@ -122,6 +122,15 @@ const TopTabsNavigation = ({ route, navigation }) => {
     return base;
   }, [subscribedPackages, params?.jobStatus]);
 
+
+  const goToWorkflowTab = useCallback(() => {
+    const workflowIndex = routes.findIndex(r => r.key === 'workflow');
+    if (workflowIndex !== -1) {
+      setIndex(workflowIndex);
+    }
+  }, [routes]);
+
+
   // ---------- initial index (MATCH BY TITLE) ----------
   const initialIndex = useMemo(() => {
     const screen = route?.params?.screen;
@@ -234,6 +243,7 @@ const renderScene = useCallback(
                 <LabourStatusFilter
                   initialParams={route?.params?.params ?? route?.params}
                   navigation={navigation}
+                  onGoToWorkflow={goToWorkflowTab}
                 />
               </View>
             )}

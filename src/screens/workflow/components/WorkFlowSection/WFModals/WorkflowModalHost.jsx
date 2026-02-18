@@ -252,7 +252,7 @@ export default function WorkflowModalHost({
       assignmentId
     );
     const lunchReqBody = {
-      workorder_id: sono,
+      workorder_id: '',
       laborstatus: 'Lunch',
       LunchStatus: "LUN",
       starttime: rounded,

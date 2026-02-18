@@ -588,6 +588,119 @@ ORDER BY scheduled, scheduled_time;
   }
 }
 
+
+export async function fetchOpenAndLunchWoListBasedOnTech() {
+  try {
+    const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
+    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    const technicianDate = getDateRelativeToToday(viewLimit);
+    const presentDateRange = getDateRange(technicianDate);
+
+    const sql = `
+WITH assi_filt AS (
+  SELECT *
+  FROM assignment
+  WHERE technician_code = ?
+    AND sponsor_id = ?
+    AND scheduled BETWEEN ? AND ?
+    AND UPPER(status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+),
+
+ranked AS (
+  SELECT
+    a.*,
+    ROW_NUMBER() OVER (
+      PARTITION BY a.assignment_id
+      ORDER BY a.scheduled DESC, a.scheduled_time DESC
+    ) AS rn
+  FROM assi_filt a
+),
+
+ref120 AS (
+  SELECT
+    a.*,
+    1 AS rn
+  FROM assignment a
+  WHERE a.reference_type = 120
+    AND a.work_order_id = 0
+    AND a.technician_code = ?
+    AND a.sponsor_id = ?
+    AND a.scheduled BETWEEN ? AND ?
+    AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+)
+
+SELECT
+  wo.*,
+  r.assignment_id,
+  r.status AS assignmentStatus,
+  r.scheduled,
+  r.scheduled_time,
+  r.technician_code,
+  r.reference_type,
+  NULL AS interface_number
+FROM ranked r
+JOIN work_order wo
+  ON wo.work_order_id = r.work_order_id
+WHERE r.rn = 1
+
+UNION ALL
+
+SELECT
+  wo.*,
+  r.assignment_id,
+  r.status AS assignmentStatus,
+  r.scheduled,
+  r.scheduled_time,
+  r.technician_code,
+  r.reference_type,
+  r.interface_number
+FROM ref120 r
+LEFT JOIN work_order wo
+  ON wo.work_order_id = r.work_order_id
+
+ORDER BY scheduled, scheduled_time;
+`;
+
+    const params = [
+      // main filter
+      Tech_Id,
+      loggedInSponsor,
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+
+      // reference_type = 120 filter
+      Tech_Id,
+      loggedInSponsor,
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+    ];
+
+    const results = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          sql,
+          params,
+          (_, woresults) => {
+            const list = [];
+            for (let i = 0; i < woresults.rows.length; i++) {
+              list.push(woresults.rows.item(i));
+            }
+            resolve(list);
+          },
+          error => reject(error),
+        );
+      });
+    });
+
+    return results;
+  } catch (error) {
+    throw error;
+  }
+}
+
+
 const formatDate = date => {
   const pad = n => n.toString().padStart(2, '0');
   const year = date.getFullYear();
@@ -670,6 +783,35 @@ export async function fetchWoList(techcode, date, sponsor) {
     // Filter out null work orders in case of any fetch failures
     return {WorkOrderList: workorders.filter(Boolean)};
   } catch (error) {
+    throw error;
+  }
+}
+
+export async function fetchOpenWoList(techcode) {
+  try {
+    const wolist = await fetchOpenAndLunchWoListBasedOnTech();
+    // Run all work order fetches in parallel
+    const workorders = await Promise.all(
+      wolist.map(async wo => {
+        try {
+          const workorder = await fetchDetails(
+            techcode,
+            MathTruncHandler(wo.work_order_id),
+            wo.customer_id,
+            [],
+            wo.assignmentStatus,
+            wo.assignment_id,
+            wo
+          );
+
+          return workorder;
+        } catch (error) {
+          return null;
+        }
+      }),
+    );
+     return {WorkOrderList: workorders.filter(Boolean)};
+      } catch (error) {
     throw error;
   }
 }

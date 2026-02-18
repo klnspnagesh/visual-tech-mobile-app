@@ -8,7 +8,7 @@ const useLabourStore = create(set => ({
   currentWoStatus: '',
   loadingStatus: '',
   labourStatus: {
-    currentLabourStatus : 'Open',
+    currentLabourStatus : '',
     isWfStarted: 1
   },
   lunchLabourStatus: 'Open',
@@ -49,7 +49,7 @@ const useLabourStore = create(set => ({
       currentWoStatus: '',
       loadingStatus: '',
       labourStatus: {
-        currentLabourStatus: 'Open',
+        currentLabourStatus: '',
         isWfStarted: 1
       }
     })
