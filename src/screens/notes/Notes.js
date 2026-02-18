@@ -147,6 +147,7 @@ const Notes = ({route, navigation}) => {
       note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
+      userDetails:noteData.userDetails,
     };
     return targetObj;
   }

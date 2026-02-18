@@ -105,20 +105,18 @@ const NotesItem = ({
       setTechAvatar('');
       return;
     }
-
+ 
     try {
       const details =
         typeof item.userDetails === 'string'
           ? JSON.parse(item.userDetails)
           : item.userDetails;
-
+ 
       setTechAvatar(details?.fullname ?? '');
     } catch (e) {
-      console.warn('Invalid userDetails JSON', item.userDetails);
       setTechAvatar('');
     }
   }, [item?.userDetails]);
-
 
   EsLintIssue && handleOpenModal();
 
