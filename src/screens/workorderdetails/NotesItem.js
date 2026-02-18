@@ -100,9 +100,22 @@ const NotesItem = ({
   };
   
   useEffect(() => {
-    const name = JSON.parse(item?.userDetails)?.fullname ?? "";
-    setTechAvatar(name);
-  }, [item]);
+    if (!item?.userDetails) {
+      setTechAvatar('');
+      return;
+    }
+ 
+    try {
+      const details =
+        typeof item.userDetails === 'string'
+          ? JSON.parse(item.userDetails)
+          : item.userDetails;
+ 
+      setTechAvatar(details?.fullname ?? '');
+    } catch (e) {
+      setTechAvatar('');
+    }
+  }, [item?.userDetails]);
 
   EsLintIssue && handleOpenModal();
 
