@@ -323,29 +323,37 @@ async function handleWorkOrderOperation(
     });
   } else if (record1?.objects[0]?.reference_type === notesTagsTypes.work_order) {
     const operation = record1?.operation;
-    setServiceOrderNotes(existingNotes => {
-      const noteOperation = record1;
-      const newNote = noteOperation?.objects?.[0];
-      const newNoteId = newNote?.note_id;
+setServiceOrderNotes(existingNotes => {
+  const noteOperation = record1;
+  const newNote = noteOperation?.objects?.[0];
+  const newNoteId = newNote?.note_id;
 
-      if (operation === 'INSERT') {
-        return Array.isArray(existingNotes)
-          ? [...existingNotes, newNote]
-          : [newNote];
-      }
+  if (!newNoteId) return existingNotes;
 
-      if (operation === 'UPDATE') {
-        return Array.isArray(existingNotes)
-          ? existingNotes.map(note =>
-              String(note.note_id) === String(newNoteId)
-                ? {...note, ...newNote}
-                : note,
-            )
-          : [newNote];
-      }
+  const safeNotes = Array.isArray(existingNotes) ? existingNotes : [];
 
-      return existingNotes;
-    });
+  if (operation === 'INSERT') {
+    const alreadyExists = safeNotes.some(
+      note => String(note.note_id) === String(newNoteId),
+    );
+
+    if (alreadyExists) {
+      return safeNotes;
+    }
+    return [...safeNotes, newNote];
+  }
+
+  if (operation === 'UPDATE') {
+    return safeNotes.map(note =>
+      String(note.note_id) === String(newNoteId)
+        ? { ...note, ...newNote }
+        : note,
+    );
+  }
+
+  return safeNotes;
+});
+
   }
   } else if (
     record1?.operation === 'UPDATE' &&
