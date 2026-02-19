@@ -49,6 +49,7 @@ import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -77,6 +78,7 @@ const AddEditNoteNewModal = React.memo(({
   route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const {userDetails} = UseAppContext();
   const [noteLoading, setNoteLoading] = useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
@@ -236,8 +238,9 @@ const AddEditNoteNewModal = React.memo(({
                 noteId,
                 item,
                 noteIdForUrl ? noteIdForUrl : item?.reference_id,
+                userDetails
               );
-  const userDetails = {
+  const userdetails = {
               fullname: offlineData?.data?.notesResponse?.userDetails?.first_name + ' ' + offlineData?.data?.notesResponse?.userDetails?.last_name,
               user_id: offlineData?.data?.notesResponse?.userDetails?.user_id,
               technician_id: offlineData?.data?.notesResponse?.technician_id,
@@ -258,9 +261,9 @@ const AddEditNoteNewModal = React.memo(({
                     uuid_id: offlineData?.data?.notesResponse?.uuid_id,
                     workorder_id:
                       offlineData?.data?.notesResponse?.work_order_id,
-                    created_date:
-                      offlineData?.data?.notesResponse?.created_date,
-                      userDetails: JSON.stringify(userDetails),
+                    modified_date:
+                      offlineData?.data?.notesResponse?.modified_date,
+                      userDetails: JSON.stringify(userdetails),
                   },
                 },
                 reason: Mediacenter_values.Req_success,
@@ -524,7 +527,7 @@ const AddEditNoteNewModal = React.memo(({
           notesTagsTypes.work_order_step, //reftype
           selectedWorkflowstepItem?.workorder_step_id,
         );
-
+console.log(res,'yefyhgeyhgeefef')
         if (res?.success) {
           const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
 
@@ -548,6 +551,7 @@ const AddEditNoteNewModal = React.memo(({
       reference_id: res.reference_id || '',
       reference_type: res.reference_type || '',
       wrk_ord_nbr: res.work_order_id || null,
+      modified_date: res?.modified_date || '',
     };
   }
 

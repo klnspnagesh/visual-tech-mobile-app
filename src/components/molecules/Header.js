@@ -49,6 +49,8 @@ import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useAuthStore } from '../../store/globalStore';
 
 const Header = ({
   IconWidth,
@@ -74,6 +76,7 @@ const Header = ({
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const {iconStatus, handleIconStatusHide} = UseAppContext();
+  const isOfflineSyncing = useAuthStore.getState().isOfflineSyncing
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -137,33 +140,33 @@ const Header = ({
     });
   };
 
-  useEffect(() => {
-  if (IsConnected === null) return; 
-  if (!IsConnected) {
-    setWasOffline(true);
-    return;
-  }
-  if (wasOffline) {
-    const syncAndStop = async () => {
-      setIsSyncing(true);
+  // useEffect(() => {
+  // if (IsConnected === null) return; 
+  // if (!IsConnected) {
+  //   setWasOffline(true);
+  //   return;
+  // }
+  // if (wasOffline) {
+  //   const syncAndStop = async () => {
+  //     setIsSyncing(true);
 
-      const data = await getTransactions(setIsLoader);
-      setTransData(data);
+  //     const data = await getTransactions(setIsLoader);
+  //     setTransData(data);
 
-      if (data.length > 0) {
-        setSyncData(true);
-      }
+  //     if (data.length > 0) {
+  //       setSyncData(true);
+  //     }
 
-      // Delay to allow ActivityIndicator to render
-      setTimeout(() => {
-        setIsSyncing(false);
-        setWasOffline(false);
-      }, 4000); // 1 second delay
-    };
+  //     // Delay to allow ActivityIndicator to render
+  //     setTimeout(() => {
+  //       setIsSyncing(false);
+  //       setWasOffline(false);
+  //     }, 4000); // 1 second delay
+  //   };
 
-    syncAndStop();
-  }
-  }, [IsConnected, isFocused, isLoader, syncData]);
+  //   syncAndStop();
+  // }
+  // }, [IsConnected, isFocused, isLoader, syncData]);
  
 
   useEffect(() => {
@@ -402,7 +405,8 @@ const closeSyncErrorModal = () => {
                     />}   
                 </Pressable>
               }
-              {(isSyncing || getIsWriting) && (
+              {console.log(isOfflineSyncing,'isOfflineSyncing')}
+              {(isOfflineSyncing || getIsWriting) && (
   <View>
     <ActivityIndicator size={SMALL} />
   </View>

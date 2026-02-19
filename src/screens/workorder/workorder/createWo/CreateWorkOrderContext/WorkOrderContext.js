@@ -3,6 +3,7 @@ import reducer from './Reducer';
 import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
 import {uploadTransactions} from '../../../../../services/TransactionUploader';
 import useIsConnected from '../../../../../components/atoms/useIsConnected';
+import { setIsOfflineSyncing } from '../../../../../store/globalStore';
 
 const WorkOrderContext = createContext();
 

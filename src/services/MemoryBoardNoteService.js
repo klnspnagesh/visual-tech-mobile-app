@@ -300,11 +300,12 @@ export const UpdateTransactionsForDelete = clientId => {
         [JSON.stringify('DELETED FROM THE LIST'), clientId], // Pass parameters
         (tx, {rowsAffected}) => {
           if (rowsAffected > 0) {
-            uploadTransactions()
-              .then(() => resolve(rowsAffected))
-              .catch(error => {
-                reject(error);
-              });
+            resolve(rowsAffected)
+            // uploadTransactions()
+            //   .then(() => resolve(rowsAffected))
+            //   .catch(error => {
+            //     reject(error);
+            //   });
           } else {
             resolve(0);
           }
@@ -366,6 +367,7 @@ export const InsertUpDateRecentViewAfterAsyn = async (data, recent_view_id) => {
           [Number(recent_view_id)],
           (_, result) => {
             if (result.rows.length > 0) {
+              console.log('lengthhhhhhhh1')
               // If recent_view_id exists, update it
               tx.executeSql(
                 'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? WHERE recent_view_id = ?',

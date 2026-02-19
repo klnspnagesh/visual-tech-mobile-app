@@ -30,7 +30,7 @@ import {
   UpdateTransactionInUUID,
   UpdateTransactionInUUIDForWOEquipment,
 } from './uuidOperations';
-import {MathTruncHandler} from '../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -231,16 +231,18 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_EDIT_MEMORY_BOARD_NOTE:
+      console.log(data,'urgugefugefg')
       await UpdateTransactionFun(
         transID,
         data?.recentview?.recent_view_id,
         JSON.stringify(data),
       );
       await UpdateTransactionInUUID(data, transID, clientId);
-      await InsertUpDateRecentViewAfterAsyn(data, data?.recentview?.recent_view_id);
+      await InsertUpDateRecentViewAfterAsyn(data?.recentview, data?.recentview?.recent_view_id);
       break;
 
     case transactionType.TYPE_ADD_TAGS:
+      try{
       await UpdateTransactionFun(
         transID,
         data?.tag?.tagsResponse?.tag_id,
@@ -248,6 +250,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data?.tag, transID, clientId);
       await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
+    }catch(err){
+      console.log(err,'tagerrrrrrr')
+    }
       break;
 
     case transactionType.TYPE_ADD_WORK_FLOW:
@@ -285,6 +290,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_ATTACHMENT:
+      try{
+        console.log(data,'attachrespp')
       await UpdateTransactionFun(
         transID,
         data?.attachment?.attachResponses?.attachment_id,
@@ -292,6 +299,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data?.attachment, transID, clientId);
       await updateAttachment(data?.attachment?.attachResponses, clientId);
+    }catch(err){
+      console.log(err,'attacherr')
+    }
       break;
 
     case transactionType.TYPE_ADD_STEP_COMPLETE:
@@ -359,40 +369,40 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       GconsoleWarning('No Switch Type Matched:', type);
       break;
   }
-  await uploadTransactions();
-  EventRegister.emit('check-sync-status');
+  // await uploadTransactions();
+  // EventRegister.emit('check-sync-status');
 };
 
 export const getTransactions = () => {
-  //TODO: select Top(1)
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM transactions WHERE server_sync = 0 ORDER BY 
+        `SELECT * FROM transactions 
+         WHERE server_sync = 0 
+         ORDER BY 
           CASE 
             WHEN table_name = 'work_order' THEN 1 
             WHEN table_name = 'work_order_workflow' THEN 2 
             WHEN table_name = 'equipment' THEN 3
-            WHEN table_name = 'work_order_workflow_steps' THEN 4
-            WHEN table_name = 'Notes' THEN 5
-            WHEN table_name = 'tags' THEN 6
-            WHEN table_name = 'attachment' THEN 7
-            WHEN table_name = 'step complete' THEN 8
-            ELSE 9
-          END, 
-          priority ASC 
-        LIMIT 1;`,
+            WHEN table_name = 'work_order_equipment' THEN 4
+            WHEN table_name = 'work_order_workflow_steps' THEN 5
+            WHEN table_name = 'Notes' THEN 6
+            WHEN table_name = 'tags' THEN 7
+            WHEN table_name = 'attachment' THEN 8
+            WHEN table_name = 'step_complete' THEN 9
+            ELSE 10
+          END,
+          priority ASC
+         LIMIT 1;`,
         [],
         (_tx, results) => {
-          const transactions = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            transactions.push(results.rows.item(i));
+          if (results.rows.length > 0) {
+            resolve([results.rows.item(0)]);
+          } else {
+            resolve([]);
           }
-          resolve(transactions);
         },
-        error => {
-          reject(error);
-        },
+        error => reject(error),
       );
     });
   });
@@ -2456,7 +2466,7 @@ export const DeleteTransactionTransactionUploader = clientId => {
         [clientId],
         async (tx, result) => {
           if (result.rowsAffected > 0) {
-            await uploadTransactions();
+            // await uploadTransactions();
           }
           resolve(result.rowsAffected);
         },
@@ -2476,7 +2486,7 @@ export const UpdateTransactionTransactionUploader = clientId => {
         [clientId], // Pass clientId as a parameter
         async (tx, result) => {
           if (result.rowsAffected > 0) {
-            await uploadTransactions();
+            // await uploadTransactions();
           }
 
           resolve(result.rowsAffected); // Resolve with the number of rows updated
@@ -2521,7 +2531,7 @@ export const DeleteTransactionClientIdNotPresentTagTable = clientId => {
           const data = rows.raw();
           if (data.length === 0) {
             await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            // await uploadTransactions();
           } else {
           }
           resolve(data);
@@ -2539,7 +2549,7 @@ export const checkAttachmentInLocalDb = (clientId, indexId) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE id = ?',
-        [MathTruncHandler(indexId)],
+        [MathTruncStringHandler(indexId)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {

@@ -30,6 +30,7 @@ import {
 import Environment from '../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import NetInfo from '@react-native-community/netinfo';
+import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -1587,6 +1588,7 @@ export const workflowUpDateStep = async (
   uuid,
 ) => {
   try {
+    const isConnected = await InternetConnectionCheck();
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
@@ -1609,34 +1611,38 @@ export const workflowUpDateStep = async (
     );
 
     const transId = await getTransactionIdFun(uuid);
-
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(updateStepobj),
-      )
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success === true) {
-          await UpdateTransactionFun(
-            resJson.data !== null ? true : false,
-            wostepId,
-            uuid, // Client-TransactionId
-            JSON.stringify(resJson),
-          );
-        } else {
-        }
-        return resJson;
-      });
-    return res;
+    if (isConnected) {
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+          JSON.stringify(updateStepobj),
+        )
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success === true) {
+            await UpdateTransactionFun(
+              resJson.data !== null ? true : false,
+              wostepId,
+              uuid, // Client-TransactionId
+              JSON.stringify(resJson),
+            );
+          } else {
+          }
+          return resJson;
+        });
+      return res;
+    } else {
+      return {};
+    }
+    
   } catch (error) {}
 };
 

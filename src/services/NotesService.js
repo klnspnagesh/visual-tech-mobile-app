@@ -67,6 +67,7 @@ export const addWorkFlowNotesAsync = async (
   noteId_url,
   item,
   refId,
+  user_details
 ) => {
   try {
    addTransactionInUUID(inpObj, uuid);
@@ -115,7 +116,7 @@ export const addWorkFlowNotesAsync = async (
       const resJson = await response.json();
       if (resJson.success && isConnected === true) {
         // Execute other methods in background
-
+console.log(resJson,'resJson')
         const InputNoteitem = [
           {
             id: resJson?.data?.notesResponse?.note_id,
@@ -169,8 +170,9 @@ export const addWorkFlowNotesAsync = async (
         MathTruncHandler(id),
         ReferenceType,
         MathTruncHandler(referenceId),
+        user_details
       );
-
+console.log(res,'yegfygefuefe4f')
       return res;
     }
   } catch (error) {
@@ -187,6 +189,7 @@ export const offlinenote = async (
   id,
   referenceType,
   referenceId,
+  userDetails
 ) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -194,7 +197,7 @@ export const offlinenote = async (
         {
           id: uuid,
           workorder_id: sono,
-          created_date: new Date().toISOString(),
+          modified_date: new Date().toISOString(),
           note: inpObj.content,
           title: inpObj.title,
           transId: transId[0]?.transaction_id,
@@ -203,6 +206,7 @@ export const offlinenote = async (
           reference_type: referenceType,
           transaction_id: transId,
           note_id: id !== 0 && id !== undefined && id !== null ? id : uuid,
+          userDetails: JSON.stringify(userDetails)
         },
       ];
 
@@ -211,13 +215,16 @@ export const offlinenote = async (
         identifier,
         customer_id,
       );
-      const response = {
+      let response
+      console.log(res,'uegfugefuvf')
+      try{
+      response = {
         success: true,
         data: {
           notesResponse: {
             note: res[0]?.note,
             note_id: res[0]?.note_id,
-            created_date: res[0]?.created_date,
+            modified_date: res[0]?.modified_date,
             title: res[0]?.title,
             uuid_id: res[0]?.uuid_id,
             workorder_id: res[0]?.workorder_id,
@@ -225,9 +232,13 @@ export const offlinenote = async (
             reference_id: res[0]?.reference_id,
             transaction_id: res[0]?.transaction_id,
             id: res[0]?.id,
+            userDetails: res[0]?.userDetails ? JSON.parse(res[0]?.userDetails) : {}
           },
         },
       };
+    }catch(err){
+      console.log(err,'yegyegedeufguegf')
+    }
       // You may implement local storage or other offline handling logic here
       resolve(response);
       return response;

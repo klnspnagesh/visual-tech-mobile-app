@@ -346,7 +346,7 @@ const getCachedSplitFields = async () => {
     } else {
       matchedItem = item;
     }
-
+console.log('hiiiiiiiiiiiiiii')
     const matchedWorkflowStep =
       useWorkflowDataStore
         .getState()
@@ -362,7 +362,7 @@ const getCachedSplitFields = async () => {
       setMessageModalVisible(true);
       return;
     }
-
+console.log('hiiiiiiiiiiiiiii')
     const {
       workflow_step_id: stepId,
       work_order_workflow_id: woworkflowId,
@@ -371,13 +371,13 @@ const getCachedSplitFields = async () => {
     } = matchedWorkflowStep;
 
     const woItem = matchedWorkflowStep;
-
+console.log('hiiiiiiiiiiiiiii')
     const {
       localFields,
       calculationFields,
       remoteFields,
     } = await getCachedSplitFields();
-
+console.log('hiiiiiiiiiiiiiii')
     // const formattedCalculationFields =
     //   formatCalculationFields(calculationFields);
 
@@ -393,7 +393,7 @@ const getCachedSplitFields = async () => {
           formattedCalculationFields,
         )
       : {};
-
+console.log('hiiiiiiiiiiiiiii')
     const pdfResponse = await getPdfmapping_fields(
       sono,
       stepId,
@@ -408,10 +408,11 @@ const getCachedSplitFields = async () => {
       navigation,
       assignmentId
     );
+    console.log(pdfResponse,'hiiiiiiiiiiiiiii')
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');
     }
-
+console.log('hiiiiiiiiiiiiiii')
     const pdfData = pdfResponse.data?.[0];
     const {
       name: fileName,
@@ -443,7 +444,7 @@ const getCachedSplitFields = async () => {
         original_file_path: `file://${filedPath}`,
         file_type: attachmentPayload.file_type,
       };
-
+console.log('hiiiiiiiiiiiiiii')
 
       const attachResponse = await PostAttachMediaAsync({
         ...attachmentPayload,
@@ -451,14 +452,14 @@ const getCachedSplitFields = async () => {
       }).catch(err => console.error("Error posting media attachment:", err));
 
     const resp = attachResponse?.data?.attachment?.attachResponses;
-
-    if (resp && attachResponse.success) {
+console.log(attachResponse,'hiiiiiiiiiiiiiii')
+    if ((resp && attachResponse.success) || attachResponse) {
       // resp is SINGLE OBJECT → merge it with mediaPayload
       const mergedAttachment = {
         ...resp,
         ...mediaPayload,
       };
-
+console.log('hiiiiiiiiiiiiiii')
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {

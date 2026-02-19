@@ -81,14 +81,11 @@ const useWorkflowAsyncStore = create(() => ({
       }
 
       // --------------- PRECOMPUTE HELPERS ----------------
-      const removeSet = isNonEmptyArray(removeIds)
-        ? new Set(
-          removeIds
-            .filter((id) => id !== null && id !== undefined)
-            .map((id) => toFiniteNumber(id))
-            .filter((n) => Number.isFinite(n))
-        )
-        : new Set();
+      const removedArray = 
+        (removeIds ?? [])
+          .filter((id) => id !== null && id !== undefined)
+      ;
+      const removeSet = new Set(removedArray);
 
       const hasRemovals = removeSet.size > 0;
       const hasAdds = isNonEmptyArray(mergedWF);
@@ -108,7 +105,8 @@ const useWorkflowAsyncStore = create(() => ({
           if (hasRemovals) {
             // remove workflows
             draft.workflows = draft.workflows.filter((w) => {
-              const idNum = toFiniteNumber(w && w.work_order_workflow_id);
+              const woWfIdNum = Number(w.work_order_workflow_id);
+              const idNum = Number.isNaN(woWfIdNum) ? w.work_order_workflow_id : toFiniteNumber(w && w.work_order_workflow_id);
               return !removeSet.has(idNum);
             });
 
