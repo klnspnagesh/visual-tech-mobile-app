@@ -12,7 +12,6 @@ import {
   Image,
   StyleSheet,
   Platform,
-  TouchableOpacity,
   Dimensions,
   Pressable,
   NativeModules
@@ -48,9 +47,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import FullScreenWithZoom from "./FullScreenWithZoom";
 import { useNavigation } from "@react-navigation/native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-// CRITICAL FIX: Global rotation state to disable gestures during rotation
 let isDeviceRotating = false;
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -73,7 +70,7 @@ export const WoListImageModal = memo((props) => {
   
     screenName
   } = props;
-console.log(navigation,'ahsdajdsg')
+
   const orientation = HandleModeChange();
   const isLandscape = orientation === Varaitions.LANDSCAPE;
 
@@ -83,7 +80,7 @@ console.log(navigation,'ahsdajdsg')
   const [referenceTypeName, setReferenceTypeName] = useState('');
   const [referenceTypeObj, setReferenceTypeObj] = useState({});
   const [showLandscapeUI, setShowLandscapeUI] = useState(true);
-  const [isRotating, setIsRotating] = useState(false); // <-- CRITICAL: Track rotation state
+  const [isRotating, setIsRotating] = useState(false);
   const landscapeTimerRef = useRef(null);
   const pagerRef = useRef(null);
   const isUnmountingRef = useRef(false);
@@ -157,7 +154,7 @@ console.log(navigation,'ahsdajdsg')
 
       return () => cancelAnimationFrame(id);
     }
-  }, [Index, handleImage, isRotating]); // <-- Added isRotating dependency
+  }, [Index, handleImage, isRotating]);
 
   /* -------------------------------------------- */
   /* FIX 4: USER NAME FETCH WITH CANCEL TOKEN */
@@ -189,7 +186,7 @@ console.log(navigation,'ahsdajdsg')
         return () => clearTimeout(timer);
       }
     }
-  }, [handleImage, Index, isRotating]); // <-- Added isRotating dependency
+  }, [handleImage, Index, isRotating]);
 
   /* -------------------------------------------- */
   /* FIX 6: DB LOOKUP WITH UNMOUNT PROTECTION */
@@ -281,7 +278,7 @@ console.log(navigation,'ahsdajdsg')
         landscapeTimerRef.current = null;
       }
     };
-  }, [isLandscape, isRotating]); // <-- Added isRotating dependency
+  }, [isLandscape, isRotating]);
 
   /* -------------------------------------------- */
   /* FIX 8: CRITICAL UNMOUNT CLEANUP */
@@ -378,7 +375,7 @@ const showToast = useCallback((message) => {
       hardwareAccelerated
     >
       <GestureHandlerRootView style={styles.container(isLandscape)}>
-        {/* HEADER (UNCHANGED) */}
+
         <RenderModalHeaderFooter
           onBack={ImageModal}
           onClose={ImageModal}
@@ -387,7 +384,7 @@ const showToast = useCallback((message) => {
           onDownload={attachmentDownload}
         />
 
-        {/* INDEX DISPLAY - PORTRAIT (UNCHANGED) */}
+        {/* INDEX DISPLAY */}
         {!isLandscape && (
           <View style={styles.indexWrapper}>
             <Text style={styles.indexText}>
@@ -423,14 +420,14 @@ const showToast = useCallback((message) => {
             return (
               <View key={i.toString()} style={{ flex: 1 }}>
                 {isImage(item.file_type) ? (
-                  <TouchableOpacity activeOpacity={0.95}
+                  <Pressable activeOpacity={0.95}
                     onPress={() => {
                       if (!zoomVisible && !isUnmountingRef.current && !isRotating) { 
                         ImageModal()
                         navigation.navigate("FullScreenWithZoom", { uri }); }
                     }}
                     style={styles.zoomableContainer} disabled={zoomVisible || isRotating} > <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" />
-                  </TouchableOpacity>
+                  </Pressable>
                 )
                   : isAudio(item.file_type) ? (
                     <View style={{ flex: 1 }}>
@@ -451,11 +448,11 @@ const showToast = useCallback((message) => {
           })}
         </PagerView>
 
-        {/* FOOTER - PORTRAIT (UNCHANGED) */}
+        {/* FOOTER - PORTRAIT  */}
         {!isLandscape && Footer}
 
-        {/* FOOTER - LANDSCAPE (UNCHANGED) */}
-        {isLandscape && !isRotating && showLandscapeUI && ( // <-- Added rotation check
+        {/* FOOTER - LANDSCAPE  */}
+        {isLandscape && !isRotating && showLandscapeUI && (
           <View style={styles.overlayBottom}>
             {Footer}
           </View>
@@ -557,7 +554,7 @@ const styles = StyleSheet.create({
   },
 
   centerControls: {
-    position: "absolute", // overlays in center
+    position: "absolute", 
     justifyContent: "center",
     alignItems: "center",
   },
