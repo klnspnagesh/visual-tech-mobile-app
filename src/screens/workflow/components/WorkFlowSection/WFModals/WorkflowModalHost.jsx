@@ -231,7 +231,7 @@ export default function WorkflowModalHost({
 
   const handleLunchStatusPush = async (status) => {
     const isSuspend = status === 'Suspend';
-    const rounded = getRoundedHHMM(new Date());
+    const rounded = getRoundedHHMM();
     const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
 
     const reqBody = {
@@ -280,8 +280,6 @@ export default function WorkflowModalHost({
         lunchChangeFun?.assignment?.assignment_id,
         lunchChangeFun?.assignment
       );
-
-      setLunchLabourStatus(BACKEND_TO_UI[workorder?.status?.toUpperCase()] || '');
       SubNavigation({
         to: TOP_TABS_NAVIGATION,
         params: {
@@ -303,14 +301,31 @@ export default function WorkflowModalHost({
         ,
         navigation: navigation,
       });
+
+      const startReqBody = {
+        workorder_id: lunchChangeFun?.assignment?.interface_number,
+        laborstatus: "STARTED",
+        LunchStatus: "Lunch",
+        starttime: rounded,
+        stoptime: null,
+        reference_id: lunchChangeFun?.assignment?.interface_number,
+        reference_type: notesTagsTypes.unapplied_time,
+        uuid: await generateUUID(),
+        assignmentid: lunchChangeFun?.assignment?.assignment_id || '',
+      }
+      const changeStartFun = await statusChangeApi(startReqBody);
+      if(changeStartFun?.timesheet){
+      await insertOrUpdateTimeSheetFromStatusChange(changeStartFun?.timesheet);
+      }
+      await updateStatusForWorkOrderAndAssignment(
+        lunchChangeFun?.assignment?.work_order_id || '',
+        changeStartFun?.workorderstatus,
+        changeStartFun?.assignment_status,
+        lunchChangeFun?.assignment?.assignment_id || ''
+      );
+
+      setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.timesheet?.status?.toUpperCase()] || '');
     }
-    // await insertOrUpdateTimeSheetFromStatusChange(lunchChangeFun?.timesheet);
-    // await updateStatusForWorkOrderAndAssignment(
-    //   sono,
-    //   lunchChangeFun?.workorderstatus,
-    //   lunchChangeFun?.assignment_status,
-    //   assignmentId
-    // );
     setLunchUpdate(false);
   }
 
@@ -367,7 +382,6 @@ export default function WorkflowModalHost({
             actions={[
               { key: 'SUSPEND', label: 'Suspend' },
               { key: 'DONE', label: 'Done' },
-
             ]}
             onSelectStatus={handleLunchStatusPush}
             isWoLabour={false}

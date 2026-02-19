@@ -19,13 +19,16 @@ import {
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
-import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP } from "../../utils/constants";
+import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
+import { fetchDetails, getClosestOpenAssignmentByTechnician } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { SubNavigation } from "../../navigation/SubNavigation";
+import Strings from "../../utils/Strings";
 
 
 
@@ -113,10 +116,10 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       switch (lunchLabourStatus) {
         case '':
           return EMPTY;
-        case 'Started':
-          return ['Done'];
+        case 'Done':
+          return ["Done"] || EMPTY;
         case 'Lunch':
-          return ['Started'];
+          return ["Started"] || EMPTY;
         default:
           return STATUS_FLOW.Lunch || EMPTY;
       }
@@ -209,13 +212,13 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           { setAssign: true }
         );
       }
-
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
         const workflowsById = useWorkflowDataStore.getState().workflowsById;
         const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
+        !isLunchTask && onGoToWorkflow?.();
         if (areAllWfComplete) {
-          return doStatusChange({
+          const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
             LunchStatus: isLunchTask ? "Lunch" : null,
@@ -226,8 +229,40 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
+
+          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
+          const navWoData = await fetchDetails(
+            closestOpenAssignment?.technician_code,
+            closestOpenAssignment?.work_order_id,
+            closestOpenAssignment?.customer_id,
+            [],
+            closestOpenAssignment?.status || '',
+            closestOpenAssignment?.assignment_id,
+            closestOpenAssignment
+          );
+          SubNavigation({
+            to: TOP_TABS_NAVIGATION,
+            params: {
+              sono: navWoData?.id,
+              interfacenumber: navWoData?.interfacenumber,
+              custNo: navWoData?.Customer?.id,
+              customerName: navWoData?.Customer?.name,
+              customerDesc: navWoData?.Customer?.description
+                ? navWoData?.Customer?.description
+                : '',
+              jobStatus: navWoData?.status,
+              cookies: '',
+              attachment: navWoData?.attachments,
+              woObject: navWoData,
+              woName: navWoData?.name || '',
+              screen: Strings.DETAILS,
+              assignmentId: navWoData?.assignmentId,
+            }
+            ,
+            navigation: navigation,
+          });
+          return timeData;
         }
-        onGoToWorkflow?.();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
       }
