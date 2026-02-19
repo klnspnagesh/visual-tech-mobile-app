@@ -57,7 +57,7 @@ const LunchUpdateModal = ({
               {'\n\n'}
               Please choose an action to continue.
               {'\n\n'}
-              P.s Choosing either action will automatically start your lunch break.
+              Choosing either action will automatically start your lunch break.
             </Text>
           </View>}
 
