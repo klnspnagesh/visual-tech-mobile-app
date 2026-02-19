@@ -207,7 +207,11 @@ const EquipMemoryHeaderAction = ({
                         >
                             <Image
                                 source={require('../../../../../../assets/Images/EditEqptimg.png')}
-                                style={WorkFlowStyles.usericon(iconSize)}
+                                style={{
+                                    height: increaseIconSize(20, iconSize),
+                                    width: increaseIconSize(20, iconSize),
+                                    resizeMode: 'contain',
+                                }}
                             />
                         </Pressable>
                     ) : (
@@ -220,13 +224,13 @@ const EquipMemoryHeaderAction = ({
                                 <EquipmentAddIcon
                                     width={iconSizeValue}
                                     height={iconSizeValue}
-                                    style={WorkFlowStyles.usericon(iconSize)}
+                    
                                 />
                             ) : (
                                 <EquipAddRed
                                     width={iconSizeValue}
                                     height={iconSizeValue}
-                                    style={WorkFlowStyles.usericon(iconSize)}
+                             
                                 />
                             )}
                         </Pressable>
@@ -256,7 +260,6 @@ const EquipMemoryHeaderAction = ({
                     <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
-                        style={WorkFlowStyles.usericon(iconSize)}
                     />
                 </Pressable>
             )}
@@ -270,6 +273,7 @@ const styles = {
     headerSideActionsView: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent:'center'
     },
      hitSlopEqptbtnStyle: {top: 10, bottom: 10, left: 5, right: 5}
 };

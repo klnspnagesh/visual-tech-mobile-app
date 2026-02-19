@@ -225,12 +225,12 @@ const getCachedSplitFields = async () => {
                 ? (<ViewFormIcon
                   width={27}
                   height={27}
-                  style={[WorkFlowStyles.usericon(iconSize)]}
+                  // style={[WorkFlowStyles.usericon(iconSize)]}
                 />)
                 : (<ViewFormIconRed
                   width={27}
                   height={27}
-                  style={[WorkFlowStyles.usericon(iconSize)]}
+                  // style={[WorkFlowStyles.usericon(iconSize)]}
                 />)
             ) }
           </Pressable>
