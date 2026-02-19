@@ -9,11 +9,11 @@ import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 import { FontsFamily } from '../../../../utils/Values';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { MEDIA, TOP_TABS_NAVIGATION } from '../../../../utils/constants';
+import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION } from '../../../../utils/constants';
 
 
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onClose }) => (
+  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments}) => (
     <View style={styles.headerContainer}>
       {/* LEFT */}
       <View style={styles.left}>
@@ -46,9 +46,12 @@ export const RenderModalHeaderFooter = React.memo(
 
 
 
-export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeLabels, referenceTypeName, referenceTypeObj, navigation, onClose }) => {
+export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeName, referenceTypeObj, navigation, onClose,screenName }) => {
 
   const handleNavigation = (object) => {
+    if(screenName === "Media Center"){
+      return;
+    }
     const respectedType = referenceTypeLabels[activeObject?.reference_type];
     onClose()
     if (respectedType === 'Equipment') {
@@ -103,19 +106,14 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
           <Text numberOfLines={2}>{referenceTypeName}</Text>
         </View>
       </Pressable>
-<View style={{
-  paddingHorizontal: 10,
-  flex: 1,
-  // backgroundColor: 'red',
-  // alignItems: 'flex-end',
-  // justifyContent:'center' // 👈 aligns all inner text to the right edge
-}}>
-  {/* <View style={{flexDirection:'row'}}> */}
-  <Text style={styles.uploadedText}>Uploaded by :</Text>
-  <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
-  {/* </View> */}
-  <Text>{formatedDate(activeObject?.created_date)}</Text>
-</View>
+      <View style={{
+        paddingHorizontal: 10,
+        flex: 1,
+      }}>
+        <Text style={styles.uploadedText}>Uploaded by :</Text>
+        <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
+        <Text>{formatedDate(activeObject?.created_date)}</Text>
+      </View>
     </View>
   )
 });
@@ -148,7 +146,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.black,
   },
-  footer: { flexDirection: 'row', padding: 10},
+  footer: { flexDirection: 'row', padding: 10,marginBottom:10},
   footerItem: {
     width: '45%',
     borderWidth: 1,

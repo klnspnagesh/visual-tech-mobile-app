@@ -46,6 +46,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
+  const ignoreFirstEvent = React.useRef(true);   // ⭐ FIX ADDED
+
   const getAttachemetnsList = React.useCallback(async () => {
     if (attachmentList) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
@@ -156,62 +158,82 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     });
   };
 
-  const showPdfFun = async (AttachObj, index) => {
-    const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
-    const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
-    if (attachmentsFromDB.length === 0) {
-      try {
-        const originalResponse = await getMediaOriginalImg(
-          AttachObj?.attachment_id || AttachObj?.id,
-        );
-        const { content, ...rest } = originalResponse?.data || {};
-        const transformedObject = { ...rest, thumbnail: content };
-        setAttachApi(transformedObject);
-        setImageindex(0);
-        setImageModalVisible(true);
-      } catch (error) {
-        console.error('⚠️ Error fetching or transforming image:', error);
-      }
-    } else {
-      const image = isImage(AttachObj?.file_type)
-      const video = AttachObj?.file_type?.startsWith('video/');
-      const audio = AttachObj?.file_type?.startsWith('audio/');
-      const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type)
-      const attachIndex = attachmentsFromDB?.findIndex(item => item?.id == AttachObj?.id || item?.id == AttachObj?.attachment_id)
-      if (image || video || audio ) {
-        SetWoImage(attachmentsFromDB[attachIndex] || AttachObj);
-        setImageindex(attachIndex);
-        setImageModalVisible(true);
-      } else if(pdf){
-        try {
-          SubNavigation({
-            to: PDFCOMVIEW,
-            navigation: navigation,
-            params: {
-              fileName: AttachObj?.attachment_name || attachmentsFromDB[attachIndex]?.attachment_name,
-              filePath: AttachObj?.original_file_path || attachmentsFromDB[attachIndex]?.original_file_path,
-              workorder: data?.id,
-              action: 'view',
-            },
-          });
-        } catch (err) {}
-      }else{
-        FileViewer.open(AttachObj.original_file_path || attachmentsFromDB[index]?.original_file_path).catch(error => {});
-      }
-    }
-  };
+const showPdfFun = async (AttachObj, realIndex) => {
+  const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
+  const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
 
+  if (attachmentsFromDB.length === 0) {
+    try {
+      const originalResponse = await getMediaOriginalImg(
+        AttachObj?.attachment_id || AttachObj?.id,
+      );
+      const { content, ...rest } = originalResponse?.data || {};
+      const transformedObject = { ...rest, thumbnail: content };
+      setAttachApi(transformedObject);
+      setImageindex(0);
+      setImageModalVisible(true);
+    } catch (error) {}
+    return;
+  }
+
+  const image = isImage(AttachObj?.file_type);
+  const video = AttachObj?.file_type?.startsWith('video/');
+  const audio = AttachObj?.file_type?.startsWith('audio/');
+  const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type);
+
+  // image/video/audio
+  if (image || video || audio) {
+    SetWoImage(attachmentsFromDB[realIndex] || AttachObj);
+    setImageindex(realIndex);
+    setImageModalVisible(true);
+    return;
+  }
+
+  // PDF
+  if (pdf) {
+    SubNavigation({
+      to: PDFCOMVIEW,
+      navigation: navigation,
+      params: {
+        fileName: AttachObj?.attachment_name || attachmentsFromDB[realIndex]?.attachment_name,
+        filePath: AttachObj?.original_file_path || attachmentsFromDB[realIndex]?.original_file_path,
+        workorder: data?.id,
+        action: 'view',
+      },
+    });
+    return;
+  }
+
+  // other files
+  FileViewer.open(
+    AttachObj.original_file_path ||
+      attachmentsFromDB[realIndex]?.original_file_path,
+  ).catch(() => {});
+};
+
+
+  // ⭐ FIX: IGNORE FIRST PAGE EVENT ONLY
   const handleImageIndex = activeIndex => {
+    if (ignoreFirstEvent.current) {
+      ignoreFirstEvent.current = false;
+      return;  
+    }
+
     setImageindex(activeIndex);
     const nextValidIndex = galleryAttachments.findIndex((item, index) =>
       index >= activeIndex &&
       (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/') || item.file_type?.startsWith('audio/'))
     );
     if (nextValidIndex !== -1) {
-      const selectedAttachment = galleryAttachments[nextValidIndex];
-      SetWoImage(selectedAttachment);
+      SetWoImage(galleryAttachments[nextValidIndex]);
     }
   };
+
+  React.useEffect(() => {
+    if (ImageModalVisible) {
+      ignoreFirstEvent.current = true;   // ⭐ Reset when modal opens
+    }
+  }, [ImageModalVisible]);
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
@@ -252,16 +274,13 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
  const round = v => PixelRatio.roundToNearestPixel(v);
 
-// 🔁 orientation
 const orientation = HandleModeChange();
 const { width, height } = useWindowDimensions();
 const isLandscape = orientation === Varaitions.LANDSCAPE;
 const isIphone = Platform.OS === 'ios' && !isTablet();
 
-// 🔐 iPhone notch safe area
 const IPHONE_LANDSCAPE_SAFE_AREA = 44 * 2;
 
-// 📐 base screen width
 const rawWidth = isLandscape
   ? Math.max(width, height)
   : Math.min(width, height);
@@ -271,16 +290,13 @@ const screenWidth =
     ? rawWidth - IPHONE_LANDSCAPE_SAFE_AREA
     : rawWidth;
 
-// ⚠️ Android precision buffer (small!)
 const ANDROID_SAFE_MARGIN = Platform.OS === 'android' ? 6 : 0;
 
-// 📦 container
 const containerPadding = 8;
 const totalAvailableWidth = round(
   screenWidth - containerPadding * 2 - ANDROID_SAFE_MARGIN
 );
 
-// 🧱 icon size
 const baseIconWidth = round(
   increaseIconSize(IconSizes.SIZE48, iconSize)
 );
@@ -366,10 +382,8 @@ const numRows = Math.ceil(
     );
   };
  
-  // ✅ RENDER
   return (
     <View>
-      {/* FIRST ROW */}
       <View
         style={[
           styles.rowFirst,
@@ -389,7 +403,6 @@ const numRows = Math.ceil(
         )}
       </View>
  
-      {/* EXPANDED ROWS */}
       {showAll &&
         Array.from({ length: numRows }).map((_, rowIndex) => {
           const rowItems = remainingAttachments?.slice(
@@ -428,7 +441,6 @@ const numRows = Math.ceil(
           );
         })}
  
-      {/* MODALS */}
       {ImageModalVisible && (
         <WoListImageModal
           ImageModal={() => {
@@ -472,17 +484,17 @@ export default React.memo(WoListAttachments);
 
 const styles = StyleSheet.create({
   rowFirst: {
-  flexDirection: 'row',
-  flexWrap: 'nowrap',   // ❗ first row should NOT wrap
-  alignItems: 'center',
-  marginBottom: 3,
-},
-rowWrap: {
-  flexDirection: 'row',
-  flexWrap: 'nowrap',     // ❗ expanded rows can wrap
-  alignItems: 'center',
-  marginBottom: 3,
-},
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    alignItems: 'center',
+    marginBottom: 3,
+  },
+  rowWrap: {
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    alignItems: 'center',
+    marginBottom: 3,
+  },
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),

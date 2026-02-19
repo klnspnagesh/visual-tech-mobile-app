@@ -1230,6 +1230,21 @@ export const getRoundedHHMM = () => {
 
 };
 
+export const referenceTypeLabels = {
+  [notesTagsTypes.company]: 'Company',
+  [notesTagsTypes.technician]: 'Technician',
+  [notesTagsTypes.contact]: 'Contact',
+  [notesTagsTypes.customer]: 'Customer',
+  [notesTagsTypes.equipment]: 'Equipment',
+  [notesTagsTypes.vendor]: 'Vendor',
+  [notesTagsTypes.item]: 'Item',
+  [notesTagsTypes.work_flow]: 'Work Flow',
+  [notesTagsTypes.work_flow_step]: 'Work Flow Step',
+  [notesTagsTypes.work_order]: 'Work Order',
+  [notesTagsTypes.work_order_work_flow]: 'Work Order Work Flow',
+  [notesTagsTypes.work_order_step]: 'Work Order Step',
+};
+
 export const numericUnitShortcuts = {
   'milliseconds': 'ms',
   'seconds': 'sec',
