@@ -1,67 +1,108 @@
-import React, { memo, useRef, useEffect } from "react";
-import { View, Pressable, Animated, Easing } from "react-native";
+import React, { memo, useEffect, useRef, useState } from "react";
+import { View, Pressable } from "react-native";
+import Svg, { Circle, Line } from "react-native-svg";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors from "../../../../utils/Colors";
- 
+
+const SIZE = 22; // 🔥 reduced size
+const CENTER = SIZE / 2;
+const RADIUS = SIZE / 2 - 1.5;
+
 const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
- 
-  const rotateAnim = useRef(new Animated.Value(0)).current;
- 
+  const [time, setTime] = useState(new Date());
+  const intervalRef = useRef(null);
   useEffect(() => {
     if (TimerObj === "running") {
-      Animated.loop(
-        Animated.timing(rotateAnim, {
-          toValue: 1,
-          duration: 3500,
-          easing: Easing.linear,
-          useNativeDriver: true,
-        })
-      ).start();
-    } else {
-      rotateAnim.stopAnimation();
-      rotateAnim.setValue(0);
+      intervalRef.current = setInterval(() => {
+        setTime(prev => new Date(prev.getTime() + 1000));
+      }, 1000);
     }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
   }, [TimerObj]);
- 
-  const spin = rotateAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", "360deg"],
-  });
- 
+  const seconds = time.getSeconds();
+  const minutes = time.getMinutes();
+  const hours = time.getHours();
+
+  const secondAngle = seconds * 6;
+  const hourAngle = (hours % 12) * 30 + minutes * 0.5;
+
   const wrapperStyle = {
     justifyContent: "center",
     alignItems: "center",
-    padding: 8,
+    padding: 4, // reduced padding
   };
- 
-  let iconToShow;
- 
-  if (TimerObj === "running") {
-    iconToShow = (
-      <Animated.View style={{ transform: [{ rotate: spin }], ...wrapperStyle }}>
-        <Icon name="access-time" size={24} color={Colors.blue7} />
-      </Animated.View>
-    );
-  }
-  else if (TimerObj === "pause") {
-    iconToShow = (
-      <View style={wrapperStyle}>
-        <Icon name="pause-circle-outline" size={30} color={Colors.black2} />
-      </View>
-    );
-  }
-  else {
-    iconToShow = (
-      <View style={wrapperStyle}>
-        <Icon name="play-circle-outline" size={25} color={Colors.black2} />
-      </View>
-    );
-  }
- 
+
+  const renderClock = () => (
+    <Svg width={SIZE} height={SIZE}>
+      <Circle
+        cx={CENTER}
+        cy={CENTER}
+        r={RADIUS}
+        stroke={Colors.black3}
+        strokeWidth="1.5"
+        fill="white"
+      />
+
+      {/* Hour markers */}
+      {[...Array(12)].map((_, i) => (
+        <Line
+          key={i}
+          x1={CENTER}
+          y1={CENTER - RADIUS + 2}
+          x2={CENTER}
+          y2={CENTER - RADIUS + 5}
+   stroke={Colors.black3}
+          strokeWidth="1"
+          origin={`${CENTER}, ${CENTER}`}
+          rotation={i * 30}
+        />
+      ))}
+
+      {/* Hour hand */}
+      <Line
+        x1={CENTER}
+        y1={CENTER}
+        x2={CENTER}
+        y2={CENTER - 6}
+        stroke="black"
+        strokeWidth="2"
+        strokeLinecap="round"
+        origin={`${CENTER}, ${CENTER}`}
+        rotation={hourAngle}
+      />
+
+      {/* Second hand */}
+      <Line
+        x1={CENTER}
+        y1={CENTER}
+        x2={CENTER}
+        y2={CENTER - 9}
+        stroke="black"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        origin={`${CENTER}, ${CENTER}`}
+        rotation={secondAngle}
+      />
+    </Svg>
+  );
+
   return (
-    <View style={{ justifyContent: "center", alignItems: "center",marginTop:2 }}>
+    <View style={{ justifyContent: "center", alignItems: "center" ,paddingRight:8}}>
       <Pressable onPress={() => handleClick(woWorkflowId)}>
-        {iconToShow}
+        <View style={wrapperStyle}>
+          {TimerObj === "running" ? (
+            renderClock()
+          ) : TimerObj === "pause" ? (
+            <Icon name="pause-circle-filled" size={26} color={Colors.black2} />
+          ) : (
+            <Icon name="play-circle-filled" size={26} color={Colors.black2} />
+          )}
+        </View>
       </Pressable>
     </View>
   );

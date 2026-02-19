@@ -425,18 +425,17 @@ const CreateWoUiStyles = StyleSheet.create({
   }),
 
   headingTextCc: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
-    color: '#585A5B',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontWeight: '400',
-    // lineHeight: 16,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    color: Colors.black,
+    fontSize: FontsValues.SEMIMEDIUM,
   }),
   headingTextred: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
+    fontFamily: FontsFamily.SOFIAPRO,
     color: 'red',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontWeight: '400',
-    lineHeight: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+     letterSpacing: 0.5,
+
   }),
 
   InfoText: fontSize => ({
@@ -761,7 +760,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    // height: 36,
+    fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black,
     paddingVertical: 6,
     width: '98%',

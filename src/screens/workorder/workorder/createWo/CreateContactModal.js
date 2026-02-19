@@ -131,6 +131,7 @@ const CreateContactModal = ({
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [contactDeleteModal, setContactDeleteModal] = React.useState(false);
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
+  const [modalReady, setModalReady] = useState(false);
   const phoneInputRef = useRef(null);
 
   const closeModalAndNavigateBack = () => {
@@ -770,61 +771,59 @@ const handleLastNameChange = text => {
       <Modal
         animationType="fade"
         transparent
-        supportedOrientations={['portrait', 'landscape']}
         visible={handleModal}
-        propagateSwipe>
+        supportedOrientations={['portrait', 'landscape']}
+      >
+        <View style={styles.overlay}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={{
+              flex: 1,
+              width: '100%',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={{
-            flex: 1,
-            paddingTop: Platform.OS === 'ios' ? StatusBar.currentHeight + 40 : 0
-          }}
-        >
-              <TouchableWithoutFeedback onPress={Keyboard.dismiss} style={styles.modalfirst}>
-        <View style={styles.modalfirst}>
-          <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9}]}>
-            
-              <View
-                style={[
-                  styles.pswdmodalView(orientation),
-                  {
-                    maxHeight: Platform.OS === 'ios' ? orientation === Varaitions.LANDSCAPE ? screenHeight * 0.4 : screenHeight * 0.9 : screenHeight * 0.9,
-                    height:
-                      contentHeight > screenHeight * 0.7
-                        ? screenHeight * 0.7
-                        : undefined,
-                  },
-                ]}>
-                {/* Header */}
-                <View style={styles.headerView}>
-                  <Text style={styles.headerText(fontSize)}>
-                    {editContactModal ? 'Edit Contact' : 'Create Contact'}
-                  </Text>
+
+
+          >
+
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+              <View style={styles.centerWrapper}
+                  onLayout={() => setModalReady(true)}>
+              {modalReady && (
+                <View style={styles.modalContainer(orientation,modalReady)}>
+
+                  {/* ================= HEADER ================= */}
+                  <View style={styles.headerView}>
+                    <Text style={styles.headerText(fontSize)}>
+                      {editContactModal ? 'Edit Contact' : 'Create Contact'}
+                    </Text>
+
                     <Pressable
                       onPress={() => {
                         closeModalAndNavigateBack();
                         resetFields();
                       }}
-                      hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </Pressable>
-                </View>
+                    >
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                    </Pressable>
+                  </View>
 
-                {/* User Image */}
-                <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                {/* ================= AVATAR ================= */}
+                <View style={styles.avatarContainer}>
                   <Pressable
                     onPress={handleAttachModal}
                     onLongPress={handleContactDeleteModal}
-                    style={{ position: 'relative' }}>
+                    >
                     {thumbnail && thumbnail !== 'null' ? (
                       <Image
                         source={{ uri: getImageUri(thumbnail) }}
-                        style={styles.ThumbView}
+                        style={styles.avatar}
                       />
                     ) : editContactModal ? (
                       <UserAvatar
-                        size={60}
+                        size={70}
                         name={getAvatarInitials(editData)}
                         bgColor="#dddddd"
                         textColor="black"
@@ -832,7 +831,7 @@ const handleLastNameChange = text => {
                     ) : (
                       <Image
                         source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                        style={styles.OutlineView}
+                        style={styles.avatar}
                       />
                     )}
 
@@ -863,53 +862,68 @@ const handleLastNameChange = text => {
                   </Pressable>
                 </View>
 
+                  {/* ================= FORM ================= */}
+                <KeyboardAwareScrollView
+                    enableOnAndroid
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
+                    contentContainerStyle={{
+                      paddingBottom: 10,
+                    }}
+                  >
 
-                <ScrollView
-                  onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
-                  keyboardShouldPersistTaps={"handled"}
-                  showsVerticalScrollIndicator={false}>
-                  {isFirstNameFieldVisible && (
                     <View style={{ marginTop: 5 }}>
-                      <Text
-                        style={
-                          validationErrors.FirstNamErr
-                            ? CreateWoUiStyles.headingTextred(fontSize)
-                            : CreateWoUiStyles.headingTextCc(fontSize)
-                        }>
-                        {validationErrors.FirstNamErr
-                          ? 'Please Enter First Name'
-                          : getFieldLabel(
-                            ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
-                            'First Name',
-                          )}
-                        {getFieldReq(
-                          ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
-                          false,
-                        ) ? (
-                          <View style={{ flexDirection: 'row' }}>
-                            <Text style={{ color: 'red' }}> *</Text>
-                          </View>
-                        ) : (
-                          ''
-                        )}
-                      </Text>
-                      <View
-                        style={[CreateWoUiStyles.CcnameInputView(
-                          validationErrors.FirstNamErr,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME))
-                        ]}
-                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME) ? 'none' : 'auto'}
+
+                      {/* ================= FIRST NAME ================= */}
+                      {isFirstNameFieldVisible && (
+                        <View>
+                          <Text
+                            style={
+                              validationErrors.FirstNamErr
+                                ? CreateWoUiStyles.headingTextred(fontSize)
+                                : CreateWoUiStyles.headingTextCc(fontSize)
+                            }
+                          >
+                            {validationErrors.FirstNamErr
+                              ? 'Please Enter First Name'
+                              : getFieldLabel(
+                                ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                                'First Name',
+                              )}
+
+                            {getFieldReq(
+                              ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                              false,
+                            ) ? (
+                              <Text style={{ color: 'red' }}> *</Text>
+                            ) : null}
+                          </Text>
+                          <View
+                            style={[
+                              CreateWoUiStyles.CcnameInputView(
+                                validationErrors.FirstNamErr,
+                              ),
+                              styles.fieldDisable(
+                                handleDisabledField(
+                                  ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                                ),
+                              ),
+                            ]}
+                            pointerEvents={
+                              handleDisabledField(
+                                ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                              )
+                                ? 'none'
+                                : 'auto'
+}
                         >
                         <TextInput
                           style={[
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
                             {paddingTop: 8},
                           ]}
-                          // multiline={true}
                           maxLength={49}
                           placeholder={Strings.MEDIA_FIRST_NAME}
-                          keyboardType="default"
                           onChangeText={handleFirstNameChange}
                           value={firstName}
                           ref={firstInputRef}
@@ -918,15 +932,16 @@ const handleLastNameChange = text => {
                     </View>
                   )}
 
-
+                  {/* ================= LAST NAME ================= */}
                   {isLastNameFieldVisible && (
-                    <View style={{ marginTop: 5 }}>
+                    <View>
                       <Text
                         style={
                           validationErrors.LastNamErr
                             ? CreateWoUiStyles.headingTextred(fontSize)
                             : CreateWoUiStyles.headingTextCc(fontSize)
-                        }>
+                        }
+>
                         {validationErrors.LastNamErr
                           ? 'Please Enter Last Name'
                           : getFieldLabel(
@@ -1094,82 +1109,103 @@ const handleLastNameChange = text => {
                           )
                         )}
 
-                        {getFieldReq(
-                          ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
-                          false,
-                        ) ? (
-                          <View style={{ flexDirection: 'row' }}>
-                            <Text style={{ color: 'red' }}> *</Text>
+                            {getFieldReq(
+                              ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+                              false,
+                            ) ? (
+                              <Text style={{ color: 'red' }}> *</Text>
+                            ) : null}
+                          </Text>
+
+                          <View
+                            style={[
+                              CreateWoUiStyles.CcnameInputView(
+                                validationErrors.descriptionErr,
+                              ),
+                              styles.fieldDisable(
+                                handleDisabledField(
+                                  ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+                                ),
+                              ),
+                            ]}
+                            pointerEvents={
+                              handleDisabledField(
+                                ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+                              )
+                                ? 'none'
+                                : 'auto'
+                            }
+                          >
+                            <TextInput
+                              style={[
+                                CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                { paddingTop: 8 },
+                              ]}
+                              placeholder={Strings.MEDIA_DESCRIPTION}
+                              onChangeText={handledescription}
+                              value={description}
+                              multiline
+                            />
                           </View>
-                        ) : (
-                          ''
-                        )}
-                      </Text>
-                      <View
-                        style={[CreateWoUiStyles.CcnameInputView(
-                          validationErrors.descriptionErr,
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE))
-                        ]}
-                        pointerEvents={handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE) ? 'none' : 'auto'}
-                        >
-                        <TextInput
-                          style={[
-                            CreateWoUiStyles.custEquipNbrInput(fontSize),
-                            {paddingTop: 8},
-                          ]}
-                          // multiline={true}
-                          placeholder={Strings.MEDIA_DESCRIPTION}
-                          onChangeText={handledescription}
-                          value={description}
+                        </View>
+                      )}
+
+                    </View>
+
+
+                  </KeyboardAwareScrollView>
+
+                  {/* ================= FOOTER ================= */}
+                  <View style={styles.footerView}>
+                    <Pressable
+                      style={[
+                        styles.button,
+                        loading && { opacity: 0.5 },
+                      ]}
+                      disabled={loading}
+                      onPress={() => {
+                        closeModalAndNavigateBack();
+                        resetFields();
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.buttonText(fontSize)}>
+                          {Strings.CANCEL}
+                        </Text>
+                        <CloseSVGIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
                       </View>
-                    </View>
-                  )}
-                </ScrollView>
+                    </Pressable>
 
-                <View style={styles.footerView}>
-                  <Pressable
-                    style={[
-                      styles.customBtn,
-                      loading && { opacity: 0.5 }, // show disabled look
-                    ]}
-                    disabled={loading} // disable cancel when loading
-                    onPress={() => {
-                      closeModalAndNavigateBack();
-                      resetFields();
-                    }}>
-                    <Text
-                      style={styles.buttonText(fontSize)}>
-                      {Strings.CANCEL}
-                    </Text>
-                    <CloseSVGIcon width={18} height={18} style={{ color: Colors.black, marginTop: 2 }} />
-                  </Pressable>
+                    <Pressable
+                      style={styles.button}
+                      onPress={handleSaveData}
+                      disabled={loading}
+                    >
+                      {loading ? (
+                        <ActivityIndicator size="small" color={Colors.blue7} />
+                      ) : (
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <Text style={styles.buttonText(fontSize)}>
+                            {Strings.SAVE}
+                          </Text>
+                          <SaveSVGIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                        </View>
+                      )}
+                    </Pressable>
+                  </View>
 
-                  <Pressable
-                    style={styles.customBtn}
-                    onPress={handleSaveData}
-                    activeOpacity={0.7}
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <ActivityIndicator size="small" color={Colors.blue7} />
-                    ) : (
-                      <>
-                        <Text style={styles.buttonText(fontSize)}>{Strings.SAVE}</Text>
-                        <SaveSVGIcon width={18} height={18} style={{ color: Colors.black }} />
-                      </>
-                    )}
-                  </Pressable>
                 </View>
-
+  )}
               </View>
-            
-          </View>
-        </View>
-        </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
-        {selectedDocPickerModalVisible && (
+            </TouchableWithoutFeedback>
+          </KeyboardAvoidingView>
+             {selectedDocPickerModalVisible && (
           <AttachPickerContactModal
             handleAttachPickerModal={() =>
               setSelectedDocPickerModalVisible(false)
@@ -1198,57 +1234,50 @@ const handleLastNameChange = text => {
           attachType={attachDeleteProp.contactProfile}
           contactProfileDelete={handleProfileDelete}
         />)}
+        </View>
       </Modal>
-
       {mediaStatus && (
         <Modal
           animationType="fade"
-          transparent={true}
+          transparent
           supportedOrientations={['portrait', 'landscape']}
-          propagateSwipe={true}
-          visible={handleModal}>
+          visible={mediaStatus}
+        >
           <Pressable
             onPress={() => {
               Keyboard.dismiss();
               handleMediaModal();
             }}
-            style={styles.modalfirst}>
-            <View style={styles.centeredView}>
-              <View style={styles.mediamodalView}>
-                <View style={styles.headerView}>
-                  <View>
-                    <Text style={styles.headerText(fontSize)}>
-                      Media Upload
-                    </Text>
-                  </View>
+            style={styles.overlay}
+          >
+            <View style={styles.centerWrapper}>
+              <View style={styles.mediaModalContainer}>
 
-                  {/* <Pressable onPress={() => { }}>
-                    <Image
-                      source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline(iconSize)}
-                    />
-                  </Pressable> */}
+                {/* ================= HEADER ================= */}
+                <View style={styles.headerView}>
+                  <Text style={styles.headerText(fontSize)}>
+                    Media Upload
+                  </Text>
                 </View>
+
 
                 <View style={styles.mediaMainView}>
                   <View style={styles.mediaListView}>
                     <Pressable
                       style={styles.mediaImageView}
-                      onPress={() => {
-                        handleCameraOpen();
-                      }}>
+                      onPress={handleCameraOpen}
+                    >
                       <Text>Camera</Text>
                     </Pressable>
 
                     <Pressable
                       style={styles.mediaImageView}
-                      onPress={() => {
-                        handleGalary();
-                      }}>
+                      onPress={handleGalary}
+                    >
                       <Text>Image</Text>
                     </Pressable>
 
-                    <View style={{ height: '69.5%' }}>
+                    <View style={{ height: 200, width: '100%' }}>
                       <FlatList
                         data={dataPhoto}
                         renderItem={renderItem}
@@ -1260,32 +1289,36 @@ const handleLastNameChange = text => {
                   </View>
 
                   <View style={styles.footerViewMedia}>
-                    <View>
-                      <Pressable
-                        style={styles.customBtn}
-                        onPress={closeModalAndNavigateBack}
-                        activeOpacity={0.7}
-                      >
-                        <Image source={CancelIcon} style={styles.iconStyle} resizeMode="contain" />
-                        <Text style={styles.buttonText(fontSize)}>
-                          {Strings.CANCEL}
-                        </Text>
-                      </Pressable>
 
-                    </View>
-                    <View>
-                      <Pressable
-                        style={styles.customBtn}
-                        onPress={handleSaveData}
-                        activeOpacity={0.7}
-                      >
-                        <Image source={SaveIcon} style={styles.iconSaveStyle} resizeMode="contain" />
-                        <Text style={styles.buttonText(fontSize)}>
-                          {Strings.SAVE_AND_UPLOAD}
-                        </Text>
-                      </Pressable>
+                    <Pressable
+                      style={styles.button}
+                      onPress={closeModalAndNavigateBack}
+                    >
+                      <Image
+                        source={CancelIcon}
+                        style={styles.iconStyle}
+                        resizeMode="contain"
+                      />
+                      <Text style={styles.buttonText(fontSize)}>
+                        {Strings.CANCEL}
+                      </Text>
+                    </Pressable>
 
-                    </View>
+                    <Pressable
+                      style={styles.button}
+                      onPress={handleSaveData}
+                    >
+                      <Image
+                        source={SaveIcon}
+                        style={styles.iconSaveStyle}
+                        resizeMode="contain"
+                      />
+
+                      <Text style={styles.buttonText(fontSize)}>
+                        {Strings.SAVE_AND_UPLOAD}
+                      </Text>
+                    </Pressable>
+
                   </View>
                 </View>
               </View>
@@ -1300,86 +1333,254 @@ const handleLastNameChange = text => {
 export default CreateContactModal;
 
 const styles = StyleSheet.create({
-  modalfirst: {
+  overlay: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.modalbgColor,
-  },
-  pswdmodalView: orientation => ({
-    backgroundColor: Colors.white,
-    display: 'flex',
-    // width: 345,
-    height:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '74%',
-    width: orientation === Varaitions.LANDSCAPE ? '47.4%' : '90%',
-    borderRadius: 8,
-    paddingVertical: '2%',
-    paddingHorizontal: '2%',
-  }),
-
-  mediamodalView: {
-    backgroundColor: Colors.white,
-    display: 'flex',
-    width: 345,
-    borderRadius: 8,
-    paddingVertical: '2%',
-    paddingHorizontal: '2%',
-  },
-
-  centeredView: {
-    display: 'flex',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-
-  headerView: {
-    display: 'flex',
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
     alignItems: 'center',
-    flexDirection: 'row',
+    paddingHorizontal: 12,
   },
 
-  headerText: fontSize => ({
+
+
+centerWrapper: {
+  flex: 1,
+  width: '100%',
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+  /* ================= MODAL CONTAINER ================= */
+  modalContainer: (orientation,modalReady) => ({
+  backgroundColor: Colors.white,
+  width:
+    orientation === Varaitions.LANDSCAPE
+      ? '60%'
+      : '100%',
+  alignSelf: 'center',    
+  borderRadius: 15,
+  paddingVertical: 18,
+  paddingHorizontal: 10,
+  maxHeight: '92%',
+  elevation: 12,
+    opacity: modalReady ? 1 : 0,  
+}),
+
+  /* ================= HEADER ================= */
+  headerView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  headerText: (fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    lineHeight: 21,
     color: '#050709',
   }),
 
-  imageline: iconSize => ({
-    width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
-    height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
-  }),
+  /* ================= AVATAR ================= */
+avatarContainer: {
+  width: '100%',       // 👈 ADD THIS
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginVertical: 15,
+},
 
-  footerView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    height: 36,
-    width: '100%',
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignItems: alignProps.ITEMSCENTER,
+  avatar: {
+    height: 75,
+    width: 75,
+    borderRadius: 40,
+  },
+
+  avatarEditIconWrapper: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 3,
+    elevation: 4,
+
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+
+  /* ================= FORM SECTION ================= */
+  formContainer: {
     marginTop: 5,
   },
 
-  footerViewMedia: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '100%',
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignItems: alignProps.ITEMSCENTER,
+  inputWrapper: (hasError) => ({
+    borderWidth: 1,
+    borderColor: hasError ? 'red' : Colors.gray4,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginTop: 4,
+    backgroundColor: Colors.white,
+  }),
+
+  inputField: (fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    paddingVertical: 6,
+  }),
+
+  fieldDisable: (disabled) => ({
+    backgroundColor: disabled ? Colors.gray5 : Colors.white,
+  }),
+
+  labelText: (fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+  }),
+
+  labelErrorText: (fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: 'red',
+  }),
+
+  requiredStar: {
+    color: 'red',
+  },
+
+  /* ================= PHONE FIELD ================= */
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  countryCodeText: {
+    fontSize: 15,
+    marginRight: 6,
+    color: Colors.black,
+  },
+
+  /* ================= FOOTER ================= */
+  footerView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 14,
+  },
+
+  button: {
+    width: '48%',
+    height: 42,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.gray4,
     backgroundColor: Colors.white,
   },
 
-  customBtn: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '49%',
-    alignSelf: alignProps.ITEMSCENTER,
-    height: 30,
-    justifyContent: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+  buttonPrimary: {
+    backgroundColor: Colors.blue7,
+    borderColor: Colors.blue7,
+  },
+
+  buttonText: (fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+  }),
+
+  buttonTextPrimary: (fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: '#fff',
+  }),
+
+  /* ================= MEDIA MODAL ================= */
+  mediamodalView: {
+    backgroundColor: Colors.white,
+    width: 350,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    elevation: 8,
+  },
+
+  mediaMainView: {
+    marginTop: 10,
+  },
+
+  mediaListView: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+    gap: 8,
+  },
+
+  mediaImageView: {
+    height: 100,
+    width: 100,
+    backgroundColor: Colors.gray5,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: 8,
-    borderBottomWidth: 3,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
+  },
+
+  footerViewMedia: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    // marginTop: 12,
+  },
+
+  /* ================= FLATLIST ITEM ================= */
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  item: {
+    width: 100,
+    height: 100,
+    backgroundColor: Colors.gray5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: 5,
+    borderRadius: 8,
+  },
+  mediaModalContainer: {
+    backgroundColor: Colors.white,
+    width: '90%',
+    maxWidth: 500,
+    borderRadius: 14,
+    padding: 16,
+    maxHeight: '85%',
+    elevation: 10,
+  },
+
+  mediaMainView: {
+    marginTop: 10,
+  },
+
+  mediaListView: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+
+  mediaImageView: {
+    height: 100,
+    width: 100,
+    backgroundColor: Colors.gray5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+
+  footerViewMedia: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 12,
   },
 
   iconStyle: {
@@ -1387,65 +1588,16 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
     height: 18,
     width: 18,
-    marginTop: 2,
+    marginRight: 6,
   },
-
-  buttonText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    paddingLeft: 10,
-  }),
 
   iconSaveStyle: {
     tintColor: Colors.black,
     width: 18,
     height: 18,
-    marginLeft: 3,
+    marginRight: 6,
   },
 
-  ThumbView: { height: 65, width: 65, borderRadius: 35 },
-  OutlineView: { height: 65, width: 65 },
-  container: {
-    display: 'flex',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  item: {
-    width: 105,
-    height: 105,
-    backgroundColor: 'yellow',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    margin: 4,
-  },
 
-  mediaMainView: {
-    display: 'flex',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
-  },
-
-  mediaListView: {
-    display: 'flex',
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    alignItems: alignProps.ITEMSCENTER,
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '100%',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-
-  mediaImageView: {
-    height: 105,
-    width: 105,
-    backgroundColor: 'lightgray',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  fieldDisable: (value) => ({
-    backgroundColor: value ? Colors.gray5 : '',
-  }),
 });
+
