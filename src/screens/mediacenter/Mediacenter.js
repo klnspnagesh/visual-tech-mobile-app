@@ -112,7 +112,6 @@ const getMemoryInfo = React.useCallback(async () => {
     const user_id = await getUserFromStorageAsync(Strings.USER_ID);
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
- 
     db.transaction(tx => {
       tx.executeSql(
         `
@@ -134,12 +133,10 @@ const getMemoryInfo = React.useCallback(async () => {
         async (_, results) => {
           try {
             setLoading(true);
- 
             let memoryNoteData = [];
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
- 
             const res = await fetchSingeResultSet(memoryNoteData);
             setmemoryBoardNote(res);
             setLoading(false);
@@ -158,8 +155,6 @@ const getMemoryInfo = React.useCallback(async () => {
     setLoading(false);
   }
 }, []);
- 
- 
  
  
   useFocusEffect(

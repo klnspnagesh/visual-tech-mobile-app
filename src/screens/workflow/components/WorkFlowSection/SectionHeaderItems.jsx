@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
         margin: 4,
         marginTop: 0,
         marginBottom: flag ? 0 : 8,
-        padding: Platform.OS === 'ios' ? 0 : 4,
+        padding: 4,
         borderRadius: 8,
         borderColor: '#c9c9c9',
         borderWidth: flag ? 1 : 0,
