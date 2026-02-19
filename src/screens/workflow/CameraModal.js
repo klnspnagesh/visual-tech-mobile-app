@@ -82,13 +82,14 @@ const device = cameraFlip ? frontCamera : backCamera;
         });
         Exif.getExif(photo.path)
           .then(exifData => {
+            console.log(exifData,'exifDataexifData')
             ImageResizer.createResizedImage(
               photo.path,
               exifData?.ImageWidth,
               exifData?.ImageHeight,
               'JPEG',
               80,
-              cameraFlip ? (Platform.OS === 'ios' || isTablet() ? 0 : -90) : 0,
+              cameraFlip ? (Platform.OS === 'ios' || isTablet() ? 0 : exifData?.Orientation >= 5 ? -90 : 0) : 0,
             ) // 0 = no forced rotation
               .then(async resizedImage => {
                 const imageData = {

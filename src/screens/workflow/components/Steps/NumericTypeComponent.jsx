@@ -32,6 +32,7 @@ import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -629,11 +630,20 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     setSeperateTimeModalIsVisible(false);
   };
   
+  const onFocusInputForDone = () => {
+    if (Platform.OS === 'ios' && isNumericInput) {
+    showKeyboardDone();
+  }
+  }
 const onFocusInput =() => {
+  if (Platform.OS === 'ios' && isNumericInput) {
+    showKeyboardDone();
+  }
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }
 const onBlurInput = () => {
+   hideKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.delete(id);
 
@@ -1405,15 +1415,16 @@ const onKeyboardClose = () => {
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
-                                      keyboardType='numeric'
-                                      returnKeyType='done'
+                                      keyboardType='decimal-pad'
                                       onChangeText={text => {
                                        const sanitized = text.replaceAll(/[^0-9]/g, '');
                                         handleTextChange(sanitized.toString(), item, "");
                                       }}
                                       placeholder="Enter Value"
                                       placeholderTextColor="#CCCCCC"
+                                      onFocus={onFocusInputForDone}
                                       onBlur={() => {
+                                         hideKeyboardDone();
                                          const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                         const sanitized = bufferText.replace(/[^0-9]/g, '');
                                         debouncedAddInputFunction(item, sanitized, "");
@@ -1559,7 +1570,7 @@ const onKeyboardClose = () => {
                                 WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Min Value"
                               placeholderTextColor="#CCCCCC"
-                              keyboardType="number-pad"
+                              keyboardType='decimal-pad'
                               onChangeText={text => {
                                 const sanitizedText = text?.replace(
                                   /[^0-9]/g,
@@ -1567,7 +1578,9 @@ const onKeyboardClose = () => {
                                 );
                                 handleTextChange(sanitizedText, item, 'min');
                               }}
+                              onFocus={onFocusInputForDone}
                               onBlur={() => {
+                                 hideKeyboardDone();
                                  const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
@@ -1582,7 +1595,6 @@ const onKeyboardClose = () => {
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
-                              returnKeyType="done"
                               submitBehavior="submit"
                               onSubmitEditing={onKeyboardClose}
                             />
@@ -1598,7 +1610,7 @@ const onKeyboardClose = () => {
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Max Value"
                               placeholderTextColor="#CCCCCC"
-                              keyboardType="number-pad"
+                              keyboardType='decimal-pad'
                               onChangeText={text => {
                                 const sanitizedText = text?.replace(
                                   /[^0-9]/g,
@@ -1606,7 +1618,9 @@ const onKeyboardClose = () => {
                                 );
                                 handleTextChange(sanitizedText, item, 'max');
                               }}
+                              onFocus={onFocusInputForDone}
                               onBlur={() => {
+                                 hideKeyboardDone();
                                  const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
@@ -1621,7 +1635,6 @@ const onKeyboardClose = () => {
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
-                              returnKeyType="done"
                               submitBehavior="submit"
                               onSubmitEditing={onKeyboardClose}
                             />
@@ -1632,7 +1645,7 @@ const onKeyboardClose = () => {
                       <TextInput
                       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
-                             returnKeyType={isNumericInput ? "done" : 'default'}
+                            //  returnKeyType={isNumericInput ? "done" : 'default'}
                         // disableFullscreenUI={true}
                         // editable={true}
                         onFocus={onFocusInput}
@@ -1742,10 +1755,9 @@ const onKeyboardClose = () => {
             message={errorModal.message}
             woId={sono}
           />
-        )}  
-  
-           
+        )}             
               </View>
+         
               {startDateModalIsVisible && (<DateTimePickerModal
               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         isVisible={startDateModalIsVisible}
