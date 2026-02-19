@@ -935,9 +935,11 @@ export async function fetchDetails(
     ]);
     const woDetailsObj = woDetails[0];
 
-    const isTaskLunch =
+    const isTaskLunch = Boolean(
       !MathTruncHandler(woDetailsObj?.work_order_id) &&
-      assaignmentObj?.reference_type === notesTagsTypes.unapplied_time;
+      assaignmentObj?.reference_type === notesTagsTypes.unapplied_time
+    );
+
 
     const wotechnician =
       woDetails.length > 0

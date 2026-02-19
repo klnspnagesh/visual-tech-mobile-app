@@ -82,9 +82,14 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   const fetchTimeSheetData = async (params) => {
     const { setLabourStatus, setLunchLabourStatus } = useLabourStore.getState();
+    const isLunchTaskLocal = Boolean(
+      params?.woObject?.isTaskLunch ??
+      params?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
     const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono, params?.assignmentId || params?.woObject?.assignmentId);
-    if(dbLabourTimeSheet.length === 0 && (params?.woObject?.isTaskLunch || params?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time)){
-     setLunchLabourStatus(BACKEND_TO_UI[params?.jobStatus?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || 'Open');
+    if(dbLabourTimeSheet.length === 0 && isLunchTaskLocal){
+     setLunchLabourStatus(BACKEND_TO_UI[params?.jobStatus?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || '');
     } else{
       setLabourStatus({
       currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open',
@@ -108,7 +113,13 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   // ---------- routes ----------
   const routes = useMemo(() => {
-    if (params && (params?.woObject?.isTaskLunch || params?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time)) return [{ key: 'details', title: Strings.DETAILS }];
+    const isLunchTask = Boolean(
+      params?.woObject?.isTaskLunch ??
+      params?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+
+    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS }];
     const base = [
       { key: 'details', title: Strings.DETAILS },
       { key: 'workflow', title: Strings.WORKFLOW },
@@ -151,11 +162,17 @@ const TopTabsNavigation = ({ route, navigation }) => {
 const renderScene = useCallback(
   ({ route }) => {
 
+    const isLunchTask = Boolean( 
+      params?.woObject?.isTaskLunch ??
+      params?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+
     if (!params || Object.keys(params).length === 0) {
       return null; // wait until params are ready
     }
 
-    if(route.key === 'details' && params?.woObject?.isTaskLunch || params?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time) {
+    if(route.key === 'details' && isLunchTask) {
       return (
         <LunchWoDetails route={{params}} navigation={navigation} />
       );

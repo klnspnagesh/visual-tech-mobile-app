@@ -1202,7 +1202,7 @@ export const STATUS_FLOW = {
     Resume: ["Started", "Done", "Suspend", "Departure"],
     Undo: ["Undo"],
     Departed: ["Departed"],
-    Lunch: [ "Started", "Done"],
+    Lunch: ["Done"],
 };
 
 export const ICONS = {

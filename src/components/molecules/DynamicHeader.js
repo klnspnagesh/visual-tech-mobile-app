@@ -101,12 +101,12 @@ const DynamicHeader = ({
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
 
   const isLunchTask = useMemo(() => {
-
-    return (
+    return Boolean(
       route?.woObject?.isTaskLunch ??
-      (route?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time ? true : false)
+      route?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
     );
-  }, [route?.sono, route?.woObject]);
+  }, [route?.woObject]);
 
  
   const isFocused = useIsFocused();

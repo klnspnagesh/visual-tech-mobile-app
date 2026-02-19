@@ -114,7 +114,7 @@ const Header = ({
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT * FROM Transactions WHERE server_s ync = 0`,
+          `SELECT * FROM Transactions WHERE server_sync = 0`,
           [],
           (_tx, results) => {
             const transactions = [];
@@ -267,7 +267,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-         <View style={styles.addWoImg}>
+         {woListLenth && <View style={styles.addWoImg}>
       
           <Pressable disabled={isFilterLoading}
             style={{ opacity: isFilterLoading ? 0.6 : 1 }}
@@ -281,7 +281,7 @@ const Header = ({
             )}
           </Pressable>
 
-            </View>
+            </View>}
         {createWOEnable === true && (
           <Pressable 
           // hitSlop={styles.hitSlopAvatar}

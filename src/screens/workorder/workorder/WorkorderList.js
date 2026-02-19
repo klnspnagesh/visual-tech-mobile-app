@@ -47,8 +47,13 @@ const WorkorderList = ({
             if (!item) {
               return null;
             }
-            if (!item?.id
-              && (item?.isTaskLunch ?? item?.Technician?.reference_type === notesTagsTypes.unapplied_time)) {
+            if (
+              !item?.id &&
+              Boolean(
+                item?.isTaskLunch ??
+                item?.Technician?.reference_type === notesTagsTypes.unapplied_time
+              )
+            ) {
               return (
                 <LunchWoList item={item} params={params} navigation={navigation} />
               );

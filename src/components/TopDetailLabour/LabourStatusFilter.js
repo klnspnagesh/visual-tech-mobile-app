@@ -15,15 +15,11 @@ import {
     ActivityIndicator,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
-import WoStatusUpdateModal from "../../screens/workflow/WorkFlowModals/WoStatusUpdateModal";
 import {
-    fetchAssignmentStatusFromdb,
-    fetchLabourTimeSheetFromdb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
-import { SubNavigation } from "../../navigation/SubNavigation";
-import { BACKEND_TO_UI, BOTTOM_TAB_NAVIGATION, EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
+import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { EventRegister } from "react-native-event-listeners";
@@ -101,22 +97,45 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
   const isLunchTask = useMemo(() => {
-    return (
+    return Boolean(
       initialParams?.woObject?.isTaskLunch ??
-        (initialParams?.woObject?.Technician?.reference_type === notesTagsTypes.unapplied_time) ? true : false
+      initialParams?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
     );
-  }, [initialParams?.sono, initialParams?.woObject]);
+  }, [initialParams?.woObject]);
+
 
 
     // Memoize visible list
   const listToShow = useMemo(() => {
+    // 🍔 Lunch flow
+    if (isLunchTask) {
+      switch (lunchLabourStatus) {
+        case '':
+          return EMPTY;
+        case 'Started':
+          return ['Done'];
+        case 'Lunch':
+          return ['Started'];
+        default:
+          return STATUS_FLOW.Lunch || EMPTY;
+      }
+    }
 
-    if(isLunchTask) return STATUS_FLOW["Lunch"] || EMPTY;
-    if (!labourStatus?.currentLabourStatus) return EMPTY;
-    if (labourStatus?.currentLabourStatus === "Open") return STATUS_FLOW.OPEN;
+    const current = labourStatus?.currentLabourStatus;
+    if (!current) return EMPTY;
 
-    return STATUS_FLOW[labourStatus?.currentLabourStatus] || EMPTY;
-  }, [labourStatus?.currentLabourStatus, lunchLabourStatus]);
+    if (current === 'Open') {
+      return STATUS_FLOW.OPEN || EMPTY;
+    }
+
+    return STATUS_FLOW[current] || EMPTY;
+  }, [
+    isLunchTask,
+    lunchLabourStatus,
+    labourStatus?.currentLabourStatus,
+  ]);
+
 
 
 
@@ -133,18 +152,16 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       const rounded = getRoundedHHMM();
       const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
 
-      const normalized =
-        uiStatus === 'Resume'
-          ? 'Started'
-          : uiStatus === 'Undo Travel'
-            ? 'Travelling'
-            : uiStatus;
+      const normalized = uiStatus === 'Undo Travel'
+        ? 'Travelling'
+        : uiStatus;
 
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else {
+      } else if (normalized?.toUpperCase() !== 'LUNCH') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
+
 
       const doStatusChange = async (body, { setAssign = false } = {}) => {
         setLoadingStatus(uiStatus);
@@ -222,24 +239,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
        if (uiStatus === 'Lunch') {
-
-        //  const workflowsById = useWorkflowDataStore.getState().workflowsById;
-        //  const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
-        // if (areAllWfComplete) {
-        //  return doStatusChange({
-        //   workorder_id: sono,
-        //   laborstatus: 'Lunch',
-        //   LunchStatus: "LUN",
-        //   starttime: rounded,
-        //   stoptime: null,
-        //   reference_id: sono,
-        //   reference_type: notesTagsTypes.unapplied_time,
-        //   uuid: await generateUUID(),
-        //   DepartStatus: '',
-        //   assignmentid,
-        // }, { setAssign: true });
-        // }
-        // navToWorkFlow();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
       }

@@ -5,7 +5,6 @@ export const localdbTimeSheet = async (woId) => {
   // Alert.alert('entered')
   const allRecords = await getTimeSheetService(woId);
   //  if (!allRecords) return;
-console.log(allRecords, 'allRecords in timesheet from status change >>>>>>>>')
   try {
     allRecords?.objects.forEach(async (item) => {
       await insertOrUpdateTimeSheetFromStatusChange(item);
@@ -17,7 +16,6 @@ console.log(allRecords, 'allRecords in timesheet from status change >>>>>>>>')
 };
 
 export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
-  console.log(item, 'item in timesheet from status change >>>>>>>>')
   if (!item?.work_order_timesheet_id) return;
 
   return new Promise((resolve, reject) => {
@@ -111,7 +109,6 @@ export const upsertTimeSheet = async (data) => {
     assignment_id,
     is_departed
   } = data;
-  console.log(data, 'liridgvkgbsg>>>>>>')
 
   const deactivateOthersQuery = `
     UPDATE time_sheet

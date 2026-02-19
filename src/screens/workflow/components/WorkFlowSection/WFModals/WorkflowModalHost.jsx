@@ -18,7 +18,7 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
-import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes } from "../../../../../utils/constants";
+import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { fetchIncompleteNormalizedWorkflows } from "../../../WorkflowStore/Services/workflowDbService";
 import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
@@ -29,6 +29,9 @@ import { insertOrUpdateTimeSheetFromStatusChange } from "../../../../../sqlDatab
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import LunchUpdateModal from "../../../WorkFlowModals/LunchUpdateModal";
 import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
+import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { SubNavigation } from "../../../../../navigation/SubNavigation";
+import Strings from "../../../../../utils/Strings";
 
 
 
@@ -229,6 +232,7 @@ export default function WorkflowModalHost({
   const handleLunchStatusPush = async (status) => {
     const isSuspend = status === 'Suspend';
     const rounded = getRoundedHHMM(new Date());
+    const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
 
     const reqBody = {
       workorder_id: sono,
@@ -252,7 +256,7 @@ export default function WorkflowModalHost({
       assignmentId
     );
     const lunchReqBody = {
-      workorder_id: '',
+      workorder_id: sono,
       laborstatus: 'Lunch',
       LunchStatus: "LUN",
       starttime: rounded,
@@ -266,6 +270,39 @@ export default function WorkflowModalHost({
     const lunchChangeFun = await statusChangeApi(lunchReqBody);
     if(lunchChangeFun?.assignment){
     await insertAssignments(lunchChangeFun?.assignment ? [lunchChangeFun.assignment] : []);
+
+      const workorder = await fetchDetails(
+        lunchChangeFun?.assignment?.technician_code,
+        lunchChangeFun?.assignment?.work_order_id,
+        '',
+        [],
+        lunchChangeFun?.assignment?.status || '',
+        lunchChangeFun?.assignment?.assignment_id,
+        lunchChangeFun?.assignment
+      );
+
+      setLunchLabourStatus(BACKEND_TO_UI[workorder?.status?.toUpperCase()] || '');
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        params: {
+          sono: workorder?.id,
+          interfacenumber: workorder?.interfacenumber,
+          custNo: workorder?.Customer?.id,
+          customerName: workorder?.Customer?.name,
+          customerDesc: workorder?.Customer?.description
+            ? workorder?.Customer?.description
+            : '',
+          jobStatus: workorder?.status,
+          cookies: '',
+          attachment: workorder?.attachments,
+          woObject: workorder,
+          woName: workorder?.name || '',
+          screen: Strings.DETAILS,
+          assignmentId: workorder?.assignmentId,
+        }
+        ,
+        navigation: navigation,
+      });
     }
     // await insertOrUpdateTimeSheetFromStatusChange(lunchChangeFun?.timesheet);
     // await updateStatusForWorkOrderAndAssignment(
