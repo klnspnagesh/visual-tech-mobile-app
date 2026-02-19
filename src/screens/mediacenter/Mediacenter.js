@@ -107,42 +107,59 @@ const Mediacenter = ({ route, navigation }) => {
     }
   };
  
-  const getMemoryInfo = React.useCallback(async () => {
-    try {
-      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+const getMemoryInfo = React.useCallback(async () => {
+  try {
+    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
  
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ? ORDER BY recent_view_id DESC',
-          [String(MathTruncHandler(user_id)), loggedInSponsor, 10],
-          async (_, results) => {
-            try {
-                let memoryNoteData = [];
-                for (let i = 0; i < 5; i++) { // we are limitting the loop to top 5 records
-                  memoryNoteData.push(results.rows.item(i));
-                }
-                setLoading(true);
-                const filteredData = memoryNoteData;
-
-                let res = await fetchSingeResultSet(filteredData);
-                setmemoryBoardNote(res);
-                setLoading(false);
-            } catch (innerErr) {
-              console.error('Error inside SQL success callback:', innerErr);
-              setLoading(false);
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        SELECT *
+        FROM recent_view
+        WHERE user_id = ?
+          AND sponsor_id = ?
+          AND view_type = ?
+          AND DATE(modified_date) = ?
+        ORDER BY modified_date DESC
+        LIMIT 5
+        `,
+        [
+          String(MathTruncHandler(user_id)),
+          loggedInSponsor,
+          10,
+          today
+        ],
+        async (_, results) => {
+          try {
+            setLoading(true);
+ 
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
             }
-          },
-          (_, error) => {
-            console.error('SQL Execution error:', error);
-          },
-        );
-      });
-    } catch (outerErr) {
-      console.error('Error in getMemoryInfo:', outerErr);
-      setLoading(false);
-    }
-  }, []);
+ 
+            const res = await fetchSingeResultSet(memoryNoteData);
+            setmemoryBoardNote(res);
+            setLoading(false);
+          } catch (innerErr) {
+            console.error('Error inside SQL success callback:', innerErr);
+            setLoading(false);
+          }
+        },
+        (_, error) => {
+          console.error('SQL Execution error:', error);
+        }
+      );
+    });
+  } catch (outerErr) {
+    console.error('Error in getMemoryInfo:', outerErr);
+    setLoading(false);
+  }
+}, []);
+ 
+ 
  
  
   useFocusEffect(
