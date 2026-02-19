@@ -1,0 +1,176 @@
+import React, { useCallback, useEffect } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  useWindowDimensions,
+} from "react-native";
+ 
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from "react-native-gesture-handler";
+ 
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withTiming,
+  runOnJS,
+} from "react-native-reanimated";
+ 
+const FullScreenWithZoom = ({ route, navigation }) => {
+  const { uri } = route.params;
+  const { width, height } = useWindowDimensions();
+ 
+  const scale = useSharedValue(1);
+  const translateX = useSharedValue(0);
+  const translateY = useSharedValue(0);
+ 
+  const startScale = useSharedValue(1);
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
+ 
+  /* ---------------- DOUBLE TAP ---------------- */
+  const handleDoubleTap = useCallback((x, y) => {
+    if (scale.value > 1.05) {
+      scale.value = withSpring(1);
+      translateX.value = withSpring(0);
+      translateY.value = withSpring(0);
+      return;
+    }
+ 
+    const targetScale = 2.5;
+    const centeredX = x - width / 2;
+    const centeredY = y - height / 2;
+ 
+    scale.value = withSpring(targetScale);
+    translateX.value = withSpring(-centeredX * (targetScale - 1));
+    translateY.value = withSpring(-centeredY * (targetScale - 1));
+  }, [width, height]);
+ 
+ 
+  /* ---------------- SWIPE DOWN ---------------- */
+  const swipeDown = Gesture.Pan()
+    .onUpdate((e) => {
+      // Only allow swipe down if scale is 1 (no zoom)
+      if (scale.value <= 1) {
+        translateY.value = e.translationY;
+      }
+    })
+    .onEnd((e) => {
+      if (scale.value <= 1 && e.translationY > 100 && e.velocityY > 500) {
+        // Close the screen
+        runOnJS(navigation.goBack)();
+        translateY.value = withSpring(0); // reset just in case
+      } else {
+        // Snap back if not enough
+        translateY.value = withSpring(0);
+      }
+    });
+ 
+ 
+  /* ---------------- PINCH ---------------- */
+  const pinch = Gesture.Pinch()
+    .onBegin(() => {
+      startScale.value = scale.value;
+    })
+    .onUpdate((e) => {
+      let newScale = startScale.value * e.scale;
+      newScale = Math.max(1, Math.min(newScale, 5));
+      scale.value = newScale;
+    })
+    .onEnd(() => {
+      if (scale.value < 1.05) {
+        scale.value = withSpring(1);
+        translateX.value = withSpring(0);
+        translateY.value = withSpring(0);
+      }
+    });
+ 
+  /* ---------------- PAN ---------------- */
+  const pan = Gesture.Pan()
+    .onBegin(() => {
+      startX.value = translateX.value;
+      startY.value = translateY.value;
+    })
+    .onUpdate((e) => {
+      if (scale.value > 1) {
+        translateX.value = startX.value + e.translationX;
+        translateY.value = startY.value + e.translationY;
+      }
+    });
+ 
+  /* ---------------- DOUBLE TAP ---------------- */
+  const doubleTap = Gesture.Tap()
+    .numberOfTaps(2)
+    .onEnd((e) => {
+      runOnJS(handleDoubleTap)(e.x, e.y);
+    });
+ 
+  const composed = Gesture.Simultaneous(pinch, pan, doubleTap, swipeDown);
+ 
+  const imageStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: translateX.value },
+      { translateY: translateY.value },
+      { scale: scale.value },
+    ],
+  }));
+ 
+  return (
+<GestureHandlerRootView style={{ flex: 1 }}>
+<View style={styles.container}>
+<GestureDetector gesture={composed}>
+<Animated.Image
+            source={{ uri }}
+            style={[
+              styles.image,
+              imageStyle,
+            ]}
+            resizeMode="contain"
+          />
+ 
+        </GestureDetector>
+ 
+        <TouchableOpacity
+          style={styles.closeButton}
+          onPress={() => navigation.goBack()}
+>
+<Text style={styles.closeText}>✕</Text>
+</TouchableOpacity>
+</View>
+</GestureHandlerRootView>
+  );
+};
+ 
+export default FullScreenWithZoom;
+ 
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "black",
+  },
+  closeButton: {
+    position: "absolute",
+    top: 50,
+    right: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  closeText: {
+    color: "white",
+    fontSize: 26,
+  },
+  image: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+  },
+});

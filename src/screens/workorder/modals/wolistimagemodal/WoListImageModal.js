@@ -1,4 +1,10 @@
-import React, { memo, useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState
+} from "react";
 import {
   View,
   Text,
@@ -6,127 +12,49 @@ import {
   Image,
   StyleSheet,
   Platform,
+  Dimensions,
   Pressable,
-  useWindowDimensions,
-  NativeModules,
-} from 'react-native';
-import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-view';
-import SoundPlayer from 'react-native-sound-player';
+  NativeModules
+} from "react-native";
+
+import PagerView from "react-native-pager-view";
 import RNFS from 'react-native-fs';
-import Colors from '../../../../utils/Colors';
-import Strings from '../../../../utils/Strings';
-import Toast from '../../../../utils/Toast';
-import { FontsFamily } from '../../../../utils/Values';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
-import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
-import { isAudio, isImage, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
-import LeftChevronIcon from '../../../../assets/Images/left_chevron.svg';
-import RightChevronIcon from '../../../../assets/Images/right_chevron.svg';
-import VideoComponent from './VideoComponent';
-import AttachmentDeleteModal from './AttachmentDeleteModal';
-import { FooterSection, RenderModalHeaderFooter } from './RenderModalHeaderFooter';
-import db from '../../../../sqlDatabase/SqliteMainDb';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 5;
+import {
+  GestureHandlerRootView
+} from "react-native-gesture-handler";
 
-/* ---------------------------------- */
-const referenceTypeLabels = {
-  [notesTagsTypes.company]: 'Company',
-  [notesTagsTypes.technician]: 'Technician',
-  [notesTagsTypes.contact]: 'Contact',
-  [notesTagsTypes.customer]: 'Customer',
-  [notesTagsTypes.equipment]: 'Equipment',
-  [notesTagsTypes.vendor]: 'Vendor',
-  [notesTagsTypes.item]: 'Item',
-  [notesTagsTypes.work_flow]: 'Work Flow',
-  [notesTagsTypes.work_flow_step]: 'Work Flow Step',
-  [notesTagsTypes.work_order]: 'Work Order',
-  [notesTagsTypes.work_order_work_flow]: 'Work Order Work Flow',
-  [notesTagsTypes.work_order_step]: 'Work Order Step',
-};
+import Colors from "../../../../utils/Colors";
+import Strings from "../../../../utils/Strings";
+import Toast from "../../../../utils/Toast";
+import { FontsFamily } from "../../../../utils/Values";
+import { HandleModeChange } from "../../../../utils/OrientationChange";
+import { referenceTypeLabels, Varaitions } from "../../../../utils/constants";
+import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
 
-/* ---------------------------------- */
-const IndexSection = memo(({ index, total }) => (
-  <View style={styles.indexWrapper}>
-    <Text style={styles.indexText}>{`${index + 1} / ${total}`}</Text>
-  </View>
-));
+import {
+  isAudio,
+  isImage,
+} from "../../workorder/workOrderUtils/WorkOrderUtils";
 
-/* ---------------------------------- */
-const ImageViewer = memo(
-  ({ activeObject, index, lastIndex, onNext, onPrev, width, height, orientation }) => {
-    const zoomRef = useRef(null);
-    const isResettingRef = useRef(false);
+import VideoComponent from "./VideoComponent";
+import AttachmentDeleteModal from "./AttachmentDeleteModal";
+import {
+  FooterSection,
+  RenderModalHeaderFooter
+} from "./RenderModalHeaderFooter";
 
-    const resetZoom = useCallback(() => {
-      if (isResettingRef.current) return;
-      isResettingRef.current = true;
-      zoomRef.current?.zoomTo(MIN_ZOOM);
-      setTimeout(() => (isResettingRef.current = false), 80);
-    }, []);
+import db from "../../../../sqlDatabase/SqliteMainDb";
+import FullScreenWithZoom from "./FullScreenWithZoom";
+import { useNavigation } from "@react-navigation/native";
 
-    useEffect(() => {
-      resetZoom();
-    }, [index, resetZoom]);
+let isDeviceRotating = false;
+const ROTATION_DEBOUNCE_MS = 400;
 
-    const imageUri = activeObject?.original_file_path?.startsWith('http')
-      ? activeObject.original_file_path
-      : `file://${activeObject.original_file_path}`;
 
-    const imgWidth = orientation === Varaitions.LANDSCAPE ? width * 0.9 : width * 0.8;
-    const imgHeight = orientation === Varaitions.LANDSCAPE ? height * 0.85 : height * 0.55;
 
-    return (
-      <View style={styles.mediaContainer}>
-        <Pressable
-          disabled={index === 0}
-          onPress={() => {
-            resetZoom();
-            onPrev();
-          }}
-          style={[styles.navButton, { opacity: index === 0 ? 0.3 : 1 }]}>
-          <LeftChevronIcon width={28} height={28} />
-        </Pressable>
-
-        <ReactNativeZoomableView
-          ref={zoomRef}
-          minZoom={MIN_ZOOM}
-          maxZoom={MAX_ZOOM}
-          zoomStep={0.5}
-          contentWidth={imgWidth}
-          contentHeight={imgHeight}
-          style={styles.zoomView}
-        >
-          <Image
-            source={{ uri: imageUri }}
-            style={{
-              width: imgWidth,
-              height: imgHeight,
-              resizeMode: 'contain',
-            }}
-          />
-        </ReactNativeZoomableView>
-
-        <Pressable
-          disabled={index === lastIndex}
-          onPress={() => {
-            resetZoom();
-            onNext();
-          }}
-          style={[styles.navButton, { opacity: index === lastIndex ? 0.3 : 1 }]}>
-          <RightChevronIcon width={28} height={28} />
-        </Pressable>
-      </View>
-    );
-  }
-);
-
-/* ---------------------------------- */
 export const WoListImageModal = memo((props) => {
-
+  const navigation = useNavigation();
   const {
     handleImage,
     ImageModal,
@@ -139,280 +67,413 @@ export const WoListImageModal = memo((props) => {
     HandleAttachmentDeleteModal,
     AttachmentCloseModal,
     deleteAttachment,
-    specificStepItem,
-    TotalAttachmentsFilter,
-    navigation
+  
+    screenName
   } = props;
 
-  const { width, height } = useWindowDimensions();
   const orientation = HandleModeChange();
   const isLandscape = orientation === Varaitions.LANDSCAPE;
 
-  const [userName, setUserName] = useState('');
-  const [showOverlays, setShowOverlays] = useState(false);
+  const [userName, setUserName] = useState("");
+  const [zoomVisible, setZoomVisible] = useState(false);
+  const [zoomUri, setZoomUri] = useState("");
   const [referenceTypeName, setReferenceTypeName] = useState('');
   const [referenceTypeObj, setReferenceTypeObj] = useState({});
+  const [showLandscapeUI, setShowLandscapeUI] = useState(true);
+  const [isRotating, setIsRotating] = useState(false);
+  const landscapeTimerRef = useRef(null);
+  const pagerRef = useRef(null);
+  const isUnmountingRef = useRef(false);
+  const rotationTimerRef = useRef(null);
   const [toastMessage, setToastMessage] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
 
-  const overlayTimerRef = useRef(null);
-  const lastIndex = workOrderAttachments.length - 1;
-
-  /* ---------------------------- */
-  /* Get tech name once */
-
+  /* -------------------------------------------- */
+  /* FIX 1: DETECT ROTATION START/END (PREVENTS GESTURE CONCURRENT MODIFICATION) */
   useEffect(() => {
-  const loadUser = async () => {
-    try {
-      const name = await getUserFromStorageAsync(Strings.TECH_NAME);
-      setUserName(name ?? '');
-    } catch (e) {
-      console.error('Failed to load tech name', e);
+    isUnmountingRef.current = false;
+
+    // CRITICAL: Global flag to coordinate across components
+    const handleDimensionsChange = ({ window }) => {
+      if (isUnmountingRef.current || !handleImage) return;
+
+      // Rotation detected - lock gestures immediately
+      isDeviceRotating = true;
+      setIsRotating(true);
+
+      // Unlock after rotation animation completes (400ms covers most devices)
+      if (rotationTimerRef.current) {
+        clearTimeout(rotationTimerRef.current);
+      }
+
+      rotationTimerRef.current = setTimeout(() => {
+        if (!isUnmountingRef.current) {
+          isDeviceRotating = false;
+          setIsRotating(false);
+        }
+        rotationTimerRef.current = null;
+      }, ROTATION_DEBOUNCE_MS);
+    };
+
+    // Only listen when modal is visible
+    if (handleImage) {
+      const subscription = Dimensions.addEventListener?.('change', handleDimensionsChange);
+
+      return () => {
+        subscription?.remove?.();
+        if (rotationTimerRef.current) {
+          clearTimeout(rotationTimerRef.current);
+          rotationTimerRef.current = null;
+        }
+      };
     }
-  };
+  }, [handleImage]);
 
-  loadUser();
-}, []);
+  /* -------------------------------------------- */
+  /* FIX 2: PREVENT ZOOM DURING ROTATION */
+  useEffect(() => {
+    if (isRotating && zoomVisible) {
+      // Force close zoom during rotation to prevent gesture conflicts
+      setZoomVisible(false);
+    }
+  }, [isRotating]);
 
+  /* -------------------------------------------- */
+  /* FIX 3: PAGER SYNC WITH NULL SAFETY (NO ORIENTATION DEPENDENCY) */
+  useEffect(() => {
+    if (isUnmountingRef.current || isRotating || !handleImage || !pagerRef.current || typeof Index !== "number") return;
 
-  /* ---------------------------- */
-  /* Optimized DB lookup */
+    const needsReset = pagerRef.current.currentPage !== Index;
+
+    if (needsReset) {
+      const id = requestAnimationFrame(() => {
+        if (!isUnmountingRef.current && pagerRef.current && !isRotating) {
+          pagerRef.current.setPageWithoutAnimation?.(Index);
+        }
+      });
+
+      return () => cancelAnimationFrame(id);
+    }
+  }, [Index, handleImage, isRotating]);
+
+  /* -------------------------------------------- */
+  /* FIX 4: USER NAME FETCH WITH CANCEL TOKEN */
+  useEffect(() => {
+    let isCancelled = false;
+
+    getUserFromStorageAsync(Strings.TECH_NAME).then((name) => {
+      if (!isCancelled) {
+        setUserName(name ?? "");
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  /* -------------------------------------------- */
+  /* FIX 5: ANDROID FIX WITHOUT ORIENTATION DEPENDENCY */
+  useEffect(() => {
+    if (Platform.OS === "android" && handleImage && !isRotating && pagerRef.current && typeof Index === "number") {
+      if (Math.abs((pagerRef.current.currentPage ?? 0) - Index) > 0.5) {
+        const timer = setTimeout(() => {
+          if (!isUnmountingRef.current && pagerRef.current && !isRotating) {
+            pagerRef.current.setPageWithoutAnimation?.(Index);
+          }
+        }, 150);
+
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [handleImage, Index, isRotating]);
+
+  /* -------------------------------------------- */
+  /* FIX 6: DB LOOKUP WITH UNMOUNT PROTECTION */
   const fetchReferenceData = useCallback(() => {
-    if (!activeObject) return;
+    if (!activeObject || isUnmountingRef.current) return;
 
     const respectedType = referenceTypeLabels[activeObject?.reference_type];
     const referenceId = Number(activeObject?.reference_id);
     if (!respectedType || !referenceId) return;
 
-    const queryMap = {
-      'Work Order': {
+    const map = {
+      "Work Order": {
         query: "SELECT * FROM work_order WHERE work_order_id = ?",
-        parser: (row) => ({ name: row.name, obj: row }),
+        parse: (r) => ({ name: r.name, obj: r })
       },
-      'Work Order Step': {
+      "Work Order Step": {
         query: "SELECT attribute FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?",
-        parser: (row) => {
-          const attr = JSON.parse(row.attribute || '[]')[0] || {};
-          return { name: attr.step_name || 'Unknown Step', obj: attr };
+        parse: (r) => {
+          const attr = JSON.parse(r.attribute || "[]")[0] || {};
+          return { name: attr.step_name || "Unknown Step", obj: attr };
         }
       },
-      'Equipment': {
+      Equipment: {
         query: "SELECT * FROM equipment WHERE equipment_id = ?",
-        parser: (row) => ({ name: row.equipment_type, obj: row }),
+        parse: (r) => ({ name: r.equipment_type, obj: r })
       }
     };
 
-    const config = queryMap[respectedType];
+    const config = map[respectedType];
     if (!config) return;
 
-    db.transaction(tx => {
+    let isCancelled = false;
+
+    db.transaction((tx) => {
       tx.executeSql(
         config.query,
         [referenceId],
         (_, results) => {
+          if (isCancelled || isUnmountingRef.current) return;
+
           if (results.rows.length) {
-            const parsed = config.parser(results.rows.item(0));
+            const parsed = config.parse(results.rows.item(0));
             setReferenceTypeName(parsed.name);
             setReferenceTypeObj(parsed.obj);
           }
+        },
+        (txObj, error) => {
+          console.warn("DB error fetching reference ", error);
+          return true;
         }
       );
     });
 
+    return () => {
+      isCancelled = true;
+    };
   }, [activeObject]);
 
   useEffect(() => {
-    fetchReferenceData();
+    return fetchReferenceData();
   }, [fetchReferenceData]);
 
-  /* ---------------------------- */
-  /* Toast helper */
-  const showToast = useCallback((message) => {
+  /* -------------------------------------------- */
+  /* FIX 7: LANDSCAPE UI WITH ROTATION AWARENESS */
+  useEffect(() => {
+    if (isUnmountingRef.current || isRotating) return;
+
+    if (landscapeTimerRef.current) {
+      clearTimeout(landscapeTimerRef.current);
+      landscapeTimerRef.current = null;
+    }
+
+    if (isLandscape) {
+      setShowLandscapeUI(true);
+
+      landscapeTimerRef.current = setTimeout(() => {
+        if (!isUnmountingRef.current && !isRotating) {
+          setShowLandscapeUI(false);
+        }
+        landscapeTimerRef.current = null;
+      }, 3000);
+    } else {
+      setShowLandscapeUI(true);
+    }
+
+    return () => {
+      if (landscapeTimerRef.current) {
+        clearTimeout(landscapeTimerRef.current);
+        landscapeTimerRef.current = null;
+      }
+    };
+  }, [isLandscape, isRotating]);
+
+  /* -------------------------------------------- */
+  /* FIX 8: CRITICAL UNMOUNT CLEANUP */
+  useEffect(() => {
+    return () => {
+      isUnmountingRef.current = true;
+
+      // Cleanup all timers
+      [rotationTimerRef, landscapeTimerRef].forEach(ref => {
+        if (ref.current) {
+          clearTimeout(ref.current);
+          ref.current = null;
+        }
+      });
+
+      // Reset global rotation flag
+      isDeviceRotating = false;
+    };
+  }, []);
+
+  /* -------------------------------------------- */
+  /* FOOTER COMPONENT (UNCHANGED) */
+  const Footer = (
+    <FooterSection
+      activeObject={activeObject}
+      userName={userName}
+      formatedDate={(d) => d}
+      referenceTypeName={referenceTypeName}
+      referenceTypeObj={referenceTypeObj}
+      navigation={navigation}
+      onClose={ImageModal}
+      screenName={screenName}
+    />
+  );
+
+  /* -------------------------------------------- */
+  /* EXIT WHEN CLOSED (UNCHANGED) */
+  if (!handleImage) return null;
+
+  const shouldPagerScroll = !zoomVisible && !isRotating; // <-- Disable scrolling during rotation
+const showToast = useCallback((message) => {
     setToastMessage(message);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 2500);
   }, []);
 
-  /* ---------------------------- */
-  /* Download handler — unchanged but optimized checks */
-  const attachmentDownload = useCallback(async () => {
+    const attachmentDownload = useCallback(async () => {
     try {
       const path = activeObject?.original_file_path;
       if (!path) return showToast('No file to download');
-
+ 
       const fileUri = path.startsWith('file://') ? path : `file://${path}`;
       if (!(await RNFS.exists(fileUri))) return showToast('Source file missing');
-
+ 
       const ext = fileUri.split('.').pop();
       const fileName = activeObject.attachment_name || `file_${Date.now()}.${ext}`;
       const basePath =
         Platform.OS === 'android'
           ? `${RNFS.ExternalStorageDirectoryPath}/Download`
           : RNFS.DocumentDirectoryPath;
-
+ 
       await RNFS.mkdir(basePath).catch(() => { });
-
+ 
       let finalPath = `${basePath}/${fileName}`;
       let counter = 1;
-
+ 
       while (await RNFS.exists(finalPath)) {
         const base = fileName.replace(/\.[^/.]+$/, '');
         finalPath = `${basePath}/${base}(${counter}).${ext}`;
         counter++;
       }
-
+ 
       await RNFS.writeFile(finalPath, await RNFS.readFile(fileUri, 'base64'), 'base64');
-
+ 
       if (Platform.OS === 'android') {
         NativeModules.MediaScannerConnection?.scanFile(finalPath, `image/${ext}`);
         showToast(`Saved: ${finalPath.split('/').pop()}`);
       } else {
         showToast(`File saved`);
       }
-
+ 
     } catch (error) {
       showToast(error?.message || 'Error saving file');
     }
   }, [activeObject, showToast]);
-
-  /* ---------------------------- */
-  /* Handle audio/video switching */
-
-  /* ---------------------------- */
-  /* Landscape overlays */
-  const handleSingleTap = useCallback(() => {
-    if (!isLandscape) return;
-    if (overlayTimerRef.current) clearTimeout(overlayTimerRef.current);
-    setShowOverlays(prev => !prev);
-  }, [isLandscape]);
-
-  useEffect(() => {
-    if (isLandscape && showOverlays) {
-      overlayTimerRef.current = setTimeout(() => setShowOverlays(false), 2500);
-    }
-    return () => overlayTimerRef.current && clearTimeout(overlayTimerRef.current);
-  }, [showOverlays, isLandscape]);
-
-  /* ---------------------------- */
-  const onNext = useCallback(() => handleImageIndex(Index + 1), [Index, handleImageIndex]);
-  const onPrev = useCallback(() => handleImageIndex(Index - 1), [Index, handleImageIndex]);
-
-const formatCustomDate = (dateString) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  const options = {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  };
-  const time = date.toLocaleTimeString('en-US', options); // 03:30 PM
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = String(date.getFullYear()).slice(-2);
-
-  return `${time} ${day}/${month}/${year}`;
-};
-
-  /* ---------------------------- */
-  /* Memoized media */
-  const RenderMedia = useMemo(() => {
-    if (isImage(activeObject?.file_type)) {
-      return (
-        <ImageViewer
-          activeObject={activeObject}
-          index={Index}
-          lastIndex={lastIndex}
-          onNext={onNext}
-          onPrev={onPrev}
-          width={width}
-          height={height}
-          orientation={orientation}
-        />
-      );
-    }
-
-    if (isVideo(activeObject?.file_type) || isAudio(activeObject?.file_type)) {
-      return (
-        <VideoComponent
-          activeObject={activeObject}
-          index={Index}
-          lastIndex={lastIndex}
-          onNext={onNext}
-          onPrev={onPrev}
-        />
-      );
-    }
-
-    return null;
-  }, [activeObject, Index, width, height, orientation, onNext, onPrev]);
-
-  const Footer = useMemo(() => (
-    <FooterSection
-      activeObject={activeObject}
-      userName={userName}
-      formatedDate={formatCustomDate}
-      referenceTypeLabels={referenceTypeLabels}
-      referenceTypeName={referenceTypeName}
-      referenceTypeObj={referenceTypeObj}
-      navigation={navigation}
-      onClose={ImageModal}
-    />
-  ), [activeObject, userName, referenceTypeName, referenceTypeObj]);
-
-  /* ---------------------------- */
+ 
   return (
-    <Modal visible={handleImage} 
-      supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
+    <Modal
+      visible={handleImage}
+      transparent
+      supportedOrientations={["portrait", "landscape"]}
+      animationType="fade"
+      onRequestClose={ImageModal}
+      hardwareAccelerated
     >
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <View style={styles.container}>
+      <GestureHandlerRootView style={styles.container(isLandscape)}>
 
-          <RenderModalHeaderFooter
-            onBack={() => {
-              try { SoundPlayer.stop(); } catch { }
-              ImageModal();
-            }}
-            onClose={ImageModal}
-            onDelete={() => HandleAttachmentDeleteModal(activeObject)}
-            onDownload={attachmentDownload}
+        <RenderModalHeaderFooter
+          onBack={ImageModal}
+          onClose={ImageModal}
+          onDelete={() => HandleAttachmentDeleteModal(activeObject)}
+          workOrderAttachments={workOrderAttachments.length}
+          onDownload={attachmentDownload}
+        />
+
+        {/* INDEX DISPLAY */}
+        {!isLandscape && (
+          <View style={styles.indexWrapper}>
+            <Text style={styles.indexText}>
+              {`${Index + 1} / ${workOrderAttachments.length}`}
+            </Text>
+          </View>
+        )}
+
+
+        <PagerView
+          ref={pagerRef}
+          style={{ flex: 1 }}
+          initialPage={Index}
+          onPageSelected={(e) => {
+            if (isUnmountingRef.current || isRotating) return; // <-- Added rotation check
+            const position = e.nativeEvent.position;
+            if (position !== Index && !isUnmountingRef.current && !isRotating) {
+              handleImageIndex(position);
+            }
+          }}
+          scrollEnabled={shouldPagerScroll}
+          nestedScrollEnabled={false}
+          overScrollMode="never"
+          collapsable={false}
+        >
+
+
+
+
+          {workOrderAttachments.map((item, i) => {
+            const path = item.original_file_path;
+            const uri = path.startsWith("http") ? path : "file://" + path;
+            return (
+              <View key={i.toString()} style={{ flex: 1 }}>
+                {isImage(item.file_type) ? (
+                  <Pressable activeOpacity={0.95}
+                    onPress={() => {
+                      if (!zoomVisible && !isUnmountingRef.current && !isRotating) { 
+                        ImageModal()
+                        navigation.navigate("FullScreenWithZoom", { uri }); }
+                    }}
+                    style={styles.zoomableContainer} disabled={zoomVisible || isRotating} > <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" />
+                  </Pressable>
+                )
+                  : isAudio(item.file_type) ? (
+                    <View style={{ flex: 1 }}>
+                      {/* Small Thumbnail */}
+
+                      <VideoComponent
+                        activeObject={item}
+                        isActive={Index === i}
+                      />
+                    </View>
+
+                  ) : (
+          
+                    <VideoComponent activeObject={item} isActive={Index === i} />
+                    
+                  )}
+              </View>);
+          })}
+        </PagerView>
+
+        {/* FOOTER - PORTRAIT  */}
+        {!isLandscape && Footer}
+
+        {/* FOOTER - LANDSCAPE  */}
+        {isLandscape && !isRotating && showLandscapeUI && (
+          <View style={styles.overlayBottom}>
+            {Footer}
+          </View>
+        )}
+
+
+
+        {zoomVisible && (
+          <FullScreenWithZoom
+            uri={zoomUri}
+            onClose={() => setZoomVisible(false)}
           />
-
-          <Pressable style={{ flex: 1 }} onPress={handleSingleTap}>
-          {!isLandscape && (
-            <>
-              <IndexSection index={Index} total={workOrderAttachments.length} />
-              {RenderMedia}
-              {Footer}
-            </>
-          )}
-
-          {isLandscape && (
-            <>
-              {RenderMedia}
-              {showOverlays && (
-                <>
-                  <View style={styles.overlayTop}>
-                    <IndexSection index={Index} total={workOrderAttachments.length} />
-                  </View>
-                  <View style={styles.overlayBottom}>
-                    {Footer}
-                  </View>
-                </>
-              )}
-            </>
-          )}
-          </Pressable>
-        </View>
+        )}
       </GestureHandlerRootView>
       {deleteModal && (
         <AttachmentDeleteModal
           AttachmentCloseModal={AttachmentCloseModal}
           deleteModal={deleteModal}
           attachmentItem={attachmentItem}
-          TotalAttachmentsFilter={TotalAttachmentsFilter}
-          specificStepItem={specificStepItem}
           deleteAttachment={deleteAttachment}
+          TotalAttachmentsFilter={props.TotalAttachmentsFilter}
         />
       )}
 
@@ -422,52 +483,83 @@ const formatCustomDate = (dateString) => {
 });
 
 const styles = StyleSheet.create({
-  container: {
+  container: (isLandscape) => ({
     flex: 1,
     backgroundColor: Colors.white,
-    marginTop: Platform.OS === 'ios' ? 40 : 0,
+    marginTop: Platform.OS === "ios" ? isLandscape ? 8 : 30 : 0,
+  }),
+
+  fullImage: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "contain",
   },
+
+  zoomableContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
   indexWrapper: {
-    alignItems: 'center',
+    alignItems: "center",
     padding: 10,
   },
+
   indexText: {
-    borderWidth: 1,
-    borderColor: Colors.gray4,
     paddingHorizontal: 12,
-    borderRadius: 4,
+    paddingVertical: 4,
+    backgroundColor: "#0008",
+    color: "white",
+    borderRadius: 6,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 14,
   },
-  mediaContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  navButton: {
-    padding: 8,
-  },
-  zoomView: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  overlayTop: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 5,
-    alignItems: 'center',
-    zIndex: 10,
-    backgroundColor: 'rgba(255,255,255,1)',
-  },
+
   overlayBottom: {
-    position: 'absolute',
-    bottom: 15,
+    position: "absolute",
+    bottom: 10,
     left: 0,
     right: 0,
-    paddingHorizontal: 20,
-    backgroundColor: 'rgba(255,255,255,1)',
     zIndex: 10,
   },
+
+
+  closeButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+
+  audioContentWrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  audioControlsContainer: {
+    marginTop: 30,
+    alignItems: "center",
+  },
+
+  /* ---------------- EQUALIZER ---------------- */
+  audioContainer: {
+    flex: 1,
+    backgroundColor: "#000",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  centerControls: {
+    position: "absolute", 
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+
 });
+
+export default WoListImageModal;

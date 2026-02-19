@@ -99,6 +99,7 @@ import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
+import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
 
 const Stack = createNativeStackNavigator();
 
@@ -440,6 +441,14 @@ const HomepageStack = () => (
       }}
     />
 
+    <Stack.Screen
+      name={Strings.FULLSCREENWITHZOOM}
+      component={FullScreenWithZoom}
+      options={{
+        headerShown: false,
+      }}
+    />
+    
     <Stack.Screen
       name={Strings.ALL_Techs}
       component={AllTechnicians}

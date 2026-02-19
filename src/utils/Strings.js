@@ -447,6 +447,7 @@ export default {
   CREATE_WORKORDER_UI: 'CreateWorkOrderUi',
   ALL_CUSTOMERS: 'AllCustomers',
   CUSTOMER_CONTACT: 'CustomerContact',
+  FULLSCREENWITHZOOM:"FullScreenWithZoom",
   ALL_Techs: 'AllTechnicians',
   EQUIPMENT_WORKFLOWS: 'EQUIPMENT_WORKFLOWS',
   TOP_EQUIP_TABS_NAVIGATION: 'TOP_EQUIP_TABS_NAVIGATION',
