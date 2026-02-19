@@ -382,7 +382,7 @@ const formattedDateHandler = async() => {
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-        const Wores = await fetchWoList(techId, loggedInSponsor);
+        const Wores = await fetchOpenWoList(techId, loggedInSponsor);
         const sortedArray = [...Wores.WorkOrderList].sort(
           network ? sortByDateAndId : sortByDateOnly
         );

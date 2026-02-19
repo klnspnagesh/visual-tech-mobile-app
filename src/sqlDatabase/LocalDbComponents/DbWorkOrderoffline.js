@@ -1047,3 +1047,53 @@ export const getWoName = async id => {
     throw error;
   }
 };
+
+export const getClosestOpenAssignmentByTechnician = async (
+  technicianCode,
+) => {
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        SELECT
+          wo.*,
+          a.assignment_id,
+          a.status AS assignmentStatus,
+          a.scheduled,
+          a.scheduled_time,
+          a.technician_code,
+          a.reference_type,
+          a.interface_number,
+          ABS(
+            strftime(
+              '%s',
+              a.scheduled || ' ' || substr(a.scheduled_time, 1, 8)
+            ) -
+            strftime('%s', 'now', 'localtime')
+          ) AS time_diff
+        FROM assignment a
+        LEFT JOIN work_order wo
+          ON wo.work_order_id = a.work_order_id
+        WHERE a.technician_code = ?
+          AND a.sponsor_id = ?
+          AND UPPER(a.status) = 'OPEN'
+          AND a.scheduled IS NOT NULL
+          AND a.scheduled_time IS NOT NULL
+        ORDER BY time_diff ASC
+        LIMIT 1
+        `,
+        [technicianCode, loggedInSponsor],
+        (_, { rows }) => {
+          resolve(rows.length ? rows.item(0) : null);
+        },
+        (_, error) => {
+          console.error('getClosestOpenAssignmentByTechnician error:', error);
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
