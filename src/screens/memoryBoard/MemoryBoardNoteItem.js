@@ -106,7 +106,7 @@ const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
             <View style={styles.rowCenterNoAlign}>
               <EquipIcon width={iconSizeValue} height={iconSizeValue} />
               <Text style={styles.equipmentText(fontSize)}>
-                {item.equipment_type}
+                {item.equipment_type} - {item.equipment_note}
               </Text>
             </View>
 

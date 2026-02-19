@@ -7,7 +7,8 @@ import {
   SectionList,
   Pressable,
   Platform,
-  Alert
+  Alert,
+  Keyboard,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
@@ -42,7 +43,9 @@ import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
-import { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, } from 'react-native-keyboard-controller';
+import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
+import { isTablet } from 'react-native-device-info';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -90,37 +93,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   } = useWorkflowContext();
 
 
-
-
-  // useEffect(() => {
-  //   if (isLayoutReady && scrollViewRef.current && initialScroll) {
-  //     setTimeout(() => {
-  //       scrollViewRef.current
-  //         ?.getScrollResponder()
-  //         ?.scrollTo({ x: 0, y: scrollVertical, animated: true });
-  //       setIsLayoutReady(false);
-  //       setInitialScroll(false);
-  //       handleScrollStorage(0)
-  //     }, 1);
-  //   }
-  // }, [
-  //   isLayoutReady
-  // ]);
-
-
-
-
-
-  // React.useEffect(() => {
-   
-  //   if (workflows?.length === 0) {
-  //     sectionCollapseExpandHandler();
-  //   }
-  //    return ()=>{
-  //      handleScrollStorage(scrollPosition.current)
-  //   }
-  // }, [scrollPosition.current]);
-
   const getWoResponse = useCallback(async() => {
     try {
       const ifExist = await countByServiceOrderId(sono);
@@ -139,10 +111,7 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
-  const triggerApiIfNeeded = () => {
-    checkMemoryBoard();
-    getWoResponse();
-  }
+
 
 
 
@@ -173,42 +142,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
-
-  // const handleScrollStorage = useCallback(async position => {
-  //   const savedState = await getUserFromStorageAsync(
-  //     'WORKFLOW_SCROLL_POSITIONS',
-  //   );
-  //   let handleHeaderData;
-  //   if (savedState) {
-  //     if (Object.hasOwn(savedState, route?.params?.sono)) {
-  //       handleHeaderData = {
-  //         ...savedState,
-  //         [route?.params?.sono]: {
-  //           ...savedState?.[route?.params?.sono],
-  //           scrollPostion: position,
-  //         },
-  //       };
-  //     } else {
-  //       handleHeaderData = {
-  //         ...savedState,
-  //         [route?.params?.sono]: {
-  //           scrollPostion: position,
-  //         },
-  //       };
-  //     }
-  //   } else {
-  //     handleHeaderData = { [route?.params?.sono]: { scrollPostion: position } };
-  //   }
-
-  //   await saveUserInLocalStorageAsync(
-  //     handleHeaderData,
-  //     'WORKFLOW_SCROLL_POSITIONS',
-  //   );
-
-  //   handleScrollVerticalPostion(position);
-  // },[]);
-
-
 const caputeScrollOnUnmount = (event) => {
     scrollPosition.current = event.nativeEvent.contentOffset.y;
   };
@@ -219,12 +152,11 @@ const caputeScrollOnUnmount = (event) => {
 const memoizedRoute = useMemo(() => route, [route]);
 const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
-
-
   return (
-   <KeyboardStickyView
-  style={{ flex: 1 }}
-  offset={{opened: Platform.OS === 'ios'? 350 : 0}}
+ <KeyboardAvoidingView
+  style={{flex:1}}
+  behavior={"padding"}
+  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 120 : 140}
 >
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -249,8 +181,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           handleWoStatusFun={handleWoStatusFun}
           assignmentId={assignmentId}
         />
-    
-    </KeyboardStickyView>
+    <KeyboardDoneOverlay />
+    </KeyboardAvoidingView>
   );
 };
   const getItemLayout = (sections, index) => {
@@ -302,7 +234,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     //methods
     handleWoStatusFun,
-    //state
 
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
@@ -539,11 +470,13 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       );
     }, (prev, next) => prev.item.id === next.item.id); 
 
+// const { height} = useKeyboardAnimation();
 
     return (
       <>
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
+          // contentContainerStyle={{ paddingBottom: height }}
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
             renderSectionHeader={({ section }) => (
@@ -565,13 +498,14 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             scrollEventThrottle={16}
-            keyboardShouldPersistTaps="handled"
+            keyboardShouldPersistTaps='none'
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
+             contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
-            automaticallyAdjustKeyboardInsets={true}
+            automaticallyAdjustKeyboardInsets={Platform.OS === 'ios' ? true : false}
+            // contentInsetAdjustmentBehavior="never"
           />
         </View>
 
