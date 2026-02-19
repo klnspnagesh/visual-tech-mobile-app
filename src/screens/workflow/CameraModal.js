@@ -82,7 +82,7 @@ const device = cameraFlip ? frontCamera : backCamera;
         });
         Exif.getExif(photo.path)
           .then(exifData => {
-            console.log(exifData,'exifDataexifData')
+
             ImageResizer.createResizedImage(
               photo.path,
               exifData?.ImageWidth,
