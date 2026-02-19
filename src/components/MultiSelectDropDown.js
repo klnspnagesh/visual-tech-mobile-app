@@ -269,11 +269,16 @@ const MultiSelectDropDown = forwardRef(
                     </View>
 
 
-                    <View style={{ flexDirection: 'column' }}>
-                      <Text style={styles.labelDrpDown}>
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={styles.labelDrpDown}
+                        numberOfLines={0} 
+                      >
                         {item[dropdownNameLabel]}
+                        <Text style={styles.DescriptionText}>{item[dropDownDescription]
+                          ? ` - ${item[dropDownDescription]}`
+                          : ''}</Text>
                       </Text>
-                      {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                     </View>
                   </Pressable>
                 );
@@ -428,5 +433,5 @@ minHeight:Platform.OS === 'ios' && 40,
     alignItems: 'center',
     zIndex: 10,
   },
-
+DescriptionText:{color:Colors.INGRAY, fontSize: 11}
 });
