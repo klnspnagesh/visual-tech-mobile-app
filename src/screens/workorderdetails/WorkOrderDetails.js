@@ -100,9 +100,9 @@ import ContactCard from '../workorder/workorder/createWo/CustomCreateUIComponent
 import ContactDeleteModal from './modals/ContactDeleteModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
-import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import DynamicTagRow from '../../components/DynamicTagRow';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -165,7 +165,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     showHideFields,
     setShowHideFields
   } = useTabData();
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
 

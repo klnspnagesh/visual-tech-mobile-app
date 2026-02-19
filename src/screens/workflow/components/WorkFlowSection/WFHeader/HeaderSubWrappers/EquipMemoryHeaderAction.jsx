@@ -8,7 +8,7 @@ import BlueMemoryBoardIcon from '../../../../../../assets/Images/BlueMemoryBoard
 import MemoryBoardIcon from '../../../../../../assets/Images/MemoryBoard.svg';
 import ViewFormIconButton from '../../../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { WorkFlowStyles } from '../../../../WorkFlowStyles';
-import { ADDEQUIPMENT, CREATEEQUIPMENT, notesTagsTypes, Status } from '../../../../../../utils/constants';
+import { ADDEQUIPMENT, CREATEEQUIPMENT, getRoundedHHMM, notesTagsTypes, Status } from '../../../../../../utils/constants';
 import { getUserFromStorageAsync } from '../../../../../../services/LocalStorage';
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
@@ -23,6 +23,7 @@ import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore
 import { generateUUID } from '../../../../../../services/uuidOperations';
 import {upsertTimeSheet } from '../../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
+import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
 
 
 const EquipMemoryHeaderAction = ({
@@ -42,16 +43,9 @@ const EquipMemoryHeaderAction = ({
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const { subscribedPackages } = UseAppContext();
     const iconSizeValue = increaseIconSize(22, iconSize);
-    const assignmentStatus = useWorkflowUIStore(state => state.assignmentStatus);
-    const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
+    const assignmentStatus = useLabourStore(state => state.assignmentStatus);
+    const setassignmentStatus = useLabourStore(state => state.setAssignmentStatus);
 
-  const now = new Date();
-    const getRoundedHHMM = (date) => {
-        const hours = date.getHours();
-        const minutes = date.getMinutes();
-
-        return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
-    };
 
     const getAssignmentStatus = useCallback(async () => {
         try {
@@ -66,9 +60,10 @@ const EquipMemoryHeaderAction = ({
     
 
     const handleClick = useCallback(async (woWorkflowId) => {
-      const  roundTime= getRoundedHHMM(now);
+      const  roundTime= getRoundedHHMM();
         
         const { workflowsById, updateWorkflow } = useWorkflowDataStore.getState();
+        const setLabourStatus = useLabourStore.getState().setLabourStatus;
         const target = String(woWorkflowId);
 
         Object.keys(workflowsById).forEach((id) => {
@@ -90,7 +85,10 @@ const EquipMemoryHeaderAction = ({
             assignmentid: assignmentId || '',
         };
         const changeFun = await statusChangeApi(apiBody);
-        const res = await upsertTimeSheet(changeFun?.timesheet);
+        if (changeFun?.timesheet) {
+            setLabourStatus({ currentLabourStatus: 'Started' || '' });
+            const res = await upsertTimeSheet(changeFun?.timesheet);
+        }
          await updateStatusForWorkOrderAndAssignment(
             sono,
             changeFun?.workorderstatus,

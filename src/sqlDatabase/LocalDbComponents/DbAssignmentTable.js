@@ -181,7 +181,7 @@ export const insertAssignments = async asigData => {
         // Iterate over the asigData array to insert each record
         asigData.forEach(assignment => {
           tx.executeSql(
-            'INSERT INTO assignment (assignment_id , sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)',
+            'INSERT INTO assignment (assignment_id , sponsor_id, status, note, scheduled, scheduled_time, transaction_id, technician_code, interface_number, work_order_id, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?, ?)',
             [
               assignment.assignment_id,
               assignment.sponsor_id,
@@ -190,10 +190,11 @@ export const insertAssignments = async asigData => {
               assignment.scheduled, // Assuming each assignment object has 'scheduled'
               assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
               assignment.transaction_id,
-              'test', // Assuming uuid_id is a fixed value 'test'
               assignment.technician_code,
               assignment.interface_number,
               assignment.work_order_id,
+              assignment.reference_id,
+              assignment.reference_type
             ],
             () => {
               // Success callback (optional, handle as needed)

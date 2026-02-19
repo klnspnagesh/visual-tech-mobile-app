@@ -11,6 +11,8 @@ import WoList from './WoList';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
+import LunchWoList from './LunchWoList';
+import { notesTagsTypes } from '../../../utils/constants';
 
 const WorkorderList = ({
   workorderList,
@@ -44,6 +46,17 @@ const WorkorderList = ({
           renderItem={({item}) => {
             if (!item) {
               return null;
+            }
+            if (
+              !item?.id &&
+              Boolean(
+                item?.isTaskLunch ??
+                item?.Technician?.reference_type === notesTagsTypes.unapplied_time
+              )
+            ) {
+              return (
+                <LunchWoList item={item} params={params} navigation={navigation} />
+              );
             }
             return (
               <WoList item={item} params={params} navigation={navigation} />

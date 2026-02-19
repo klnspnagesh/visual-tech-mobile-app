@@ -15,21 +15,17 @@ import {
     ActivityIndicator,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
-import WoStatusUpdateModal from "../../screens/workflow/WorkFlowModals/WoStatusUpdateModal";
 import {
-    fetchAssignmentStatusFromdb,
-    fetchLabourTimeSheetFromdb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
-import { SubNavigation } from "../../navigation/SubNavigation";
-import { BACKEND_TO_UI, BOTTOM_TAB_NAVIGATION, EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION, WORK_FLOW } from "../../utils/constants";
+import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
-import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
-import Strings from "../../utils/Strings";
 import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
+import useLabourStore from "./LabourStore";
+import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 
 
 
@@ -89,146 +85,124 @@ const StatusButton = memo(
 
 
 
-function StatusComponent({navigation,initialParams }) {
-    const currentWoStatus = useWorkflowUIStore(state => state.currentWoStatus);
-    const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
-    const [modalVisible, setModalVisible] = useState(false);
+function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
+    const labourStatus = useLabourStore(state => state.labourStatus);
+    const setLabourStatus = useLabourStore(state => state.setLabourStatus);
+    const lunchLabourStatus = useLabourStore(state => state.lunchLabourStatus);
+    const setLunchLabourStatus = useLabourStore(state => state.setLunchLabourStatus);
     // const [loadingStatus, setLoadingStatus] = useState("");
-    const loadingStatus = useWorkflowUIStore(state => state.loadingStatus); 
-    const setLoadingStatus = useWorkflowUIStore(state => state.setLoadingStatus);
-    const setassignmentStatus = useWorkflowUIStore(state => state.setAssignmentStatus);
+    const loadingStatus = useLabourStore(state => state.loadingStatus); 
+    const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
+    const setAssignmentStatus = useLabourStore(state => state.setAssignmentStatus);
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
-    // Stable navigation reference
-    const navigationRef = useRef(navigation);
-    navigationRef.current = navigation;
+  const isLunchTask = useMemo(() => {
+    return Boolean(
+      initialParams?.woObject?.isTaskLunch ??
+      initialParams?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+  }, [initialParams?.woObject]);
 
-
-    // Fetch DB status
-    const getAssignmentStatus = useCallback(async () => {
-        try {
-            const dbStatus = await fetchAssignmentStatusFromdb(initialParams?.sono);
-            const uiStatus =
-                BACKEND_TO_UI[dbStatus?.trim()?.toUpperCase()] || "To Do";
-            setCurrentWoStatus(uiStatus);
-        } catch (error) {
-        }
-    }, [initialParams?.sono]);
-
-
-
-
-    useEffect(() => {
-        grounsdTimeSheet();
-    }, [grounsdTimeSheet]);
-
-    const grounsdTimeSheet = useCallback(async () => {
-        try {
-            //  if (initialParams?.sono){await getAssignmentStatus()};
-
-            const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(initialParams?.sono, assignmentid);
-            if(Number(dbLabourTimeSheet?.[0]?.is_departed) == 1){
-                setCurrentWoStatus("Departure");
-                return;
-            }
-            setCurrentWoStatus(
-                dbLabourTimeSheet?.[0]
-                    ? BACKEND_TO_UI[
-                    (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
-                        ?.trim()
-                        ?.toUpperCase()
-                    ] || "To Do"
-                    : "To Do"
-            );
-
-        } catch (error) {
-        }
-    }, [initialParams?.sono])
 
 
     // Memoize visible list
-    const listToShow = useMemo(() => {
-        if (!currentWoStatus) return EMPTY;
+  const listToShow = useMemo(() => {
+    // 🍔 Lunch flow
+    if (isLunchTask) {
+      switch (lunchLabourStatus) {
+        case '':
+          return EMPTY;
+        case 'Started':
+          return ['Done'];
+        case 'Lunch':
+          return ['Started'];
+        default:
+          return STATUS_FLOW.Lunch || EMPTY;
+      }
+    }
 
-        if (currentWoStatus === "To Do") return STATUS_FLOW.NONE;
+    const current = labourStatus?.currentLabourStatus;
+    if (!current) return EMPTY;
 
-        return STATUS_FLOW[currentWoStatus] || EMPTY;
-    }, [currentWoStatus]);
+    if (current === 'Open') {
+      return STATUS_FLOW.OPEN || EMPTY;
+    }
+
+    return STATUS_FLOW[current] || EMPTY;
+  }, [
+    isLunchTask,
+    lunchLabourStatus,
+    labourStatus?.currentLabourStatus,
+  ]);
+
 
 
 
     // Handle status change
   const handleStatusChange = useCallback(
     async (uiStatus) => {
-      if (uiStatus === 'Work Order Status') {
-        setModalVisible(true);
-        return; 
-      }
 
       const sono = Number(initialParams?.sono);
+      const interface_number =
+        initialParams?.interfacenumber ??
+        initialParams?.woObject?.interface_number ??
+        '';
+
       const rounded = getRoundedHHMM();
       const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
 
-      const normalized =
-        uiStatus === 'Resume'
-          ? 'Started'
-          : uiStatus === 'Undo Travel'
-            ? 'Travelling'
-            : uiStatus;
+      const normalized = uiStatus === 'Undo Travel'
+        ? 'Travelling'
+        : uiStatus;
 
-      setCurrentWoStatus(normalized);
+      if (isLunchTask) {
+        setLunchLabourStatus(normalized);
+      } else if (normalized?.toUpperCase() !== 'LUNCH') {
+        setLabourStatus({ currentLabourStatus: normalized });
+      }
 
-      const navToWorkFlow = () =>
-        SubNavigation({
-          to: TOP_TABS_NAVIGATION,
-          params: {
-            sono: initialParams?.sono,
-            interfacenumber: initialParams?.interfacenumber,
-            custNo: initialParams?.custNo,
-            customerName: initialParams?.customerName,
-            customerDesc: initialParams?.customerDesc,
-            jobStatus: initialParams?.jobStatus,
-            cookies: initialParams?.cookies,
-            attachment: initialParams?.attachment,
-            woObject: initialParams?.woObject,
-            woName: initialParams?.woName,
-            screen: WORK_FLOW,
-            assignmentId: assignmentid,
-          },
-          navigation: navigationRef.current,
-        });
 
       const doStatusChange = async (body, { setAssign = false } = {}) => {
         setLoadingStatus(uiStatus);
         try {
           const res = await statusChangeApi(body);
+          if (!res) {
+            throw new Error('No response from status change API');
+          }
           if (res?.timesheet) {
             await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
           }
+          if (res?.assignment) {
+            await insertAssignments(res?.assignment ? [res.assignment] : []);
+          }
           await updateStatusForWorkOrderAndAssignment(
-            initialParams?.sono,
+            initialParams?.sono || 0,
             res?.workorderstatus,
             res?.assignment_status,
             assignmentid
           );
-          if (setAssign) setassignmentStatus(res?.assignment_status || '');
+          if (setAssign) setAssignmentStatus(res?.assignment_status || '');
           return res;
-        } finally {
+        } catch (error) {
+          console.error('Error in status change:', error);
+         } finally {
           setLoadingStatus('');
         }
       };
 
       // Started → navigate and log time
       if (uiStatus === 'Started') {
-        navToWorkFlow();
+        onGoToWorkflow?.();
         return doStatusChange(
           {
-            workorder_id: sono,
+            workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
+            LunchStatus: isLunchTask ? "Lunch" : null,
             starttime: rounded,
             stoptime: null,
-            reference_id: sono,
-            reference_type: notesTagsTypes.work_order,
+            reference_id: isLunchTask ? interface_number : sono,
+            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
             uuid: await generateUUID(),
             assignmentid,
           },
@@ -242,40 +216,31 @@ function StatusComponent({navigation,initialParams }) {
         const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
         if (areAllWfComplete) {
           return doStatusChange({
-            workorder_id: sono,
+            workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
+            LunchStatus: isLunchTask ? "Lunch" : null,
             starttime: null,
             stoptime: rounded,
-            reference_id: sono,
-            reference_type: notesTagsTypes.work_order,
+            reference_id: isLunchTask ? interface_number : sono,
+            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
         }
-        // navToWorkFlow();
+        onGoToWorkflow?.();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
       }
 
       if (uiStatus === 'Departure') {
-        navToWorkFlow();
+        onGoToWorkflow?.();
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
         return;
       }
 
        if (uiStatus === 'Lunch') {
-         return doStatusChange({
-          workorder_id: sono,
-          laborstatus: 'Lunch',
-          LunchStatus: "LUN",
-          starttime: rounded,
-          stoptime: null,
-          reference_id: sono,
-          reference_type: notesTagsTypes.unapplied_time,
-          uuid: await generateUUID(),
-          DepartStatus: '',
-          assignmentid,
-        }, { setAssign: true });
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        return;
       }
 
       // Suspend → special laborstatus
@@ -309,12 +274,13 @@ function StatusComponent({navigation,initialParams }) {
       // Default
       return doStatusChange(
         {
-          workorder_id: sono,
+          workorder_id: isLunchTask ? interface_number : sono,
           laborstatus: apiStatus,
+          LunchStatus: isLunchTask ? "Lunch" : null,
           starttime: rounded,
           stoptime: null,
-          reference_id: sono,
-          reference_type: notesTagsTypes.work_order,
+          reference_id: isLunchTask ? interface_number : sono,
+          reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
         },
@@ -324,12 +290,10 @@ function StatusComponent({navigation,initialParams }) {
     [initialParams?.sono]
   );
 
+  if (listToShow.length === 0) {
+    return null;
+  }
 
-
-    const handleNewStatusPush = () => {
-        setModalVisible(false)
-    }
-    
     return (
         <>
             <View style={styles.container}>
@@ -337,26 +301,17 @@ function StatusComponent({navigation,initialParams }) {
                     <StatusButton
                         key={label}
                         label={label}
-                        active={label === currentWoStatus}
+                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
                         loading={loadingStatus === label}
                         onPress={() => handleStatusChange(label)}
                     />
                 ))}
             </View>
-
-            {modalVisible && <WoStatusUpdateModal
-                modalVisible={modalVisible}
-                handleModal={() => setModalVisible(false)}
-                navigation={navigation}
-                status={initialParams?.status}
-                sono={initialParams?.sono}
-                handleNewStatusPush={handleNewStatusPush}
-            />}
         </>
     );
 }
 
-export default memo(StatusComponent);
+export default memo(LabourStatusFilter);
 
 const styles = StyleSheet.create({
   container: {

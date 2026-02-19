@@ -7,7 +7,7 @@ import { WorkFlowStyles } from "../../../WorkFlowStyles";
 import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
 import { FlexProps, increaseIconSize } from "../../../../../utils/Values";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
-import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
+import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 
 function WorkflowFooterSection({
   workflows,
@@ -18,7 +18,7 @@ function WorkflowFooterSection({
 }) {
     const { fontSize, iconSize } = useFontSize();
     const {showHideFields} = useTabData();
-    const statusData = useWorkflowUIStore(state => state.statusData);
+    const statusData = useLabourStore(state => state.statusData);
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
     if (!workflows || workflows.length === 0) return null;
     const statusPreference =
