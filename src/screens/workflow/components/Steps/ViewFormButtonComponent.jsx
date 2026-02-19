@@ -22,7 +22,7 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
-import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 
 
@@ -34,7 +34,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
       const isConnected = useIsConnected();
-        const statusData = useWorkflowUIStore((state) => state.statusData);
+    const statusData = useLabourStore((state) => state.statusData);
   const handleSignatureSave = async (signatureData) => {
     let matchedWorkflowSteps;
     try {

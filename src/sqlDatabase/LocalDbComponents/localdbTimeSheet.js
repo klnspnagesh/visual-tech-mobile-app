@@ -5,13 +5,13 @@ export const localdbTimeSheet = async (woId) => {
   // Alert.alert('entered')
   const allRecords = await getTimeSheetService(woId);
   //  if (!allRecords) return;
-
   try {
     allRecords?.objects.forEach(async (item) => {
       await insertOrUpdateTimeSheetFromStatusChange(item);
     }
     )
   } catch (error) {
+    console.error('Error in localdbTimeSheet:', error);
   }
 };
 

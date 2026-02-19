@@ -10,7 +10,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { WORK_ORDER_DETAILS } from '../utils/constants';
+import { BACKEND_TO_UI, notesTagsTypes, WORK_ORDER_DETAILS } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -20,7 +20,11 @@ import { useFontSize } from '../components/FontSizeContext';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
-import StatusComponent from '../components/molecules/StatusComponent';
+import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
+import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
+import useLabourStore from '../components/TopDetailLabour/LabourStore';
+import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
+
 
 // --------------------------------------------------
 
@@ -56,6 +60,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
   const { subscribedPackages } = UseAppContext();
   const layout = useWindowDimensions();
 
+
   const iconSizeValue = increaseIconSize(20, iconSize);
 
   const tabIconDimensions = {
@@ -71,8 +76,28 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   // ---------- params sync ----------
   useEffect(() => {
-    setParams(route?.params?.params ?? route?.params);
+      setParams(route?.params?.params ?? route?.params);
+      fetchTimeSheetData(route?.params?.params ?? route?.params);
   }, [route?.params]);
+
+  const fetchTimeSheetData = async (params) => {
+    const { setLabourStatus, setLunchLabourStatus } = useLabourStore.getState();
+    const isLunchTaskLocal = Boolean(
+      params?.woObject?.isTaskLunch ??
+      params?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono, params?.assignmentId || params?.woObject?.assignmentId);
+    if(dbLabourTimeSheet.length === 0 && isLunchTaskLocal){
+     setLunchLabourStatus(BACKEND_TO_UI[params?.jobStatus?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || '');
+    } else{
+      setLabourStatus({
+      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open',
+      isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
+    });
+    }
+    
+  }
 
   // ---------- status handler ----------
   const WoStatusFun = useCallback((res) => {
@@ -88,6 +113,13 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   // ---------- routes ----------
   const routes = useMemo(() => {
+    const isLunchTask = Boolean(
+      params?.woObject?.isTaskLunch ??
+      params?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+
+    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS }];
     const base = [
       { key: 'details', title: Strings.DETAILS },
       { key: 'workflow', title: Strings.WORKFLOW },
@@ -99,7 +131,16 @@ const TopTabsNavigation = ({ route, navigation }) => {
     }
 
     return base;
-  }, [subscribedPackages]);
+  }, [subscribedPackages, params?.jobStatus]);
+
+
+  const goToWorkflowTab = useCallback(() => {
+    const workflowIndex = routes.findIndex(r => r.key === 'workflow');
+    if (workflowIndex !== -1) {
+      setIndex(workflowIndex);
+    }
+  }, [routes]);
+
 
   // ---------- initial index (MATCH BY TITLE) ----------
   const initialIndex = useMemo(() => {
@@ -121,8 +162,20 @@ const TopTabsNavigation = ({ route, navigation }) => {
 const renderScene = useCallback(
   ({ route }) => {
 
+    const isLunchTask = Boolean( 
+      params?.woObject?.isTaskLunch ??
+      params?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+
     if (!params || Object.keys(params).length === 0) {
       return null; // wait until params are ready
+    }
+
+    if(route.key === 'details' && isLunchTask) {
+      return (
+        <LunchWoDetails route={{params}} navigation={navigation} />
+      );
     }
 
     switch (route.key) {
@@ -202,14 +255,15 @@ const renderScene = useCallback(
             </View>
 
              {/* STATUS WITHOUT SHADOW */}
-   {subscribedPackages?.hasVisualTechLabor && ( 
-            <View style={styles.statusBox}>
-              <StatusComponent
-                initialParams={route?.params}
-                navigation={navigation}
-              />
-            </View>
-   )}
+            {subscribedPackages?.hasVisualTechLabor && (
+              <View style={styles.statusBox}>
+                <LabourStatusFilter
+                  initialParams={route?.params?.params ?? route?.params}
+                  navigation={navigation}
+                  onGoToWorkflow={goToWorkflowTab}
+                />
+              </View>
+            )}
           </View>
         )}
         style={{ backgroundColor: Colors.white }}

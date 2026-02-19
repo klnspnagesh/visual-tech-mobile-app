@@ -31,7 +31,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
-import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -43,7 +43,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
     message: []
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);  
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
 
 

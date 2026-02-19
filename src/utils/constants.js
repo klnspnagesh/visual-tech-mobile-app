@@ -1157,7 +1157,7 @@ export const CustomerSearchOptions = [
 
 
  export const BACKEND_TO_UI = {
-    NOTIFY: "To Do",
+    NOTIFY: "Open",
     ACKNOWLEDGE: "Acknowledge",
     TRAVEL: "Travelling",
     TRAVELING: "Travelling",
@@ -1183,7 +1183,7 @@ export const STATUS_MAP = {
     Suspend: "SUSPENDED",
     Departure: "Departed",
     "Undo Travel": "UndoTravel",
-    "To Do": "NOTIFY",
+    "Open": "NOTIFY",
     "Resume":'STARTED',
     "Lunch": "LUNCH"
 };
@@ -1191,7 +1191,8 @@ export const STATUS_MAP = {
 
 //ui display
 export const STATUS_FLOW = {
-    NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
+    NONE: [],
+    OPEN: ["Open", "Acknowledge", "Travelling", "Started"],
     Acknowledge: ["Acknowledge", "Travelling", "Started"],
     Travelling: ["Travelling", "Started", "Undo Travel"],
     Started: ["Started", "Done", "Suspend", "Departure", "Lunch"],
@@ -1201,11 +1202,11 @@ export const STATUS_FLOW = {
     Resume: ["Started", "Done", "Suspend", "Departure"],
     Undo: ["Undo"],
     Departed: ["Departed"],
-    Lunch: ["Lunch"],
+    Lunch: ["Done"],
 };
 
 export const ICONS = {
-    "To Do": null,
+    "Open": null,
     Acknowledge: "thumb-up",
     Travelling: "directions-car",
     Started: "play-circle-outline",

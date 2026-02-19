@@ -12,7 +12,7 @@ import {
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
+import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -52,7 +52,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     } else if (!isConnected) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else {
+      if(data?.Technician?.work_order_id !== 0 && data?.Technician?.reference_type !==  notesTagsTypes.unapplied_time){
       fetchImagesapi(data.id);
+      }
     }
   }, [attachmentList, data.id, isConnected]);
 

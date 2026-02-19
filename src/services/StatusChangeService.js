@@ -40,7 +40,6 @@ export const statusChangeApi = async inpObj => {
         message: rawText,
       };
     }
-
     // Safe JSON parsing
     try {
       return JSON.parse(rawText);

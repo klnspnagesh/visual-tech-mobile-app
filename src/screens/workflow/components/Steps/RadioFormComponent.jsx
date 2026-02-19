@@ -21,7 +21,7 @@ import { emailValidation, mobileNumberValidation } from '../../../../utils/Mobil
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
-import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -35,7 +35,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     setExpandedSteps,
     expandedSteps,
   } = useTabData();
-    const statusData = useWorkflowUIStore((state) => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
   useEffect(() => {
     if(item?.step_choice?.length > 0) {

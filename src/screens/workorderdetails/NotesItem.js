@@ -98,6 +98,7 @@ const NotesItem = ({
     setIconPosition(position);
     setNotesHistoryModalVisible(true);
   };
+
   
   useEffect(() => {
     if (!item?.userDetails) {

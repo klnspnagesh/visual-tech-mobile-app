@@ -57,7 +57,7 @@ import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../MathTruncHandler';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
-import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../TopDetailLabour/LabourStore';
 
 const EquipDynamicHeader = ({
   route,
@@ -67,7 +67,7 @@ const EquipDynamicHeader = ({
   libraryProp,
   navigateToDuplicateScreen,
 }) => {
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
