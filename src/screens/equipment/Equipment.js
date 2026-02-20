@@ -60,7 +60,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
-  const woId = route?.params?.custId
+  const woId = route?.params?.woId
     ? route?.params.woId
     : route?.params?.wonum;
   const custId = route?.params?.custId
@@ -256,7 +256,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       item => item?.equipment_id !== equipId,
     );
     setWorkOrderList(temp_list);
-    saveFlagForTabRender(true);
+    // saveFlagForTabRender(true);
   };
 
   // useEffect(() => {
@@ -519,7 +519,7 @@ const closeSyncErrorModal = () => {
                           customerDesc: WoData?.WorkOrderDetails?.description,
                           WoData: WoData,
                         }}
-                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.workorder}
+                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
                       />
                     ))}
 
@@ -565,7 +565,7 @@ const closeSyncErrorModal = () => {
                           WoData: WoData,
                         }}
                         equipmentUpdate={equipmentUpdate}
-                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.workorder}
+                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
                       />
                     ))}
 
