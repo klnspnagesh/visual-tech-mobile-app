@@ -156,7 +156,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
  <KeyboardAvoidingView
   style={{flex:1}}
   behavior={"padding"}
-  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 120 : 140}
+  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 120 : 130}
 >
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -181,7 +181,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           handleWoStatusFun={handleWoStatusFun}
           assignmentId={assignmentId}
         />
-    <KeyboardDoneOverlay />
+    <KeyboardDoneOverlay/>
     </KeyboardAvoidingView>
   );
 };

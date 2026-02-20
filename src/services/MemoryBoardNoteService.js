@@ -171,9 +171,11 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               if (InpObj.recent_view_id === 0) {
                 // Insert the record
                 txInsert.executeSql(
-                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, user_id, sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?)',
+                  'INSERT INTO recent_view (recent_view_id, created_date, modified_date, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, user_id, sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?,?,?)',
                   [
                     offlineData.recent_view_id,
+                    response?.data?.recentview?.created_date,
+                    response?.data?.recentview?.modified_date,
                     offlineData.view_type,
                     offlineData.reference_type,
                     offlineData.reference_id,
@@ -182,24 +184,28 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.work_order_id,
                     uuidNo,
                     String(user_id),
-                    loggedInSponsor,
+                    loggedInSponsor,                    
                   ],
                   (ttxx, result) => {
+                    
                     resolve({
                       success: true,
                       data: {...offlineData, success: true},
                     });
                   },
                   (txInsert, error) => {
+                    console.log(error,'errorerrorerror')
                     reject(error);
                   },
                 );
               } else {
                 // Update the record
                 txInsert.executeSql(
-                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , user_id = ? , sponsor_id = ? WHERE recent_view_id = ?',
+                  'UPDATE recent_view SET view_type = ? , created_date=?, modified_date=?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , user_id = ? , sponsor_id = ? WHERE recent_view_id = ?',
                   [
                     offlineData.view_type,
+                    response?.data?.recentview?.created_date,
+                    response?.data?.recentview?.modified_date,
                     offlineData.reference_type,
                     offlineData.reference_id,
                     offlineData.resolve,
@@ -230,6 +236,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       });
     });
   } catch (error) {
+    console.log(error,'afljsdklfjsdlg')
     throw error;
   }
 };
@@ -393,9 +400,11 @@ export const InsertUpDateRecentViewAfterAsyn = async (data, recent_view_id) => {
             } else {
               // If recent_view_id does not exist, insert new record
               tx.executeSql(
-                'INSERT INTO recent_view (view_type, reference_type, reference_id, resolve, note, work_order_id) VALUES (?, ?, ?, ?, ?, ?)',
+                'INSERT INTO recent_view (view_type, created_date, modified_date, reference_type, reference_id, resolve, note, work_order_id) VALUES (?, ?, ?, ?, ?, ?)',
                 [
                   data?.view_type,
+                  date?.created_date,
+                  data?.modified_date,
                   data?.reference_type,
                   data?.reference_id,
                   data?.resolve,

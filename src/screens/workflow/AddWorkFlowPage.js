@@ -11,8 +11,9 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Modal,
+  KeyboardAvoidingViewComponent,
 } from 'react-native';
-import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
+import {KeyboardAvoidingView, KeyboardStickyView} from 'react-native-keyboard-controller';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   FontsFamily,
@@ -111,6 +112,7 @@ import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import CustomTextInputField from '../../components/CustomTextInputField';
+import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../components/KeyboardDoneOverlay';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,
@@ -1103,15 +1105,20 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           </View>
         </View>
         <View style={styles.inputNoteNoblur}>
-          <CustomTextInputField 
+          {/* <CustomTextInputField 
            multiline={true}
             placeholder={item?.note ? item?.note : 'Input Note'}
             placeholderTextColor={!hasWorkOrderId ? Colors.TXTINPT : undefined}
             value={item?.note}
             onChangeText={onNoteChange}
-            onFocus={()=> isAnyInputFocused.current = true}
-          />
-          {/* <TextInput
+            onFocus={()=> {isAnyInputFocused.current = true;
+                if (Platform.OS === 'ios') {
+                  showKeyboardDone();
+                }
+            }}
+            onBlur={()=> hideKeyboardDone()}
+          /> */}
+           <TextInput
             style={{
               marginLeft: 16,
               marginRight: 10,
@@ -1131,8 +1138,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             placeholderTextColor={!hasWorkOrderId ? Colors.TXTINPT : undefined}
             value={item?.note}
             onChangeText={onNoteChange}
-            onFocus={()=> isAnyInputFocused.current = true}
-          /> */}
+            onFocus={()=> {isAnyInputFocused.current = true;
+                if (Platform.OS === 'ios') {
+                  showKeyboardDone();
+                }
+            }}
+            onBlur={()=> hideKeyboardDone()}
+          /> 
         </View>
       </View>
     </Pressable>
@@ -1195,8 +1207,7 @@ const HandleWrkflwErrClose = () => {
 }
   return (
     <View style={styles.mainView}>
-      <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+  <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={10} >
       {!indicatorLoad ? (
         <View style={{ flex: 1, }}>
               <View style={styles.subView}>
@@ -1317,8 +1328,9 @@ const HandleWrkflwErrClose = () => {
         }        
         onDragEnd={onDragEnd}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={true}
         style={{marginBottom:16}}
-        contentContainerStyle={{paddingBottom: WINDOWHEIGHT * 0.06 }}
+        // contentContainerStyle={{paddingBottom: 0 }}
         onContentSizeChange={(contentWidth, contentHeight) => {
             if(unSelectingItem){
               setUnSelectingItem(false);
@@ -1344,7 +1356,7 @@ const HandleWrkflwErrClose = () => {
           <AddWorkFlowPageSkeleton />
         </View>
       )}
-      </TouchableWithoutFeedback>
+      <KeyboardDoneOverlay/>
       </KeyboardAvoidingView>
       {spinnerSave && (<Modal
       visible={spinnerSave}     
