@@ -88,7 +88,10 @@ const Header = ({
   const [isFilterLoading, setIsFilterLoading] = useState(false);
 
   useEffect(() => {
-    
+    if (isFocused){
+      setIsFilterLoading(false);
+      setFilterOpen(true)
+    }
     setDetails(data);
   }, [isFocused, data]);
 

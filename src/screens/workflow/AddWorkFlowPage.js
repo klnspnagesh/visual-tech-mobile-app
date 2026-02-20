@@ -250,7 +250,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           stepCompleteValue ||
           memoryBoardValue > 0 ||
           tagValue > 0 ||
-          (equipmentResultValue && equipmentResultValue !== '0') ||
+          (equipmentResultValue != null &&
+            Number(equipmentResultValue) !== 0) ||
           workflowCompleteValue;
 
         return {
