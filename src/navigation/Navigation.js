@@ -100,6 +100,7 @@ import LaborScreen from '../screens/Labors/LaborScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
+import  { WoListImageScreen } from '../screens/workorder/modals/wolistimagemodal/WoListImageScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -375,6 +376,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={Strings.EQUIPMENT_INFO}
       component={EquipmentInfo}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.WOLISTIMAGESCREEN}
+      component={WoListImageScreen}
       options={{
         headerShown: false,
       }}

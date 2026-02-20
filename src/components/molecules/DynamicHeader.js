@@ -78,6 +78,7 @@ const DynamicHeader = ({
   navigation,
   title,
   handleWoStatusFun,
+  assignmentId
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
@@ -712,6 +713,7 @@ const closeSyncErrorModal = () => {
         title={title}
         handleNewStatusPush={handleNewStatusPush}
         showHideFields={showHideFields}
+        assignmentId={assignmentId}
       />
       <DetailHeaderModal
         handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
@@ -726,6 +728,7 @@ const closeSyncErrorModal = () => {
         reference_id={route?.sono}
         status={statusData}
         showHideFields={showHideFields}
+        assignmentId={assignmentId}
       />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal

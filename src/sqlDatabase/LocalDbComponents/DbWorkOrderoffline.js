@@ -1006,7 +1006,7 @@ export async function fetchDetails(
       notes: notesres,
       Technician: wotechnician,
       additional_fields: resAdditional,
-      contact: contactDetailItem[0] || [],
+      contact: contactDetailItem[0] || {},
       work_order_type: woDetailsObj?.work_order_type || '',
       work_comment:woDetailsObj?.work_comment,
       bill_comment:woDetailsObj?.bill_comment,

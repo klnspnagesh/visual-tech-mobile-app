@@ -5,7 +5,8 @@ import {
   ScrollView,
   Image,
   StyleSheet,
-  Pressable
+  Pressable,
+  Alert
 } from 'react-native';
 import {
   Collapse,
@@ -40,7 +41,7 @@ import {
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
-import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 import ImageFilled from '../../assets/Images/Galleryimg.png';
@@ -211,6 +212,7 @@ const showWorkOrderMediaHandle = () => {
   }
 
   const NavigateToImage = (it, index) => {
+    console.log(it, index,'ajsdgjahsgdsha')
     if (isPdf(it.file_type)) {
       showPdfFun(it);
       setImageModalVisible(false);
@@ -219,10 +221,21 @@ const showWorkOrderMediaHandle = () => {
         .then(() => {})
         .catch(error => {});
     } else {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setWorkorderAttachments(workorderAttachments);
+        navigation.navigate("WoListImageScreen", {
+        activeObject: it,
+        workOrderAttachments: workorderAttachments,
+        Index: index,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
     }
   };
 

@@ -38,7 +38,6 @@ import RequiredIcon from '../../../assets/Images/Required.svg';
 import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -51,6 +50,7 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
   showHideFields,
+  assignmentId
 }) => {
   let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
@@ -59,6 +59,7 @@ const WorkFlowHeaderModal = ({
   const item = {
     id: route?.sono,
     Customer: {id: route?.custNo},
+      assignId:assignmentId
   };
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
   const [enableInstructions, setenableInstructions] = useState(true);
@@ -137,9 +138,14 @@ const WorkFlowHeaderModal = ({
           const enabledTraining =
      enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
+     const woidAndAssign = encodeURIComponent(
+  `woid=${item?.id}&assign_id=${assignmentId}`
+);
+
+
     const Url =
       Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
+      `#/WoDetails/${woidAndAssign}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
 
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
@@ -245,9 +251,6 @@ const WorkFlowHeaderModal = ({
                     </Text>
                   </Pressable>
                 </View>
-
-
-             
 
                 <Pressable
                   onPress={() => {

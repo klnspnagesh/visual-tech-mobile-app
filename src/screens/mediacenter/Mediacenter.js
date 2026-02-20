@@ -25,7 +25,7 @@ import {
 import Colors from '../../utils/Colors';
 import { getWorkorderAttachments } from '../../services/WorkOrderService';
 import { LibraryCategories } from '../../utils/Values';
-import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import {
   DocumentPickerTabs,
   Mediacenter_values,
