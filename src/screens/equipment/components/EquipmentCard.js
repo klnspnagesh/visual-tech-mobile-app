@@ -8,6 +8,7 @@ import {
   Dimensions,
   Pressable,
   Linking,
+  Alert,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
@@ -44,7 +45,7 @@ import {
   equipmentDelete,
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
-import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
@@ -519,10 +520,21 @@ const [showDots, setShowDots] = useState(false);
       showPdfFun(it);
       AttachmentCloseModal()
     } else {
-      seteqptImageModalVisible(true);
-      setImageindex(index);
-      setSelectedEqpImage(it);
-      setGalleryAttachments(galleryAttachments);
+        navigation.navigate("WoListImageScreen", {
+        activeObject:it,
+        workOrderAttachments: galleryAttachments,
+        Index: index,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
     }
   };
   const handleImageIndex = activeIndex => {

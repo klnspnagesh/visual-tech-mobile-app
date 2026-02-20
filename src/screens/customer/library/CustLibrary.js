@@ -5,7 +5,8 @@ import {
   ScrollView,
   Image,
   useWindowDimensions,
-  Pressable
+  Pressable,
+  Alert
 } from 'react-native';
 import {
   Collapse,
@@ -15,7 +16,7 @@ import {
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
-import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {APPLICATIONSLASH, PDF, PDFCOMVIEW, SIGNATURE} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -245,9 +246,21 @@ const CustLibrary = ({ route, navigation }) => {
         .then(() => { })
         .catch(error => { });
     } else {
-      setImageModalVisible(true);
-      setImageindex(fullIndex);
-      SetWoImage(attachment);
+      navigation.navigate("WoListImageScreen", {
+        activeObject: attachment,
+        workOrderAttachments: galleryAttachments,
+        Index: fullIndex,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
     }
   };
 

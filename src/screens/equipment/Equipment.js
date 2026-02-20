@@ -33,7 +33,7 @@ import {
 import Search from '../workorder/search/Search';
 
 import Colors from '../../utils/Colors';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import {WoListImageScreen} from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import EquipDynamicHeader from '../../components/molecules/EquipDynamicHeader';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';

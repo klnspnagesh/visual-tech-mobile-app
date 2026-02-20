@@ -23,7 +23,7 @@ import {
 } from '../../../services/AuthService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import { WoListImageModal } from '../modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../modals/wolistimagemodal/WoListImageScreen';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -160,76 +160,120 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     });
   };
 
+  React.useEffect(() => {
+  if (wolistImages?.data?.length > 0) {
+    setGalleryAttachments(wolistImages.data);
+  }
+}, [wolistImages]);
+
+  // ⭐ ADD THIS NEW FUNCTION — Reliable index resolver
+const getIndexFromMaster = (attachment) => {
+  return galleryAttachments.findIndex(a => 
+    a?.id?.toString() === attachment?.id?.toString() ||
+    a?.attachment_id?.toString() === attachment?.attachment_id?.toString()
+  );
+};
+
+
 const showPdfFun = async (AttachObj, realIndex) => {
   const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
   const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
 
-  if (attachmentsFromDB.length === 0) {
-    try {
-      const originalResponse = await getMediaOriginalImg(
-        AttachObj?.attachment_id || AttachObj?.id,
-      );
-      const { content, ...rest } = originalResponse?.data || {};
-      const transformedObject = { ...rest, thumbnail: content };
-      setAttachApi(transformedObject);
-      setImageindex(0);
-      setImageModalVisible(true);
-    } catch (error) {}
-    return;
-  }
+let idx = realIndex;   // always trust clicked index
+
+if (idx == null || idx < 0) {
+  idx = getIndexFromMaster(AttachObj); // fallback only if necessary
+}
+  if (idx < 0) idx = 0;
+    if (attachmentsFromDB.length === 0) {
+      try {
+        const originalResponse = await getMediaOriginalImg(
+          AttachObj?.attachment_id || AttachObj?.id,
+        );
+        const { content, ...rest } = originalResponse?.data || {};
+        const transformedObject = { ...rest, thumbnail: content };
+        setAttachApi(transformedObject);
+        // ⭐ ALWAYS use correct index
+        setImageindex(idx);
+        navigation.navigate("WoListImageScreen", {
+          activeObject: AttachObj || WoImage || attachApi,
+          workOrderAttachments: galleryAttachments,
+          Index: idx,                         // calculated index
+          handleImageIndex: handleImageIndex,
+          HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+          AttachmentCloseModal: AttachmentCloseModal,
+          deleteModal: deleteModal,
+          attachmentItem: attachmentItem,
+          deleteAttachment: removeAttachment,
+          TotalAttachmentsFilter: name =>
+            removeAttachment(name, { updateIndex: false }),
+          screenName: "WorkOrderList",
+        });
+      } catch (error) { }
+      return;
+    }
 
   const image = isImage(AttachObj?.file_type);
   const video = AttachObj?.file_type?.startsWith('video/');
   const audio = AttachObj?.file_type?.startsWith('audio/');
   const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type);
 
-  // image/video/audio
-  if (image || video || audio) {
-    SetWoImage(attachmentsFromDB[realIndex] || AttachObj);
-    setImageindex(realIndex);
-    setImageModalVisible(true);
-    return;
-  }
+    if (image || video || audio) {
+      // ⭐ ALWAYS use correct index
+      SetWoImage(attachmentsFromDB[idx] || AttachObj);
+      setImageindex(idx);
+      navigation.navigate("WoListImageScreen", {
+        activeObject: AttachObj || WoImage || attachApi,
+        workOrderAttachments: galleryAttachments,
+        Index: idx,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
+      return;
+    }
 
-  // PDF
-  if (pdf) {
-    SubNavigation({
-      to: PDFCOMVIEW,
-      navigation: navigation,
-      params: {
-        fileName: AttachObj?.attachment_name || attachmentsFromDB[realIndex]?.attachment_name,
-        filePath: AttachObj?.original_file_path || attachmentsFromDB[realIndex]?.original_file_path,
-        workorder: data?.id,
-        action: 'view',
-      },
-    });
-    return;
-  }
+    if (pdf) {
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation: navigation,
+        params: {
+          fileName: AttachObj?.attachment_name || attachmentsFromDB[idx]?.attachment_name,
+          filePath: AttachObj?.original_file_path || attachmentsFromDB[idx]?.original_file_path,
+          workorder: data?.id,
+          action: 'view',
+        },
+      });
+      return;
+    }
 
-  // other files
   FileViewer.open(
     AttachObj.original_file_path ||
-      attachmentsFromDB[realIndex]?.original_file_path,
+      attachmentsFromDB[idx]?.original_file_path,
   ).catch(() => {});
 };
 
 
   // ⭐ FIX: IGNORE FIRST PAGE EVENT ONLY
-  const handleImageIndex = activeIndex => {
-    if (ignoreFirstEvent.current) {
-      ignoreFirstEvent.current = false;
-      return;  
-    }
-
-    setImageindex(activeIndex);
-    const nextValidIndex = galleryAttachments.findIndex((item, index) =>
-      index >= activeIndex &&
-      (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/') || item.file_type?.startsWith('audio/'))
-    );
-    if (nextValidIndex !== -1) {
-      SetWoImage(galleryAttachments[nextValidIndex]);
-    }
-  };
+ const handleImageIndex = activeIndex => {
+  setImageindex(activeIndex);
+  const nextValidIndex = galleryAttachments.findIndex((item, index) =>
+    index >= activeIndex &&
+    (item.file_type?.startsWith('image/') ||
+     item.file_type?.startsWith('video/') ||
+     item.file_type?.startsWith('audio/'))
+  );
+  if (nextValidIndex !== -1) {
+    SetWoImage(galleryAttachments[nextValidIndex]);
+  }
+};
 
   React.useEffect(() => {
     if (ImageModalVisible) {
@@ -363,7 +407,10 @@ const numRows = Math.ceil(
     return (
       <Pressable
         key={it?.id || index}
-        onPress={() => showPdfFun(it, globalIndex + index)}
+        onPress={() => {
+          const realIndex = globalIndex + index;
+          showPdfFun(it, realIndex);
+        }}
         onLongPress={() => HandleAttachmentDeleteModal(it)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
@@ -391,7 +438,8 @@ const numRows = Math.ceil(
           styles.rowFirst,
           {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
         ]}>
-        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0,firstRow.length))}
+        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) // passing ARRAY instead of LENGTH
+)}
         {remainingAttachments?.length > 0 && !showAll && (
           <Pressable
             onPress={() => setShowAll(true)}
@@ -422,7 +470,7 @@ const numRows = Math.ceil(
                 {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
               ]}>
               {rowItems.map((it, index) =>
-                renderAttachment(it, index, globalIndex,rowItems.length),
+                renderAttachment(it, index, globalIndex, rowItems) // passing ARRAY instead of LENGTH
               )}
               {isLastRow && (
                 <Pressable
@@ -443,28 +491,6 @@ const numRows = Math.ceil(
           );
         })}
  
-      {ImageModalVisible && (
-        <WoListImageModal
-          ImageModal={() => {
-            setImageModalVisible(false), setAttachApi([]);
-          }}
-          handleImage={ImageModalVisible}
-          activeObject={WoImage || attachApi}
-          workOrderAttachments={galleryAttachments}
-          SetActiveObject={SetWoImage}
-          Index={imageindex}
-          handleImageIndex={handleImageIndex}
-          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          AttachmentCloseModal={AttachmentCloseModal}
-          deleteModal={deleteModal}
-          attachmentItem={attachmentItem}
-          TotalAttachmentsFilter={name =>
-            removeAttachment(name, { updateIndex: false })
-          }
-          specificStepItem={attachmentItem?.reference_id}
-          navigation={navigation}
-        />
-      )}
  
       {deleteModal && (
         <AttachmentDeleteModal
