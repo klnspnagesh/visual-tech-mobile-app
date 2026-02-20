@@ -374,6 +374,7 @@ export const signTypes = {
 export const equipmentDeleteProp = {
   workflow: 'workflow',
   workorder: 'workorder',
+  equipment: 'equipment',
 }
 export const attachDeleteProp = {
   contactProfile: 'contactProfile',
