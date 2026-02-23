@@ -271,6 +271,7 @@ const CreateContactModal = ({
 
   useEffect(() => {
     if (editData !== undefined && Object?.keys(editData).length > 0) {
+      console.log(editData,'editDataeditData')
       setFirstName(editData.first_name ?? '');
       setLastName(editData.last_name ?? '');
       setEmail(editData.email ?? '');
@@ -323,7 +324,7 @@ const CreateContactModal = ({
       work_order_id: 0,
       customer_interface_number: String(custDetails?.interface_number),
     };
-    
+    console.log(custdata,'aksdljflksdajflksdjf')
     const network = await InternetConnectionCheck();
     const Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
@@ -460,19 +461,9 @@ const setContactInfoHandler = async ()=>{
     const sponsorCountry = await getSponsorCountry()
     setCountryCode(sponsorCountry?.callingCode || '1');
     if (editContactModal === true) {
-      const data = {
-        name: editData?.name,
-        first_name: null,
-        last_name: null,
-      };
-
-      if (data?.name) {
-        const parts = data.name.trim().split(" ");
-        data.first_name = parts.shift();
-        data.last_name = parts.join(" ") || "";
-      }
-      setFirstName(data?.first_name ?? '');
-      setLastName(data?.last_name ?? '');
+  
+      setFirstName(editData?.first_name ?? '');
+      setLastName(editData?.last_name ?? '');
       // setFirstName(editData?.first_name);
       // setLastName(editData?.last_name);
       const rawPhone = editData.telephone ?? '';
@@ -735,24 +726,29 @@ const setContactInfoHandler = async ()=>{
 
 
 
-// First Name: letters + optional single space
+const normalizeSpaces = text =>
+  text.replace(/\s{2,}/g, ' '); // convert 2+ spaces → single
+
 const handleFirstNameChange = text => {
-  const filteredText = text
-    .replace(/[^A-Za-z ]/g, '')
-    .replace(/^\s+/, '')
-    .replace(/^([A-Za-z]+) (\w*).*$/, '$1 $2');
+  const filteredText = normalizeSpaces(
+    text
+      .replace(/[^A-Za-z ]/g, '')
+      .replace(/^\s+/, '')
+  );
+  console.log(text,'asfkjasdlkgjsdflkjg')
   handleFirstName(filteredText);
 };
 
-
-
 const handleLastNameChange = text => {
-  const filteredText = text
-    .replace(/[^A-Za-z ]/g, '')
-    .replace(/^\s+/, '')
-    .replace(/^([A-Za-z]+) (\w*).*$/, '$1 $2');
+  const filteredText = normalizeSpaces(
+    text
+      .replace(/[^A-Za-z ]/g, '')
+      .replace(/^\s+/, '')
+  );
+  console.log(text,'asfkjasdlkgjsdflkjg23423')
   handleLastName(filteredText);
 };
+
   const handleProfileDelete = () => {
     setThumbnail('');
     setContactDeleteModal(false);
@@ -782,12 +778,7 @@ const handleLastNameChange = text => {
               width: '100%',
               justifyContent: 'center',
               alignItems: 'center',
-            }}
-
-
-
-          >
-
+            }}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
               <View style={styles.centerWrapper}
                   onLayout={() => setModalReady(true)}>
