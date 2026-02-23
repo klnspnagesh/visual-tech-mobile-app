@@ -39,12 +39,15 @@ const WorkFlowComponent = ({ params, navigation }) => {
     }
   }, []);
   return (
-    <WorkFlow
+    <View style={{marginTop:10,flex:1}}>
+  <WorkFlow
       route={{params}}
       navigation={navigation}
       handleWoStatusFun={handleWoStatusFun}
       jobStatus={params?.jobStatus}
     />
+    </View>
+  
   );
 };
 
@@ -296,8 +299,8 @@ const styles = StyleSheet.create({
   },
   statusBox: {
     width: '100%',
-    backgroundColor: '#fff',
-    marginVertical: 5,
+    backgroundColor: Colors.white,
+    marginTop: 5,
     paddingHorizontal: 5,
     borderColor: '#e3e3e3',
     alignItems: 'center',
