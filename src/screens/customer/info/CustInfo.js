@@ -157,6 +157,7 @@ const CustInfo = ({ route, navigation }) => {
       note: noteObj?.note,
       type: noteObj?.type,
       note_id: noteID,
+      userDetails: noteObj?.userDetails,
     };
     setSelectedNoteId2(noteID);
     if (isEdited) {
@@ -165,7 +166,7 @@ const CustInfo = ({ route, navigation }) => {
           MathTruncHandler(note.note_id).toString() ===
           MathTruncHandler(noteID).toString()
         ) {
-          return { ...note, note: noteObj?.note,modified_date: noteObj?.modified_date ,created_date: noteObj?.created_date};
+          return { ...note, note: noteObj?.note, modified_date: noteObj?.modified_date, created_date: noteObj?.created_date, userDetails: noteObj?.userDetails };
         } else {
           return note;
         }
