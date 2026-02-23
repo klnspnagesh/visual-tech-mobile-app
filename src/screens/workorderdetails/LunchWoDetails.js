@@ -140,30 +140,10 @@ const LunchWoDetails = ({ route, navigation }) => {
     useState(false);
   const [DeleteTag, SetDeleteTag] = useState({});
   const {
-    serviceOrderNotes,
-    setServiceOrderNotes,
     woDetails,
     setWoDetails,
-    WoData,
-    setWoData,
     WoTechinicians,
     setWoTechinicians,
-    workOrderList,
-    setWorkOrderList,
-    getFlagForTabRender,
-    resetFlagForTabRender,
-    additionalFieldsRes,
-    setAdditionalFieldsRes,
-    contactDisplayObj,
-    setcontactDisplayObj,
-    additionalContacts,
-    setAdditionalContacts,
-    woScheduledDate,
-    setwoScheduledDate,
-    workodrDetailsTags,
-    setworkodrDetailsTags,
-    selectedItem,
-    setSelectedItem,
     showHideFields,
     setShowHideFields
   } = useTabData();
@@ -216,7 +196,7 @@ useEffect(() => {
   };
 
   fetchData();
-}, [interfacenumber]);
+}, [interfacenumber, woObject]);
 
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
@@ -261,7 +241,7 @@ const CONTACT_SIZE = { avatar: 30 };
 
 
 
-  const wolinkedTechs = async res => {
+  const wolinkedTechs = useCallback(async (res) => {
         const technicianId = res?.technician_code;
          return new Promise((resolve, reject) => {
           db.transaction(tx => {
@@ -283,7 +263,7 @@ const CONTACT_SIZE = { avatar: 30 };
             );
           });
         });
-  };
+  }, []);
 
 
 
@@ -298,10 +278,10 @@ const CONTACT_SIZE = { avatar: 30 };
 
   const isScheduledVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
-    !!woDetails?.scheduled;
+    !!woObject?.Technician?.scheduled;
   const isScheduledTimeVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
-    !!woDetails?.scheduled_time;
+    !!woObject?.Technician?.scheduled_time;
 
 
   const handleTechnicianData = async (res) => {
@@ -364,7 +344,7 @@ const CONTACT_SIZE = { avatar: 30 };
                   {isScheduledVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {formatViewDate(woDetails?.scheduled)}
+                        {formatViewDate(woObject?.Technician?.scheduled)}
                       </Text>
                     </View>
                   )}
@@ -389,7 +369,7 @@ const CONTACT_SIZE = { avatar: 30 };
                 {isScheduledTimeVisible && (
                   <View>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {moment(woDetails?.scheduled_time, 'HH:mm:ss')
+                      {moment(woObject?.Technician?.scheduled_time, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
                         .replace(':00', '')}

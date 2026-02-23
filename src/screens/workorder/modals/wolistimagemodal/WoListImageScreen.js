@@ -1,0 +1,429 @@
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState
+} from "react";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  Platform,
+  Dimensions,
+  Pressable,
+  NativeModules,
+  SafeAreaView
+} from "react-native";
+
+import PagerView from "react-native-pager-view";
+import RNFS from "react-native-fs";
+
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+
+import Colors from "../../../../utils/Colors";
+import Strings from "../../../../utils/Strings";
+import Toast from "../../../../utils/Toast";
+import { FontsFamily } from "../../../../utils/Values";
+import { HandleModeChange } from "../../../../utils/OrientationChange";
+import { referenceTypeLabels, Varaitions } from "../../../../utils/constants";
+import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
+
+import {
+  isAudio,
+  isImage
+} from "../../workorder/workOrderUtils/WorkOrderUtils";
+
+import VideoComponent from "./VideoComponent";
+import AttachmentDeleteModal from "./AttachmentDeleteModal";
+import {
+  FooterSection,
+  RenderModalHeaderFooter
+} from "./RenderModalHeaderFooter";
+
+import db from "../../../../sqlDatabase/SqliteMainDb";
+import { useNavigation } from "@react-navigation/native";
+
+const ROTATION_DEBOUNCE_MS = 400;
+
+export const WoListImageScreen = memo((props) => {
+  const navigation = useNavigation();
+
+  const {
+    activeObject,
+    workOrderAttachments,
+    Index,
+    handleImageIndex,
+    deleteModal,
+    attachmentItem,
+    HandleAttachmentDeleteModal,
+    AttachmentCloseModal,
+    deleteAttachment,
+    screenName
+  } = props.route.params;
+
+  console.log(props.route.params, 'IndexIndexIndex')
+
+  const ImageModal = () => navigation.goBack();
+
+  const orientation = HandleModeChange();
+  const isLandscape = orientation === Varaitions.LANDSCAPE;
+
+  const [userName, setUserName] = useState("");
+  const [referenceTypeName, setReferenceTypeName] = useState("");
+  const [referenceTypeObj, setReferenceTypeObj] = useState({});
+  const [showLandscapeUI, setShowLandscapeUI] = useState(true);
+  const [isRotating, setIsRotating] = useState(false);
+
+  const landscapeTimerRef = useRef(null);
+  const pagerRef = useRef(null);
+  const isUnmountingRef = useRef(false);
+  const rotationTimerRef = useRef(null);
+
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastVisible, setToastVisible] = useState(false);
+
+
+  const [currentIndex, setCurrentIndex] = useState(Index);
+
+  useEffect(() => {
+    setCurrentIndex(Index);
+  }, [Index]);
+
+  /* Handle rotation debounce */
+  useEffect(() => {
+    isUnmountingRef.current = false;
+
+    const handleDimensionsChange = () => {
+      if (isUnmountingRef.current) return;
+
+      setIsRotating(true);
+
+      if (rotationTimerRef.current)
+        clearTimeout(rotationTimerRef.current);
+
+      rotationTimerRef.current = setTimeout(() => {
+        if (!isUnmountingRef.current) {
+          setIsRotating(false);
+        }
+      }, ROTATION_DEBOUNCE_MS);
+    };
+
+    const subscription = Dimensions.addEventListener(
+      "change",
+      handleDimensionsChange
+    );
+
+    return () => {
+      subscription?.remove?.();
+      if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
+      isUnmountingRef.current = true;
+    };
+  }, []);
+
+  /* Fix pager index sync */
+  useEffect(() => {
+    if (
+      isUnmountingRef.current ||
+      isRotating ||
+      !pagerRef.current ||
+      typeof Index !== "number"
+    )
+      return;
+
+    const id = requestAnimationFrame(() => {
+      pagerRef.current?.setPageWithoutAnimation?.(Index);
+    });
+
+    return () => cancelAnimationFrame(id);
+  }, [Index, isRotating]);
+
+  /* Fetch username */
+  useEffect(() => {
+    let cancel = false;
+    getUserFromStorageAsync(Strings.TECH_NAME).then((u) => {
+      if (!cancel) setUserName(u ?? "");
+    });
+    return () => (cancel = true);
+  }, []);
+
+  /* DB fetch based on reference_type */
+  const fetchReferenceData = useCallback(() => {
+    if (!activeObject) return;
+
+    const type = referenceTypeLabels[activeObject?.reference_type];
+    const id = Number(activeObject?.reference_id);
+
+    if (!type || !id) return;
+
+    const queries = {
+      "Work Order": {
+        sql: "SELECT * FROM work_order WHERE work_order_id=?",
+        parse: (r) => ({ name: r.name, obj: r })
+      },
+      "Work Order Step": {
+        sql: "SELECT attribute FROM work_order_workflow_step WHERE work_order_workflow_step_id=?",
+        parse: (r) => {
+          const attr = JSON.parse(r.attribute || "[]")[0] || {};
+          return { name: attr.step_name || "Unknown Step", obj: attr };
+        }
+      },
+      Equipment: {
+        sql: "SELECT * FROM equipment WHERE equipment_id=?",
+        parse: (r) => ({ name: r.equipment_type, obj: r })
+      }
+    };
+
+    const conf = queries[type];
+
+    db.transaction((tx) =>
+      tx.executeSql(
+        conf.sql,
+        [id],
+        (_, rs) => {
+          if (!rs.rows.length) return;
+          const parsed = conf.parse(rs.rows.item(0));
+          setReferenceTypeName(parsed.name);
+          setReferenceTypeObj(parsed.obj);
+        },
+        () => true
+      )
+    );
+  }, [activeObject]);
+
+  useEffect(fetchReferenceData, [fetchReferenceData]);
+
+  /* Auto-hide footer in landscape */
+  useEffect(() => {
+    if (isRotating) return;
+
+    if (isLandscape) {
+      setShowLandscapeUI(true);
+      landscapeTimerRef.current = setTimeout(() => {
+        if (!isRotating) setShowLandscapeUI(false);
+      }, 3000);
+    } else {
+      setShowLandscapeUI(true);
+    }
+
+    return () => clearTimeout(landscapeTimerRef.current);
+  }, [isLandscape, isRotating]);
+
+  /* Toast utility */
+  const showToast = useCallback((msg) => {
+    setToastMessage(msg);
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2200);
+  }, []);
+
+  /* Safe URI builder */
+  const getValidUri = (path) => {
+    if (!path) return null;
+
+    const cleaned = path.replace(/^file:\/\//, "");
+
+    if (path.startsWith("http")) return path;
+
+    return "file://" + cleaned;
+  };
+
+  /* Download handler */
+  const attachmentDownload = useCallback(async () => {
+    try {
+      const path = activeObject?.original_file_path;
+      if (!path) return showToast("No file to download");
+
+      const uri = getValidUri(path);
+      if (!uri) return showToast("Invalid file path");
+
+      const ext = uri.split(".").pop();
+      const name =
+        activeObject.attachment_name || `file_${Date.now()}.${ext}`;
+
+      const basePath =
+        Platform.OS === "android"
+          ? `${RNFS.ExternalStorageDirectoryPath}/Download`
+          : RNFS.DocumentDirectoryPath;
+
+      await RNFS.mkdir(basePath).catch(() => { });
+      let finalPath = `${basePath}/${name}`;
+      let n = 1;
+
+      while (await RNFS.exists(finalPath)) {
+        finalPath = `${basePath}/${name.replace(/\.[^/.]+$/, "")}(${n}).${ext}`;
+        n++;
+      }
+
+      const fileData = await RNFS.readFile(uri, "base64");
+      await RNFS.writeFile(finalPath, fileData, "base64");
+
+      if (Platform.OS === "android") {
+        NativeModules.MediaScannerConnection?.scanFile(finalPath);
+      }
+      showToast("File saved");
+    } catch (err) {
+      showToast(err?.message || "Error saving file");
+    }
+  }, [activeObject]);
+
+  const shouldPagerScroll = !isRotating;
+
+  /* Footer Component */
+  const Footer = (
+    <FooterSection
+      activeObject={activeObject}
+      userName={userName}
+      formatedDate={(d) => d}
+      referenceTypeName={referenceTypeName}
+      referenceTypeObj={referenceTypeObj}
+      navigation={navigation}
+      onClose={ImageModal}
+      screenName={screenName}
+    />
+  );
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.white }}>
+      <GestureHandlerRootView style={styles.pageContainer(isLandscape)}>
+        {/* HEADER */}
+        <RenderModalHeaderFooter
+          onBack={ImageModal}
+          onClose={ImageModal}
+          onDelete={() => HandleAttachmentDeleteModal(activeObject)}
+          workOrderAttachments={workOrderAttachments?.length}
+          onDownload={attachmentDownload}
+        />
+
+        {/* INDEX */}
+        {!isLandscape && (
+          <View style={styles.indexWrapper}>
+            <Text style={styles.indexText}>
+              {`${currentIndex + 1} / ${workOrderAttachments?.length}`}
+            </Text>
+          </View>
+        )}
+
+        {/* PAGER */}
+        <PagerView
+          ref={pagerRef}
+          style={{ flex: 1 }}
+          initialPage={currentIndex}
+          scrollEnabled={shouldPagerScroll}
+          onPageSelected={(e) => {
+            if (isRotating) return;
+            const pos = e.nativeEvent.position;
+            if (pos !== currentIndex) {
+              setCurrentIndex(pos);
+              handleImageIndex(pos);
+            }
+          }}
+        >
+          {workOrderAttachments?.map((item, i) => {
+            const uri = getValidUri(item?.original_file_path);
+
+            if (!uri) {
+              return (
+                <View
+                  key={i}
+                  style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+                >
+                  <Text style={{ color: "red" }}>Invalid image path</Text>
+                </View>
+              );
+            }
+
+            return (
+              <View key={i.toString()} style={{ flex: 1 }}>
+                {isImage(item.file_type) ? (
+                  <Pressable
+                    onPress={() => {
+                      if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri });
+                    }}
+                    style={styles.zoomableContainer}
+                  >
+                    <Image
+                      source={{ uri }}
+                      style={styles.fullImage}
+                      resizeMode="contain"
+                    />
+                  </Pressable>
+                ) : (
+                  <VideoComponent
+                    activeObject={item}
+                    isActive={Index === i}
+                  />
+                )}
+              </View>
+            );
+          })}
+        </PagerView>
+
+        {/* FOOTER */}
+        {!isLandscape && Footer}
+
+        {isLandscape && !isRotating && showLandscapeUI && (
+          <View style={styles.overlayBottom}>{Footer}</View>
+        )}
+
+        {/* DELETE MODAL */}
+        {deleteModal && (
+          <AttachmentDeleteModal
+            AttachmentCloseModal={AttachmentCloseModal}
+            deleteModal={deleteModal}
+            attachmentItem={attachmentItem}
+            deleteAttachment={deleteAttachment}
+            TotalAttachmentsFilter={props.route.params.TotalAttachmentsFilter}
+          />
+        )}
+
+        {/* TOAST */}
+        <Toast visible={toastVisible} message={toastMessage} />
+      </GestureHandlerRootView>
+    </SafeAreaView>
+  );
+});
+
+const styles = StyleSheet.create({
+  pageContainer: (isLandscape) => ({
+    flex: 1,
+    backgroundColor: Colors.white,
+    marginTop: Platform.OS === "ios" ? (isLandscape ? 8 : 10) : 0
+  }),
+
+  fullImage: {
+    width: "100%",
+    height: "100%"
+  },
+
+  zoomableContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center"
+  },
+
+  indexWrapper: {
+    alignItems: "center",
+    padding: 10
+  },
+
+  indexText: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    backgroundColor: "#0008",
+    color: "white",
+    borderRadius: 6,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 14
+  },
+
+  overlayBottom: {
+    position: "absolute",
+    bottom: 10,
+    left: 0,
+    right: 0,
+    zIndex: 10
+  }
+});
+
+export default WoListImageScreen;

@@ -25,7 +25,7 @@ import {
 import Colors from '../../utils/Colors';
 import { getWorkorderAttachments } from '../../services/WorkOrderService';
 import { LibraryCategories } from '../../utils/Values';
-import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import {
   DocumentPickerTabs,
   Mediacenter_values,
@@ -111,7 +111,10 @@ const getMemoryInfo = React.useCallback(async () => {
   try {
     const user_id = await getUserFromStorageAsync(Strings.USER_ID);
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    const today = new Date().toISOString().substring(0, 10);
+
+    setLoading(true);
+
     db.transaction(tx => {
       tx.executeSql(
         `
@@ -120,38 +123,46 @@ const getMemoryInfo = React.useCallback(async () => {
         WHERE user_id = ?
           AND sponsor_id = ?
           AND view_type = ?
-          AND DATE(modified_date) = ?
-        ORDER BY modified_date DESC
+          AND SUBSTR(modified_date, 1, 10) = ?
+        ORDER BY recent_view_id DESC
         LIMIT 5
         `,
         [
           String(MathTruncHandler(user_id)),
           loggedInSponsor,
           10,
-          today
+          today,
         ],
         async (_, results) => {
           try {
-            setLoading(true);
-            let memoryNoteData = [];
+            const memoryNoteData = [];
+
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
+
+
+            if (memoryNoteData.length === 0) {
+              setmemoryBoardNote([]);
+              return;
+            }
+
             const res = await fetchSingeResultSet(memoryNoteData);
             setmemoryBoardNote(res);
-            setLoading(false);
-          } catch (innerErr) {
-            console.error('Error inside SQL success callback:', innerErr);
+          } catch (err) {
+            console.error('SQL success callback error:', err);
+          } finally {
             setLoading(false);
           }
         },
         (_, error) => {
-          console.error('SQL Execution error:', error);
+          console.error('SQL execution error:', error);
+          setLoading(false);
         }
       );
     });
-  } catch (outerErr) {
-    console.error('Error in getMemoryInfo:', outerErr);
+  } catch (err) {
+    console.error('getMemoryInfo error:', err);
     setLoading(false);
   }
 }, []);

@@ -40,8 +40,8 @@ const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
 import AddIcon from '../../assets/Images/plus.svg';
 
-import AllWoIcon from '../../assets/Images/bookOutline.svg';
-import OpenWoIcon from '../../assets/Images/Manuals.svg';
+import AllWoIcon from '../../assets/Images/Notebook.svg';
+import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
 
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
@@ -91,7 +91,10 @@ const Header = ({
   const [isFilterLoading, setIsFilterLoading] = useState(false);
 
   useEffect(() => {
-    
+    if (isFocused){
+      setIsFilterLoading(false);
+      setFilterOpen(true)
+    }
     setDetails(data);
   }, [isFocused, data]);
 
@@ -278,9 +281,9 @@ const Header = ({
             {isFilterLoading ? (
               <ActivityIndicator size={SMALL} color={Colors.blue7} />
             ) : filterOpen ? (
-              <AllWoIcon width={24} height={24} />
+              <AllWoIcon width={26} height={26} />
             ) : (
-              <OpenWoIcon width={24} height={24} />
+              <OpenWoIcon width={22} height={22} />
             )}
           </Pressable>
 

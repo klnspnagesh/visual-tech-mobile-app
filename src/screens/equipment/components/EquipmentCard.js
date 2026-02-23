@@ -8,6 +8,7 @@ import {
   Dimensions,
   Pressable,
   Linking,
+  Alert,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
@@ -44,7 +45,7 @@ import {
   equipmentDelete,
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
-import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
@@ -374,7 +375,7 @@ const [showDots, setShowDots] = useState(false);
     setEqpDeleteItem(delitem);
   };
   const warningBeforeDelete = async () => {
-   if(deleteProp === equipmentDeleteProp?.workorder){
+   if(deleteProp !== equipmentDeleteProp?.workflow){
     const item = await getWoWfIdsByEquipmentId(
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
@@ -401,10 +402,35 @@ const [showDots, setShowDots] = useState(false);
     HandleEquipdelete();
    }
   };
+
+  const handleWorkflowEquipmentDelete = async ({
+    woWfIds,
+    eqpDeleteItem,
+    route,
+    setWorkOrderList,
+  }) => {
+    const equipmentId = eqpDeleteItem?.equipment_id;
+    const workOrderId =
+      eqpDeleteItem?.work_order_id || route?.params?.sono;
+
+    const ids = woWfIds?.ids?.length
+      ? woWfIds.ids
+      : [null];
+
+    for (const wowfId of ids) {
+      await deleteWorkflowEquipFun(
+        equipmentId,
+        wowfId,
+        setWorkOrderList,
+        workOrderId
+      );
+    }
+  };
+
   const HandleEquipdelete = async () => {
     try {
       setEquipDeleteProgress(true);
-     if(deleteProp === equipmentDeleteProp?.workorder){
+     if(deleteProp !== equipmentDeleteProp?.workflow){
       const uuidNo = await generateUuidGlobal();
       const ids = await getAttachmentsEquipment(
         MathTruncHandler(eqpDeleteItem?.equipment_id),
@@ -428,8 +454,9 @@ const [showDots, setShowDots] = useState(false);
         }
       }
      }
-     const wowfId = deleteProp === equipmentDeleteProp?.workorder ? 0 : MathTruncHandler(workorderworkflowid)
-      await equipmentDelete(
+     const wowfId = deleteProp !== equipmentDeleteProp?.workflow ? 0 : MathTruncHandler(workorderworkflowid)
+     //API CALL
+      equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
         wowfId,
@@ -439,29 +466,40 @@ const [showDots, setShowDots] = useState(false);
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
-      await deleteEquipmentByIdLocal(
-        String(eqpDeleteItem?.equipment_id),
-        wowfId,
-        deleteProp !== equipmentDeleteProp?.workorder ? [workorderworkflowid] : woWfIds?.ids,
-        woId || route?.params?.sono,
-        route?.params?.custNo || route?.params?.custItem,
-      );
-      if (deleteProp !== equipmentDeleteProp?.workorder) {
-        equipmentUpdate(
+      // Local STATE UPDATE
+      if (deleteProp === equipmentDeleteProp?.workflow) {
+        await equipmentUpdate(
           String(eqpDeleteItem?.equipment_id),
           wowfId,
           workflowSteps
         );
+      } else if (deleteProp === equipmentDeleteProp?.equipment) { 
+        equipmentUpdate(
+          String(eqpDeleteItem?.equipment_id),
+          wowfId,
+        );
+        await handleWorkflowEquipmentDelete({
+          woWfIds,
+          eqpDeleteItem,
+          route,
+          setWorkOrderList,
+        });
       } else {
-        for (const wowfId of woWfIds?.ids) {
-          await deleteWorkflowEquipFun(
-            eqpDeleteItem?.equipment_id,
-            wowfId,
-            setWorkOrderList,
-            eqpDeleteItem?.work_order_id || route?.params?.sono
-          );
-        }
+        await handleWorkflowEquipmentDelete({
+          woWfIds,
+          eqpDeleteItem,
+          route,
+          setWorkOrderList,
+        });
       }
+      // DB DELETE
+      await deleteEquipmentByIdLocal(
+        String(eqpDeleteItem?.equipment_id),
+        wowfId,
+        deleteProp === equipmentDeleteProp?.workflow ? [workorderworkflowid] : woWfIds?.ids,
+        woId || route?.params?.sono,
+        route?.params?.custNo || route?.params?.custItem,
+      );
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
       );
@@ -482,10 +520,21 @@ const [showDots, setShowDots] = useState(false);
       showPdfFun(it);
       AttachmentCloseModal()
     } else {
-      seteqptImageModalVisible(true);
-      setImageindex(index);
-      setSelectedEqpImage(it);
-      setGalleryAttachments(galleryAttachments);
+        navigation.navigate("WoListImageScreen", {
+        activeObject:it,
+        workOrderAttachments: galleryAttachments,
+        Index: index,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
     }
   };
   const handleImageIndex = activeIndex => {

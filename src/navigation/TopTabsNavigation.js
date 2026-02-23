@@ -87,9 +87,9 @@ const TopTabsNavigation = ({ route, navigation }) => {
       params?.woObject?.Technician?.reference_type ===
       notesTagsTypes.unapplied_time
     );
-    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono, params?.assignmentId || params?.woObject?.assignmentId);
-    if(dbLabourTimeSheet.length === 0 && isLunchTaskLocal){
-     setLunchLabourStatus(BACKEND_TO_UI[params?.jobStatus?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || '');
+    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono || params?.interfacenumber, params?.assignmentId || params?.woObject?.assignmentId);
+    if( isLunchTaskLocal){
+     setLunchLabourStatus(BACKEND_TO_UI[dbLabourTimeSheet[0]?.status || params?.woObject?.status?.toUpperCase()] || '');
     } else{
       setLabourStatus({
       currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open',

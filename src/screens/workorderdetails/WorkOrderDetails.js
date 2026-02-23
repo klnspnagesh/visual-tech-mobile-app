@@ -1104,20 +1104,19 @@ const CONTACT_SIZE = { avatar: 30 };
 
                     <View style={WoDetailsStyles.servicedatenewView}>
 
-
-                        <Pressable
-                         onPress={navigateToTimeSheet}
-                        // disabled={!mapUrl}
-                        // hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
-                      >
-                        <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                          <TimeLogIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{ color: iconColor }}
-                          />
-                        </View>
-                      </Pressable>
+                        {subscribedPackages?.hasVisualTechLabor && (
+                          <Pressable
+                            onPress={navigateToTimeSheet}
+                          >
+                            <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                              <TimeLogIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                                style={{ color: iconColor }}
+                              />
+                            </View>
+                          </Pressable>
+                        )}
                       <Pressable
                         onPress={mapUrlHandler}
                         disabled={!mapUrl}

@@ -70,7 +70,7 @@ import {
 } from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import ListIcon from '../../assets/Images/list.svg';
@@ -111,7 +111,8 @@ const EquipementUI = ({
   setCameraVisible,
   openGallery,
   setShowGalleryModal,
-  registerScrollToTop
+  registerScrollToTop,
+  navigation
 }) => {
   const { eqptScanLoader, eqptScanLoading } = useTabData();
   const ContextData = WorkOrderUseContext();
@@ -1276,9 +1277,25 @@ if (aiWarrantyDate) {
     if (attachment?.file_type?.startsWith('application/')) {
       showPdfFun(attachment);
     } else {
-      setImageModalVisible(true);
-      setImageindex(fullIndex);
-      SetWoImage(attachment);
+  navigation.navigate("WoListImageScreen", {
+        activeObject: attachment,
+        workOrderAttachments: galleryAttachments,
+        Index: fullIndex,                       // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        // deleteAttachment: removeAttachment,
+         TotalAttachmentsFilter:{TotalAttachmentsFilter} , 
+         screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
+
+
+      // setImageModalVisible(true);
+      // setImageindex(fullIndex);
+      // SetWoImage(attachment);
 
     }
   };

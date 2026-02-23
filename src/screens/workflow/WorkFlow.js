@@ -156,7 +156,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
  <KeyboardAvoidingView
   style={{flex:1}}
   behavior={"padding"}
-  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 120 : 140}
+  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 120 : 130}
 >
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -181,7 +181,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           handleWoStatusFun={handleWoStatusFun}
           assignmentId={assignmentId}
         />
-    <KeyboardDoneOverlay />
+    <KeyboardDoneOverlay/>
     </KeyboardAvoidingView>
   );
 };
@@ -389,42 +389,21 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       assignmentId: assignmentId,
     }), [route?.params]);
 
-    const SectionRenderHeader = React.memo(function SectionRenderHeader({
-      section,
-      workflowHeaderRouteParams,
-      sono,
-      navigation,
-      assignmentId,
-    }) {
-      // const currentLabourStatus = useLabourStore(
-      //   s => s.labourStatus?.currentLabourStatus
-      // );
-      // const isWfStarted = useLabourStore(
-      //   s => s.labourStatus?.isWfStarted
-      // );
-
+    const SectionRenderHeader = useCallback(({ section }) => {
       return (
-        <View
-          key={section?.wf?.work_order_workflow_id}
-          // pointerEvents={isWfStarted == 0 ? Status.NONE : Status.AUTO}
-        >
+        <View key={section?.wf?.work_order_workflow_id}>
           <SectionHeaderItems
             sectionWfId={section?.wf?.work_order_workflow_id}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
             sono={sono}
             navigation={navigation}
-            assignmentId={assignmentId}
+            assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
           />
-{/* 
-          {currentLabourStatus == 'Open' && (
-            <Pressable
-              style={StyleSheet.absoluteFill}
-              onPress={() => Alert.alert('kmvkvv')}
-            />
-          )} */}
         </View>
-      );
-    });
+      )
+    }, []);
+
+    
     const keyExtractor = useCallback(
       (item) => item?.id?.toString() || Math.random().toString(),
       []
@@ -479,15 +458,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           // contentContainerStyle={{ paddingBottom: height }}
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
-            renderSectionHeader={({ section }) => (
-              <SectionRenderHeader
-                section={section}
-                workflowHeaderRouteParams={workflowHeaderRouteParams}
-                sono={sono}
-                navigation={navigation}
-                assignmentId={assignmentId}
-              />
-            )}
+            renderSectionHeader={SectionRenderHeader}
             renderItem={({ item }) => <SectionRenderItems item={item} />}
             initialNumToRender={8}
             maxToRenderPerBatch={4}

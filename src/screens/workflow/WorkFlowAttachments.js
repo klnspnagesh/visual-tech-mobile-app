@@ -15,7 +15,7 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
@@ -156,7 +156,26 @@ if (imagesPerRow < 1) imagesPerRow = 1;
     }
     SetWoImage(it);
     setImageindex(index);
-    showwoListModal ? showWoListFun(true) : setShowWoListModal(true);
+      navigation.navigate("WoListImageScreen", {
+        activeObject: it,
+        workOrderAttachments: galleryAttachments?.data,
+        Index: index,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: deleteAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+        specificStepItem: attachmentItem.reference_id,
+        customerNum: { CustNo },
+        handleImage: { isWfModalOpen },
+        ImageModal: { closeModal }
+      });
+
+    // showwoListModal ? showWoListFun(true) : setShowWoListModal(true);
   };
 
   const closeModal = () => {
