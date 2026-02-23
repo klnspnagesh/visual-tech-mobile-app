@@ -408,7 +408,6 @@ const closeSyncErrorModal = () => {
                     />}   
                 </Pressable>
               }
-              {console.log(isOfflineSyncing,'isOfflineSyncing')}
               {(isOfflineSyncing || getIsWriting) && (
   <View>
     <ActivityIndicator size={SMALL} />

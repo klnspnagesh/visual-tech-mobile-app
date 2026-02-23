@@ -514,23 +514,24 @@ export const uploadTransactions = async (
           fetchOptions,
         } = await buildPayload(transaction, token);
         console.log('Processing:2', transaction.transaction_id);
-        const isValid = await validateTransaction(transaction, transType);
+        
         console.log('Processing:3', transaction.transaction_id);
-        if (!isValid) {
-          continue; // Skip safely
-        }
-        console.log('Processing:4', transaction.transaction_id);
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
         );
-        console.log('Processing:5', response, transaction.transaction_id);
+        console.log('Processing:4', response, transaction.transaction_id);
         if (!response.ok) {
           throw new Error(
             `API failed for ${transaction.transaction_id}`,
           );
         }
-
+        const isValid = await validateTransaction(transaction, transType);
+        console.log(isValid,'u4egfujbefugeuje')
+        // if (!isValid) {
+        //   continue; // Skip safely
+        // }
+console.log('Processing:5', transaction.transaction_id);
         const result = await response.json();
         console.log('Processing:6', result, transaction.transaction_id);
         try{
@@ -836,129 +837,129 @@ const validateTransaction = async (transaction, transType) => {
   /* ===============================
      DELETE ATTACHMENT CHECK
   ================================ */
-  if (transaction.table_name === tableName?.TYPE_DELETE_ATTACHMENT) {
-    const isAttachmentPresent = await checkAttachmentInLocalDb(
-      clientId,
-      indexId,
-    );
-console.log(isAttachmentPresent,'isAttachmentPresent')
-    if (!isAttachmentPresent) {
-      GconsoleLog(
-        `Attachment with ID ${clientId} not present locally.`,
-      );
-      return false;
-    }
-  }
+//   if (transaction.table_name === tableName?.TYPE_DELETE_ATTACHMENT) {
+//     const isAttachmentPresent = await checkAttachmentInLocalDb(
+//       clientId,
+//       indexId,
+//     );
+// console.log(isAttachmentPresent,'isAttachmentPresent')
+//     if (!isAttachmentPresent) {
+//       GconsoleLog(
+//         `Attachment with ID ${clientId} not present locally.`,
+//       );
+//       return false;
+//     }
+//   }
 
   /* ===============================
      DELETE EQUIPMENT CHECK
   ================================ */
-  if (transaction.table_name === tableName?.TYPE_DELETE_EQUIPMENT) {
-    const isEquipmentPresent = await checkEquipmentInLocalDb(
-      clientId,
-      indexId,
-    );
+  // if (transaction.table_name === tableName?.TYPE_DELETE_EQUIPMENT) {
+  //   const isEquipmentPresent = await checkEquipmentInLocalDb(
+  //     clientId,
+  //     indexId,
+  //   );
 
-    if (!isEquipmentPresent) {
-      GconsoleLog(
-        `Equipment with ID ${clientId} not present locally.`,
-      );
-      return false;
-    }
-  }
+  //   if (!isEquipmentPresent) {
+  //     GconsoleLog(
+  //       `Equipment with ID ${clientId} not present locally.`,
+  //     );
+  //     return false;
+  //   }
+  // }
 
   /* ===============================
      DELETE WORKFLOW CHECK
   ================================ */
-  if (transaction.table_name === tableName?.workorder_workflow_Delete) {
-    const isWorkFlowPresent = await checkWorkFlowDb(
-      clientId,
-      indexId,
-    );
+  // if (transaction.table_name === tableName?.workorder_workflow_Delete) {
+  //   const isWorkFlowPresent = await checkWorkFlowDb(
+  //     clientId,
+  //     indexId,
+  //   );
 
-    if (!isWorkFlowPresent) {
-      GconsoleLog(
-        `Workflow with ID ${clientId} not present locally.`,
-      );
-      return false;
-    }
-  }
+  //   if (!isWorkFlowPresent) {
+  //     GconsoleLog(
+  //       `Workflow with ID ${clientId} not present locally.`,
+  //     );
+  //     return false;
+  //   }
+  // }
 
   /* ===============================
      DELETE TAG CHECK
   ================================ */
-  if (transaction.table_name === transactionType?.TYPE_DELETE_TAG) {
-    const isTagPresent = await checkTagDb(
-      clientId,
-      MathTruncHandler(indexId),
-    );
+  // if (transaction.table_name === transactionType?.TYPE_DELETE_TAG) {
+  //   const isTagPresent = await checkTagDb(
+  //     clientId,
+  //     MathTruncHandler(indexId),
+  //   );
 
-    if (!isTagPresent) {
-      GconsoleLog(
-        `Tag with ID ${clientId} not present locally.`,
-      );
-      return false;
-    }
-  }
+  //   if (!isTagPresent) {
+  //     GconsoleLog(
+  //       `Tag with ID ${clientId} not present locally.`,
+  //     );
+  //     return false;
+  //   }
+  // }
 
   /* ===============================
      DELETE NOTES CHECK
   ================================ */
-  if (transType === transactionType?.TYPE_DELETE_NOTES) {
-    const isNotePresent = await checkNotesDb(
-      clientId,
-      MathTruncHandler(indexId),
-    );
+  // if (transType === transactionType?.TYPE_DELETE_NOTES) {
+  //   const isNotePresent = await checkNotesDb(
+  //     clientId,
+  //     MathTruncHandler(indexId),
+  //   );
 
-    if (!isNotePresent) {
-      GconsoleLog(
-        `Note with ID ${clientId} not present locally.`,
-      );
-      return false;
-    }
-  }
+  //   if (!isNotePresent) {
+  //     GconsoleLog(
+  //       `Note with ID ${clientId} not present locally.`,
+  //     );
+  //     return false;
+  //   }
+  // }
 
   /* ===============================
      DELETE MEMORY BOARD CHECK
   ================================ */
-  if (transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE) {
-    const isRecentPresent = await checkRecentViewDb(
-      clientId,
-      MathTruncHandler(indexId),
-    );
+  // if (transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE) {
+  //   const isRecentPresent = await checkRecentViewDb(
+  //     clientId,
+  //     MathTruncHandler(indexId),
+  //   );
 
-    if (!isRecentPresent) {
-      GconsoleLog(
-        `Memory board note ${clientId} not present locally.`,
-      );
-      return false;
-    }
-  }
+  //   if (!isRecentPresent) {
+  //     GconsoleLog(
+  //       `Memory board note ${clientId} not present locally.`,
+  //     );
+  //     return false;
+  //   }
+  // }
 
   /* ===============================
      WORKORDER EQUIPMENT CHECK
   ================================ */
-  if (
-    transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
-    transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT
-  ) {
-    const jsonData = transaction.transaction_data
-      ? JSON.parse(transaction.transaction_data)
-      : null;
+  // if (
+  //   transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
+  //   transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT
+  // ) {
+  //   const jsonData = transaction.transaction_data
+  //     ? JSON.parse(transaction.transaction_data)
+  //     : null;
 
-    const isWorkOrderEquipPresent = await checkWorkOrderEquipment(
-      clientId,
-      indexId,
-      jsonData?.equipments?.[0],
-    );
+  //   const isWorkOrderEquipPresent = await checkWorkOrderEquipment(
+  //     clientId,
+  //     indexId,
+  //     jsonData?.equipments?.[0],
+  //   );
 
-    if (!isWorkOrderEquipPresent) {
-      GconsoleLog(
-        `WorkOrder Equipment ${clientId} not present locally.`,
-      );
-      return false;
-    }
-  }
+  //   if (!isWorkOrderEquipPresent) {
+  //     GconsoleLog(
+  //       `WorkOrder Equipment ${clientId} not present locally.`,
+  //     );
+  //     return false;
+  //   }
+  // }
 
   /* ===============================
      EMPTY TRANSACTION CHECK
