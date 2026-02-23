@@ -76,7 +76,7 @@ const Header = ({
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const {iconStatus, handleIconStatusHide} = UseAppContext();
-  const isOfflineSyncing = useAuthStore.getState().isOfflineSyncing
+  const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
   const [isSyncing, setIsSyncing] = useState(false);

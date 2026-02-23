@@ -254,7 +254,7 @@ export const getPdfmapping_fields = async (
       ]),
       getAll(
         'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-        [Number(workorderId) ? Number(workorderId) : 0, MathTruncStringHandler(workorder_workflow_id) ? MathTruncStringHandler(workorder_workflow_id) : 0],
+        [MathTruncStringHandler(workorderId) ? MathTruncStringHandler(workorderId) : 0, MathTruncStringHandler(workorder_workflow_id) ? MathTruncStringHandler(workorder_workflow_id) : 0],
       ),
       getOne('SELECT * FROM workflow_step WHERE workflow_step_id = ?', [
         step ? step : 0,
@@ -311,7 +311,7 @@ console.log(workOrder,
       getOne('SELECT * FROM division WHERE division_id = ?', [
         division_id,
       ]),
-      getAll('SELECT * FROM note WHERE work_order_id = ?', [Number(workorderId) ? Number(workorderId) : 0]),
+      getAll('SELECT * FROM note WHERE work_order_id = ?', [MathTruncStringHandler(workorderId) ? MathTruncStringHandler(workorderId) : 0]),
     ]);
 
     const manufacturerData = equipmentData
