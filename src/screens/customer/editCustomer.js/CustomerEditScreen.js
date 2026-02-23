@@ -727,7 +727,7 @@ const fetchFormattedPhone = async (contactList) => {
 
       for (const pref of customerPreferences) {
         if (pref?.additional) {
-          additionalFields.push({pref});
+          additionalFields.push(pref);
         } else {
           originalFields.push(pref);
         }

@@ -59,7 +59,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
-import EquipPieIcon from '../../../assets/Images/pie_chart_fill.svg'
+import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
