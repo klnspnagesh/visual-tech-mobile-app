@@ -274,18 +274,21 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
        if (uiStatus === 'Lunch') {
-        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        const workflowsById = useWorkflowDataStore.getState().workflowsById;
+        const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
+        onGoToWorkflow?.();
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, areAllWfComplete ? 'LUNCHCOMPLETE' : apiStatus);
         return;
       }
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
         return doStatusChange({
-          workorder_id: sono,
-          laborstatus: 'suspend',
+          workorder_id: Number(sono),
+          laborstatus: 'Suspend',
           starttime: rounded,
           stoptime: null,
-          reference_id: sono,
+          reference_id: Number(sono),
           reference_type: notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
@@ -295,11 +298,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       // Undo Travel → special laborstatus
       if (uiStatus === 'Undo Travel') {
         return doStatusChange({
-          workorder_id: sono,
+          workorder_id: Number(sono),
           laborstatus: 'UndoTravel',
           starttime: rounded,
           stoptime: null,
-          reference_id: sono,
+          reference_id: Number(sono),
           reference_type: notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
