@@ -271,7 +271,6 @@ const CreateContactModal = ({
 
   useEffect(() => {
     if (editData !== undefined && Object?.keys(editData).length > 0) {
-      console.log(editData,'editDataeditData')
       setFirstName(editData.first_name ?? '');
       setLastName(editData.last_name ?? '');
       setEmail(editData.email ?? '');
@@ -324,7 +323,6 @@ const CreateContactModal = ({
       work_order_id: 0,
       customer_interface_number: String(custDetails?.interface_number),
     };
-    console.log(custdata,'aksdljflksdajflksdjf')
     const network = await InternetConnectionCheck();
     const Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
@@ -735,7 +733,6 @@ const handleFirstNameChange = text => {
       .replace(/[^A-Za-z ]/g, '')
       .replace(/^\s+/, '')
   );
-  console.log(text,'asfkjasdlkgjsdflkjg')
   handleFirstName(filteredText);
 };
 
@@ -745,7 +742,6 @@ const handleLastNameChange = text => {
       .replace(/[^A-Za-z ]/g, '')
       .replace(/^\s+/, '')
   );
-  console.log(text,'asfkjasdlkgjsdflkjg23423')
   handleLastName(filteredText);
 };
 
