@@ -371,7 +371,7 @@ minHeight:Platform.OS === 'ios' && 40,
     letterSpacing: 0.5,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center',
-    paddingVertical: Platform.OS === 'ios' && 6,
+    paddingVertical:10,
     minHeight:40
   }),
 
