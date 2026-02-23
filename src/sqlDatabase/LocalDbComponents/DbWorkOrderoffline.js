@@ -527,7 +527,7 @@ SELECT
   r.scheduled_time,
   r.technician_code,
   r.reference_type,
-  NULL AS interface_number
+  r.interface_number              -- ✅ instead of NULL
 FROM ranked r
 JOIN work_order wo
   ON wo.work_order_id = r.work_order_id
@@ -639,7 +639,7 @@ SELECT
   r.scheduled_time,
   r.technician_code,
   r.reference_type,
-  NULL AS interface_number
+  r.interface_number              -- ✅ instead of NULL
 FROM ranked r
 JOIN work_order wo
   ON wo.work_order_id = r.work_order_id

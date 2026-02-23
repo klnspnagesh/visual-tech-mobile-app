@@ -441,7 +441,7 @@ const formattedDateHandler = async() => {
       const operation = Array.isArray(entry) ? entry[0]?.operation : entry?.operation;
       const obj = Array.isArray(entry) ? entry[0]?.objects?.[0] : entry?.objects?.[0];
       const needsFetch =
-        table === 'work_order' ||
+        table === 'work_order' || table === 'assignment' ||
         (table === 'work_order_workflow' && operation === 'INSERT') ||
         table === 'work_order_equipment' ||
         (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
