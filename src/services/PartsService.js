@@ -151,7 +151,7 @@ const {          // default to empty string if undefined
 
 
 
-export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type }) => {
+export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type, line_item_id }) => {
   try {
 
     const token = await getUserFromStorageAsync(TOKEN);
@@ -159,7 +159,7 @@ export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type
 
     const url =
       `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +
-      `?itemNo=${itemNo}&wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}&whsCode=${whsCode}`;
+      `?itemNo=${itemNo}&wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}&whsCode=${whsCode}&line_item_id=${line_item_id}`;
 
     const response = await RNFetchBlob.config({ trusty: true }).fetch(
       APIMETHODS.DELETE,

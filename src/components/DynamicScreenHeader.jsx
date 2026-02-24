@@ -20,14 +20,14 @@ import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave }) => {
   const route = useRoute()
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter} = useTabData();
+  const { cartCounter, RegistrycartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter} = useTabData();
   const [loading, setLoading] = useState(false);
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
@@ -48,14 +48,14 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
   };
 
 
-  const totalPartsCount = Object.values(cartCounter || {}).reduce(
+  const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
   (acc, curr) => acc + curr?.count,
   0
 );
 
 
 const handleSerialPartdata = (partNumber, item) => {
-  console.log("value", "serialNo",item)
+  
   if(partsCostMethod.includes(item.costMethod)) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = [];
@@ -81,6 +81,7 @@ const handleSerialPartdata = (partNumber, item) => {
 }
 
  const handleSave = async () => {
+  if(disableSave) return;
    try {
      const hasChange = Object.values(cartCounter || {}).some(
        item => item?.isChange === true
@@ -104,6 +105,7 @@ const handleSerialPartdata = (partNumber, item) => {
         interface_number: route?.params?.interfacenumber
         ? String(route?.params?.interfacenumber)
         : "",
+        line_item_id: 0,
       };
       // ✅ Build array
       const payload = Object.entries(cartCounter)
@@ -114,8 +116,8 @@ const handleSerialPartdata = (partNumber, item) => {
         ...handleSerialPartdata(part_number, item),
         ...apiCommonData,
       }));
-    console.log(payload,cartCounter, "____________________________save data")
-    // return
+    
+    
     // ✅ Single API call with array
     if (payload.length > 0) {
       setLoading(true);
