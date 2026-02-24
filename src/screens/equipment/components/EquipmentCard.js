@@ -59,7 +59,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
-import EquipPieIcon from '../../../assets/Images/pie_chart_fill.svg'
+import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
@@ -73,6 +73,7 @@ import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import Environment from '../../../config/Environment';
 
 const EquipmentCard = ({ 
   item,
@@ -693,10 +694,9 @@ const handleEquipNav = () => {
 const goToEquipLink = async () => {
  const token = await getUserFromStorageAsync(TOKEN);
   const encoded = btoa(JSON.stringify(token));
-  const url = `https://thankful-field-07bf45b0f.4.azurestaticapps.net/#/EquipmentChart/${item?.equipment_id}/${item?.work_order_id}/${encoded}/2`;
+  const url = `${Environment.shareUrl}#/EquipmentChart/${item?.equipment_id}/${item?.work_order_id}/${encoded}/2`;
   try {
     const supported = await Linking.canOpenURL(url);
-
     if (supported) {
       await Linking.openURL(url);
     } else {
