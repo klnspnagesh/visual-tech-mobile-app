@@ -21,11 +21,12 @@ import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets/Images/parts_Outline.svg';
-import PartsList from '../Parts/PartsList';
+// import PartsList from '../Parts/PartsList';
 import SaveIcon from '../../assets/Images/save.svg';
+import CartList from '../Parts/CartList';
 
 const Registry = ({ navigation, route }) => {
-  const { cartCounter, partSerialChecksApiData,handleBulkDataCartCounter,setPartSerialChecksApiData } = useTabData()
+  const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData } = useTabData()
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -38,7 +39,8 @@ const Registry = ({ navigation, route }) => {
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [isRefresh, setIsRefresh] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
-  
+  const [disableSave, setDisableSave] = useState(false)
+
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
     setCartViewExpanded(shouldExpandAll);
@@ -93,17 +95,19 @@ const Registry = ({ navigation, route }) => {
 const prepopulateCart = (apiData) => {
   // Create an object with the required shape
   const bulkCart = apiData.reduce((acc, item) => {
-    acc[item.part_number] = {
+    acc[item.line_item_id] = {
       count: item.line_item_count || 0,
       description: item.description || "",
       // optional: other fields if needed
       isChange: false,
       costMethod: item.cost_method || '',
+      lineItemId: item.line_item_id,
+      part_number: item.part_number
     };
     return acc;
   }, {});
   // Dispatch a single action to update the reducer
-  handleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart})
+  RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart})
 };
 
 
@@ -129,12 +133,11 @@ const prepopulateCart = (apiData) => {
 
   const handleCartResponse = (response) => {
    if(response?.length > 0) {
-    console.log(response, "746743542356486", "____________")
         setProductData(response);
         prepopulateCart(response)
       } else {
         setProductData([]);
-        handleBulkDataCartCounter({type:"RESET_CART"})
+        RegistryHandleBulkDataCartCounter({type:"RESET_CART"})
       }
   }
 
@@ -147,7 +150,7 @@ const prepopulateCart = (apiData) => {
 
 
 
-  const totalPartsCount = Object.values(cartCounter || {}).reduce(
+  const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
     (acc, curr) => acc + curr?.count,
     0
   );
@@ -163,14 +166,14 @@ const prepopulateCart = (apiData) => {
   };
 
  const handleSave = async () => {
-
+  if(disableSave) return
   try {
     setSaveLoading(true)
-    const hasChange = Object.values(cartCounter || {}).some(
+    const hasChange = Object.values(RegistrycartCounter || {}).some(
       item => item?.isChange === true
     );
 
-    if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
+    if (Object.values(RegistrycartCounter || {}).length < 1 || !hasChange) {
       return;
     }
 
@@ -190,15 +193,18 @@ const prepopulateCart = (apiData) => {
         : "",
     };
     // ✅ Build array
-    const payload = Object.entries(cartCounter)
+    const payload = Object.entries(RegistrycartCounter)
       .filter(([_, item]) => item?.isChange)
-      .map(([part_number, item]) => ({
-        itemno: part_number,
+      .map(([line_item_id, item]) => ({
+        itemno: productData.find((val) => val.line_item_id === Number(line_item_id))?.part_number || '',
+        line_item_id: Number(line_item_id) || 0,
         description: item.description,
-        ...handleSerialPartdata(part_number, item),
+        ...handleSerialPartdata(line_item_id, item),
         ...apiCommonData,
       }));
     // ✅ Single API call with array
+    
+    // return
     if (payload.length > 0) {
      const response = await addPartToCartApi(payload);
      if(response?.length > 0){
@@ -213,12 +219,13 @@ const prepopulateCart = (apiData) => {
   }
 };
 
-const handleSerialPartdata = (partNumber, item) => {
+const handleSerialPartdata = (lineItemId, item) => {
   if(partsCostMethod.includes(item.costMethod)) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
 
-  Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
+  Object.entries(RegistrypartSerialChecksApiData?.[lineItemId]).forEach(([serialNo, value]) => {
+    
     const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost  };
     if (value) {
       checked_serialnumbers.push(entry);
@@ -226,9 +233,9 @@ const handleSerialPartdata = (partNumber, item) => {
       unchecked_serialnumbers.push(entry);
     }
   });
-   setPartSerialChecksApiData(prev => {
+   RegistrySetPartSerialChecksApiData(prev => {
     const updatedState = { ...prev };
-    delete updatedState[partNumber];
+    delete updatedState[lineItemId];
     return updatedState;
   });
   return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count};
@@ -247,6 +254,8 @@ const handleSerialPartdata = (partNumber, item) => {
     setIsRefresh(false);
   }
 };
+
+
   return (
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
       <Pressable style={styles.header}
@@ -274,12 +283,13 @@ const handleSerialPartdata = (partNumber, item) => {
         </View>
       </Pressable>
          
-        <PartsList
+        <CartList
         data={productData}
         setFilteredData={setProductData}
         screenName={"Registry"}
         onRefresh={onRefresh}
         isRefresh={isRefresh}
+        setDisableSave={setDisableSave}
         />
 
       

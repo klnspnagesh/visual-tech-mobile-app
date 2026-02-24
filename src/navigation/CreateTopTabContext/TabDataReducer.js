@@ -42,7 +42,9 @@ export const initialState = {
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
 eqptScanLoading:false,
 cartCounter:{},
-partSerialChecksApiData:{}
+partSerialChecksApiData:{},
+RegistrycartCounter:{},
+RegistrypartSerialChecksApiData:{}
 }
 
 
@@ -195,6 +197,70 @@ export const tabDataReducer = (state, action) => {
           ? action.payload(state.partSerialChecksApiData)
           : action.payload;
       return { ...state, partSerialChecksApiData: updatedData };
+    
+      // Registry Cases
+
+
+    case "REGISTRY_SET_CART_COUNTER": {
+      const { lineItemId, description, operation, quantity, isChange, costMethod } = action.payload;
+
+      // If part does not exist, create structure
+      const currentItem = state.RegistrycartCounter[lineItemId] || { count: 0, description };
+      const currentQty = currentItem.count;
+
+      let newQty = currentQty;
+
+      if (operation === "ADD") {
+        newQty = 1;
+      } else if (operation === "INC") {
+        newQty = currentQty + 1;
+      } else if (operation === "DEC") {
+        newQty = Math.max(0, currentQty - 1);
+      } else if (operation === "INPUT") {
+        newQty = Math.max(0, quantity);
+      } else if (operation === "REMOVE") {
+        const { [lineItemId]: _, ...rest } = state.RegistrycartCounter;
+        return { ...state, RegistrycartCounter: rest };
+      }
+
+      return {
+        ...state,
+        RegistrycartCounter: {
+          ...state.RegistrycartCounter,
+          [lineItemId]: {
+            count: newQty,
+            description: description ?? currentItem.description, // keep old if not provided
+            isChange: isChange ?? currentItem.isChange ?? false,
+            costMethod:costMethod ?? currentItem.costMethod,
+          },
+        },
+      };
+    }   
+    case "REGISTRY_SET_CART_COUNTER_BATCH":
+      if(action.payload?.type === "RESET_CART") {
+
+        return {
+          ...state,
+          RegistrycartCounter: {}
+        };
+      } 
+      else if(action.payload?.type === "BULK_DATA") {
+        return {
+          ...state,
+          RegistrycartCounter: {
+            ...state.RegistrycartCounter,
+            ...action.payload?.data
+          }
+        };
+      }
+      break;
+    
+    case "REGISTRY_SET_PART_SERIAL_CHECKS_API_DATA": 
+        const registryUpdatedData =
+        typeof action.payload === "function"
+          ? action.payload(state.RegistrypartSerialChecksApiData)
+          : action.payload;
+      return { ...state, RegistrypartSerialChecksApiData: registryUpdatedData };
     
 
     default:
