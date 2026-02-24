@@ -211,12 +211,12 @@ export const fetchIsStartedbyRefId = async(sono, assignmentId) => {
     });
 };
 
-export const fetchAssignmentStatusFromdb = async(sono) => {
+export const fetchAssignmentStatusFromdb = async(sono, assignmentId) => {
     return new Promise((resolve, reject) => {
         db.transaction((tx) => {
             tx.executeSql(
-                `SELECT status FROM assignment WHERE work_order_id = ?`,
-                [sono],
+                `SELECT status FROM assignment WHERE work_order_id = ? AND assignment_id = ?`,
+                [sono, assignmentId],
                 (_, results) => {
                     if (results.rows.length > 0) {
                         const dbStatus = results.rows.item(0)?.status;

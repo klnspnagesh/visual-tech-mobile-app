@@ -513,10 +513,10 @@ ref120 AS (
     1 AS rn
   FROM assignment a
   WHERE a.reference_type = 120
-    AND a.work_order_id = 0
+    AND CAST(a.work_order_id AS INTEGER) = 0
     AND a.technician_code = ?
     AND a.sponsor_id = ?
-    AND a.scheduled BETWEEN ? AND ?
+    AND date(a.scheduled) BETWEEN date(?) AND date(?)
 )
 
 SELECT
@@ -624,10 +624,10 @@ ref120 AS (
     1 AS rn
   FROM assignment a
   WHERE a.reference_type = 120
-    AND a.work_order_id = 0
+    AND CAST(a.work_order_id AS INTEGER) = 0
     AND a.technician_code = ?
     AND a.sponsor_id = ?
-    AND a.scheduled BETWEEN ? AND ?
+    AND date(a.scheduled) BETWEEN date(?) AND date(?)
     AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
 )
 
