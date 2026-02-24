@@ -99,8 +99,14 @@ export const shareFun = async item => {
   const enabledTraining =
     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
-  const woidAndAssign = encodeURIComponent(
-    `woid=${item?.id}&assign_id=${item?.assignmentId ? item?.assignmentId :item?.assignId}`);
+  const assignIdValue =
+  item?.assignment_id ??
+  item?.assignId ??
+  item?.assignmentId;
+
+const woidAndAssign = encodeURIComponent(
+  `woid=${item?.id}&assign_id=${assignIdValue}`
+);
 
   const message =
     Environment.shareUrl +

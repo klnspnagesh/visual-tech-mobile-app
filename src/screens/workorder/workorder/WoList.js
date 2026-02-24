@@ -290,24 +290,25 @@ const [showDots, setShowDots] = React.useState(false);
         secretKeyforPin,
       ).toString();
 
-      const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
-      const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
+    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+    const encodedUserNameSafe = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
 
       const enabledTraining =
      enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
-          const woidAndAssign = encodeURIComponent(
-  `woid=${item?.id}&assign_id=${item?.assignmentId}`
-);
 
-      const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
+    const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
+    const woidAndAssign = encodeURIComponent(`woid=${item?.id}&assign_id=${assignId}`);
 
-      http: setShareURL(Url);
-      setSharingModal(!sharingModal);
-    } catch (error) {}
-  };
+    const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
 
+    setShareURL(Url);
+    setSharingModal(!sharingModal);
+
+  } catch (error) {
+  }
+};
   const HandleAttachCount = count => {
     setAttachCount(count);
   };
