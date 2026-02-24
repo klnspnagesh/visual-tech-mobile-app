@@ -15,7 +15,7 @@ import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 
 
-const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) => {
+const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
@@ -51,10 +51,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
             : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method });
 
     const deleteApiCallHandler = async (item) => {
+        
         const delObj = {
             wono: route?.params.sono,
             itemNo: item.part_number,
             reference_id: route?.params.sono,
+            line_item_id: 0,
             reference_type: notesTagsTypes.work_order,
         };
 
@@ -133,7 +135,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     const serialCheck = (item, partNumber, isEnterTotalCost) => {
         setPartSerialChecksApiData(prev => {
 
-
             return updateSerialChange(prev, partNumber, item, isEnterTotalCost);
         });
 
@@ -164,33 +165,24 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
         const prevValue = partData?.[item?.serialNo]; // previous stored change
         const costObject = isEnterTotalCost ? { cost: Number(item?.cost) + Number(item?.old_edit_cost) } : {};
         // If serial already stored and user clicks → remove (revert)
-        if (prevValue !== undefined) {
-            const updatedPart = { ...partData };
-            delete updatedPart[item?.serialNo];
+        // if (prevValue !== undefined) {
+        //     const updatedPart = { ...partData };
+        //     delete updatedPart[item?.serialNo];
+            
+        //     // Remove partNumber if empty
+        //     if (Object.keys(updatedPart).length === 0) {
+        //         const updatedState = { ...prevState };
+        //         delete updatedState[partNumber];
+        
+        //         return updatedState;
+        //     }
+            
+        //     return {
+        //         ...prevState,
+        //         [partNumber]: updatedPart,
+        //     };
+        // }
 
-            // Remove partNumber if empty
-            if (Object.keys(updatedPart).length === 0) {
-                const updatedState = { ...prevState };
-                delete updatedState[partNumber];
-                return updatedState;
-            }
-
-            return {
-                ...prevState,
-                [partNumber]: updatedPart,
-            };
-        }
-        console.log({
-            ...prevState,
-            [partNumber]: {
-                ...partData,
-                [item?.serialNo]: {
-                    ...partData?.[item?.serialNo],
-                    checked: item?.matched,
-                    ...costObject
-                },
-            },
-        })
         // Add serial with its new value (opposite of initial item.checked)
         return {
             ...prevState,
@@ -263,28 +255,56 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
     }
 
    const handleEditCost = (cost, item, section) => {
-        const numericCost = Number(cost);
+        
         const totalCost = Number(item?.cost) + Number(item?.old_edit_cost)
         let errorMessage = "";
-        if(numericCost > totalCost) {
-            // Alert.alert("Error Cost", "Edit cost cannot be greater than total cost");
+        if(Number(cost) > totalCost) {
             errorMessage = "New edit cost must be less than or equal to total cost"
-        }
-        else if(numericCost < item?.edit_cost) {
-            // Alert.alert("Invalid Cost", "Edit cost cannot be lesser than previous edit cost");
-            errorMessage = "Edit cost cannot be lesser than prevoius edit cost";
-        }
-
-        // if (numericCost >= item?.edit_cost && numericCost <= item?.cost) {
-            // ✅ Valid — update state
+            setDisableSave(true)
             setPartSerialChecksApiData(prev => ({
                 ...prev,
                 [section?.part_number]: {
                     ...prev?.[section?.part_number],
                     [item?.serialNo]: {
                         ...prev?.[section?.part_number]?.[item?.serialNo],
-                        isChecked: numericCost > 0,
-                        cost: String(numericCost),
+                        
+                        cost: cost,
+                        errorMsg: errorMessage,
+                    }
+                }
+            }));
+            return
+        }
+        else if( Number(cost) < item?.edit_cost) {
+            
+            errorMessage = "Edit cost cannot be lesser than prevoius edit cost";
+            setDisableSave(true)
+            setPartSerialChecksApiData(prev => ({
+                ...prev,
+                [section?.part_number]: {
+                    ...prev?.[section?.part_number],
+                    [item?.serialNo]: {
+                        ...prev?.[section?.part_number]?.[item?.serialNo],
+                        
+                        cost: cost,
+                        errorMsg: errorMessage,
+                    }
+                }
+            }));
+            return
+        }
+
+        // if (numericCost >= item?.edit_cost && numericCost <= item?.cost) {
+            // ✅ Valid — update state
+            setDisableSave(false)
+            setPartSerialChecksApiData(prev => ({
+                ...prev,
+                [section?.part_number]: {
+                    ...prev?.[section?.part_number],
+                    [item?.serialNo]: {
+                        ...prev?.[section?.part_number]?.[item?.serialNo],
+                        isChecked: Number(cost) > 0,
+                        cost: cost,
                         errorMsg: errorMessage,
                     }
                 }
@@ -299,7 +319,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName }) 
                                 ...data,
                                 data: data.data.map(serialItem =>
                                     serialItem.serialNo === item.serialNo
-                                        ? { ...serialItem, matched: numericCost > 0 }
+                                        ? { ...serialItem, matched: Number(cost) > 0 }
                                         : serialItem
                                 )
                             }

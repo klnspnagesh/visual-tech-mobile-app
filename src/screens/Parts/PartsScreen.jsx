@@ -30,7 +30,7 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
-
+  const [disableSave, setDisableSave] = useState(false);
   
   
   const rotateAnim = useRef(new Animated.Value(0)).current;
@@ -56,11 +56,12 @@ const PartsScreen = ({ navigation, route }) => {
 
 
   const prepopulateCart = (apiData) => {
-    console.log(apiData, "apiData")
+    
     const bulkCart = apiData.reduce((acc, item) => {
       if(item?.line_item_count > 0) {
       acc[item.part_number] = {
-        count: item.line_item_count || 0,
+        // count: item.line_item_count || 0,
+        count: 0,
         description: item.description || '',
         isChange: false,
         costMethod: item.cost_method || '',
@@ -105,7 +106,7 @@ const PartsScreen = ({ navigation, route }) => {
 
   const handleCartResponse = (res) => {
     if (res?.length > 0) {
-      console.log(res, "data_______________________")
+      
       setFilteredData(res);
       prepopulateCart(res);
 
@@ -149,6 +150,7 @@ const searchFilterFunction = useCallback((text) => {
         navigation={navigation}
         headerTitle={'Parts Catalog'}
         onBarcodeScanned={handleBarcodeScanned}
+        disableSave={disableSave}
       />
       <View style={styles.searchView}>
         <Search
@@ -180,6 +182,7 @@ const searchFilterFunction = useCallback((text) => {
         data={filteredData}
         setFilteredData={setFilteredData}
         screenName={"screenName"}
+        setDisableSave={setDisableSave}
         
         />
       )}
