@@ -2604,6 +2604,7 @@ const personIcon = () => {
         multiline={multiline}
         keyboardType={keyboardType}
         isDisabled={isDisabled}
+        maxLength={100}
       />
     );
 

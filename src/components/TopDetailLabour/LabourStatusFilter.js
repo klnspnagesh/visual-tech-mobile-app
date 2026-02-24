@@ -189,7 +189,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           return res;
         } catch (error) {
           console.error('Error in status change:', error);
-         } finally {
+        } finally {
           setLoadingStatus('');
         }
       };
@@ -229,38 +229,42 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
-
           const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
-          const navWoData = await fetchDetails(
-            closestOpenAssignment?.technician_code,
-            closestOpenAssignment?.work_order_id,
-            closestOpenAssignment?.customer_id,
-            [],
-            closestOpenAssignment?.status || '',
-            closestOpenAssignment?.assignment_id,
-            closestOpenAssignment
-          );
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-              sono: navWoData?.id,
-              interfacenumber: navWoData?.interfacenumber,
-              custNo: navWoData?.Customer?.id,
-              customerName: navWoData?.Customer?.name,
-              customerDesc: navWoData?.Customer?.description
-                ? navWoData?.Customer?.description
-                : '',
-              jobStatus: navWoData?.status,
-              cookies: '',
-              attachment: navWoData?.attachments,
-              woObject: navWoData,
-              woName: navWoData?.name || '',
-              screen: Strings.DETAILS,
-              assignmentId: navWoData?.assignmentId,
-            }
-            ,
-            navigation: navigation,
-          });
+          if (closestOpenAssignment) {
+            const navWoData = await fetchDetails(
+              closestOpenAssignment?.technician_code,
+              closestOpenAssignment?.work_order_id,
+              closestOpenAssignment?.customer_id,
+              [],
+              closestOpenAssignment?.status || '',
+              closestOpenAssignment?.assignment_id,
+              closestOpenAssignment
+            );
+            SubNavigation({
+              to: TOP_TABS_NAVIGATION,
+              params: {
+                sono: navWoData?.id,
+                interfacenumber: navWoData?.interfacenumber,
+                custNo: navWoData?.Customer?.id,
+                customerName: navWoData?.Customer?.name,
+                customerDesc: navWoData?.Customer?.description
+                  ? navWoData?.Customer?.description
+                  : '',
+                jobStatus: navWoData?.status,
+                cookies: '',
+                attachment: navWoData?.attachments,
+                woObject: navWoData,
+                woName: navWoData?.name || '',
+                screen: Strings.DETAILS,
+                assignmentId: navWoData?.assignmentId,
+              }
+              ,
+              navigation: navigation,
+            });
+          } else {
+            navigation.goBack();
+          }
+
           return timeData;
         }
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
@@ -273,7 +277,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         return;
       }
 
-       if (uiStatus === 'Lunch') {
+      if (uiStatus === 'Lunch') {
         const workflowsById = useWorkflowDataStore.getState().workflowsById;
         const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
         onGoToWorkflow?.();
