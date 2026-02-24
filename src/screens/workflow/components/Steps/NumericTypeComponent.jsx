@@ -14,7 +14,7 @@ import moment from 'moment';
 import { mobileNumberValidation, emailValidation } from '../../../../utils/MobileEmailValidations';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { ContentTypes, inputErrors, mappingsMeasurement, Varaitions } from '../../../../utils/constants';
+import { ContentTypes, inputErrors, mappingsMeasurement, numericUnitShortcuts, Varaitions } from '../../../../utils/constants';
 import { FontsFamily } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -31,7 +31,8 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
-import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation,
@@ -43,7 +44,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
     message: []
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);  
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
 
 
@@ -132,11 +133,6 @@ const NumericTypeComponent = ({item, route, sono , navigation,
 
     const isFocused = focusedIdsRef.current.has(id);
 
-    // if (!isFocused && serverNote && serverNote !== buf) {
-    //   console.log('hiiiiiiiiiiiii')
-    //   inputBuffer.current[id] = serverNote;
-    //   return serverNote;
-    // }
 
     return buf ?? serverNote ?? '';
   };
@@ -634,11 +630,20 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     setSeperateTimeModalIsVisible(false);
   };
   
+  const onFocusInputForDone = () => {
+    if (Platform.OS === 'ios' && isNumericInput) {
+    showKeyboardDone();
+  }
+  }
 const onFocusInput =() => {
+  if (Platform.OS === 'ios' && isNumericInput) {
+    showKeyboardDone();
+  }
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }
 const onBlurInput = () => {
+   hideKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.delete(id);
 
@@ -685,10 +690,20 @@ const onChangeInputText = (txt) => {
 const onKeyboardClose = () => {
   Keyboard.dismiss();
 }
-const KeyboradCloseForTimeOrDate = ()=>{
- Keyboard.dismiss();
-                              setSeperateTimeModalIsVisible(true);
-}
+  const KeyboradCloseForTimeOrDate = () => {
+    Keyboard.dismiss();
+    setSeperateTimeModalIsVisible(true);
+  }
+  const isNumericInput =
+  Platform.OS === 'ios' &&
+  (
+    item?.numeric_type !== 'General Fields' ||
+    (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit !== 'Text Input' &&
+      item?.numeric_unit !== 'Email input'
+    )
+  );
   return (
     <>
     
@@ -1396,18 +1411,20 @@ const KeyboradCloseForTimeOrDate = ()=>{
                                 <View style={styles.ViewFlex}>
                                   <View style={WorkFlowStyles.timeInputFieldView}>
                                     <TextInput
+                                    testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
-                                      keyboardType='numeric'
-                                      returnKeyType='done'
+                                      keyboardType='decimal-pad'
                                       onChangeText={text => {
                                        const sanitized = text.replaceAll(/[^0-9]/g, '');
                                         handleTextChange(sanitized.toString(), item, "");
                                       }}
                                       placeholder="Enter Value"
                                       placeholderTextColor="#CCCCCC"
+                                      onFocus={onFocusInputForDone}
                                       onBlur={() => {
+                                         hideKeyboardDone();
                                          const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                         const sanitized = bufferText.replace(/[^0-9]/g, '');
                                         debouncedAddInputFunction(item, sanitized, "");
@@ -1526,6 +1543,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                             activeOpacity={0.8}
                             >
                               <TextInput
+                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
                                 // editable={statusData?.complete_status != 1}
@@ -1545,13 +1563,14 @@ const KeyboradCloseForTimeOrDate = ()=>{
                             style={styles.flexRowAlignCenter}>
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={minInputRef}
                               editable={statusData?.complete_status != 1}
                               style={
                                 WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Min Value"
                               placeholderTextColor="#CCCCCC"
-                              keyboardType="number-pad"
+                              keyboardType='decimal-pad'
                               onChangeText={text => {
                                 const sanitizedText = text?.replace(
                                   /[^0-9]/g,
@@ -1559,7 +1578,9 @@ const KeyboradCloseForTimeOrDate = ()=>{
                                 );
                                 handleTextChange(sanitizedText, item, 'min');
                               }}
+                              onFocus={onFocusInputForDone}
                               onBlur={() => {
+                                 hideKeyboardDone();
                                  const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
@@ -1574,7 +1595,6 @@ const KeyboradCloseForTimeOrDate = ()=>{
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
-                              returnKeyType="done"
                               submitBehavior="submit"
                               onSubmitEditing={onKeyboardClose}
                             />
@@ -1584,12 +1604,13 @@ const KeyboradCloseForTimeOrDate = ()=>{
                             <Text style={styles.mr2}>Max:</Text>
   
                             <TextInput
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={maxInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Max Value"
                               placeholderTextColor="#CCCCCC"
-                              keyboardType="number-pad"
+                              keyboardType='decimal-pad'
                               onChangeText={text => {
                                 const sanitizedText = text?.replace(
                                   /[^0-9]/g,
@@ -1597,7 +1618,9 @@ const KeyboradCloseForTimeOrDate = ()=>{
                                 );
                                 handleTextChange(sanitizedText, item, 'max');
                               }}
+                              onFocus={onFocusInputForDone}
                               onBlur={() => {
+                                 hideKeyboardDone();
                                  const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
@@ -1612,7 +1635,6 @@ const KeyboradCloseForTimeOrDate = ()=>{
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
-                              returnKeyType="done"
                               submitBehavior="submit"
                               onSubmitEditing={onKeyboardClose}
                             />
@@ -1621,8 +1643,9 @@ const KeyboradCloseForTimeOrDate = ()=>{
                       ) : (
                         <View>
                       <TextInput
+                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
-                             returnKeyType="done"
+                            //  returnKeyType={isNumericInput ? "done" : 'default'}
                         // disableFullscreenUI={true}
                         // editable={true}
                         onFocus={onFocusInput}
@@ -1646,7 +1669,6 @@ const KeyboradCloseForTimeOrDate = ()=>{
                             : 'Enter Value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        // numberOfLines={1}
                         textAlign="left"
                         maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
                         submitBehavior="submit"
@@ -1687,7 +1709,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                               style={styles.numericUnitContainer}>
                               <Text
                                 style={styles.numericUnitText}>
-                                {item.numeric_unit}
+                                {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
                             </View>
                           ) : (
@@ -1697,7 +1719,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                               <Text
                                 style={styles.numericUnitText}
                               >
-                                {item.numeric_unit}
+                                {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
   
                             </View>
@@ -1733,11 +1755,11 @@ const KeyboradCloseForTimeOrDate = ()=>{
             message={errorModal.message}
             woId={sono}
           />
-        )}  
-  
-           
+        )}             
               </View>
+         
               {startDateModalIsVisible && (<DateTimePickerModal
+              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         isVisible={startDateModalIsVisible}
                         mode={'date'}
                          modalPropsIOS={styles.modalPropsIOS}
@@ -1773,6 +1795,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                         }
                       />)}
                       {endDateModalIsVisible && (<DateTimePickerModal
+                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 isVisible={endDateModalIsVisible}
                                 mode={'date'}
                                  modalPropsIOS={styles.modalPropsIOS}
@@ -1829,6 +1852,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
           content={item?.content_note}
         />)}
         {startTimeModalIsVisible && (<DateTimePickerModal
+        testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                   isVisible={startTimeModalIsVisible}
                   mode={'time'}
                   modalPropsIOS={styles.modalPropsIOS}
@@ -1854,6 +1878,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                 
                 
                 {endTimeModalIsVisible && (<DateTimePickerModal
+                testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                   isVisible={endTimeModalIsVisible}
                   modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
@@ -1888,6 +1913,7 @@ const KeyboradCloseForTimeOrDate = ()=>{
                           primaryResponseButton={Strings.BTNPOSITIVE}
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
           isVisible={seperateTimeModalIsVisible}
           modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}

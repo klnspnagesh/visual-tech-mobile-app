@@ -14,8 +14,6 @@ export const initialState = {
   isInitialLogin: false,
   isenabledTraining: false,
   userDetails:{},
-  isCommunicationTabEnable:false,
-  isPartsEnable:false,
   subscribedPackages:{},
 };
 
@@ -89,16 +87,6 @@ const AppProvider = ({children}) => {
          payload:value
     });
   };
-  const handleCommunicationTab = (isVisible) => {
-    dispatch({type: 'SET_COMMUNICATION_TAB',
-            payload:isVisible
-        });
-  }
-  const handlePartsTab = (isVisible) => {
-    dispatch({type: 'SET_PARTS_TAB',
-            payload:isVisible
-        });
-  }
 
   const handleResetAppContext = () => {
     dispatch({
@@ -131,8 +119,6 @@ const AppProvider = ({children}) => {
         handleSetInitialLogin,
         handleEnabledTraining,
         setUserDetails,
-        handleCommunicationTab,
-        handlePartsTab,
         handleResetAppContext,
         handleSubscribedPackages
       }}>

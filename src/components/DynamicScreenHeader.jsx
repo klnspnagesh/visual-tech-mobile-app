@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator} from 'react-native'
+import { Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator, Alert} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
@@ -13,7 +13,7 @@ import {  Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
 import { getUserFromStorageAsync } from '../services/LocalStorage';
 import Strings from '../utils/Strings';
-import { notesTagsTypes } from '../utils/constants';
+import { notesTagsTypes, partsCostMethod } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
@@ -55,12 +55,13 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned }) => {
 
 
 const handleSerialPartdata = (partNumber, item) => {
-  if(item.costMethod === "4") {
+  console.log("value", "serialNo",item)
+  if(partsCostMethod.includes(item.costMethod)) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = [];
 
   Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
-    const entry = { SerialNo: serialNo, matched: Boolean(value) };
+    const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost };
     if (value) {
       checked_serialnumbers.push(entry);
     } else {
@@ -80,40 +81,41 @@ const handleSerialPartdata = (partNumber, item) => {
 }
 
  const handleSave = async () => {
-
-  try {
-    const hasChange = Object.values(cartCounter || {}).some(
-      item => item?.isChange === true
-    );
-    
-    if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
-      return;
-    }
-    
-    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-    const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
-    const referenceType = String(notesTagsTypes.work_order);
-    
-    const apiCommonData = {
-      schrowid: 0,
-      // serialnumbers: [],
-      whscode: wareHouseCode,
-      reference_type: referenceType,
-      userid: userId,
-      wono: String(route?.params?.sono),
-      interface_number: route?.params?.interfacenumber
-      ? String(route?.params?.interfacenumber)
-      : "",
-    };
-    // ✅ Build array
-    const payload = Object.entries(cartCounter)
-    .filter(([_, item]) => item?.isChange)
-    .map(([part_number, item]) => ({
-      itemno: part_number,
-      description: item.description,
-      ...handleSerialPartdata(part_number, item),
-      ...apiCommonData,
-    }));
+   try {
+     const hasChange = Object.values(cartCounter || {}).some(
+       item => item?.isChange === true
+      );
+      
+      if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
+        return;
+      }
+      
+      const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+      const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
+      const referenceType = String(notesTagsTypes.work_order);
+      
+      const apiCommonData = {
+        schrowid: 0,
+        // serialnumbers: [],
+        whscode: wareHouseCode,
+        reference_type: referenceType,
+        userid: userId,
+        wono: String(route?.params?.sono),
+        interface_number: route?.params?.interfacenumber
+        ? String(route?.params?.interfacenumber)
+        : "",
+      };
+      // ✅ Build array
+      const payload = Object.entries(cartCounter)
+      .filter(([_, item]) => item?.isChange)
+      .map(([part_number, item]) => ({
+        itemno: part_number,
+        description: item.description,
+        ...handleSerialPartdata(part_number, item),
+        ...apiCommonData,
+      }));
+    console.log(payload,cartCounter, "____________________________save data")
+    // return
     // ✅ Single API call with array
     if (payload.length > 0) {
       setLoading(true);

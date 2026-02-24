@@ -18,6 +18,7 @@ import {
   getCountryCodeFromName,
   ContactDisplayFields,
   BOTTOM_TAB_NAVIGATION,
+  WINDOWWIDTH,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -37,7 +38,6 @@ import { getContactList } from '../../../services/CreateWoService';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import TagItems from '../../workorder/workorder/tags/TagItems';
 import { getCusttagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
@@ -74,10 +74,12 @@ import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
+import { isTablet } from 'react-native-device-info';
+import DynamicTagRow from '../../../components/DynamicTagRow';
 
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+  const { getFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -114,7 +116,6 @@ const CustInfo = ({ route, navigation }) => {
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [createCnctenable, setCreateCnctenable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState({});
   const [showHideFields, setShowHideFields] = React.useState([]);
@@ -123,7 +124,22 @@ const CustInfo = ({ route, navigation }) => {
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [contactDelete, setContactDelete] = useState(false);
+  const [tagsStartY, setTagsStartY] = React.useState(0);
+  const [expanded, setExpanded] = React.useState(false);
+  const [showDots, setShowDots] = React.useState(false);
   const orientation = HandleModeChange();
+ const scrollWidth =
+    tagsStartY <= 100 - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet()
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet()
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
     const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
@@ -149,7 +165,7 @@ const CustInfo = ({ route, navigation }) => {
           MathTruncHandler(note.note_id).toString() ===
           MathTruncHandler(noteID).toString()
         ) {
-          return { ...note, note: noteObj?.note };
+          return { ...note, note: noteObj?.note,modified_date: noteObj?.modified_date ,created_date: noteObj?.created_date};
         } else {
           return note;
         }
@@ -340,10 +356,7 @@ const fetchFormattedPhone = async (contactList) => {
     const checkMemoryBoard = async () => {
       const create_contact = await getUserFromStorageAsync('create_contact');
       setCreateCnctenable(create_contact);
-      const communication_enable = await getUserFromStorageAsync(
-        'communication_enable',
-      );
-      setCommunicationenable(communication_enable);
+
       const flag = await findByCustomerRcentViewExists(
         10,
         route?.params?.custItem,
@@ -569,7 +582,6 @@ const fetchFormattedPhone = async (contactList) => {
       <ContactCard
         item={item}
         size={size}
-        communicationEnable={communicationEnable}
         onPressEdit={() => handleContactEdit(item)}
         onLongPressDelete={() => itemToBeDeleted(item, primaryContact)}
         navigation={navigation}
@@ -777,7 +789,6 @@ const navigateToCommuncation = () => {
                             </Pressable>
                           </View>
                         ) : (
-                          //
                           <Pressable
                             testID={CustomerTestIds.custMemBoard}
                             onPress={() => {
@@ -887,27 +898,16 @@ const navigateToCommuncation = () => {
                   </View>
                   <View
                     style={{ alignItems: 'flex-end', paddingRight: 8 }}></View>
-                  <View style={Workorderstyles.tagView}>
-                    <ScrollView
-                      contentContainerStyle={{ flexGrow: 1 }}
-                      horizontal={false}
-                      showsVerticalScrollIndicator={false}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          flexWrap: 'wrap',
-                          padding: 3,
-                        }}>
-                        {equipTags.map(it => (
-                          <TagItems
-                            key={it.id}
-                            it={it}
-                            handlerLongClick={handlerLongClick}
-                          />
-                        ))}
-                      </View>
-                    </ScrollView>
-                  </View>
+   <DynamicTagRow
+     tags={equipTags}
+     expanded={expanded}
+     setExpanded={setExpanded}
+     showDots={showDots}
+     setShowDots={setShowDots}
+     scrollWidth={scrollWidth}
+     iconStyle={Workorderstyles.iconHorizontal}
+     onLongPressTag={handlerLongClick}
+   />
                 </View>
               )}
             </View>
@@ -963,7 +963,6 @@ const navigateToCommuncation = () => {
                         <ContactCard
                           item={custPrimaryContact}
                           size={{avatar: 30,icon: 22}}
-                          communicationEnable={communicationEnable}
                           onPressEdit={() => handleContactEdit(custPrimaryContact)}
                           onLongPressDelete={() => itemToBeDeleted(custPrimaryContact, true)}
                           navigation={navigation}

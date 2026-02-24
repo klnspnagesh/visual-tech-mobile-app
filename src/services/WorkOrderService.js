@@ -1,4 +1,4 @@
-import {Share} from 'react-native';
+import {Alert, Share} from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {
   CONTENT_TYPE,
@@ -25,7 +25,8 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
- 
+import { setPrefrences } from '../store/globalStore';
+import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -89,29 +90,23 @@ export const shareFun = async item => {
   const Company = await getUserFromStorageAsync('companyId');
   const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
   const secretKeyforPin = secretKeys.secretPin;
-  const encryptedPin = CryptoJS.AES.encrypt(
-    Password,
-    secretKeyforPin,
-  ).toString();
-
-    const encryptedUserName = CryptoJS.AES.encrypt(
-    User,
-    secretKeyforPin,
-  ).toString();
-
+  const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
+  const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
 
   const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
-  
   const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
-       const enabledTraining =
-     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+  const enabledTraining =
+    enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
-  Share.share({
-    message:
-      Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`,
-  }).catch();
+  const woidAndAssign = encodeURIComponent(
+    `woid=${item?.id}&assign_id=${item?.assignmentId ? item?.assignmentId :item?.assignId}`);
+
+  const message =
+    Environment.shareUrl +
+    `#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
+
+  Share.share({ message }).catch();
 };
 
 export const addNewTag = async inpObj => {
@@ -504,6 +499,15 @@ export const downloadPreferences = async () => {
       tableName: response?.data?.tableName,
     };
     await insertOrReplaceBulkObjects(insert_body);
+
+    const obj = insert_body?.objects?.[0];
+    if (!obj) return;
+    setPrefrences({
+      work_order: safeParse(obj.work_order_preferences),
+      equipment: safeParse(obj.equipment_preferences),
+      customer: safeParse(obj.customer_preferences),
+      contact: safeParse(obj.contact_preferences),
+    });
   } catch (error) {
     console.error('Error in localdbAllTechnicians:', error.message);
   }

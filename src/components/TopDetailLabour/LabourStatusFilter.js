@@ -1,0 +1,387 @@
+import React, {
+    useState,
+    memo,
+    useMemo,
+    useCallback,
+    useEffect,
+    useRef,
+    use
+} from "react";
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    StyleSheet,
+    ActivityIndicator,
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import {
+    statusChangeApi,
+    updateStatusForWorkOrderAndAssignment,
+} from "../../services/StatusChangeService";
+import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
+import { generateUUID } from "../../services/uuidOperations";
+import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
+import { EventRegister } from "react-native-event-listeners";
+import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
+import useLabourStore from "./LabourStore";
+import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
+import { fetchDetails, getClosestOpenAssignmentByTechnician } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { SubNavigation } from "../../navigation/SubNavigation";
+import Strings from "../../utils/Strings";
+
+
+
+const EMPTY = [];
+
+// const getRoundedHHMM = (date) => {
+//     let hours = date.getHours();
+//     let minutes = date.getMinutes();
+//     let rounded = Math.ceil(minutes / 5) * 5;
+//     if (rounded === 60) {
+//         rounded = 0;
+//         hours = (hours + 1) % 24;
+//     }
+//     return `${String(hours).padStart(2, "0")}${String(rounded).padStart(2, "0")}`;
+// };
+
+
+
+const StatusButton = memo(
+    ({ label, active, onPress, loading }) => {
+        const iconName = ICONS[label];
+        return (
+            <TouchableOpacity
+                disabled={active || loading}
+                style={[
+                    styles.tab,
+                    active && styles.activeTab,
+                    loading && styles.disabled
+                ]}
+                onPress={onPress}
+            >
+                {loading && active ? (
+                    <ActivityIndicator size="small" color="#fff" style={{ marginRight: 6 }} />
+                ) : (
+                    iconName && (
+                        <Icon
+                            name={iconName}
+                            size={16}
+                            color={active ? "#fff" : "#555"}
+                            style={{ marginRight: 6 }}
+                        />
+                    )
+                )}
+
+                <Text style={[styles.tabText, active && styles.activeTabText]}>
+                    {label}
+                </Text>
+            </TouchableOpacity>
+        );
+    },
+    (prev, next) =>
+        prev.label === next.label &&
+        prev.active === next.active &&
+        prev.loading === next.loading
+);
+
+
+
+
+function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
+    const labourStatus = useLabourStore(state => state.labourStatus);
+    const setLabourStatus = useLabourStore(state => state.setLabourStatus);
+    const lunchLabourStatus = useLabourStore(state => state.lunchLabourStatus);
+    const setLunchLabourStatus = useLabourStore(state => state.setLunchLabourStatus);
+    // const [loadingStatus, setLoadingStatus] = useState("");
+    const loadingStatus = useLabourStore(state => state.loadingStatus); 
+    const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
+    const setAssignmentStatus = useLabourStore(state => state.setAssignmentStatus);
+    const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
+
+  const isLunchTask = useMemo(() => {
+    return Boolean(
+      initialParams?.woObject?.isTaskLunch ??
+      initialParams?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+  }, [initialParams?.woObject]);
+
+
+
+    // Memoize visible list
+  const listToShow = useMemo(() => {
+    // 🍔 Lunch flow
+    if (isLunchTask) {
+      switch (lunchLabourStatus) {
+        case '':
+          return EMPTY;
+        case 'Done':
+          return ["Done"] || EMPTY;
+        case 'Lunch':
+          return ["Started"] || EMPTY;
+        default:
+          return STATUS_FLOW.Lunch || EMPTY;
+      }
+    }
+
+    const current = labourStatus?.currentLabourStatus;
+    if (!current) return EMPTY;
+
+    if (current === 'Open') {
+      return STATUS_FLOW.OPEN || EMPTY;
+    }
+
+    return STATUS_FLOW[current] || EMPTY;
+  }, [
+    isLunchTask,
+    lunchLabourStatus,
+    labourStatus?.currentLabourStatus,
+  ]);
+
+
+
+
+    // Handle status change
+  const handleStatusChange = useCallback(
+    async (uiStatus) => {
+
+      const sono = Number(initialParams?.sono);
+      const interface_number =
+        initialParams?.interfacenumber ??
+        initialParams?.woObject?.interface_number ??
+        '';
+
+      const rounded = getRoundedHHMM();
+      const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
+
+      const normalized = uiStatus === 'Undo Travel'
+        ? 'Travelling'
+        : uiStatus;
+
+      if (isLunchTask) {
+        setLunchLabourStatus(normalized);
+      } else if (normalized?.toUpperCase() !== 'LUNCH') {
+        setLabourStatus({ currentLabourStatus: normalized });
+      }
+
+
+      const doStatusChange = async (body, { setAssign = false } = {}) => {
+        setLoadingStatus(uiStatus);
+        try {
+          const res = await statusChangeApi(body);
+          if (!res) {
+            throw new Error('No response from status change API');
+          }
+          if (res?.timesheet) {
+            await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
+          }
+          if (res?.assignment) {
+            await insertAssignments(res?.assignment ? [res.assignment] : []);
+          }
+          await updateStatusForWorkOrderAndAssignment(
+            initialParams?.sono || 0,
+            res?.workorderstatus,
+            res?.assignment_status,
+            assignmentid
+          );
+          if (setAssign) setAssignmentStatus(res?.assignment_status || '');
+          return res;
+        } catch (error) {
+          console.error('Error in status change:', error);
+         } finally {
+          setLoadingStatus('');
+        }
+      };
+
+      // Started → navigate and log time
+      if (uiStatus === 'Started') {
+        onGoToWorkflow?.();
+        return doStatusChange(
+          {
+            workorder_id: isLunchTask ? interface_number : sono,
+            laborstatus: apiStatus,
+            LunchStatus: isLunchTask ? "Lunch" : null,
+            starttime: rounded,
+            stoptime: null,
+            reference_id: isLunchTask ? interface_number : sono,
+            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
+            uuid: await generateUUID(),
+            assignmentid,
+          },
+          { setAssign: true }
+        );
+      }
+      // Done → navigate + emit (no API call as per current logic)
+      if (uiStatus === 'Done') {
+        const workflowsById = useWorkflowDataStore.getState().workflowsById;
+        const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
+        !isLunchTask && onGoToWorkflow?.();
+        if (areAllWfComplete) {
+          const timeData = await doStatusChange({
+            workorder_id: isLunchTask ? interface_number : sono,
+            laborstatus: apiStatus,
+            LunchStatus: isLunchTask ? "Lunch" : null,
+            starttime: null,
+            stoptime: rounded,
+            reference_id: isLunchTask ? interface_number : sono,
+            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
+            uuid: await generateUUID(),
+            assignmentid,
+          }, { setAssign: true });
+
+          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
+          const navWoData = await fetchDetails(
+            closestOpenAssignment?.technician_code,
+            closestOpenAssignment?.work_order_id,
+            closestOpenAssignment?.customer_id,
+            [],
+            closestOpenAssignment?.status || '',
+            closestOpenAssignment?.assignment_id,
+            closestOpenAssignment
+          );
+          SubNavigation({
+            to: TOP_TABS_NAVIGATION,
+            params: {
+              sono: navWoData?.id,
+              interfacenumber: navWoData?.interfacenumber,
+              custNo: navWoData?.Customer?.id,
+              customerName: navWoData?.Customer?.name,
+              customerDesc: navWoData?.Customer?.description
+                ? navWoData?.Customer?.description
+                : '',
+              jobStatus: navWoData?.status,
+              cookies: '',
+              attachment: navWoData?.attachments,
+              woObject: navWoData,
+              woName: navWoData?.name || '',
+              screen: Strings.DETAILS,
+              assignmentId: navWoData?.assignmentId,
+            }
+            ,
+            navigation: navigation,
+          });
+          return timeData;
+        }
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        return;
+      }
+
+      if (uiStatus === 'Departure') {
+        onGoToWorkflow?.();
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        return;
+      }
+
+       if (uiStatus === 'Lunch') {
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        return;
+      }
+
+      // Suspend → special laborstatus
+      if (uiStatus === 'Suspend') {
+        return doStatusChange({
+          workorder_id: sono,
+          laborstatus: 'suspend',
+          starttime: rounded,
+          stoptime: null,
+          reference_id: sono,
+          reference_type: notesTagsTypes.work_order,
+          uuid: await generateUUID(),
+          assignmentid,
+        }, { setAssign: true });
+      }
+
+      // Undo Travel → special laborstatus
+      if (uiStatus === 'Undo Travel') {
+        return doStatusChange({
+          workorder_id: sono,
+          laborstatus: 'UndoTravel',
+          starttime: rounded,
+          stoptime: null,
+          reference_id: sono,
+          reference_type: notesTagsTypes.work_order,
+          uuid: await generateUUID(),
+          assignmentid,
+        }, { setAssign: true });
+      }
+
+      // Default
+      return doStatusChange(
+        {
+          workorder_id: isLunchTask ? interface_number : sono,
+          laborstatus: apiStatus,
+          LunchStatus: isLunchTask ? "Lunch" : null,
+          starttime: rounded,
+          stoptime: null,
+          reference_id: isLunchTask ? interface_number : sono,
+          reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
+          uuid: await generateUUID(),
+          assignmentid,
+        },
+        { setAssign: true }
+      );
+    },
+    [initialParams?.sono]
+  );
+
+  if (listToShow.length === 0) {
+    return null;
+  }
+
+    return (
+        <>
+            <View style={styles.container}>
+                {listToShow.map((label) => (
+                    <StatusButton
+                        key={label}
+                        label={label}
+                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
+                        loading={loadingStatus === label}
+                        onPress={() => handleStatusChange(label)}
+                    />
+                ))}
+            </View>
+        </>
+    );
+}
+
+export default memo(LabourStatusFilter);
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    columnGap: 6,
+    width: "100%",
+    paddingHorizontal: 3,
+    flexWrap: "wrap",
+    backgroundColor: "white",
+    rowGap: 5,
+    paddingBottom: 5
+  },
+    tab: {
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 8,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        backgroundColor: "#fff",
+    },
+    activeTab: {
+        backgroundColor: "#2F80ED",
+        borderColor: "#2F80ED",
+    },
+    disabled: {
+        opacity: 0.6,
+    },
+    tabText: {
+        color: "#555",
+        fontSize: 13,
+        fontWeight: "600",
+    },
+    activeTabText: {
+        color: "#fff",
+    },
+});

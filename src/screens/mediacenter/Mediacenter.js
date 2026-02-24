@@ -25,7 +25,7 @@ import {
 import Colors from '../../utils/Colors';
 import { getWorkorderAttachments } from '../../services/WorkOrderService';
 import { LibraryCategories } from '../../utils/Values';
-import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import {
   DocumentPickerTabs,
   Mediacenter_values,
@@ -107,50 +107,72 @@ const Mediacenter = ({ route, navigation }) => {
     }
   };
  
-  const getMemoryInfo = React.useCallback(async () => {
-    try {
-      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
- 
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM recent_view WHERE user_id = ? AND sponsor_id = ? AND view_type = ? ORDER BY created_date DESC LIMIT 5',
-          [String(MathTruncHandler(user_id)), loggedInSponsor, 10],
-          async (_, results) => {
-            try {
-                let memoryNoteData = [];
-                for (let i = 0; i < results.rows.length; i++) {
-                  memoryNoteData.push(results.rows.item(i));
-                }
-                setLoading(true);
- 
-                const filteredData = memoryNoteData;
+const getMemoryInfo = React.useCallback(async () => {
+  try {
+    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const today = new Date().toISOString().substring(0, 10);
 
-                let res = await fetchSingeResultSet(filteredData);
-                setmemoryBoardNote(res);
-                setLoading(false);
-            } catch (innerErr) {
-              console.error('Error inside SQL success callback:', innerErr);
-              setLoading(false);
+    setLoading(true);
+
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        SELECT *
+        FROM recent_view
+        WHERE user_id = ?
+          AND sponsor_id = ?
+          AND view_type = ?
+          AND SUBSTR(modified_date, 1, 10) = ?
+        ORDER BY recent_view_id DESC
+        LIMIT 5
+        `,
+        [
+          String(MathTruncHandler(user_id)),
+          loggedInSponsor,
+          10,
+          today,
+        ],
+        async (_, results) => {
+          try {
+            const memoryNoteData = [];
+
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
             }
-          },
-          (_, error) => {
-            console.error('SQL Execution error:', error);
-          },
-        );
-      });
-    } catch (outerErr) {
-      console.error('Error in getMemoryInfo:', outerErr);
-      setLoading(false);
-    }
-  }, []);
+
+
+            if (memoryNoteData.length === 0) {
+              setmemoryBoardNote([]);
+              return;
+            }
+
+            const res = await fetchSingeResultSet(memoryNoteData);
+            setmemoryBoardNote(res);
+          } catch (err) {
+            console.error('SQL success callback error:', err);
+          } finally {
+            setLoading(false);
+          }
+        },
+        (_, error) => {
+          console.error('SQL execution error:', error);
+          setLoading(false);
+        }
+      );
+    });
+  } catch (err) {
+    console.error('getMemoryInfo error:', err);
+    setLoading(false);
+  }
+}, []);
  
  
   useFocusEffect(
     React.useCallback(() => {
-      if (memoryBoardNote?.length === 0) {
+      // if (memoryBoardNote?.length === 0) {
         getMemoryInfo();
-      }
+      // }
     }, [getMemoryInfo]),
   );
  

@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { produce, original } from 'immer';
 import useWorkflowUIStore from './WorkflowUIStore';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 const useWorkflowDataStore = create((set, get) => ({
 
@@ -212,6 +213,7 @@ const useWorkflowDataStore = create((set, get) => ({
 
     clearZustData: () => {
         useWorkflowUIStore.getState().clearUI();
+        useLabourStore.getState().clearLabourUI();
         set({
             workflows: [],
             stepsById: {},

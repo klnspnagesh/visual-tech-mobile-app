@@ -1,11 +1,12 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useMemo} from 'react';
 import {
   View,
   Text,
   ScrollView,
   Image,
   StyleSheet,
-  Pressable
+  Pressable,
+  Alert
 } from 'react-native';
 import {
   Collapse,
@@ -40,7 +41,7 @@ import {
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
-import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 import ImageFilled from '../../assets/Images/Galleryimg.png';
@@ -52,7 +53,6 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useRoute } from '@react-navigation/native';
 import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
@@ -169,29 +169,29 @@ const showWorkOrderMediaHandle = () => {
 
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
-    const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
+    // const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
+    // const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
     let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
-    let galleryAttach = attachmentList.filter(attachment => {
-      const cat = getFileCategory(attachment.file_type);
-      return (
-         cat?.toLowerCase().includes(SMALLIMAGE) ||
-        cat?.toLowerCase().includes(SMALLVIDEO) ||
-        cat?.toLowerCase().includes(SMALLAUDIO) ||
-        cat?.toLowerCase().includes(SIGNATURE)
-      );
-    });
+    // let galleryAttach = attachmentList.filter(attachment => {
+    //   const cat = getFileCategory(attachment.file_type);
+    //   return (
+    //      cat?.toLowerCase().includes(SMALLIMAGE) ||
+    //     cat?.toLowerCase().includes(SMALLVIDEO) ||
+    //     cat?.toLowerCase().includes(SMALLAUDIO) ||
+    //     cat?.toLowerCase().includes(SIGNATURE)
+    //   );
+    // });
 
-    let docAttach = attachmentList?.filter(
-      attachment =>{
-        const cat = getFileCategory(attachment.file_type);
-        return(
-        cat?.includes(APPLICATIONSLASH)
-        );
-    });
-    setWorkorderAttachments(galleryAttach);
-    setDocAttachments(docAttach);
+    // let docAttach = attachmentList?.filter(
+    //   attachment =>{
+    //     const cat = getFileCategory(attachment.file_type);
+    //     return(
+    //     cat?.includes(APPLICATIONSLASH)
+    //     );
+    // });
+    setWorkorderAttachments(attachmentList);
+    // setDocAttachments(docAttach);
     setLoading(false);
   }, [route?.params?.sono]);
 
@@ -212,6 +212,7 @@ const showWorkOrderMediaHandle = () => {
   }
 
   const NavigateToImage = (it, index) => {
+    console.log(it, index,'ajsdgjahsgdsha')
     if (isPdf(it.file_type)) {
       showPdfFun(it);
       setImageModalVisible(false);
@@ -220,10 +221,21 @@ const showWorkOrderMediaHandle = () => {
         .then(() => {})
         .catch(error => {});
     } else {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setWorkorderAttachments(workorderAttachments);
+        navigation.navigate("WoListImageScreen", {
+        activeObject: it,
+        workOrderAttachments: workorderAttachments,
+        Index: index,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
     }
   };
 
@@ -236,7 +248,7 @@ const showWorkOrderMediaHandle = () => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
       inpObj => {
-        if (!inpObj?.file_type?.includes('application')) {
+        // if (!inpObj?.file_type?.includes('application')) {
           // For gallery attachments
           setWorkorderAttachments(prevState => {
             const existsIndex = prevState.findIndex(
@@ -253,24 +265,24 @@ const showWorkOrderMediaHandle = () => {
               return [...prevState, inpObj];
             }
           });
-        } else {
-          // For document attachments
-          setDocAttachments(prevState => {
-            const existsIndex = prevState.findIndex(
-              item =>
-                (item?.id && item.id === inpObj.id) ||
-                (item?.local_id && item.local_id === inpObj.local_id),
-            );
-            if (existsIndex !== -1) {
-              // Replace existing item
-              const newState = [...prevState];
-              newState[existsIndex] = inpObj;
-              return newState;
-            } else {
-              return [...prevState, inpObj];
-            }
-          });
-        }
+        // } else {
+        //   // For document attachments
+        //   setDocAttachments(prevState => {
+        //     const existsIndex = prevState.findIndex(
+        //       item =>
+        //         (item?.id && item.id === inpObj.id) ||
+        //         (item?.local_id && item.local_id === inpObj.local_id),
+        //     );
+        //     if (existsIndex !== -1) {
+        //       // Replace existing item
+        //       const newState = [...prevState];
+        //       newState[existsIndex] = inpObj;
+        //       return newState;
+        //     } else {
+        //       return [...prevState, inpObj];
+        //     }
+        //   });
+        // }
       },
     );
     return () => {
@@ -309,15 +321,15 @@ const removeAttachment = (attachName, options) => {
       item?.filename?.toString() === normalizedId
   );
 
-  const updatedGalleryAttachments = filterAttachments(workorderAttachments);
-  const updatedDocAttachments = filterAttachments(docAttachments);
+  const updatedAttachments = filterAttachments(workorderAttachments);
+  // const updatedDocAttachments = filterAttachments(docAttachments);
 
-  if (updatedGalleryAttachments.length !== workorderAttachments.length) {
-    setWorkorderAttachments(updatedGalleryAttachments);
-  }
-  if (updatedDocAttachments.length !== docAttachments.length) {
-    setDocAttachments(updatedDocAttachments);
-  }
+  // if (updatedGalleryAttachments.length !== workorderAttachments.length) {
+    setWorkorderAttachments(updatedAttachments);
+  // }
+  // if (updatedDocAttachments.length !== docAttachments.length) {
+  //   setDocAttachments(updatedDocAttachments);
+  // }
    refId && updateStepArray(refId, 'attachment_list', currentAttachments => {
       return currentAttachments.filter(
         att =>
@@ -335,11 +347,34 @@ const removeAttachment = (attachName, options) => {
     // handleImageIndex(nextIndex);
   }
 
-  if (updateIndex || updatedGalleryAttachments.length === 0) {
+  if (updateIndex || updatedAttachments.length === 0) {
     setTimeout(() => setImageModalVisible(false), 100);
   }
 };
 
+  const mediaAttachments = useMemo(() => {
+    if (!workorderAttachments?.length) return [];
+    return workorderAttachments?.filter(attachment => {
+      const cat = getFileCategory(attachment.file_type);
+      return (
+        cat?.toLowerCase().includes(SMALLIMAGE) ||
+        cat?.toLowerCase().includes(SMALLVIDEO) ||
+        cat?.toLowerCase().includes(SMALLAUDIO) ||
+        cat?.toLowerCase().includes(SIGNATURE)
+      );
+    });
+  }, [workorderAttachments])
+
+  const documentAttachments = useMemo(() => {
+    if (!workorderAttachments?.length) return [];
+    return workorderAttachments?.filter(
+      attachment => {
+        const cat = getFileCategory(attachment.file_type);
+        return (
+          cat?.includes(APPLICATIONSLASH)
+        );
+      });
+  }, [workorderAttachments])
 
   return (
     <View style={LibraryStyles.mainView}>
@@ -361,7 +396,7 @@ const removeAttachment = (attachName, options) => {
                         style={LibraryStyles.forwardIcon(iconSize)}
                       />
                       <Text style={LibraryStyles.typeText(fontSize)}>
-                        {Strings.GALLERY} ({workorderAttachments?.length})
+                        {Strings.GALLERY} ({mediaAttachments?.length})
                       </Text>
                     </View>
                   </View>
@@ -372,7 +407,7 @@ const removeAttachment = (attachName, options) => {
               <View style={Workorderstyles.newViewTop}>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {workorderAttachments?.map((data, index) => (
+                    {mediaAttachments?.map((data, index) => (
                       <View
                         style={Workorderstyles.mediaimageLeft}
                         key={
@@ -467,9 +502,9 @@ const removeAttachment = (attachName, options) => {
                     ))}
                   </View>
                 )}
-                {imageViewExpanded && workorderAttachments?.length > 5 && (
+                {imageViewExpanded && mediaAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(workorderAttachments?.slice(5), 5).map(
+                    {chunkArray(mediaAttachments?.slice(5), 5).map(
                       (chunk, rowIndex) => {
                         const startIndex = 5 + rowIndex * 5;
 
@@ -564,7 +599,7 @@ const removeAttachment = (attachName, options) => {
                         style={LibraryStyles.forwardIconDocs(iconSize)}
                       />
                       <Text style={LibraryStyles.typeText(fontSize)}>
-                        {Strings.DOCUMENTS} ({docAttachments?.length})
+                        {Strings.DOCUMENTS} ({documentAttachments?.length})
                       </Text>
                     </View>
                   </View>
@@ -575,9 +610,9 @@ const removeAttachment = (attachName, options) => {
               <View style={Workorderstyles.newViewTop}>
                 {dExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {docAttachments?.length > 0 && (
+                    {documentAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.map((data, index) => (
+                        {documentAttachments.map((data, index) => (
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
@@ -599,9 +634,9 @@ const removeAttachment = (attachName, options) => {
                     )}
                   </View>
                 )}
-                {imageViewExpanded && docAttachments.length > 5 && (
+                {imageViewExpanded && documentAttachments.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(docAttachments?.slice(3), 3).map(
+                    {chunkArray(documentAttachments?.slice(3), 3).map(
                       (chunk, rowIndex) => (
                         <View
                           key={rowIndex}

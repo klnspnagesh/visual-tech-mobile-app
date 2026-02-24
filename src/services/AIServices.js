@@ -58,10 +58,9 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await axios.post(
-      `${Environment.ninePackUrl}/AI/equipment/upload/dataplate`,
+      `${Environment.middleWareUrl}/Equipment/upload/dataplate`,
       {
-        image: base64Image,
-        additionalFields: [],
+        image: base64Image
       },
       {
         headers: {
@@ -73,11 +72,11 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
     );
 
     if (response?.data?.success) {
-      return { success: true, data: response.data.data };
+      return { success: true, data: response?.data?.data };
     }
     return {
       success: false,
-      error: response?.data?.message || 'Failed to process dataplate image'
+      error: 'Failed to process dataplate image'
     };
   } catch (err) {
     console.error('uploadDataplate API error:', err);

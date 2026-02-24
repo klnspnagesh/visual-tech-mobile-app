@@ -83,7 +83,6 @@ const AddEditNoteNewModal = React.memo(({
   const [noteId, setNoteId] = useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiEnable, setAienable] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [inputHeight, setInputHeight] = useState(100); // initial height
   const [openModal, setOpenModal] = useState(NoteModalVisible)
@@ -121,13 +120,8 @@ const AddEditNoteNewModal = React.memo(({
     };
   }, [keyboardVisible]);
 
-const getEnablevalues = async () => {
-    const enableAiIcon = await getUserFromStorageAsync(Strings.ENABLEAI);
-    setAienable(enableAiIcon);
-};
 
   useEffect(() => {
-    getEnablevalues();
     getWorkOrdersDetails();
     setDiscription(flag ? '' : item?.content || item?.note);
     setTitle(item?.title ? item?.title : '');
@@ -190,7 +184,11 @@ const getEnablevalues = async () => {
               noteIdForUrl || item?.reference_id,
             );
             const {data} = response;
-
+            const userDetails = {
+              fullname: data?.notesResponse?.userDetails?.first_name + ' ' + data?.notesResponse?.userDetails?.last_name,
+              user_id: data?.notesResponse?.userDetails?.user_id,
+              technician_code: data?.notesResponse?.userDetails?.technician_code,
+            }
             res = {
               data: {
                 note: {
@@ -203,6 +201,9 @@ const getEnablevalues = async () => {
                   transaction_id: data?.notesResponse?.transaction_id,
                   uuid_id: data?.notesResponse?.uuid_id,
                   workorder_id: data?.notesResponse?.work_order_id,
+                  userDetails:JSON.stringify(userDetails),
+                  created_date: data?.notesResponse?.created_date,
+                  modified_date: data?.notesResponse?.modified_date,
                 },
               },
 
@@ -236,7 +237,11 @@ const getEnablevalues = async () => {
                 item,
                 noteIdForUrl ? noteIdForUrl : item?.reference_id,
               );
-
+  const userDetails = {
+              fullname: offlineData?.data?.notesResponse?.userDetails?.first_name + ' ' + offlineData?.data?.notesResponse?.userDetails?.last_name,
+              user_id: offlineData?.data?.notesResponse?.userDetails?.user_id,
+              technician_id: offlineData?.data?.notesResponse?.technician_id,
+            }
               res = {
                 data: {
                   note: {
@@ -255,6 +260,7 @@ const getEnablevalues = async () => {
                       offlineData?.data?.notesResponse?.work_order_id,
                     created_date:
                       offlineData?.data?.notesResponse?.created_date,
+                      userDetails: JSON.stringify(userDetails),
                   },
                 },
                 reason: Mediacenter_values.Req_success,
@@ -620,7 +626,6 @@ const getEnablevalues = async () => {
 
                   <AiEnableDisableHandler
                     isConnected={isConnected}
-                    aiEnable={aiEnable}
                     aiLoading={aiLoading}
                     aiHandler={aiHandler}
                     handleCancelButton={handleCancelButton}
@@ -721,7 +726,7 @@ const styles = StyleSheet.create({
   modalfirst: {
     height: '100%',
     width: '100%',
-    backgroundColor: Colors.modalbgColor,
+    backgroundColor: 'rgba(0, 0, 0, 0.2)',
   },
   modalOverlay: {
   flex: 1,

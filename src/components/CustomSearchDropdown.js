@@ -22,7 +22,8 @@ import {
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
-import { WINDOWHEIGHT } from '../utils/constants';
+import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const EmptyListComponent = (filteredData, textInput,originalData) => {
    if (originalData?.length === 0) {
@@ -37,6 +38,9 @@ const CustomSearchDropdown = forwardRef(
   (
     {
       data,
+      totalList,
+      isTotalListFilter,
+      getAllListInsideDropdown,
       dropDownLabel,
       isRequired,
       placeholder,
@@ -59,10 +63,16 @@ const CustomSearchDropdown = forwardRef(
       getModelOnSearch,
       isApiSearch,
       shouldLoadAtEnd,
+      preferancesVisibilty = true,
+      fieldError,
     },
     ref,
   ) => {
+    if(!preferancesVisibilty){
+      return null;
+    }
     const { fontSize, iconSize } = useFontSize();
+    const orientation = HandleModeChange();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
@@ -98,8 +108,13 @@ const CustomSearchDropdown = forwardRef(
       setTextInput(text);
 
       if (!isApiSearch) {
+        if(!text?.trim() && isTotalListFilter){
+          getAllListInsideDropdown(dropdownNameLabel);
+          return;
+        }
         const lowerText = text.toLowerCase();
-        const filtered = data.filter(item => {
+        const dropdownList = isTotalListFilter ? totalList : data;
+        const filtered = dropdownList?.filter(item => {
           const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
           const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
           return nameMatch || descriptionMatch;
@@ -111,7 +126,7 @@ const CustomSearchDropdown = forwardRef(
         }
         debounceRef.current = setTimeout(() => {
           getModelOnSearch(text, dropDownLabel);
-        }, 1200);
+        }, 600);
       }
     };
 
@@ -153,7 +168,7 @@ const CustomSearchDropdown = forwardRef(
     };
 
     const loadMoreOnScroll = () => {
-      if (PaginationHanlder && !value && shouldLoadAtEnd) {
+      if (PaginationHanlder && shouldLoadAtEnd) {
         PaginationHanlder();
       }
     };
@@ -162,7 +177,7 @@ const CustomSearchDropdown = forwardRef(
       <View
         style={[
           styles.container(dropdownMargin),
-          !isLabelRequired && { width: '100%', alignSelf: 'center' },
+          // isLabelRequired && { width: '100%', alignSelf: 'center' },
           handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
         pointerEvents={isDisabled ? 'none' : 'auto'}
@@ -195,7 +210,7 @@ const CustomSearchDropdown = forwardRef(
               onDropDownActive(dropDownLabel);
             }}
             onBlur={() => {
-              if (value !== undefined && value !== textInput) {
+              if (value !== undefined && value?.toLowerCase() !== textInput?.toLowerCase() && !isApiSearch) {
                 onItemSelect({})
                 // setTextInput(value);
               }
@@ -238,6 +253,7 @@ const CustomSearchDropdown = forwardRef(
                 openAbove,
                 heightHandlerValues,
                 isLabelRequired,
+                orientation,
               )}
               // initialNumToRender={30}
               maxItemsInRecyclePool={100}
@@ -253,6 +269,12 @@ const CustomSearchDropdown = forwardRef(
             />
           </View>
         )}
+
+        {!!fieldError?.trim() && (
+          <View style={styles.scanEquipErrorView}>
+            <Text style={styles.errorTextColor}>{fieldError}</Text>
+          </View>
+        )}
       </View>
     );
   },
@@ -262,7 +284,7 @@ export default CustomSearchDropdown;
 
 const styles = StyleSheet.create({
   container: (margin = 8) => ({
-    marginHorizontal: margin,
+    // marginHorizontal: margin,
     marginTop: 4,
   }),
   dropdownLabelStyle: fontSize => ({
@@ -280,15 +302,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
-    height:36,
+    minHeight:Platform.OS === 'ios' && 40,
     paddingHorizontal: 4,
     backgroundColor: handleDropdown ? '#fff' : isDisabled ? Colors.gray5 : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
-    height: 40,
+    // height: 40,
     // flex:1,
     
-     width: isLabelRequired ? '95%' : '92%',
+    //  width: isLabelRequired ? '95%' : '92%',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     letterSpacing:0.5,
@@ -296,7 +318,7 @@ const styles = StyleSheet.create({
     // backgroundColor:'red',
     // backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center', // Important for Android
-     paddingVertical: Platform.OS === 'ios' ? 6 : 0,
+    //  paddingVertical: Platform.OS === 'ios' ? 6 : 0,
 
   }),
   dropdownContainer: (
@@ -304,19 +326,20 @@ const styles = StyleSheet.create({
     openAbove,
     heightHandlerValues,
     isLabelRequired,
+    orientation,
   ) => {
     const calulatedHeight = openAbove
       ? isLabelRequired
         ? screenHeight - 200
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
       : isLabelRequired
-        ? screenHeight - 155
+        ? orientation === Varaitions.LANDSCAPE ? screenHeight - 120 : screenHeight - 180
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
-      position: 'absolute',
-      top: openAbove ? 'auto' : '100%',
-      bottom: openAbove ? '100%' : 'auto',
+      // position: 'absolute',
+      // top: openAbove ? 'auto' : '100%',
+      // bottom: openAbove ? '100%' : 'auto',
       overflow: 'scroll',
       left: 0,
       right: 0,
@@ -374,4 +397,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 5,
   },
+  scanEquipErrorView: {
+    alignItems: 'flex-start',
+    marginLeft: 4,
+  },
+  errorTextColor: {
+    color: 'red',
+  }
 });

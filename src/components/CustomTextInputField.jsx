@@ -1,5 +1,7 @@
-import { StyleSheet, Text, View, TextInput, Alert, Pressable } from 'react-native'
+import { StyleSheet, Text, View, TextInput, Alert, Pressable, TouchableWithoutFeedback, Platform } from 'react-native'
 import React, { forwardRef } from 'react'
+import Colors from '../utils/Colors';
+import { FontsFamily, FontsValues } from '../utils/Values';
 const CustomTextInputField = forwardRef((
     {
         placeholder,
@@ -10,52 +12,99 @@ const CustomTextInputField = forwardRef((
         errorMessage = "",
         multiline = true,
         editable = true,
-        leftIconRequire = false,
+        rightIconRequire = false,
         LogoComponent,
+        label,
+        maxLength,
+        keyboardType = 'default',
+        errorBorder,
+        preferancesVisibilty = true,
+        testID,
+        isDisabled = false,
+        onLayout,
+        onFocus,
     }, ref) => {
-        const handlePress = () => {
-    if (ref?.current) {
-      ref.current.focus(); // focus the TextInput
+    if (!preferancesVisibilty) {
+        return null
     }
-  }
+    const handlePress = () => {
+        if (ref?.current) {
+            ref.current.focus(); // focus the TextInput
+        }
+    }
     return (
-        <View style={{}}>
-            <Text>Test Name: {required && <Text style={{ color: "#f00" }}>*</Text>}</Text>
-            <Pressable style={{ flexDirection: "row", borderColor: error ? "#f00" : '#ccc', borderWidth: 1, borderRadius: 8 }}
-            onPress={handlePress}
-            >
-                <View style={{ padding: 4 }}>
+        <View
+            onLayout={onLayout}
+            pointerEvents={isDisabled ? 'none' : 'auto'}
+        >
+           {label &&  <Text style={styles.labelText}>
+                {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
+            </Text> }
+            {/* <TouchableWithoutFeedback onPress={handlePress}> */}
+            <View style={styles.fieldBoxView(errorBorder, isDisabled)}>
+                <View style={styles.textContainer}>
                     <TextInput
-                        on
                         ref={ref}
                         multiline={multiline}
                         value={value}
                         placeholder={placeholder}
                         onChangeText={onChangeText}
-                        style={{
-                            textAlignVertical: 'top',
-                            paddingRight: 20,
-
-                        }}
+                        style={styles.inputText}
                         editable={editable}
+                        placeholderTextColor={Colors.black}
+                        maxLength={maxLength}
+                        returnKeyType='done'
+                        keyboardType={keyboardType}
+                        testID={testID}
+                        onFocus={onFocus}
                     />
                 </View>
-                {leftIconRequire && LogoComponent &&
-                    <View style={{
-                        position: 'absolute',
-                        right: 4,
-                        top: 2,
-                    }}>
+                {rightIconRequire && LogoComponent &&
+                    <View style={styles.rightIconView}>
                         <LogoComponent />
                     </View>
                 }
-            </Pressable>
-            {error && <Text style={{ color: "#f00", fontSize: 12 }}>{errorMessage}</Text>}
+            </View>
+            {/* </TouchableWithoutFeedback> */}
+            {/* {error && <Text style={{ color: "#f00", fontSize: 12 }}>{errorMessage}</Text>} */}
         </View>
     )
 })
-
-
+ 
+ 
 export default CustomTextInputField;
+const styles = StyleSheet.create({
+    labelText: {
+        fontFamily: FontsFamily.SOFIAPRO,
+        letterSpacing: 0.5,
+        color: Colors.black,
+        fontSize: FontsValues.SEMIMEDIUM,
+        marginVertical: 4,
+        // paddingHorizontal: 8,
+    },
+    requiredIconColor: {
+        color: "#f00"
+    },
+    fieldBoxView: (errorBorder, isDisabled) => ({
+        flexDirection: "row",
+        borderColor: errorBorder ? "#f00" : '#ccc',
+        borderWidth: 1,
+        borderRadius: 8,
+        backgroundColor: isDisabled ? Colors.gray5 : '',
+         minHeight: Platform.OS ==='ios' && 40,
+                paddingTop:Platform.OS ==='ios' && 6,
+                paddingVertical:Platform.OS ==='ios' &&10
+    }),
+    rightIconView: {
+        alignSelf: 'center',
+        marginRight: 12,
+    },
+    inputText: {
+      paddingLeft: 8
+    },
+    textContainer: {
+        flex: 1,
+       
+    }
 
-const styles = StyleSheet.create({})
+})

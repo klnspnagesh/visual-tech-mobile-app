@@ -6,13 +6,16 @@ import {
   RefreshControl,
   SectionList,
   Pressable,
-  Platform
+  Platform,
+  Alert,
+  Keyboard,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
   notesTagsTypes,
+  Status,
   WINDOWHEIGHT,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
@@ -39,6 +42,10 @@ import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+import { KeyboardAvoidingView, } from 'react-native-keyboard-controller';
+import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
+import { isTablet } from 'react-native-device-info';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -51,6 +58,16 @@ const WorkFlow = ({
 }) => {
  
   const sono = route?.params?.sono;
+  const params = route?.params ?? {};
+const woObject = params.woObject ?? {};
+
+const assignmentId =
+  params.assignmentId ??
+  woObject.assignmentId ??
+  params.assignment_id ??
+  woObject.assignment_id ??
+  '';
+
   const isFocused = useIsFocused();
 
 
@@ -76,42 +93,11 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   } = useWorkflowContext();
 
 
-
-
-  // useEffect(() => {
-  //   if (isLayoutReady && scrollViewRef.current && initialScroll) {
-  //     setTimeout(() => {
-  //       scrollViewRef.current
-  //         ?.getScrollResponder()
-  //         ?.scrollTo({ x: 0, y: scrollVertical, animated: true });
-  //       setIsLayoutReady(false);
-  //       setInitialScroll(false);
-  //       handleScrollStorage(0)
-  //     }, 1);
-  //   }
-  // }, [
-  //   isLayoutReady
-  // ]);
-
-
-
-
-
-  // React.useEffect(() => {
-   
-  //   if (workflows?.length === 0) {
-  //     sectionCollapseExpandHandler();
-  //   }
-  //    return ()=>{
-  //      handleScrollStorage(scrollPosition.current)
-  //   }
-  // }, [scrollPosition.current]);
-
   const getWoResponse = useCallback(async() => {
     try {
       const ifExist = await countByServiceOrderId(sono);
       if (ifExist > 0) {
-        await fetchWorkflows(sono);
+        await fetchWorkflows(sono, assignmentId);
       } else {
         setInitialLoading(false);
       }
@@ -125,53 +111,8 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
-  const triggerApiIfNeeded = () => {
-    checkMemoryBoard();
-    getWoResponse();
-  }
 
-  // const checkAndUpdateData = async () => {
-  //   if (loading) return;
-    // const parsedTabFlag = await getFlagForTabRender();
-    // const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    // let reference_id = null;
-    // const isArrayPayload = Array.isArray(workOrderData);
-    // const needWoRender =
-    //   isArrayPayload &&
-    //   workOrderData.some(item => {
-    //     const obj = item.objects?.[0];
-    //     reference_id = obj?.reference_id;
-    //     return (
-    //       item.tableName === 'recent_view' &&
-    //       obj?.reference_type === notesTagsTypes.work_order_work_flow
-    //     );
-    //   });
-    // if (needWoRender) {
-    //   savePushInMemoryBoard(reference_id.toString());
-    // }
-    // await
-    //  processSocketWorkOrderData({
-    //   fetchFlag,
-    //   workOrderData,
-    //   sono,
-    //   workflows,
-    //   setworkflows,
-    //   resetFlagForSocketRender,
-    //   expandedSteps,
-    //   setExpandedSteps,
-    //   setWorkOrderList,
-    //   setServiceOrderNotes,
-    //   setworkodrDetailsTags
-    // });
-    // if (workflows?.length === 0 || parsedTabFlag) {
-    //   getWoResponse();
-    // }
 
-    // if (parsedTabFlag) {
-      // setLoading(true);
-      // resetFlagForTabRender();
-    // }
-  // }
 
 
 
@@ -184,69 +125,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
-
-
-  // React.useEffect(() => {
-  //   const expanded = EventRegister.addEventListener(
-  //     'EXPANDED_ALL_WORKFLOWS',
-  //     async () => {
-  //       setExpandAllWorkflows(!expandAllWorkflows);
-  //     },
-  //   );
-  //   return () => {
-  //     EventRegister.removeEventListener(expanded);
-  //   };
-  // }, [expandAllWorkflows]);
-
-  const extractIds = (list) => {
-    const ids = [];
-    list.forEach(item => {
-      if (item.hasOwnProperty('work_order_workflow_id')) {
-        ids.push(item.work_order_workflow_id);
-      }
-    });
-    return ids;
-  }
-
-
-  const deleteWorkflowsOnRefresh = async (workFlowRes) => {
-    const workflowPayload = (workFlowRes?.data ?? []).find(
-      item => item?.tableName === 'work_order_workflow'
-    );
-
-    const serverWorkflowIds = new Set(
-      workflowPayload?.objects?.map(obj =>
-        String(obj?.work_order_workflow_id)
-      ) ?? []
-    );
-
-    const deletedWorkflows = (workflows ?? []).filter(w =>
-      !serverWorkflowIds.has(String(w?.work_order_workflow_id))
-    );
-
-    const deletedIds = new Set(
-      deletedWorkflows?.map(d => String(d.work_order_workflow_id)) ?? []
-    );
-
-    setworkflows(prev =>
-      prev.filter(w => !deletedIds.has(String(w.work_order_workflow_id)))
-    );
-
-    await Promise.all(
-      deletedWorkflows.map(w => {
-        const id = w?.work_order_workflow_id;
-        const equipment_id = w?.Equipments?.[0]?.equipment_id;
-
-        return Promise.all([
-          deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
-          deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
-          deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id),
-          deleteWorkorderWorkflowBasedOnId(id, Number(equipment_id), setWorkOrderList, sono),
-          deleteWorkorderWorkflowBasedOnIdTag(id),
-        ]);
-      })
-    ).catch(err => {});
-  }
 
 
   const onRefresh = async () => {
@@ -264,42 +142,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
-
-  // const handleScrollStorage = useCallback(async position => {
-  //   const savedState = await getUserFromStorageAsync(
-  //     'WORKFLOW_SCROLL_POSITIONS',
-  //   );
-  //   let handleHeaderData;
-  //   if (savedState) {
-  //     if (Object.hasOwn(savedState, route?.params?.sono)) {
-  //       handleHeaderData = {
-  //         ...savedState,
-  //         [route?.params?.sono]: {
-  //           ...savedState?.[route?.params?.sono],
-  //           scrollPostion: position,
-  //         },
-  //       };
-  //     } else {
-  //       handleHeaderData = {
-  //         ...savedState,
-  //         [route?.params?.sono]: {
-  //           scrollPostion: position,
-  //         },
-  //       };
-  //     }
-  //   } else {
-  //     handleHeaderData = { [route?.params?.sono]: { scrollPostion: position } };
-  //   }
-
-  //   await saveUserInLocalStorageAsync(
-  //     handleHeaderData,
-  //     'WORKFLOW_SCROLL_POSITIONS',
-  //   );
-
-  //   handleScrollVerticalPostion(position);
-  // },[]);
-
-
 const caputeScrollOnUnmount = (event) => {
     scrollPosition.current = event.nativeEvent.contentOffset.y;
   };
@@ -310,10 +152,12 @@ const caputeScrollOnUnmount = (event) => {
 const memoizedRoute = useMemo(() => route, [route]);
 const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
-
-
   return (
-    <View style={styles.flexContainer}>
+ <KeyboardAvoidingView
+  style={{flex:1}}
+  behavior={"padding"}
+  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 120 : 130}
+>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -335,10 +179,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           workflows={workflows}
           navigation={navigation}
           handleWoStatusFun={handleWoStatusFun}
-          assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
+          assignmentId={assignmentId}
         />
-    
-    </View>
+    <KeyboardDoneOverlay/>
+    </KeyboardAvoidingView>
   );
 };
   const getItemLayout = (sections, index) => {
@@ -390,7 +234,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     //methods
     handleWoStatusFun,
-    //state
 
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
@@ -398,6 +241,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
 
     const sono = route?.params?.sono;
+    const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
 
 
 
@@ -541,7 +385,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       interfacenumber: route.params?.interfacenumber,
       customerName: route.params?.customerName,
       customerDesc: route.params?.customerDesc,
-      woObject: route.params?.woObject
+      woObject: route.params?.woObject,
+      assignmentId: assignmentId,
     }), [route?.params]);
 
     const SectionRenderHeader = useCallback(({ section }) => {
@@ -558,6 +403,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       )
     }, []);
 
+    
     const keyExtractor = useCallback(
       (item) => item?.id?.toString() || Math.random().toString(),
       []
@@ -598,15 +444,18 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           navigation={navigation}
           route={route}
           sono={sono}
+          assignmentId={assignmentId}
         />
       );
     }, (prev, next) => prev.item.id === next.item.id); 
 
+// const { height} = useKeyboardAnimation();
 
     return (
       <>
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
+          // contentContainerStyle={{ paddingBottom: height }}
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
             renderSectionHeader={SectionRenderHeader}
@@ -620,13 +469,14 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             scrollEventThrottle={16}
-            keyboardShouldPersistTaps="handled"
+            keyboardShouldPersistTaps='none'
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
+             contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
-            automaticallyAdjustKeyboardInsets={true}
+            automaticallyAdjustKeyboardInsets={Platform.OS === 'ios' ? true : false}
+            // contentInsetAdjustmentBehavior="never"
           />
         </View>
 
@@ -638,7 +488,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 export default WorkFlow;
 
 const styles = StyleSheet.create({
-  flexContainer:{flex:1, overflow:'hidden'},
+  flexContainer:{flex:1},
   checkbox: { backgroundColor: 'red' },
   indicator: {
     width: 5,

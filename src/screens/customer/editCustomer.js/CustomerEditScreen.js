@@ -9,12 +9,14 @@ import {
   useWindowDimensions,
   KeyboardAvoidingView,
   Alert,
-  Pressable
+  Pressable,
+  Keyboard
 } from 'react-native';
 import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   alignProps,
   increaseFontSize,
@@ -71,10 +73,14 @@ import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import { getCitiesByStateId, getStatesByCountry, loadAllDropdownData } from '../../equipment/components/EquipDropDownAPI';
 import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 import { localdbAllCities, localdbAllStates } from '../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
+import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
+import CustomTextInputField from '../../../components/CustomTextInputField';
+import { useAuthStore } from '../../../store/globalStore';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
+  const customerPreferences = useAuthStore.getState().preferences.customer;
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [addfieldsViewExpand, setAddFieldsViewExpand] = React.useState(true);
@@ -107,7 +113,6 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const [createCnctenable, setCreateCnctenable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [dataChanged, setdataChanged] = useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
@@ -124,6 +129,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [errorModal, setErrorModal] = useState(false);
     const [modalErrors, setModalErrors] = useState([]);
     const [dynamicFieldErrors, setDynamicFieldErrors] = useState({});
+
 
   const scrollRef = useRef(null);
   const dropdownRefs = {
@@ -324,117 +330,146 @@ const CustomerEditScreen = ({route, navigation}) => {
     return dateStr;
   };
 
-  const renderItemFun = ({item, index}) => {
-    return (
-      <View
-        style={[
-          styles.addItemViewStyle,
-          Platform.OS === 'ios' && {
-            zIndex: item?.name === activeDropdownId ? 999 : 0,
-          },
-        ]}
-        pointerEvents={handleDisabledAdditionalField(item) ? 'none' : 'auto'}
-        >
-          <Text style={styles.addItemTextStyle(fontSize)}>
-            {item?.name}
-            {':'}
-            {item?.additional === true && item?.required === true && (
-              <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-            )}
-          </Text>
-        {item?.additional === true &&
-        item?.control_type === 'Date' ? (
-          <Pressable
-            onPress={() => showDatePicker(index, item.field_id, item)}>
-              <View
-                style={[
-                  styles.dateInputBox(
-                    validationErrors[item.name],
-                    orientation
-                  ),
-                  styles.fieldDisable(handleDisabledAdditionalField(item)),
-                ]}
-              >
+const renderItemFun = ({ item, index }) => {
+  const isDate =
+    item?.additional === true &&
+    item?.control_type === 'Date';
 
-              <Icon name="calendar" size={18} color="gray" />
-              <Text
-                style={{
-                  marginRight: 8,
-                  color: Colors.black,
-                }}>
-                {' '}
-                {item?.value ? formatViewDate(item?.value) : 'Select Date'}
-              </Text>
-            </View>
-          </Pressable>
-        ) : item?.additional === true &&
-          item?.control_type === 'Browse' ? (
-          <View
-            style={{
-              width: "62%",
-             }}>
-            <BrowseDropdownTemp
-              ref={el => {
-                if (el)
-                  dropdownRefs.additionalField.current.set(item?.field_id, el);
-              }}
-              browseData={item}
-              validationError={validationErrors[item.name]}
-              onChangeTextUpdate={onChangeTextHandler}
-              activeDropdownId={activeDropdownId}
-              setActiveDropdownId={setActiveDropdownId}
-              openAbove={openAboveMap[item?.name]}
-              onDropDownActive={bool => {
-                setDropdownZIndex(Boolean(bool));
-                handleBgColorForDropDown(bool);
-                handleAdditDropdownOpen(
-                  bool,
-                  dropdownRefs.additionalField.current.get(item?.field_id),
-                );
-              }}
-              heightHandlerValues={heightHandlerValues}
-              isDisabled={handleDisabledAdditionalField(item)}
-              setdataChanged={setdataChanged}
-            />
-          </View>
-        ) : (
-          <>
-            {item?.additional &&
-              item?.control_type !== 'Date' &&
-              Number(item?.browse) <= 0 && (
-                <TextInput
-                  style={[
-                    styles.custAddInputStyle(
-                      validationErrors[item.name],
-                      item,
-                      fontSize,
-                    ),
-                    Platform.OS === 'ios' && {paddingTop: 8},
-                    styles.fieldDisable(handleDisabledAdditionalField(item))
-                  ]}
-                  multiline={true}
-                  placeholder={
-                    item?.control_type === 'Character'
-                      ? 'Enter Text'
-                      : 'Enter Numeric Value'
-                  }
-                  keyboardType={
-                    item?.control_type === 'Character'
-                      ? 'default'
-                      : 'number-pad'
-                  }
-                  editable={!Boolean(activeDropdownId)}
-                  placeholderTextColor={Colors.black}
-                  value={item?.value}
-                  onChangeText={text => onChangeTextHandler(text, item)}
-                  returnKeyType='done'
-                />
-              )}
-          </>
-        )}
-      </View>
-    );
+  const isBrowseAdditional =
+    item?.additional === true &&
+    item?.control_type === 'Browse';
+
+  const isDisabled = handleDisabledAdditionalField(item);
+
+  const hasError = validationErrors[item?.name];
+
+  const isDropdownActive =
+    item?.name === activeDropdownId;
+
+  const placeholderMap = {
+    Numeric: 'Enter Numeric Value',
+    integer: 'Enter Numbers',
+    Character: 'Enter Text',
+    Date: 'Select Date',
   };
+
+  const keyboardMap = {
+    Numeric: 'numeric',
+    integer: 'phone-pad',
+  };
+
+  const placeholder =
+    placeholderMap[item?.control_type] || 'Enter Value';
+
+  const keyboardType =
+    keyboardMap[item?.control_type] || 'default';
+
+  const multiline =
+    item?.control_type !== 'Numeric';
+
+  const renderBrowse = () => (
+      <BrowseDropdownTemp
+        ref={el => {
+          if (el) {
+            dropdownRefs.additionalField.current.set(
+              item?.field_id,
+              el,
+            );
+          }
+        }}
+        browseData={item}
+        validationError={hasError}
+        onChangeTextUpdate={onChangeTextHandler}
+        activeDropdownId={activeDropdownId}
+        setActiveDropdownId={setActiveDropdownId}
+        openAbove={openAboveMap[item?.name]}
+        onDropDownActive={bool => {
+          setDropdownZIndex(Boolean(bool));
+          handleBgColorForDropDown(bool);
+          handleAdditDropdownOpen(
+            bool,
+            dropdownRefs.additionalField.current.get(
+              item?.field_id,
+            ),
+          );
+        }}
+        heightHandlerValues={heightHandlerValues}
+        isDisabled={isDisabled}
+        setdataChanged={setdataChanged}
+      />
+  );
+
+  const renderTextInput = () => (
+    <CustomTextInputField
+      placeholder={placeholder}
+      value={item?.value}
+      editable={!Boolean(activeDropdownId)}
+      label={item?.name}
+      required={
+        item?.additional === true &&
+        item?.required === true
+      }
+      errorBorder={hasError}
+      onChangeText={text =>
+        onChangeTextHandler(text, item)
+      }
+      multiline={multiline}
+      keyboardType={keyboardType}
+      isDisabled={isDisabled}
+    />
+  );
+
+  const renderDate = () => (
+    <Pressable
+      onPress={() => {
+        showDatePicker(index, item.field_id, item);
+        Keyboard.dismiss();
+      }}
+      disabled={Boolean(activeDropdownId)}
+    >
+      <CustomTextInputField
+        placeholder="Select Date"
+        value={
+          item?.value
+            ? formatViewDate(item?.value)
+            : ''
+        }
+        editable={false}
+        label={item?.name}
+        required={
+          item?.additional === true &&
+          item?.required === true
+        }
+        errorBorder={hasError}
+        rightIconRequire
+        LogoComponent={dateIcon}
+        isDisabled={isDisabled}
+      />
+    </Pressable>
+  );
+
+  return (
+    <View
+      style={[
+        styles.addItemViewStyle,
+        Platform.OS === 'ios' && {
+          zIndex: isDropdownActive ? 999 : 0,
+        },
+      ]}
+      pointerEvents={isDisabled ? 'none' : 'auto'}
+    >
+      {isDate
+        ? renderDate()
+        : isBrowseAdditional
+        ? renderBrowse()
+        : item?.additional &&
+          Number(item?.browse) <= 0
+        ? renderTextInput()
+        : null}
+    </View>
+  );
+};
+
 
   const getCustomerDetailsById = React.useCallback(async () => {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -545,10 +580,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         const create_contact = await getUserFromStorageAsync('create_contact');
 
         setCreateCnctenable(create_contact);
-        const communication_enable = await getUserFromStorageAsync(
-          'communication_enable',
-        );
-        setCommunicationenable(communication_enable);
+
         const res = await getContactList(custNo);
         const updatedContacts = await fetchFormattedPhone(res);
         const primaryContact = updatedContacts?.find(contact => contact?.contact_id == customerData?.contact_id);
@@ -670,7 +702,7 @@ const fetchFormattedPhone = async (contactList) => {
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({spaceAbove, spaceBelow});
-      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
       setDropdownScrollDisable(true)
       // shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });
@@ -690,24 +722,18 @@ const fetchFormattedPhone = async (contactList) => {
 
   const fetchAndSetPreferences = async type => {
     try {
-      const response = await getDynamicPreferences(PREFERENCES.Customer);
-      const raw = response?.[0]?.customer_preferences;
-      if (!raw) {
-        console.warn('No preferences found for equipment.');
-        return;
-      }
-      let parsed;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (err) {
-        console.error('Failed to parse contact_preferences JSON:', err);
-        return;
-      }
+      const originalFields = [];
+      const additionalFields = [];
 
-      const originalFields = parsed.filter(item => !item?.additional);
+      for (const pref of customerPreferences) {
+        if (pref?.additional) {
+          additionalFields.push({pref});
+        } else {
+          originalFields.push(pref);
+        }
+      }
 
       setShowHideFields(originalFields);
-      const additionalFields = parsed.filter(item => item?.additional);
       // setcustAdditionalFields(additionalFields);
 
       if (Object.keys(customerData)) {
@@ -917,16 +943,26 @@ const fetchFormattedPhone = async (contactList) => {
 
   const zIndexHandler = id => (activeDropdownId === id ? 999 : 0);
 
+  const dateIcon = () => {
+    return (
+        <Icon
+          name={'calendar'}
+          size={increaseIconSize(
+            IconSizes.LITTLESMALL,
+            iconSize,
+          )}
+          color={'gray'}
+        />
+    )
+  }
+
   return (
     <View
       style={{
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
-        <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}
-        //  scrollEnabled={!dropdownScrollDisable}
-         >
-      <View style={CreateWoUiStyles.custEditmainView}>
+         <View style={CreateWoUiStyles.custEditmainView}>
         <Pressable
           testID={CustomerTestIds.custEditBackButton}
           disabled={Boolean(activeDropdownId) || spinnerSave}
@@ -967,15 +1003,20 @@ const fetchFormattedPhone = async (contactList) => {
       </View>
 
       <View style={styles.headerBottomLine} />
-      <KeyboardAwareScrollView 
+         <KeyboardAwareScrollView 
       
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}
         automaticallyAdjustKeyboardInsets={true}
         scrollEnabled={!dropdownScrollDisable}
         nestedScrollEnabled={!dropdownScrollDisable}
-        ref={scrollRef}>
-        <View style={{flex: 1}}>
+        ref={scrollRef} >
+        {/* <KeyboardAwareScrollView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}
+        //  scrollEnabled={!dropdownScrollDisable}
+         > */}
+     
+     
+        <View style={{flex: 1,paddingHorizontal:8}}>
           <Pressable
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
             disabled={Boolean(activeDropdownId)}>
@@ -990,25 +1031,8 @@ const fetchFormattedPhone = async (contactList) => {
                 {width: '100%'},
                 Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
               ]}>
-              {isCustomerNameFieldVisible && (
-                <View style={{width: '100%'}}>
-                    <Text style={EquipmentUiStyles.headingcustText(fontSize, orientation)}>
-                      {handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)?.name ||
-                        'Customer Name'}
-                      {isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME) && (
-                        <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-                      )}
-                    </Text>
-                    <View
-                      style={[ 
-                        styles.custnameInputView(validationErrors.name, orientation),
-                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME))
-                      ]}
-                      pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME) ? 'none' : 'auto'}
-                      >
-                      <View style={EquipmentUiStyles.textinputIcon}>
-                        <TextInput
-                          style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
+              {isCustomerNameFieldVisible && (                
+                        <CustomTextInputField  
                           placeholder={'Please enter customer name'}
                           placeholderTextColor={Colors.black}
                           editable={!Boolean(activeDropdownId)}
@@ -1017,49 +1041,20 @@ const fetchFormattedPhone = async (contactList) => {
                               handleInputChange(text, 'name')
                             }
                           returnKeyType="done"
-                        />
-                    </View>
-                  </View>
-                </View>
+                          label='Customer Name'
+                            required={isFieldRequired(
+                  ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME,
+                )}
+                errorBorder={validationErrors.name}
+                preferancesVisibilty={isCustomerNameFieldVisible}
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}/>
               )}
 
               <View>
                 {isPhoneNumFieldVisible && (
-                  <View >
-                    <View>
-                      <Text
-                        style={EquipmentUiStyles.headingcustText(
-                          fontSize,
-                          orientation,
-                        )}>
-                        {handleMatchedMasterField(
-                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
-                        )?.name || 'Phone Number'}
-
-                        {isFieldRequired(
-                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
-                        ) && (
-                          <Text
-                            style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                            {' '}
-                            *
-                          </Text>
-                        )}
-                      </Text>
-                    </View>
-                    <Pressable disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}>
-                      <View
-                        style={[styles.custnameInputView(
-                          validationErrors.telephone,orientation
-                        ),
-                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE))
-                        ]}
-                        pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE) ? 'none' : 'auto'}
-                        >
-                        <View style={EquipmentUiStyles.textinputIcon}>
-                          <TextInput
-                            style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                            placeholder={'Please enter phone number'}
+                  
+                   <CustomTextInputField 
+                          placeholder={'Please enter phone number'}
                             placeholderTextColor={Colors.black}
                             keyboardType="phone-pad"
                             value={customerData?.telephone}
@@ -1068,75 +1063,59 @@ const fetchFormattedPhone = async (contactList) => {
                                 handleInputChange(text, 'telephone')
                             }
                             returnKeyType='done'
-                          />
-                        </View>
-                      </View>
-                    </Pressable>
-                  </View>
+                          label={handleMatchedMasterField(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
+                        )?.name || 'Phone Number'}
+                         required={isFieldRequired(
+                  ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
+                )}
+                errorBorder={validationErrors.telephone}
+                preferancesVisibilty={isPhoneNumFieldVisible}
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}/>
                 )}
               </View>
 
                 {/* Email */}
                 {isEmailFieldVisible && (
-                  <View>
-                    <Text style={EquipmentUiStyles.headingcustText(fontSize, orientation)}>
-                      {handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)?.name ||
-                        'Email'}
-                      {isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL) && (
-                        <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-                      )}
-                    </Text>
-                    <View
-                      style={[
-                        styles.custnameInputView(validationErrors.email, orientation),
-                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)),
-                      ]}
-                      pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL) ? 'none' : 'auto'}>
-                      <View style={EquipmentUiStyles.textinputIcon}>
-                        <TextInput
-                          style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                  <CustomTextInputField  
                           placeholder={'Please enter email'}
-                          placeholderTextColor={Colors.black}
-                          value={customerData?.email}
-                          editable={!Boolean(activeDropdownId)}
-                          onChangeText={text => handleInputChange(text, 'email')}
-                        />
-                      </View>
-                    </View>
-                  </View>
+                            placeholderTextColor={Colors.black}
+                            // keyboardType="phone-pad"
+                            value={customerData?.email}
+                            editable={!Boolean(activeDropdownId)}
+                            onChangeText={text => handleInputChange(text, 'email')}
+                            // returnKeyType='done'
+                          label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)?.name ||
+                       'Email'}  leftIconRequire={true}
+                          LogoComponent={PersonsIcon}
+                          required={isFieldRequired(
+                  ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL,
+                )}
+                errorBorder={validationErrors.email}
+                preferancesVisibilty={isEmailFieldVisible}
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)}/>
                 )}
 
                 {/* Address */}
                 {isAddressFieldVisible && (
-                  <View>
-                    <Text style={EquipmentUiStyles.headingcustText(fontSize, orientation)}>
-                      {handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)?.name ||
-                        'Address'}
-                      {isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS) && (
-                        <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-                      )}
-                    </Text>
-                    <View
-                      style={[
-                        styles.custnameInputView(validationErrors.address, orientation),
-                        styles.fieldDisable(handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)),
-                      ]}
-                      pointerEvents={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS) ? 'none' : 'auto'}>
-                      <View style={EquipmentUiStyles.textinputIcon}>
-                        <TextInput
-                          style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                   <CustomTextInputField  
                           placeholder={'Please enter address'}
                           placeholderTextColor={Colors.black}
                           editable={!Boolean(activeDropdownId)}
                           value={customerData?.address || ''}
                           onChangeText={text => handleInputChange(text, 'address')}
-                        />
-                      </View>
-                    </View>
-                  </View>
+                          label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)?.name ||
+                         'Address'}  leftIconRequire={true}
+                          LogoComponent={PersonsIcon}
+                          required={isFieldRequired(
+                  ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
+                )}
+                errorBorder={validationErrors.address}
+                preferancesVisibilty={isAddressFieldVisible}
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)}/>
                 )}
 
-                {/* Country */}
+                {/* Country
                 {isCustCountryFieldVisible && (
                     <CustomSearchDropdown
                       isLabelRequired={true}
@@ -1165,39 +1144,8 @@ const fetchFormattedPhone = async (contactList) => {
                       dropdownMargin={8}
                       isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY)}
                     />
-                )}
-
-                {/* State */}
-                {isCustStateFieldVisible && (
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.state}
-                      data={stateArry}
-                      dropDownLabel={
-                        handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)?.name ||
-                        'State'
-                      }
-                      dropdownIdLabel={'state_name'}
-                      dropdownNameLabel={'state_name'}
-                      isHighlight={validationErrors.state}
-                      isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
-                      value={StateTypeObj?.state_name || customerData?.state}
-                      placeholder={'State'}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      openAbove={openAboveMap['State']}
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) setDropdownScrollDisable(false);
-                        handleDropdownOpen(label, dropdownRefs.state);
-                      }}
-                      onItemSelect={handleStateSelect}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      dropdownMargin={8}
-                      isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
-                    />
-                )}
-
+                )} */}
+               
                 {/* City */}
                 {isCustCityFieldVisible && (
                     <CustomSearchDropdown
@@ -1224,9 +1172,40 @@ const fetchFormattedPhone = async (contactList) => {
                       }}
                       onItemSelect={handleCitySelect}
                       pointerEvents={Boolean(activeDropdownId)}
-                      dropdownMargin={8}
+                      dropdownMargin={5}
                       isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY)}
                     />
+                )}
+
+                {/* State */}
+                {isCustStateFieldVisible && (
+                  <CustomSearchDropdown
+                    isLabelRequired={true}
+                    ref={dropdownRefs.state}
+                    data={stateArry}
+                    dropDownLabel={
+                      handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)?.name ||
+                      'State'
+                    }
+                    dropdownIdLabel={'state_name'}
+                    dropdownNameLabel={'state_name'}
+                    isHighlight={validationErrors.state}
+                    isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
+                    value={StateTypeObj?.state_name || customerData?.state}
+                    placeholder={'State'}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    openAbove={openAboveMap['State']}
+                    onDropDownActive={label => {
+                      handleBgColorForDropDown(label);
+                      if (!label) setDropdownScrollDisable(false);
+                      handleDropdownOpen(label, dropdownRefs.state);
+                    }}
+                    onItemSelect={handleStateSelect}
+                    pointerEvents={Boolean(activeDropdownId)}
+                    dropdownMargin={5}
+                    isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
+                  />
                 )}
 
                 {/* Zip */}
@@ -1255,15 +1234,12 @@ const fetchFormattedPhone = async (contactList) => {
                       }}
                       onItemSelect={handleCitySelect}
                       pointerEvents={Boolean(activeDropdownId)}
-                      dropdownMargin={8}
+                      dropdownMargin={5}
                       isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE)}
                     />
                 )}
               </View>
           )}
-
-
-
 
 
           {isContactFieldVisible && (
@@ -1300,14 +1276,13 @@ const fetchFormattedPhone = async (contactList) => {
 
                 {ContactsViewExpanded &&
                   (custPrimaryContact && Object.keys(custPrimaryContact).length > 0 ? (
-                  <View style={{paddingHorizontal: 5}}>
+                  <View >
                   <ContactCard
                     item={custPrimaryContact}
                     size={{
                       avatar: 30,
                       icon: 22,
                     }}
-                    communicationEnable={communicationEnable}
                     onPressEdit={handleContactEdit}
                     onLongPressDelete={openContactDeleteModal}
                     navigation={navigation}
@@ -1342,15 +1317,15 @@ const fetchFormattedPhone = async (contactList) => {
               )}
             </View>
           </Pressable>)}
-
+<View style={{flex:1}}>
           {addfieldsViewExpand === true &&
             filteredAdditionalFields
               ?.sort((a, b) => a.field_id - b.field_id)
               .map((item, index) => renderItemFun({item, index}))}
-          <View style={EquipmentInfoStyles.buttonSubView} />
+              </View>
+          {/* <View style={{marginBottom:20}} /> */}
         </View>
       {/* </ScrollView> */}
-      </KeyboardAwareScrollView>
 
       {editContactModal && <CreateContactModal
         handleModalContact={() => {
@@ -1413,7 +1388,7 @@ const fetchFormattedPhone = async (contactList) => {
             onErrorPress={handleErrorPress}
           />
         )}
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     </View>
   );
 };
@@ -1459,11 +1434,11 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '45%',
+    // width: '%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
-    marginLeft: 2,
-    paddingHorizontal: 5,
+    // marginLeft: 2,
+    // paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -1474,10 +1449,12 @@ const styles = StyleSheet.create({
   }),
 
   addItemViewStyle: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '100%',
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 6,
+    flex:1,
+    // backgroundColor:'red'
+    // flexDirection: FlexProps.DIRECTIONROW,
+    // width: '100%',
+    // alignItems: alignProps.ITEMSCENTER,
+    // marginTop: 6,
   },
   addItemTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -1529,8 +1506,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 4,
     width: '98%',
-    marginLeft: 2,
-    paddingHorizontal: 5,
+    // marginLeft: 2,
+    // paddingHorizontal: 5,
   },
   singleIcon: {
     alignItems: 'center',

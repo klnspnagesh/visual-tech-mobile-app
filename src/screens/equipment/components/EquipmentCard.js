@@ -8,6 +8,7 @@ import {
   Dimensions,
   Pressable,
   Linking,
+  Alert,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
@@ -44,7 +45,7 @@ import {
   equipmentDelete,
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
-import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
@@ -68,8 +69,10 @@ import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { isAudio, isImage, isPdf, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import DynamicTagRow from '../../../components/DynamicTagRow';
+import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
+import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 
 const EquipmentCard = ({ 
   item,
@@ -86,11 +89,12 @@ const EquipmentCard = ({
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
+  const { setWorkOrderList } = useTabData();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(23, iconSize);
   const navigation = useNavigation();
@@ -128,10 +132,9 @@ const EquipmentCard = ({
     const tagsViewRef = useRef(null);
 const [expanded, setExpanded] = useState(false);
 const [showDots, setShowDots] = useState(false);
-      const [orientationKey, setOrientationKey] = useState(0);
 
   const {getFlagForSocketRender,} = useWebSocket();
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -144,14 +147,7 @@ const [showDots, setShowDots] = useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth * 0.8;
   
-  useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -176,11 +172,6 @@ const [showDots, setShowDots] = useState(false);
       workflow_id: item?.workflow_id,
       workorder_workflow: item?.workorder_workflow_id || 0,
     }));
-    setTimeout(() => {
-      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-        setTagsStartY(pageY);
-      });
-    }, 100);
     setTagsArr(renameTagArr);
   }, [item]);
 
@@ -384,7 +375,7 @@ const [showDots, setShowDots] = useState(false);
     setEqpDeleteItem(delitem);
   };
   const warningBeforeDelete = async () => {
-   if(deleteProp === equipmentDeleteProp?.workorder){
+   if(deleteProp !== equipmentDeleteProp?.workflow){
     const item = await getWoWfIdsByEquipmentId(
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
@@ -411,10 +402,35 @@ const [showDots, setShowDots] = useState(false);
     HandleEquipdelete();
    }
   };
+
+  const handleWorkflowEquipmentDelete = async ({
+    woWfIds,
+    eqpDeleteItem,
+    route,
+    setWorkOrderList,
+  }) => {
+    const equipmentId = eqpDeleteItem?.equipment_id;
+    const workOrderId =
+      eqpDeleteItem?.work_order_id || route?.params?.sono;
+
+    const ids = woWfIds?.ids?.length
+      ? woWfIds.ids
+      : [null];
+
+    for (const wowfId of ids) {
+      await deleteWorkflowEquipFun(
+        equipmentId,
+        wowfId,
+        setWorkOrderList,
+        workOrderId
+      );
+    }
+  };
+
   const HandleEquipdelete = async () => {
     try {
       setEquipDeleteProgress(true);
-     if(deleteProp === equipmentDeleteProp?.workorder){
+     if(deleteProp !== equipmentDeleteProp?.workflow){
       const uuidNo = await generateUuidGlobal();
       const ids = await getAttachmentsEquipment(
         MathTruncHandler(eqpDeleteItem?.equipment_id),
@@ -438,8 +454,9 @@ const [showDots, setShowDots] = useState(false);
         }
       }
      }
-     const wowfId = deleteProp === equipmentDeleteProp?.workorder ? 0 : MathTruncHandler(workorderworkflowid)
-      await equipmentDelete(
+     const wowfId = deleteProp !== equipmentDeleteProp?.workflow ? 0 : MathTruncHandler(workorderworkflowid)
+     //API CALL
+      equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
         wowfId,
@@ -449,17 +466,39 @@ const [showDots, setShowDots] = useState(false);
         String(eqpDeleteItem?.equipment_id),
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
+      // Local STATE UPDATE
+      if (deleteProp === equipmentDeleteProp?.workflow) {
+        await equipmentUpdate(
+          String(eqpDeleteItem?.equipment_id),
+          wowfId,
+          workflowSteps
+        );
+      } else if (deleteProp === equipmentDeleteProp?.equipment) { 
+        equipmentUpdate(
+          String(eqpDeleteItem?.equipment_id),
+          wowfId,
+        );
+        await handleWorkflowEquipmentDelete({
+          woWfIds,
+          eqpDeleteItem,
+          route,
+          setWorkOrderList,
+        });
+      } else {
+        await handleWorkflowEquipmentDelete({
+          woWfIds,
+          eqpDeleteItem,
+          route,
+          setWorkOrderList,
+        });
+      }
+      // DB DELETE
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
         wowfId,
-        deleteProp !== equipmentDeleteProp?.workorder ? [workorderworkflowid] : woWfIds?.ids,
+        deleteProp === equipmentDeleteProp?.workflow ? [workorderworkflowid] : woWfIds?.ids,
         woId || route?.params?.sono,
         route?.params?.custNo || route?.params?.custItem,
-      );
-      equipmentUpdate(
-        String(eqpDeleteItem?.equipment_id),
-        wowfId,
-        workflowSteps
       );
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
@@ -481,10 +520,21 @@ const [showDots, setShowDots] = useState(false);
       showPdfFun(it);
       AttachmentCloseModal()
     } else {
-      seteqptImageModalVisible(true);
-      setImageindex(index);
-      setSelectedEqpImage(it);
-      setGalleryAttachments(galleryAttachments);
+        navigation.navigate("WoListImageScreen", {
+        activeObject:it,
+        workOrderAttachments: galleryAttachments,
+        Index: index,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
     }
   };
   const handleImageIndex = activeIndex => {
@@ -795,59 +845,16 @@ const goToEquipLink = async () => {
               </View>
           {cardViewExpanded === true && (
             <View>
-              <View
-                                  ref={tagsViewRef}
-                                  style={{
-                                    width: '100%',
-                                    flexDirection: !expanded ? 'row' : 'column'
-                                  }}
-                                >
-                                  <ScrollView
-                                    horizontal={expanded ? false : true}
-                                    showsVerticalScrollIndicator={false}
-                                    style={{ width: !expanded ? '80%' : 'auto' }}
-                                  >
-                                    <View onLayout={(e) => {
-                                      const totalWidth = e.nativeEvent.layout.width;
-                                      setShowDots(totalWidth > scrollWidth);
-                                    }} key={orientationKey}
-                                      style={{
-                                        flexDirection: 'row',
-                                        flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                                        marginRight: 15,
-                                        paddingHorizontal: 10,
-                                      }}
-                                    >
-                  {tagsArr?.map((it,id) => (
-                    <TagItems
-                      key={id}
-                      it={it}
-                      handlerLongClick={handlerLongClick}
-                    />
-                  ))}
-                </View>
-              </ScrollView>
-               {!expanded && showDots && (
-                                                    <View
-                                                      style={{
-                                                        justifyContent: 'flex-end',
-                                                        alignItems: 'flex-end',
-                                                        paddingHorizontal: 10,
-                                                        alignSelf: 'flex-end',
-                                                      }}
-                                                    >
-                                                      <Icon name="ellipsis-horizontal" size={18} color="#555" onPress={() => setExpanded(true)} />
-                                                    </View>
-                                                  )}
-                                                  {expanded && (
-                                                    <Pressable
-                                                      onPress={() => setExpanded(false)}
-                                                      style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                                                    >
-                                                      <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                                    </Pressable>
-                                                  )}
-              </View>
+                <DynamicTagRow
+                  tags={tagsArr}
+                  expanded={expanded}
+                  setExpanded={setExpanded}
+                  showDots={showDots}
+                  setShowDots={setShowDots}
+                  scrollWidth={scrollWidth}
+                  iconStyle={Workorderstyles.iconHorizontal}
+                  onLongPressTag={handlerLongClick}
+                />
             </View>
           )}
           <View style={styles.equipmentImageContainer}>

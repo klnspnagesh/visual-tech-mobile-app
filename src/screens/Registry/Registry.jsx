@@ -18,7 +18,7 @@ import Strings from '../../utils/Strings';
 import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useIsFocused } from '@react-navigation/native';
-import { notesTagsTypes, PARTSSCREEN } from '../../utils/constants';
+import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets/Images/parts_Outline.svg';
 import PartsList from '../Parts/PartsList';
@@ -129,6 +129,7 @@ const prepopulateCart = (apiData) => {
 
   const handleCartResponse = (response) => {
    if(response?.length > 0) {
+    console.log(response, "746743542356486", "____________")
         setProductData(response);
         prepopulateCart(response)
       } else {
@@ -213,12 +214,12 @@ const prepopulateCart = (apiData) => {
 };
 
 const handleSerialPartdata = (partNumber, item) => {
-  if(item.costMethod === "4") {
+  if(partsCostMethod.includes(item.costMethod)) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
 
   Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
-    const entry = { SerialNo: serialNo, matched: Boolean(value) };
+    const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost  };
     if (value) {
       checked_serialnumbers.push(entry);
     } else {
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     backgroundColor: Colors.INWHITE,
-    marginTop:32
+    // marginTop:32
   },
   header: {
     flexDirection: FlexProps.DIRECTIONROW,

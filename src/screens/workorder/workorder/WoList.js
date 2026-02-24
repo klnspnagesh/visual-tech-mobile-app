@@ -26,7 +26,7 @@ import {
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
-import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import {WoListImageScreen} from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
 import {
@@ -40,7 +40,6 @@ import {
   LettersSpacing,
 } from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -74,12 +73,13 @@ import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
+import DynamicTagRow from '../../../components/DynamicTagRow';
+import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
   const {showHideFields} = useTabData();
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
   const contactPreference =
@@ -111,29 +111,22 @@ const WoList = ({item, params, navigation, isFocused}) => {
     const tagsViewRef = React.useRef(null);
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
-      const [orientationKey, setOrientationKey] = React.useState(0);
 
- const containerWidth =
+ const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
-        : isTablet
+        : isTablet()
         ? WINDOWWIDTH * 1.4
         : WINDOWWIDTH * 1.6
       : orientation !== 'LANDSCAPE'
       ? WINDOWWIDTH
-      : isTablet
+      : isTablet()
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth * 0.8;
   
-  React.useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setOrientationKey(prev => prev + 1); // forces re-render
-    });
-    return () => sub?.remove();
-  }, []);
+
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
@@ -218,7 +211,20 @@ const [showDots, setShowDots] = React.useState(false);
 
   const handleImageIndex = activeIndex => {
     if (workOrderAttachments[activeIndex]?.file_type?.includes('application')) {
-      setImageModalVisible(false);
+      navigation.navigate("WoListImageScreen", {
+          activeObject: AttachObj || WoImage || attachApi,
+          workOrderAttachments: galleryAttachments,
+          Index: idx,                         // calculated index
+          handleImageIndex: handleImageIndex,
+          HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+          AttachmentCloseModal: AttachmentCloseModal,
+          deleteModal:'',
+          attachmentItem: attachmentItem,
+          deleteAttachment: removeAttachment,
+          TotalAttachmentsFilter: name =>
+            removeAttachment(name, { updateIndex: false }),
+          screenName: "WorkOrderList",
+        });
       showPdfFun(workOrderAttachments[activeIndex]);
     } else {
       setImageindex(activeIndex);
@@ -261,15 +267,7 @@ const [showDots, setShowDots] = React.useState(false);
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
- setTimeout(() => {
-      // rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-      //   setRightEndY(pageY + height);
-      // });
 
-      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-        setTagsStartY(pageY);
-      });
-    }, 100);
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
@@ -299,7 +297,11 @@ const [showDots, setShowDots] = React.useState(false);
       const enabledTraining =
      enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
-      const Url = `${Environment.shareUrl}#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
+          const woidAndAssign = encodeURIComponent(
+  `woid=${item?.id}&assign_id=${item?.assignmentId}`
+);
+
+      const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);
@@ -473,7 +475,7 @@ const [showDots, setShowDots] = React.useState(false);
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,
                     }}
-                    text={item?.status}
+                    text={item?.status?.toUpperCase() == Strings.LUNCH ? 'OPEN' : item?.status}
                   />
                 </View>
               </View>
@@ -536,20 +538,7 @@ const [showDots, setShowDots] = React.useState(false);
 
               <View style={Workorderstyles.threeIconsRow}>
                 {contactPreference?.view &&
-                (item?.contact_id === undefined ||
-                item?.contact_id === 0 ||
-                item?.contact_id === '' ||
-                item?.contact_id === null ||
-                (Array.isArray(item?.contact_id) &&
-                  item?.contact_id.length === 0) ? (
-                  <View style={Workorderstyles.personIconFigmablur(iconSize)}>
-                    <UserIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      style={{color: '#F0F0F0'}}
-                    />
-                  </View>
-                ) : (
+                ((Object.keys(item?.contact || {})?.length || item?.primaryContact?.length) ? (
                   <Pressable
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={() => {
@@ -563,6 +552,14 @@ const [showDots, setShowDots] = React.useState(false);
                       />
                     </View>
                   </Pressable>
+                ) : (
+                  <View style={Workorderstyles.personIconFigmablur(iconSize)}>
+                    <UserIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{color: '#F0F0F0'}}
+                    />
+                  </View>
                 ))
                 }
 
@@ -592,57 +589,16 @@ const [showDots, setShowDots] = React.useState(false);
 
             {woViewExpanded === true && (
               <View>
-  <View
-                     ref={tagsViewRef}
-                     style={{
-                       width: '100%',
-                       flexDirection: !expanded ? 'row' : 'column'
-                     }}
-                   >
-                     <ScrollView
-                       horizontal={expanded ? false : true}
-                       showsVerticalScrollIndicator={false}
-                       style={{ width: !expanded ? '80%' : 'auto' }}
-                     >
-                       <View onLayout={(e) => {
-                         const totalWidth = e.nativeEvent.layout.width;
-                         setShowDots(totalWidth > scrollWidth);
-                       }} key={orientationKey}
-                         style={{
-                           flexDirection: 'row',
-                           flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                           marginRight: 15,
-                           paddingHorizontal: 10,
-                         }}
-                       >
-                    {tagsArr?.map(it => (
-                      <TagItems
-                        key={it.id}
-                        it={it}
-                        item={item}
-                        handlerLongClick={handlerLongClick}
-                      />
-                    ))}
-                  </View>
-                </ScrollView>
-                  {!expanded && showDots && (
-                    <Pressable onPress={() => setExpanded(true)}
-                      hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                      style={Workorderstyles.iconHorizontal}
-                    >
-                      <Icon name="ellipsis-horizontal" size={18} color="#555" />
-                    </Pressable>
-                  )}
-                  {expanded && (
-                    <Pressable
-                      hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                      onPress={() => setExpanded(false)}
-                      style={{ alignSelf: 'flex-end', marginTop: 5, marginRight: 10 }}
-                    >
-                      <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                    </Pressable>
-                  )}
-               </View>
+<DynamicTagRow
+  tags={tagsArr}
+  expanded={expanded}
+  setExpanded={setExpanded}
+  showDots={showDots}
+  setShowDots={setShowDots}
+  scrollWidth={scrollWidth}
+  iconStyle={Workorderstyles.iconHorizontal}
+  onLongPressTag={handlerLongClick}
+/>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <Pressable

@@ -425,18 +425,17 @@ const CreateWoUiStyles = StyleSheet.create({
   }),
 
   headingTextCc: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
-    color: '#585A5B',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontWeight: '400',
-    // lineHeight: 16,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    color: Colors.black,
+    fontSize: FontsValues.SEMIMEDIUM,
   }),
   headingTextred: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
+    fontFamily: FontsFamily.SOFIAPRO,
     color: 'red',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontWeight: '400',
-    lineHeight: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+     letterSpacing: 0.5,
+
   }),
 
   InfoText: fontSize => ({
@@ -556,14 +555,12 @@ const CreateWoUiStyles = StyleSheet.create({
   InfoView: {
     flexDirection: 'row',
     marginTop: 4,
-    marginHorizontal: FontsValues.SMALLSEMI,
+    // marginHorizontal: FontsValues.SMALLSEMI,
   },
 
   InfoView1: {
     justifyContent: 'space-between',
     flexDirection: 'row',
-    // marginTop: 10,
-    marginHorizontal: FontsValues.SMALLSEMI,
   },
 
   custEquipNbrText: {
@@ -763,7 +760,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    // height: 36,
+    fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black,
     paddingVertical: 6,
     width: '98%',
@@ -1378,7 +1375,7 @@ const CreateWoUiStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   iconImg: {},
-  marginView: {marginTop: 4,marginHorizontal:8,flex:1},
+  marginView: {marginTop: 4,flex:1},
   custContactBorderView: (orientation) => ({
     paddingHorizontal: 5,
     height: 'auto',

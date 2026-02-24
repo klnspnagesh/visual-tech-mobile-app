@@ -18,7 +18,7 @@ import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
 import { IconSizes, increaseIconSize, FlexProps, LibraryCategories, FontsFamily, FontsValues, increaseFontSize } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
-import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -282,10 +282,21 @@ const EquipmentLibrary = ({ route, navigation }) => {
         .then(() => { })
         .catch(error => { });
     } else {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setGalleryAttachments(galleryAttachments);
+        navigation.navigate("WoListImageScreen", {
+        activeObject: it,
+        workOrderAttachments: galleryAttachments,
+        Index: index,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
     }
   };
 

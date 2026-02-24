@@ -18,11 +18,20 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
-import { BACKEND_TO_UI, EquipmentWorkFlows_Values } from "../../../../../utils/constants";
+import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { fetchIncompleteNormalizedWorkflows } from "../../../WorkflowStore/Services/workflowDbService";
-import { fetchLabourTimeSheetFromdb } from "../../../../../services/StatusChangeService";
+import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
+import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
+import { generateUUID } from "../../../../../services/uuidOperations";
+import { insertOrUpdateTimeSheetFromStatusChange } from "../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
+import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
+import LunchUpdateModal from "../../../WorkFlowModals/LunchUpdateModal";
+import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
+import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { SubNavigation } from "../../../../../navigation/SubNavigation";
+import Strings from "../../../../../utils/Strings";
 
 
 
@@ -35,18 +44,21 @@ export default function WorkflowModalHost({
   assignmentId
 }) {
   // ------------- State -------------
+    const {woDetails,setWoDetails} = useTabData();
   const [requiredCount, setRequiredCount] = useState(null);
   const [nonRequiredCount, setNonRequiredCount] = useState(null);
   const [RequiredStepExistAllModalVisible, setRequiredStepExistAllModalVisible] =
     useState(false);
   const [workFlowStatus, setWorkFlowStatus] = useState(null);
   const [isAllStepsChecked, setIsAllStepsChecked] = useState(false);
-  const [CompleteWoModalVisible, setCompleteWoModalVisible] = useState(false);
+  const [statusUpdateVisible, setStatusUpdateVisible] = useState(false);
+  const [lunchUpdate, setLunchUpdate] = useState(false);
+
 
   const { yesOrNoModalData, removeWorkflowModalData } = useTabData();
   const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
-  const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
-  const setLoadingStatus = useWorkflowUIStore(state => state.setLoadingStatus);
+  const setLabourStatus = useLabourStore(state => state.setLabourStatus);
+  const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
   // ------------- Effects -------------
   useEffect(() => {
     if (workFlowModal === true) {
@@ -101,6 +113,7 @@ export default function WorkflowModalHost({
             w.work_order_workflow_id,
             false,
             val,
+            assignmentId
           )
         )
       );
@@ -120,6 +133,15 @@ export default function WorkflowModalHost({
 
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (status === 'Departed') {
+      setWorkFlowStatus(status);
+      setStatusUpdateVisible(true)
+    } if (status === 'LUNCH') {
+      setRequiredStepExistAllModalVisible(false);
+      setWorkFlowStatus(status);
+      setLunchUpdate(true);
+    }
+      
     if (!Array.isArray(wflows)) {
       console.error('Invalid workflow input:', wflows);
       return;
@@ -156,20 +178,168 @@ export default function WorkflowModalHost({
 
   const closeRequiredStepsExistAllModal = async (assignmentId) => {
 
-    if(workFlowStatus == 'DONE'){
+    if(workFlowStatus == 'DONE' || workFlowStatus == 'LUNCH'){
       const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
-      const labourPrevStatus = dbLabourTimeSheet?.[0]
+      const labourPrevStatus = dbLabourTimeSheet[0]
           ? BACKEND_TO_UI[
           (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
             ?.trim()
             ?.toUpperCase()
-          ] || "To Do"
-          : "To Do"
-      setCurrentWoStatus(labourPrevStatus);
+          ] || "Open"
+          : "Open"
+      setLabourStatus({currentLabourStatus: labourPrevStatus, isWfStarted: dbLabourTimeSheet?.[0]?.is_started_workflow || 1});
       setLoadingStatus('');
     }
     setRequiredStepExistAllModalVisible(false);
   }
+  
+  const handleNewStatusPush = async (newstatus, assignmentId) => {
+        const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
+    try {
+          const apiObj = {
+            workorder_id: Number(sono),
+            laborstatus: workFlowStatus,
+            starttime: null,
+            stoptime: getRoundedHHMM(new Date()),
+            reference_id: Number(sono),
+            reference_type: notesTagsTypes.work_order,
+            uuid: await generateUUID(),
+            assignmentid: assignmentId || '',
+            DepartStatus: newstatus,
+            LunchStatus: "",
+          };
+          const changeFun = await statusChangeApi(apiObj);
+          await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+          await updateStatusForWorkOrderAndAssignment(
+            sono,
+            changeFun?.workorderstatus,
+            changeFun?.assignment_status,
+            assignmentId
+          );
+           EventRegister.emit(
+                'Wo status change',
+                newstatus,
+              );
+          setWoDetails({...woDetails, status: newstatus});
+         setStatusUpdateVisible(false)  
+             } catch (error) {
+        console.error("Error in handleClick:", error);
+    } finally{
+        setLoadingStatus('');
+    }
+  };
+
+  const handleLunchStatusPush = async (status) => {
+    const isSuspend = status === 'Suspend';
+    const rounded = getRoundedHHMM();
+    const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
+
+    const reqBody = {
+      workorder_id: sono,
+      laborstatus: isSuspend ? 'suspend' : status,
+      starttime: isSuspend ? rounded : null,
+      stoptime: isSuspend ? null : rounded,
+      reference_id: sono,
+      reference_type: notesTagsTypes.work_order,
+      uuid: await generateUUID(),
+      assignmentid: assignmentId || '',
+    }
+    const changeFun = await statusChangeApi(reqBody);
+    await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+    if(changeFun?.assignment){
+    await insertAssignments(changeFun?.assignment ? [changeFun.assignment] : []);
+    }
+    await updateStatusForWorkOrderAndAssignment(
+      sono,
+      changeFun?.workorderstatus,
+      changeFun?.assignment_status,
+      assignmentId
+    );
+    const lunchReqBody = {
+      workorder_id: sono,
+      laborstatus: 'Lunch',
+      LunchStatus: "LUN",
+      starttime: rounded,
+      stoptime: null,
+      reference_id: sono,
+      reference_type: notesTagsTypes.unapplied_time,
+      uuid: await generateUUID(),
+      DepartStatus: '',
+      assignmentid: assignmentId || '',
+    }
+    const lunchChangeFun = await statusChangeApi(lunchReqBody);
+    if(lunchChangeFun?.assignment){
+    await insertAssignments(lunchChangeFun?.assignment ? [lunchChangeFun.assignment] : []);
+
+      const workorder = await fetchDetails(
+        lunchChangeFun?.assignment?.technician_code,
+        lunchChangeFun?.assignment?.work_order_id,
+        '',
+        [],
+        lunchChangeFun?.assignment?.status || '',
+        lunchChangeFun?.assignment?.assignment_id,
+        lunchChangeFun?.assignment
+      );
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        params: {
+          sono: workorder?.id,
+          interfacenumber: workorder?.interfacenumber,
+          custNo: workorder?.Customer?.id,
+          customerName: workorder?.Customer?.name,
+          customerDesc: workorder?.Customer?.description
+            ? workorder?.Customer?.description
+            : '',
+          jobStatus: workorder?.status,
+          cookies: '',
+          attachment: workorder?.attachments,
+          woObject: workorder,
+          woName: workorder?.name || '',
+          screen: Strings.DETAILS,
+          assignmentId: workorder?.assignmentId,
+        }
+        ,
+        navigation: navigation,
+      });
+
+      const startReqBody = {
+        workorder_id: lunchChangeFun?.assignment?.interface_number,
+        laborstatus: "STARTED",
+        LunchStatus: "Lunch",
+        starttime: rounded,
+        stoptime: null,
+        reference_id: lunchChangeFun?.assignment?.interface_number,
+        reference_type: notesTagsTypes.unapplied_time,
+        uuid: await generateUUID(),
+        assignmentid: lunchChangeFun?.assignment?.assignment_id || '',
+      }
+      const changeStartFun = await statusChangeApi(startReqBody);
+      if(changeStartFun?.timesheet){
+      await insertOrUpdateTimeSheetFromStatusChange(changeStartFun?.timesheet);
+      }
+      await updateStatusForWorkOrderAndAssignment(
+        lunchChangeFun?.assignment?.work_order_id || '',
+        changeStartFun?.workorderstatus,
+        changeStartFun?.assignment_status,
+        lunchChangeFun?.assignment?.assignment_id || ''
+      );
+
+      setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.timesheet?.status?.toUpperCase()] || '');
+    }
+    setLunchUpdate(false);
+  }
+
+  const handleCloseStatusUpdateModal = () => {
+    setRequiredStepExistAllModalVisible(false);
+    setStatusUpdateVisible(false)
+  }
+
+    const closeLunchUpdateModal = () => { 
+    setRequiredStepExistAllModalVisible(false);
+    setLunchUpdate(false)
+  }
+
+
 
   // ------------- Memoized Render -------------
   const renderedModals = useMemo(() => {
@@ -196,22 +366,39 @@ export default function WorkflowModalHost({
           />
         )}
 
-        {/* {CompleteWoModalVisible && (
-          <CompleteWoModal
-            handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
-            handleWoCloseModal={CompleteWoModalVisible}
+        {statusUpdateVisible && <WoStatusUpdateModal
+          modalVisible={statusUpdateVisible}
+          handleModal={handleCloseStatusUpdateModal}
+          navigation={navigation}
+          status={workFlowStatus}
+          sono={sono}
+          assignmentId={assignmentId}
+          handleNewStatusPush={handleNewStatusPush}
+        />}
+        {lunchUpdate && (
+          <LunchUpdateModal
+            modalVisible={lunchUpdate}
+            handleModal={closeLunchUpdateModal}
+            actions={[
+              { key: 'SUSPEND', label: 'Suspend' },
+              { key: 'DONE', label: 'Done' },
+            ]}
+            onSelectStatus={handleLunchStatusPush}
+            isWoLabour={false}
           />
-        )} */}
+        )}
       </>
     );
   }, [
     yesOrNoModalData.isOpen,
     removeWorkflowModalData.isOpen,
     RequiredStepExistAllModalVisible,
-    CompleteWoModalVisible,
     requiredCount,
     nonRequiredCount,
     isAllStepsChecked,
+    workFlowStatus,
+    statusUpdateVisible,
+    lunchUpdate,
   ]);
 
   return renderedModals;

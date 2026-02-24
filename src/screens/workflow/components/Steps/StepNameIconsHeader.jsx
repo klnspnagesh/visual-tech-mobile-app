@@ -4,7 +4,7 @@ import RenderStepNameView from './RenderStepNameView';
 import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
-import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 const StepNameIconsHeader = ({
   item,
@@ -12,7 +12,7 @@ const StepNameIconsHeader = ({
   iconSize = 30,
   handleCheckbox,
 }) => {
-  const statusData = useWorkflowUIStore((state) => state.statusData);
+  const statusData = useLabourStore((state) => state.statusData);
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
       

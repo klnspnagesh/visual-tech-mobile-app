@@ -18,7 +18,7 @@ import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEva
 import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
-import useWorkflowUIStore from '../../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../../components/TopDetailLabour/LabourStore';
 
 const SectionHeaderMainRow = ({
     section,
@@ -49,7 +49,7 @@ const SectionHeaderMainRow = ({
     const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
     const stepsById = useWorkflowDataStore(state => state.stepsById);
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
-    const statusData = useWorkflowUIStore(state => state.statusData);
+    const statusData = useLabourStore(state => state.statusData);
     
     const { analyzedData, pendingFormSteps } = useMemo(() => {
         const tree = stepsByWorkflowId?.[section?.work_order_workflow_id] || [];
@@ -122,6 +122,7 @@ const SectionHeaderMainRow = ({
                         id,
                         false,
                         val2 ?? true,
+                        assignmentId
                     );
                 } else if (type === 'all') {
                     workflows.map(workflow =>
@@ -130,15 +131,16 @@ const SectionHeaderMainRow = ({
                             workflow.work_order_workflow_id,
                             false,
                             val,
+                            assignmentId
                         ),
                     );
                 } else if (type === 'header') {
                     if (val2 === 'all') {
                         await getWoResponse();
                     } else if (val2 === 'open') {
-                        fetchNonCompletedWorkflows(sono, false, false);
+                        fetchNonCompletedWorkflows(sono, false, false, assignmentId);
                     } else if (val2 === 'required') {
-                        fetchNonCompletedWorkflows(sono, false, true);
+                        fetchNonCompletedWorkflows(sono, false, true, assignmentId);
                     } else {
                         console.warn('Unknown val2 mode:', val2);
                     }
@@ -165,7 +167,7 @@ const SectionHeaderMainRow = ({
         try {
             const ifExist = await countByServiceOrderId(sono);
             if (ifExist > 0) {
-                await fetchWorkflows(sono);
+                await fetchWorkflows(sono, assignmentId);
             }
         } catch (error) {
             console.error('❌ getWoResponse error:', error);

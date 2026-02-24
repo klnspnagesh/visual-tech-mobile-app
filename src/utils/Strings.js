@@ -94,6 +94,8 @@ export default {
   SEARCH: 'Search ',
   WORKORDER2: 'Workorder',
   WORKORDERDETAILS: 'WorkOrderDetails',
+  WOLISTIMAGEMODAL: 'WoListImageModal',
+  WOLISTIMAGESCREEN: 'WoListImageScreen',
   THEREARENOWOTODISPLAY: 'There are no Work Orders to display',
   DESCRIPTION:
     'This Work Order will be completed on an Ac uni located towards the back of the house',
@@ -447,6 +449,7 @@ export default {
   CREATE_WORKORDER_UI: 'CreateWorkOrderUi',
   ALL_CUSTOMERS: 'AllCustomers',
   CUSTOMER_CONTACT: 'CustomerContact',
+  FULLSCREENWITHZOOM:"FullScreenWithZoom",
   ALL_Techs: 'AllTechnicians',
   EQUIPMENT_WORKFLOWS: 'EQUIPMENT_WORKFLOWS',
   TOP_EQUIP_TABS_NAVIGATION: 'TOP_EQUIP_TABS_NAVIGATION',
@@ -569,5 +572,6 @@ export default {
   LEAVETHESCREEN:'Are you sure you want to leave this screen?',
   SAVEDSUCCESSFULLY:'Parts saved to cart successfully!',
   NO_PARTS : "No parts found",
-  TYPE_PART_TO_SEARCH : "Type a part name to search"
+  TYPE_PART_TO_SEARCH : "Type a part name to search",
+  LUNCH: 'LUNCH',
 };

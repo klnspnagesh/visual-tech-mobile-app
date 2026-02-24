@@ -62,6 +62,7 @@ const DetailHeaderModal = ({
   attachmentPicker,
   status,
   showHideFields,
+  assignmentId
 }) => {
   let orientation = HandleModeChange();
   const { handleAttachmentTable } = WorkOrderUseContext();
@@ -101,6 +102,7 @@ const DetailHeaderModal = ({
   const item = {
     id: route?.sono,
     Customer: { id: route?.custNo },
+    assignId:assignmentId
   };
 
   const handleUpdateStatus = () => {
@@ -375,32 +377,32 @@ const DetailHeaderModal = ({
     const Company = await getUserFromStorageAsync('companyId');
     const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
-
     const secretKeyforPin = secretKeys.secretPin;
-    const encryptedPin = CryptoJS.AES.encrypt(
-      Password,
-      secretKeyforPin,
-    ).toString();
+   const encryptedPin = CryptoJS.AES.encrypt(
+    Password,
+    secretKeyforPin
+  ).toString();
+  const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
 
-    const encryptedUserName = CryptoJS.AES.encrypt(
-      User,
-      secretKeyforPin,
-    ).toString();
+  const encodedPass = encryptedPin.replace(/\//g, "_").replace(/\+/g, "-");
+  const encodedUserName = encryptedUserName.replace(/\//g, "_").replace(/\+/g, "-");
 
-    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
-    const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
+  const enabledTraining =
+    enableTrainingValue === true || enableTrainingValue === "true" ? 1 : 0;
 
+  const woidAndAssign = encodeURIComponent(
+    `woid=${item?.id}&assign_id=${item?.assignId}`);
 
-     const enabledTraining =
-     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+  console.log("woidAndAssign:", woidAndAssign);
 
-    const Url =
-      Environment.shareUrl +
-      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
-    http: setShareURL(Url);
-    setSharingModal(!sharingModal);
-  };
-  return (
+  const Url =
+    Environment.shareUrl +
+    `#/WoDetails/${woidAndAssign}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
+
+   setShareURL(Url);
+   setSharingModal(!sharingModal);
+};
+return (
     <View>
       <Modal
         animationType={ModalPositions.FADE}
@@ -527,7 +529,7 @@ const DetailHeaderModal = ({
           navigation={navigation}
         />
       </Modal>
-      <WoStatusUpdateModal
+      {workFlowStatusModalVisible && <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
@@ -535,7 +537,7 @@ const DetailHeaderModal = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
+      />}
       <SharingOptionsModal
         visible={sharingModal}
         close={() => setSharingModal(false)}

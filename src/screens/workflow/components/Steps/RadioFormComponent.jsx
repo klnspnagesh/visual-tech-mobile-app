@@ -21,10 +21,10 @@ import { emailValidation, mobileNumberValidation } from '../../../../utils/Mobil
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
-import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
-const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
+const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
   //  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(item?.choice_result != null ? Number(item.choice_result) : null);
   const orientation = HandleModeChange()
@@ -36,7 +36,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
     setExpandedSteps,
     expandedSteps,
   } = useTabData();
-    const statusData = useWorkflowUIStore((state) => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
   const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
   useEffect(() => {
     if(item?.step_choice?.length > 0) {
@@ -269,7 +269,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
           newWorkflowIds,
           preNotesEdit: {},
           combinedLineData: [],
-          removeIds
+          removeIds,
+          assignmentId
         });
 
         // handleYesOrNoModalData({ isOpen: false });
@@ -354,6 +355,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel,isMultiForm }) => {
               const addedWorkflow = await fetchSingleNormalizedWorkflow(
                 sono,
                 workflowData?.work_order_workflow_id,
+                assignmentId
               );
             } catch (err) {
               console.error('Offline workflow error:', err);

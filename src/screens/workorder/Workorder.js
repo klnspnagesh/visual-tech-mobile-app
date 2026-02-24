@@ -39,7 +39,7 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchOpenWoList, fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -382,7 +382,7 @@ const formattedDateHandler = async() => {
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-        const Wores = await fetchWoList(techId, loggedInSponsor);
+        const Wores = await fetchOpenWoList(techId, loggedInSponsor);
         const sortedArray = [...Wores.WorkOrderList].sort(
           network ? sortByDateAndId : sortByDateOnly
         );
@@ -437,16 +437,15 @@ const formattedDateHandler = async() => {
     
     if (Array.isArray(workOrderData) && workOrderData.length > 0) {
       const entry = workOrderData[0];
-      const table = entry?.tableName;
-      const operation = entry?.operation;
-      const obj = entry?.objects?.[0];
-
+      const table = Array.isArray(entry) ? entry[0]?.tableName : entry?.tableName;
+      const operation = Array.isArray(entry) ? entry[0]?.operation : entry?.operation;
+      const obj = Array.isArray(entry) ? entry[0]?.objects?.[0] : entry?.objects?.[0];
       const needsFetch =
         table === 'work_order' ||
         (table === 'work_order_workflow' && operation === 'INSERT') ||
         table === 'work_order_equipment' ||
         (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
-        table === 'attachment';
+        table === 'attachment' || table === 'tag' && obj?.reference_type === notesTagsTypes.work_order;
 
       if (needsFetch) {
         try {
@@ -460,7 +459,7 @@ const formattedDateHandler = async() => {
 
     if (
       typeof workOrderData === 'object' &&
-      (workOrderData?.tableName === 'work_order_workflow' || workOrderData?.tableName === 'recent_view') &&
+      (workOrderData?.tableName === 'work_order_workflow' || workOrderData?.tableName === 'recent_view' || workOrderData?.tableName === 'tag') &&
       workOrderData?.operation === 'DELETE'
     ) {
       try {
@@ -541,6 +540,22 @@ const formattedDateHandler = async() => {
     }
   };
 
+  const getAssaignmentViaOpen = useCallback(async (item) => {
+    try {
+      const network = await InternetConnectionCheck();
+       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+        const Wores = item ? await fetchOpenWoList(techId) : await fetchWoList(techId, loggedInSponsor);
+        const sortedArray = [...Wores.WorkOrderList].sort(
+          network ? sortByDateAndId : sortByDateOnly
+        );
+        setWorkOrderList(sortedArray);
+        setWoListforFilter(sortedArray);
+    } catch(error){
+      console.error('Error in getAssaignmentViaOpen:', error);
+    }
+  }, []);
+
 
   return (
     <View style={Workorderstyles.mainView}>
@@ -562,6 +577,7 @@ const formattedDateHandler = async() => {
           workOder={true}
           isFocused={isFocused}
           woListLenth={workOrderList?.length}
+          getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
         {woListforFilter?.length > 0 && (
           <View style={{marginTop: 6,marginHorizontal:12}}>

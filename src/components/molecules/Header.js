@@ -39,6 +39,10 @@ const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
 import AddIcon from '../../assets/Images/plus.svg';
+
+import AllWoIcon from '../../assets/Images/Notebook.svg';
+import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
+
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
@@ -62,11 +66,13 @@ const Header = ({
   data,
   isFocused,
   woListLenth,
+  getAssaignmentViaOpen
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
   const {iconStatus, handleIconStatusHide} = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
@@ -79,8 +85,13 @@ const Header = ({
   const [syncData, setSyncData] = useState(false);
   const [techAvatar, setTechAvatar] = useState('');
   const getIsWriting = useSyncLoader();
+  const [isFilterLoading, setIsFilterLoading] = useState(false);
+
   useEffect(() => {
-    
+    if (isFocused){
+      setIsFilterLoading(false);
+      setFilterOpen(true)
+    }
     setDetails(data);
   }, [isFocused, data]);
 
@@ -186,6 +197,26 @@ const Header = ({
     EventRegister.emit('SHOW_OPEN_WORKORDERS', collapsableValue);
   };
 
+
+
+  const filterAssaignmentHandler = async () => {
+  if (isFilterLoading) return;
+
+  setIsFilterLoading(true);
+
+  try {
+    const nextValue = !filterOpen;
+    setFilterOpen(nextValue);
+
+    await getAssaignmentViaOpen(nextValue);
+  } catch (e) {
+    console.error('Filter assignment error', e);
+  } finally {
+    setIsFilterLoading(false);
+  }
+};
+
+
   const closeSettingsModal = () => {
     setSettingsModalVisible(false);
   };
@@ -239,9 +270,24 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
+         {woListLenth && <View style={styles.addWoImg}>
+      
+          <Pressable disabled={isFilterLoading}
+            style={{ opacity: isFilterLoading ? 0.6 : 1 }}
+            onPress={filterAssaignmentHandler}>
+            {isFilterLoading ? (
+              <ActivityIndicator size={SMALL} color={Colors.blue7} />
+            ) : filterOpen ? (
+              <AllWoIcon width={26} height={26} />
+            ) : (
+              <OpenWoIcon width={22} height={22} />
+            )}
+          </Pressable>
+
+            </View>}
         {createWOEnable === true && (
           <Pressable 
-          hitSlop={styles.hitSlopAvatar}
+          // hitSlop={styles.hitSlopAvatar}
           testID = 'woCreation' 
            style={({ pressed }) => ({
                 opacity: pressed ? 0.5 : 1,

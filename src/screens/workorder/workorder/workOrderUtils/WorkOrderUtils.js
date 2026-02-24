@@ -74,3 +74,11 @@ export const isImage = (ft) =>
   export const isAtleastOneRequiredAdditionalField = (data) => {
     return data?.some(item => item?.required);
   };
+
+export const safeParse = (value) => {
+  try {
+    return value ? JSON.parse(value) : [];
+  } catch {
+    return [];
+  }
+};

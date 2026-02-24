@@ -454,3 +454,24 @@ export const getAttachCountBasedOnReferenceId = (reference_id) => {
     });
   });
 };
+
+export const deleteRecentViewOnWorkorderWFById =async (reference_id)=>{
+    try {
+      return await new Promise((resolve, reject) => {
+        db.transaction(tx => {  
+                tx.executeSql(
+                  `DELETE FROM recent_view 
+                   WHERE reference_id = ?`,
+                  [reference_id],
+                  () => resolve(true),
+                  (_, error) => reject(error),
+                );
+  
+                 },
+            (_, error) => reject(error),
+          );
+      });
+    } catch (error) {
+      throw error;
+    }
+}

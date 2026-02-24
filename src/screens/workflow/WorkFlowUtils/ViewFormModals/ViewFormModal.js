@@ -27,6 +27,7 @@ export default function ViewFormIconButton({
   completeStepLevel,
   interfacenumber,
   viewFormRequired,
+  assignmentId
 }) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false); 
@@ -116,7 +117,7 @@ const getCachedSplitFields = async () => {
           calculationFields,
           remoteFields,
           navigation,
-          ''
+          assignmentId
         );
 
         if (response?.success && response?.data?.[0]) {
@@ -224,12 +225,12 @@ const getCachedSplitFields = async () => {
                 ? (<ViewFormIcon
                   width={27}
                   height={27}
-                  style={[WorkFlowStyles.usericon(iconSize)]}
+                  // style={[WorkFlowStyles.usericon(iconSize)]}
                 />)
                 : (<ViewFormIconRed
                   width={27}
                   height={27}
-                  style={[WorkFlowStyles.usericon(iconSize)]}
+                  // style={[WorkFlowStyles.usericon(iconSize)]}
                 />)
             ) }
           </Pressable>

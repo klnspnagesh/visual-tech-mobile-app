@@ -1,0 +1,183 @@
+import React, { useState, useEffect } from 'react';
+import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+
+import Strings from '../utils/Strings';
+import Colors from '../utils/Colors';
+import TagItems from '../screens/workorder/workorder/tags/TagItems';
+
+const DynamicTagRow = ({
+  tags = [],
+  expanded,
+  setExpanded,
+  onLongPressTag,
+  containerStyle,
+  iconStyle,
+  orientationKey,
+}) => {
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [collapsedContentWidth, setCollapsedContentWidth] = useState(0);
+
+  /**
+   * SINGLE SOURCE OF TRUTH
+   * Expansion is valid ONLY if collapsed row overflows
+   */
+  const canExpand = collapsedContentWidth > containerWidth;
+
+  /**
+   * Auto-collapse when expansion becomes invalid
+   */
+  useEffect(() => {
+    if (expanded && !canExpand) {
+      setExpanded(false);
+    }
+  }, [expanded, canExpand, setExpanded]);
+
+  return (
+    <View
+      style={[styles.container, containerStyle]}
+      onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}
+    >
+      {/* -------------------------------
+          VISIBLE TAGS
+      -------------------------------- */}
+      <View
+        style={[
+          styles.rowBase,
+          expanded ? styles.rowExpanded : styles.rowCollapsed,
+        ]}
+      >
+        <ScrollView
+          horizontal={!expanded}
+          showsHorizontalScrollIndicator={false}
+          style={expanded ? styles.scrollExpanded : styles.scrollCollapsed}
+        >
+          <View
+            key={orientationKey}
+            style={[
+              styles.tagsContainer,
+              expanded ? styles.wrap : styles.noWrap,
+            ]}
+          >
+            {tags?.map(it => (
+              <TagItems
+                key={it.id}
+                it={it}
+                handlerLongClick={onLongPressTag}
+              />
+            ))}
+
+            {/* UP ARROW */}
+            {expanded && canExpand && (
+              <Pressable
+                onPress={() => setExpanded(false)}
+                hitSlop={styles.hitSlop}
+                style={styles.upArrow}
+              >
+                <Icon
+                  name={Strings.UPARROW}
+                  size={18}
+                  color={Colors.black2}
+                />
+              </Pressable>
+            )}
+          </View>
+        </ScrollView>
+
+        {/* ELLIPSIS */}
+        {!expanded && canExpand && (
+          <Pressable
+            onPress={() => setExpanded(true)}
+            hitSlop={styles.hitSlop}
+            style={iconStyle}
+          >
+            <Icon
+              name="ellipsis-horizontal"
+              size={18}
+              color="#555"
+            />
+          </Pressable>
+        )}
+      </View>
+
+      {/* -------------------------------
+          HIDDEN MEASUREMENT ROW
+      -------------------------------- */}
+      <View
+        pointerEvents="none"
+        style={styles.hiddenMeasureRow}
+        onLayout={e =>
+          setCollapsedContentWidth(e.nativeEvent.layout.width)
+        }
+      >
+        {tags?.map(it => (
+          <TagItems
+            key={`measure-${it.id}`}
+            it={it}
+            handlerLongClick={onLongPressTag}
+          />
+        ))}
+      </View>
+    </View>
+  );
+};
+
+export default DynamicTagRow;
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+  },
+
+  rowBase: {
+    flexDirection: 'row',
+  },
+
+  rowExpanded: {
+    flexDirection: 'column',
+  },
+
+  rowCollapsed: {
+    flexDirection: 'row',
+  },
+
+  scrollExpanded: {
+    width: 'auto',
+  },
+
+  scrollCollapsed: {
+    width: '80%',
+  },
+
+  tagsContainer: {
+    flexDirection: 'row',
+  },
+
+  wrap: {
+    flexWrap: 'wrap',
+  },
+
+  noWrap: {
+    flexWrap: 'nowrap',
+  },
+
+  upArrow: {
+    marginLeft: 6,
+    alignSelf: 'flex-end',
+  },
+
+  hitSlop: {
+    top: 6,
+    bottom: 6,
+    left: 6,
+    right: 6,
+  },
+
+  hiddenMeasureRow: {
+    position: 'absolute',
+    opacity: 0,
+    zIndex: -1,
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+  },
+});

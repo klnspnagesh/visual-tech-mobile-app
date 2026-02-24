@@ -1,4 +1,4 @@
-import React, {useState,useEffect} from 'react';
+import React, {useState,useEffect, useMemo} from 'react';
 import {
   View,
   Text,
@@ -72,18 +72,19 @@ import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../TopDetailLabour/LabourStore';
 const DynamicHeader = ({
   route,
   navigation,
   title,
   handleWoStatusFun,
+  assignmentId
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const {woDetails,setWoDetails,showHideFields} = useTabData();
-  const setStatusData = useWorkflowUIStore(state => state.setStatusData);
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const setStatusData = useLabourStore(state => state.setStatusData);
+  const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
@@ -99,6 +100,15 @@ const DynamicHeader = ({
   const [workOrderName, setWorkOrderName] = useState(route?.woName)
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+
+  const isLunchTask = useMemo(() => {
+    return Boolean(
+      route?.woObject?.isTaskLunch ??
+      route?.woObject?.Technician?.reference_type ===
+      notesTagsTypes.unapplied_time
+    );
+  }, [route?.woObject]);
+
  
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
@@ -614,7 +624,7 @@ const closeSyncErrorModal = () => {
           { flexShrink: 1, maxWidth: '90%' }, // 🔥 prefix constrained
         ]}
       >
-        {config.labelPrefix}
+        {isLunchTask ? Strings.LUNCH : config.labelPrefix}
       </Text>
 
       <Text
@@ -632,7 +642,7 @@ const closeSyncErrorModal = () => {
 
         </View>
         
-        <View style={styles.filterMainTop}>
+        {!isLunchTask && <View style={styles.filterMainTop}>
         <RenderTitleAction/>
           <Pressable 
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
@@ -644,7 +654,7 @@ const closeSyncErrorModal = () => {
               style={{color: Colors.black}}
             />
           </Pressable>
-        </View>
+        </View>}
       </View>
 
       <View style={styles.woView}>
@@ -703,6 +713,7 @@ const closeSyncErrorModal = () => {
         title={title}
         handleNewStatusPush={handleNewStatusPush}
         showHideFields={showHideFields}
+        assignmentId={assignmentId}
       />
       <DetailHeaderModal
         handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
@@ -717,6 +728,7 @@ const closeSyncErrorModal = () => {
         reference_id={route?.sono}
         status={statusData}
         showHideFields={showHideFields}
+        assignmentId={assignmentId}
       />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal

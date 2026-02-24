@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
-import React, { useState, useCallback} from 'react'
+import React, { useState, useCallback, useEffect} from 'react'
 import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
-import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT } from '../../../../utils/constants';
+import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -9,7 +9,6 @@ import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../.
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
 import { WorkflowsTestIds } from '../../../../utils/AutomationTestId';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
-import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
 import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
@@ -19,6 +18,12 @@ import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { getSpecificWfStepByStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import DynamicTagRow from '../../../../components/DynamicTagRow';
+import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
+import { isTablet } from 'react-native-device-info';
+import { fetchIsStartedbyRefId } from '../../../../services/StatusChangeService';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 
 const SectionHeaderItems = ({
@@ -33,10 +38,12 @@ const SectionHeaderItems = ({
     ) : null;
     const { fontSize } = useFontSize();
     const { setWorkOrderList } = useTabData();
-    const statusData = useWorkflowUIStore(state => state.statusData);
+    const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
     );
+    const loadingStatus = useWorkflowUIStore(state => state.loadingStatus);
+    
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
 
     const [DeleteTag, SetDeleteTag] = useState({});
@@ -44,6 +51,24 @@ const SectionHeaderItems = ({
     const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
     const [ColorModalVisible, setColorModalVisible] = React.useState(false);
     const [serviceId, setServiceId] = React.useState('');
+    const [tagsStartY, setTagsStartY] = React.useState(0);
+    const tagsViewRef = React.useRef(null);
+      const orientation = HandleModeChange();
+const [expanded, setExpanded] = React.useState(false);
+const [showDots, setShowDots] = React.useState(false);
+
+ const scrollWidth =
+    tagsStartY <= 100 - 1
+      ? orientation !== 'LANDSCAPE'
+        ? WINDOWWIDTH * 0.68
+        : isTablet()
+        ? WINDOWWIDTH * 1.4
+        : WINDOWWIDTH * 1.6
+      : orientation !== 'LANDSCAPE'
+      ? WINDOWWIDTH
+      : isTablet()
+      ? WINDOWWIDTH * 1.6
+      : WINDOWWIDTH * 1.9;
 
 
     
@@ -105,7 +130,7 @@ const SectionHeaderItems = ({
     const equipmentUpdate = useCallback(
     async (equipId, woWfId, workflowSteps) => {
         if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
-            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId);
             return;
         }
 
@@ -117,10 +142,10 @@ const SectionHeaderItems = ({
             return acc;
         }, []);
         if (stepObjects.length === 0) {
-            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId);
             return;
         } else {
-            await deleteWfEquipFun(equipId, woWfId, setWorkOrderList);
+            await deleteWfEquipFun(equipId, woWfId);
         }
         await Promise.all(
             stepObjects.map(step =>
@@ -225,16 +250,16 @@ const SectionHeaderItems = ({
                     statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
                 }>
                 <View style={WorkFlowStyles.tagsView}>
-                    <View
-                        style={styles.flexRowWrap}>
-                        {section?.tags?.length > 0 && section?.tags?.map((it, i) => (
-                            <TagItems
-                                key={i}
-                                it={it}
-                                handlerLongClick={handlerLongClick}
-                            />
-                        ))}
-                    </View>
+                    <DynamicTagRow
+  tags={section?.tags}
+  expanded={expanded}
+  setExpanded={setExpanded}
+  showDots={showDots}
+  setShowDots={setShowDots}
+  scrollWidth={scrollWidth}
+  iconStyle={Workorderstyles.iconHorizontal}
+  onLongPressTag={handlerLongClick}
+/>
                 </View>
             </View>
             <View style={styles.paddingH8}>
@@ -292,7 +317,7 @@ const styles = StyleSheet.create({
         margin: 4,
         marginTop: 0,
         marginBottom: flag ? 0 : 8,
-        padding: Platform.OS === 'ios' ? 0 : 4,
+        padding: 4,
         borderRadius: 8,
         borderColor: '#c9c9c9',
         borderWidth: flag ? 1 : 0,

@@ -5,13 +5,13 @@ export const localdbTimeSheet = async (woId) => {
   // Alert.alert('entered')
   const allRecords = await getTimeSheetService(woId);
   //  if (!allRecords) return;
-
   try {
     allRecords?.objects.forEach(async (item) => {
       await insertOrUpdateTimeSheetFromStatusChange(item);
     }
     )
   } catch (error) {
+    console.error('Error in localdbTimeSheet:', error);
   }
 };
 
@@ -24,6 +24,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
         `
         INSERT INTO time_sheet (
           work_order_timesheet_id,
+          assignment_id,
           work_order_id,
           sponsor_id,
           start_time,
@@ -35,38 +36,46 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
           technician_code,
           reference_id,
           reference_type,
-          assignment_id
+          is_started_workflow,
+          uuid_id,
+          is_departed
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(work_order_timesheet_id)
         DO UPDATE SET
-          work_order_id        = excluded.work_order_id,
-          sponsor_id           = excluded.sponsor_id,
-          start_time           = excluded.start_time,
-          end_time             = excluded.end_time,
-          created_date         = excluded.created_date,
-          manual_start_time    = excluded.manual_start_time,
-          manual_end_time      = excluded.manual_end_time,
-          status               = excluded.status,
-          technician_code      = excluded.technician_code,
-          reference_id         = excluded.reference_id,
-          reference_type       = excluded.reference_type,
-          assignment_id        = excluded.assignment_id
+          assignment_id         = excluded.assignment_id,
+          work_order_id         = excluded.work_order_id,
+          sponsor_id            = excluded.sponsor_id,
+          start_time            = excluded.start_time,
+          end_time              = excluded.end_time,
+          created_date          = excluded.created_date,
+          manual_start_time     = excluded.manual_start_time,
+          manual_end_time       = excluded.manual_end_time,
+          status                = excluded.status,
+          technician_code       = excluded.technician_code,
+          reference_id          = excluded.reference_id,
+          reference_type        = excluded.reference_type,
+          is_started_workflow   = excluded.is_started_workflow,
+          uuid_id               = excluded.uuid_id,
+          is_departed           = excluded.is_departed
         `,
         [
           item.work_order_timesheet_id,
+          Number(item.assignment_id),
           item.work_order_id,
           item.sponsor_id,
           item.start_time,
           item.end_time,
           item.created_date,
-          item.manual_start_time || null,
-          item.manual_end_time || null,
+          item.manual_start_time ?? null,
+          item.manual_end_time ?? null,
           item.status || item.timesheet_status,
           item.technician_code,
           item.reference_id,
           item.reference_type,
-          Number(item.assignment_id) 
+          Number(item.is_started_workflow) || 0,
+          item.uuid_id,
+          String(item.is_departed ?? '0'),
         ],
         (_, result) => {
           resolve(result.rowsAffected);
@@ -97,7 +106,8 @@ export const upsertTimeSheet = async (data) => {
     reference_id,
     reference_type,
     is_started_workflow,
-    assignment_id
+    assignment_id,
+    is_departed
   } = data;
 
   const deactivateOthersQuery = `
@@ -121,9 +131,10 @@ export const upsertTimeSheet = async (data) => {
       reference_id,
       reference_type,
       is_started_workflow,
-      assignment_id
+      assignment_id,
+      is_departed
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(work_order_timesheet_id)
     DO UPDATE SET
       work_order_id       = excluded.work_order_id,
@@ -138,7 +149,8 @@ export const upsertTimeSheet = async (data) => {
       reference_id        = excluded.reference_id,
       reference_type      = excluded.reference_type,
       is_started_workflow = excluded.is_started_workflow,
-      assignment_id       = excluded.assignment_id
+      assignment_id       = excluded.assignment_id,
+      is_departed        = excluded.is_departed
   `;
 
   const upsertParams = [
@@ -155,7 +167,8 @@ export const upsertTimeSheet = async (data) => {
     reference_id,
     reference_type,
     is_started_workflow,
-    Number(assignment_id)
+    Number(assignment_id),
+    is_departed
   ];
 
   return new Promise((resolve, reject) => {

@@ -11,8 +11,9 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Modal,
+  KeyboardAvoidingViewComponent,
 } from 'react-native';
-import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
+import {KeyboardAvoidingView, KeyboardStickyView} from 'react-native-keyboard-controller';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   FontsFamily,
@@ -56,6 +57,7 @@ import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import {
   bulkUpdateUsers,
+  deleteRecentViewOnWorkorderWFById,
   deleteWorkorderWorkflowBasedOnId,
   deleteWorkorderWorkflowBasedOnIdTag,
   deleteWorkorderWorkflowsData,
@@ -109,6 +111,8 @@ import CustomIcon from '../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
+import CustomTextInputField from '../../components/CustomTextInputField';
+import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../components/KeyboardDoneOverlay';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,
@@ -118,6 +122,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {fontSize, iconSize} = useFontSize();
   
   const {sono} = route?.params;
+  const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
   const [specificWorkFlow, setspecificWorkFlow] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredWorkflows, setFilteredWorkflows] = useState([]);
@@ -145,6 +150,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [workflowErrorsModal , setWorkflowErrorsModal] = useState(false)
   const [workflowErrorData , setWorkFlowErrorData] = useState([])
+  const [unSelectingItem, setUnSelectingItem] = useState(false);
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -246,7 +252,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           stepCompleteValue ||
           memoryBoardValue > 0 ||
           tagValue > 0 ||
-          (equipmentResultValue && equipmentResultValue !== '0') ||
+          (equipmentResultValue != null &&
+            Number(equipmentResultValue) !== 0) ||
           workflowCompleteValue;
 
         return {
@@ -429,7 +436,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
 
     // 5️⃣ Batch update
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds });
+    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds, assignmentId });
     handleLineNumberUpdate(newdragarray);
   } catch (error) {
     console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);
@@ -766,8 +773,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             setWorkOrderList,
             sono,
           ),
-
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
+          deleteRecentViewOnWorkorderWFById(work_order_workflow_id)
         ]).catch(_error => { });
       } catch (error) {
         // Optionally handle/log the error here
@@ -900,7 +907,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     // Update combinedWorkflowsRef with the filtered combinedList
     combinedWorkflowsRef.current = target;
-
+    setUnSelectingItem(true);
     
   }
   const takeAction = useCallback(
@@ -941,7 +948,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     combinedWorkflowsRef.current = deletedWFArr;
     setPreviousSelecetedWorkflows(deletedWFArr);
     
-
+    setUnSelectingItem(true);
     // Update any other states if necessary
     setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
   }, []);
@@ -1072,9 +1079,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const labelStyle = hasWorkOrderId
     ? styles.labeltxt(isAttached, fontSize)
     : styles.selectedopts(fontSize);
-  const inputNoteStyle = hasWorkOrderId
-    ? styles.previousSelecetedInputBlur
-    : styles.inputNoteNoblur;
 
   return (
     <Pressable
@@ -1100,8 +1104,21 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           </Text>
           </View>
         </View>
-        <View style={inputNoteStyle}>
-          <TextInput
+        <View style={styles.inputNoteNoblur}>
+          {/* <CustomTextInputField 
+           multiline={true}
+            placeholder={item?.note ? item?.note : 'Input Note'}
+            placeholderTextColor={!hasWorkOrderId ? Colors.TXTINPT : undefined}
+            value={item?.note}
+            onChangeText={onNoteChange}
+            onFocus={()=> {isAnyInputFocused.current = true;
+                if (Platform.OS === 'ios') {
+                  showKeyboardDone();
+                }
+            }}
+            onBlur={()=> hideKeyboardDone()}
+          /> */}
+           <TextInput
             style={{
               marginLeft: 16,
               marginRight: 10,
@@ -1121,8 +1138,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             placeholderTextColor={!hasWorkOrderId ? Colors.TXTINPT : undefined}
             value={item?.note}
             onChangeText={onNoteChange}
-            onFocus={()=> isAnyInputFocused.current = true}
-          />
+            onFocus={()=> {isAnyInputFocused.current = true;
+                if (Platform.OS === 'ios') {
+                  showKeyboardDone();
+                }
+            }}
+            onBlur={()=> hideKeyboardDone()}
+          /> 
         </View>
       </View>
     </Pressable>
@@ -1185,8 +1207,7 @@ const HandleWrkflwErrClose = () => {
 }
   return (
     <View style={styles.mainView}>
-      <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === "ios" ? 'padding' : "height"}>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+  <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={10} >
       {!indicatorLoad ? (
         <View style={{ flex: 1, }}>
               <View style={styles.subView}>
@@ -1307,14 +1328,21 @@ const HandleWrkflwErrClose = () => {
         }        
         onDragEnd={onDragEnd}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={true}
         style={{marginBottom:16}}
-        contentContainerStyle={{paddingBottom: WINDOWHEIGHT * 0.06 }}
+        // contentContainerStyle={{paddingBottom: 0 }}
         onContentSizeChange={(contentWidth, contentHeight) => {
-            if(isAnyInputFocused.current) return;
-              scrollToBottomRef?.current?.scrollToOffset({
-              offset: contentHeight + WINDOWHEIGHT * 0.06,
-              animated: true,
-              });
+            if(unSelectingItem){
+              setUnSelectingItem(false);
+              isAnyInputFocused.current = false;
+              return;
+            } else if (isAnyInputFocused.current) {
+              return;
+            }
+            scrollToBottomRef?.current?.scrollToOffset({
+            offset: contentHeight + WINDOWHEIGHT * 0.06,
+            animated: true,
+            });
         }}
       />
       </View>
@@ -1328,7 +1356,7 @@ const HandleWrkflwErrClose = () => {
           <AddWorkFlowPageSkeleton />
         </View>
       )}
-      </TouchableWithoutFeedback>
+      <KeyboardDoneOverlay/>
       </KeyboardAvoidingView>
       {spinnerSave && (<Modal
       visible={spinnerSave}     

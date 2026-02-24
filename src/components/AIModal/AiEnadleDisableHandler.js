@@ -8,7 +8,6 @@ import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
 const AiEnableDisableHandler = ({
   isConnected,
-  aiEnable,
   aiLoading,
   aiHandler,
   handleCancelButton,
@@ -20,7 +19,7 @@ const AiEnableDisableHandler = ({
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-      {isConnected && aiEnable && (
+      {isConnected && subscribedPackages?.hasAI && (
         <View>
           {aiLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} />

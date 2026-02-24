@@ -12,7 +12,7 @@ import {
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
+import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -23,7 +23,7 @@ import {
 } from '../../../services/AuthService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import { WoListImageModal } from '../modals/wolistimagemodal/WoListImageModal';
+import { WoListImageScreen } from '../modals/wolistimagemodal/WoListImageScreen';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -46,13 +46,17 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
+  const ignoreFirstEvent = React.useRef(true);   // ⭐ FIX ADDED
+
   const getAttachemetnsList = React.useCallback(async () => {
     if (attachmentList) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else if (!isConnected) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else {
+      if(data?.Technician?.work_order_id !== 0 && data?.Technician?.reference_type !==  notesTagsTypes.unapplied_time){
       fetchImagesapi(data.id);
+      }
     }
   }, [attachmentList, data.id, isConnected]);
 
@@ -156,9 +160,31 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     });
   };
 
-  const showPdfFun = async (AttachObj, index) => {
-    const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
-    const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
+  React.useEffect(() => {
+  if (wolistImages?.data?.length > 0) {
+    setGalleryAttachments(wolistImages.data);
+  }
+}, [wolistImages]);
+
+  // ⭐ ADD THIS NEW FUNCTION — Reliable index resolver
+const getIndexFromMaster = (attachment) => {
+  return galleryAttachments.findIndex(a => 
+    a?.id?.toString() === attachment?.id?.toString() ||
+    a?.attachment_id?.toString() === attachment?.attachment_id?.toString()
+  );
+};
+
+
+const showPdfFun = async (AttachObj, realIndex) => {
+  const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
+  const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
+
+let idx = realIndex;   // always trust clicked index
+
+if (idx == null || idx < 0) {
+  idx = getIndexFromMaster(AttachObj); // fallback only if necessary
+}
+  if (idx < 0) idx = 0;
     if (attachmentsFromDB.length === 0) {
       try {
         const originalResponse = await getMediaOriginalImg(
@@ -167,51 +193,93 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         const { content, ...rest } = originalResponse?.data || {};
         const transformedObject = { ...rest, thumbnail: content };
         setAttachApi(transformedObject);
-        setImageindex(0);
-        setImageModalVisible(true);
-      } catch (error) {
-        console.error('⚠️ Error fetching or transforming image:', error);
-      }
-    } else {
-      const image = isImage(AttachObj?.file_type)
-      const video = AttachObj?.file_type?.startsWith('video/');
-      const audio = AttachObj?.file_type?.startsWith('audio/');
-      const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type)
-      const attachIndex = attachmentsFromDB?.findIndex(item => item?.id == AttachObj?.id || item?.id == AttachObj?.attachment_id)
-      if (image || video || audio ) {
-        SetWoImage(attachmentsFromDB[attachIndex] || AttachObj);
-        setImageindex(attachIndex);
-        setImageModalVisible(true);
-      } else if(pdf){
-        try {
-          SubNavigation({
-            to: PDFCOMVIEW,
-            navigation: navigation,
-            params: {
-              fileName: AttachObj?.attachment_name || attachmentsFromDB[attachIndex]?.attachment_name,
-              filePath: AttachObj?.original_file_path || attachmentsFromDB[attachIndex]?.original_file_path,
-              workorder: data?.id,
-              action: 'view',
-            },
-          });
-        } catch (err) {}
-      }else{
-        FileViewer.open(AttachObj.original_file_path || attachmentsFromDB[index]?.original_file_path).catch(error => {});
-      }
+        // ⭐ ALWAYS use correct index
+        setImageindex(idx);
+        navigation.navigate("WoListImageScreen", {
+          activeObject: AttachObj || WoImage || attachApi,
+          workOrderAttachments: galleryAttachments,
+          Index: idx,                         // calculated index
+          handleImageIndex: handleImageIndex,
+          HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+          AttachmentCloseModal: AttachmentCloseModal,
+          deleteModal: deleteModal,
+          attachmentItem: attachmentItem,
+          deleteAttachment: removeAttachment,
+          TotalAttachmentsFilter: name =>
+            removeAttachment(name, { updateIndex: false }),
+          screenName: "WorkOrderList",
+        });
+      } catch (error) { }
+      return;
     }
-  };
 
-  const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    const nextValidIndex = galleryAttachments.findIndex((item, index) =>
-      index >= activeIndex &&
-      (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/') || item.file_type?.startsWith('audio/'))
-    );
-    if (nextValidIndex !== -1) {
-      const selectedAttachment = galleryAttachments[nextValidIndex];
-      SetWoImage(selectedAttachment);
+  const image = isImage(AttachObj?.file_type);
+  const video = AttachObj?.file_type?.startsWith('video/');
+  const audio = AttachObj?.file_type?.startsWith('audio/');
+  const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type);
+
+    if (image || video || audio) {
+      // ⭐ ALWAYS use correct index
+      SetWoImage(attachmentsFromDB[idx] || AttachObj);
+      setImageindex(idx);
+      navigation.navigate("WoListImageScreen", {
+        activeObject: AttachObj || WoImage || attachApi,
+        workOrderAttachments: galleryAttachments,
+        Index: idx,                         // calculated index
+        handleImageIndex: handleImageIndex,
+        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        AttachmentCloseModal: AttachmentCloseModal,
+        deleteModal: deleteModal,
+        attachmentItem: attachmentItem,
+        deleteAttachment: removeAttachment,
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
+        screenName: "WorkOrderList",
+          specificStepItem:attachmentItem.reference_id
+      });
+      return;
     }
-  };
+
+    if (pdf) {
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation: navigation,
+        params: {
+          fileName: AttachObj?.attachment_name || attachmentsFromDB[idx]?.attachment_name,
+          filePath: AttachObj?.original_file_path || attachmentsFromDB[idx]?.original_file_path,
+          workorder: data?.id,
+          action: 'view',
+        },
+      });
+      return;
+    }
+
+  FileViewer.open(
+    AttachObj.original_file_path ||
+      attachmentsFromDB[idx]?.original_file_path,
+  ).catch(() => {});
+};
+
+
+  // ⭐ FIX: IGNORE FIRST PAGE EVENT ONLY
+ const handleImageIndex = activeIndex => {
+  setImageindex(activeIndex);
+  const nextValidIndex = galleryAttachments.findIndex((item, index) =>
+    index >= activeIndex &&
+    (item.file_type?.startsWith('image/') ||
+     item.file_type?.startsWith('video/') ||
+     item.file_type?.startsWith('audio/'))
+  );
+  if (nextValidIndex !== -1) {
+    SetWoImage(galleryAttachments[nextValidIndex]);
+  }
+};
+
+  React.useEffect(() => {
+    if (ImageModalVisible) {
+      ignoreFirstEvent.current = true;   // ⭐ Reset when modal opens
+    }
+  }, [ImageModalVisible]);
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
@@ -252,16 +320,13 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
  const round = v => PixelRatio.roundToNearestPixel(v);
 
-// 🔁 orientation
 const orientation = HandleModeChange();
 const { width, height } = useWindowDimensions();
 const isLandscape = orientation === Varaitions.LANDSCAPE;
 const isIphone = Platform.OS === 'ios' && !isTablet();
 
-// 🔐 iPhone notch safe area
 const IPHONE_LANDSCAPE_SAFE_AREA = 44 * 2;
 
-// 📐 base screen width
 const rawWidth = isLandscape
   ? Math.max(width, height)
   : Math.min(width, height);
@@ -271,16 +336,13 @@ const screenWidth =
     ? rawWidth - IPHONE_LANDSCAPE_SAFE_AREA
     : rawWidth;
 
-// ⚠️ Android precision buffer (small!)
 const ANDROID_SAFE_MARGIN = Platform.OS === 'android' ? 6 : 0;
 
-// 📦 container
 const containerPadding = 8;
 const totalAvailableWidth = round(
   screenWidth - containerPadding * 2 - ANDROID_SAFE_MARGIN
 );
 
-// 🧱 icon size
 const baseIconWidth = round(
   increaseIconSize(IconSizes.SIZE48, iconSize)
 );
@@ -345,7 +407,10 @@ const numRows = Math.ceil(
     return (
       <Pressable
         key={it?.id || index}
-        onPress={() => showPdfFun(it, globalIndex + index)}
+        onPress={() => {
+          const realIndex = globalIndex + index;
+          showPdfFun(it, realIndex);
+        }}
         onLongPress={() => HandleAttachmentDeleteModal(it)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
@@ -366,16 +431,15 @@ const numRows = Math.ceil(
     );
   };
  
-  // ✅ RENDER
   return (
     <View>
-      {/* FIRST ROW */}
       <View
         style={[
           styles.rowFirst,
           {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
         ]}>
-        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0,firstRow.length))}
+        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) // passing ARRAY instead of LENGTH
+)}
         {remainingAttachments?.length > 0 && !showAll && (
           <Pressable
             onPress={() => setShowAll(true)}
@@ -389,7 +453,6 @@ const numRows = Math.ceil(
         )}
       </View>
  
-      {/* EXPANDED ROWS */}
       {showAll &&
         Array.from({ length: numRows }).map((_, rowIndex) => {
           const rowItems = remainingAttachments?.slice(
@@ -407,7 +470,7 @@ const numRows = Math.ceil(
                 {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
               ]}>
               {rowItems.map((it, index) =>
-                renderAttachment(it, index, globalIndex,rowItems.length),
+                renderAttachment(it, index, globalIndex, rowItems) // passing ARRAY instead of LENGTH
               )}
               {isLastRow && (
                 <Pressable
@@ -428,29 +491,6 @@ const numRows = Math.ceil(
           );
         })}
  
-      {/* MODALS */}
-      {ImageModalVisible && (
-        <WoListImageModal
-          ImageModal={() => {
-            setImageModalVisible(false), setAttachApi([]);
-          }}
-          handleImage={ImageModalVisible}
-          activeObject={WoImage || attachApi}
-          workOrderAttachments={galleryAttachments}
-          SetActiveObject={SetWoImage}
-          Index={imageindex}
-          handleImageIndex={handleImageIndex}
-          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          AttachmentCloseModal={AttachmentCloseModal}
-          deleteModal={deleteModal}
-          attachmentItem={attachmentItem}
-          TotalAttachmentsFilter={name =>
-            removeAttachment(name, { updateIndex: false })
-          }
-          specificStepItem={attachmentItem?.reference_id}
-          navigation={navigation}
-        />
-      )}
  
       {deleteModal && (
         <AttachmentDeleteModal
@@ -472,17 +512,17 @@ export default React.memo(WoListAttachments);
 
 const styles = StyleSheet.create({
   rowFirst: {
-  flexDirection: 'row',
-  flexWrap: 'nowrap',   // ❗ first row should NOT wrap
-  alignItems: 'center',
-  marginBottom: 3,
-},
-rowWrap: {
-  flexDirection: 'row',
-  flexWrap: 'nowrap',     // ❗ expanded rows can wrap
-  alignItems: 'center',
-  marginBottom: 3,
-},
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    alignItems: 'center',
+    marginBottom: 3,
+  },
+  rowWrap: {
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    alignItems: 'center',
+    marginBottom: 3,
+  },
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),

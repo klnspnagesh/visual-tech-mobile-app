@@ -773,6 +773,7 @@ export const notesTagsTypes = {
   work_order_work_flow: 101,
   work_order_step: 102,
   work_order_workflow_step: 102,
+  unapplied_time: 120,
 };
 
 export const mappingsMeasurement = {
@@ -1156,7 +1157,7 @@ export const CustomerSearchOptions = [
 
 
  export const BACKEND_TO_UI = {
-    NOTIFY: "To Do",
+    NOTIFY: "Open",
     ACKNOWLEDGE: "Acknowledge",
     TRAVEL: "Travelling",
     TRAVELING: "Travelling",
@@ -1167,7 +1168,9 @@ export const CustomerSearchOptions = [
     DEPARTED: "Departure",
     UNDOTRAVEL: "Travelling",
     LINK: 'Started',   
-    RESUME:"Resume"
+    RESUME:"Resume",
+    UNDO: 'Undo',
+    LUNCH: 'Lunch',
 };
 
 
@@ -1180,26 +1183,30 @@ export const STATUS_MAP = {
     Suspend: "SUSPENDED",
     Departure: "Departed",
     "Undo Travel": "UndoTravel",
-    "To Do": "NOTIFY",
+    "Open": "NOTIFY",
     "Resume":'STARTED',
-    "Work Order Status":"Work Order Status"
+    "Lunch": "LUNCH"
 };
 
 
 //ui display
 export const STATUS_FLOW = {
-    NONE: ["To Do", "Acknowledge", "Travelling", "Started"],
+    NONE: [],
+    OPEN: ["Open", "Acknowledge", "Travelling", "Started"],
     Acknowledge: ["Acknowledge", "Travelling", "Started"],
     Travelling: ["Travelling", "Started", "Undo Travel"],
-    Started: ["Started", "Done", "Suspend", "Departure"],
+    Started: ["Started", "Done", "Suspend", "Departure", "Lunch"],
     Done: ["Done", "Suspend", "Departure"],
     Suspend: ["Suspend"],
-    Departure: ["Departure", "Work Order Status"],
+    Departure: ["Departure"],
     Resume: ["Started", "Done", "Suspend", "Departure"],
+    Undo: ["Undo"],
+    Departed: ["Departed"],
+    Lunch: [ "Started", "Done"],
 };
 
 export const ICONS = {
-    "To Do": null,
+    "Open": null,
     Acknowledge: "thumb-up",
     Travelling: "directions-car",
     Started: "play-circle-outline",
@@ -1223,4 +1230,106 @@ export const getRoundedHHMM = () => {
   return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
 
 };
+
+export const referenceTypeLabels = {
+  [notesTagsTypes.company]: 'Company',
+  [notesTagsTypes.technician]: 'Technician',
+  [notesTagsTypes.contact]: 'Contact',
+  [notesTagsTypes.customer]: 'Customer',
+  [notesTagsTypes.equipment]: 'Equipment',
+  [notesTagsTypes.vendor]: 'Vendor',
+  [notesTagsTypes.item]: 'Item',
+  [notesTagsTypes.work_flow]: 'Work Flow',
+  [notesTagsTypes.work_flow_step]: 'Work Flow Step',
+  [notesTagsTypes.work_order]: 'Work Order',
+  [notesTagsTypes.work_order_work_flow]: 'Work Order Work Flow',
+  [notesTagsTypes.work_order_step]: 'Work Order Step',
+};
+
+export const numericUnitShortcuts = {
+  'milliseconds': 'ms',
+  'seconds': 'sec',
+  'minutes': 'min',
+  'hours': 'hr',
+  'time': 't',
+  'inches': 'in',
+  'feet': 'ft',
+  'miles': 'mi',
+  'millimeters': 'mm',
+  'meters': 'm',
+  'kilometers': 'km',
+  'square inches': 'in²',
+  'square feet': 'ft²',
+  'square mile': 'mi²',
+  'square millimeter': 'mm²',
+  'square meter': 'm²',
+  'square kilometer': 'mm²',
+  'cubic inches': 'in³',
+  'cubic feet': 'ft³',
+  'cubic mile': 'mi³',
+  'cubic millimeter': 'mm³',
+  'cubic meter': 'm³',
+  'cubic kilometer': 'km³',
+  'millimeter': 'mm',
+  'milliliter': 'ml',
+  'liter': 'ltr',
+  'voltage': 'v - AC',
+  'Voltage': 'V - DC',
+  'watts': 'W',
+  'ohms': '𝛺',
+  'amps': 'A',
+  'phase': '𝜑',
+  'volts': 'v',
+  'microfarads': 'µF',
+  'decibels': 'dB',
+  'frequency': '𝑓',
+  'revolutions per second': 'rps',
+  'revolutions per minute': 'rpm',
+  'feet per second': 'fps',
+  'feet per minute': 'ft/m',
+  'miles per second': 'mi/s',
+  'miles per minute': 'mi/min',
+  'miles per hour': 'mph',
+  'kilometer per second': 'km/s',
+  'kilometers per second': 'km/s',
+  'kilometer per minute': 'km/m',
+  'kilometers per minute': 'km/m',
+  'kilometer per hour': 'km/h',
+  'kilometers per hour': 'km/h',
+  'cubic feet per minute': 'ft³/min',
+  'gallons per minute': 'gal/min',
+  'parts per thousand': '‰',
+  'parts per million': 'ppm',
+  'parts per billion': 'ppb',
+  'pounds per square inch': 'psi',
+  'inches of water column': 'WC',
+  'microns': 'μ',
+  'atmospheres': 'atm',
+  'newtons': 'N',
+  'pascals': 'Pa',
+  // 'pounds': '£',
+  'kilograms': 'kg',
+  'tonnage': 't',
+  'british thermal unit per hour': 'BTU/h',
+  'british thermal unit': 'BTU',
+  'percent': '%',
+  'degrees fahrenheit': '℉',
+  'kelvin': 'K',
+  'degrees celsius symbol': '°C',
+  'degrees celsius': '°C',
+  'wet bulb': 'Twb',
+  'dry bulb': 'Tdb',
+  'grams': 'g',
+  'ounces': 'oz',
+  'pounds': 'lbs',
+  'kilograms': 'kg',
+  'tons': 't',
+  'dollars': '$',
+  'euros': '€',
+  'pesos': 'MX$',
+  'rupees': '₹',
+  'items': 'pcs',
+  'units': 'U',
+};
  
+export const partsCostMethod = ["4", "7"] 

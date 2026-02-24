@@ -26,7 +26,7 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import {  Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import {  PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import { getModifiedWoByDate, getSpecificUserDetails, loginAsync } from '../../services/AuthService';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -39,8 +39,11 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
+import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
+import { setPrefrences, setToken } from '../../store/globalStore';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
@@ -49,8 +52,6 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     handleIsFromPinManager,
     handleEnabledTraining,
     setUserDetails,
-    handleCommunicationTab,
-    handlePartsTab,
     handleSubscribedPackages
   } = UseAppContext();
   const orientation = HandleModeChange();
@@ -74,13 +75,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const resp = await getSpecificUserDetails(techId);
-      const comm = await getUserFromStorageAsync('communication_enable');
-      const isPartsHide = await getUserFromStorageAsync('parts_enable'); 
-
-      handleCommunicationTab(comm);
       setUserDetails(resp);
       setStoredUser(user);
-      handlePartsTab(isPartsHide)
     }
     initialLoad();
 
@@ -129,6 +125,32 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             await insertOrReplaceBulkObjects(res);
             await getAllTagMaintanceData();
   }
+  const setZustandPreferences = async () => {
+    const preferenceTypes = {
+      equipment: PREFERENCES.Equipment,
+      work_order: PREFERENCES.WorkOrder,
+      customer: PREFERENCES.Customer,
+      contact: PREFERENCES.Contact,
+    };
+    try {
+      const entries = Object.entries(preferenceTypes);
+      const responses = await Promise.all(
+        entries.map(([, type]) =>
+          getDynamicPreferences(type)
+        )
+      );
+      const preferences = entries.reduce((acc, [key], index) => {
+        const raw =
+          responses[index]?.[0]?.[`${key}_preferences`];
+
+        acc[key] = safeParse(raw);
+        return acc;
+      }, {});
+      setPrefrences(preferences);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   // ---- Event-driven submission when 4 digits entered ----
   const submitIfComplete = async (next) => {
     if (next.length !== codeLength || runningRef.current) return;
@@ -136,6 +158,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
 
     try {
       const storedPassCode = await getPassCodePin(); // Keychain
+      const storedAuthToken = await getAuthToken();
+      setToken(storedAuthToken)
       handleSubscribedPackages(storedPackages)
       const correct = storedPassCode && next === storedPassCode;
 
@@ -146,6 +170,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+            setZustandPreferences();
             getbackgroundDBdata();
             routeCallBack(true, state);
             handleIsFromPinManager(false);

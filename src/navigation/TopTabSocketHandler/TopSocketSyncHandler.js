@@ -1,11 +1,12 @@
-import { useEffect, useMemo } from "react";
+import { use, useEffect, useMemo } from "react";
 import { useWebSocket } from "../../screens/WebSocket/WebSocketContext";
 import { useTabData } from "../CreateTopTabContext/TabDataContext";
 import { processSocketWorkOrderData } from "../../screens/workflow/SocketWorkflows/handleSocketWorkflows";
 import { BACKEND_TO_UI, notesTagsTypes } from "../../utils/constants";
 import { EventRegister } from "react-native-event-listeners";
-import { fetchLabourTimeSheetFromdb } from "../../services/StatusChangeService";
-import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
+import { fetchLabourTimeSheetFromdb, getStartedWorkflowsByWorkOrderId } from "../../services/StatusChangeService";
+import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
+import useLabourStore from "../../components/TopDetailLabour/LabourStore";
 
 
 export default function TopSocketSyncHandler({
@@ -18,8 +19,7 @@ export default function TopSocketSyncHandler({
     const { setWorkOrderList, expandedSteps,
         setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts,
       workorderAttachments, setWorkorderAttachments} = useTabData();
-      const setCurrentWoStatus = useWorkflowUIStore(state => state.setCurrentWoStatus);
-
+      const setLabourStatus = useLabourStore(state => state.setLabourStatus);
     // ------------- State -------------
 
     useEffect(() => {
@@ -36,12 +36,11 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     const payloadArray = Array.isArray(socketPayload)
       ? socketPayload
       : [socketPayload];
-
     // EARLY FILTER for work_order / tag / recent_view
     const needWoRender = payloadArray.some(item => {
-      const obj = item.objects?.[0];
+      const obj = item?.objects?.[0];
 
-      switch (item.tableName) {
+      switch (item?.tableName) {
         case "work_order":
           return true;
 
@@ -65,29 +64,36 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         const isMemoryBoardDelete =
           payloadArray[0]?.tableName === 'recent_view' &&
           payloadArray[0]?.operation === 'DELETE';
-          EventRegister.emit("DETAIL_SYNC_CALL", !isMemoryBoardDelete);
+          EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
       }
     }
 
-    if (socketPayload?.[0].tableName === "time_sheet") {
+    if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "time_sheet") {
       const uniqueAssignId = socketPayload?.[0]?.objects?.[0]?.assignment_id;
+      const RefFromPayload = socketPayload?.[0]?.objects?.[0]?.reference_id;
       if (Number(uniqueAssignId) === Number(assignmentId)) {
+        if( Number(RefFromPayload) === Number(sono)) {
             const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
-            setCurrentWoStatus(
-                dbLabourTimeSheet?.[0]
-                    ? BACKEND_TO_UI[
-                    (dbLabourTimeSheet?.[0]?.status || dbLabourTimeSheet?.[0]?.timesheet_status)
-                        ?.trim()
-                        ?.toUpperCase()
-                    ] || "To Do"
-                    : "To Do"
-            );
+            setLabourStatus({currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open', isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1});
+        } else {
 
+          const { workflowsById, updateWorkflow } = useWorkflowDataStore.getState();
+          const target = Number(socketPayload?.[0]?.objects?.[0]?.is_started_workflow);
+          if (!target) {
+            return;
+          }
+          Object.keys(workflowsById).forEach((id) => {
+            updateWorkflow(id, (wf) => ({
+              ...wf,
+              is_started_workflow: String(id) === String(RefFromPayload) ? 1 : 0,
+            }));
+          });
+
+        }
       } else {
         return; // Skip processing if assignmentId does not match
       }
     }
-
     // 🚀 ALWAYS process socket payload (light processing)
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,
@@ -102,6 +108,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       setAdditionalContacts,
       workorderAttachments,
       setWorkorderAttachments,
+      assignmentId
     });
   } catch (error) {
     console.error("Error in handleSocketUpdate:", error);

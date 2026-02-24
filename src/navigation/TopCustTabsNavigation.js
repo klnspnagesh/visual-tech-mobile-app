@@ -1,15 +1,15 @@
-import React, {useEffect} from 'react';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { View, Text, StyleSheet, useWindowDimensions, Animated , Pressable} from 'react-native';
+import { TabView } from 'react-native-tab-view';
+
 import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
-import Strings from '../utils/Strings';
+import CustEquipments from '../screens/customer/equipments/CustEquipments';
 
-import {StyleSheet,View,useWindowDimensions} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
-import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {useIsFocused} from '@react-navigation/native';
+import Strings from '../utils/Strings';
 
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
@@ -19,228 +19,194 @@ import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
 import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
-const Tab = createMaterialTopTabNavigator();
 
+// --------------------------------------------------
 
-  const getLabelIcon = (label, focus) => {
-    switch (label) {
-      case 'Details':
-        return focus ? (
-          <FileIcon height={20} width={20} />
-        ) : (
-          <FileOutlineIcon height={20} width={20} />
-        );
+const ICONS = {
+  details: [FileIcon, FileOutlineIcon],
+  settings: [BriefCaseIcon, BriefCaseOutlineIcon],
+  equipments: [EqptIcon, EqptOutlineIcon],
+  library: [BookShelfIcon, BookShelfOutlineIcon],
+};
 
-      case Strings.TITLECUSTSETTINGS:
-        return focus ? (
-          <BriefCaseIcon height={20} width={20} />
-        ) : (
-          <BriefCaseOutlineIcon height={20} width={20} />
-        );
+// --------------------------------------------------
 
-      case Strings.TITLECUSTEQUIPMENTS:
-        return focus ? (
-          <EqptIcon height={20} width={20} />
-        ) : (
-          <EqptOutlineIcon height={20} width={20} />
-        );
+const TopCustTabsNavigation = ({ route, navigation }) => {
 
-      case Strings.TITLELIBRARY:
-        return focus ? (
-          <BookShelfIcon height={20} width={20} />
-        ) : (
-          <BookShelfOutlineIcon height={20} width={20} />
-        );
- 
+  const layout = useWindowDimensions();
+  const IS_LARGE_SCREEN = layout.width > 500;
+
+  const params = route?.params?.params ?? route?.params;
+
+  const [index, setIndex] = useState(0);
+  const [title, setTitle] = useState(
+    route?.params?.custItem?.Customer?.name
+  );
+
+  const routes = useMemo(() => ([
+    { key: 'details', title: Strings.TITLECUSTINFO },
+    { key: 'settings', title: Strings.TITLECUSTSETTINGS },
+    { key: 'equipments', title: Strings.TITLECUSTEQUIPMENTS },
+    { key: 'library', title: Strings.TITLELIBRARY },
+  ]), []);
+
+  // replaces screenListeners
+  useEffect(() => {
+    setTitle(routes[index]?.title);
+  }, [index, routes]);
+
+  const renderScene = ({ route }) => {
+    switch (route.key) {
+      case 'details':
+        return <CustInfo route={{ params }} navigation={navigation} />;
+      case 'settings':
+        return <CustSettings route={{ params }} navigation={navigation} />;
+      case 'equipments':
+        return <CustEquipments route={{ params }} navigation={navigation} />;
+      case 'library':
+        return <CustLibrary route={{ params }} navigation={navigation} />;
       default:
-        return focus ? (
-          <FileIcon height={20} width={20}/>
-        ) : (
-          <FileOutlineIcon height={20} width={20} />
-        );
+        return null;
     }
   };
 
-
-
-const renderCustInfo = (route, navigation) => (
-  <CustInfo route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation}
-   />
-);
-
-const renderCustLibrary = (route, navigation) => (
-  <CustLibrary route={route?.params?.params !== undefined ? route?.params : route} navigation={navigation}/>
-);
-const renderSettings = (route, navigation) => (
-  <CustSettings route={route?.params?.params !== undefined ? route?.params : route}
- navigation={navigation}
-  />
-);
-
-const renderCustEquipments = (route, navigation) => (
-  <CustEquipments
-    route={route?.params?.params !== undefined ? route?.params : route}
-    navigation={navigation}
-  />
-);
-
-const TopCustTabsNavigation = ({route, navigation}) => {
-  const [_title, setTitle] = React.useState(route?.params?.custItem?.Customer?.name);
-
-    const { width } = useWindowDimensions();
-  const IS_LARGE_SCREEN = width > 500;
-
-  const MemoCustInfoComponent = React.memo(({route, navigation}) => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-    useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderCustInfo(route, navigation) : null;
-  });
-
-  const MemoCustWorkOrderComponent = React.memo(({route, navigation}) => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-    useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderSettings(route, navigation) : null;
-  });
-
-  const MemoCustEquipmentComponent = React.memo(({route, navigation}) => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-    useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderCustEquipments(route, navigation) : null;
-  });
-
-  const MemoCustLibraryComponent = React.memo(({route, navigation}) => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-    useEffect(() => setShouldRender(isFocused), [isFocused]);
-    return shouldRender ? renderCustLibrary(route, navigation) : null;
-  });
-
   return (
     <View style={styles.MainView}>
+
       <CustDynamicHeader
-        title={_title}
-        route={route?.params}
+        title={title}
+        route={params}
         navigation={navigation}
-        reload={''}
+        reload=""
       />
-      <Tab.Navigator
-        screenOptions={{
-          tabBarLabelPosition: IS_LARGE_SCREEN ? 'beside-icon' : 'below-icon',
-          tabBarItemStyle: [
-            styles.tabBarItemStyle,
-            IS_LARGE_SCREEN && styles.tabItemLandscape,
-          ],
-          tabBarLabelStyle: [
-            styles.tabBarLabelStyle,
-            { fontSize: IS_LARGE_SCREEN ? 14 : 12 },
-          ],
-          tabBarActiveTintColor: '#050709',
-          tabBarInactiveTintColor: '#ccc',
-          tabBarIndicatorStyle: styles.tabBarIndicatorStyle,
-          lazy: true,
-        }}
-        screenListeners={({ route }) => {
-          setTitle(route.name)
 
-        }}
-      >
-        <Tab.Screen
-          name={Strings.TITLECUSTINFO}
-          options={{
-            tabBarIcon: ({ focused }) =>
-              getLabelIcon('Details', focused),
-            tabBarItemStyle:IS_LARGE_SCREEN
-              ? styles.tabItemLandscape
-              : styles.tabItemPortrait,
-            unmountOnBlur: true,
-          }}
-          children={() => (
-            <MemoCustInfoComponent
-              route={route}
-              navigation={navigation}
+      <TabView
+        navigationState={{ index, routes }}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+        initialLayout={{ width: layout.width }}
+        lazy
+        swipeEnabled
+        renderTabBar={(props) => (
+          <CustomerTabBar
+            {...props}
+            isLargeScreen={IS_LARGE_SCREEN}
+          />
+        )}
+      />
 
-            />
-          )}
-          listeners={() => setTitle(Strings.TITLECUSTINFO)}
-        />
-
-        <Tab.Screen
-          name={Strings.TITLECUSTSETTINGS}
-          options={{
-            tabBarIcon: ({ focused }) =>
-              getLabelIcon(Strings.TITLECUSTSETTINGS, focused),
-            tabBarItemStyle: IS_LARGE_SCREEN
-              ? styles.tabItemLandscape
-              : styles.tabItemPortrait,
-            unmountOnBlur: true,
-          }}
-          children={() => <MemoCustWorkOrderComponent route={route} navigation={navigation} />}
-          listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
-        />
-        <Tab.Screen
-          name={Strings.TITLECUSTEQUIPMENTS}
-          options={{
-            tabBarIcon: ({ focused }) =>
-              getLabelIcon(Strings.TITLECUSTEQUIPMENTS, focused),
-            tabBarItemStyle: IS_LARGE_SCREEN
-              ? styles.tabItemLandscape
-              : styles.tabItemPortrait,
-            unmountOnBlur: true,
-          }}
-          children={() => <MemoCustEquipmentComponent route={route} navigation={navigation} />}
-          listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
-        />
-        <Tab.Screen
-          name={Strings.TITLELIBRARY}
-          options={{
-            tabBarIcon: ({ focused }) =>
-              getLabelIcon(Strings.TITLELIBRARY, focused),
-            tabBarItemStyle: IS_LARGE_SCREEN
-              ? styles.tabItemLandscape
-              : styles.tabItemPortrait,
-            unmountOnBlur: true,
-          }}
-          children={() => <MemoCustLibraryComponent route={route} navigation={navigation} />}
-          listeners={() => setTitle(Strings.TITLELIBRARY)}
-        />
-      </Tab.Navigator>
     </View>
   );
 };
 
 export default TopCustTabsNavigation;
 
+// --------------------------------------------------
+// Custom Tab Bar (mirrors existing UI)
+// --------------------------------------------------
+
+const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
+
+  const translateX = useRef(new Animated.Value(0)).current;
+  const [tabWidth, setTabWidth] = useState(0);
+
+  const onLayout = (e) => {
+    const width = e.nativeEvent.layout.width;
+    setTabWidth(width / navigationState.routes.length);
+  };
+
+  useEffect(() => {
+    if (!tabWidth) return;
+
+    Animated.spring(translateX, {
+      toValue: navigationState.index * tabWidth,
+      useNativeDriver: true,
+    }).start();
+  }, [navigationState.index, tabWidth]);
+
+  return (
+    <View onLayout={onLayout} style={styles.tabBarContainer}>
+
+      {/* 🔥 Animated underline */}
+      {tabWidth > 0 && (
+        <Animated.View
+          style={[
+            styles.indicator,
+            {
+              width: tabWidth,
+              transform: [{ translateX }],
+            },
+          ]}
+        />
+      )}
+
+      {navigationState.routes.map((route, index) => {
+        const focused = navigationState.index === index;
+        const [ActiveIcon, InactiveIcon] = ICONS[route.key];
+        const Icon = focused ? ActiveIcon : InactiveIcon;
+
+        return (
+          <Pressable
+            key={route.key}
+            onPress={() => jumpTo(route.key)}
+            style={[
+              styles.tabItemWrapper,
+              isLargeScreen && styles.landscapeItem,
+            ]}
+          >
+            <Icon height={20} width={20} />
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: focused ? '#050709' : '#ccc' },
+              ]}
+            >
+              {route.title}
+            </Text>
+          </Pressable>
+        );
+      })}
+
+    </View>
+  );
+};
+
+
+// --------------------------------------------------
+
 const styles = StyleSheet.create({
   MainView: {
     flex: 1,
     backgroundColor: Colors.white,
   },
-    tabBarItemStyle: {
-      // padding: 0,
-      // paddingVertical: 2,
-    },
-    tabBarLabelStyle:{
-      // fontSize: 14,
-      letterSpacing: 0.1,
-       fontWeight:'700',
-      fontFamily: 'Roboto',
-      textAlign: 'center',
-  },
-    tabBarIndicatorStyle: {
-    backgroundColor: Colors.LibText,
-  },
-    tabItemPortrait: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 0,
-  },
-  tabItemLandscape: {
+
+  tabBarContainer: {
     flexDirection: 'row',
+    backgroundColor: Colors.white,
+  },
+
+  tabItemWrapper: {
+    flex: 1,
+    paddingVertical: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
+
+  tabLabel: {
+    fontWeight: '700',
+    fontFamily: 'Roboto',
+    fontSize: 13,
+    marginTop: 2,
+  },
+  indicator: {
+  position: 'absolute',
+  bottom: 0,
+  height: 2,
+  backgroundColor: Colors.LibText,
+},
+landscapeItem: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+},
 });

@@ -245,7 +245,6 @@ const [scrollToTop, setScrollToTop] = useState(null);
           work_order_workflow_id,
           sanitizedInpObj,
         );
-
         if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;
 
@@ -439,6 +438,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
   const HandleCloseErrorModal = () => {
     setErrorModal(false);
     setModalErrors([]);
+    Keyboard.dismiss();
   };
   return (
 

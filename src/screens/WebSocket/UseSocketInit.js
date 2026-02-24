@@ -11,7 +11,6 @@ import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDb
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
 export const useSocketInit = onUpdateEvent => {
-
   // ✅ Converted to custom hook
   const socketRef = useRef(null);
   const{setShowHideFields} = useTabData();
@@ -63,11 +62,6 @@ export const useSocketInit = onUpdateEvent => {
             const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
             if (storedDivisionId === incomingDivisionId) {
               try {
-                if (data[0]?.preference_type === 'workorder') {
-                  // state update
-                  const filteredParse = data[0]?.objects[0]?.work_order_preferences?.filter(item => !item?.additional);
-                  setShowHideFields(filteredParse);
-                }
                 const result = await upsertDivision(
                   data[0]?.objects[0],
                   data[0]?.preference_type,

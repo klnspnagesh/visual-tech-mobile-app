@@ -22,11 +22,11 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
-import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 
 
-const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber}) => {
+const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId}) => {
     const [loading, setLoading] = useState(false);
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -34,7 +34,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
       const isConnected = useIsConnected();
-        const statusData = useWorkflowUIStore((state) => state.statusData);
+    const statusData = useLabourStore((state) => state.statusData);
   const handleSignatureSave = async (signatureData) => {
     let matchedWorkflowSteps;
     try {
@@ -406,6 +406,7 @@ const getCachedSplitFields = async () => {
       calculationFields,
       remoteFields,
       navigation,
+      assignmentId
     );
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');
@@ -461,14 +462,14 @@ const getCachedSplitFields = async () => {
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {
+            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
             await updateStepComplete(woItem?.workorder_step_id, false);
-            if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
           }
         }
       } else {
         if (woItem.step_complete === 0) {
+          await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
           await updateStepComplete(woItem?.workorder_step_id, false);
-          if (!woItem?.series_number) await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
         }
       } 
     }

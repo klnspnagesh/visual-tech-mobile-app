@@ -177,6 +177,41 @@ async function fetchTechnicians(_techId, workorder) {
   }
 }
 
+export async function fetchTaskTechnicians(taskId, workorder) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM assignment WHERE work_order_id=? AND sponsor_id=? AND interface_number=? AND reference_type=?',
+            [MathTruncHandler(workorder), loggedInSponsor, taskId, notesTagsTypes.unapplied_time],
+            async (_, res) => {
+              const techs = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                techs.push(res.rows.item(i));
+              }
+              resolve(techs[0]);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    throw error;
+  }
+}
+
+
 // export function fetchEquipmentDetails(workorderId) {
 //   return new Promise((resolve, reject) => {
 //     db.transaction(
@@ -454,43 +489,82 @@ export async function fetchWoListBasedOnTech() {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
     const sql = `
-      WITH assi_filt AS (
-        SELECT *
-        FROM assignment
-        WHERE technician_code = ?
-          AND sponsor_id      = ?
-          AND scheduled BETWEEN ? AND ?
-      ),
-      ranked AS (
-        SELECT
-          a.*,
-          ROW_NUMBER() OVER (
-            PARTITION BY a.assignment_id
-            ORDER BY a.scheduled DESC, a.scheduled_time DESC
-          ) AS rn
-        FROM assi_filt a
-      )
-      SELECT
-        wo.*,
-        r.assignment_id,
-        r.status          AS assignmentStatus,
-        r.scheduled,
-        r.scheduled_time,
-        r.technician_code
-      FROM ranked r
-      JOIN work_order wo
-        ON wo.work_order_id = r.work_order_id
-      WHERE r.rn = 1
-      ORDER BY r.scheduled, r.scheduled_time;
-    `;
+WITH assi_filt AS (
+  SELECT *
+  FROM assignment
+  WHERE technician_code = ?
+    AND sponsor_id = ?
+    AND scheduled BETWEEN ? AND ?
+),
+
+ranked AS (
+  SELECT
+    a.*,
+    ROW_NUMBER() OVER (
+      PARTITION BY a.assignment_id
+      ORDER BY a.scheduled DESC, a.scheduled_time DESC
+    ) AS rn
+  FROM assi_filt a
+),
+
+ref120 AS (
+  SELECT
+    a.*,
+    1 AS rn
+  FROM assignment a
+  WHERE a.reference_type = 120
+    AND a.work_order_id = 0
+    AND a.technician_code = ?
+    AND a.sponsor_id = ?
+    AND a.scheduled BETWEEN ? AND ?
+)
+
+SELECT
+  wo.*,
+  r.assignment_id,
+  r.status AS assignmentStatus,
+  r.scheduled,
+  r.scheduled_time,
+  r.technician_code,
+  r.reference_type,
+  NULL AS interface_number
+FROM ranked r
+JOIN work_order wo
+  ON wo.work_order_id = r.work_order_id
+WHERE r.rn = 1
+
+UNION ALL
+
+SELECT
+  wo.*,
+  r.assignment_id,
+  r.status AS assignmentStatus,
+  r.scheduled,
+  r.scheduled_time,
+  r.technician_code,
+  r.reference_type,
+  r.interface_number
+FROM ref120 r
+LEFT JOIN work_order wo
+  ON wo.work_order_id = r.work_order_id
+
+ORDER BY scheduled, scheduled_time;
+`;
 
     const params = [
+      // existing
       Tech_Id,
       loggedInSponsor,
       presentDateRange.startDate,
       presentDateRange.endDate,
-    ];
 
+      // for reference_type = 120
+      Tech_Id,
+      loggedInSponsor,
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+      // ...doneStatuses
+    ];
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -513,6 +587,119 @@ export async function fetchWoListBasedOnTech() {
     throw error;
   }
 }
+
+
+export async function fetchOpenAndLunchWoListBasedOnTech() {
+  try {
+    const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
+    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    const technicianDate = getDateRelativeToToday(viewLimit);
+    const presentDateRange = getDateRange(technicianDate);
+
+    const sql = `
+WITH assi_filt AS (
+  SELECT *
+  FROM assignment
+  WHERE technician_code = ?
+    AND sponsor_id = ?
+    AND scheduled BETWEEN ? AND ?
+    AND UPPER(status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+),
+
+ranked AS (
+  SELECT
+    a.*,
+    ROW_NUMBER() OVER (
+      PARTITION BY a.assignment_id
+      ORDER BY a.scheduled DESC, a.scheduled_time DESC
+    ) AS rn
+  FROM assi_filt a
+),
+
+ref120 AS (
+  SELECT
+    a.*,
+    1 AS rn
+  FROM assignment a
+  WHERE a.reference_type = 120
+    AND a.work_order_id = 0
+    AND a.technician_code = ?
+    AND a.sponsor_id = ?
+    AND a.scheduled BETWEEN ? AND ?
+    AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+)
+
+SELECT
+  wo.*,
+  r.assignment_id,
+  r.status AS assignmentStatus,
+  r.scheduled,
+  r.scheduled_time,
+  r.technician_code,
+  r.reference_type,
+  NULL AS interface_number
+FROM ranked r
+JOIN work_order wo
+  ON wo.work_order_id = r.work_order_id
+WHERE r.rn = 1
+
+UNION ALL
+
+SELECT
+  wo.*,
+  r.assignment_id,
+  r.status AS assignmentStatus,
+  r.scheduled,
+  r.scheduled_time,
+  r.technician_code,
+  r.reference_type,
+  r.interface_number
+FROM ref120 r
+LEFT JOIN work_order wo
+  ON wo.work_order_id = r.work_order_id
+
+ORDER BY scheduled, scheduled_time;
+`;
+
+    const params = [
+      // main filter
+      Tech_Id,
+      loggedInSponsor,
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+
+      // reference_type = 120 filter
+      Tech_Id,
+      loggedInSponsor,
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+    ];
+
+    const results = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          sql,
+          params,
+          (_, woresults) => {
+            const list = [];
+            for (let i = 0; i < woresults.rows.length; i++) {
+              list.push(woresults.rows.item(i));
+            }
+            resolve(list);
+          },
+          error => reject(error),
+        );
+      });
+    });
+
+    return results;
+  } catch (error) {
+    throw error;
+  }
+}
+
 
 const formatDate = date => {
   const pad = n => n.toString().padStart(2, '0');
@@ -568,7 +755,7 @@ const getDateRange = view_limit_name => {
 
 export async function fetchWoList(techcode, date, sponsor) {
   try {
-    const wolist = await fetchWoListBasedOnTech(techcode, date, sponsor);
+    const wolist = await fetchWoListBasedOnTech();
     // Run all work order fetches in parallel
     const workorders = await Promise.all(
       wolist.map(async wo => {
@@ -579,7 +766,8 @@ export async function fetchWoList(techcode, date, sponsor) {
             wo.customer_id,
             [],
             wo.assignmentStatus,
-            wo.assignment_id
+            wo.assignment_id,
+            wo
           );
 
           return workorder;
@@ -595,6 +783,35 @@ export async function fetchWoList(techcode, date, sponsor) {
     // Filter out null work orders in case of any fetch failures
     return {WorkOrderList: workorders.filter(Boolean)};
   } catch (error) {
+    throw error;
+  }
+}
+
+export async function fetchOpenWoList(techcode) {
+  try {
+    const wolist = await fetchOpenAndLunchWoListBasedOnTech();
+    // Run all work order fetches in parallel
+    const workorders = await Promise.all(
+      wolist.map(async wo => {
+        try {
+          const workorder = await fetchDetails(
+            techcode,
+            MathTruncHandler(wo.work_order_id),
+            wo.customer_id,
+            [],
+            wo.assignmentStatus,
+            wo.assignment_id,
+            wo
+          );
+
+          return workorder;
+        } catch (error) {
+          return null;
+        }
+      }),
+    );
+     return {WorkOrderList: workorders.filter(Boolean)};
+      } catch (error) {
     throw error;
   }
 }
@@ -693,7 +910,8 @@ export async function fetchDetails(
   customer,
   additional_fields,
   assignmentStatus,
-  assignmentId
+  assignmentId,
+  assaignmentObj
 ) {
   try {
     const [
@@ -715,19 +933,24 @@ export async function fetchDetails(
       getwoAttachmentDetails(workorder),
       getWoAdditionalFieldsAync(workorder),
     ]);
+    const woDetailsObj = woDetails[0];
 
-const woDetailsObj = woDetails[0];
+    const isTaskLunch = Boolean(
+      !MathTruncHandler(woDetailsObj?.work_order_id) &&
+      assaignmentObj?.reference_type === notesTagsTypes.unapplied_time
+    );
+
+
     const wotechnician =
       woDetails.length > 0
         ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
-        : [];
-
+        : isTaskLunch ? await fetchTaskTechnicians(assaignmentObj?.interface_number, 0) : [];
     const contactDetailItem =
       woDetailsObj?.contact_id > 0
-        ? 
+        ?
         await customerContactDetail(woDetailsObj?.contact_id)
-            .then(Contactitem => [Contactitem[0]])
-            .catch(() => [])
+          .then(Contactitem => [Contactitem[0]])
+          .catch(() => [])
         : [];
 
     const resAdditional = await getadditionalFields(
@@ -735,9 +958,11 @@ const woDetailsObj = woDetails[0];
       additional_fields,
     );
     const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
+
+
     const serviceOrder = {
       id: MathTruncHandler(woDetailsObj?.work_order_id) || '',
-      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || '',
+      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
       contact_id: woDetailsObj?.contact_id || '',
       description: woDetailsObj?.description || '',
       reason: woDetailsObj?.reason || '',
@@ -745,12 +970,14 @@ const woDetailsObj = woDetails[0];
       request_date: woDetailsObj?.work_order_date || '',
       problem_code: woDetailsObj?.reason || '',
       status: assignmentStatus || woDetailsObj?.status || '',
+      isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,
       workflow_count: woWorkflowResponse.length,
       assignmentId: Number(assignmentId) || '',
+      interface_number: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
       Customer: {
         id: woDetailsObj?.customer_id || '',
         name: customers?.name || '',
@@ -779,7 +1006,7 @@ const woDetailsObj = woDetails[0];
       notes: notesres,
       Technician: wotechnician,
       additional_fields: resAdditional,
-      contact: contactDetailItem[0] || [],
+      contact: contactDetailItem[0] || {},
       work_order_type: woDetailsObj?.work_order_type || '',
       work_comment:woDetailsObj?.work_comment,
       bill_comment:woDetailsObj?.bill_comment,
@@ -820,3 +1047,53 @@ export const getWoName = async id => {
     throw error;
   }
 };
+
+export const getClosestOpenAssignmentByTechnician = async (
+  technicianCode,
+) => {
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        SELECT
+          wo.*,
+          a.assignment_id,
+          a.status AS assignmentStatus,
+          a.scheduled,
+          a.scheduled_time,
+          a.technician_code,
+          a.reference_type,
+          a.interface_number,
+          ABS(
+            strftime(
+              '%s',
+              a.scheduled || ' ' || substr(a.scheduled_time, 1, 8)
+            ) -
+            strftime('%s', 'now', 'localtime')
+          ) AS time_diff
+        FROM assignment a
+        LEFT JOIN work_order wo
+          ON wo.work_order_id = a.work_order_id
+        WHERE a.technician_code = ?
+          AND a.sponsor_id = ?
+          AND UPPER(a.status) = 'OPEN'
+          AND a.scheduled IS NOT NULL
+          AND a.scheduled_time IS NOT NULL
+        ORDER BY time_diff ASC
+        LIMIT 1
+        `,
+        [technicianCode, loggedInSponsor],
+        (_, { rows }) => {
+          resolve(rows.length ? rows.item(0) : null);
+        },
+        (_, error) => {
+          console.error('getClosestOpenAssignmentByTechnician error:', error);
+          reject(error);
+        },
+      );
+    });
+  });
+};
+

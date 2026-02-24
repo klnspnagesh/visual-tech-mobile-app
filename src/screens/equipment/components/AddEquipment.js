@@ -37,6 +37,7 @@ import { postTagsAsync } from '../../../services/TagService';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
+import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -425,13 +426,11 @@ const AddEquipment = ({route, navigation}) => {
           );
           if (woWfIds?.ids?.length > 0) {
             for (const wfid of woWfIds.ids) {
-              setworkflows(prevWorkflows =>
-                prevWorkflows.map(workflow => {
-                  const isTargetWorkflow = workflow.work_order_workflow_id.toString() === wfid.toString();
-                  return isTargetWorkflow
-                    ? { ...workflow, Equipments: [] }
-                    : workflow;
-                }),
+              await deleteWorkflowEquipFun(
+                id,
+                wfid,
+                setWorkOrderList,
+                route?.params?.sono,
               );
             }
           }
