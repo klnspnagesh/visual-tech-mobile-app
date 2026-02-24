@@ -17,7 +17,7 @@ const ENV = {
     ninePackUrl:
       'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net',
     middleWareUrl: 'https://vt-script-middleware.azurewebsites.net/api',
-    shareUrl: 'https://9packvt.com/',
+    shareUrl: 'https://www.9packvt.com/',
   },
 };
 

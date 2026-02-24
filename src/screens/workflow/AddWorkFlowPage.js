@@ -1220,7 +1220,7 @@ const HandleWrkflwErrClose = () => {
 }
   return (
     <View style={styles.mainView}>
-  <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={10} >
+  <KeyboardAvoidingView style={{ flex: 1 }} behavior={'padding'} keyboardVerticalOffset={10} >
       {!indicatorLoad ? (
         <View style={{ flex: 1, }}>
               <View style={styles.subView}>
