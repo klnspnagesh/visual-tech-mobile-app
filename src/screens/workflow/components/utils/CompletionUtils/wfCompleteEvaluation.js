@@ -1,4 +1,5 @@
 import useIsConnected from "../../../../../components/atoms/useIsConnected";
+import { generateUuiduuidv4 } from "../../../../../services/Uuid";
 import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService";
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
@@ -130,13 +131,8 @@ if (isIncomplete(specificStep.step_complete)) {
 
 
 export const completeworkflowLevel = async (WoWfId, type) => {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   updateWorkflow(WoWfId, { workflow_complete: type });
-
-  if (isConnected) {
-    workflowCompelteUpdate(WoWfId, type);
-    await workflowCmpltStatus(WoWfId, type);
-  } else {
-    await workflowCmpltStatus(WoWfId, type);
-  }
+  const uuidNo = await generateUuiduuidv4();
+  workflowCompelteUpdate(WoWfId, type, uuidNo);
+  await workflowCmpltStatus(WoWfId, type);
 };

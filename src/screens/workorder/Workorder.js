@@ -223,7 +223,7 @@ const formattedDateHandler = async() => {
 
       if (woIds?.length > 0) {
         try {
-          const deviceRes = await addDeviceDetailsfun(deviceInput);
+          addDeviceDetailsfun(deviceInput);
         } catch (e) {
         }
       }

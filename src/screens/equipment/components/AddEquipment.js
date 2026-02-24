@@ -409,7 +409,7 @@ const AddEquipment = ({route, navigation}) => {
             route?.params?.interfacenumber,
           );
         } else {
-          await handleBulkEquipmentSaveDelete(
+          handleBulkEquipmentSaveDelete(
             'delete',
             uuidNo,
             route?.params?.sono,
@@ -454,7 +454,7 @@ const AddEquipment = ({route, navigation}) => {
             route?.params?.interfacenumber,
           );
         } else {
-          await handleBulkEquipmentSaveDelete(
+          handleBulkEquipmentSaveDelete(
             'Add',
             uuidNo,
             route?.params?.sono,

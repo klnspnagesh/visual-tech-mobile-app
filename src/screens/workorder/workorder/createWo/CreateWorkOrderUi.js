@@ -139,7 +139,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = useState({});
   const [StatusTypeObj, setStatusTypeObj] = useState({});
   const [CallTypeObj, setCallTypeObj] = useState({});
-  const [ReasonTypeObj, setReasonTypeObj] = useState({});
+  const [ReasonTypeObj, setReasonTypeObj] = useState([]);
   const [CustomerId, setCustomerId] = useState(0);
   const [cidNo, setCIdNo] = useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = useState({});
@@ -1031,19 +1031,19 @@ const DivisionCountryPlace = await getUserFromStorageAsync(Strings.DIVISION_COUN
   // 🔥 Now resolve the matching dropdown objects
 
   // 1. Country
-  const matchedCountry = countryArry.find(c => 
+  const matchedCountry = countryArry?.find(c => 
     c.country_name?.toLowerCase() === (item?.country || DivisionCountryPlace).toLowerCase()
   );
   setCountryTypeObj(matchedCountry || {});
 
   // 2. State
-  const matchedState = stateArry.find(s => 
+  const matchedState = stateArry?.find(s => 
     s.state_name?.toLowerCase() === (item?.state || '').toLowerCase()
   );
   setStateTypeObj(matchedState || {});
 
   // 3. City (note: city may depend on state/country; ensure cityArry is loaded)
-  const matchedCity = cityArry.find(ct => 
+  const matchedCity = cityArry?.find(ct => 
     ct.city_name?.toLowerCase() === (item?.city || '').toLowerCase()
   );
   setCityTypeObj(matchedCity || {});
@@ -2103,7 +2103,7 @@ const getCountryFromDivision = async(key) =>{
       setWorkOrderTypeObj(woTypeObj);
       setStatusTypeObj(statusObj);
       setCallTypeObj(callTypeobj);
-      setReasonTypeObj(reasonTypeobj)
+      setReasonTypeObj([reasonTypeobj])
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
       const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);

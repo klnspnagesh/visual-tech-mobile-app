@@ -386,11 +386,12 @@ export const getTransactions = () => {
             WHEN table_name = 'equipment' THEN 3
             WHEN table_name = 'work_order_equipment' THEN 4
             WHEN table_name = 'work_order_workflow_steps' THEN 5
-            WHEN table_name = 'Notes' THEN 6
-            WHEN table_name = 'tags' THEN 7
-            WHEN table_name = 'attachment' THEN 8
-            WHEN table_name = 'step_complete' THEN 9
-            ELSE 10
+            WHEN table_name = 'updateWoWfEquipment' THEN 6
+            WHEN table_name = 'Notes' THEN 7
+            WHEN table_name = 'tags' THEN 8
+            WHEN table_name = 'attachment' THEN 9
+            WHEN table_name = 'step_complete' THEN 10
+            ELSE 11
           END,
           priority ASC
          LIMIT 1;`,

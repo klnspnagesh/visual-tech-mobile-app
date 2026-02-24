@@ -515,12 +515,12 @@ export const uploadTransactions = async (
         } = await buildPayload(transaction, token);
         console.log('Processing:2', transaction.transaction_id);
         
-        console.log('Processing:3', transaction.transaction_id);
+        // console.log('Processing:3', transaction.transaction_id);
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
         );
-        console.log('Processing:4', response, transaction.transaction_id);
+        console.log('Processing:3', response, transaction.transaction_id);
         if (!response.ok) {
           throw new Error(
             `API failed for ${transaction.transaction_id}`,
@@ -531,9 +531,9 @@ export const uploadTransactions = async (
         // if (!isValid) {
         //   continue; // Skip safely
         // }
-console.log('Processing:5', transaction.transaction_id);
+console.log('Processing:4', transaction.transaction_id);
         const result = await response.json();
-        console.log('Processing:6', result, transaction.transaction_id);
+        console.log('Processing:5', result, transaction.transaction_id);
         try{
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
@@ -546,11 +546,7 @@ console.log('Processing:5', transaction.transaction_id);
       }catch(err){
         console.log(err,'ytefgefugueguegu')
       }
-        console.log('Processing:7', transaction.transaction_id);
-        console.log(
-          'Completed:',
-          transaction.transaction_id,
-        );
+        console.log('ProcessingCompleted:6', transaction.transaction_id);
 
       } catch (err) {
         GconsoleLog(

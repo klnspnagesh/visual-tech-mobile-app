@@ -1646,9 +1646,10 @@ export const workflowUpDateStep = async (
   } catch (error) {}
 };
 
-export const workflowCompelteUpdate = async (woWorkflowid, type) => {
+export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+    const isConnected = await InternetConnectionCheck();
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`;
     const updateStepobj = {
@@ -1656,44 +1657,48 @@ export const workflowCompelteUpdate = async (woWorkflowid, type) => {
       Type: type ? String(type) : '0',
     };
 
-    // await insertTransactionFun(
-    //   'step complete',
-    //   'Add',
-    //   wostepId, // Zero
-    //   false,
-    //   uuid, // Client-UUID
-    //   requestUrl,
-    //   updateStepobj,
-    //   0,
-    // );
+    await insertTransactionFun(
+      'step complete',
+      'Add',
+      woWorkflowid, // Zero
+      false,
+      uuidNo, // Client-UUID
+      requestUrl,
+      updateStepobj,
+      0,
+    );
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(updateStepobj),
-      )
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success === true) {
-          // await UpdateTransactionFun(
-          //   resJson.data !== null ? true : false,
-          //   wostepId,
-          //   uuid, // Client-TransactionId
-          //   JSON.stringify(resJson),
-          // );
-        } else {
-        }
-        return resJson;
-      });
-    return res;
+    if (isConnected) {
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+          JSON.stringify(updateStepobj),
+        )
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success === true) {
+            await UpdateTransactionFun(
+              resJson.data !== null ? true : false,
+              woWorkflowid,
+              uuidNo, // Client-TransactionId
+              JSON.stringify(resJson),
+            );
+          } else {
+          }
+          return resJson;
+        });
+      return res;
+    } else {
+      return {};
+    }
   } catch (error) {}
 };
 
