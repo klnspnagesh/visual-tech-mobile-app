@@ -399,20 +399,25 @@ const closeSyncErrorModal = () => {
                   />
                 )}
               </Pressable>
-              {!IsConnected &&
-                <Pressable
+              {!IsConnected ?
+                (<Pressable
                onPress={handleOpenDataSyncModal}
                 >
                     {!IsConnected && <CommonSyncIcon
                       SyncErrorMsgModal={handleSyncPress}
                     />}   
                 </Pressable>
+                  ) : (isOfflineSyncing || getIsWriting) && (
+                    <View style={{marginLeft: 2}}>
+                      <ActivityIndicator size={SMALL} />
+                    </View>
+                  )
               }
-              {(isOfflineSyncing || getIsWriting) && (
+              {/* {(isOfflineSyncing || getIsWriting) && (
   <View>
     <ActivityIndicator size={SMALL} />
   </View>
-)}
+)} */}
             </View>
           )}
         </View>

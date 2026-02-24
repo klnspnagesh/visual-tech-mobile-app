@@ -1464,6 +1464,7 @@ const handleChangeText = (value, item) => {
       return Errormsg;
     } else {
       const res = await CreateWoFun();
+      console.log(res,'asdjhasdgjashgdjas')
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
@@ -2604,6 +2605,7 @@ const personIcon = () => {
         multiline={multiline}
         keyboardType={keyboardType}
         isDisabled={isDisabled}
+        maxLength={100}
       />
     );
 

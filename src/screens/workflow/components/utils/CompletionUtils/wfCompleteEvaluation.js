@@ -1,4 +1,5 @@
 import useIsConnected from "../../../../../components/atoms/useIsConnected";
+import { MathTruncStringHandler } from "../../../../../components/MathTruncHandler";
 import { generateUuiduuidv4 } from "../../../../../services/Uuid";
 import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService";
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
@@ -16,8 +17,8 @@ export const processWorkflowCompletion = async ({
   specificStep,
   sono,
 }) => {
-  const workflowId = Number(specificStep.work_order_workflow_id);
-  const stepId = Number(specificStep.workorder_step_id);
+  const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
+  const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
 
   // helper: normalize complete flag
   const isComplete = (v) => v === 1 || v === '1' || v === true;
