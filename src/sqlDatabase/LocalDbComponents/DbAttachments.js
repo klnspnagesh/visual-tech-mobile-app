@@ -15,7 +15,7 @@ import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
 
@@ -414,7 +414,7 @@ export const getWorkOrderAttachments = async work_order_id => {
 
         tx.executeSql(
           getAttachmentByWoId,
-          [Number(work_order_id)],
+          [MathTruncStringHandler(work_order_id)],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {

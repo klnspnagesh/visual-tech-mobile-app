@@ -403,9 +403,9 @@ const closeSyncErrorModal = () => {
                 (<Pressable
                onPress={handleOpenDataSyncModal}
                 >
-                    {!IsConnected && <CommonSyncIcon
+                    <CommonSyncIcon
                       SyncErrorMsgModal={handleSyncPress}
-                    />}   
+                    />  
                 </Pressable>
                   ) : (isOfflineSyncing || getIsWriting) && (
                     <View style={{marginLeft: 2}}>

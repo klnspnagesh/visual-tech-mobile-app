@@ -250,7 +250,7 @@ export const getPdfmapping_fields = async (
       sponsorData,
     ] = await Promise.all([
       getOne('SELECT * FROM work_order WHERE work_order_id = ?', [
-        Number(workorderId),
+        MathTruncStringHandler(workorderId),
       ]),
       getAll(
         'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
