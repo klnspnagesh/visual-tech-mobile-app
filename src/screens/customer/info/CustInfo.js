@@ -166,18 +166,18 @@ const CustInfo = ({ route, navigation }) => {
           MathTruncHandler(note.note_id).toString() ===
           MathTruncHandler(noteID).toString()
         ) {
-          return { ...note, note: noteObj?.note, modified_date: noteObj?.modified_date, created_date: noteObj?.created_date, userDetails: noteObj?.userDetails };
+          return { ...note, note: noteObj?.note, modified_date: noteObj?.modified_date,created_date: noteObj?.created_date, userDetails: noteObj?.userDetails };
         } else {
           return note;
         }
       });
-
+ 
       setCustomerNotesData(updatedNoteList);
     } else {
       setCustomerNotesData(prevNotes => [targetObj, ...prevNotes]);
     }
   };
-
+ 
   const funExpand = item => {
     switch (item) {
       case Strings.WODETAILSDETAILS:
