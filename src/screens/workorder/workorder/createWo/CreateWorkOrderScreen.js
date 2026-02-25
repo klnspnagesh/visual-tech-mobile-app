@@ -41,7 +41,6 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
-  const [workOrderList, setWorkOrderList] = React.useState([]);
   const [data, setData] = useState([]);
   const [selectedObj, setselectedObj] = useState(null);
   const [cID, setCID] = useState(data?.work_order_id);
@@ -49,24 +48,8 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
    const isConnected = useIsConnected();
   let orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(25, iconSize);
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
-  const getWorkOrdersList = React.useCallback(async () => {
-    setLoading(true);
-    try {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await workorderListAsync(user);
-      setWorkOrderList(res?.WorkOrderList);
-    } catch (error) {
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-useEffect(() => {
-    getWorkOrdersList();
-  }, [getWorkOrdersList]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -80,7 +63,7 @@ useEffect(() => {
                 const customerNameFromDb = await getCustomerDataFromDb(
                   item.customer_id,
                 );
-                return {...item, customer_name: customerNameFromDb?.name};
+                return {...item, customer_name: customerNameFromDb?.name, interface_number: item?.interface_number};
               } catch (error) {}
             }),
           );

@@ -125,7 +125,7 @@ const WoList = ({item, params, navigation}) => {
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,
                     }}
-                    text={item?.status}
+                    text={item?.status?.toUpperCase() == Strings.LUNCH ? 'OPEN' : item?.status}
                   />
                 </View>       
 

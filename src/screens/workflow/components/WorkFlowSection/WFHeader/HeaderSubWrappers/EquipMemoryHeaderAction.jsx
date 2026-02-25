@@ -49,12 +49,12 @@ const EquipMemoryHeaderAction = ({
 
     const getAssignmentStatus = useCallback(async () => {
         try {
-            const dbStatus = await fetchAssignmentStatusFromdb(sono);
+            const dbStatus = await fetchAssignmentStatusFromdb(sono, assignmentId);
             setassignmentStatus(dbStatus);
         } catch (error) {
             console.error("Error fetching assignment status:", error);
         }
-    }, [sono, fetchAssignmentStatusFromdb]);
+    }, [sono, assignmentId]);
 
 
     
@@ -167,8 +167,6 @@ const EquipMemoryHeaderAction = ({
         subscribedPackages?.hasVisualTechLabor &&
         assignmentStatus !== 'SUSPENDED' &&
         section?.workflow_complete !== 1;
-
-
 
     return (
         <View
