@@ -231,6 +231,20 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getManuals();
   }, [route?.params?.equipmentId])
 
+
+  const loadMoreManuals = async () => {
+    setManualsLoading(true);
+    const pageNo = Math.round(equipmentManuals?.manuals?.length / 5);
+    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, pageNo + 1);
+    if(eqptManuals?.success){
+      setEquipmentManuals({
+        ...equipmentManuals,
+        manuals: [...equipmentManuals?.manuals, ...eqptManuals?.manuals],
+      })
+    }
+    setManualsLoading(false);
+  }
+
   const getManuals = async () => {
     if(equipmentManuals?.equipment_id &&
        equipmentManuals?.equipment_id == route?.params?.equipmentId &&
@@ -240,12 +254,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
     }
     setEquipmentManuals({});
     setManualsLoading(true);
-    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber);
+    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, 1);
     if(eqptManuals?.success){
       setEquipmentManuals({
         equipment_id: route?.params?.equipmentId,
         database_type: eqptManuals?.database || '',
         manuals: eqptManuals?.manuals,
+        total_count: eqptManuals?.total_count
       })
     }else{
       await loadAiManuals();
@@ -265,6 +280,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         equipment_id: route?.params?.equipmentId,
         database_type: aiManualsResponse?.data?.database || aiManualsResponse?.data?.source || '',
         manuals: aiManualsResponse?.data?.manuals,
+        total_count: aiManualsResponse?.total_count
       })
       }
       setManualsLoading(false);
@@ -551,6 +567,18 @@ const handleImageIndex = activeIndex => {
                       </Pressable>
                     </View>
                   )}
+                  {/*load more button*/}
+                  {!manualsLoading && equipmentManuals?.manuals?.length > 0 && equipmentManuals?.manuals?.length < equipmentManuals?.total_count && (
+                    <View style={styles.retryContainer}>
+                      <Pressable
+                        onPress={loadMoreManuals}
+                        style={styles.retryButton}>
+                        <Text style={styles.retryButtonText(fontSize)}>
+                          load more
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
                 </View>
               )}
             </CollapseBody>
@@ -632,7 +660,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   }),
   retryButton: {
-    backgroundColor: Colors.blue,
+    backgroundColor: Colors.blue7,
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 5,
