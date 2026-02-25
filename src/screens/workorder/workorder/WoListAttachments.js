@@ -224,7 +224,7 @@ if (idx == null || idx < 0) {
       setImageindex(idx);
       navigation.navigate("WoListImageScreen", {
         activeObject: AttachObj || WoImage || attachApi,
-        workOrderAttachments: galleryAttachments,
+        workOrderAttachments: galleryAttachments,   // ← must be UPDATED LIST,   // ← must be UPDATED LIST
         Index: idx,                         // calculated index
         handleImageIndex: handleImageIndex,
         HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
@@ -288,36 +288,63 @@ if (idx == null || idx < 0) {
 
   const AttachmentCloseModal = () => setDeleteModal(false);
 
-  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
-    if (!attachName) return;
-    const normalizedId = attachName.toString();
-    const currentIndex = wolistImages?.data?.findIndex(
-      item =>
+// --- only showing the updated removeAttachment() ---
+
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+  if (!attachName) return;
+
+  const normalizedId = attachName.toString();
+
+  const currentIndex = wolistImages?.data?.findIndex(
+    item =>
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId
+  );
+
+  const filteredAttachments = (wolistImages?.data || []).filter(
+    item =>
+      !(
         item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId,
-    );
-    const filteredAttachments = (wolistImages?.data || []).filter(
-      item =>
-        !(
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId
-        ),
-    );
-    if (currentIndex !== -1) {
-      const isLastAttachment = currentIndex === wolistImages.data.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
-      handleImageIndex(nextIndex);
-    }
+        item?.filename?.toString() === normalizedId
+      )
+  );
 
-    if (updateIndex || filteredAttachments.length === 0) {
-      setTimeout(() => setImageModalVisible(false), 100);
-    }
+  // Update parent state
+  setGalleryAttachments(filteredAttachments);
+  HandleAttachCount(filteredAttachments.length);
+  setwolistImages({ ...wolistImages, data: filteredAttachments });
 
-    setGalleryAttachments(filteredAttachments);
-    HandleAttachCount(filteredAttachments.length);
-    setwolistImages({ ...wolistImages, data: filteredAttachments });
-  };
+  // If no attachments -> close viewer
+  if (filteredAttachments.length === 0) {
+    navigation.goBack();
+    return;
+  }
 
+  // Move to previous index
+  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+
+  // ⭐ THE REAL FIX ⭐
+  // Re-open viewer with UPDATED params
+  navigation.navigate("WoListImageScreen", {
+    activeObject: filteredAttachments[newIndex],
+    workOrderAttachments: [...filteredAttachments],
+    Index: newIndex,
+    handleImageIndex,
+    HandleAttachmentDeleteModal,
+    AttachmentCloseModal,
+    deleteAttachment: removeAttachment,
+    deleteModal: false,
+    attachmentItem: {},
+    TotalAttachmentsFilter: name =>
+      removeAttachment(name, { updateIndex: false }),
+    screenName: "WorkOrderList",
+    refreshKey: Date.now() // force rerender in viewer
+  });
+
+  if (updateIndex) {
+    setTimeout(() => setImageModalVisible(false), 80);
+  }
+};
  const round = v => PixelRatio.roundToNearestPixel(v);
 
 const orientation = HandleModeChange();
