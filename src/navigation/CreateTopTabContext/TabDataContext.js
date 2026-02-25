@@ -227,6 +227,18 @@ const runModalCancelCallback = () => {
 
     dispatch({type:"SET_PART_SERIAL_CHECKS_API_DATA", payload})
   }
+  const RegistrySetCartCounter = (count) => {
+    dispatch({type:"REGISTRY_SET_CART_COUNTER", payload:count})
+  }
+  
+  const RegistryHandleBulkDataCartCounter = (data) => {
+    dispatch({type:"REGISTRY_SET_CART_COUNTER_BATCH", payload: data})
+  }
+
+  const RegistrySetPartSerialChecksApiData = (payload) => {
+
+    dispatch({type:"REGISTRY_SET_PART_SERIAL_CHECKS_API_DATA", payload})
+  }
 
 const contextValue = {
       ...state,
@@ -269,6 +281,9 @@ const contextValue = {
       setCartCounter,
       handleBulkDataCartCounter,
       setPartSerialChecksApiData,
+      RegistrySetCartCounter,
+      RegistryHandleBulkDataCartCounter,
+      RegistrySetPartSerialChecksApiData,
 
 }
   return (

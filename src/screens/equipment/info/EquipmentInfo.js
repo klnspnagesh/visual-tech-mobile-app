@@ -278,34 +278,28 @@ const EquipmentInfo = ({route, navigation}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true &&(
-              <View style={{flexDirection: 'row',alignItems:'center'}}>
-                <View style={{flexDirection: 'row',alignItems:'center'}}>
-                  <Text
-                    style={{
-                      fontFamily: FontsFamily.SOFIAPRO,
-                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                      color: Colors.black3,
-                    }}>
-                    {item?.name} :
-                  </Text>
-                </View>
-                <View style={{flexDirection: 'row'}}>
-                  <Text
-                    style={{
-                      width: '75%',
-                      // marginTop: 4,
-                      fontFamily: FontsFamily.SOFIAPRO,
-                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                      color: Colors.black2,
-                    }}>
-                    {item?.control_type === 'Date'
-                      ? formatViewDate(item?.value)
-                      : item?.value}
-                  </Text>
-                </View>
-              </View>
-            )}
+          {eqptAdditionalFields === true && (
+            <View style={styles.addFieldsUi}>
+              <Text
+                style={{
+                  fontFamily: FontsFamily.SOFIAPRO,
+                  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  color: Colors.black3,
+                }}>
+                {item?.name} : {' '}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: FontsFamily.SOFIAPRO,
+                  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  color: Colors.black2,
+                }}>
+                {item?.control_type === 'Date'
+                  ? formatViewDate(item?.value)
+                  : item?.value}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
     );
@@ -754,5 +748,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     // padding: 3,
   },
+  addFieldsUi:{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   viewFlexEnd:{justifyContent:'flex-end',alignItems:'flex-end'}
 });
