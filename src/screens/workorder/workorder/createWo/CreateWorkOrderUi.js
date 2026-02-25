@@ -1489,7 +1489,10 @@ scrollToOriginal();
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
-            assignmentId: res?.data?.assignMent?.assignment_id || 0,
+            assignmentId: res?.data?.assignMent?.assignment_id ||
+              route?.params?.woObject?.assignmentId ||
+              route?.params?.assignmentId ||
+              0,
           }
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
@@ -1881,7 +1884,7 @@ const handleBackButtonModal = () => {
         jobStatus: route?.params?.jobStatus,
         cookies: route?.params?.cookies || '',
         woName: route?.params?.woName || '',
-        assignmentId: route?.params?.assignment_id,
+        assignmentId: route?.params?.assignmentId || route?.params?.woObject?.assignmentId,
         // woObject: workOrderData,
         // route: route?.params?.route ? route?.params?.route : {},
         // screen: route?.params?.screen ? route?.params?.screen : '',

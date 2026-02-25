@@ -84,7 +84,7 @@ export const createWorkOrderasync = async (
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
         createWorkOrderData?.technician_code,
-         route?.params?.uuid_id ? route?.params?.uuid_id : uuid // assignment_id,
+         route?.params?.woObject?.assignmentId || route?.params?.assignmentId// assignment_id,
       );
 
       return res;
