@@ -189,7 +189,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           return res;
         } catch (error) {
           console.error('Error in status change:', error);
-         } finally {
+        } finally {
           setLoadingStatus('');
         }
       };
@@ -229,38 +229,42 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
-
           const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
-          const navWoData = await fetchDetails(
-            closestOpenAssignment?.technician_code,
-            closestOpenAssignment?.work_order_id,
-            closestOpenAssignment?.customer_id,
-            [],
-            closestOpenAssignment?.status || '',
-            closestOpenAssignment?.assignment_id,
-            closestOpenAssignment
-          );
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-              sono: navWoData?.id,
-              interfacenumber: navWoData?.interfacenumber,
-              custNo: navWoData?.Customer?.id,
-              customerName: navWoData?.Customer?.name,
-              customerDesc: navWoData?.Customer?.description
-                ? navWoData?.Customer?.description
-                : '',
-              jobStatus: navWoData?.status,
-              cookies: '',
-              attachment: navWoData?.attachments,
-              woObject: navWoData,
-              woName: navWoData?.name || '',
-              screen: Strings.DETAILS,
-              assignmentId: navWoData?.assignmentId,
-            }
-            ,
-            navigation: navigation,
-          });
+          if (closestOpenAssignment) {
+            const navWoData = await fetchDetails(
+              closestOpenAssignment?.technician_code,
+              closestOpenAssignment?.work_order_id,
+              closestOpenAssignment?.customer_id,
+              [],
+              closestOpenAssignment?.status || '',
+              closestOpenAssignment?.assignment_id,
+              closestOpenAssignment
+            );
+            SubNavigation({
+              to: TOP_TABS_NAVIGATION,
+              params: {
+                sono: navWoData?.id,
+                interfacenumber: navWoData?.interfacenumber,
+                custNo: navWoData?.Customer?.id,
+                customerName: navWoData?.Customer?.name,
+                customerDesc: navWoData?.Customer?.description
+                  ? navWoData?.Customer?.description
+                  : '',
+                jobStatus: navWoData?.status,
+                cookies: '',
+                attachment: navWoData?.attachments,
+                woObject: navWoData,
+                woName: navWoData?.name || '',
+                screen: Strings.DETAILS,
+                assignmentId: navWoData?.assignmentId,
+              }
+              ,
+              navigation: navigation,
+            });
+          } else {
+            navigation.goBack();
+          }
+
           return timeData;
         }
         EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
@@ -273,19 +277,22 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         return;
       }
 
-       if (uiStatus === 'Lunch') {
-        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+      if (uiStatus === 'Lunch') {
+        const workflowsById = useWorkflowDataStore.getState().workflowsById;
+        const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
+        onGoToWorkflow?.();
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, areAllWfComplete ? 'LUNCHCOMPLETE' : apiStatus);
         return;
       }
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
         return doStatusChange({
-          workorder_id: sono,
-          laborstatus: 'suspend',
+          workorder_id: Number(sono),
+          laborstatus: 'Suspend',
           starttime: rounded,
           stoptime: null,
-          reference_id: sono,
+          reference_id: Number(sono),
           reference_type: notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
@@ -295,11 +302,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       // Undo Travel → special laborstatus
       if (uiStatus === 'Undo Travel') {
         return doStatusChange({
-          workorder_id: sono,
+          workorder_id: Number(sono),
           laborstatus: 'UndoTravel',
           starttime: rounded,
           stoptime: null,
-          reference_id: sono,
+          reference_id: Number(sono),
           reference_type: notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,

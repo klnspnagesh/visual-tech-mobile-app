@@ -73,7 +73,7 @@ const Header = ({
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const {iconStatus, handleIconStatusHide} = UseAppContext();
+  const {iconStatus, handleIconStatusHide, subscribedPackages} = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -270,21 +270,24 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-         {woListLenth && <View style={styles.addWoImg}>
-      
-          <Pressable disabled={isFilterLoading}
-            style={{ opacity: isFilterLoading ? 0.6 : 1 }}
-            onPress={filterAssaignmentHandler}>
-            {isFilterLoading ? (
-              <ActivityIndicator size={SMALL} color={Colors.blue7} />
-            ) : filterOpen ? (
-              <AllWoIcon width={26} height={26} />
-            ) : (
-              <OpenWoIcon width={22} height={22} />
-            )}
-          </Pressable>
+        {subscribedPackages?.hasVisualTechLabor && (
+          <View style={styles.addWoImg}>
+            <Pressable
+              disabled={isFilterLoading}
+              onPress={filterAssaignmentHandler}
+              style={{ opacity: isFilterLoading ? 0.6 : 1 }}
+            >
+              {isFilterLoading ? (
+                <ActivityIndicator size={SMALL} color={Colors.blue7} />
+              ) : filterOpen ? (
+                <AllWoIcon width={26} height={26} />
+              ) : (
+                <OpenWoIcon width={22} height={22} />
+              )}
+            </Pressable>
+          </View>
+        )}
 
-            </View>}
         {createWOEnable === true && (
           <Pressable 
           // hitSlop={styles.hitSlopAvatar}

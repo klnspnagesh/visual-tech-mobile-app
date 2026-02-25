@@ -169,7 +169,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                     style={[WorkflowLatestStyles.instructionStyle(fontSize)]}>
                     Content :
                   </Text>
-                  {EquipmentSection?.Equipments?.length > 0 ? (
+                  {(EquipmentSection?.Equipments?.length > 0 && EquipmentSection?.Equipments[0]?.equipment_id) ? (
                     <View style={WorkFlowStyles.addedEquipCard}>
                       {EquipmentSection?.Equipments?.map((item, eindex) => (
                         <EquipmentCard

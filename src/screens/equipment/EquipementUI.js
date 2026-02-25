@@ -864,6 +864,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         multiline={multiline}
         keyboardType={keyboardType}
         isDisabled={isDisabled}
+        maxLength={100}
       />
     );
 

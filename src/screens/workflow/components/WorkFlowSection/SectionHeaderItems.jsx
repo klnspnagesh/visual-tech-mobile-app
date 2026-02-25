@@ -263,7 +263,7 @@ const [showDots, setShowDots] = React.useState(false);
                 </View>
             </View>
             <View style={styles.paddingH8}>
-                {section?.Equipments?.length > 0 && (
+                {section?.Equipments?.length > 0 && section?.Equipments[0]?.equipment_id && (
                     <EquipmentCard
                         key={section?.Equipments[0]?.equipment_id}
                         item={section?.Equipments[0]}
