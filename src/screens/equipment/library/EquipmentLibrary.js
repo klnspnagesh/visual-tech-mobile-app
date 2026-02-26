@@ -87,9 +87,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const openManuals = async (manual) => {
     try {
       const manualBase64 = manual?.manual_link;
+      const safeFileName = manual?.manual_name
+        ?.replace(/[\/\\?%*:|"<>]/g, '-')
+        ?.replace(/\s+/g, '_');
+      const finalFileName = safeFileName?.endsWith('.pdf')
+        ? safeFileName
+        : `${safeFileName}.pdf`;
       if (manualBase64) {
         const localFilePath = await storeLocalDeviceAttachments(
-          manual?.manual_name,
+          finalFileName,
           manualBase64,
         );
         SubNavigation({
@@ -382,6 +388,12 @@ const handleImageIndex = activeIndex => {
     }
   };
 
+  const getManualLabel = (type) => {
+    if (type === 'pack_manual') return 'internal manuals';
+    if (type?.toLowerCase()?.includes('ai')) return 'ai manuals';
+    return '';
+  };
+
   return (
     <View style={EquipmentLibraryStyles.mainView}>
       <View style={EquipmentLibraryStyles.subView} />
@@ -513,7 +525,9 @@ const handleImageIndex = activeIndex => {
                 <View style={{padding: 5}}>
                   {equipmentManuals?.manuals?.length > 0 && (
                     <>
-                    <Text style={styles.manualTypeText(fontSize)}>{`${equipmentManuals?.database_type} manuals` || ''}</Text>
+                      <Text style={styles.manualTypeText(fontSize)}>
+                        {getManualLabel(equipmentManuals?.database_type)}
+                      </Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                         {equipmentManuals?.manuals?.map((item, index) => {
                           return (
