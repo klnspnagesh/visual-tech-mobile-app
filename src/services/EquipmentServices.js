@@ -587,10 +587,9 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
 export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg, manualPageNo) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const page_size = 5;
     const response = await fetch(
       Environment.middleWareUrl +
-        `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}&alt_mfg=${alt_mfg}&pageNo=${manualPageNo}&size=${page_size}`,
+        `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}&alt_mfg=${alt_mfg}&pageNo=${manualPageNo}&size=${5}`,
       {
         method: APIMETHODS.GET,
         headers: {
