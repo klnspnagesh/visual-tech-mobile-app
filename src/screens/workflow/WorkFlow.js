@@ -155,8 +155,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
   return (
  <KeyboardAvoidingView
   style={{flex:1}}
-  behavior={"padding"}
-  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 120 : 130}
+  behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
+  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 140 : 140}
+  animationDuration={Platform.OS === 'android' ? 0 : undefined}
 >
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -183,6 +184,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         />
     <KeyboardDoneOverlay/>
     </KeyboardAvoidingView>
+    
   );
 };
   const getItemLayout = (sections, index) => {
@@ -242,7 +244,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     const sono = route?.params?.sono;
     const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
-
+const isScrollingRef = useRef(false);
+const pressTimeoutRef = useRef(null);
 
 
     // const toggleStep =  useCallback(async(workorder_step_id) => {
@@ -359,6 +362,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     // }, []);
 
 
+
     const processedWorkflows = useMemo(() => {
       const sortedWorkflows = [...workflows].sort((a, b) => {
         const lineA = a.line_number ?? 999999; // fallback if missing
@@ -398,6 +402,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             sono={sono}
             navigation={navigation}
             assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
+            isScrollingRef={isScrollingRef}
+  pressTimeoutRef={pressTimeoutRef}
           />
         </View>
       )
@@ -476,6 +482,24 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
             automaticallyAdjustKeyboardInsets={Platform.OS === 'ios' ? true : false}
+             onScrollBeginDrag={() => {
+    isScrollingRef.current = true;
+    if (pressTimeoutRef.current) {
+      clearTimeout(pressTimeoutRef.current);
+    }
+  }}
+  onMomentumScrollBegin={() => {
+    isScrollingRef.current = true;
+    if (pressTimeoutRef.current) {
+      clearTimeout(pressTimeoutRef.current);
+    }
+  }}
+  onScrollEndDrag={() => {
+    isScrollingRef.current = false;
+  }}
+  onMomentumScrollEnd={() => {
+    isScrollingRef.current = false;
+  }}
             // contentInsetAdjustmentBehavior="never"
           />
         </View>

@@ -157,6 +157,12 @@ const MultiSelectDropDown = forwardRef(
         Keyboard.dismiss();
         setAllowKeyboard(true);
       }
+
+       setTextInput(
+                    savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
+                    (savedSelectedItems.length > 0 ? '' : '')
+                  );
+                  setSelectedItems(savedSelectedItems);
     };
 
     const handleFocus = () => {
@@ -300,7 +306,7 @@ const MultiSelectDropDown = forwardRef(
                   setSelectedItems(savedSelectedItems);
                   setTextInput(
                     savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
-                    (savedSelectedItems.length > 0 ? ',' : '')
+                    (savedSelectedItems.length > 0 ? '' : '')
                   );
                   setActiveDropdownId(null);
                   onDropDownActive(null);
