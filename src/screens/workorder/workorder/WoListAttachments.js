@@ -23,7 +23,6 @@ import {
 } from '../../../services/AuthService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import { WoListImageScreen } from '../modals/wolistimagemodal/WoListImageScreen';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -37,7 +36,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [attachApi, setAttachApi] = React.useState([]);
@@ -45,8 +43,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [isItLongPress, setisItLongPress] = React.useState(false);
 
-  const ignoreFirstEvent = React.useRef(true);   // ⭐ FIX ADDED
 
   const getAttachemetnsList = React.useCallback(async () => {
     if (attachmentList) {
@@ -166,7 +164,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   }
 }, [wolistImages]);
 
-  // ⭐ ADD THIS NEW FUNCTION — Reliable index resolver
 const getIndexFromMaster = (attachment) => {
   return galleryAttachments.findIndex(a => 
     a?.id?.toString() === attachment?.id?.toString() ||
@@ -193,12 +190,11 @@ if (idx == null || idx < 0) {
         const { content, ...rest } = originalResponse?.data || {};
         const transformedObject = { ...rest, thumbnail: content };
         setAttachApi(transformedObject);
-        // ⭐ ALWAYS use correct index
         setImageindex(idx);
         navigation.navigate("WoListImageScreen", {
           activeObject: AttachObj || WoImage || attachApi,
           workOrderAttachments: galleryAttachments,
-          Index: idx,                         // calculated index
+          Index: idx,                 
           handleImageIndex: handleImageIndex,
           HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
           AttachmentCloseModal: AttachmentCloseModal,
@@ -219,13 +215,12 @@ if (idx == null || idx < 0) {
   const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type);
 
     if (image || video || audio) {
-      // ⭐ ALWAYS use correct index
       SetWoImage(attachmentsFromDB[idx] || AttachObj);
       setImageindex(idx);
       navigation.navigate("WoListImageScreen", {
         activeObject: AttachObj || WoImage || attachApi,
-        workOrderAttachments: galleryAttachments,   // ← must be UPDATED LIST,   // ← must be UPDATED LIST
-        Index: idx,                         // calculated index
+        workOrderAttachments: galleryAttachments,  
+        Index: idx,   
         handleImageIndex: handleImageIndex,
         HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
         AttachmentCloseModal: AttachmentCloseModal,
@@ -261,7 +256,6 @@ if (idx == null || idx < 0) {
 };
 
 
-  // ⭐ FIX: IGNORE FIRST PAGE EVENT ONLY
  const handleImageIndex = activeIndex => {
   setImageindex(activeIndex);
   const nextValidIndex = galleryAttachments.findIndex((item, index) =>
@@ -275,32 +269,24 @@ if (idx == null || idx < 0) {
   }
 };
 
-  React.useEffect(() => {
-    if (ImageModalVisible) {
-      ignoreFirstEvent.current = true;   // ⭐ Reset when modal opens
-    }
-  }, [ImageModalVisible]);
 
-  const HandleAttachmentDeleteModal = item => {
+
+  const HandleAttachmentDeleteModal = (item,value) => {
+    setisItLongPress(value)
     setDeleteModal(true);
     setAttachmentItem(item);
   };
 
   const AttachmentCloseModal = () => setDeleteModal(false);
 
-// --- only showing the updated removeAttachment() ---
-
 const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   if (!attachName) return;
-
   const normalizedId = attachName.toString();
-
   const currentIndex = wolistImages?.data?.findIndex(
     item =>
       item?.attachment_name?.toString() === normalizedId ||
       item?.filename?.toString() === normalizedId
   );
-
   const filteredAttachments = (wolistImages?.data || []).filter(
     item =>
       !(
@@ -309,22 +295,18 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
       )
   );
 
-  // Update parent state
   setGalleryAttachments(filteredAttachments);
   HandleAttachCount(filteredAttachments.length);
   setwolistImages({ ...wolistImages, data: filteredAttachments });
 
-  // If no attachments -> close viewer
   if (filteredAttachments.length === 0) {
     navigation.goBack();
     return;
   }
 
-  // Move to previous index
   const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
 
-  // ⭐ THE REAL FIX ⭐
-  // Re-open viewer with UPDATED params
+if(!isItLongPress){
   navigation.navigate("WoListImageScreen", {
     activeObject: filteredAttachments[newIndex],
     workOrderAttachments: [...filteredAttachments],
@@ -338,12 +320,8 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     TotalAttachmentsFilter: name =>
       removeAttachment(name, { updateIndex: false }),
     screenName: "WorkOrderList",
-    refreshKey: Date.now() // force rerender in viewer
-  });
-
-  if (updateIndex) {
-    setTimeout(() => setImageModalVisible(false), 80);
-  }
+    refreshKey: Date.now() 
+  })};
 };
  const round = v => PixelRatio.roundToNearestPixel(v);
 
@@ -438,7 +416,7 @@ const numRows = Math.ceil(
           const realIndex = globalIndex + index;
           showPdfFun(it, realIndex);
         }}
-        onLongPress={() => HandleAttachmentDeleteModal(it)}
+        onLongPress={() => HandleAttachmentDeleteModal(it,true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
         <Image
@@ -465,8 +443,7 @@ const numRows = Math.ceil(
           styles.rowFirst,
           {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
         ]}>
-        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) // passing ARRAY instead of LENGTH
-)}
+        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) )}
         {remainingAttachments?.length > 0 && !showAll && (
           <Pressable
             onPress={() => setShowAll(true)}
@@ -497,7 +474,7 @@ const numRows = Math.ceil(
                 {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
               ]}>
               {rowItems.map((it, index) =>
-                renderAttachment(it, index, globalIndex, rowItems) // passing ARRAY instead of LENGTH
+                renderAttachment(it, index, globalIndex, rowItems)
               )}
               {isLastRow && (
                 <Pressable

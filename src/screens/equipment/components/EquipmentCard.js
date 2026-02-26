@@ -9,6 +9,7 @@ import {
   Pressable,
   Linking,
   Alert,
+  FlatList,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
@@ -133,6 +134,7 @@ const EquipmentCard = ({
     const tagsViewRef = useRef(null);
 const [expanded, setExpanded] = useState(false);
 const [showDots, setShowDots] = useState(false);
+  const [isItLongPress, setisItLongPress] = React.useState(false);
 
   const {getFlagForSocketRender,} = useWebSocket();
  const scrollWidth =
@@ -550,7 +552,8 @@ const [showDots, setShowDots] = useState(false);
     setGalleryAttachments(galleryAttachments);
   };
 
-  const HandleAttachmentDeleteModal = item => {
+  const HandleAttachmentDeleteModal = (item,value) => {
+    setisItLongPress(value)
     setDeleteModal(true);
     setAttachmentItem(item);
   };
@@ -558,20 +561,18 @@ const [showDots, setShowDots] = useState(false);
     setDeleteModal(false);
   };
 
-  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+const removeAttachment = (attachName, { updateIndex = true } = {}) => {
   if (!attachName) return;
 
   const normalizedId = attachName.toString();
 
-  // Find the current index before removal
   const currentIndex = galleryAttachments.findIndex(
     item =>
       item?.attachment_name?.toString() === normalizedId ||
       item?.filename?.toString() === normalizedId
   );
 
-  // Filter out the matching attachment
-  const updatedAttachments = (galleryAttachments || []).filter(
+  const updated = galleryAttachments.filter(
     item =>
       !(
         item?.attachment_name?.toString() === normalizedId ||
@@ -579,21 +580,39 @@ const [showDots, setShowDots] = useState(false);
       )
   );
 
-  // Always update index if the deleted item was found
-  if (currentIndex !== -1) {
-    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
-    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
-    handleImageIndex(nextIndex);
+  // CLOSE MODAL HERE (same as Library)
+  setDeleteModal(false);
+
+  // No attachments left → close and go back
+  if (updated.length === 0) {
+    setGalleryAttachments([]);
+    setTimeout(() => navigation.goBack(), 100);
+    return;
   }
 
-  // Update state
-  setGalleryAttachments(updatedAttachments);
+  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
 
-  // Close modal if updateIndex is true OR no attachments left
-  if (updateIndex || updatedAttachments.length === 0) {
-    setTimeout(() => seteqptImageModalVisible(false), 100);
-  }
+  setGalleryAttachments(updated);
+
+  // Navigate with updated index
+  if(!isItLongPress){
+  navigation.navigate("WoListImageScreen", {
+    activeObject: updated[newIndex],
+    workOrderAttachments: updated,
+    Index: newIndex,
+    handleImageIndex,
+    HandleAttachmentDeleteModal,
+    AttachmentCloseModal,
+    deleteModal: false,            // <-- Make sure modal is closed
+    attachmentItem,
+    deleteAttachment: removeAttachment,
+    TotalAttachmentsFilter: name =>
+      removeAttachment(name, { updateIndex: false }),
+    screenName: "WorkOrderList",
+    specificStepItem: attachmentItem.reference_id
+  });}
 };
+
 
 const handleEquipNav = () => {
     setEqptinfoModalVisible(false)
@@ -689,6 +708,48 @@ const handleEquipNav = () => {
   const handleEquipInfoPress = () => {
   setSelectedEquipInfo(item);
   setEqptinfoModalVisible(true);
+};
+
+
+const renderAttachmentItem = ({ item, index }) => {
+  const isImg = isImage(item.file_type);
+  const isVid = isVideo(item.file_type);
+  const isAud = isAudio(item.file_type);
+  const isPdfFile = isPdf(item.file_type);
+
+  let source = null;
+
+  if (isImg) {
+    source = {
+      uri: item?.thumbnail_content
+        ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
+        : `file://${item?.file_path}`,
+    };
+  } else if (isVid) {
+    source = require('../../../assets/Images/videoimage.png');
+  } else if (isAud) {
+    source = require('../../../assets/Images/audio.png');
+  } else if (isPdfFile) {
+    source = require('../../../assets/Images/pdfimg.jpg');
+  }
+
+  return (
+    <Pressable
+      onPress={() => NavigateToImage(item, index)}
+      onLongPress={() => HandleAttachmentDeleteModal(item,true)}
+      style={{ margin: 2 }}
+    >
+      <Image
+        source={source}
+        style={{
+          width: 45,
+          height: 45,
+          borderRadius: 3,
+        }}
+        resizeMode="cover"
+      />
+    </Pressable>
+  );
 };
 
 const goToEquipLink = async () => {
@@ -859,74 +920,12 @@ const goToEquipLink = async () => {
           )}
           <View style={styles.equipmentImageContainer}>
             {galleryAttachments?.length > 0 && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  // gap: 8,
-                }}>
-
-                {galleryAttachments.map((item, index) => (
-                  <Pressable
-                    key={index}
-                    onPress={() => NavigateToImage(item, index)}
-                    onLongPress={() => HandleAttachmentDeleteModal(item)}
-
-                  >
-
-
-                    <View style={{ margin: 2, flex: 1 }}>
-                      {isImage(item.file_type) ? (
-                        <Image
-                          source={{
-                            uri: item?.thumbnail_content
-                              ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
-                              : `file://${item?.file_path}`,
-                          }}
-                          style={{
-                            width: 45,
-                            height: 45,
-                            borderRadius: 3,
-
-                          }}
-                          resizeMode="cover"
-                        />
-                      ) : isVideo(item.file_type) ? (
-                        <Image
-                          source={require('../../../assets/Images/videoimage.png')}
-                          style={{
-                            width: 45,
-                            height: 45,
-                            // resizeMode: 'cover',
-                            //  marginLeft:3
-                          }}
-                        />
-                        ) : isAudio(item?.file_type) ? (
-                          <Image
-                            source={require('../../../assets/Images/audio.png')}
-                            style={[
-                              Workorderstyles.mediaImageStyle(
-                                iconSize,
-                              ),
-                              { transform: [{ rotate: '0deg' }] },
-                            ]}
-                          />
-                        ) : isPdf(item.file_type) ? (
-                          <Image
-                            source={require('../../../assets/Images/pdfimg.jpg')}
-                            style={{
-                              width: 45,
-                            height: 45,
-                            // resizeMode: 'cover',
-                          }}
-                        />
-                      ) : (
-                         ''
-                      )}
-                    </View>
-                  </Pressable>
-                ))}
-              </View>
+                <FlatList
+                  contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}
+                  data={galleryAttachments}
+                  keyExtractor={(item) => item?.attachment_id?.toString() || item?.attachment_name}
+                  renderItem={renderAttachmentItem}
+                />
             )}
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
@@ -1019,21 +1018,7 @@ const goToEquipLink = async () => {
           handleEquipNav={handleEquipNav}
         />
       }
-          {eqptImageModalVisible && (<WoListImageModal
-            ImageModal={() => seteqptImageModalVisible(false)}
-            handleImage={eqptImageModalVisible}
-            activeObject={selectedEqpImage}
-            workOrderAttachments={galleryAttachments}
-            SetActiveObject={setSelectedEqpImage}
-            Index={imageindex}
-            handleImageIndex={handleImageIndex}
-            AttachmentCloseModal={AttachmentCloseModal}
-            deleteModal={deleteModal}
-            attachmentItem={attachmentItem}
-            TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
-            specificStepItem={attachmentItem?.reference_id}
-            HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          />)}
+          
          {deleteModal && ( <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}
             deleteModal={deleteModal}
@@ -1046,7 +1031,6 @@ const goToEquipLink = async () => {
 };
 
 export default React.memo(EquipmentCard)
-
 const styles = StyleSheet.create({
   equipmentImageContainer: {
     flexDirection: FlexProps.DIRECTIONROW,

@@ -43,7 +43,7 @@ const formatTime = (t) => {
 
 const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => {
   const videoRef = useRef(null);
-    const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
 
   const [paused, setPaused] = useState(true);
   const [current, setCurrent] = useState(0);
@@ -63,7 +63,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const [seekBarWidth, setSeekBarWidth] = useState(1);
 
   const TOTAL_BARS = 24;
-
   const bars = useRef(
     Array.from({ length: TOTAL_BARS }, () => useSharedValue(30))
   ).current;
@@ -71,56 +70,45 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
 
   const isLandscape = windowWidth > windowHeight;
-const videoWidth = fullscreen
-  ? windowWidth - insets.left - insets.right
-  : windowWidth;
 
-const videoHeight = fullscreen
-  ? windowHeight - insets.top - insets.bottom
-  : Math.max(200, windowHeight * 0.45);
-  const isAudio =
-    activeObject?.file_type?.toLowerCase()?.includes("audio");
+  const videoWidth = fullscreen
+    ? windowWidth - insets.left - insets.right
+    : windowWidth;
+
+  const videoHeight = fullscreen
+    ? windowHeight - insets.top - insets.bottom
+    : Math.max(200, windowHeight * 0.45);
+
+  const isAudio = activeObject?.file_type?.toLowerCase()?.includes("audio");
 
   // ================================
-  // 🔥 FIX 1 — CORRECT URI HANDLING
+  // SOURCE FIX
   // ================================
   const source = useMemo(() => {
     let uri = activeObject?.original_file_path?.trim();
     if (!uri) return null;
 
-    console.log("INPUT URI: ", uri);
-
-    // Keep valid HTTP / content URIs untouched
     if (uri.startsWith("http") || uri.startsWith("content://")) {
-      console.log("FINAL VIDEO URI:", uri);
       return { uri };
     }
 
-    // Android local file path fix
     if (Platform.OS === "android") {
       if (uri.startsWith("/") && !uri.startsWith("file://")) {
         uri = "file://" + uri;
       }
-      console.log("FINAL VIDEO URI:", uri);
       return { uri };
     }
 
-    // iOS local fix
     if (Platform.OS === "ios") {
       if (uri.startsWith("/") && !uri.startsWith("file://")) {
         uri = "file://" + uri;
       }
-      console.log("FINAL VIDEO URI:", uri);
       return { uri };
     }
 
     return { uri };
   }, [activeObject]);
 
-
-  // ================================
-  // RESET when source changes
-  // ================================
   useEffect(() => {
     if (source?.uri) {
       setHasError(false);
@@ -128,9 +116,48 @@ const videoHeight = fullscreen
     }
   }, [source]);
 
+  // ================================
+  // AUDIO VISUALIZER ANIMATION
+  // ================================
+  useEffect(() => {
+    if (!isAudio || paused || hasError) return;
+
+    const interval = setInterval(() => {
+      bars.forEach((bar) => {
+        bar.value = withSpring(20 + Math.random() * 60, { damping: 8 });
+      });
+    }, 300);
+
+    return () => clearInterval(interval);
+  }, [isAudio, paused, hasError]);
+
+  const RADIUS = 70;
+
+  const EqualizerBar = ({ index }) => {
+    const animatedStyle = useAnimatedStyle(() => ({
+      height: bars[index].value,
+    }));
+
+    const angle = (360 / TOTAL_BARS) * index;
+
+    return (
+      <Animated.View
+        style={[
+          styles.radialBar,
+          animatedStyle,
+          {
+            transform: [
+              { rotate: `${angle}deg` },
+              { translateY: -RADIUS },
+            ],
+          },
+        ]}
+      />
+    );
+  };
 
   // ================================
-  // AUTO-HIDE CONTROLS
+  // AUTO HIDE CONTROLS
   // ================================
   const resetControlsTimeout = useCallback(() => {
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
@@ -145,15 +172,14 @@ const videoHeight = fullscreen
 
   useEffect(() => {
     resetControlsTimeout();
-    return () => {
-      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-    };
+    return () => controlsTimeoutRef.current && clearTimeout(controlsTimeoutRef.current);
   }, [current, fullscreen, paused]);
 
   useEffect(() => {
     if (!isActive) setPaused(true);
   }, [isActive]);
 
+  // FULLSCREEN
   const toggleFullscreen = useCallback(() => {
     const next = !fullscreen;
     setFullscreen(next);
@@ -173,17 +199,15 @@ const videoHeight = fullscreen
 
   useEffect(() => {
     if (fullscreen && Platform.OS === "android") {
-      const handler = BackHandler.addEventListener(
-        "hardwareBackPress",
-        () => {
-          toggleFullscreen();
-          return true;
-        }
-      );
+      const handler = BackHandler.addEventListener("hardwareBackPress", () => {
+        toggleFullscreen();
+        return true;
+      });
       return () => handler.remove();
     }
   }, [fullscreen]);
 
+  // VOLUME
   const updateVolume = (v) => {
     const val = Math.max(0, Math.min(1, v));
     setVolume(val);
@@ -191,18 +215,11 @@ const videoHeight = fullscreen
   };
 
   const autoHideVolume = () => {
-    if (volumeHideTimer.current)
-      clearTimeout(volumeHideTimer.current);
-    volumeHideTimer.current = setTimeout(
-      () => setShowVolumeBar(false),
-      2000
-    );
+    if (volumeHideTimer.current) clearTimeout(volumeHideTimer.current);
+    volumeHideTimer.current = setTimeout(() => setShowVolumeBar(false), 2000);
   };
 
-
-  // =============================================
-  //  FIX 2 — REAL BUFFERING (NO FAKE 1-SECOND BUG)
-  // =============================================
+  // BUFFERING FIX
   const onVideoProgress = useCallback(
     (e) => {
       if (!isDragging && !hasError) {
@@ -213,10 +230,9 @@ const videoHeight = fullscreen
     [isDragging, hasError]
   );
 
-
-  // ==================================================
-  // GESTURES (pinch, double-tap, pan, swipe down)
-  // ==================================================
+  // ================================
+  // GESTURES
+  // ================================
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const translateX = useSharedValue(0);
@@ -225,13 +241,9 @@ const videoHeight = fullscreen
   const savedY = useSharedValue(0);
 
   const swipeDownGesture = Gesture.Pan()
-    .onTouchesDown((touches) => {
-      return touches?.[0]?.y < 50;
-    })
+    .onTouchesDown((t) => t?.[0]?.y < 50)
     .onUpdate((e) => {
-      if (e.translationY > 0) {
-        translateY.value = e.translationY;
-      }
+      if (e.translationY > 0) translateY.value = e.translationY;
     })
     .onEnd((e) => {
       if (e.translationY > 100 && e.velocityY > 500) {
@@ -240,12 +252,10 @@ const videoHeight = fullscreen
       translateY.value = withSpring(0);
     });
 
-
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
       let nextScale = savedScale.value * e.scale;
       nextScale = Math.max(1, Math.min(3, nextScale));
-
       scale.value = nextScale;
 
       if (nextScale > 1) {
@@ -267,7 +277,6 @@ const videoHeight = fullscreen
         savedY.value = 0;
       }
     });
-
 
   const panGesture = Gesture.Pan()
     .onUpdate((e) => {
@@ -295,10 +304,8 @@ const videoHeight = fullscreen
         scale.value = withSpring(2);
         savedScale.value = 2;
 
-        const offsetX =
-          (videoWidth / 2 - e.x) * 1.3;
-        const offsetY =
-          (videoHeight / 2 - e.y) * 1.3;
+        const offsetX = (videoWidth / 2 - e.x) * 1.3;
+        const offsetY = (videoHeight / 2 - e.y) * 1.3;
 
         translateX.value = withSpring(offsetX);
         translateY.value = withSpring(offsetY);
@@ -317,7 +324,6 @@ const videoHeight = fullscreen
       )
     : Gesture.Simultaneous(pinchGesture, panGesture, doubleTapGesture);
 
-
   const animatedStyles = useAnimatedStyle(() => ({
     transform: [
       { translateX: translateX.value },
@@ -326,9 +332,8 @@ const videoHeight = fullscreen
     ],
   }));
 
-
   // ================================
-  // VIDEO COMPONENT
+  // VIDEO ELEMENT
   // ================================
   const videoElement = (
     <Video
@@ -362,8 +367,22 @@ const videoHeight = fullscreen
     />
   );
 
+  // ****************************
+  // AUDIO VISUALIZER (ALWAYS VISIBLE)
+  // ****************************
+  const AudioVisualizer = (
+    isAudio && (
+      <View style={styles.circleContainer}>
+        <View style={styles.centerDot} />
+        {bars.map((_, i) => (
+          <EqualizerBar key={i} index={i} />
+        ))}
+      </View>
+    )
+  );
+
   // ================================
-  // MAIN VIDEO BOX
+  // MAIN VIDEO BOX (WITH VISUALIZER)
   // ================================
   const renderVideo = () => (
     <View
@@ -379,7 +398,10 @@ const videoHeight = fullscreen
             <View style={styles.errorContent}>
               <Icon name="alert-circle" size={60} color="#ff3b30" />
               <Text style={styles.errorText}>Playback Failed</Text>
-              <Pressable onPress={() => videoRef.current?.seek(0)} style={styles.retryButton}>
+              <Pressable
+                onPress={() => videoRef.current?.seek(0)}
+                style={styles.retryButton}
+              >
                 <Text style={styles.retryText}>Retry</Text>
               </Pressable>
             </View>
@@ -402,12 +424,21 @@ const videoHeight = fullscreen
             ]}
           >
             {videoElement}
+
+            {/* 🔥 AUDIO VISUALIZER (BOTH MODES) */}
+            {AudioVisualizer}
           </Animated.View>
         </GestureDetector>
       ) : (
-        videoElement
+        <>
+          {videoElement}
+
+          {/* 🔥 AUDIO VISUALIZER IN NORMAL MODE */}
+          {AudioVisualizer}
+        </>
       )}
 
+      {/* CONTROLS */}
       {showControls && !hasError && (
         <View style={styles.controlsContainer}>
           {paused && (
@@ -428,12 +459,15 @@ const videoHeight = fullscreen
 
           <View style={styles.bottomControls}>
             <Pressable onPress={() => setPaused((p) => !p)}>
-              <Icon name={paused ? "play" : "pause"} size={24} color="#fff" />
+              <Icon
+                name={paused ? "play" : "pause"}
+                size={24}
+                color="#fff"
+              />
             </Pressable>
 
             <Text style={styles.timeText}>{formatTime(current)}</Text>
 
-            {/* SEEEK BAR */}
             <View
               style={styles.seekTouchable}
               onLayout={(e) =>
@@ -478,7 +512,6 @@ const videoHeight = fullscreen
 
             <Text style={styles.timeText}>{formatTime(duration)}</Text>
 
-            {/* VOLUME */}
             <Pressable onPress={() => setShowVolumeBar((v) => !v)}>
               <Icon
                 name={
@@ -493,7 +526,32 @@ const videoHeight = fullscreen
               />
             </Pressable>
 
-            {/* FULLSCREEN */}
+            {showVolumeBar && (
+  <View style={styles.volumeBox}>
+    <View style={styles.volumeTrack}>
+      <View
+        style={{
+          width: "100%",
+          height: `${volume * 100}%`,
+          backgroundColor: "#fff",
+          position: "absolute",
+          bottom: 0,
+        }}
+      />
+    </View>
+
+    <View
+      style={styles.volumeTouchArea}
+      onStartShouldSetResponder={() => true}
+      onResponderMove={(e) => {
+        const newVol = 1 - e.nativeEvent.locationY / 100;
+        updateVolume(newVol);
+        autoHideVolume();
+      }}
+    />
+  </View>
+)}
+
             <Pressable onPress={toggleFullscreen} style={{ marginLeft: 20 }}>
               <Icon
                 name={fullscreen ? "contract" : "expand"}
@@ -508,7 +566,7 @@ const videoHeight = fullscreen
   );
 
   // ================================
-  // RENDER
+  // FINAL RENDER
   // ================================
   return (
     <View style={styles.container}>
@@ -585,19 +643,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 
-centerPlay: {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  width: 80,
-  height: 80,
-  marginLeft: -40,  // half of width
-  marginTop: -40,   // half of height
-  backgroundColor: "rgba(0,0,0,0.5)",
-  borderRadius: 40,
-  justifyContent: "center",
-  alignItems: "center",
-},
+  centerPlay: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    width: 80,
+    height: 80,
+    marginLeft: -40,
+    marginTop: -40,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
 
   bottomControls: {
     flexDirection: "row",
@@ -679,4 +737,61 @@ centerPlay: {
     color: "#fff",
     fontSize: 16,
   },
+
+  // ************************************
+  // AUDIO VISUALIZER STYLES
+  // ************************************
+  circleContainer: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    width: 180,
+    height: 180,
+    marginLeft: -90,
+    marginTop: -90,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  radialBar: {
+    position: "absolute",
+    width: 4,
+    bottom: 90,
+    backgroundColor: "#0af",
+    borderRadius: 3,
+  },
+
+  centerDot: {
+    position: "absolute",
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "rgba(0,170,255,0.3)",
+  },
+  volumeBox: {
+  position: "absolute",
+  bottom: 55,
+  right: 65,
+  width: 40,
+  height: 140,
+  backgroundColor: "rgba(0,0,0,0.75)",
+  borderRadius: 10,
+  justifyContent: "center",
+  alignItems: "center",
+  zIndex: 1000,
+},
+
+volumeTrack: {
+  width: 10,
+  height: 100,
+  backgroundColor: "#666",
+  borderRadius: 10,
+  overflow: "hidden",
+},
+
+volumeTouchArea: {
+  position: "absolute",
+  width: 40,
+  height: 140,
+}
 });

@@ -310,19 +310,19 @@ const getDropdownStyle = () => {
       </Pressable>
 
       {/* DROPDOWN MODAL → EXACTLY BELOW ICON */}
-      <Modal
+      {/* <Modal
         visible={visible}
         transparent
         animationType="fade"
         onRequestClose={closeMenu}
         supportedOrientations={['landscape','portrait']}
-      >
+      > */}
         {/* FULL SCREEN ABSOLUTE ROOT (fixes center shifting) */}
-        <View style={StyleSheet.absoluteFill}>
+        {visible && 
           <Pressable style={styles.modalOverlay} onPress={closeMenu}>
 
             <View
-              style={[styles.dropdownContainer, getDropdownStyle()]}
+              // style={[styles.dropdownContainer, getDropdownStyle()]}
             >  <ScrollView
               nestedScrollEnabled={true}
               style={{ maxHeight: Dimensions.get("window").height * 0.5 }}
@@ -343,8 +343,8 @@ const getDropdownStyle = () => {
             </View>
 
           </Pressable>
-        </View>
-      </Modal>
+        }
+      {/* </Modal> */}
 
       {/* LOADING MODAL (unchanged) */}
       {loading && (
@@ -378,11 +378,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: Colors.modalbgColor,
-  },
-
+modalOverlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0,0,0,0.2)',   // transparent dim background
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  justifyContent: 'flex-start',
+  alignItems: 'flex-end',
+},
   dropdownContainer: {
     backgroundColor: "white",
     borderRadius: 8,

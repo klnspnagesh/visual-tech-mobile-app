@@ -1,12 +1,11 @@
-import React, {useEffect, useState}from 'react';
+import React, {useCallback, useEffect, useState}from 'react';
 import {
   View,
   Text,
   ScrollView,
   Image,
-  useWindowDimensions,
   Pressable,
-  Alert
+  FlatList
 } from 'react-native';
 import {
   Collapse,
@@ -16,7 +15,6 @@ import {
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
-import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {APPLICATIONSLASH, PDF, PDFCOMVIEW, SIGNATURE} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -44,18 +42,13 @@ const CustLibrary = ({ route, navigation }) => {
   const [dExpanded, setdExpanded] = useState(true);
 
   const [loading, setLoading] = useState(true);
-  const [ImageModalVisible, setImageModalVisible] = useState(false);
   const [WoImage, SetWoImage] = useState('');
   const [imageindex, setImageindex] = useState(0);
   const [galleryAttachments, setGalleryAttachments] = useState([]);
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
+    const [isItLongPress, setisItLongPress] = React.useState(false);
 
-  const windowWidth = useWindowDimensions().width;
-
-  const imageSizeWithPadding = 40 + 6;
-
-  const attachmentsPerRow = Math.floor(windowWidth* 90/100 / imageSizeWithPadding) || 1;
 
   const funExpand = item => {
     switch (item) {
@@ -69,8 +62,6 @@ const CustLibrary = ({ route, navigation }) => {
         break;
     }
   };
-
-
 
     const showCustomerLibraryHandle = React.useCallback(
       async newStatus => {
@@ -225,44 +216,51 @@ const CustLibrary = ({ route, navigation }) => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
-  // Chunk array dynamically based on attachmentsPerRow
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-    return chunkedArr;
+
+const NavigateToImage = (attachment, fullIndex) => {
+
+  if (isPdf(attachment.file_type)) {
+    showPdfFun(attachment);
+    return;
   }
 
-  const NavigateToImage = (attachment, fullIndex) => {
-    if (isPdf(attachment.file_type)) {
-      setImageModalVisible(false);
-      showPdfFun(attachment);
-    } else if (isText(attachment.file_type) || isDoc(attachment?.file_type)) {
-      FileViewer.open(attachment?.original_file_path)
-        .then(() => { })
-        .catch(error => { });
-    } else {
-      navigation.navigate("WoListImageScreen", {
-        activeObject: attachment,
-        workOrderAttachments: galleryAttachments,
-        Index: fullIndex,                         // calculated index
-        handleImageIndex: handleImageIndex,
-        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        AttachmentCloseModal: AttachmentCloseModal,
-        deleteModal: deleteModal,
-        attachmentItem: attachmentItem,
-        deleteAttachment: removeAttachment,
-        TotalAttachmentsFilter: name =>
-          removeAttachment(name, { updateIndex: false }),
-        screenName: "WorkOrderList",
-          specificStepItem:attachmentItem.reference_id
-      });
-    }
-  };
+  if (isText(attachment.file_type) || isDoc(attachment.file_type)) {
+    FileViewer.open(attachment.original_file_path).catch(() => {});
+    return;
+  }
+
+  // 🔥 FIX: Only media files for swipe screen
+  const mediaOnly = galleryAttachments.filter(att => {
+    const t = att?.file_type?.toLowerCase();
+    return (
+      t.includes("image/") ||
+      t.includes("video/") ||
+      t.includes("audio/") ||
+      t.includes("signature")
+    );
+  });
+
+  // find index inside mediaOnly array
+  const mediaIndex = mediaOnly.findIndex(
+    x => x.attachment_name === attachment.attachment_name
+  );
+
+  navigation.navigate("WoListImageScreen", {
+    activeObject: attachment,
+    workOrderAttachments: mediaOnly,
+    Index: mediaIndex >= 0 ? mediaIndex : 0,
+    handleImageIndex,
+    HandleAttachmentDeleteModal,
+    AttachmentCloseModal,
+    deleteModal,
+    attachmentItem,
+    deleteAttachment: removeAttachment,
+    TotalAttachmentsFilter: name =>
+      removeAttachment(name, { updateIndex: false }),
+    screenName: "WorkOrderList",
+    specificStepItem: attachmentItem.reference_id,
+  });
+};
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
@@ -283,7 +281,8 @@ const CustLibrary = ({ route, navigation }) => {
     attachment?.file_type?.startsWith(APPLICATIONSLASH),
   ).length;
 
-  const HandleAttachmentDeleteModal = item => {
+  const HandleAttachmentDeleteModal = (item,value) => {
+    setisItLongPress(value)
     setDeleteModal(true);
     setAttachmentItem(item);
   };
@@ -291,13 +290,19 @@ const CustLibrary = ({ route, navigation }) => {
     setDeleteModal(false);
   };
 
-const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+const removeAttachment = (attachName, options = {}) => {
+  const { updateIndex } = options;
   if (!attachName) return;
+  setDeleteModal(false);
+  setTimeout(() => {
+    const normalizedId = attachName.toString();
+    const currentIndex = galleryAttachments.findIndex(
+      item =>
+        item?.attachment_name?.toString() === normalizedId ||
+        item?.filename?.toString() === normalizedId
+    );
 
-  const normalizedId = attachName.toString();
-
-  const filterAttachments = (attachments) =>
-    (attachments || []).filter(
+    const updatedMaster = galleryAttachments.filter(
       item =>
         !(
           item?.attachment_name?.toString() === normalizedId ||
@@ -305,32 +310,95 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
         )
     );
 
-  const currentIndex = galleryAttachments.findIndex(
-    item =>
-      item?.attachment_name?.toString() === normalizedId ||
-      item?.filename?.toString() === normalizedId
-  );
+    setGalleryAttachments(updatedMaster);
 
-  const updatedGalleryAttachments = filterAttachments(galleryAttachments);
-  // const updatedDocAttachments = filterAttachments(docAttachments);
+    const updatedMedia = updatedMaster.filter(att => {
+      const t = att?.file_type?.toLowerCase();
+      return (
+        t?.includes("image/") ||
+        t?.includes("video/") ||
+        t?.includes("audio/") ||
+        t?.includes("signature")
+      );
+    });
 
-  if (updatedGalleryAttachments.length !== galleryAttachments.length) {
-    setGalleryAttachments(updatedGalleryAttachments);
-  }
+    if (updatedMedia.length === 0) {
+      navigation.goBack();
+      return;
+    }
 
-  // 🔹 Always update index if the deleted item was found
-  if (currentIndex !== -1) {
-    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
-    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
-    handleImageIndex(nextIndex);
-  }
-
-  // 🔹 Close modal if updateIndex is true OR no attachments left
-  if (updateIndex || updatedGalleryAttachments.length === 0) {
-    setTimeout(() => setImageModalVisible(false), 100);
-  }
+    const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+    if (!isItLongPress) {
+      setTimeout(() => {
+        navigation.navigate("WoListImageScreen", {
+          activeObject: updatedMedia[newIndex],
+          workOrderAttachments: updatedMedia,
+          Index: newIndex,
+          handleImageIndex,
+          HandleAttachmentDeleteModal,
+          AttachmentCloseModal,
+          deleteModal: false,
+          attachmentItem,
+          deleteAttachment: removeAttachment,
+          TotalAttachmentsFilter: name =>
+            removeAttachment(name, { updateIndex: false }),
+          screenName: "WorkOrderList",
+          specificStepItem: attachmentItem?.reference_id
+        });
+      }, 50);
+    }
+  }, 50);
 };
 
+
+const AttachmentPressable = ({ item, index, iconSize, NavigateToImage, HandleAttachmentDeleteModal }) => {
+  return (
+    <Pressable
+      onLongPress={() => {HandleAttachmentDeleteModal(item,true);}}
+      onPress={() => {NavigateToImage(item, index);}}
+      style={{ marginBottom: 5 }}
+    >
+      {!isPdf(item?.file_type) && (
+        <>
+          {isImage(item?.attachment_type) ? (
+            <Image
+              source={{
+                uri: item?.file_path?.includes('storage')
+                  ? `file://${item?.file_path}`
+                  : item?.file_path,
+              }}
+              style={Workorderstyles.mediaImageStyle(iconSize)}
+            />
+          ) : isVideo(item?.attachment_type) ? (
+            <Image
+              source={require('../../../assets/Images/videoimage.png')}
+              style={Workorderstyles.mediaImageStyle(iconSize)}
+            />
+          ) : isAudio(item?.attachment_type) ? (
+            <Image
+              source={require('../../../assets/Images/audio.png')}
+              style={Workorderstyles.mediaImageStyle(iconSize)}
+            />
+          ) : null}
+        </>
+      )}
+    </Pressable>
+  );
+};
+
+
+const renderAttachmentItem = useCallback(
+  ({ item, index }) => (
+    <AttachmentPressable
+      item={item}
+      index={index}
+      iconSize={iconSize}
+      NavigateToImage={NavigateToImage}
+      HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+    />
+  ),
+  [NavigateToImage, HandleAttachmentDeleteModal, iconSize]
+);
 
   return (
     <View style={CustLibraryStyles.mainView}>
@@ -346,7 +414,6 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
                     <GalleryIcon width={iconSizeValue} height={iconSizeValue} />
-
                     <Text style={CustLibraryStyles.typeText(fontSize)}>
                       {Strings.GALLERY} ({galleryCount})
                     </Text>
@@ -355,77 +422,14 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
               </Pressable>
             </CollapseHeader>
             <CollapseBody>
-              <View style={Workorderstyles.newViewTop}>
-                <View>
-                  <ScrollView>
-                    {chunkArray(galleryAttachments, attachmentsPerRow).map(
-                      (row, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={{
-                            flexDirection: 'row',
-                            marginBottom: 10,
-                            paddingHorizontal: 10,
-                          }}>
-                          {row.map((attachment, colIndex) => (
-                            <Pressable
-                              key={colIndex}
-                              onPress={() =>
-                                NavigateToImage(
-                                  attachment,
-                                  rowIndex * attachmentsPerRow + colIndex,
-                                )
-                              }
-                              onLongPress={() =>
-                                HandleAttachmentDeleteModal(attachment)
-                              }>
-                              {!isPdf(attachment?.file_type) && (
-                                  <View style={{ flex: 1, paddingHorizontal: 3 }}>
-                                    {isImage(attachment?.attachment_type) ? (
-                                      <Image
-                                        source={{
-                                          uri: attachment?.file_path?.includes(
-                                            'storage',
-                                          )
-                                            ? `file://${attachment?.file_path}`
-                                            : attachment?.file_path,
-                                        }}
-                                        style={Workorderstyles.mediaImageStyle(
-                                          iconSize,
-                                        )}
-                                      />
-                                    ) : isVideo(attachment?.attachment_type) ? (
-                                      <Image
-                                        source={require('../../../assets/Images/videoimage.png')}
-                                        style={[
-                                          Workorderstyles.mediaImageStyle(
-                                            iconSize,
-                                          ),
-                                          { transform: [{ rotate: '0deg' }] },
-                                        ]}
-                                      />
-                                    ) : isAudio(attachment?.attachment_type) ? (
-                                      <Image
-                                        source={require('../../../assets/Images/audio.png')}
-                                        style={[
-                                          Workorderstyles.mediaImageStyle(
-                                            iconSize,
-                                          ),
-                                          { transform: [{ rotate: '0deg' }] },
-                                        ]}
-                                      />
-                                    ) : (
-                                      ''
-                                    )}
-                                  </View>
-                                )}
-                            </Pressable>
-                          ))}
-                        </View>
-                      ),
-                    )}
-                  </ScrollView>
-                </View>
+              <View style={Workorderstyles.imagesView}>
+                <FlatList
+                  contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}
+                  data={galleryAttachments}
+                  keyExtractor={(item) => item?.attachment_id?.toString() || item?.attachment_name}
+                  renderItem={renderAttachmentItem}
+                  removeClippedSubviews
+                />
               </View>
             </CollapseBody>
           </Collapse>
@@ -466,7 +470,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                 NavigateToImage(docAttachItem, index)
                               }
                               onLongPress={() =>
-                                HandleAttachmentDeleteModal(docAttachItem)
+                                HandleAttachmentDeleteModal(docAttachItem,true)
                               }>
                               <Image
                                 key={
@@ -491,23 +495,6 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
       ) : (
         <Loader />
       )}
-
-      {ImageModalVisible && <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        workOrderAttachments={galleryAttachments}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
-        specificStepItem={attachmentItem?.reference_id}
-        navigation={navigation}
-      />}
       {deleteModal && <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}

@@ -63,7 +63,7 @@ export const WoListImageScreen = memo((props) => {
     screenName
   } = props.route.params;
 
-
+console.log(props.route.params,'props.route.paramsprops.route.params')
 
   const orientation = HandleModeChange();
   const isLandscape = orientation === Varaitions.LANDSCAPE;
@@ -297,9 +297,6 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
       </View>
     );
   }
-
-
-
   return (
     <View style={{ flex: 1 }}>
       {isImg ? (
@@ -372,7 +369,7 @@ const Footer = useMemo(() => (
         <RenderModalHeaderFooter
           onBack={() => navigation.goBack()}
           onClose={() => navigation.goBack()}
-          onDelete={() => HandleAttachmentDeleteModal(activeAttachment)}
+          onDelete={() => HandleAttachmentDeleteModal(activeAttachment,false)}
           workOrderAttachments={attachments?.length}
           onDownload={attachmentDownload}
         />
