@@ -1114,6 +1114,7 @@ const handleLastNameChange = text => {
                                   ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
                                 ),
                               ),
+                              {height: 'auto'}
                             ]}
                             pointerEvents={
                               handleDisabledField(
@@ -1126,7 +1127,7 @@ const handleLastNameChange = text => {
                             <TextInput
                               style={[
                                 CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                { paddingTop: 8 },
+                                { paddingTop: 8, minHeight: 40 },
                               ]}
                               placeholder={Strings.MEDIA_DESCRIPTION}
                               onChangeText={handledescription}
