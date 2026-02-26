@@ -20,7 +20,7 @@ import { IconSizes, increaseIconSize, FlexProps, LibraryCategories, FontsFamily,
 import Loader from '../../../utils/Loader';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
+import {manufacture_type, notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -64,6 +64,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [manualsLoading, setManualsLoading] = React.useState(false);
+  const [alternateManufacturer, setAlternateManufacturer] = React.useState([]);
 
   const funExpand = item => {
     switch (item) {
@@ -87,9 +88,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const openManuals = async (manual) => {
     try {
       const manualBase64 = manual?.manual_link;
+      const safeFileName = manual?.manual_name
+        ?.replace(/[\/\\?%*:|"<>]/g, '-')
+        ?.replace(/\s+/g, '_');
+      const finalFileName = safeFileName?.endsWith('.pdf')
+        ? safeFileName
+        : `${safeFileName}.pdf`;
       if (manualBase64) {
         const localFilePath = await storeLocalDeviceAttachments(
-          manual?.manual_name,
+          finalFileName,
           manualBase64,
         );
         SubNavigation({
@@ -231,6 +238,26 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getManuals();
   }, [route?.params?.equipmentId])
 
+  const getAlternateManufacturer = () => {
+    const manufacturer = manufacture_type?.find(item => item?.manufacturer_code === manufacturecode);
+    setAlternateManufacturer(manufacturer?.alt_mfg);
+    return manufacturer?.alt_mfg;
+  }
+
+
+  const loadMoreManuals = async () => {
+    setManualsLoading(true);
+    const pageNo = Math.round(equipmentManuals?.manuals?.length / 5);
+    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateManufacturer ? alternateManufacturer : manufacturecode, pageNo + 1);
+    if(eqptManuals?.success){
+      setEquipmentManuals({
+        ...equipmentManuals,
+        manuals: [...equipmentManuals?.manuals, ...eqptManuals?.manuals],
+      })
+    }
+    setManualsLoading(false);
+  }
+
   const getManuals = async () => {
     if(equipmentManuals?.equipment_id &&
        equipmentManuals?.equipment_id == route?.params?.equipmentId &&
@@ -240,12 +267,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
     }
     setEquipmentManuals({});
     setManualsLoading(true);
-    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber);
+    const alternateMfg = getAlternateManufacturer();
+    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
     if(eqptManuals?.success){
       setEquipmentManuals({
         equipment_id: route?.params?.equipmentId,
         database_type: eqptManuals?.database || '',
         manuals: eqptManuals?.manuals,
+        total_count: eqptManuals?.total_count
       })
     }else{
       await loadAiManuals();
@@ -265,6 +294,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         equipment_id: route?.params?.equipmentId,
         database_type: aiManualsResponse?.data?.database || aiManualsResponse?.data?.source || '',
         manuals: aiManualsResponse?.data?.manuals,
+        total_count: aiManualsResponse?.total_count
       })
       }
       setManualsLoading(false);
@@ -364,6 +394,12 @@ const handleImageIndex = activeIndex => {
     if (updateIndex || updatedAttachments.length === 0) {
       setTimeout(() => setImageModalVisible(false), 100);
     }
+  };
+
+  const getManualLabel = (type) => {
+    if (type === 'pack_manual') return 'internal manuals';
+    if (type?.toLowerCase()?.includes('ai')) return 'ai manuals';
+    return '';
   };
 
   return (
@@ -497,7 +533,9 @@ const handleImageIndex = activeIndex => {
                 <View style={{padding: 5}}>
                   {equipmentManuals?.manuals?.length > 0 && (
                     <>
-                    <Text style={styles.manualTypeText(fontSize)}>{`${equipmentManuals?.database_type} manuals` || ''}</Text>
+                      <Text style={styles.manualTypeText(fontSize)}>
+                        {getManualLabel(equipmentManuals?.database_type)}
+                      </Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                         {equipmentManuals?.manuals?.map((item, index) => {
                           return (
@@ -547,6 +585,18 @@ const handleImageIndex = activeIndex => {
                         style={styles.retryButton}>
                         <Text style={styles.retryButtonText(fontSize)}>
                           Retry
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
+                  {/*load more button*/}
+                  {!manualsLoading && equipmentManuals?.manuals?.length > 0 && equipmentManuals?.manuals?.length < equipmentManuals?.total_count && (
+                    <View style={styles.retryContainer}>
+                      <Pressable
+                        onPress={loadMoreManuals}
+                        style={styles.retryButton}>
+                        <Text style={styles.retryButtonText(fontSize)}>
+                          load more
                         </Text>
                       </Pressable>
                     </View>
@@ -632,7 +682,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   }),
   retryButton: {
-    backgroundColor: Colors.blue,
+    backgroundColor: Colors.blue7,
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 5,
