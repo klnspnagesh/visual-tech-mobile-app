@@ -1591,9 +1591,11 @@ const CONTACT_SIZE = { avatar: 30 };
                   {statusData?.complete_status == 1 ? (
                     ''
                   ) : (
-                    <View style={WoDetailsStyles.eqptViewlatest}>
+                    <View style={WoDetailsStyles.eqptViewlatest} >
                       {createEqpenable === true && (
-                        <Pressable testID={EquipmentTestIds.woEquipmentPlus}
+                            <Pressable testID={EquipmentTestIds.woEquipmentPlus}
+                              accessible={true}
+                              accessibilityLabel={EquipmentTestIds.woEquipmentPlus}
                           onPress={handleEquipmentNavigation}>
                           <Icon
                             name={Strings.ADDPLUS}
@@ -1694,8 +1696,11 @@ const CONTACT_SIZE = { avatar: 30 };
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
-                            onPress={handleNotesModal}>
+                          <Pressable 
+                            testID={WorkOrderTestIds.woNotesAddIcon}
+                              accessible={true}
+                              accessibilityLabel={WorkOrderTestIds.woNotesAddIcon}                           
+                               onPress={handleNotesModal}>
                             <Icon
                               name={Strings.ADDPLUS}
                               size={increaseIconSize(IconSizes.LARGE, iconSize)}
