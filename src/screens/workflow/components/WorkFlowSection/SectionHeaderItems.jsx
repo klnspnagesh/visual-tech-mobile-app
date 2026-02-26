@@ -31,7 +31,9 @@ const SectionHeaderItems = ({
     sono,
     sectionWfId,
     navigation,
-    assignmentId
+    assignmentId,
+    isScrollingRef,
+  pressTimeoutRef
 }) => {
     const section = sectionWfId ? useWorkflowDataStore(
         state => state.workflowsById[sectionWfId]
@@ -215,6 +217,8 @@ const [showDots, setShowDots] = React.useState(false);
                 sono={sono}
                 statusData={statusData}
                 assignmentId={assignmentId}
+               isScrollingRef={isScrollingRef}
+  pressTimeoutRef={pressTimeoutRef}
             />
 
             <View style={WorkFlowStyles.workorderLabelView}>

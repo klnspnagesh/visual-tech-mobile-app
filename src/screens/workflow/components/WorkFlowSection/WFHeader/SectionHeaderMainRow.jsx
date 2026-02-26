@@ -28,7 +28,9 @@ const SectionHeaderMainRow = ({
     completeStepLevel,
     navigation,
     sono,
-    assignmentId
+    assignmentId,
+    isScrollingRef,
+    pressTimeoutRef
 }) => {
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -372,13 +374,27 @@ const SectionHeaderMainRow = ({
     }, [])
 
     /* <-------- MEMORYBOARD SECTION END -------------------------->*/
+const safePressIn = useCallback((action) => {
+  if (pressTimeoutRef.current) {
+    clearTimeout(pressTimeoutRef.current);
+  }
 
+  pressTimeoutRef.current = setTimeout(() => {
+    if (!isScrollingRef.current) {
+      action();
+    }
+  }, 120);
+}, [isScrollingRef, pressTimeoutRef]);
 
     return (
         <View>
             <Pressable
                 testID="woFlow"
-                onPressIn={() => headerExpandHandler(section?.work_order_workflow_id)}
+                onPressIn={() =>
+    safePressIn(() =>
+      headerExpandHandler(section.work_order_workflow_id)
+    )
+  }
             >
                 <View style={WorkFlowStyles.wfnameStyle} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
                     <View style={{ flexDirection: 'row',width:
@@ -389,9 +405,13 @@ const SectionHeaderMainRow = ({
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                             <Pressable
-                                onPressIn={() => handleOpenRequiredStepsModal(section)}
+                                  onPressIn={() =>
+    safePressIn(() =>
+      handleOpenRequiredStepsModal(section)
+    )
+  }
                                 activeOpacity={0.8}
-                                 hitSlop={styles.hitSlopCheckMarkStyle}
+                                pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
 
                             >
                                 <View style={WorkFlowStyles.checkmarkView}>
