@@ -6,6 +6,7 @@ import {
   CONTENT_TYPE,
   GETEQUIPMENTMANUF_TYPE,
   GET_ALL_TAG_MAINTANACE,
+  GET_MAINTENANCE_DATA,
   TOKEN,
   allCallTypesAssignArr,
   allCitiesAssignArr,
@@ -55,6 +56,34 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
   } else {
     await manufactureAssignArr([]);
     await insertOrReplaceBulkObjects(manufactureTypes);
+  }
+};
+
+export const getMaintenanceData = async () => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  if (!isConnected) return;
+  const token = await getUserFromStorageAsync(TOKEN);
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  try {
+
+    const res = await RNFetchBlob.config({ trusty: true })
+      .fetch(
+        APIMETHODS.GET,
+        Environment.middleWareUrl + `${GET_MAINTENANCE_DATA}?sponsor_id=${sponsor_id}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      )
+      .then(resp => resp.json());
+    await insertOrReplaceBulkObjects(res.data);
+
+    return res;
+
+  }
+  catch (error) {
+    throw error;
   }
 };
 

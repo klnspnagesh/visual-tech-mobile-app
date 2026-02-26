@@ -20,7 +20,7 @@ import { IconSizes, increaseIconSize, FlexProps, LibraryCategories, FontsFamily,
 import Loader from '../../../utils/Loader';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
+import {manufacture_type, notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -64,6 +64,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [manualsLoading, setManualsLoading] = React.useState(false);
+  const [alternateManufacturer, setAlternateManufacturer] = React.useState([]);
 
   const funExpand = item => {
     switch (item) {
@@ -237,11 +238,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getManuals();
   }, [route?.params?.equipmentId])
 
+  const getAlternateManufacturer = () => {
+    const manufacturer = manufacture_type?.find(item => item?.manufacturer_code === manufacturecode);
+    setAlternateManufacturer(manufacturer?.alt_mfg);
+    return manufacturer?.alt_mfg;
+  }
+
 
   const loadMoreManuals = async () => {
     setManualsLoading(true);
     const pageNo = Math.round(equipmentManuals?.manuals?.length / 5);
-    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, pageNo + 1);
+    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateManufacturer ? alternateManufacturer : manufacturecode, pageNo + 1);
     if(eqptManuals?.success){
       setEquipmentManuals({
         ...equipmentManuals,
@@ -260,7 +267,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
     }
     setEquipmentManuals({});
     setManualsLoading(true);
-    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, 1);
+    const alternateMfg = getAlternateManufacturer();
+    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
     if(eqptManuals?.success){
       setEquipmentManuals({
         equipment_id: route?.params?.equipmentId,

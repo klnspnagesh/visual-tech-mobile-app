@@ -12,6 +12,7 @@ export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
+export const GET_MAINTENANCE_DATA = '/CommonData/Maintenance/Download';
 export const GET_ALL_TAG_MAINTANACE = '/Maintenance/get/tag/maintenance';
 export const GETALLCOUNTRIES = '/Maintenance/search/countries';
 export const GETALLSTATES = '/Maintenance/search/states';
