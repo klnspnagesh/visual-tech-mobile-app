@@ -129,6 +129,75 @@ const PdfComView = ({route, navigation}) => {
 
   const onPageChanged = pageIndex => {};
 
+  const validateAddInputStepValues = ({
+    allTextInputFields,
+    workflowSteps,
+    setShowMessage,
+    setMessageModalVisible,
+  }) => {
+    try {
+      const errorSteps = [];
+      for (const field of allTextInputFields) {
+        const name = field.getName();
+        const value = field.getText()?.trim() ?? '';
+
+        if (!name?.includes('.') || value === '') continue;
+        const dotIndex = name.lastIndexOf('.');
+        if (dotIndex === -1) continue;
+
+        const fieldName = name.slice(0, dotIndex);
+        const stepType = name.slice(dotIndex + 1);
+        if (stepType !== 'InputValue') continue;
+        const normalizedFieldName = fieldName.trim().toLowerCase();
+
+        const matchedStep = workflowSteps?.find(
+          step =>
+            step?.master_form_field?.trim().toLowerCase() === normalizedFieldName
+        );
+        if (!matchedStep) continue;
+
+        const isGeneralTextField =
+          matchedStep.numeric_type === 'General Fields' &&
+          ['Text Input', 'Email input'].includes(matchedStep.numeric_unit);
+        if (!isGeneralTextField) {
+          const isValidNumber = /^\d+(\.\d+)?$/.test(value);
+          if (!isValidNumber) {
+            errorSteps.push({ fieldName, fieldValue: value });
+          }
+        }
+      }
+      if (errorSteps.length > 0) {
+        const stepsList = errorSteps
+          .map((field, index) => `${index + 1}. ${field?.fieldName} : ${field?.fieldValue}`)
+          .join('\n');
+
+        setShowMessage(
+          <Text>
+            <Text style={{ color: Colors.red }}>
+              There should be only numeric values for the following step(s):
+            </Text>
+            {'\n'}
+            {stepsList}
+          </Text>,
+        );
+
+        setMessageModalVisible(true);
+
+        return {
+          success: false,
+          reason: `multiple checkbox selections happened at: "${errorSteps.join(
+            ', ',
+          )}"`,
+        };
+      }
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        reason: 'Unexpected error during input values validation',
+      };
+    }
+  };
 
   const validateSingleYesNoSelection = ({
     form,
@@ -363,6 +432,7 @@ const PdfComView = ({route, navigation}) => {
         const allFields = form.getFields();
         const allCheckBoxFields = [];
         const allDropdownFields = [];
+        const allTextInputFields = [];
 
         for (const field of allFields) {
           const fieldType = field.constructor.name;
@@ -371,7 +441,19 @@ const PdfComView = ({route, navigation}) => {
             allCheckBoxFields.push(field);
           } else if (fieldType === 'PDFDropdown') {
             allDropdownFields.push(field);
+          } else if (fieldType === 'PDFTextField') {
+            allTextInputFields.push(field);
           }
+        }
+
+        const addInputValidationResult = validateAddInputStepValues({
+          allTextInputFields,
+          workflowSteps,
+          setShowMessage,
+          setMessageModalVisible,
+        });
+        if (!addInputValidationResult.success) {
+          return addInputValidationResult;
         }
         const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
           const actual_name = field.getName();
