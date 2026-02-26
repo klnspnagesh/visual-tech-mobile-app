@@ -24,6 +24,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
 import { HandleModeChange } from '../utils/OrientationChange';
+import { isTablet } from 'react-native-device-info';
 
 const EmptyListComponent = (filteredData, textInput,originalData) => {
    if (originalData?.length === 0) {
@@ -328,12 +329,20 @@ const styles = StyleSheet.create({
     isLabelRequired,
     orientation,
   ) => {
-    const calulatedHeight = openAbove
+    // const calulatedHeight = openAbove
+    //   ? isLabelRequired
+    //     ? screenHeight - 200
+    //     : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
+    //   : isLabelRequired
+    //     ? orientation === Varaitions.LANDSCAPE ? screenHeight - 120 : screenHeight - 180
+    //     : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
+
+      const calulatedHeight = openAbove
       ? isLabelRequired
         ? screenHeight - 200
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
       : isLabelRequired
-        ? orientation === Varaitions.LANDSCAPE ? screenHeight - 120 : screenHeight - 180
+        ? orientation === Varaitions.LANDSCAPE ? Platform.OS === 'ios' && isTablet() ?   screenHeight-140 :screenHeight - 120 : screenHeight - 180
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,

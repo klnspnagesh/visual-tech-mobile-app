@@ -8,7 +8,9 @@ import {
   Pressable,
   TouchableOpacity,
   Text,
-  ScrollView
+  ScrollView,
+  findNodeHandle,
+  UIManager
   
 } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
@@ -228,68 +230,42 @@ const getCachedSplitFields = async () => {
   if (formItem.length === 0) return null;
 
 
-const getDropdownStyle = () => {
-  const windowWidth = Dimensions.get("window").width;
-  const windowHeight = Dimensions.get("window").height;
+//  const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
+//   const iconRef = useRef(null);
 
-  const isLandscape = orientation === "LANDSCAPE";
-  const isTab = isTablet();
+  const DROPDOWN_WIDTH = 180;
+  const SCREEN_HEIGHT = Dimensions.get('window').height;
+  const SCROLL_MAX_HEIGHT = SCREEN_HEIGHT * 0.5;
 
-  const SAFE_TOP = Platform.OS === "ios" ? 30 : 10;
-  const SAFE_SIDE = 10;
+  const measureIcon = () => {
+    if (!iconRef.current) return;
+    const handle = findNodeHandle(iconRef.current);
+    if (!handle) return;
 
-  const rowHeight = 44;
-  const estimatedHeight = Math.min(
-    formItem.length * rowHeight,
-    windowHeight * 0.5
-  );
+    UIManager.measureInWindow(handle, (x, y, width, height) => {
+      let left = x + width - DROPDOWN_WIDTH;
+      if (left < 5) left = 5;
 
-  // BASE DROPDOWN WIDTH (Tablet Fix Here)
-  let width;
+      let top = y + height + 4;
+      if (top + SCROLL_MAX_HEIGHT > SCREEN_HEIGHT - 5) {
+        top = SCREEN_HEIGHT - SCROLL_MAX_HEIGHT - 5;
+      }
 
-  if (isTab) {
-    width = 180; // <<< your desired width
-  } else {
-    width = isLandscape
-      ? Math.min(180, windowWidth * 0.55)
-      : Math.min(Math.max(180, windowWidth * 0.45), windowWidth - SAFE_SIDE * 2);
-  }
-
-  // Icon Alignment
-  let left = iconPosition.x;
-
-  if (isLandscape) {
-      const RIGHT_PADDING =  isTab ? 0 : 50 ;
-    left = windowWidth - width - RIGHT_PADDING;
-    if (left < SAFE_SIDE) left = SAFE_SIDE;
-  }
-
-  if (left < SAFE_SIDE) left = SAFE_SIDE;
-
-  if (left + width > windowWidth - SAFE_SIDE) {
-    left = windowWidth - width - SAFE_SIDE;
-  }
-
-  width = Math.min(width, windowWidth - left - SAFE_SIDE);
-
-  const spaceBelow = windowHeight - (iconPosition.y + iconPosition.height);
-  let top =
-    spaceBelow < estimatedHeight + SAFE_TOP
-      ? iconPosition.y - estimatedHeight - 6
-      : iconPosition.y + iconPosition.height + 4;
-
-  top = Math.max(top, SAFE_TOP);
-  top = Math.min(top, windowHeight - estimatedHeight - SAFE_TOP);
-
-  return {
-    position: "absolute",
-    top,
-    left,
-    width,
-    maxWidth: windowWidth - SAFE_SIDE * 2,
-    maxHeight: windowHeight - SAFE_TOP * 2,
+      setIconPosition({ x: left, y: top, width, height });
+    });
   };
-};
+
+
+  useEffect(() => {
+    if (!visible) return;
+
+    const interval = setInterval(measureIcon, 100); // updates every 100ms
+    return () => clearInterval(interval);
+  }, [visible]);
+
+  if (!formItem.length) return null;
+
+
 
   return (
     <View style={styles.addquipment}>
@@ -318,32 +294,35 @@ const getDropdownStyle = () => {
         supportedOrientations={['landscape','portrait']}
       > */}
         {/* FULL SCREEN ABSOLUTE ROOT (fixes center shifting) */}
-        {visible && 
-          <Pressable style={styles.modalOverlay} onPress={closeMenu}>
-
-            <View
-              // style={[styles.dropdownContainer, getDropdownStyle()]}
-            >  <ScrollView
-              nestedScrollEnabled={true}
-              style={{ maxHeight: Dimensions.get("window").height * 0.5 }}
-            // contentContainerStyle={{ paddingBottom: 4 }}
-            >
-                {formItem.map((item, idx) => (
-                  <View key={item.id}>
-                    <TouchableOpacity
-                      style={styles.menuItem}
-                      onPress={() => handleItemPress(item)}
-                    >
-                      <Text style={styles.menuTitle}>{item?.label}</Text>
-                    </TouchableOpacity>
-                    {idx < formItem.length - 1 && <View style={styles.divider} />}
-                  </View>
-                ))}
-              </ScrollView>
-            </View>
-
-          </Pressable>
-        }
+       
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={closeMenu}>
+        <Pressable style={styles.modalOverlay} onPress={closeMenu}>
+          <View
+            style={{
+              position: 'absolute',
+              top: iconPosition.y,
+              left: iconPosition.x,
+              width: DROPDOWN_WIDTH,
+              maxHeight: SCROLL_MAX_HEIGHT,
+              backgroundColor: 'white',
+              borderRadius: 8,
+              overflow: 'hidden',
+              elevation: 12,
+              shadowColor: '#000',
+              shadowOpacity: 0.25,
+              shadowRadius: 5,
+            }}
+          >
+            <ScrollView style={{ maxHeight: SCROLL_MAX_HEIGHT }} nestedScrollEnabled>
+              {formItem.map((item) => (
+                <Pressable key={item.id} style={styles.menuItem} onPress={() => handleItemPress(item)}>
+                  <Text style={styles.menuTitle}>{item.label}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </Pressable>
+      </Modal>
       {/* </Modal> */}
 
       {/* LOADING MODAL (unchanged) */}
@@ -378,17 +357,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
+  // modalOverlay: {
+  //   flex: 1,
+  //   backgroundColor: Colors.modalbgColor,
+  //   position: 'absolute',
+  //   // top: 0,
+  //   // left: 0,
+  //   right: 0,
+  //   marginTop:24,
+  //   // zIndex:9999,
+  //   // bottom: 0,
+  //   // height: 200,
+  //   width: 150,
+  //       // zIndex: 999999,          // important!
+  //   elevation: 10,       // required for Android
+  //   backgroundColor: 'white',
+  // },
 modalOverlay: {
   flex: 1,
-  backgroundColor: 'rgba(0,0,0,0.2)',   // transparent dim background
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  justifyContent: 'flex-start',
-  alignItems: 'flex-end',
+  backgroundColor: Colors.modalbgColor
 },
+  menuItem: { paddingVertical: 5, paddingHorizontal: 12 },
+  menuTitle: { fontSize: 15, color: '#333' },
+
+
   dropdownContainer: {
     backgroundColor: "white",
     borderRadius: 8,
