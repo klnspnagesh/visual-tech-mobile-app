@@ -21,12 +21,7 @@ export const processWorkflowCompletion = async ({
   const stepId = Number(specificStep.workorder_step_id);
 
   if (assignmentId) {
-    const isWfStarted =
-      useWorkflowDataStore.getState().workflowsById[workflowId]
-        .is_started_workflow;
-    if (!isWfStarted) {
-      handleTimerClickEvent({woWorkflowId: workflowId, sono, assignmentId});
-    }
+      handleTimerClickEvent({workflowId, sono, assignmentId});
   }
 
   // helper: normalize complete flag

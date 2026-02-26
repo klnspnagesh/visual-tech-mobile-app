@@ -8,10 +8,10 @@ import {
   Pressable,
   Dimensions,
 } from 'react-native';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
-import {SubNavigation} from '../../../navigation/SubNavigation';
+import {replaceNavigation, SubNavigation} from '../../../navigation/SubNavigation';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   TOP_TABS_NAVIGATION,
@@ -75,6 +75,9 @@ import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
+import { getPreviousStartedAssignment } from '../../../services/StatusChangeService';
+import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import LunchUpdateModal from '../../workflow/WorkFlowModals/LunchUpdateModal';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -82,6 +85,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
+  const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
   const contactPreference =
         showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -104,6 +108,8 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [lunchUpdate, setLunchUpdate] = useState(false);
+  const [prevAssaignment, setPrevAssignment] = useState({});
   const [attachCount, setAttachCount] = React.useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
@@ -298,7 +304,6 @@ const [showDots, setShowDots] = React.useState(false);
      enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
 
-    const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
     const woidAndAssign = encodeURIComponent(`woid=${item?.id}&assign_id=${assignId}`);
 
     const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
@@ -343,6 +348,47 @@ const [showDots, setShowDots] = React.useState(false);
     return dateStr;
   };
 
+  const closeLunchUpdateModal = () => {
+    setLunchUpdate(false)
+  }
+  const handleLunchStatusPush = useCallback(async (prevAssaign) => {
+    try {
+      const navWoData = await fetchDetails(
+        item?.Technician?.technician_code,
+        prevAssaign?.work_order_id,
+        CustNo,
+        [],
+        '',
+        prevAssaign?.assignment_id,
+        ''
+      );
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        params: {
+          sono: navWoData?.id,
+          interfacenumber: navWoData?.interfacenumber,
+          custNo: navWoData?.Customer?.id,
+          customerName: navWoData?.Customer?.name,
+          customerDesc: navWoData?.Customer?.description
+            ? navWoData?.Customer?.description
+            : '',
+          jobStatus: navWoData?.status,
+          cookies: '',
+          attachment: navWoData?.attachments,
+          woObject: navWoData,
+          woName: navWoData?.name || '',
+          screen: Strings.DETAILS,
+          assignmentId: navWoData?.assignmentId,
+        },
+        navigation: navigation,
+      });
+    } catch (error) {
+      console.error('Error navigating to previous assignment:', error);
+    } finally {
+      setLunchUpdate(false);
+      setPrevAssignment({});
+    }
+  }, [prevAssaignment]);
 
 
   const woInfo =  item?.woAdress ? item?.woAdress : item
@@ -367,7 +413,13 @@ const [showDots, setShowDots] = React.useState(false);
         testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
-        onPress={() => {
+        onPress={async () => {
+          const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
+          if (previousStartedAssignment?.data?.is_started) {
+            setLunchUpdate(true);
+            setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+            return;
+          }
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
             params: {
@@ -384,7 +436,7 @@ const [showDots, setShowDots] = React.useState(false);
               woObject: item,
               woName: item?.name || '',
               screen: Strings.DETAILS,
-              assignmentId: item?.assignment_id,
+              assignmentId: assignId,
             },
             navigation: navigation,
           });
@@ -414,7 +466,13 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                     hitSlop={Workorderstyles.hitSlopAvatar}
                     testID='woMBoard'
-                    onPress={() => {
+                    onPress={async () => {
+                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
+                      if (previousStartedAssignment?.data?.is_started) {
+                        setLunchUpdate(true);
+                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        return;
+                      }
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
                     }}
@@ -542,7 +600,13 @@ const [showDots, setShowDots] = React.useState(false);
                 ((Object.keys(item?.contact || {})?.length || item?.primaryContact?.length) ? (
                   <Pressable
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                    onPress={() => {
+                    onPress={async () => {
+                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
+                      if (previousStartedAssignment?.data?.is_started) {
+                        setLunchUpdate(true);
+                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        return;
+                      }
                       setCustomerModalVisible(true, item);
                     }}>
                     <View style={Workorderstyles.personIconFigma(iconSize)}>
@@ -605,6 +669,12 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                    hitSlop={{top: 0, bottom: 10, left: 10, right: 0}}
                     onPress={async () => {
+                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
+                      if (previousStartedAssignment?.data?.is_started) {
+                        setLunchUpdate(true);
+                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        return;
+                      }
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
                         params: {
@@ -621,7 +691,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: WORK_FLOW,
-                          assignmentId: item?.assignment_id,
+                          assignmentId: assignId,
                         },
                         navigation: navigation,
                       });
@@ -641,7 +711,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: WORK_FLOW,
-                          assignmentId: item?.assignment_id,
+                          assignmentId: assignId,
                         },
                         navigation: navigation,
                       });
@@ -670,7 +740,13 @@ const [showDots, setShowDots] = React.useState(false);
                   </Pressable>
                   <Pressable
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
-                    onPress={() => {
+                    onPress={async () => {
+                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
+                      if (previousStartedAssignment?.data?.is_started) {
+                        setLunchUpdate(true);
+                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        return;
+                      }
                       SubNavigation({
                         to: EQUIPMENT,
                         params: {
@@ -712,7 +788,13 @@ const [showDots, setShowDots] = React.useState(false);
 
                   <Pressable
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
-                    onPress={() => {
+                    onPress={async () => {
+                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
+                      if (previousStartedAssignment?.data?.is_started) {
+                        setLunchUpdate(true);
+                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        return;
+                      }
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
                         params: {
@@ -731,7 +813,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: MEDIA,
-                          assignmentId: item?.assignment_id,
+                          assignmentId: assignId,
                         },
                         navigation: navigation,
                       });
@@ -851,6 +933,18 @@ const [showDots, setShowDots] = React.useState(false);
           setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
         />
       )}
+
+              {lunchUpdate && (
+                <LunchUpdateModal
+                  modalVisible={lunchUpdate}
+                  handleModal={closeLunchUpdateModal}
+                  title="Work Order in Progress"
+                  actions={[
+                    { key: 'NAVIGATE', label: 'Navigate to the WO' }]}
+                  onSelectStatus={handleLunchStatusPush}
+                  isPrevAssignment={prevAssaignment}
+                />
+              )}
     </View>
   );
 };

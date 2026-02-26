@@ -5,6 +5,7 @@ import {
 import { processWorkflowCompletion } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
+import { handleTimerClickEvent } from '../../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 
   const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
   const updateStep = useWorkflowDataStore.getState().updateStep; 
@@ -15,12 +16,16 @@ export const createWorkflowEquipFun = async (
   setWorkOrderList,
   woWfId,
   item,
-  sono
+  sono,
+  assignmentId
 ) => {
   try{
   const stepsById = useWorkflowDataStore.getState().stepsById;
   const workflowSteps = await getWorkflowStepsForEquipment(item?.equipment_id, woWfId, sono);
     if (!workflowSteps.length) {
+      if (assignmentId) {
+        handleTimerClickEvent({ workflowId: woWfId, sono, assignmentId });
+      }
       updateWorkflowArray(
       woWfId,
       "Equipments",
@@ -41,6 +46,7 @@ export const createWorkflowEquipFun = async (
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
 
   if (setWorkOrderList) {
@@ -61,7 +67,8 @@ export const deleteWorkflowEquipFun = async (
   equipId,
   woWfId,
   setWorkOrderList,
-  sono
+  sono,
+  assignmentId
 ) => {
     const stepsById = useWorkflowDataStore.getState().stepsById;
   const equip_Id = Number(equipId);
@@ -74,6 +81,7 @@ export const deleteWorkflowEquipFun = async (
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
   }
   updateWorkflowArray(

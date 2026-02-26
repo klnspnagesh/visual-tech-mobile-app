@@ -14,10 +14,10 @@ const LunchUpdateModal = ({
   modalVisible,
   handleModal,
   onSelectStatus,
-  actions = [], // 👈 dynamic buttons
-  isWoLabour
+  title,
+  actions = [],
+  isPrevAssignment
 }) => {
-
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -38,8 +38,7 @@ const LunchUpdateModal = ({
 
           {/* ===== Header ===== */}
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>Break for Lunch</Text>
-
+            <Text style={styles.headerTitle}>{title}</Text>
             <Pressable onPress={handleModal} hitSlop={10}>
               <CloseIcon
                 width={iconSizeValue}
@@ -47,51 +46,51 @@ const LunchUpdateModal = ({
               />
             </Pressable>
           </View>
-
           {/* ===== Body ===== */}
-          {!isWoLabour && <View style={styles.body}>
+          <View style={styles.body}>
             <Text style={styles.description}>
-              You currently have an active task in progress.
-              To start Lunch, you must first suspend the task
-              or mark it as Done.
-              {'\n\n'}
-              Please choose an action to continue.
-              {'\n\n'}
-              Choosing either action will automatically start your lunch break.
+              {!isPrevAssignment
+                ? `You currently have an active task in progress.
+To start Lunch, you must first suspend the task or mark it as Done.
+
+Please choose an action to continue.
+
+Choosing either action will automatically start your lunch break.`
+                : `You have an assignment in this Work Order - ${isPrevAssignment?.assignment_id}
+that is currently in progress.
+
+To continue with this Work Order - ${isPrevAssignment?.work_order_id},
+please complete the assignment that is already in progress.`}
             </Text>
-          </View>}
+          </View>
 
           {/* ===== Footer ===== */}
           <View style={styles.footer}>
+              <Pressable
+                style={[styles.footerBtn, styles.cancel]}
+                onPress={handleModal}
+              >
+                <Text style={styles.footerText}>Cancel</Text>
+              </Pressable>
 
-            {/* Cancel – always present */}
-            {!isWoLabour && <Pressable
-              style={[styles.footerBtn, styles.cancel]}
-              onPress={handleModal}
-            >
-              <Text style={styles.footerText}>Cancel</Text>
-            </Pressable>}
-
-            {/* Dynamic action buttons */}
             {actions?.map((action) => (
               <Pressable
                 key={action.key}
-                style={[styles.footerBtn]}
-                onPress={() => handleAction(action.label)}
+                style={styles.footerBtn}
+                onPress={() => handleAction(isPrevAssignment ? isPrevAssignment : action.key)}
               >
                 <Text style={styles.footerText}>
                   {action.label}
                 </Text>
               </Pressable>
             ))}
-
           </View>
-
         </View>
       </View>
     </Modal>
   );
 };
+
 
 export default React.memo(LunchUpdateModal);
 

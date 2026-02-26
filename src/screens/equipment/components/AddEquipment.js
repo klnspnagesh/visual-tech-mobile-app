@@ -40,7 +40,7 @@ import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 
 const AddEquipment = ({route, navigation}) => {
-  const {sono} = route?.params;
+  const {sono, assignmentId} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const [equipList, setEquipList] = React.useState([]);
   const [filteredEquipments, setFilteredEquipments] = React.useState([]);
@@ -545,6 +545,7 @@ const AddEquipment = ({route, navigation}) => {
       navigation: navigation,
       params: {
         sono: route?.params?.sono,
+        assignmentId: assignmentId,
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
@@ -587,6 +588,7 @@ const AddEquipment = ({route, navigation}) => {
       route={route}
       setBulkSave={setBulkSave}
       bulkSave={bulkSave}
+      assignmentId={assignmentId}
     />
   );
 

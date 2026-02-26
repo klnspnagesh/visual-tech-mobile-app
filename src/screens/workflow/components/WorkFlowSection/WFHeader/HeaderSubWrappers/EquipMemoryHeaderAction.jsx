@@ -8,20 +8,13 @@ import BlueMemoryBoardIcon from '../../../../../../assets/Images/BlueMemoryBoard
 import MemoryBoardIcon from '../../../../../../assets/Images/MemoryBoard.svg';
 import ViewFormIconButton from '../../../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { WorkFlowStyles } from '../../../../WorkFlowStyles';
-import { ADDEQUIPMENT, CREATEEQUIPMENT, getRoundedHHMM, notesTagsTypes, Status } from '../../../../../../utils/constants';
+import { ADDEQUIPMENT, CREATEEQUIPMENT, Status } from '../../../../../../utils/constants';
 import { getUserFromStorageAsync } from '../../../../../../services/LocalStorage';
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
 import { increaseIconSize } from '../../../../../../utils/Values';
-import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
-import Icon from 'react-native-vector-icons/Ionicons';
-import Colors from '../../../../../../utils/Colors';
-import { fetchAssignmentStatusFromdb, getStartedWorkflowByReferenceId, getStartedWorkflowsByWorkOrderId, setActiveWorkflow, statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../../../../services/StatusChangeService';
+import { fetchAssignmentStatusFromdb } from '../../../../../../services/StatusChangeService';
 import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
-import useWorkflowDataStore from '../../../../WorkflowStore/stores/WorkflowDataStore';
-import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore';
-import { generateUUID } from '../../../../../../services/uuidOperations';
-import {upsertTimeSheet } from '../../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
 import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
@@ -73,7 +66,6 @@ const EquipMemoryHeaderAction = ({
             if (mounted) setCreateEqpenable(!!val);
         });
         getAssignmentStatus()
-        getStartedWorkflowsByWorkOrderId(sono)
         return () => { mounted = false; };
     }, []);
 
@@ -98,6 +90,7 @@ const EquipMemoryHeaderAction = ({
                     workorder_step_id: 0,
                     type: 'Add',
                     pageName: 'workflows',
+                    assignmentId: assignmentId,
                     // route: workflowHeaderRouteParams?.route,
                     // from_screen: workflowHeaderRouteParams?.from_screen ? workflowHeaderRouteParams?.from_screen : '',
                 },
@@ -124,6 +117,7 @@ const EquipMemoryHeaderAction = ({
                 interfacenumber: workflowHeaderRouteParams?.interfacenumber,
                 customerDesc: workflowHeaderRouteParams?.customerDesc,
                 type: 'Add',
+                assignmentId: assignmentId,
             },
         });
     }, [navigation, workflowHeaderRouteParams])
