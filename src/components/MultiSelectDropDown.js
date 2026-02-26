@@ -108,7 +108,7 @@ const MultiSelectDropDown = forwardRef(
 
       setSelectedItems(prev => {
         const updated = prev.filter(item =>
-          searchTerms.some(term => item[dropdownNameLabel].toLowerCase().includes(term))
+          searchTerms.some(term => item[dropdownNameLabel]?.toLowerCase().includes(term))
         );
         return updated;
       });

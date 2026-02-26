@@ -1,7 +1,7 @@
 // ──────────────────────────────────────────────────────────────────────
 //  fetchNormalizedWorkflows – FULL REPLACEMENT
 // ──────────────────────────────────────────────────────────────────────
-import { MathTruncHandler } from "../../../../components/MathTruncHandler";
+import { MathTruncHandler, MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { getIsStartedWfByWoWfId } from "../../../../services/StatusChangeService";
 import { getAttachmentDetails } from "../../../../sqlDatabase/LocalDbComponents/DbAttachments";
 import { getnotesDetails } from "../../../../sqlDatabase/LocalDbComponents/DbNotes";
@@ -246,10 +246,8 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
     }
 
     const woworkflowitem = workordworkflowarray[0];
-
     // Parse workflow attributes
     const workflowParse = safeParse(woworkflowitem?.attribute, [{}])[0] || {};
-
     // -----------------------------------------------------------------------
     // STEP 2: Fetch steps + equipment for THIS workflow only
     // -----------------------------------------------------------------------
@@ -257,7 +255,6 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
       getwoworkflowstep(sono, wfId),
       fetchWOEquipmentDetails(wfId),
     ]);
-
     const stepsById = {};
     const childrenMap = {}; // temp for parent/child resolution
 
@@ -266,7 +263,6 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
       const stepId = step.work_order_workflow_step_id;
       childrenMap[stepId] = [];
     });
-
     // -----------------------------------------------------------------------
     // STEP 3: Fetch sub-data for each step (notes, attachments, choices)
     // -----------------------------------------------------------------------
@@ -290,7 +286,6 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
             wostepitem.work_order_workflow_step_id
           ),
         ]);
-
         const step_choice = choiceRes.map((choice) => ({
           choice_id: choice?.workflow_step_choice_id,
           step_id: choice?.workflow_step_id,
@@ -304,7 +299,6 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
           image_required: choice?.image_required,
           note_required: choice?.note_required,
         }));
-
         const stepId = wostepitem.work_order_workflow_step_id;
 
         stepsById[stepId] = {
@@ -356,12 +350,10 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
       })
     );
 
-    
     // -----------------------------------------------------------------------
     // STEP 4: Build parent-child relationships (SAFE version)
     // -----------------------------------------------------------------------
-    const stepIds = Object.keys(stepsById).map(Number);
-
+    const stepIds = Object.keys(stepsById).map(MathTruncStringHandler);
     // Ensure all steps have children arrays
     for (const id of stepIds) {
       if (!Array.isArray(stepsById[id].childrenIds)) {

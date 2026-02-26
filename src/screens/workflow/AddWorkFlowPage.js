@@ -636,6 +636,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     return new Promise(async (resolve, reject) => {
       try {
+        let newWorkflowIds = [];
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
@@ -697,7 +698,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               data?.uuid_id,
               isConnected,
             );
-
+            const woWfIds = result?.workflowData?.map((i)=> i?.work_order_workflow_id)
+            newWorkflowIds = [...newWorkflowIds, ...woWfIds]
             await Promise.all(
               result?.workflowData.map(async workflowData => {
                 try {
@@ -714,7 +716,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         }
         setSpinnerSave(false);
         navigation.goBack();
-        resolve('All operations completed successfully.');
+        resolve({newWorkflowIds});
       } catch (error) {
         reject(error);
       }

@@ -170,7 +170,6 @@ handleIsFromPinManager(true)
             : styles.modalContainerPortrait,
         ]}
       >
-
           {/* HEADER */}
           <View style={styles.settingstxtView}>
             <CustomText

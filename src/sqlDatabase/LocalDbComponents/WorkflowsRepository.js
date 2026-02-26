@@ -530,10 +530,10 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 
 export const updateStepComplete = async (work_order_step_id, flag) => {
   const uuidNo = await generateUuiduuidv4();
-  const isConnected = await InternetConnectionCheck();
-  if (isConnected) {
-    workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
-  }
+  // const isConnected = await InternetConnectionCheck();
+  
+  workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
+  
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

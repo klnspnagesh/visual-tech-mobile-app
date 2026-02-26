@@ -3,7 +3,7 @@ import RNFS from 'react-native-fs';
 import {PDFDocument, rgb} from 'pdf-lib';
 import { Buffer } from 'buffer';
 import { Platform } from "react-native";
-import { MathTruncHandler } from "../../../components/MathTruncHandler";
+import { MathTruncHandler, MathTruncStringHandler } from "../../../components/MathTruncHandler";
 import { getUserFromStorageAsync } from "../../../services/LocalStorage";
 import Strings from "../../../utils/Strings";
 import RNFetchBlob from "rn-fetch-blob";
@@ -16,7 +16,9 @@ const executeSql = (query, params = []) =>
       tx.executeSql(
         query,
         params,
-        (_, res) => resolve(res),
+        (_, res) =>{
+           resolve(res)
+          },
         (_, err) => reject(err),
       );
     });
@@ -247,11 +249,11 @@ export const getPdfmapping_fields = async (
       sponsorData,
     ] = await Promise.all([
       getOne('SELECT * FROM work_order WHERE work_order_id = ?', [
-        Number(workorderId),
+        MathTruncStringHandler(workorderId),
       ]),
       getAll(
         'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-        [Number(workorderId) ? Number(workorderId) : 0, Number(workorder_workflow_id) ? Number(workorder_workflow_id) : 0],
+        [MathTruncStringHandler(workorderId) ? MathTruncStringHandler(workorderId) : 0, MathTruncStringHandler(workorder_workflow_id) ? MathTruncStringHandler(workorder_workflow_id) : 0],
       ),
       getOne('SELECT * FROM workflow_step WHERE workflow_step_id = ?', [
         step ? step : 0,
@@ -261,7 +263,6 @@ export const getPdfmapping_fields = async (
       ]),
       getOne('SELECT * FROM sponsor WHERE sponsor_id = ?', [sponsor_id ? sponsor_id : 0]),
     ]);
-
     const {
       workflowSteps,
       workflowStepMap,
@@ -293,7 +294,7 @@ export const getPdfmapping_fields = async (
         `SELECT e.* FROM work_order_workflow wow
          JOIN equipment e ON wow.equipment_id = e.equipment_id
          WHERE wow.work_order_workflow_id = ? LIMIT 1`,
-        [Number(workorder_workflow_id) ? Number(workorder_workflow_id) : 0],
+        [MathTruncStringHandler(workorder_workflow_id) ? MathTruncStringHandler(workorder_workflow_id) : 0],
       ),
       getOne('SELECT * FROM technician WHERE technician_code = ?', [
         techCode,
@@ -301,7 +302,7 @@ export const getPdfmapping_fields = async (
       getOne('SELECT * FROM division WHERE division_id = ?', [
         division_id,
       ]),
-      getAll('SELECT * FROM note WHERE work_order_id = ?', [Number(workorderId) ? Number(workorderId) : 0]),
+      getAll('SELECT * FROM note WHERE work_order_id = ?', [MathTruncStringHandler(workorderId) ? MathTruncStringHandler(workorderId) : 0]),
     ]);
 
     const manufacturerData = equipmentData
@@ -328,10 +329,11 @@ export const getPdfmapping_fields = async (
     };
 
     const masterData = JSON.parse(workOrder?.master_data || '{}');
-
     const stepp = workflowStepMap.get(step);
-    const masterformArr = stepp?.master_form || [];
-
+    let masterformArr = stepp?.master_form || [];
+    if(typeof masterformArr === 'string'){
+      masterformArr = JSON.parse(masterformArr);
+    }
     let result;
 
     for (const mf of masterformArr) {
@@ -339,7 +341,6 @@ export const getPdfmapping_fields = async (
         'SELECT pdf_mapping_fields, name FROM master_form WHERE master_form_id = ?',
         [mf.master_form_id],
       );
-
       const { newFileName, newFilePath } = await preparePdfFile(
         mappings,
         wostepid,

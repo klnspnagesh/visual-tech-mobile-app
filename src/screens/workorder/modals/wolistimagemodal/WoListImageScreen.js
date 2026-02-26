@@ -63,7 +63,6 @@ export const WoListImageScreen = memo((props) => {
     screenName
   } = props.route.params;
 
-  console.log(props.route.params, 'IndexIndexIndex')
 
   const ImageModal = () => navigation.goBack();
 
