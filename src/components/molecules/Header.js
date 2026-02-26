@@ -49,6 +49,7 @@ import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
+import { useIsFocused } from '@react-navigation/native';
 
 const Header = ({
   IconWidth,
@@ -64,11 +65,11 @@ const Header = ({
   tracker,
   workOder,
   data,
-  isFocused,
   woListLenth,
   getAssaignmentViaOpen
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const isFocused = useIsFocused();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);

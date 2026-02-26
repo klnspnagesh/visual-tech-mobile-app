@@ -10,6 +10,7 @@ import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 
 async function fetchWorkOrders(workorder) {
   
@@ -589,7 +590,7 @@ ORDER BY scheduled, scheduled_time;
 }
 
 
-export async function fetchOpenAndLunchWoListBasedOnTech() {
+export async function fetchOpenWoListBasedOnTech() {
   try {
     const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
     const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -753,12 +754,23 @@ const getDateRange = view_limit_name => {
   return {startDate, endDate};
 };
 
-export async function fetchWoList(techcode, date, sponsor) {
+export async function fetchWoList(techcode) {
+  const {
+    workOrderMapByAssignmentId,
+    addOrReplaceWorkOrdersByAssignmentId,
+  } = useWorkOrderListStore.getState();
   try {
-    const wolist = await fetchWoListBasedOnTech();
+    const woList = await fetchWoListBasedOnTech();
     // Run all work order fetches in parallel
-    const workorders = await Promise.all(
-      wolist.map(async wo => {
+        const workOrdersToFetch = woList.filter(
+      (wo) => !workOrderMapByAssignmentId[wo.assignment_id]
+    );
+
+    if (!workOrdersToFetch.length) return;
+
+    
+    const fetchedWorkOrders = await Promise.all(
+      workOrdersToFetch.map(async wo => {
         try {
           const workorder = await fetchDetails(
             techcode,
@@ -780,22 +792,38 @@ export async function fetchWoList(techcode, date, sponsor) {
     // Run selectAll functions concurrently
     await Promise.all([selectAllEquipmentTypes(), selectAllManufactureTypes()]);
 
+      addOrReplaceWorkOrdersByAssignmentId(
+      fetchedWorkOrders.filter(Boolean)
+    );
     // Filter out null work orders in case of any fetch failures
-    return {WorkOrderList: workorders.filter(Boolean)};
+    return fetchedWorkOrders.filter(Boolean);
   } catch (error) {
     throw error;
   }
 }
 
-export async function fetchOpenWoList(techcode) {
+export async function fetchOpenWoList(techCode) {
+  const {
+    workOrderMapByAssignmentId,
+    addOrReplaceWorkOrdersByAssignmentId,
+  } = useWorkOrderListStore.getState();
+
   try {
-    const wolist = await fetchOpenAndLunchWoListBasedOnTech();
-    // Run all work order fetches in parallel
-    const workorders = await Promise.all(
-      wolist.map(async wo => {
+    const woList = await fetchOpenWoListBasedOnTech();
+
+    // 🔥 Only fetch work orders not already in Zustand
+    const workOrdersToFetch = woList.filter(
+      (wo) => !workOrderMapByAssignmentId[wo.assignment_id]
+    );
+    
+
+    if (!workOrdersToFetch.length) return;
+
+    const fetchedWorkOrders = await Promise.all(
+      workOrdersToFetch.map(async (wo) => {
         try {
-          const workorder = await fetchDetails(
-            techcode,
+          return await fetchDetails(
+            techCode,
             MathTruncHandler(wo.work_order_id),
             wo.customer_id,
             [],
@@ -803,19 +831,19 @@ export async function fetchOpenWoList(techcode) {
             wo.assignment_id,
             wo
           );
-
-          return workorder;
-        } catch (error) {
+        } catch {
           return null;
         }
-      }),
+      })
     );
-     return {WorkOrderList: workorders.filter(Boolean)};
-      } catch (error) {
-    throw error;
+
+    addOrReplaceWorkOrdersByAssignmentId(
+      fetchedWorkOrders.filter(Boolean)
+    );
+  } finally {
+    // Any cleanup if necessary
   }
 }
-
 // Helper function to format date as MM-DD-YYYY
 
 export const getadditionalFields = (wono, additionalFields) => {

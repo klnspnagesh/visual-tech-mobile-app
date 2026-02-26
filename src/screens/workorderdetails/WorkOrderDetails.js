@@ -116,8 +116,9 @@ const WorkOrderDetails = ({ route, navigation }) => {
     customerName,
     selectedNoteId,
     interfacenumber,
+    assignmentId
   } = route?.params;
-
+console.log(route, 'drhbrhrgnrh>>>>>>')
   const orientation = HandleModeChange();
   const isTablet = DeviceInfo.isTablet();
 
@@ -586,43 +587,10 @@ const handleContactData = (res) => {
 
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
-  const isCustomerNameVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
-    !!WoData?.WorkOrderDetails?.Customer?.name;
-   const isWoNameVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
-    !!WoData?.WorkOrderDetails?.name;
-  const isAddressVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
-    !!WoData?.WorkOrderDetails?.woAdress;
-  const isReasonVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
-    !!WoData?.WorkOrderDetails?.reason?.length;
-  const isDescriptionVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
-    !!WoData?.WorkOrderDetails?.description?.length;
-  const shouldShowWorkOrderType =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
-    !!woDetails?.work_order_type;
-  const shouldShowCallType =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
-    !!woDetails?.call_type_code;
-  const isScheduledVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
-    !!woScheduledDate?.scheduled;
-  const isScheduledTimeVisible =
-    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
-    !!woScheduledDate?.scheduled_time;
-  const isTechnicianVisible = isFieldVisible(
-    ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
-  );
+
   const isContactVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.CONTACT,
   );
-  const isWoCommentVisible = isFieldVisible(
-    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
-  const isBillCommentVisible = isFieldVisible(
-    ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
 
 
 
@@ -639,23 +607,8 @@ const isFieldVisible = fieldName =>
     .join(", ");
 
   const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
-  const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
 
-
-
-
-  const getNameInitials = (name) => {
-    if (!name) return '';
-    const nameArray = name.trim().toUpperCase().split(/\s+/);
-    if (nameArray.length > 1) {
-      // Take first letter of first two words
-      return `${nameArray[0][0]}${nameArray[1][0]}`;
-    } else {
-      // Take first two letters of single word
-      return nameArray[0].substring(0, 2);
-    }
-  };
 
 
 
@@ -848,7 +801,7 @@ const isFieldVisible = fieldName =>
           pointerEvents={
             statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
-          <DetailInfoSection sono={sono} customerName ={customerName} navigation={navigation} />
+          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} />
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} />}
           <AdditionalFields

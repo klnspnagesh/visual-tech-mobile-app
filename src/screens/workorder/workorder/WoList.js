@@ -75,8 +75,13 @@ import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
+import { useWorkOrderListStore, shallow } from '../Store/WorkOrderListStore';
 
-const WoList = ({item, params, navigation, isFocused}) => {
+const WoList = ({assignmentId, params, navigation, isFocused}) => {
+   const item = useWorkOrderListStore(
+    (state) => state.workOrderMapByAssignmentId[assignmentId],
+    shallow
+  );
   const {fontSize, iconSize} = useFontSize();
   const {showHideFields} = useTabData();
   const statusData = useLabourStore(state => state.statusData);
@@ -298,7 +303,7 @@ const [showDots, setShowDots] = React.useState(false);
      enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
 
-    const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
+    const assignId = assignmentId ?? item?.assignmentId ?? "";
     const woidAndAssign = encodeURIComponent(`woid=${item?.id}&assign_id=${assignId}`);
 
     const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
@@ -384,7 +389,7 @@ const [showDots, setShowDots] = React.useState(false);
               woObject: item,
               woName: item?.name || '',
               screen: Strings.DETAILS,
-              assignmentId: item?.assignment_id,
+              assignmentId: assignmentId,
             },
             navigation: navigation,
           });
@@ -621,7 +626,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: WORK_FLOW,
-                          assignmentId: item?.assignment_id,
+                          assignmentId: assignmentId,
                         },
                         navigation: navigation,
                       });
@@ -641,7 +646,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: WORK_FLOW,
-                          assignmentId: item?.assignment_id,
+                          assignmentId: assignmentId,
                         },
                         navigation: navigation,
                       });
@@ -731,7 +736,7 @@ const [showDots, setShowDots] = React.useState(false);
                           woObject: item,
                           woName: item?.name || '',
                           screen: MEDIA,
-                          assignmentId: item?.assignment_id,
+                          assignmentId: assignmentId,
                         },
                         navigation: navigation,
                       });
