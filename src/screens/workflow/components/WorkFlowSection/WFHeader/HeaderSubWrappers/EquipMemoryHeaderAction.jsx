@@ -24,6 +24,7 @@ import { generateUUID } from '../../../../../../services/uuidOperations';
 import {upsertTimeSheet } from '../../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
+import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 
 
 const EquipMemoryHeaderAction = ({
@@ -60,42 +61,8 @@ const EquipMemoryHeaderAction = ({
     
 
     const handleClick = useCallback(async (woWorkflowId) => {
-      const  roundTime= getRoundedHHMM();
-        
-        const { workflowsById, updateWorkflow } = useWorkflowDataStore.getState();
-        const setLabourStatus = useLabourStore.getState().setLabourStatus;
-        const target = String(woWorkflowId);
-
-        Object.keys(workflowsById).forEach((id) => {
-            updateWorkflow(id, (wf) => ({
-                ...wf,
-                is_started_workflow: String(id) === target ? 1 : 0,
-            }));
-        });
-        //need to call statusChangeApi with link
-
-        const apiBody = {
-            workorder_id: sono,
-            laborstatus: assignmentStatus === 'STARTED' ? 'link' : 'STARTED',
-            starttime: roundTime,
-            stoptime: null,
-            reference_id: woWorkflowId,
-            reference_type: notesTagsTypes.work_order_work_flow,
-            uuid: await generateUUID(),
-            assignmentid: assignmentId || '',
-        };
-        const changeFun = await statusChangeApi(apiBody);
-        if (changeFun?.timesheet) {
-            setLabourStatus({ currentLabourStatus: 'Started' || '' });
-            const res = await upsertTimeSheet(changeFun?.timesheet);
-        }
-         await updateStatusForWorkOrderAndAssignment(
-            sono,
-            changeFun?.workorderstatus,
-            changeFun?.assignment_status,
-            assignmentId
-        );
-    }, []);
+     handleTimerClickEvent({woWorkflowId, sono, assignmentId});
+    }, [ assignmentStatus]);
 
 
 

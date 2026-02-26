@@ -85,6 +85,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
 
   }, []);
@@ -96,6 +97,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
 
     } catch (error) {
