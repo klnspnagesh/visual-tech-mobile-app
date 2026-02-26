@@ -481,7 +481,7 @@ const inProgressTransactionIds = new Set();
 
 export const uploadTransactions = async (
 ) => {
-  console.log('hiiiiiiiiii')
+  // console.log('hiiiiiiiiii')
   const token = await getUserFromStorageAsync(TOKEN);
   
   try {
@@ -494,18 +494,18 @@ export const uploadTransactions = async (
       return;
     }
     setIsOfflineSyncing(true);
-    console.log('hiiiiiiiiii')
+    // console.log('hiiiiiiiiii')
     while (true) {
       let transaction = await getTransactions();
       transaction = transaction[0] ? transaction[0] : null;
-      console.log(transaction, 'urdujbdvujdujbdujb')
+      // console.log(transaction, 'urdujbdvujdujbdujb')
       if (!transaction) {
-        console.log('All transactions synced');
+        // console.log('All transactions synced');
         break;
       }
 
       try {
-        console.log('Processing:1', transaction.transaction_id);
+        // console.log('Processing:1', transaction.transaction_id);
 
         const {
           bodyData,
@@ -513,27 +513,26 @@ export const uploadTransactions = async (
           clientUuid,
           fetchOptions,
         } = await buildPayload(transaction, token);
-        console.log('Processing:2', transaction.transaction_id);
+        // console.log('Processing:2', transaction.transaction_id);
         
-        // console.log('Processing:3', transaction.transaction_id);
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
         );
-        console.log('Processing:3', response, transaction.transaction_id);
+        // console.log('Processing:3', response, transaction.transaction_id);
         if (!response.ok) {
           throw new Error(
             `API failed for ${transaction.transaction_id}`,
           );
         }
         const isValid = await validateTransaction(transaction, transType);
-        console.log(isValid,'u4egfujbefugeuje')
+        // console.log(isValid,'u4egfujbefugeuje')
         // if (!isValid) {
         //   continue; // Skip safely
         // }
-console.log('Processing:4', transaction.transaction_id);
+// console.log('Processing:4', transaction.transaction_id);
         const result = await response.json();
-        console.log('Processing:5', result, transaction.transaction_id);
+        // console.log('Processing:5', result, transaction.transaction_id);
         try{
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
@@ -544,9 +543,9 @@ console.log('Processing:4', transaction.transaction_id);
           transaction.table_name,
         );
       }catch(err){
-        console.log(err,'ytefgefugueguegu')
+        // console.log(err,'ytefgefugueguegu')
       }
-        console.log('ProcessingCompleted:6', transaction.transaction_id);
+        // console.log('ProcessingCompleted:6', transaction.transaction_id);
 
       } catch (err) {
         GconsoleLog(
@@ -562,7 +561,7 @@ console.log('Processing:4', transaction.transaction_id);
   } catch (error) {
     GconsoleLog('Sync error:', error);
   } finally {
-    console.log('Processing:finally')
+    // console.log('Processing:finally')
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();
     // EventRegister.emit('check-sync-status');

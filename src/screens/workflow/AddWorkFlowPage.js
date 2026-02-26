@@ -428,25 +428,15 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     let newWorkflowIds = [];
     if (isConnected) {
       const result = await insertData(selectedWorkflows, sono, user);
-      console.log(result,'ygefugujfhujgef')
       newWorkflowIds = result?.newWorkflowIds || [];
        hasErrors = result?.hasErrors || false;
     } else {
       const result = await insertDataOffline(selectedWorkflows, sono, user);
-      console.log(result,'ygefugujfhujgef')
       newWorkflowIds = result?.newWorkflowIds || [];
     }
 
     // 5️⃣ Batch update
-    console.log(
-      { sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds, assignmentId },
-      'uegugeujgbeugbeufgb'
-    )
-    try{
     await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds, assignmentId });
-    }catch(err){
-      console.log(err,'addworkflowerrr')
-    }
     handleLineNumberUpdate(newdragarray);
   } catch (error) {
     console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);
@@ -710,7 +700,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             );
             const woWfIds = result?.workflowData?.map((i)=> i?.work_order_workflow_id)
             newWorkflowIds = [...newWorkflowIds, ...woWfIds]
-            console.log(result,newWorkflowIds,'yegdfyugebfugefuguef')
             await Promise.all(
               result?.workflowData.map(async workflowData => {
                 try {

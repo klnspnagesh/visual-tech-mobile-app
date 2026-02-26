@@ -231,7 +231,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_EDIT_MEMORY_BOARD_NOTE:
-      console.log(data,'urgugefugefg')
       await UpdateTransactionFun(
         transID,
         data?.recentview?.recent_view_id,
@@ -250,9 +249,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data?.tag, transID, clientId);
       await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
-    }catch(err){
-      console.log(err,'tagerrrrrrr')
-    }
+    }catch(err){}
       break;
 
     case transactionType.TYPE_ADD_WORK_FLOW:
@@ -291,7 +288,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 
     case transactionType.TYPE_ADD_ATTACHMENT:
       try{
-        console.log(data,'attachrespp')
       await UpdateTransactionFun(
         transID,
         data?.attachment?.attachResponses?.attachment_id,
@@ -299,9 +295,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data?.attachment, transID, clientId);
       await updateAttachment(data?.attachment?.attachResponses, clientId);
-    }catch(err){
-      console.log(err,'attacherr')
-    }
+    }catch(err){}
       break;
 
     case transactionType.TYPE_ADD_STEP_COMPLETE:

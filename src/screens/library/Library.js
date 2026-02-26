@@ -212,7 +212,6 @@ const showWorkOrderMediaHandle = () => {
   }
 
   const NavigateToImage = (it, index) => {
-    console.log(it, index,'ajsdgjahsgdsha')
     if (isPdf(it.file_type)) {
       showPdfFun(it);
       setImageModalVisible(false);

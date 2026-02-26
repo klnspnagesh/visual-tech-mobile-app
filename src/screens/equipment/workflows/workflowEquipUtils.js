@@ -17,9 +17,6 @@ export const createWorkflowEquipFun = async (
   item,
   sono
 ) => {
-  console.log(woWfId,
-  item,
-  sono,'uefuhegfugbefgbgbf')
   try{
   const stepsById = useWorkflowDataStore.getState().stepsById;
   const workflowSteps = await getWorkflowStepsForEquipment(item?.equipment_id, woWfId, sono);

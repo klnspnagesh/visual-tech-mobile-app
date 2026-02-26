@@ -240,17 +240,14 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
       sono,
       wfId
     ).catch(() => []);
-    console.log(workordworkflowarray,'workordworkflowarray')
 
     if (!workordworkflowarray.length) {
       throw new Error("Workflow not found");
     }
 
     const woworkflowitem = workordworkflowarray[0];
-console.log(woworkflowitem,'woworkflowitem')
     // Parse workflow attributes
     const workflowParse = safeParse(woworkflowitem?.attribute, [{}])[0] || {};
-console.log(workflowParse,'workflowParse')
     // -----------------------------------------------------------------------
     // STEP 2: Fetch steps + equipment for THIS workflow only
     // -----------------------------------------------------------------------
@@ -258,7 +255,6 @@ console.log(workflowParse,'workflowParse')
       getwoworkflowstep(sono, wfId),
       fetchWOEquipmentDetails(wfId),
     ]);
-console.log(workorderstep, woEquipment,'woEquipment')
     const stepsById = {};
     const childrenMap = {}; // temp for parent/child resolution
 
@@ -267,13 +263,11 @@ console.log(workorderstep, woEquipment,'woEquipment')
       const stepId = step.work_order_workflow_step_id;
       childrenMap[stepId] = [];
     });
-console.log(childrenMap,'childrenMap')
     // -----------------------------------------------------------------------
     // STEP 3: Fetch sub-data for each step (notes, attachments, choices)
     // -----------------------------------------------------------------------
     await Promise.all(
       workorderstep.map(async (wostepitem) => {
-        console.log(wostepitem,'wostepitem')
         const attributeParse = safeParse(wostepitem?.attribute, []);
         const stepMeta = attributeParse?.[0] || {};
 
@@ -292,7 +286,6 @@ console.log(childrenMap,'childrenMap')
             wostepitem.work_order_workflow_step_id
           ),
         ]);
-console.log(notesDetails, attachmentDetails,choiceRes,'attachmentDetails')
         const step_choice = choiceRes.map((choice) => ({
           choice_id: choice?.workflow_step_choice_id,
           step_id: choice?.workflow_step_id,
@@ -306,7 +299,6 @@ console.log(notesDetails, attachmentDetails,choiceRes,'attachmentDetails')
           image_required: choice?.image_required,
           note_required: choice?.note_required,
         }));
-console.log(step_choice,'step_choice')
         const stepId = wostepitem.work_order_workflow_step_id;
 
         stepsById[stepId] = {
@@ -358,12 +350,10 @@ console.log(step_choice,'step_choice')
       })
     );
 
-    console.log(stepsById,'stepsById')
     // -----------------------------------------------------------------------
     // STEP 4: Build parent-child relationships (SAFE version)
     // -----------------------------------------------------------------------
     const stepIds = Object.keys(stepsById).map(MathTruncStringHandler);
-console.log(stepIds,'stepsById')
     // Ensure all steps have children arrays
     for (const id of stepIds) {
       if (!Array.isArray(stepsById[id].childrenIds)) {

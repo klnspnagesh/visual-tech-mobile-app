@@ -393,7 +393,6 @@ const DetailHeaderModal = ({
   const woidAndAssign = encodeURIComponent(
     `woid=${item?.id}&assign_id=${item?.assignId}`);
 
-  console.log("woidAndAssign:", woidAndAssign);
 
   const Url =
     Environment.shareUrl +

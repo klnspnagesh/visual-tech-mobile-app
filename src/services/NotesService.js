@@ -116,7 +116,6 @@ export const addWorkFlowNotesAsync = async (
       const resJson = await response.json();
       if (resJson.success && isConnected === true) {
         // Execute other methods in background
-console.log(resJson,'resJson')
         const InputNoteitem = [
           {
             id: resJson?.data?.notesResponse?.note_id,
@@ -172,7 +171,6 @@ console.log(resJson,'resJson')
         MathTruncHandler(referenceId),
         user_details
       );
-console.log(res,'yegfygefuefe4f')
       return res;
     }
   } catch (error) {
@@ -216,7 +214,6 @@ export const offlinenote = async (
         customer_id,
       );
       let response
-      console.log(res,'uegfugefuvf')
       try{
       response = {
         success: true,
@@ -236,9 +233,7 @@ export const offlinenote = async (
           },
         },
       };
-    }catch(err){
-      console.log(err,'yegyegedeufguegf')
-    }
+    }catch(err){}
       // You may implement local storage or other offline handling logic here
       resolve(response);
       return response;

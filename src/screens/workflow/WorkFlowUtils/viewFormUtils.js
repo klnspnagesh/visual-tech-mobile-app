@@ -17,7 +17,6 @@ const executeSql = (query, params = []) =>
         query,
         params,
         (_, res) =>{
-          console.log(query,params,res,'uegfegbfugbeufgeuf')
            resolve(res)
           },
         (_, err) => reject(err),
@@ -264,19 +263,11 @@ export const getPdfmapping_fields = async (
       ]),
       getOne('SELECT * FROM sponsor WHERE sponsor_id = ?', [sponsor_id ? sponsor_id : 0]),
     ]);
-console.log(workOrder,
-      workOrderWorkflowStep,
-      workflowStepDetails,
-      assignmentData,
-      sponsorData,'u7feugefgeufguegfeg')
     const {
       workflowSteps,
       workflowStepMap,
       woStepMap,
     } = buildWorkflowMaps(workOrderWorkflowStep);
-    console.log( workflowSteps,
-      workflowStepMap,
-      woStepMap,'grgugefujeuffef')
     const map = new Map();
     const choiceMap = buildChoiceMap(workOrderWorkflowStep, map);
     const { localMap, calcMap, remoteMap } = buildFieldMaps(
@@ -338,15 +329,11 @@ console.log(workOrder,
     };
 
     const masterData = JSON.parse(workOrder?.master_data || '{}');
-console.log(step,'urfugheugfuegfjef')
     const stepp = workflowStepMap.get(step);
-    console.log(stepp,'urfugheugfuegfjef')
     let masterformArr = stepp?.master_form || [];
-    console.log(typeof masterformArr,'masterformArr')
     if(typeof masterformArr === 'string'){
       masterformArr = JSON.parse(masterformArr);
     }
-console.log(masterformArr,'masterformArr')
     let result;
 
     for (const mf of masterformArr) {
@@ -354,7 +341,6 @@ console.log(masterformArr,'masterformArr')
         'SELECT pdf_mapping_fields, name FROM master_form WHERE master_form_id = ?',
         [mf.master_form_id],
       );
-console.log(mappings,'mappings')
       const { newFileName, newFilePath } = await preparePdfFile(
         mappings,
         wostepid,

@@ -101,7 +101,6 @@ const NotesItem = ({
 
   
   useEffect(() => {
-    console.log(item,'ugdud')
     if (!item?.userDetails) {
       setTechAvatar('');
       return;
