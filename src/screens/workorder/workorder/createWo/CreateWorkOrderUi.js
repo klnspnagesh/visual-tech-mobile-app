@@ -2106,7 +2106,7 @@ const getCountryFromDivision = async(key) =>{
       setWorkOrderTypeObj(woTypeObj);
       setStatusTypeObj(statusObj);
       setCallTypeObj(callTypeobj);
-      setReasonTypeObj([reasonTypeobj])
+      Object.keys(reasonTypeobj).length > 0 && setReasonTypeObj([reasonTypeobj])
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
       const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);
