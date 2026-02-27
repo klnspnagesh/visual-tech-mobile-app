@@ -288,6 +288,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateNotesForStepsInOffline();
       await UpdateStepCompleteForStepsInOffline();
       await UpdateStepCompleteForStepsInOfflineForContent();
+      await UpdateWorkorderWorkflowCompleteInOffline(clientId,data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id);
       break;
 
     case transactionType.TYPE_ADD_ATTACHMENT:
@@ -388,8 +389,9 @@ export const getTransactions = () => {
             WHEN table_name = 'Notes' THEN 7
             WHEN table_name = 'tags' THEN 8
             WHEN table_name = 'attachment' THEN 9
-            WHEN table_name = 'step_complete' THEN 10
-            ELSE 11
+            WHEN table_name = 'step complete' THEN 10
+            WHEN table_name = 'workflow_complete' THEN 11
+            ELSE 12
           END,
           priority ASC
          LIMIT 1;`,
@@ -1223,6 +1225,33 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
       tx => {
         tx.executeSql(
           `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'step complete'`,
+          [transaction_data, requestUrl, clientId],
+          (_, results) => {
+            resolve(results);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      },
+      error => {
+        reject(error);
+      },
+      () => {},
+    );
+  });
+};
+
+export const updatedTransactionListForDependentEndPointWorkflowComplete = (
+  requestUrl,
+  clientId,
+  transaction_data,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'workflow_complete'`,
           [transaction_data, requestUrl, clientId],
           (_, results) => {
             resolve(results);
@@ -2316,6 +2345,60 @@ const UpdateStepCompleteForStepsInOffline = async () => {
                 transaction_data = JSON.stringify(Updatedtransaction_data);
 
                 await updatedTransactionListForDependentEndPointStepsComplete(
+                  requestUrl,
+                  clientId,
+                  transaction_data,
+                );
+              } else {
+                continue; // Skip this iteration
+              }
+            } else {
+            }
+          }
+
+          resolve(data); // Resolve the Promise with the data if needed
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'workflow_complete'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            if (transData?.transaction_data) {
+              let json;
+              try {
+                json = JSON.parse(transData?.transaction_data);
+              } catch (error) {
+                continue; // Skip this iteration
+              }
+              if(clientUuId !== json?.woWorkflowid) continue;
+              const referenceId = json?.woWorkflowid;
+              // const setpId = await getStepIdBasedOnReferenceId(referenceId);
+
+              if (wowfId) {
+                let Updatedtransaction_data = {
+                  ...json, // Use the parsed JSON object
+                  woWorkflowid: wowfId,
+                };
+                transaction_data = JSON.stringify(Updatedtransaction_data);
+
+                await updatedTransactionListForDependentEndPointWorkflowComplete(
                   requestUrl,
                   clientId,
                   transaction_data,
