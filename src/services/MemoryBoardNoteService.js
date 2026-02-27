@@ -194,7 +194,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     });
                   },
                   (txInsert, error) => {
-                    console.log(error,'errorerrorerror')
                     reject(error);
                   },
                 );
@@ -236,7 +235,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       });
     });
   } catch (error) {
-    console.log(error,'afljsdklfjsdlg')
     throw error;
   }
 };
@@ -307,11 +305,12 @@ export const UpdateTransactionsForDelete = clientId => {
         [JSON.stringify('DELETED FROM THE LIST'), clientId], // Pass parameters
         (tx, {rowsAffected}) => {
           if (rowsAffected > 0) {
-            uploadTransactions()
-              .then(() => resolve(rowsAffected))
-              .catch(error => {
-                reject(error);
-              });
+            resolve(rowsAffected)
+            // uploadTransactions()
+            //   .then(() => resolve(rowsAffected))
+            //   .catch(error => {
+            //     reject(error);
+            //   });
           } else {
             resolve(0);
           }

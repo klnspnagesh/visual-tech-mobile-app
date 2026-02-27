@@ -976,7 +976,7 @@ export async function fetchDetails(
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,
       workflow_count: woWorkflowResponse.length,
-      assignmentId: Number(assignmentId) || '',
+      assignmentId: MathTruncStringHandler(assignmentId) || '',
       interface_number: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
       Customer: {
         id: woDetailsObj?.customer_id || '',

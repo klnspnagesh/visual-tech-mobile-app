@@ -346,7 +346,6 @@ const getCachedSplitFields = async () => {
     } else {
       matchedItem = item;
     }
-
     const matchedWorkflowStep =
       useWorkflowDataStore
         .getState()
@@ -362,7 +361,6 @@ const getCachedSplitFields = async () => {
       setMessageModalVisible(true);
       return;
     }
-
     const {
       workflow_step_id: stepId,
       work_order_workflow_id: woworkflowId,
@@ -371,13 +369,11 @@ const getCachedSplitFields = async () => {
     } = matchedWorkflowStep;
 
     const woItem = matchedWorkflowStep;
-
     const {
       localFields,
       calculationFields,
       remoteFields,
     } = await getCachedSplitFields();
-
     // const formattedCalculationFields =
     //   formatCalculationFields(calculationFields);
 
@@ -393,7 +389,6 @@ const getCachedSplitFields = async () => {
           formattedCalculationFields,
         )
       : {};
-
     const pdfResponse = await getPdfmapping_fields(
       sono,
       stepId,
@@ -411,7 +406,6 @@ const getCachedSplitFields = async () => {
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');
     }
-
     const pdfData = pdfResponse.data?.[0];
     const {
       name: fileName,
@@ -444,21 +438,18 @@ const getCachedSplitFields = async () => {
         file_type: attachmentPayload.file_type,
       };
 
-
       const attachResponse = await PostAttachMediaAsync({
         ...attachmentPayload,
         ...mediaPayload,
       }).catch(err => console.error("Error posting media attachment:", err));
 
     const resp = attachResponse?.data?.attachment?.attachResponses;
-
-    if (resp && attachResponse.success) {
+    if ((resp && attachResponse.success) || attachResponse) {
       // resp is SINGLE OBJECT → merge it with mediaPayload
       const mergedAttachment = {
         ...resp,
         ...mediaPayload,
       };
-
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {
