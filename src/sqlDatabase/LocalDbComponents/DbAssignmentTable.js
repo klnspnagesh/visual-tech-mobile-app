@@ -1,6 +1,7 @@
 import db from '../SqliteMainDb';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import { generateUuidV32 } from '../../services/Uuid';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -11,7 +12,7 @@ export const insertWOinAssignmentTable = async (
 ) => {
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-
+  const offlineAssignmentId = await generateUuidV32();
   return new Promise((resolve, reject) => {
     let processedCount = 0;
     let assignmentsData = [];
@@ -42,7 +43,7 @@ export const insertWOinAssignmentTable = async (
                         'test',
                         presentWorkOrder.interface_number,
                         presentWorkOrder.work_order_id,
-                        assignment_id
+                        assignment_id || techassignmentId
                       ],
                       (updateinnertx, updateResults) => {
                         handlePostUpdate(
@@ -82,7 +83,7 @@ export const insertWOinAssignmentTable = async (
                     techCode,
                     presentWorkOrder.interface_number,
                     presentWorkOrder.work_order_id,
-                    assignment_id
+                    offlineAssignmentId
                   ],
                   (innertx, insertResults) => {
                     handlePostUpdate(innertx, insertResults, techCode);
