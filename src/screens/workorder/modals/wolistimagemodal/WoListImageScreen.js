@@ -298,6 +298,7 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
       </View>
     );
   }
+  const isActive = currentIndex === index;
   return (
     <View style={{ flex: 1 }}>
       {isImg ? (
@@ -315,8 +316,19 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
           />
         </Pressable>
       ) : (
-        <VideoComponent activeObject={item} isActive={currentIndex === index} />
-      )}
+      isActive ? (
+  <VideoComponent
+    activeObject={item}
+    freezeFrame={false}
+    isActive={true}
+  />
+) : (
+  <VideoComponent
+    activeObject={item}
+    freezeFrame={true}
+    isActive={false}
+  />
+))}
     </View>
   );
 });

@@ -1,3 +1,4 @@
+
 import React, {
   memo,
   useRef,
@@ -41,7 +42,7 @@ const formatTime = (t) => {
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 };
 
-const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => {
+const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive,freezeFrame }) => {
   const videoRef = useRef(null);
   const insets = useSafeAreaInsets();
 
@@ -62,6 +63,9 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const [dragTime, setDragTime] = useState(0);
   const [seekBarWidth, setSeekBarWidth] = useState(1);
 
+  // 🔧 FIX: Prevent flicker by freezing progress after seek
+  const freezeProgress = useRef(false);
+
   const TOTAL_BARS = 24;
   const bars = useRef(
     Array.from({ length: TOTAL_BARS }, () => useSharedValue(30))
@@ -81,9 +85,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
 
   const isAudio = activeObject?.file_type?.toLowerCase()?.includes("audio");
 
-  // ================================
-  // SOURCE FIX
-  // ================================
+  // Source fix
   const source = useMemo(() => {
     let uri = activeObject?.original_file_path?.trim();
     if (!uri) return null;
@@ -116,9 +118,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     }
   }, [source]);
 
-  // ================================
-  // AUDIO VISUALIZER ANIMATION
-  // ================================
+  // Audio visualizer
   useEffect(() => {
     if (!isAudio || paused || hasError) return;
 
@@ -156,9 +156,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     );
   };
 
-  // ================================
-  // AUTO HIDE CONTROLS
-  // ================================
+  // Auto hide controls
   const resetControlsTimeout = useCallback(() => {
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     setShowControls(true);
@@ -172,14 +170,15 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
 
   useEffect(() => {
     resetControlsTimeout();
-    return () => controlsTimeoutRef.current && clearTimeout(controlsTimeoutRef.current);
+    return () =>
+      controlsTimeoutRef.current && clearTimeout(controlsTimeoutRef.current);
   }, [current, fullscreen, paused]);
 
   useEffect(() => {
     if (!isActive) setPaused(true);
   }, [isActive]);
 
-  // FULLSCREEN
+  // Fullscreen
   const toggleFullscreen = useCallback(() => {
     const next = !fullscreen;
     setFullscreen(next);
@@ -207,7 +206,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     }
   }, [fullscreen]);
 
-  // VOLUME
+  // Volume
   const updateVolume = (v) => {
     const val = Math.max(0, Math.min(1, v));
     setVolume(val);
@@ -219,20 +218,35 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     volumeHideTimer.current = setTimeout(() => setShowVolumeBar(false), 2000);
   };
 
-  // BUFFERING FIX
-  const onVideoProgress = useCallback(
-    (e) => {
-      if (!isDragging && !hasError) {
-        setCurrent(e.currentTime);
-        setBuffered(e.playableDuration || e.currentTime);
-      }
-    },
-    [isDragging, hasError]
-  );
+  // 🔧 FIX: Flicker-safe progress
+  // const onVideoProgress = useCallback(
+  //   (e) => {
+  //     if (freezeProgress.current || isDragging || hasError) return;
 
-  // ================================
-  // GESTURES
-  // ================================
+  //     const safeCurrent = Math.min(e.currentTime, duration);
+  //     const safeBuffered = Math.min(e.playableDuration, duration);
+
+  //     setCurrent(safeCurrent);
+  //     setBuffered(safeBuffered);
+  //   },
+  //   [isDragging, hasError, duration]
+  // );
+
+
+  // Add this state
+const [displayedTime, setDisplayedTime] = useState(0);
+
+// Update onProgress to only update displayedTime when safe
+const onVideoProgress = useCallback((e) => {
+  if (freezeProgress.current || isDragging || hasError) return;
+  
+  const safeCurrent = Math.min(e.currentTime, duration);
+  setDisplayedTime(safeCurrent); // ← UI uses this
+  setCurrent(safeCurrent);       // ← Video logic uses this
+  setBuffered(Math.min(e.playableDuration, duration));
+}, [isDragging, hasError, duration]);
+
+  // Gestures...
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const translateX = useSharedValue(0);
@@ -332,45 +346,63 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     ],
   }));
 
-  // ================================
-  // VIDEO ELEMENT
-  // ================================
-  const videoElement = (
-    <Video
-      ref={videoRef}
-      style={StyleSheet.absoluteFill}
-      source={source}
-      paused={paused || hasError}
-      resizeMode="contain"
-      volume={volume}
-      muted={muted}
-      playInBackground
-      playWhenInactive
-      ignoreSilentSwitch="ignore"
-      controls={false}
-      onLoadStart={() => setIsLoading(true)}
-      onLoad={(e) => {
-        setIsLoading(false);
-        setDuration(e.duration || 1);
-        setCurrent(0);
-        setBuffered(0);
-      }}
-      onProgress={onVideoProgress}
-      onEnd={() => {
-        setPaused(true);
-        setCurrent(duration);
-      }}
-      onError={() => {
-        setHasError(true);
-        setIsLoading(false);
-      }}
-    />
-  );
-
-  // ****************************
-  // AUDIO VISUALIZER (ALWAYS VISIBLE)
-  // ****************************
-  const AudioVisualizer = (
+  // Video element
+const videoElement = (
+  <Video
+    ref={videoRef}
+   style={[
+  StyleSheet.absoluteFill,
+  {
+    opacity: freezeFrame && !isDragging && !freezeProgress.current 
+      ? 0.001 
+      : 1,
+    // Prevent white flash during loading
+    backgroundColor: '#000',
+  }
+]} 
+  bufferConfig={{
+    minBufferMs: 15000,
+    maxBufferMs: 50000,
+    bufferForPlaybackMs: 2500,
+    bufferForPlaybackAfterRebufferMs: 5000,
+  }}
+  repeat={false}
+  // Android-specific performance
+  renderToHardwareTextureAndroid={true}
+  // iOS-specific
+  allowsExternalPlayback={false}
+    source={source}
+    paused={!isActive || paused || hasError}   // ⭐ FIX: No unmount → NO flicker
+    resizeMode="contain"
+    volume={volume}
+    muted={muted}
+    playInBackground
+    playWhenInactive
+    ignoreSilentSwitch="ignore"
+    controls={false}
+    preferredForwardBufferDuration={5}
+    onLoadStart={() => setIsLoading(true)}
+    onLoad={(e) => {
+      setIsLoading(false);
+      setDuration(e.duration || 1);
+      setCurrent(0);
+      setBuffered(0);
+    }}
+    onProgress={onVideoProgress}
+    onEnd={() => {
+      setPaused(true);
+      setCurrent(0);
+      videoRef.current?.seek(0);
+    }}
+    onError={() => {
+      setHasError(true);
+      setIsLoading(false);
+    }}
+    
+  />
+);
+  // Visualizer
+  const AudioVisualizer =
     isAudio && (
       <View style={styles.circleContainer}>
         <View style={styles.centerDot} />
@@ -378,12 +410,8 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
           <EqualizerBar key={i} index={i} />
         ))}
       </View>
-    )
-  );
+    );
 
-  // ================================
-  // MAIN VIDEO BOX (WITH VISUALIZER)
-  // ================================
   const renderVideo = () => (
     <View
       style={[
@@ -392,7 +420,10 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
       ]}
       onTouchStart={resetControlsTimeout}
     >
-      {(isLoading || hasError) && (
+      {isLoading && (
+  <View style={styles.loadingBehindVideo} />
+)}
+      {hasError && (
         <View style={styles.overlay}>
           {hasError ? (
             <View style={styles.errorContent}>
@@ -424,16 +455,12 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
             ]}
           >
             {videoElement}
-
-            {/* 🔥 AUDIO VISUALIZER (BOTH MODES) */}
             {AudioVisualizer}
           </Animated.View>
         </GestureDetector>
       ) : (
         <>
           {videoElement}
-
-          {/* 🔥 AUDIO VISUALIZER IN NORMAL MODE */}
           {AudioVisualizer}
         </>
       )}
@@ -468,6 +495,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
 
             <Text style={styles.timeText}>{formatTime(current)}</Text>
 
+            {/* SEEK BAR */}
             <View
               style={styles.seekTouchable}
               onLayout={(e) =>
@@ -483,11 +511,22 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
                 const pct = e.nativeEvent.locationX / seekBarWidth;
                 setDragTime(Math.max(0, Math.min(1, pct)) * duration);
               }}
-              onResponderRelease={() => {
-                videoRef.current?.seek(dragTime);
-                setCurrent(dragTime);
-                setIsDragging(false);
-              }}
+            onResponderRelease={() => {
+  freezeProgress.current = true;
+  
+  // Seek the video
+  videoRef.current?.seek(dragTime);
+  
+  // Immediately update UI to dragged time (no waiting)
+  setCurrent(dragTime);
+  setDisplayedTime(dragTime);
+  setIsDragging(false);
+
+  // Unfreeze after video has time to sync (~100ms is usually enough)
+  setTimeout(() => {
+    freezeProgress.current = false;
+  }, 100); // ← Reduced from 250ms
+}}
             >
               <View style={styles.seekTrack}>
                 <View
@@ -527,30 +566,30 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
             </Pressable>
 
             {showVolumeBar && (
-  <View style={styles.volumeBox}>
-    <View style={styles.volumeTrack}>
-      <View
-        style={{
-          width: "100%",
-          height: `${volume * 100}%`,
-          backgroundColor: "#fff",
-          position: "absolute",
-          bottom: 0,
-        }}
-      />
-    </View>
+              <View style={styles.volumeBox}>
+                <View style={styles.volumeTrack}>
+                  <View
+                    style={{
+                      width: "100%",
+                      height: `${volume * 100}%`,
+                      backgroundColor: "#fff",
+                      position: "absolute",
+                      bottom: 0,
+                    }}
+                  />
+                </View>
 
-    <View
-      style={styles.volumeTouchArea}
-      onStartShouldSetResponder={() => true}
-      onResponderMove={(e) => {
-        const newVol = 1 - e.nativeEvent.locationY / 100;
-        updateVolume(newVol);
-        autoHideVolume();
-      }}
-    />
-  </View>
-)}
+                <View
+                  style={styles.volumeTouchArea}
+                  onStartShouldSetResponder={() => true}
+                  onResponderMove={(e) => {
+                    const newVol = 1 - e.nativeEvent.locationY / 100;
+                    updateVolume(newVol);
+                    autoHideVolume();
+                  }}
+                />
+              </View>
+            )}
 
             <Pressable onPress={toggleFullscreen} style={{ marginLeft: 20 }}>
               <Icon
@@ -565,9 +604,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     </View>
   );
 
-  // ================================
-  // FINAL RENDER
-  // ================================
   return (
     <View style={styles.container}>
       {!fullscreen && renderVideo()}
@@ -602,7 +638,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
 export default VideoComponent;
 
 // ================================================
-//  STYLES
+//  STYLES (UNCHANGED)
 // ================================================
 const styles = StyleSheet.create({
   container: {
@@ -611,7 +647,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
   fullscreenContainer: {
     flex: 1,
     backgroundColor: "#000",
@@ -619,13 +654,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-
   videoWrapper: {
     backgroundColor: "#000",
     overflow: "hidden",
     position: "relative",
   },
-
   closeButton: {
     position: "absolute",
     top: 20,
@@ -635,14 +668,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.6)",
     borderRadius: 30,
   },
-
   controlsContainer: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: "flex-end",
     paddingBottom: 40,
     paddingHorizontal: 16,
   },
-
   centerPlay: {
     position: "absolute",
     top: "50%",
@@ -656,7 +687,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
   bottomControls: {
     flexDirection: "row",
     alignItems: "center",
@@ -665,66 +695,55 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.75)",
     borderRadius: 25,
   },
-
   timeText: {
     color: "#fff",
     width: 50,
     textAlign: "center",
   },
-
   seekTouchable: {
     flex: 1,
     height: 30,
     justifyContent: "center",
     marginHorizontal: 10,
   },
-
   seekTrack: {
     height: 6,
     backgroundColor: "rgba(255,255,255,0.3)",
     borderRadius: 4,
     overflow: "hidden",
   },
-
   seekBuffered: {
     position: "absolute",
     height: "100%",
     backgroundColor: "rgba(255,255,255,0.4)",
   },
-
   seekPlayed: {
     position: "absolute",
     height: "100%",
     backgroundColor: Colors.blue7,
   },
-
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.85)",
     justifyContent: "center",
     alignItems: "center",
   },
-
   loadingContent: {
     alignItems: "center",
   },
-
   loadingText: {
     color: "#fff",
     marginTop: 10,
     fontSize: 16,
   },
-
   errorContent: {
     alignItems: "center",
   },
-
   errorText: {
     color: "#ff3b30",
     fontSize: 18,
     marginTop: 10,
   },
-
   retryButton: {
     backgroundColor: "#ff3b30",
     paddingVertical: 10,
@@ -732,15 +751,11 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     marginTop: 10,
   },
-
   retryText: {
     color: "#fff",
     fontSize: 16,
   },
 
-  // ************************************
-  // AUDIO VISUALIZER STYLES
-  // ************************************
   circleContainer: {
     position: "absolute",
     top: "50%",
@@ -752,7 +767,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
   radialBar: {
     position: "absolute",
     width: 4,
@@ -760,7 +774,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#0af",
     borderRadius: 3,
   },
-
   centerDot: {
     position: "absolute",
     width: 60,
@@ -768,30 +781,34 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     backgroundColor: "rgba(0,170,255,0.3)",
   },
+
   volumeBox: {
-  position: "absolute",
-  bottom: 55,
-  right: 65,
-  width: 40,
-  height: 140,
-  backgroundColor: "rgba(0,0,0,0.75)",
-  borderRadius: 10,
-  justifyContent: "center",
-  alignItems: "center",
-  zIndex: 1000,
-},
-
-volumeTrack: {
-  width: 10,
-  height: 100,
-  backgroundColor: "#666",
-  borderRadius: 10,
-  overflow: "hidden",
-},
-
-volumeTouchArea: {
-  position: "absolute",
-  width: 40,
-  height: 140,
+    position: "absolute",
+    bottom: 55,
+    right: 65,
+    width: 40,
+    height: 140,
+    backgroundColor: "rgba(0,0,0,0.75)",
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1000,
+  },
+  volumeTrack: {
+    width: 10,
+    height: 100,
+    backgroundColor: "#666",
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  volumeTouchArea: {
+    position: "absolute",
+    width: 40,
+    height: 140,
+  },
+  loadingBehindVideo: {
+  ...StyleSheet.absoluteFillObject,
+  backgroundColor: "black",   // prevent white flash
+  zIndex: -1
 }
 });

@@ -158,6 +158,14 @@ const DetailHeaderModal = ({
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
 
+
+  //   const formData = new FormData();
+  // formData.append("file", {
+  //   uri,
+  //   type: "video/mp4", // adjust if needed
+  //   name: filename,
+  // });
+
         const maxFileSize = 20 * 1024 * 1024;
         if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
@@ -180,6 +188,9 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
+
+
+
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
       } catch (error) { }
     }
