@@ -8,10 +8,8 @@ import {
   Pressable,
   TouchableOpacity,
   Text,
-  ScrollView,
-  findNodeHandle,
-  UIManager
- 
+  ScrollView
+  
 } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import ViewFormIcon from '../../../../assets/Images/View_Form_Icon.svg';
@@ -31,8 +29,8 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
 import {Dimensions} from 'react-native';
 import {FontsFamily} from '../../../../utils/Values';
- 
- 
+
+
 export default function ViewFormIconButton({
   formItem = [],
   navigation,
@@ -49,42 +47,42 @@ export default function ViewFormIconButton({
   const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const screenWidth = Dimensions.get('window').width;
   const iconRef = useRef(null); // NEW → required to measure icon
- 
+
   const iconSize = 24;
 const orientation = HandleModeChange();
 let masterFieldCache = null;
- 
+
 const getCachedMasterFields = async () => {
   if (!masterFieldCache) {
     masterFieldCache = await getAllMasterfields();
   }
   return masterFieldCache;
 };
- 
+
 let splitFieldCache = null;
- 
+
 const getCachedSplitFields = async () => {
   if (splitFieldCache?.localFields && splitFieldCache?.calculationFields && splitFieldCache?.remoteFields) return splitFieldCache;
- 
+
   const fields = await getCachedMasterFields();
- 
+
   const localFields = [];
   const calculationFields = [];
   const remoteFields = [];
- 
+
   for (const field of fields) {
     const type = String(field?.field_type);
     if (type === '1') localFields.push(field);
     else if (type === '3') calculationFields.push(field);
     else if (type === '2') remoteFields.push(field);
   }
- 
+
   splitFieldCache = {
     localFields,
     calculationFields,
     remoteFields,
   };
- 
+
   return splitFieldCache;
 };
   // -----------------------------------------------------------------
@@ -96,16 +94,16 @@ const getCachedSplitFields = async () => {
         setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
         setMessageModalVisible(true);
         return;
-      }
+      } 
       setLoading(true);
- 
+
       const {
         workflow_step_id: stepId,
         work_order_workflow_id: woworkflowId,
         workflow_id: workFlowId,
         workorder_step_id: wostepid,
       } = item;
- 
+
       try {
         const {
           localFields,
@@ -115,12 +113,12 @@ const getCachedSplitFields = async () => {
         const formattedCalcFields = [...new Map(
           calculationFields.map((f) => [`[${f.field_name}]`.toLowerCase(), `[${f.field_name}]`])
         ).values()].join(', ');
- 
+
         let caliculation_data = {};
         if (isConnected) {
           caliculation_data = await getWoCaliculations(Number(interfacenumber), formattedCalcFields);
         }
- 
+
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -135,18 +133,18 @@ const getCachedSplitFields = async () => {
           navigation,
           assignmentId
         );
- 
+
         if (response?.success && response?.data?.[0]) {
           const pdfData = response.data[0];
           const fileName = pdfData.name;
           const filedPath = pdfData.path;
           const pdfContent = pdfData.pdf || '';
- 
+
           const uuid = await generateUuiduuidv4();
           const hasExistingPdf = item.attachment_list?.some((att) =>
             att?.file_path?.includes(filedPath)
           );
- 
+
           const attachmentPayload = {
             file_type: 'application/pdf',
             filename: fileName,
@@ -160,7 +158,7 @@ const getCachedSplitFields = async () => {
             isConnected,
             pdfExists: hasExistingPdf,
           };
- 
+
           const mediaPayload = {
             thumbnail: `data:${attachmentPayload.file_type};base64,${pdfContent}`,
             'thumbnail-name': fileName,
@@ -169,10 +167,10 @@ const getCachedSplitFields = async () => {
             original_file_path: `file://${filedPath}`,
             file_type: attachmentPayload.file_type,
           };
- 
+
           const attachResponse = await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
           const resp = attachResponse?.data?.attachment?.attachResponses;
- 
+
           if (resp && attachResponse.success) {
             const mergedAttachment = {
               ...resp,
@@ -191,7 +189,7 @@ const getCachedSplitFields = async () => {
     },
     [interfacenumber, sono, navigation, completeStepLevel]
   );
- 
+
   // -----------------------------------------------------------------
   // Handlers → ICON MEASURE FOR DROPDOWN POSITIONING
   // -----------------------------------------------------------------
@@ -205,14 +203,14 @@ const getCachedSplitFields = async () => {
       setVisible(true);
     });
   };
- 
+
   const closeMenu = () => setVisible(false);
- 
+
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
     setShowMessage('');
   }
- 
+
   const handleItemPress = (item) => {
     onFormSubmit(item?.step);
     closeMenu();
@@ -226,50 +224,76 @@ const getCachedSplitFields = async () => {
       }, 50);
     }
   }, [orientation, visible]);
- 
+
   if (formItem.length === 0) return null;
- 
- 
-//  const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
-//   const iconRef = useRef(null);
- 
-  const DROPDOWN_WIDTH = 180;
-  const SCREEN_HEIGHT = Dimensions.get('window').height;
-  const SCROLL_MAX_HEIGHT = SCREEN_HEIGHT * 0.5;
- 
-  const measureIcon = () => {
-    if (!iconRef.current) return;
-    const handle = findNodeHandle(iconRef.current);
-    if (!handle) return;
- 
-    UIManager.measureInWindow(handle, (x, y, width, height) => {
-      let left = x + width - DROPDOWN_WIDTH;
-      if (left < 5) left = 5;
- 
-      let top = y + height + 4;
-      if (top + SCROLL_MAX_HEIGHT > SCREEN_HEIGHT - 5) {
-        top = SCREEN_HEIGHT - SCROLL_MAX_HEIGHT - 5;
-      }
- 
-      setIconPosition({ x: left, y: top, width, height });
-    });
+
+
+const getDropdownStyle = () => {
+  const windowWidth = Dimensions.get("window").width;
+  const windowHeight = Dimensions.get("window").height;
+
+  const isLandscape = orientation === "LANDSCAPE";
+  const isTab = isTablet();
+
+  const SAFE_TOP = Platform.OS === "ios" ? 30 : 10;
+  const SAFE_SIDE = 10;
+
+  const rowHeight = 44;
+  const estimatedHeight = Math.min(
+    formItem.length * rowHeight,
+    windowHeight * 0.5
+  );
+
+  // BASE DROPDOWN WIDTH (Tablet Fix Here)
+  let width;
+
+  if (isTab) {
+    width = 180; // <<< your desired width
+  } else {
+    width = isLandscape
+      ? Math.min(180, windowWidth * 0.55)
+      : Math.min(Math.max(180, windowWidth * 0.45), windowWidth - SAFE_SIDE * 2);
+  }
+
+  // Icon Alignment
+  let left = iconPosition.x;
+
+  if (isLandscape) {
+      const RIGHT_PADDING =  isTab ? 0 : 50 ;
+    left = windowWidth - width - RIGHT_PADDING;
+    if (left < SAFE_SIDE) left = SAFE_SIDE;
+  }
+
+  if (left < SAFE_SIDE) left = SAFE_SIDE;
+
+  if (left + width > windowWidth - SAFE_SIDE) {
+    left = windowWidth - width - SAFE_SIDE;
+  }
+
+  width = Math.min(width, windowWidth - left - SAFE_SIDE);
+
+  const spaceBelow = windowHeight - (iconPosition.y + iconPosition.height);
+  let top =
+    spaceBelow < estimatedHeight + SAFE_TOP
+      ? iconPosition.y - estimatedHeight - 6
+      : iconPosition.y + iconPosition.height + 4;
+
+  top = Math.max(top, SAFE_TOP);
+  top = Math.min(top, windowHeight - estimatedHeight - SAFE_TOP);
+
+  return {
+    position: "absolute",
+    top,
+    left,
+    width,
+    maxWidth: windowWidth - SAFE_SIDE * 2,
+    maxHeight: windowHeight - SAFE_TOP * 2,
   };
- 
- 
-  useEffect(() => {
-    if (!visible) return;
- 
-    const interval = setInterval(measureIcon, 100); // updates every 100ms
-    return () => clearInterval(interval);
-  }, [visible]);
- 
-  if (!formItem.length) return null;
- 
- 
- 
+};
+
   return (
     <View style={styles.addquipment}>
- 
+
       <Pressable
         ref={iconRef}
         onPressIn={openMenu}
@@ -284,47 +308,44 @@ const getCachedSplitFields = async () => {
           <ViewFormIconRed width={27} height={27} />
         )}
       </Pressable>
- 
+
       {/* DROPDOWN MODAL → EXACTLY BELOW ICON */}
-      {/* <Modal
+      <Modal
         visible={visible}
         transparent
         animationType="fade"
         onRequestClose={closeMenu}
         supportedOrientations={['landscape','portrait']}
-      > */}
+      >
         {/* FULL SCREEN ABSOLUTE ROOT (fixes center shifting) */}
-       
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={closeMenu}>
-        <Pressable style={styles.modalOverlay} onPress={closeMenu}>
-          <View
-            style={{
-              position: 'absolute',
-              top: iconPosition.y,
-              left: iconPosition.x,
-              width: DROPDOWN_WIDTH,
-              maxHeight: SCROLL_MAX_HEIGHT,
-              backgroundColor: 'white',
-              borderRadius: 8,
-              overflow: 'hidden',
-              elevation: 12,
-              shadowColor: '#000',
-              shadowOpacity: 0.25,
-              shadowRadius: 5,
-            }}
-          >
-            <ScrollView style={{ maxHeight: SCROLL_MAX_HEIGHT }} nestedScrollEnabled>
-              {formItem.map((item) => (
-                <Pressable key={item.id} style={styles.menuItem} onPress={() => handleItemPress(item)}>
-                  <Text style={styles.menuTitle}>{item.label}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
-        </Pressable>
+        <View style={StyleSheet.absoluteFill}>
+          <Pressable style={styles.modalOverlay} onPress={closeMenu}>
+
+            <View
+              style={[styles.dropdownContainer, getDropdownStyle()]}
+            >  <ScrollView
+              nestedScrollEnabled={true}
+              style={{ maxHeight: Dimensions.get("window").height * 0.5 }}
+            // contentContainerStyle={{ paddingBottom: 4 }}
+            >
+                {formItem.map((item, idx) => (
+                  <View key={item.id}>
+                    <TouchableOpacity
+                      style={styles.menuItem}
+                      onPress={() => handleItemPress(item)}
+                    >
+                      <Text style={styles.menuTitle}>{item?.label}</Text>
+                    </TouchableOpacity>
+                    {idx < formItem.length - 1 && <View style={styles.divider} />}
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+
+          </Pressable>
+        </View>
       </Modal>
-      {/* </Modal> */}
- 
+
       {/* LOADING MODAL (unchanged) */}
       {loading && (
         <Modal visible={loading} transparent>
@@ -339,11 +360,11 @@ const getCachedSplitFields = async () => {
           )}
         </Modal>
       )}
- 
+
     </View>
   );
 }
- 
+
 // -------------------------------------------------------------------
 // STYLES
 // -------------------------------------------------------------------
@@ -356,31 +377,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
- 
-  // modalOverlay: {
-  //   flex: 1,
-  //   backgroundColor: Colors.modalbgColor,
-  //   position: 'absolute',
-  //   // top: 0,
-  //   // left: 0,
-  //   right: 0,
-  //   marginTop:24,
-  //   // zIndex:9999,
-  //   // bottom: 0,
-  //   // height: 200,
-  //   width: 150,
-  //       // zIndex: 999999,          // important!
-  //   elevation: 10,       // required for Android
-  //   backgroundColor: 'white',
-  // },
-modalOverlay: {
-  flex: 1,
-  backgroundColor: Colors.modalbgColor
-},
-  menuItem: { paddingVertical: 5, paddingHorizontal: 12 },
-  menuTitle: { fontSize: 15, color: '#333' },
- 
- 
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: Colors.modalbgColor,
+  },
+
   dropdownContainer: {
     backgroundColor: "white",
     borderRadius: 8,
@@ -392,23 +394,23 @@ modalOverlay: {
     shadowRadius: 5,
     maxWidth:170
   },
- 
+
   menuItem: {
     paddingVertical: 5,
     paddingHorizontal: 12,
   },
- 
+
   menuTitle: {
     fontSize: 15,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: '#333',
   },
- 
+
   divider: {
     height: 1,
     backgroundColor: '#ddd',
     marginHorizontal: 8,
   },
- 
+
   hitSlopViewFormbtnStyle: {top: 10, bottom: 10, left: 5, right: 10 },
 });
