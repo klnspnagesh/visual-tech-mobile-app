@@ -81,6 +81,7 @@ const CompleteFormComponent = ({ item, route, sono,
         await processWorkflowCompletion({
             specificStep,
             sono,
+            assignmentId
         });
 
     }, []);
@@ -92,6 +93,7 @@ const CompleteFormComponent = ({ item, route, sono,
             await processWorkflowCompletion({
                 specificStep,
                 sono,
+                assignmentId
             });
 
         } catch (error) {

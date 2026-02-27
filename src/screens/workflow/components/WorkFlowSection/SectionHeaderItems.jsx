@@ -123,6 +123,7 @@ const [showDots, setShowDots] = React.useState(false);
             await processWorkflowCompletion({
                 specificStep,
                 sono,
+                assignmentId,
             });
         } catch (error) {
             console.error("Error in completeStepLevel:", error);

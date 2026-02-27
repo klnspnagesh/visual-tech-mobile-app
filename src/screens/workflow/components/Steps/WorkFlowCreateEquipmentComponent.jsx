@@ -25,7 +25,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 
 
 const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
-    sono
+    sono, assignmentId
 }) => {
 
   const workflowsById = useWorkflowDataStore(state => state.workflowsById);
@@ -116,6 +116,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
 
   }, []);
@@ -126,6 +127,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
     } catch (error) {
       console.error("Error in completeStepLevel:", error);

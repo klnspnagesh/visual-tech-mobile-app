@@ -54,7 +54,8 @@ const WorkFlowSteps = React.memo(
             {...{
               navigation,
               route,
-              sono
+              sono,
+              assignmentId
             }}
           />
         );
@@ -65,7 +66,8 @@ const WorkFlowSteps = React.memo(
             {...{
               navigation,
               route,
-              sono
+              sono,
+              assignmentId
             }}
           />
         );
@@ -123,7 +125,8 @@ const WorkFlowSteps = React.memo(
             {...{
               navigation,
               route,
-              sono
+              sono,
+              assignmentId
             }}
           />
         );
@@ -134,7 +137,8 @@ const WorkFlowSteps = React.memo(
             {...{
               navigation,
               route,
-              sono
+              sono,
+              assignmentId
             }}
           />
         );
@@ -145,7 +149,8 @@ const WorkFlowSteps = React.memo(
             {...{
               navigation,
               route,
-              sono
+              sono,
+              assignmentId
             }}
           />
         );
@@ -157,6 +162,7 @@ const WorkFlowSteps = React.memo(
               navigation,
               route,
               sono,
+              assignmentId
             }}
           />
         );

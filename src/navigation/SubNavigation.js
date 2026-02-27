@@ -7,3 +7,7 @@ export const LogoutNavigation = props => {
     routes: [{name: `${props.to}`, params: props.params}],
   });
 };
+
+export const replaceNavigation = props => {
+  props.navigation.replace(props.to, props.params);
+}

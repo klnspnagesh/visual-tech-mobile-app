@@ -62,6 +62,35 @@ export const getTimeSheetService = async (item) => {
 
 
 
+export const getPreviousStartedAssignment = async (workorderId,
+  assignmentId,
+  customerId,) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      Environment.middleWareUrl + `/VTSWorkOrders/GetPreviousAssignment?workorder_id=${workorderId}&assignment_id=${assignmentId}&customer_id=${customerId}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch previous started assignment');
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('Error in fetching previous started assignment:', error);
+    throw error;
+  }
+};
+
+
 export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -113,7 +142,7 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
       tx.executeSql(
         `SELECT is_started_workflow
           FROM time_sheet
-          WHERE reference_id = ? AND assignment_id = ? AND work_order_id = ?`,
+          WHERE reference_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
         [woWfId, assignmentId, work_order_id],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -133,33 +162,6 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
 };
 
 
-export const getStartedWorkflowsByWorkOrderId = async (work_order_id) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `
-        SELECT reference_id
-        FROM time_sheet
-        WHERE work_order_id = ?
-          AND is_started_workflow = 1
-        `,
-        [work_order_id],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            const referenceId = results.rows.item(0).reference_id;
-            resolve(referenceId);
-          } else {
-            resolve(null); // No active workflow found
-          }
-        },
-        (_, error) => {
-          reject(error);
-          return false;
-        }
-      );
-    });
-  });
-};
 
 
 export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus, assignmentId) => {
