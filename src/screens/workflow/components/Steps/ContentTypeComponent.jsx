@@ -17,12 +17,14 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import StepNameIconsHeader from './StepNameIconsHeader'
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 
 const ContentTypeComponent = ({ item, sono, route, navigation,
 }) => {
 
     const updateStep = useWorkflowDataStore(state => state.updateStep);
+     const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
     const [errorModal, setErrorModal] = useState({
         visible: false,
         message: []
@@ -92,7 +94,8 @@ const ContentTypeComponent = ({ item, sono, route, navigation,
             iconSize={30}
             handleCheckbox={handleCheckbox}
         />
-
+{!expanded && 
+<View>
         <StepInstruction item={item} />
 
 
@@ -111,6 +114,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation,
             completeStepLevel={completeStepLevel}
             item={item}
         />
+        </View>}
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

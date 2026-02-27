@@ -12,6 +12,7 @@ import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 const RenderNoteIconButton = ({ item }) => {
   const { iconSize } = useFontSize();
   const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
+  const toggleStep = useWorkflowUIStore(state => state.toggleStep);
   // ✅ Memoize derived values so they only recompute when `item` changes
   const { hasNotes, isRequired, Icon, iconStyle, iconSizeValue } = useMemo(() => {
     const choiceId = item?.choice_result;
@@ -51,7 +52,9 @@ const RenderNoteIconButton = ({ item }) => {
 
   // ✅ Stable handler
   const handleNote = useCallback(() => {
+   
     openAttachNoteModal("note", item.workorder_step_id);
+     toggleStep(item.workorder_step_id);
   }, [item.workorder_step_id]);
 
   return (

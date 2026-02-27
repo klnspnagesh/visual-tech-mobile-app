@@ -18,11 +18,13 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const CompleteFormComponent = ({ item, route, sono,
     navigation, assignmentId
 }) => {
     const { fontSize } = useFontSize();
+     const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
     item = {
         ...item,
         attachment_list: item?.attachment_list?.length > 0
@@ -107,6 +109,8 @@ const CompleteFormComponent = ({ item, route, sono,
                 iconSize={30}
                 handleCheckbox={handleCheckbox}
             />
+            {!expanded && 
+            <View>
             <StepInstruction item={item} />
 
             <View>
@@ -141,6 +145,7 @@ const CompleteFormComponent = ({ item, route, sono,
             completeStepLevel={completeStepLevel}
             item={item}
         />
+        </View>}
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

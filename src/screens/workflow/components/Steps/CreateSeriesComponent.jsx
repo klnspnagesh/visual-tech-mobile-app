@@ -21,6 +21,7 @@ import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
@@ -39,6 +40,7 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
     });
   const loadSeriesChildren = useWorkflowAsyncStore(state => state.loadSeriesChildren);
   const updateStep = useWorkflowDataStore.getState().updateStep;
+ const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
   const checkIfAllChildCompleteDone = async (step) => {
     try {
@@ -214,7 +216,8 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
           iconSize={30}
           handleCheckbox={handleCheckbox}
         />
-
+ {!expanded && 
+                  <View>
         <StepInstruction item={item} />
 
         <RenderNoteComponent
@@ -231,7 +234,7 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
           completeStepLevel={completeStepLevel}
           item={item}
         />
-
+</View>}
       </View>
 
       {errorModal.visible && (

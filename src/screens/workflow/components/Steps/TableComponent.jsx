@@ -9,9 +9,11 @@ import RenderAttachmentIconButton from './RenderAttachmentIconButton'
 import RenderNoteIconButton from './RenderNoteIconButton'
 import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStepLevel }) => {
-      const { fontSize, iconSize } = useFontSize()
+      const { fontSize, iconSize } = useFontSize();
+      const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   return (
                <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
                 <View style={WorkFlowStyles.mainItemView}>
@@ -45,7 +47,8 @@ const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStep
                     </View>
                   </View>
                 </View>
-  
+   {!expanded && 
+              <View>
             
                 <StepInstruction item={item}/>
   
@@ -68,6 +71,7 @@ const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStep
       />
             
                 <RenderNotesSection/>
+                </View>}
               </View>
             )
 }
