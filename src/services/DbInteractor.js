@@ -103,7 +103,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
       await UpdateTransactionInUUID(data, transID, clientId);
-      await createandUpdateWoFn(data?.workOrderResponse?.data);
+      await updateWorkOrderDb(data?.workOrderResponse?.data, data?.workOrderResponse?.data?.work_order_id);
+      await updateAssignments(
+        data?.workOrderResponse?.data?.assignmentData,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
       break;
 
     case transactionType.TYPE_ADD_EQUIPMENT:

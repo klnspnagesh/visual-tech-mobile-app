@@ -39,7 +39,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
-import {MathTruncHandler} from '../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 
 export const addEquipmentFun = async (
   technician,
@@ -80,7 +80,7 @@ export const addEquipmentFun = async (
 
     const requestUrl = `${
       Environment.ninePackUrl
-    }/equipment/trans/add/${technician}/${MathTruncHandler(
+    }/equipment/trans/add/${technician}/${MathTruncStringHandler(
       workorder,
     )}/${workOrderWorkflowid}`;
 

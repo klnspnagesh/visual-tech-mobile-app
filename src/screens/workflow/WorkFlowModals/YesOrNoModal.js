@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
   actionButton: {
-    width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH*0.08: WINDOWWIDTH*0.12 : WINDOWWIDTH*0.2,
+    width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH*0.10: WINDOWWIDTH*0.12 : WINDOWWIDTH*0.2,
     alignSelf:'flex-end',
     justifyContent:JustifyContentProps.CONTENTCENTER,
     alignItems:alignProps.ITEMSCENTER,
