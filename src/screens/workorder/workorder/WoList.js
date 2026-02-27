@@ -417,7 +417,7 @@ const [showDots, setShowDots] = React.useState(false);
           const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
           if (previousStartedAssignment?.data?.is_started) {
             setLunchUpdate(true);
-            setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+            setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
             return;
           }
           SubNavigation({
@@ -470,7 +470,7 @@ const [showDots, setShowDots] = React.useState(false);
                       const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
                       if (previousStartedAssignment?.data?.is_started) {
                         setLunchUpdate(true);
-                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
                         return;
                       }
                       setMemoryBoardPreview(!MemoryBoardPreview);
@@ -604,7 +604,7 @@ const [showDots, setShowDots] = React.useState(false);
                       const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
                       if (previousStartedAssignment?.data?.is_started) {
                         setLunchUpdate(true);
-                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
                         return;
                       }
                       setCustomerModalVisible(true, item);
@@ -672,7 +672,7 @@ const [showDots, setShowDots] = React.useState(false);
                       const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
                       if (previousStartedAssignment?.data?.is_started) {
                         setLunchUpdate(true);
-                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id}  || {});
                         return;
                       }
                       SubNavigation({
@@ -744,7 +744,7 @@ const [showDots, setShowDots] = React.useState(false);
                       const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
                       if (previousStartedAssignment?.data?.is_started) {
                         setLunchUpdate(true);
-                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
                         return;
                       }
                       SubNavigation({
@@ -792,7 +792,7 @@ const [showDots, setShowDots] = React.useState(false);
                       const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
                       if (previousStartedAssignment?.data?.is_started) {
                         setLunchUpdate(true);
-                        setPrevAssignment(previousStartedAssignment?.data?.assignments || {});
+                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
                         return;
                       }
                       SubNavigation({

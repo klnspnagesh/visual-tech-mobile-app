@@ -56,10 +56,10 @@ To start Lunch, you must first suspend the task or mark it as Done.
 Please choose an action to continue.
 
 Choosing either action will automatically start your lunch break.`
-                : `You have an assignment in this Work Order - ${isPrevAssignment?.assignment_id}
-that is currently in progress.
+                : `You have an assignment in this Work Order - ${isPrevAssignment?.assignment_id} that is currently in progress.
 
-To continue with this Work Order - ${isPrevAssignment?.work_order_id},
+To continue with this Work Order - ${isPrevAssignment?.currentWoId},
+
 please complete the assignment that is already in progress.`}
             </Text>
           </View>
