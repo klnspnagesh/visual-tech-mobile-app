@@ -175,7 +175,7 @@ const AddEquipmentCard = ({
 
       await createWorkflowEquipFun(
         setWorkOrderList,
-        Number(woWfId),
+        MathTruncStringHandler(woWfId),
         item,
         sono,
         assignmentId

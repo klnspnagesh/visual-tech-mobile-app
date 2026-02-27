@@ -383,33 +383,37 @@ export const updateWoWfEquipment = async inputObj => {
       transId[0].transaction_id, // Client-TransactionId
       uuidNo,
     );
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.PUT,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(inputObj),
-      )
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson?.success === true) {
-          await UpdateTransactionFun(
-            isConnected ? true : false,
-            0, // zero
-            uuidNo, // Client-TransactionId
-            resJson ? JSON.stringify(resJson) : null,
-          );
-        }
-        return resJson;
+    if (isConnected) {
+      const res = await RNFetchBlob.config({
+        trusty: true,
       })
-      .catch(_err => {});
-    return res;
+        .fetch(
+          APIMETHODS.PUT,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+          JSON.stringify(inputObj),
+        )
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson?.success === true) {
+            await UpdateTransactionFun(
+              isConnected ? true : false,
+              0, // zero
+              uuidNo, // Client-TransactionId
+              resJson ? JSON.stringify(resJson) : null,
+            );
+          }
+          return resJson;
+        })
+        .catch(_err => { });
+      return res;
+    } else {
+      return {};
+    }
   } catch (error) {}
 };
 
@@ -584,12 +588,12 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
   } catch (error) {}
 };
 
-export const getEqptManualsAsync = async (manufacturecode, modalnumber) => {
+export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg, manualPageNo) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
-        `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}`,
+        `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}&alt_mfg=${alt_mfg}&pageNo=${manualPageNo}&size=${5}`,
       {
         method: APIMETHODS.GET,
         headers: {

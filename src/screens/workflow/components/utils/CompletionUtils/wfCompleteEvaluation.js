@@ -1,4 +1,6 @@
 import useIsConnected from "../../../../../components/atoms/useIsConnected";
+import { MathTruncStringHandler } from "../../../../../components/MathTruncHandler";
+import { generateUuiduuidv4 } from "../../../../../services/Uuid";
 import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService";
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
@@ -17,8 +19,8 @@ export const processWorkflowCompletion = async ({
   sono,
   assignmentId
 }) => {
-  const workflowId = Number(specificStep.work_order_workflow_id);
-  const stepId = Number(specificStep.workorder_step_id);
+  const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
+  const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
 
   if (assignmentId) {
       handleTimerClickEvent({workflowId, sono, assignmentId});
@@ -136,13 +138,8 @@ if (isIncomplete(specificStep.step_complete)) {
 
 
 export const completeworkflowLevel = async (WoWfId, type) => {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   updateWorkflow(WoWfId, { workflow_complete: type });
-
-  if (isConnected) {
-    workflowCompelteUpdate(WoWfId, type);
-    await workflowCmpltStatus(WoWfId, type);
-  } else {
-    await workflowCmpltStatus(WoWfId, type);
-  }
+  const uuidNo = await generateUuiduuidv4();
+  workflowCompelteUpdate(WoWfId, type, uuidNo);
+  await workflowCmpltStatus(WoWfId, type);
 };
