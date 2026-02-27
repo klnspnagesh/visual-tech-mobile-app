@@ -75,7 +75,6 @@ import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
-import { getPreviousStartedAssignment } from '../../../services/StatusChangeService';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import LunchUpdateModal from '../../workflow/WorkFlowModals/LunchUpdateModal';
 
@@ -413,13 +412,7 @@ const [showDots, setShowDots] = React.useState(false);
         testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
-        onPress={async () => {
-          const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
-          if (previousStartedAssignment?.data?.is_started) {
-            setLunchUpdate(true);
-            setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
-            return;
-          }
+        onPress={() => {
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
             params: {
@@ -466,13 +459,7 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                     hitSlop={Workorderstyles.hitSlopAvatar}
                     testID='woMBoard'
-                    onPress={async () => {
-                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
-                      if (previousStartedAssignment?.data?.is_started) {
-                        setLunchUpdate(true);
-                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
-                        return;
-                      }
+                    onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
                     }}
@@ -600,13 +587,7 @@ const [showDots, setShowDots] = React.useState(false);
                 ((Object.keys(item?.contact || {})?.length || item?.primaryContact?.length) ? (
                   <Pressable
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                    onPress={async () => {
-                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
-                      if (previousStartedAssignment?.data?.is_started) {
-                        setLunchUpdate(true);
-                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
-                        return;
-                      }
+                    onPress={() => {
                       setCustomerModalVisible(true, item);
                     }}>
                     <View style={Workorderstyles.personIconFigma(iconSize)}>
@@ -669,12 +650,6 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                    hitSlop={{top: 0, bottom: 10, left: 10, right: 0}}
                     onPress={async () => {
-                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
-                      if (previousStartedAssignment?.data?.is_started) {
-                        setLunchUpdate(true);
-                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id}  || {});
-                        return;
-                      }
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
                         params: {
@@ -741,12 +716,6 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
                     onPress={async () => {
-                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
-                      if (previousStartedAssignment?.data?.is_started) {
-                        setLunchUpdate(true);
-                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
-                        return;
-                      }
                       SubNavigation({
                         to: EQUIPMENT,
                         params: {
@@ -789,12 +758,6 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
                     onPress={async () => {
-                      const previousStartedAssignment = await getPreviousStartedAssignment(item?.id, assignId, CustNo);
-                      if (previousStartedAssignment?.data?.is_started) {
-                        setLunchUpdate(true);
-                        setPrevAssignment({...previousStartedAssignment?.data?.assignments, currentWoId : item?.id} || {});
-                        return;
-                      }
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
                         params: {
