@@ -47,7 +47,7 @@ import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import { LoginValidation } from './ValidateLogin';
 import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import { getAllTagMaintanceData, getEquipmentTypesAndPreferences, localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
+import { getAllTagMaintanceData, getEquipmentTypesAndPreferences, getMaintenanceData, localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
 import { useFontSize } from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
@@ -181,10 +181,11 @@ const Login = ({ navigation, EsLintIssues }) => {
        insertWorkFlowlistFn();
        localdbStepSummary();
 
-      const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
+      // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
+      const equipAndManufacture = await getMaintenanceData();
       const equipTypes = await getEquipmentTypesAndPreferences();
       equipmentAssignArr(equipTypes?.objects);
-      manufactureAssignArr(equipAndManufacture.data[1]?.objects);
+      manufactureAssignArr(equipAndManufacture?.data[0]?.objects);
       InteractionManager.runAfterInteractions(()=>{
         // localdbMultiplePdfs(1);
         localdbMultiplePdfs(2);

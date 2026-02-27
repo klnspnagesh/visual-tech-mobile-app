@@ -481,7 +481,7 @@ const [showDots, setShowDots] = React.useState(false);
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,
                     }}
-                    text={item?.status?.toUpperCase() == Strings.LUNCH ? 'OPEN' : item?.status}
+                    text={item?.status}
                   />
                 </View>
               </View>

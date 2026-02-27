@@ -50,6 +50,7 @@ import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
+import { useAuthStore } from '../../store/globalStore';
 
 const Header = ({
   IconWidth,
@@ -74,7 +75,7 @@ const Header = ({
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const {iconStatus, handleIconStatusHide} = UseAppContext();
+  const {iconStatus, handleIconStatusHide, subscribedPackages} = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -87,6 +88,7 @@ const Header = ({
   const [techAvatar, setTechAvatar] = useState('');
   const getIsWriting = useSyncLoader();
   const [isFilterLoading, setIsFilterLoading] = useState(false);
+  const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)
 
   useEffect(() => {
     if (isFocused){
@@ -141,33 +143,33 @@ const Header = ({
     });
   };
 
-  useEffect(() => {
-  if (IsConnected === null) return; 
-  if (!IsConnected) {
-    setWasOffline(true);
-    return;
-  }
-  if (wasOffline) {
-    const syncAndStop = async () => {
-      setIsSyncing(true);
+  // useEffect(() => {
+  // if (IsConnected === null) return; 
+  // if (!IsConnected) {
+  //   setWasOffline(true);
+  //   return;
+  // }
+  // if (wasOffline) {
+  //   const syncAndStop = async () => {
+  //     setIsSyncing(true);
 
-      const data = await getTransactions(setIsLoader);
-      setTransData(data);
+  //     const data = await getTransactions(setIsLoader);
+  //     setTransData(data);
 
-      if (data.length > 0) {
-        setSyncData(true);
-      }
+  //     if (data.length > 0) {
+  //       setSyncData(true);
+  //     }
 
-      // Delay to allow ActivityIndicator to render
-      setTimeout(() => {
-        setIsSyncing(false);
-        setWasOffline(false);
-      }, 4000); // 1 second delay
-    };
+  //     // Delay to allow ActivityIndicator to render
+  //     setTimeout(() => {
+  //       setIsSyncing(false);
+  //       setWasOffline(false);
+  //     }, 4000); // 1 second delay
+  //   };
 
-    syncAndStop();
-  }
-  }, [IsConnected, isFocused, isLoader, syncData]);
+  //   syncAndStop();
+  // }
+  // }, [IsConnected, isFocused, isLoader, syncData]);
  
 
   useEffect(() => {
@@ -271,21 +273,24 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-         {woListLenth && <View style={styles.addWoImg}>
-      
-          <Pressable disabled={isFilterLoading}
-            style={{ opacity: isFilterLoading ? 0.6 : 1 }}
-            onPress={filterAssaignmentHandler}>
-            {isFilterLoading ? (
-              <ActivityIndicator size={SMALL} color={Colors.blue7} />
-            ) : filterOpen ? (
-              <AllWoIcon width={26} height={26} />
-            ) : (
-              <OpenWoIcon width={22} height={22} />
-            )}
-          </Pressable>
+        {subscribedPackages?.hasVisualTechLabor && (
+          <View style={styles.addWoImg}>
+            <Pressable
+              disabled={isFilterLoading}
+              onPress={filterAssaignmentHandler}
+              style={{ opacity: isFilterLoading ? 0.6 : 1 }}
+            >
+              {isFilterLoading ? (
+                <ActivityIndicator size={SMALL} color={Colors.blue7} />
+              ) : filterOpen ? (
+                <AllWoIcon width={26} height={26} />
+              ) : (
+                <OpenWoIcon width={22} height={22} />
+              )}
+            </Pressable>
+          </View>
+        )}
 
-            </View>}
         {createWOEnable === true && (
           <Pressable 
           // hitSlop={styles.hitSlopAvatar}
@@ -397,20 +402,25 @@ const closeSyncErrorModal = () => {
                   />
                 )}
               </Pressable>
-              {!IsConnected &&
-                <Pressable
+              {!IsConnected ?
+                (<Pressable
                onPress={handleOpenDataSyncModal}
                 >
-                    {!IsConnected && <CommonSyncIcon
+                    <CommonSyncIcon
                       SyncErrorMsgModal={handleSyncPress}
-                    />}   
+                    />  
                 </Pressable>
+                  ) : (isOfflineSyncing || getIsWriting) && (
+                    <View style={{marginLeft: 2}}>
+                      <ActivityIndicator size={SMALL} />
+                    </View>
+                  )
               }
-              {(isSyncing || getIsWriting) && (
+              {/* {(isOfflineSyncing || getIsWriting) && (
   <View>
     <ActivityIndicator size={SMALL} />
   </View>
-)}
+)} */}
             </View>
           )}
         </View>

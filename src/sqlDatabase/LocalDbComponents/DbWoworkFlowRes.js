@@ -116,7 +116,7 @@ export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, st
             MathTruncStringHandler(sono),
             MathTruncStringHandler(work_order_workflow_id),
             Number(loggedInSponsor),
-            Number(stepId),
+            MathTruncStringHandler(stepId),
           ],
           async (_tx, RES) => {
             const row = RES.rows.length ? RES.rows.item(0) : null;

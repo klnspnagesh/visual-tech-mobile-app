@@ -111,8 +111,8 @@ const NotesItem = ({
         typeof item.userDetails === 'string'
           ? JSON.parse(item.userDetails)
           : item.userDetails;
- 
-      setTechAvatar(details?.fullname ?? '');
+      const name = details?.full_name || details?.fullname || `${details?.first_name} ${details?.last_name}`
+      setTechAvatar(name ?? '');
     } catch (e) {
       setTechAvatar('');
     }

@@ -204,10 +204,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
     try {
       const uuidNo = await generateUuiduuidv4();
-      if (
-        (item.automation_work_flow_ids &&
+      if (isConnected &&
+        ((item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0) ||
-        getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
+        getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0)
       ) {
         const choiceId = obj.choice_id
         await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '' });

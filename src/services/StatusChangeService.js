@@ -22,38 +22,14 @@ export const statusChangeApi = async inpObj => {
       },
     );
 
-    // Read raw response
-    const rawText = await response.text();
-
-    // Handle no-content responses
-    if (!rawText || !rawText.trim()) {
-      return {
-        success: false,
-        message: 'Empty response from server',
-      };
-    }
-
-    // Handle HTTP errors
     if (!response.ok) {
-      return {
-        success: false,
-        message: rawText,
-      };
+      throw new Error('Failed to update status');
     }
-    // Safe JSON parsing
-    try {
-      return JSON.parse(rawText);
-    } catch (parseError) {
-      return {
-        success: false,
-        message: 'Invalid server response',
-      };
-    }
+    const resJson = await response.json();
+    return resJson;
   } catch (error) {
-    return {
-      success: false,
-      message: 'Network or unexpected error',
-    };
+    console.error('Error in status change API:', error);
+    throw error;
   }
 };
 
@@ -193,14 +169,14 @@ export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assi
         `UPDATE work_order 
          SET status = ? 
          WHERE work_order_id = ?`,
-        [woStatus, workOrderId]
+        [woStatus, Number(workOrderId)]
       );
 
       tx.executeSql(
         `UPDATE assignment 
          SET status = ? 
          WHERE work_order_id = ? and assignment_id = ?`,
-        [assignStatus, workOrderId, assignmentId]
+        [assignStatus, Number(workOrderId), Number(assignmentId)]
       );
     },
     (error) => {
@@ -235,12 +211,12 @@ export const fetchIsStartedbyRefId = async(sono, assignmentId) => {
     });
 };
 
-export const fetchAssignmentStatusFromdb = async(sono) => {
+export const fetchAssignmentStatusFromdb = async(sono, assignmentId) => {
     return new Promise((resolve, reject) => {
         db.transaction((tx) => {
             tx.executeSql(
-                `SELECT status FROM assignment WHERE work_order_id = ?`,
-                [sono],
+                `SELECT status FROM assignment WHERE work_order_id = ? AND assignment_id = ?`,
+                [sono, assignmentId],
                 (_, results) => {
                     if (results.rows.length > 0) {
                         const dbStatus = results.rows.item(0)?.status;

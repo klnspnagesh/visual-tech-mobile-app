@@ -3,6 +3,8 @@ import { create } from 'zustand';
 export const useAuthStore = create((set) => ({
   token: null,
   setToken: (token) => set({ token }),
+  isOfflineSyncing: false,
+  setIsOfflineSyncing: (value) => set({ isOfflineSyncing: value }),
   preferences: {
     work_order: [],
     equipment: [],
@@ -36,3 +38,7 @@ export const setToken = (newToken) => {
 export const setPrefrences = (payload) => {
   useAuthStore.getState().setPrefrences(payload);
 };
+
+export const setIsOfflineSyncing = (payload) => {
+  useAuthStore.getState().setIsOfflineSyncing(payload)
+}
