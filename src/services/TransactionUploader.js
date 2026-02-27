@@ -686,7 +686,7 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_ATTACHMENT
         : transactionType?.TYPE_EDIT_ATTACHMENT;
 
-  } else if (transaction.table_name === tableName?.step_complete) {
+  } else if (transaction.table_name === tableName?.step_complete || transaction.table_name === tableName?.workflow_complete) {
 
     bodyData = jsonData;
 

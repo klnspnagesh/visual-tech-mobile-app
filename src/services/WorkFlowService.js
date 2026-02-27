@@ -1653,12 +1653,12 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`;
     const updateStepobj = {
-      woWorkflowid: MathTruncHandler(woWorkflowid),
+      woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
     };
 
     await insertTransactionFun(
-      'step complete',
+      'workflow_complete',
       'Add',
       woWorkflowid, // Zero
       false,

@@ -959,6 +959,7 @@ export const tableName = {
   work_order_workflow_steps: 'work_order_workflow_steps',
   attachment: 'attachment',
   step_complete: 'step complete',
+  workflow_complete: 'workflow_complete',
   memory_board_note: 'Memory Board Note',
   note_delete: 'Notes Delete',
   workorder_workflow_Delete: 'workorder_workflow Delete',
