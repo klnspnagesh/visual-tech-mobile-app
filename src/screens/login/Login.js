@@ -87,7 +87,6 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [errTxt, seterrTxt] =useState('');
   const [isLoading, setIsLoading] =useState(false);
   const [signInLoad, setSignInLoad] = useState(false);
-  const [internetConnection, setinternetConnection] =useState(false);
   const [isChecked, setIsChecked] =useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
@@ -103,7 +102,6 @@ const Login = ({ navigation, EsLintIssues }) => {
     storedCompanyId;
 
   useEffect(() => {
-    fetchNetInfo();  
     getUserId();
     createQueryTables();
     AsyncStorage.getItem('APP_MODE').then(mode => {
@@ -148,10 +146,6 @@ const Login = ({ navigation, EsLintIssues }) => {
     });
   };
 
-  const fetchNetInfo = async () => {
-    const source = await NetInfo.fetch();
-    setinternetConnection(source.isConnected);
-  };
 
   const UserData = async () => {
     try {
@@ -320,16 +314,17 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
       setSignInLoad(true);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
       const uuidNo = await generateUuiduuidv4();
+      const { isConnected }  = await NetInfo.fetch();
       const res = await LoginValidation(
-        internetConnection ? username : storedUser,
-        internetConnection ? password : storedPswd,
+        isConnected ? username : storedUser,
+        isConnected ? password : storedPswd,
         0,
         uuidNo,
         traningCheck
       );
       handleSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
-      if (internetConnection) {
+      if (isConnected) {
         await onlineLoginHandler(res);
       } else {
         offlinePinLoginHandler(res);

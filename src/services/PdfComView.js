@@ -170,7 +170,8 @@ const PdfComView = ({route, navigation}) => {
         const stepsList = errorSteps
           .map((field, index) => `${index + 1}. ${field?.fieldName} : ${field?.fieldValue}`)
           .join('\n');
-
+          
+        setMessageModalVisible(true);
         setShowMessage(
           <Text>
             <Text style={{ color: Colors.red }}>
@@ -181,11 +182,10 @@ const PdfComView = ({route, navigation}) => {
           </Text>,
         );
 
-        setMessageModalVisible(true);
 
         return {
           success: false,
-          reason: `multiple checkbox selections happened at: "${errorSteps.join(
+          reason: `There should be only numeric values for the following step(s): "${errorSteps.join(
             ', ',
           )}"`,
         };
