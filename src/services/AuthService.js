@@ -32,13 +32,15 @@ import Strings from '../utils/Strings';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
-import Environment from '../config/Environment';
+import Environment, { jiraURL } from '../config/Environment';
 import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { setToken } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
+import { useEffect } from 'react';
+import { VERSION } from '@env';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -231,11 +233,13 @@ export const reportBugApi = async (payload) => {
         summary: payload.summary,
         description: payload.description,
         mode: "MOBILE",
-        sponsor_id: String(sponsor_id),
-        device_id: String(device_id),
-        user_id : String(user_id),
-        page: 'Work Order',
         attachments: payload.attachments,
+        sponsor_id: String(sponsor_id),
+        user_id : String(user_id),
+        device_id: String(device_id),
+        page: 'Work Order',
+        version: VERSION,
+        link_url: jiraURL.urlMethod,
       }),
     });
     if (!response.ok) {
@@ -243,6 +247,7 @@ export const reportBugApi = async (payload) => {
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
+    console.log(jsonResponse,'jsonResponsejsonResponse')
     return jsonResponse;
   } catch (error) {
     throw error;

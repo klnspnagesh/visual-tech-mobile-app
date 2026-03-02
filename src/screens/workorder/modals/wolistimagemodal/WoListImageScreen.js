@@ -385,6 +385,7 @@ const Footer = useMemo(() => (
           onDelete={() => HandleAttachmentDeleteModal(activeAttachment,false)}
           workOrderAttachments={attachments?.length}
           onDownload={attachmentDownload}
+           screenName={screenName}
         />
 
         {!isLandscape && (

@@ -13,7 +13,7 @@ import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION } from '../.
 
 
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments}) => (
+  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments,screenName}) => (
     <View style={styles.headerContainer}>
       {/* LEFT */}
       <View style={styles.left}>
@@ -29,12 +29,16 @@ export const RenderModalHeaderFooter = React.memo(
 
       {/* RIGHT */}
       <View style={styles.right}>
-        <Pressable style={styles.iconPadding} onPress={onDelete}>
-          <DeleteIcon width={20} height={20} />
-        </Pressable>
-        <Pressable style={styles.iconPadding} onPress={onDownload}>
-          <DownloadIcon width={20} height={20} />
-        </Pressable>
+        {screenName !== 'ReportBugPreview' && (
+          <>
+            <Pressable style={styles.iconPadding} onPress={onDelete}>
+              <DeleteIcon width={20} height={20} />
+            </Pressable>
+            <Pressable style={styles.iconPadding} onPress={onDownload}>
+              <DownloadIcon width={20} height={20} />
+            </Pressable>
+          </>
+        )}
         <Pressable style={styles.iconPadding} onPress={onClose}>
           <CloseRoundIcon width={20} height={20} />
         </Pressable>
@@ -88,13 +92,11 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
     }
   };
 
-  return (
+return (
+  screenName !== 'ReportBugPreview' && (
     <View style={styles.footer}>
-      
-
-      <Pressable style={styles.footerItem} 
-      // onPress={() => handleNavigation(referenceTypeObj)}
-      >
+      <Pressable style={styles.footerItem}>
+        {/* // onPress={() => handleNavigation(referenceTypeObj)}> */}
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.footerText}>
             {referenceTypeLabels[activeObject?.reference_type]}
@@ -116,6 +118,7 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
       </View>
     </View>
   )
+);
 });
 
 
