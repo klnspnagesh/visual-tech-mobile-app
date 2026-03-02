@@ -63,9 +63,11 @@ import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 const Workorder = ({navigation, route}) => {
   // const { resetState, setShowHideFields} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-    const workOrderByIds = useWorkOrderListStore(
-      (state) => state.workOrderByIds
+    const allWoAssignAndWoIds = useWorkOrderListStore(
+      (state) => state.allWoAssignAndWoIds
     );
+  const resetAllWorkOrdersFromStore = useWorkOrderListStore(
+    (state) => state.resetAllWorkOrdersFromStore )
   // const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
   const [selectedStatus, setSelectedStatus] = useState([]);
 
@@ -86,6 +88,9 @@ const Workorder = ({navigation, route}) => {
   useEffect(() => {
     // resetState();
     filterWorkOrdersByDateRange();
+    return () => {      // resetState();
+      resetAllWorkOrdersFromStore();
+    }
   }, []);
 
 
@@ -376,7 +381,7 @@ const searchFilterFunction = (text = '') => {
       isFirstLoad.current = true;
 
       await Promise.all(
-        workOrderByIds?.map(async (item) => {
+        allWoAssignAndWoIds?.map(async (item) => {
           console.log(item, 'item in onRefresh map');
           const res = await getModifiedWoByDate(item?.woId);
           console.log(res, 'res in get modified wo by date');
@@ -478,7 +483,7 @@ const searchFilterFunction = (text = '') => {
         {!loading || !isFirstLoad.current ? (
           <>
             <WorkorderList
-              workOrderByIds={workOrderByIds}
+              workOrderByIds={allWoAssignAndWoIds}
               params={route.params}
               navigation={navigation}
               selectedStatus={selectedStatus}

@@ -13,6 +13,7 @@ import CustomText from '../../../../components/atoms/CustomText';
 import WoListAttachments from '../WoListAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../../utils/Values';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
 
 const WoCardStatsRow = ({
@@ -20,6 +21,7 @@ const WoCardStatsRow = ({
   assignId,
   navigation,
 }) => {
+  const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]);
   const [attachCount, setAttachCount] = useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
@@ -40,10 +42,10 @@ const WoCardStatsRow = ({
             const navParams = {
               sono: item?.id,
               interfacenumber: item?.interfacenumber,
-              custNo: item?.Customer?.id,
-              customerName: item?.Customer?.name,
-              customerDesc: item?.Customer?.description
-                ? item?.Customer?.description
+              custNo: customerData?.id,
+              customerName: customerData?.name,
+              customerDesc: customerData?.description
+                ? customerData?.description
                 : '',
               jobStatus: item?.status,
               attachment: item?.attachments,
@@ -91,20 +93,20 @@ const WoCardStatsRow = ({
               to: EQUIPMENT,
               params: {
                 woId: item?.id,
-                custId: item?.Customer.id,
+                custId: customerData?.id,
                 orderAttachments: item?.attachments,
                 sono: item?.id,
                 interfacenumber: item?.interfacenumber,
-                custNo: item?.Customer?.id,
-                customerName: item?.Customer?.name,
+                custNo: customerData?.id,
+                customerName: customerData?.name,
                 equipmentId: '',
-                customerDesc: item?.Customer?.description,
+                customerDesc: customerData?.description,
                 jobStatus: item?.status,
                 pageName: 'equipment',
                 params: {
                   route: {
                     sono: item?.id,
-                    customerName: item?.Customer?.name,
+                    customerName: customerData?.name,
                   },
                 },
               },
@@ -136,10 +138,10 @@ const WoCardStatsRow = ({
                 interfacenumber: item?.interfacenumber
                   ? item?.interfacenumber
                   : item?.interface_id,
-                custNo: item?.Customer?.id,
-                customerName: item?.Customer?.name,
-                customerDesc: item?.Customer?.description
-                  ? item?.Customer?.description
+                custNo: customerData?.id,
+                customerName: customerData?.name,
+                customerDesc: customerData?.description
+                  ? customerData?.description
                   : '',
                 jobStatus: item?.status,
                 attachment: item?.attachments,
@@ -176,7 +178,7 @@ const WoCardStatsRow = ({
       ) : (
         ''
       )}
-      <View style={{ marginTop: 4 }}>
+      {/* <View style={{ marginTop: 4 }}>
         <WoListAttachments
           attachmentList={item?.attachments}
           data={item}
@@ -186,7 +188,7 @@ const WoCardStatsRow = ({
           HandleAttachCount={HandleAttachCount}
 
         />
-      </View>
+      </View> */}
     </View>
   );
 };

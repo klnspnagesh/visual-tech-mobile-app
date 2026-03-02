@@ -15,10 +15,15 @@ import { increaseIconSize } from '../../../../utils/Values';
 import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
-const WoCardSchedule = ({ TechData, address, id, assignId, custId, contactData, openModal }) => {
-  if (!TechData || TechData.length === 0) return null;
+const WoCardSchedule = ({ address, id, assignId, openModal }) => {
   const {showHideFields} = useTabData();
+  const TechData = useWorkOrderListStore((state) => state.techniciansById[assignId]);
+  const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignId]?.contactId]);
+  const custId = useWorkOrderListStore((state) => state.assignments[assignId]?.customerId);
+  if (!TechData || TechData.length === 0) return null;
+
 
     const scheduledTime = Array.isArray(TechData)
       ? TechData[0]?.scheduled_time
@@ -27,7 +32,7 @@ const WoCardSchedule = ({ TechData, address, id, assignId, custId, contactData, 
     const scheduledDate = Array.isArray(TechData)
       ? TechData[0]?.scheduled
       : TechData?.scheduled || '';
-      console.log(showHideFields, 'showHideFields in schedule card');
+
     const contactPreference =
           showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
 

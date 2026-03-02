@@ -34,33 +34,21 @@ import WoCardStatsRow from './WoCard/WoCardStatsRow';
 
 const WoList = ({assignmentId, params, navigation, openModal}) => {
    const item = useWorkOrderListStore(
-    (state) => state.workOrderMapByAssignmentId[assignmentId],
+    (state) => state.workOrdersById[assignmentId],
     shallow
   );
-  const {fontSize, iconSize} = useFontSize();
+  const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
+  
+
   const orientation = HandleModeChange();
-  const CustNo = item?.Customer?.id;
-  const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
 
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
-  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
-  const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
-    React.useState(false);
+
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [tagsArr, setTagsArr] = React.useState(item?.tags);
-  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
-  const [selectedItem, setSelectedItem] = React.useState(null);
-  const [sharingModal, setSharingModal] = React.useState(false);
-  const [shareURL, setShareURL] = React.useState('');
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [prevAssaignment, setPrevAssignment] = useState({});
     const [tagsStartY, setTagsStartY] = React.useState(0);
-    const tagsViewRef = React.useRef(null);
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
 
@@ -126,10 +114,10 @@ const [showDots, setShowDots] = React.useState(false);
             params: {
               sono: item?.id,
               interfacenumber: item?.interfacenumber,
-              custNo: item?.Customer?.id,
-              customerName: item?.Customer?.name,
-              customerDesc: item?.Customer?.description
-                ? item?.Customer?.description
+              custNo: customerData?.id,
+              customerName: customerData?.name,
+              customerDesc: customerData?.description
+                ? customerData?.description
                 : '',
               jobStatus: item?.status,
               cookies: params?.cookies,
@@ -137,7 +125,7 @@ const [showDots, setShowDots] = React.useState(false);
               woObject: item,
               woName: item?.name || '',
               screen: Strings.DETAILS,
-              assignmentId: assignId,
+              assignmentId: assignmentId,
             },
             navigation: navigation,
           });
@@ -148,7 +136,7 @@ const [showDots, setShowDots] = React.useState(false);
             <WoCardHeader
               name={item?.name}
               sono={item?.id}
-              assignId={assignId}
+              assignId={assignmentId}
               interfaceNumber={item?.interfacenumber ? item?.interfacenumber : item?.id}
               handleExpandCollapse={handleExpandCollapse} isRecentViewExist={item?.isRecentViewExist} 
               navigation={navigation}
@@ -156,13 +144,13 @@ const [showDots, setShowDots] = React.useState(false);
             />
 
             <WoCardAddress
-              customerName={item?.Customer?.name}
+              assignId={assignmentId}
               address={item?.woAdress}
               statusData={item?.statusData}
               status={item?.status}
             />
 
-            <WoCardSchedule TechData={item?.Technician} address={item?.woAdress} id={item?.id} assignId={assignId} custId={item?.Customer?.id} contactData={item?.contact || item?.primaryContact} openModal={openModal} />
+            <WoCardSchedule address={item?.woAdress} id={item?.id} assignId={assignmentId} openModal={openModal} />
 
 
             {woViewExpanded === true && (
@@ -177,7 +165,7 @@ const [showDots, setShowDots] = React.useState(false);
                   iconStyle={Workorderstyles.iconHorizontal}
                   onLongPressTag={handlerLongClick}
                 />
-                <WoCardStatsRow item={item} assignId={assignId} navigation={navigation} />
+                <WoCardStatsRow item={item} assignId={assignmentId} navigation={navigation} />
               </View>
             )}
           </View>

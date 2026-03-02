@@ -757,14 +757,14 @@ const getDateRange = view_limit_name => {
 
 export async function fetchWoList(techcode) {
   const {
-    workOrderMapByAssignmentId,
-    addOrReplaceWorkOrdersByAssignmentId,
+    assignments,
+    addAssignmentWithDetails,
   } = useWorkOrderListStore.getState();
   try {
     const woList = await fetchWoListBasedOnTech();
     // Run all work order fetches in parallel
         const workOrdersToFetch = woList.filter(
-      (wo) => !workOrderMapByAssignmentId[wo.assignment_id]
+      (wo) => !assignments[wo.assignment_id]
     );
 
     if (!workOrdersToFetch.length) return;
@@ -793,9 +793,11 @@ export async function fetchWoList(techcode) {
     // Run selectAll functions concurrently
     await Promise.all([selectAllEquipmentTypes(), selectAllManufactureTypes()]);
 
-      addOrReplaceWorkOrdersByAssignmentId(
-      fetchedWorkOrders.filter(Boolean)
-    );
+      fetchedWorkOrders
+      .filter(Boolean)
+      .forEach((wo) => {
+        addAssignmentWithDetails(wo);
+      });
     // Filter out null work orders in case of any fetch failures
     return fetchedWorkOrders.filter(Boolean);
   } catch (error) {
@@ -805,18 +807,17 @@ export async function fetchWoList(techcode) {
 
 export async function fetchOpenWoList(techCode) {
   const {
-    workOrderMapByAssignmentId,
-    addOrReplaceWorkOrdersByAssignmentId,
+    assignments,
+    addAssignmentWithDetails,
   } = useWorkOrderListStore.getState();
 
   try {
     const woList = await fetchOpenWoListBasedOnTech();
 
-    // 🔥 Only fetch work orders not already in Zustand
+    // Only fetch work orders not already stored
     const workOrdersToFetch = woList.filter(
-      (wo) => !workOrderMapByAssignmentId[wo.assignment_id]
+      (wo) => !assignments[wo.assignment_id]
     );
-    
 
     if (!workOrdersToFetch.length) return;
 
@@ -838,11 +839,15 @@ export async function fetchOpenWoList(techCode) {
       })
     );
 
-    addOrReplaceWorkOrdersByAssignmentId(
-      fetchedWorkOrders.filter(Boolean)
-    );
+    // Insert one by one (normalized)
+    fetchedWorkOrders
+      .filter(Boolean)
+      .forEach((wo) => {
+        addAssignmentWithDetails(wo);
+      });
+
   } finally {
-    // Any cleanup if necessary
+    // cleanup if needed
   }
 }
 // Helper function to format date as MM-DD-YYYY

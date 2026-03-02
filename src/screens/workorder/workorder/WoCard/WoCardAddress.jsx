@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { use } from 'react';
 import { View, Text } from 'react-native';
 import styles from './WoCardStyles';
 import Workorderstyles from '../WorkorderStyles';
@@ -7,9 +7,10 @@ import CustomText from '../../../../components/atoms/CustomText';
 import Colors, { getContrastTextColor } from '../../../../utils/Colors';
 import { alignProps, FontsFamily, FontsValues, FontWeight, increaseFontSize, JustifyContentProps, LettersSpacing } from '../../../../utils/Values';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
-const WoCardAddress = ({ customerName, address, statusData, status }) => {
-
+const WoCardAddress = ({assignId, address, statusData, status }) => {
+  const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
   const { fontSize, iconSize } = useFontSize();
   const orientation = HandleModeChange();
   const bgColor =
