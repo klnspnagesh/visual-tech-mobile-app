@@ -15,21 +15,18 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
 import { BOTTOM_TAB_NAVIGATION, ContactDisplayFields, notesTagsTypes, ORIGINALWOMASTERFIELDS, Varaitions, WINDOWWIDTH } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
-import { mapsNavigation } from '../../../../config/Environment';
-import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
-import { deleteWoAssignment } from '../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+
 import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../../services/CustomerService';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
-const DetailContactsSection = memo(({sono, navigation, custNo}) => {
+const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) => {
     const { fontSize, iconSize } = useFontSize();
     const {
-            woDetails,
+            // woDetails,
             // contactDisplayObj,
             setcontactDisplayObj,
             additionalContacts,
@@ -43,15 +40,11 @@ const DetailContactsSection = memo(({sono, navigation, custNo}) => {
     const [editContactData, setEditContactData] = useState({});
     const [messageModalVisible, setMessageModalVisible] = useState(false);
     const [showMessage, setShowMessage] = useState('');
-    // const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
     const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
     const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-    // const additionalContacts = useWorkOrderDetailsStore(state => state.additionalContacts);
-    // const woScheduledDate = useWorkOrderDetailsStore(state => state.woScheduledDate);
-    // const woTechnicians = useWorkOrderDetailsStore(state => state.woTechnicians);
-    // const setWoTechnicians = useWorkOrderDetailsStore(state => state.setWoTechnicians);
-    // const woDetails = workOrder?.WorkOrderDetails || {};
-    const contactDisplayObj = woDetails?.contact || {};
+
+    const contactDisplayObj = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]) || {};
+
 
     const addContactHandler = () => {
         SubNavigation({

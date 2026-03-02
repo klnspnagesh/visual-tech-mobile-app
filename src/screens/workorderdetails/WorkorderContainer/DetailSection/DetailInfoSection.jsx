@@ -34,12 +34,28 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
-const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }) => {
     const { fontSize, iconSize } = useFontSize();
+    const woDetails = useWorkOrderListStore(
+        (state) => state.workOrdersById[assignmentId],
+        shallow
+      );
+      const TechData = useWorkOrderListStore((state) => state.techniciansById[assignmentId]);
+    
+    const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
+        const scheduledTime = Array.isArray(TechData)
+      ? TechData[0]?.scheduled_time
+      : TechData?.scheduled_time || '';
+  
+    const scheduledDate = Array.isArray(TechData)
+      ? TechData[0]?.scheduled
+      : TechData?.scheduled || '';
+
       const {
-        woDetails,
-        woScheduledDate,
+        // woDetails,
+        // woScheduledDate,
         selectedItem,
         setSelectedItem,
         showHideFields,
@@ -108,7 +124,6 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
 
     // const woDetails = workOrder?.WorkOrderDetails || {};
 
-    const workorderDetailsTags = woDetails?.Tags || [];
     const detailsInfo = woDetails?.woAdress
     const fullAddress = [
         detailsInfo?.street_1,
@@ -127,7 +142,7 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
         showHideFields?.some(i => i?.master_field === fieldName && i?.view);
     const isCustomerNameVisible =
         isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
-        !!woDetails?.Customer?.name;
+        !!customerData?.name;
     const isWoNameVisible =
         isFieldVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
         !!woDetails?.name;
@@ -148,10 +163,10 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
         !!woDetails?.call_type_code;
     const isScheduledVisible =
         isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
-        !!woScheduledDate?.scheduled;
+        !!scheduledDate;
     const isScheduledTimeVisible =
         isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
-        !!woScheduledDate?.scheduled_time;
+        !!scheduledTime;
     const isTechnicianVisible = isFieldVisible(
         ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
     );
@@ -175,7 +190,7 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
     }
 
     const phoneLink = () => {
-        Linking.openURL(`tel:${woDetails?.Customer?.phone}`,);
+        Linking.openURL(`tel:${customerData?.phone}`,);
     }
     const mapUrlHandler = () => {
         Linking.openURL(mapUrl)
@@ -421,11 +436,11 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
                                 </View>
                               </View>
                             )}
-                            {woDetails?.Customer?.phone && (
+                            {customerData?.phone && (
                               <View>
                                 <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                                        {woDetails?.Customer?.phone
-                                            ? `${woDetails?.Customer?.phone.replace(
+                                        {customerData?.phone
+                                            ? `${customerData?.phone.replace(
                                       /(\d{3})(\d{3})(\d{4})/,
                                       (_, areaCode, prefix, lineNumber) =>
                                         `${areaCode}-${prefix}-${lineNumber}`,
@@ -435,12 +450,10 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
                               </View>
                             )}
           
-                            {woDetails?.Customer?.email && (
+                            {customerData?.email && (
                               <View style={WoDetailsStyles.servicedateView}>
                                 <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                                        {woDetails
-                                            ? woDetails?.Customer?.email
-                                    : ''}
+                                        { customerData?.email ?? ''}
                                 </Text>
                               </View>
                             )}
@@ -528,7 +541,7 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
                             {isScheduledVisible && (
                               <View style={WoDetailsStyles.servicedateView}>
                                 <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                                  {formatViewDate(woScheduledDate?.scheduled)}
+                                  {formatViewDate(scheduledDate)}
                                 </Text>
                               </View>
                             )}
@@ -536,7 +549,7 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
                             {isScheduledTimeVisible && (
                               <View>
                                 <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                                  {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                                  {moment(scheduledTime, 'HH:mm:ss')
                                     .local()
                                     .format('h:mm A')
                                     .replace(':00', '')}
@@ -744,8 +757,8 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
                 navigation={navigation}
                 mBoardProps={{
                     sono: woDetails?.id,
-                    custNo: woDetails?.Customer?.id,
-                    customerName: woDetails?.Customer?.name,
+                    custNo: customerData?.id,
+                    customerName: customerData?.name,
                     customerDesc: woDetails?.description,
                 }}
                 setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
@@ -761,8 +774,8 @@ const DetailInfoSection = memo(({ sono, customerName, navigation }) => {
                     removeItem={removeItem}
                     mBoardProps={{
                         sono: woDetails?.id,
-                        custNo: woDetails?.Customer?.id,
-                        customerName: woDetails?.Customer?.name,
+                        custNo: customerData?.id,
+                        customerName: customerData?.name,
                     }}
                     setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
                 />

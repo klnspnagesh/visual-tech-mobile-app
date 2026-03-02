@@ -118,7 +118,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     interfacenumber,
     assignmentId
   } = route?.params;
-console.log(route, 'drhbrhrgnrh>>>>>>')
   const orientation = HandleModeChange();
   const isTablet = DeviceInfo.isTablet();
 
@@ -803,7 +802,7 @@ const isFieldVisible = fieldName =>
           }>
           <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} />
 
-          {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} />}
+          {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} />}
           <AdditionalFields
             additionalFields={additionalFields}
             setAdditionalFields={() => setAdditionalFields(!additionalFields)}
@@ -812,7 +811,7 @@ const isFieldVisible = fieldName =>
             additionalFieldsRes={additionalFieldsRes}
           />
 
-          <DetailEquipmentSection route={route} navigation={navigation} id={id} />
+          <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} />
 
           <DetailNotesSection route={route} navigation={navigation} id={id} />
           {communicationEnable === true && (

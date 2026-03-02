@@ -24,14 +24,20 @@ import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEqu
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
-const DetailEquipmentSection = memo(({ route, navigation, id }) => {
+const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
+  const woDetails = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]
+  );
+
+  const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
     const {
-      woDetails,
+      // woDetails,
       workOrderList,
       setWorkOrderList,
       statusData,
@@ -233,8 +239,8 @@ const DetailEquipmentSection = memo(({ route, navigation, id }) => {
                   }}
                   mBoardProps={{
                     sono: woDetails?.id,
-                    custNo: woDetails?.Customer?.id,
-                    customerName: woDetails?.Customer?.name,
+                    custNo: customerData?.id,
+                    customerName: customerData?.name,
                     customerDesc: woDetails?.description,
                     interfacenumber: woDetails?.interfacenumber,
                     WoData: woDetails,

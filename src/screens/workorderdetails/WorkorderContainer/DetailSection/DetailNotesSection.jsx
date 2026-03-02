@@ -27,7 +27,6 @@ const DetailNotesSection = memo(({ route, navigation, id }) => {
   const {
         serviceOrderNotes,
         setServiceOrderNotes,
-        woDetails,
         statusData,
       } = useTabData();
   const { fontSize, iconSize } = useFontSize();
