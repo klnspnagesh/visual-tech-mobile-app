@@ -57,11 +57,15 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import WoResetHost from './workorder/WoResetHost';
+import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 
 
 const Workorder = ({navigation, route}) => {
   // const { resetState, setShowHideFields} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+    const workOrderByIds = useWorkOrderListStore(
+      (state) => state.workOrderByIds
+    );
   // const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
   const [selectedStatus, setSelectedStatus] = useState([]);
 
@@ -83,14 +87,6 @@ const Workorder = ({navigation, route}) => {
     // resetState();
     filterWorkOrdersByDateRange();
   }, []);
-
-
-  // useEffect(() => {
-  //     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-  //   if (fetchFlag) {
-  //     setSocketUpdate(fetchFlag, workOrderData);
-  //   }
-  // }, [ setSocketUpdate, getFlagForSocketRender]);
 
 
     const getWorkoOrderPreferences = async () => {
@@ -353,13 +349,12 @@ const searchFilterFunction = (text = '') => {
     try {
       const network = await InternetConnectionCheck();
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const Wores = await fetchOpenWoList(techId);
-        console.log(Wores, 'WoresWores>>>>>>>')
-        const sortedArray = [...Wores.WorkOrderList].sort(
-          network ? sortByDateAndId : sortByDateOnly
-        );
-        setWorkOrderList(sortedArray);
-        setWoListforFilter(sortedArray);
+        await fetchOpenWoList(techId);
+        // const sortedArray = [...Wores.WorkOrderList].sort(
+        //   network ? sortByDateAndId : sortByDateOnly
+        // );
+        // setWorkOrderList(sortedArray);
+        // setWoListforFilter(sortedArray);
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
         }
@@ -373,64 +368,7 @@ const searchFilterFunction = (text = '') => {
   }, []);
 
 
-  const fetchMediaapi = async res => {
-    const Id = res[0].Customer.id;
-    try {
-      const Woattachments = await getRefAllMedia(Id);
-      if (!Woattachments?.attachments) {
-        return;
-      }
-
-      const updatedAttachments = await Promise.all(
-        Woattachments.attachments.map(async attachment => {
-          const originalImagesOfWo = await getMediaOriginalImg(
-            attachment?.attachment_id,
-          );
-
-          if (!originalImagesOfWo?.data) {
-            return attachment;
-          }
-
-          return {
-            ...attachment,
-            content: originalImagesOfWo.data.content || attachment.content,
-            filename: originalImagesOfWo.data.filename || attachment.file_name,
-          };
-        }),
-      );
-
-      await originalWoDownLoadAttachments(updatedAttachments);
-    } catch (bgError) {
-    }
-  };
-
-  const fetchImagesapi = async woId => {
-      try {
-        const Woattachments = await getWoThumbnails(woId);
-        const originalImagesOfWo = await getWoOriginalImages(woId);
-        let updatedAttachments;
-      
-          updatedAttachments = Woattachments?.data?.map(attachment => {
-            const originalImage = originalImagesOfWo.data.find(
-              img => img.attachment_id === attachment.attachment_id,
-            );
-            return originalImage
-              ? {
-                  ...attachment,
-                  content: originalImage.content,
-                  work_order_id: Number(woId),
-                }
-              : attachment;
-          });
-        
-        originalWoDownLoadAttachments(updatedAttachments, woId);
-      
-      } catch (bgError) {
-      }
-}
-
-
-  const onRefresh = async () => {
+ const onRefresh = async () => {
     setisRefreshing(true);
     try {
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -438,37 +376,39 @@ const searchFilterFunction = (text = '') => {
       isFirstLoad.current = true;
 
       await Promise.all(
-        workOrderList?.map(async (item) => {
-          const res = await getModifiedWoByDate(item?.id);
+        workOrderByIds?.map(async (item) => {
+          console.log(item, 'item in onRefresh map');
+          const res = await getModifiedWoByDate(item?.woId);
+          console.log(res, 'res in get modified wo by date');
           await insertOrReplaceBulkObjects(res);
           await fetchImagesapi(item?.id)
         }) || []
       );
-      await saveUserInLocalStorageAsync(1, 'DownloadCount');
       const Wores = await fetchWoList(TechId, loggedInSponsor);
-      const sortedArray = [...Wores?.WorkOrderList]?.sort((a, b) => {
-        const techA = a?.Technician[0];
-        const techB = b?.Technician[0];
-        const timeA = normalizeTime(techA.scheduled_time);
-        const timeB = normalizeTime(techB.scheduled_time);
+      // const sortedArray = [...Wores?.WorkOrderList]?.sort((a, b) => {
+      //   const techA = a?.Technician[0];
+      //   const techB = b?.Technician[0];
+      //   const timeA = normalizeTime(techA.scheduled_time);
+      //   const timeB = normalizeTime(techB.scheduled_time);
 
-        const dateA = new Date(`${techA.scheduled}T${timeA}`);
-        const dateB = new Date(`${techB.scheduled}T${timeB}`);
+      //   const dateA = new Date(`${techA.scheduled}T${timeA}`);
+      //   const dateB = new Date(`${techB.scheduled}T${timeB}`);
 
-        const dateDiff = dateA - dateB;
-        if (dateDiff !== 0) {
-          return dateDiff;
-        }
-        return Number(a?.id) - Number(b?.id);
-      });
-      setWorkOrderList(sortedArray);
-      setWoListforFilter(sortedArray);
+      //   const dateDiff = dateA - dateB;
+      //   if (dateDiff !== 0) {
+      //     return dateDiff;
+      //   }
+      //   return Number(a?.id) - Number(b?.id);
+      // });
+      // setWorkOrderList(sortedArray);
+      // setWoListforFilter(sortedArray);
     } catch (error) {
     } finally {
-      setisRefreshing(false);
-          setTimeout(()=>{
-            formattedDateHandler()
-          },5000)
+      // setisRefreshing(false);
+      //     setTimeout(()=>{
+      //       formattedDateHandler()
+      //     },5000)
+       setisRefreshing(false);
     }
   };
 
@@ -508,7 +448,7 @@ const searchFilterFunction = (text = '') => {
           workOder={true}
           // isFocused={isFocused}
           woListLenth={workOrderList?.length}
-          getAssaignmentViaOpen={getAssaignmentViaOpen}
+          // getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
         {woListforFilter?.length > 0 && (
           <View style={{marginTop: 6,marginHorizontal:12}}>
@@ -538,7 +478,7 @@ const searchFilterFunction = (text = '') => {
         {!loading || !isFirstLoad.current ? (
           <>
             <WorkorderList
-              // workorderList={workOrderList}
+              workOrderByIds={workOrderByIds}
               params={route.params}
               navigation={navigation}
               selectedStatus={selectedStatus}

@@ -936,16 +936,4 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginTop: 4,
   },
-  woBillHeadingText: (fontSize, FontsFamily) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    color: Colors.black2,
-    marginRight: 6,
-    }),
-  woBillVaule: (fontSize, FontsFamily) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.5,
-    color: Colors.black2,
-  })
 });

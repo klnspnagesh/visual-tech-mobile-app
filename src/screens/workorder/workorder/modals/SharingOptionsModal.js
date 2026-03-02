@@ -28,7 +28,7 @@ import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { ModalTestIds } from '../../../../utils/AutomationTestId';
 
-const SharingOptionsModal = ({ visible, close, url, item }) => {
+const SharingOptionsModal = ({ visible, close, url }) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const { iconSize, fontSize } = useFontSize();
@@ -116,7 +116,7 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
                 <View style={styles.buttonsView}>
                   <Pressable
                     style={styles.btnView}
-                    onPress={() => shareFun(item)}>
+                    onPress={() => shareFun(url)}>
                     <Image
                       source={require('../../../../assets/Images/Shareimg.png')}
                       style={Workorderstyles.unCollapseIconshareFigma(iconSize)}

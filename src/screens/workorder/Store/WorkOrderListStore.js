@@ -25,10 +25,19 @@ export const useWorkOrderListStore = create(
         workOrdersArray.forEach((wo) => {
           if (!wo?.assignmentId) return;
 
+          // Update map
           state.workOrderMapByAssignmentId[wo.assignmentId] = wo;
 
-          if (!state.workOrderByIds.includes(wo.assignmentId)) {
-            state.workOrderByIds.push(wo.assignmentId);
+          // Check if already exists
+          const exists = state.workOrderByIds.find(
+            (item) => item.assignmentId === wo.assignmentId
+          );
+
+          if (!exists) {
+            state.workOrderByIds.push({
+              assignmentId: wo.assignmentId,
+              woId: wo.id, // actual work order id
+            });
           }
         });
       });

@@ -15,7 +15,7 @@ import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, FlexProps, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
+import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';

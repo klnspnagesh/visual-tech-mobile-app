@@ -5,19 +5,21 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import Workorderstyles from './WorkorderStyles';
 import WoList from './WoList';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 import LunchWoList from './LunchWoList';
-import { notesTagsTypes } from '../../../utils/constants';
+import { LIBRARY, notesTagsTypes } from '../../../utils/constants';
 import { shallow, useWorkOrderListStore } from '../Store/WorkOrderListStore';
+import CustomerModal from '../modals/customermodal/CustomerModal';
+import SharingOptionsModal from './modals/SharingOptionsModal';
 
 
 const WorkorderList = ({
-  // workorderList,
+  workOrderByIds,
   params,
   navigation,
   loadMoreData,
@@ -25,17 +27,39 @@ const WorkorderList = ({
   isRefreshing,
   onRefresh,
 }) => {
-  const workOrderByIds = useWorkOrderListStore(
-    (state) => state.workOrderByIds
-  );
+  // const workOrderByIds = useWorkOrderListStore(
+  //   (state) => state.workOrderByIds
+  // );
   const {fontSize} = useFontSize();
-console.log( 'workOrderListworkOrderList>>>>>>>',  'workOrderByIdsworkOrderByIds>>>>>>>', workOrderByIds)
+
+
+
+
+  const [selectedWO, setSelectedWO] = useState(null);
+  const [modalType, setModalType] = useState(null);
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
+  const [imageindex, setImageindex] = React.useState(0);
+  
+
+
+  const openModal = useCallback((type, workOrder) => {
+    console.log(workOrder, type, 'workOrder in open modal');
+  setSelectedWO(workOrder);
+  setModalType(type);
+}, []);
+
+const closeModal = useCallback(() => {
+  setSelectedWO(null);
+  setModalType(null);
+}, []);
+
+
 
   return (
 <View style={styles.container}>
   <FlatList
     data={workOrderByIds}
-    keyExtractor={(id) => id.toString()}
+    keyExtractor={(item) => item?.assignmentId.toString()}
     initialNumToRender={5}
     onEndReached={loadMoreData}
     onEndReachedThreshold={0.1}
@@ -47,10 +71,11 @@ console.log( 'workOrderListworkOrderList>>>>>>>',  'workOrderByIdsworkOrderByIds
         ? Workorderstyles.noWoView
         : { paddingBottom: '10%' }
     }
-    renderItem={({ item: assignmentId }) => (
+    renderItem={({ item: { assignmentId } }) => (
       <WoList
         assignmentId={assignmentId}
         navigation={navigation}
+        openModal={openModal}
       />
     )}
     ListEmptyComponent={
@@ -60,6 +85,22 @@ console.log( 'workOrderListworkOrderList>>>>>>>',  'workOrderByIdsworkOrderByIds
       />
     }
   />
+
+      {modalType === "CUSTOMER" && selectedWO && (
+        <CustomerModal
+          custModalVisible={true}
+          customerItem={selectedWO}
+          closeCustomerModal={closeModal}
+        />
+      )}
+
+      {modalType === "SHARE" && selectedWO && (
+        <SharingOptionsModal
+          visible={true}
+          close={closeModal}
+          url={selectedWO}
+        />
+      )}
 </View>
   );
 };

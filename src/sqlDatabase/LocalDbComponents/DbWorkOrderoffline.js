@@ -7,10 +7,11 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
-import {notesTagsTypes} from '../../utils/constants';
+import {notesTagsTypes, ViewType} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { findByRecordeRcentViewExists } from './MemoryBoardRepository';
 
 async function fetchWorkOrders(workorder) {
   
@@ -986,7 +987,12 @@ export async function fetchDetails(
       additional_fields,
     );
     const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
-
+    const isRecentView = await findByRecordeRcentViewExists(
+            ViewType.MEMORY_BOARD, //viewType
+            woDetailsObj?.work_order_id,
+            notesTagsTypes.work_order,
+            woDetailsObj?.work_order_id,
+          );
 
     const serviceOrder = {
       id: MathTruncHandler(woDetailsObj?.work_order_id) || '',
@@ -1023,6 +1029,7 @@ export async function fetchDetails(
         },
       },
       attachments: attachmentsResponse,
+      isRecentViewExist: isRecentView,
       tags: tags?.map(tagdetail => (
         tagdetail.tag_id &&
         {

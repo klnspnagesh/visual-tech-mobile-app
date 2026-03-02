@@ -84,36 +84,11 @@ export const getWorkorderAttachments = async (
   } catch (error) {}
 };
 
-export const shareFun = async item => {
-  const User = await getUserFromStorageAsync('EmpID');
-  const Password = await getUserFromStorageAsync('pswd');
-  const Company = await getUserFromStorageAsync('companyId');
-  const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
-  const secretKeyforPin = secretKeys.secretPin;
-  const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
-  const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
+export const shareFun = async messageUrl => {
 
-  const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
-  const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
-
-  const enabledTraining =
-    enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
-
-  const assignIdValue =
-  item?.assignment_id ??
-  item?.assignId ??
-  item?.assignmentId;
-
-const woidAndAssign = encodeURIComponent(
-  `woid=${item?.id}&assign_id=${assignIdValue}`
-);
-
-  const message =
-    Environment.shareUrl +
-    `#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
-
-  Share.share({ message }).catch();
+  Share.share({ message: messageUrl }).catch();
 };
+
 
 export const addNewTag = async inpObj => {
   try {
