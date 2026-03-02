@@ -49,8 +49,8 @@ const AddEquipmentCard = ({
   route,
   setBulkSave,
   bulkSave,
+  assignmentId
 }) => {
-  const {saveFlagForTabRender} = useTabData();
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
   let orientation = HandleModeChange();
@@ -76,7 +76,7 @@ const AddEquipmentCard = ({
               item?.equipment_id,
               woWfId,
               setWorkOrderList,
-              sono,
+              sono
             );
         await deleteEquipmentByIdLocal(String(item?.equipment_id), woWfId, [woWfId], sono, route?.params?.custNo || route?.params?.custItem,);
         await getWoWfEquipmentList();
@@ -178,6 +178,7 @@ const AddEquipmentCard = ({
         MathTruncStringHandler(woWfId),
         item,
         sono,
+        assignmentId
       );
       
       updateWoWfEquipment(request_body);

@@ -35,7 +35,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 
 
-const NumericTypeComponent = ({item, route, sono , navigation,
+const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
 }) => {
   const orientation = HandleModeChange()
   const { fontSize } = useFontSize();
@@ -146,6 +146,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId
       });
 
     } catch (error) {
@@ -293,6 +294,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId
     });
   
   }, []);

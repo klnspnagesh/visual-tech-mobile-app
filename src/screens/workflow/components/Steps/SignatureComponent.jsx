@@ -21,7 +21,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 
 const SignatureComponent = ({ item,
-  route, sono, navigation
+  route, sono, navigation, assignmentId
 }) => {
   const { fontSize } = useFontSize();
 
@@ -71,6 +71,7 @@ const SignatureComponent = ({ item,
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
 
   }, []);
@@ -83,6 +84,7 @@ const SignatureComponent = ({ item,
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
 
     } catch (error) {
