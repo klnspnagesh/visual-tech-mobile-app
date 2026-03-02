@@ -199,6 +199,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
         user,
         sono,
         MathTruncHandler(work_order_workflow_id),
+        route?.params?.assignmentId
       );
     } catch (err) {
       console.log(err, 'handleSaveFun');
@@ -206,7 +207,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
   };
 
   const createEquipFun = React.useCallback(
-    async (inpObj, user, sono, work_order_workflow_id) => {
+    async (inpObj, user, sono, work_order_workflow_id, assignmentId) => {
       try {
         const response = await getDynamicPreferences(PREFERENCES.Equipment);
         const raw = response?.[0]?.equipment_preferences;
@@ -253,7 +254,8 @@ const [scrollToTop, setScrollToTop] = useState(null);
             setWorkOrderList,
             work_order_workflow_id,
             item,
-            sono
+            sono,
+            assignmentId
           );
 
           // --- Handle Duplicate Equipment Tags ---

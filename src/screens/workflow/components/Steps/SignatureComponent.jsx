@@ -22,7 +22,7 @@ import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const SignatureComponent = ({ item,
-  route, sono, navigation
+  route, sono, navigation, assignmentId
 }) => {
   const { fontSize } = useFontSize();
  const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
@@ -72,6 +72,7 @@ const SignatureComponent = ({ item,
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
 
   }, []);
@@ -84,6 +85,7 @@ const SignatureComponent = ({ item,
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
 
     } catch (error) {

@@ -30,7 +30,7 @@ import useLabourStore from "../../../../../components/TopDetailLabour/LabourStor
 import LunchUpdateModal from "../../../WorkFlowModals/LunchUpdateModal";
 import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
-import { SubNavigation } from "../../../../../navigation/SubNavigation";
+import { replaceNavigation, SubNavigation } from "../../../../../navigation/SubNavigation";
 import Strings from "../../../../../utils/Strings";
 
 
@@ -289,7 +289,7 @@ export default function WorkflowModalHost({
         lunchChangeFun?.assignment?.assignment_id,
         lunchChangeFun?.assignment
       );
-      SubNavigation({
+      replaceNavigation({
         to: TOP_TABS_NAVIGATION,
         params: {
           sono: workorder?.id,
@@ -388,12 +388,13 @@ export default function WorkflowModalHost({
           <LunchUpdateModal
             modalVisible={lunchUpdate}
             handleModal={closeLunchUpdateModal}
+            title="Break for Lunch"
             actions={[
               { key: 'SUSPEND', label: 'Suspend' },
               { key: 'DONE', label: 'Done' },
             ]}
             onSelectStatus={handleLunchStatusPush}
-            isWoLabour={false}
+            isPrevAssignment={null}
           />
         )}
       </>

@@ -86,6 +86,7 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
 
   }, []);
@@ -97,6 +98,7 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
 
     } catch (error) {

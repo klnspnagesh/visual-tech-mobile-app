@@ -72,6 +72,7 @@ const handleCheckbox = useCallback(async (item) => {
   await processWorkflowCompletion({
     specificStep,
     sono,
+    assignmentId,
   });
 
 }, []);
@@ -84,6 +85,7 @@ const handleCheckbox = useCallback(async (item) => {
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
 
     } catch (error) {

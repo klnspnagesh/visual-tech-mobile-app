@@ -14,6 +14,7 @@ import {
   FlexProps,
   JustifyContentProps,
   increaseFontSize,
+  alignProps,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {
@@ -590,39 +591,44 @@ const closeSyncErrorModal = () => {
     <>
       <View style={styles.subView}>
  
-        <Pressable style={styles.backButtonView} onPress={handleBackPress}>
-    <ArrowIcon width={26} height={26} />
-  </Pressable>
-        {!isConnected && <CommonSyncIcon
-          SyncErrorMsgModal={handleSyncPress}
-        />}   
-  {/* FIXED CENTERED TITLE */}
-  <View style={[styles.centerContainer,{width : orientation === Varaitions.LANDSCAPE
-              ? WINDOWHEIGHT * 0.9-100
-              : WINDOWWIDTH-60}]}>
-        {customerTotalData?.map((item, index) => {
-          const content = renderNameView(item);
-          const isEquipmentOrSettings =
-            title === Strings.TITLECUSTEQUIPMENTS ||
-             title === Strings.TITLECUSTSETTINGS;
- 
-          return (
-        <Pressable
-          key={index}
-          disabled={isEquipmentOrSettings}
-          style={{ alignItems: 'center', justifyContent: 'center' }}
-          onPress={() => handleItemPress(item)}>
-          {content}
-        </Pressable>
-      );
-    })}
-  </View>
+        {/* LEFT SECTION */}
+        <View style={styles.leftSection}>
+          <Pressable style={styles.backButtonView} onPress={handleBackPress}>
+            <ArrowIcon width={26} height={26} />
+          </Pressable>
+
+          {!isConnected && (
+            <CommonSyncIcon SyncErrorMsgModal={handleSyncPress} />
+          )}
+        </View>  
+
+        {/* CENTER TITLE */}
+        <View style={styles.centerContainer}>
+          {customerTotalData?.map((item, index) => {
+            const content = renderNameView(item);
+            const isEquipmentOrSettings =
+              title === Strings.TITLECUSTEQUIPMENTS ||
+              title === Strings.TITLECUSTSETTINGS;
+
+            return (
+              <Pressable
+                key={index}
+                disabled={isEquipmentOrSettings}
+                onPress={() => handleItemPress(item)}
+              >
+                {content}
+              </Pressable>
+            );
+          })}
+        </View>
+
  
         <View style={styles.iconsView}>
-    <GetHeaderAction
-    title={title}
-    routeStatus={route?.status} />
-  </View>
+          <GetHeaderAction
+            title={title}
+            routeStatus={route?.status}
+          />
+        </View>
  
 </View>
  
@@ -707,10 +713,10 @@ title2: fontSize => ({
 }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
     height: 30,
-    width:'100%',
-    alignSelf:'center'
+    width: '100%',
+    // alignSelf:'center'
   },
  
   borderLine: {
@@ -720,16 +726,14 @@ title2: fontSize => ({
     // marginVertical: 5,
   },
   backButtonView: {
-    height: 30,
-     width:30,
     alignSelf:'center',
     justifyContent:'center'
   },
-iconsView: {
-  height: 30,
-  width:30,
-  justifyContent: 'center',
-},
+  iconsView: {
+    width: '30%',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
   centerContainer: {
   height: 30,
 },
@@ -740,6 +744,20 @@ custSettingsView: {
   titleView:{
     // marginRight: 10,
   },
+  leftSection: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    width: '30%',
+  },
+  centerContainer: {
+    width: '40%',
+    left: 5,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    height: 30,
+  },
+
+  
 });
  
  

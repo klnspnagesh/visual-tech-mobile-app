@@ -23,7 +23,7 @@ import StepNameIconsHeader from './StepNameIconsHeader'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
-const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
+const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
   const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] =
     React.useState(false);
@@ -162,6 +162,7 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId,
     });
     }
   }, [])
@@ -173,6 +174,7 @@ const CreateSeriesComponent = ({ item, route, sono,navigation }) => {
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
 
     } catch (error) {

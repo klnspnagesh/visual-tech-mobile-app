@@ -36,7 +36,7 @@ import { hideKeyboardDone, showKeyboardDone } from '../../../../components/Keybo
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
-const NumericTypeComponent = ({item, route, sono , navigation,
+const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
 }) => {
   const orientation = HandleModeChange()
   const { fontSize } = useFontSize();
@@ -147,6 +147,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId
       });
 
     } catch (error) {
@@ -294,6 +295,7 @@ const NumericTypeComponent = ({item, route, sono , navigation,
     await processWorkflowCompletion({
       specificStep,
       sono,
+      assignmentId
     });
   
   }, []);

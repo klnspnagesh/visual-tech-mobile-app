@@ -22,8 +22,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
-const CheckBoxTypeComponent = ({ item, route, sono, navigation
-}) => {
+const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const updateStep = useWorkflowDataStore(state => state.updateStep);
     const [errorModal, setErrorModal] = useState({
       visible: false,
@@ -68,6 +67,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation
       await processWorkflowCompletion({
         specificStep,
         sono,
+        assignmentId,
       });
   
     }, []);

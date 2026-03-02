@@ -20,7 +20,7 @@ import StepNameIconsHeader from './StepNameIconsHeader'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 
-const ContentTypeComponent = ({ item, sono, route, navigation,
+const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId
 }) => {
 
     const updateStep = useWorkflowDataStore(state => state.updateStep);
@@ -68,6 +68,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation,
         await processWorkflowCompletion({
             specificStep,
             sono,
+            assignmentId
         });
 
     }, []);
@@ -79,6 +80,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation,
             await processWorkflowCompletion({
                 specificStep,
                 sono,
+                assignmentId
             });
 
         } catch (error) {
