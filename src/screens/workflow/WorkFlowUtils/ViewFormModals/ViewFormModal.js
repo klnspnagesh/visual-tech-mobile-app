@@ -31,8 +31,8 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
 import {Dimensions} from 'react-native';
 import {FontsFamily} from '../../../../utils/Values';
-
-
+ 
+ 
 export default function ViewFormIconButton({
   formItem = [],
   navigation,
@@ -49,42 +49,42 @@ export default function ViewFormIconButton({
   const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const screenWidth = Dimensions.get('window').width;
   const iconRef = useRef(null); // NEW → required to measure icon
-
+ 
   const iconSize = 24;
 const orientation = HandleModeChange();
 let masterFieldCache = null;
-
+ 
 const getCachedMasterFields = async () => {
   if (!masterFieldCache) {
     masterFieldCache = await getAllMasterfields();
   }
   return masterFieldCache;
 };
-
+ 
 let splitFieldCache = null;
-
+ 
 const getCachedSplitFields = async () => {
   if (splitFieldCache?.localFields && splitFieldCache?.calculationFields && splitFieldCache?.remoteFields) return splitFieldCache;
-
+ 
   const fields = await getCachedMasterFields();
-
+ 
   const localFields = [];
   const calculationFields = [];
   const remoteFields = [];
-
+ 
   for (const field of fields) {
     const type = String(field?.field_type);
     if (type === '1') localFields.push(field);
     else if (type === '3') calculationFields.push(field);
     else if (type === '2') remoteFields.push(field);
   }
-
+ 
   splitFieldCache = {
     localFields,
     calculationFields,
     remoteFields,
   };
-
+ 
   return splitFieldCache;
 };
   // -----------------------------------------------------------------
@@ -96,16 +96,16 @@ const getCachedSplitFields = async () => {
         setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
         setMessageModalVisible(true);
         return;
-      } 
+      }
       setLoading(true);
-
+ 
       const {
         workflow_step_id: stepId,
         work_order_workflow_id: woworkflowId,
         workflow_id: workFlowId,
         workorder_step_id: wostepid,
       } = item;
-
+ 
       try {
         const {
           localFields,
@@ -115,12 +115,12 @@ const getCachedSplitFields = async () => {
         const formattedCalcFields = [...new Map(
           calculationFields.map((f) => [`[${f.field_name}]`.toLowerCase(), `[${f.field_name}]`])
         ).values()].join(', ');
-
+ 
         let caliculation_data = {};
         if (isConnected) {
           caliculation_data = await getWoCaliculations(Number(interfacenumber), formattedCalcFields);
         }
-
+ 
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -135,18 +135,18 @@ const getCachedSplitFields = async () => {
           navigation,
           assignmentId
         );
-
+ 
         if (response?.success && response?.data?.[0]) {
           const pdfData = response.data[0];
           const fileName = pdfData.name;
           const filedPath = pdfData.path;
           const pdfContent = pdfData.pdf || '';
-
+ 
           const uuid = await generateUuiduuidv4();
           const hasExistingPdf = item.attachment_list?.some((att) =>
             att?.file_path?.includes(filedPath)
           );
-
+ 
           const attachmentPayload = {
             file_type: 'application/pdf',
             filename: fileName,
@@ -160,7 +160,7 @@ const getCachedSplitFields = async () => {
             isConnected,
             pdfExists: hasExistingPdf,
           };
-
+ 
           const mediaPayload = {
             thumbnail: `data:${attachmentPayload.file_type};base64,${pdfContent}`,
             'thumbnail-name': fileName,
@@ -169,10 +169,10 @@ const getCachedSplitFields = async () => {
             original_file_path: `file://${filedPath}`,
             file_type: attachmentPayload.file_type,
           };
-
+ 
           const attachResponse = await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
           const resp = attachResponse?.data?.attachment?.attachResponses;
-
+ 
           if (resp && attachResponse.success) {
             const mergedAttachment = {
               ...resp,
@@ -191,7 +191,7 @@ const getCachedSplitFields = async () => {
     },
     [interfacenumber, sono, navigation, completeStepLevel]
   );
-
+ 
   // -----------------------------------------------------------------
   // Handlers → ICON MEASURE FOR DROPDOWN POSITIONING
   // -----------------------------------------------------------------
@@ -205,14 +205,14 @@ const getCachedSplitFields = async () => {
       setVisible(true);
     });
   };
-
+ 
   const closeMenu = () => setVisible(false);
-
+ 
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
     setShowMessage('');
   }
-
+ 
   const handleItemPress = (item) => {
     onFormSubmit(item?.step);
     closeMenu();
@@ -226,7 +226,7 @@ const getCachedSplitFields = async () => {
       }, 50);
     }
   }, [orientation, visible]);
-
+ 
   if (formItem.length === 0) return null;
 
 
@@ -269,7 +269,7 @@ const getCachedSplitFields = async () => {
 
   return (
     <View style={styles.addquipment}>
-
+ 
       <Pressable
         ref={iconRef}
         onPressIn={openMenu}
@@ -284,7 +284,7 @@ const getCachedSplitFields = async () => {
           <ViewFormIconRed width={27} height={27} />
         )}
       </Pressable>
-
+ 
       {/* DROPDOWN MODAL → EXACTLY BELOW ICON */}
       {/* <Modal
         visible={visible}
@@ -324,7 +324,6 @@ const getCachedSplitFields = async () => {
         </Pressable>
       </Modal>
       {/* </Modal> */}
-
       {/* LOADING MODAL (unchanged) */}
       {loading && (
         <Modal visible={loading} transparent>
@@ -339,11 +338,11 @@ const getCachedSplitFields = async () => {
           )}
         </Modal>
       )}
-
+ 
     </View>
   );
 }
-
+ 
 // -------------------------------------------------------------------
 // STYLES
 // -------------------------------------------------------------------
@@ -356,7 +355,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   // modalOverlay: {
   //   flex: 1,
   //   backgroundColor: Colors.modalbgColor,
@@ -392,23 +390,23 @@ modalOverlay: {
     shadowRadius: 5,
     maxWidth:170
   },
-
+ 
   menuItem: {
     paddingVertical: 5,
     paddingHorizontal: 12,
   },
-
+ 
   menuTitle: {
     fontSize: 15,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: '#333',
   },
-
+ 
   divider: {
     height: 1,
     backgroundColor: '#ddd',
     marginHorizontal: 8,
   },
-
+ 
   hitSlopViewFormbtnStyle: {top: 10, bottom: 10, left: 5, right: 10 },
 });

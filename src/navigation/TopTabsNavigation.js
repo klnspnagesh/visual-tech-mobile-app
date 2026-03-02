@@ -240,6 +240,7 @@ const renderScene = useCallback(
       />
 
       <TabView
+        key={params?.assignmentId || params?.woObject?.assignmentId}
         navigationState={{ index, routes }}
         renderScene={renderScene}
         onIndexChange={setIndex}

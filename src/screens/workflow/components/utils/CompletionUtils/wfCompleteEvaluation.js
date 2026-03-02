@@ -6,6 +6,7 @@ import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponen
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { checkStepRules } from "../../../CheckStepRules";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
+import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { areAllStepsCompleted } from "../workflowStepUtils";
 import NetInfo from '@react-native-community/netinfo';
 
@@ -16,9 +17,14 @@ const updateStep = useWorkflowDataStore.getState().updateStep;
 export const processWorkflowCompletion = async ({
   specificStep,
   sono,
+  assignmentId
 }) => {
   const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
   const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
+
+  if (assignmentId) {
+      handleTimerClickEvent({workflowId, sono, assignmentId});
+  }
 
   // helper: normalize complete flag
   const isComplete = (v) => v === 1 || v === '1' || v === true;

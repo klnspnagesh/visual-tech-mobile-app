@@ -27,7 +27,7 @@ import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/Wo
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getClosestOpenAssignmentByTechnician } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
-import { SubNavigation } from "../../navigation/SubNavigation";
+import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 
 
@@ -97,6 +97,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const loadingStatus = useLabourStore(state => state.loadingStatus); 
     const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
     const setAssignmentStatus = useLabourStore(state => state.setAssignmentStatus);
+    const clearZustData = useWorkflowDataStore.getState().clearZustData;
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
   const isLunchTask = useMemo(() => {
@@ -138,7 +139,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     lunchLabourStatus,
     labourStatus?.currentLabourStatus,
   ]);
-
 
 
 
@@ -240,7 +240,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               closestOpenAssignment?.assignment_id,
               closestOpenAssignment
             );
-            SubNavigation({
+            clearZustData();
+            replaceNavigation({
               to: TOP_TABS_NAVIGATION,
               params: {
                 sono: navWoData?.id,

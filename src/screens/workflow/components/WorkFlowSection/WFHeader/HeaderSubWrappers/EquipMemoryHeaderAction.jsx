@@ -8,22 +8,16 @@ import BlueMemoryBoardIcon from '../../../../../../assets/Images/BlueMemoryBoard
 import MemoryBoardIcon from '../../../../../../assets/Images/MemoryBoard.svg';
 import ViewFormIconButton from '../../../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { WorkFlowStyles } from '../../../../WorkFlowStyles';
-import { ADDEQUIPMENT, CREATEEQUIPMENT, getRoundedHHMM, notesTagsTypes, Status } from '../../../../../../utils/constants';
+import { ADDEQUIPMENT, CREATEEQUIPMENT, Status } from '../../../../../../utils/constants';
 import { getUserFromStorageAsync } from '../../../../../../services/LocalStorage';
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
 import { increaseIconSize } from '../../../../../../utils/Values';
-import ViewFormIcon from '../../../../../../assets/Images/View_Form_Icon.svg';
-import Icon from 'react-native-vector-icons/Ionicons';
-import Colors from '../../../../../../utils/Colors';
-import { fetchAssignmentStatusFromdb, getStartedWorkflowByReferenceId, getStartedWorkflowsByWorkOrderId, setActiveWorkflow, statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../../../../services/StatusChangeService';
+import { fetchAssignmentStatusFromdb } from '../../../../../../services/StatusChangeService';
 import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
-import useWorkflowDataStore from '../../../../WorkflowStore/stores/WorkflowDataStore';
-import useWorkflowUIStore from '../../../../WorkflowStore/stores/WorkflowUIStore';
-import { generateUUID } from '../../../../../../services/uuidOperations';
-import {upsertTimeSheet } from '../../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
+import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 
 
 const EquipMemoryHeaderAction = ({
@@ -60,42 +54,8 @@ const EquipMemoryHeaderAction = ({
     
 
     const handleClick = useCallback(async (woWorkflowId) => {
-      const  roundTime= getRoundedHHMM();
-        
-        const { workflowsById, updateWorkflow } = useWorkflowDataStore.getState();
-        const setLabourStatus = useLabourStore.getState().setLabourStatus;
-        const target = String(woWorkflowId);
-
-        Object.keys(workflowsById).forEach((id) => {
-            updateWorkflow(id, (wf) => ({
-                ...wf,
-                is_started_workflow: String(id) === target ? 1 : 0,
-            }));
-        });
-        //need to call statusChangeApi with link
-
-        const apiBody = {
-            workorder_id: sono,
-            laborstatus: assignmentStatus === 'STARTED' ? 'link' : 'STARTED',
-            starttime: roundTime,
-            stoptime: null,
-            reference_id: woWorkflowId,
-            reference_type: notesTagsTypes.work_order_work_flow,
-            uuid: await generateUUID(),
-            assignmentid: assignmentId || '',
-        };
-        const changeFun = await statusChangeApi(apiBody);
-        if (changeFun?.timesheet) {
-            setLabourStatus({ currentLabourStatus: 'Started' || '' });
-            const res = await upsertTimeSheet(changeFun?.timesheet);
-        }
-         await updateStatusForWorkOrderAndAssignment(
-            sono,
-            changeFun?.workorderstatus,
-            changeFun?.assignment_status,
-            assignmentId
-        );
-    }, []);
+     handleTimerClickEvent({woWorkflowId, sono, assignmentId});
+    }, [ assignmentStatus]);
 
 
 
@@ -106,7 +66,6 @@ const EquipMemoryHeaderAction = ({
             if (mounted) setCreateEqpenable(!!val);
         });
         getAssignmentStatus()
-        getStartedWorkflowsByWorkOrderId(sono)
         return () => { mounted = false; };
     }, []);
 
@@ -131,6 +90,7 @@ const EquipMemoryHeaderAction = ({
                     workorder_step_id: 0,
                     type: 'Add',
                     pageName: 'workflows',
+                    assignmentId: assignmentId,
                     // route: workflowHeaderRouteParams?.route,
                     // from_screen: workflowHeaderRouteParams?.from_screen ? workflowHeaderRouteParams?.from_screen : '',
                 },
@@ -157,6 +117,7 @@ const EquipMemoryHeaderAction = ({
                 interfacenumber: workflowHeaderRouteParams?.interfacenumber,
                 customerDesc: workflowHeaderRouteParams?.customerDesc,
                 type: 'Add',
+                assignmentId: assignmentId,
             },
         });
     }, [navigation, workflowHeaderRouteParams])
