@@ -1581,9 +1581,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
     const isSingle = modalsResponse?.length === 1;
 
-    setEquipType(isSingle ? equipmentType : {});
+    !equipType && setEquipType(isSingle ? equipmentType : {});
 
-    if (isSingle) {
+    if (isSingle && !equipType) {
       // additional fields based on equipment type
       await setAddFieldsDynamic(equipmentType);
     }
@@ -1645,7 +1645,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         const newEquipTypeArr = backupEquipTypeArr?.filter(equipType =>
           modalsResponse?.some(m => m?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
         );
-        setEquipTypeArr(newEquipTypeArr);
+        // setEquipTypeArr(newEquipTypeArr);
         const existedEquipType = modalsResponse?.some((i) => i?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
         if (equipType?.equipment_code && existedEquipType) {
           const equipModelArr = modalsResponse?.filter((it) =>
@@ -1665,7 +1665,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 cr => cr?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase()
               )
             );
-            setEquipTypeArr(newEquipTypeArr);
+            // setEquipTypeArr(newEquipTypeArr);
             setEquipModels(combinedResponse);
             updateModelNumber(combinedResponse, equipType?.equipment_code);
             return;
@@ -1814,21 +1814,23 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
     setModelNumber(item);
     // additional fields based on equipment type
-    await setAddFieldsDynamic(item?.equip_type);
+    if(!equipType){
+      await setAddFieldsDynamic(item?.equip_type);
+    }
     if (modalsResponse?.length > 0) {
       const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
       const newEquipTypeArr = backupEquipTypeArr?.filter(
         item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
       )
-      setEquipType((modalsResponse?.length === 1 || newEquipTypeArr?.length === 1) ? equipmentType : {});
-      setEquipTypeArr(newEquipTypeArr);
+      !equipType && setEquipType((modalsResponse?.length === 1 || newEquipTypeArr?.length === 1) ? equipmentType : {});
+      // setEquipTypeArr(newEquipTypeArr);
 
       const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
       const newManfArr = backupManfacturerArr?.filter(
         item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
       )
       setManfactureID((modalsResponse?.length == 1 || newManfArr?.length === 1) ? manfCode : {});
-      setEquipNote(
+      !equipType && setEquipNote(
         (modalsResponse?.length == 1 && newEquipTypeArr?.length > 0)
           ? item?.equip_type_desc
           : ''
@@ -1844,7 +1846,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
       });
       setHighlightedFields(higlitField);
 
-      !equipmentType && setEquipTypeArr(backupEquipTypeArr);
+      // !equipmentType && setEquipTypeArr(backupEquipTypeArr);
       !manfCode && setManfArr(backupManfacturerArr);
     } else {
     }
