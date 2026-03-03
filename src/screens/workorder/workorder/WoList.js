@@ -61,7 +61,6 @@ import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment, { mapsNavigation, secretKeys } from '../../../config/Environment';
-
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../../../assets/Images/bookOutline.svg';
@@ -77,6 +76,7 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import LunchUpdateModal from '../../workflow/WorkFlowModals/LunchUpdateModal';
+import { useAuthStore } from '../../../store/globalStore';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -86,7 +86,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const CustNo = item?.Customer?.id;
   const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
   const contactPreference =
-        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
+        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT) || item?.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -116,7 +116,16 @@ const WoList = ({item, params, navigation, isFocused}) => {
     const tagsViewRef = React.useRef(null);
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
-
+const HeaderName = () => {
+  if ( item?.name === item?.Customer?.name) {
+    return "Workorder";
+  }
+  if (contactPreference?.view === false && item?.name !== item?.Customer?.name) {
+    return "Workorder";
+    return item?.Customer?.name;
+  }
+  return item?.Customer?.name;
+};
  const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
@@ -406,6 +415,7 @@ const [showDots, setShowDots] = React.useState(false);
   const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const workorderPreferences = useAuthStore.getState().preferences.work_order;
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -430,6 +440,7 @@ const [showDots, setShowDots] = React.useState(false);
               woName: item?.name || '',
               screen: Strings.DETAILS,
               assignmentId: assignId,
+              workorderPreferences : workorderPreferences
             },
             navigation: navigation,
           });
@@ -443,7 +454,7 @@ const [showDots, setShowDots] = React.useState(false);
                 <Text
                   numberOfLines={1}
                   style={Workorderstyles.woNameText2(fontSize)}>
-                  {item?.name}
+                  {HeaderName()}
                 </Text>
                 <Text
                   style={Workorderstyles.woNameTextname(fontSize)}
