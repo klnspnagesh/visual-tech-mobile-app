@@ -2,7 +2,6 @@ import db from '../SqliteMainDb';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import { generateUuidV32 } from '../../services/Uuid';
-import useIsConnected from '../../components/atoms/useIsConnected';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 export const insertWOinAssignmentTable = async (
