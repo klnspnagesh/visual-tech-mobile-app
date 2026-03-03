@@ -601,7 +601,11 @@ const EquipementUI = ({
         setWarrantyDate(
           warrantyDateValue?.trim() ? warrantyDateValue : ''
         );
-        setAdditionalFields(additionalFields);
+        if(matchedEquipType?.equipment_code){
+          setAddFieldsDynamic(matchedEquipType?.equipment_code);
+        }else{
+          setAdditionalFields(additionalFields);
+        }
       }
     } catch (err) {
       console.error('Error while fetching preferences:', err);
@@ -1631,6 +1635,15 @@ const dropdownErrorModalScroll = (fieldRef) => {
   }
 
   const onSelectEquipTypeOrManufacturer = async (item, type) => {
+    if (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
+      setEquipNote(item?.equipment_description || '');
+      await setAddFieldsDynamic(item?.equipment_code);
+      setScanEquipErrors({
+      ...scanEquipErrors,
+      equipment_type: '',
+    })
+      return;
+    }
     let dynamicUrl;
     if (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
         dynamicUrl = `${EQUIPMENTMODELS}?` + `equipmentType=${item?.equipment_code}`
