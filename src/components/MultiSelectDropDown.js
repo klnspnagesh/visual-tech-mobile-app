@@ -153,10 +153,7 @@ const MultiSelectDropDown = forwardRef(
         setActiveDropdownId(dropDownLabel);
         onDropDownActive(dropDownLabel);
       }
-      if (!allowKeyboard) {
-        Keyboard.dismiss();
-        setAllowKeyboard(true);
-      }
+      handleKeyboardVisibility()
 
        setTextInput(
                     savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
@@ -164,6 +161,29 @@ const MultiSelectDropDown = forwardRef(
                   );
                   setSelectedItems(savedSelectedItems);
     };
+
+      const dropdownHandlerFromTextField = () => {
+        
+          if (!handleDropdown) {
+            setActiveDropdownId(dropDownLabel);
+            onDropDownActive(dropDownLabel);
+          }
+          handleKeyboardVisibility()
+                 setTextInput(
+                    savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
+                    (savedSelectedItems.length > 0 ? '' : '')
+                  );
+                  setSelectedItems(savedSelectedItems);
+        }
+      
+      
+      const handleKeyboardVisibility = () =>{
+        if (!allowKeyboard) {
+          Keyboard.dismiss();
+          setAllowKeyboard(true);
+        }
+    
+        }
 
     const handleFocus = () => {
       if (textInputRef?.current) {
@@ -189,7 +209,7 @@ const MultiSelectDropDown = forwardRef(
         )}
         <Pressable
           style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled,orientation)}
-          onPress={dropDownHandler}
+          onPress={dropdownHandlerFromTextField}
           disabled={handleDropdown ? false : pointerEvents}
          
         >
