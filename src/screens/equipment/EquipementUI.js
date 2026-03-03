@@ -1686,6 +1686,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
           });
         }
         
+      } else {
+        await setAddFieldsDynamic(item?.equipment_code);
+        setEquipNote(item?.equipment_description || '');
       }
       //  else {  // when equipment type got selected
       //   const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code?.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase());
