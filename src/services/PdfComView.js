@@ -1616,7 +1616,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
         customMoreMenuItems: [
           {
             action: CPDFToolbarAction.DOCUMENT_INFO,
-            icon: "document_info_icon",
             title: "Document Info"
           },
           {
@@ -1627,7 +1626,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
           },
           {
             action: CPDFToolbarAction.VIEW_SETTINGS,
-            icon: "view_settings_icon",
             title: "View Settings"
           }
         ],
