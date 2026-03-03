@@ -1631,6 +1631,15 @@ const dropdownErrorModalScroll = (fieldRef) => {
   }
 
   const onSelectEquipTypeOrManufacturer = async (item, type) => {
+    if (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
+      setEquipNote(item?.equipment_description || '');
+      await setAddFieldsDynamic(item?.equipment_code);
+      setScanEquipErrors({
+      ...scanEquipErrors,
+      equipment_type: '',
+    })
+      return;
+    }
     let dynamicUrl;
     if (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
         dynamicUrl = `${EQUIPMENTMODELS}?` + `equipmentType=${item?.equipment_code}`
