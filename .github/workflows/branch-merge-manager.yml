@@ -744,6 +744,32 @@ jobs:
 
           This change has been added to your PR branch and will be included when you merge."
 
+  add-build-options-to-pr:
+    if: github.event_name == 'pull_request' && github.event.action == 'opened' && (github.event.pull_request.base.ref == 'Feature' || github.event.pull_request.base.ref == 'Feature-Release-Merge' || github.event.pull_request.base.ref == 'Release' || github.event.pull_request.base.ref == 'Release_Merge_Main' || github.event.pull_request.base.ref == 'Main')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Add build options checkboxes to PR body
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          CURRENT_BODY=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json body -q '.body')
+
+          # Only add checkboxes if they don't already exist
+          if echo "$CURRENT_BODY" | grep -q 'Create Git Tag'; then
+            echo "Build options already present in PR body, skipping"
+          else
+            NEW_BODY="${CURRENT_BODY}
+
+          ### Build Options
+          After merging, generate:
+          - [x] Create Git Tag"
+
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --body "$NEW_BODY"
+            echo "Added build options checkboxes to PR #$PR_NUMBER"
+          fi
+
   validate-and-setup:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
