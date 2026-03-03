@@ -1,8 +1,10 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, View, Platform, BackHandler, Share} from 'react-native';
+import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {PDFDocument} from 'pdf-lib';
+import Share from 'react-native-share';
+import RNFS from 'react-native-fs';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
 import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
@@ -1619,7 +1621,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           {
             action: CPDFToolbarAction.CUSTOM,
             title: 'Share',
-            icon: 'ic_launcher',
+            icon: 'ic_share_icon',
             identifier: 'custom_share'
           },
           {
@@ -1628,7 +1630,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
             title: "View Settings"
           }
         ],
-        // customToolbarConfig,
       },
       formsConfig: {
         availableTypes: [],   // disable editing of all form fields
@@ -1694,20 +1695,19 @@ MathTruncHandler(inputitem?.workorder_step_id),
   const onCustomToolbarItemTapped = async (identifier) => {
     switch (identifier) {
       case "custom_share":
-
-        console.log("Document path for sharing: ");
         try {
-          const documentPath = filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`;
-          await Share.share({
-            url: documentPath,
-            // message: documentPath,
-            title: 'shared_pdf'
-          });
-
+          const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample'}.pdf`;
+          await RNFS.copyFile(filedPath, newPath);
+          const options = {
+            url: `file://${newPath}`,
+            type: 'application/pdf',
+            filename: 'shared_pdf',
+            failOnCancel: false,
+          };
+          await Share.open(options);
         } catch (error) {
           Alert.alert("Error", "Unable to share the document");
         }
-
         break;
       default:
         break;

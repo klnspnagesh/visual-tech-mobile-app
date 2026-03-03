@@ -12,7 +12,7 @@
     "release": "cd android && gradlew assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^2.6.1",
+    "@compdfkit_pdf_sdk/react_native": "^2.6.2",
     "@google/genai": "^1.0.1",
     "@google/generative-ai": "^0.22.0",
     "@kesha-antonov/react-native-background-downloader": "^3.2.6",
@@ -83,6 +83,7 @@
     "react-native-scanner": "^0.1.1",
     "react-native-screens": "^4.13.1",
     "react-native-shake": "^6.7.0",
+    "react-native-share": "^12.2.5",
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-signature-canvas": "^5.0.1",
     "react-native-simple-radio-button": "^2.7.4",
