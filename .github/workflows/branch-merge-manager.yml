@@ -726,6 +726,30 @@ jobs:
           git push origin ${{ github.event.pull_request.head.ref }}
           echo "Pushed version bump to PR branch"
 
+      - name: Add build options to PR body
+        if: github.event.action == 'opened'
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          CURRENT_BODY=$(gh pr view "$PR_NUMBER" --json body -q '.body')
+
+          # Only add checkboxes if they don't already exist
+          if echo "$CURRENT_BODY" | grep -q 'Create Git Tag'; then
+            echo "Build options already present in PR body"
+          else
+            NEW_BODY="${CURRENT_BODY}
+
+          ### Build Options
+          After merging, generate:
+          - [ ] APK
+          - [ ] AAB
+          - [x] Create Git Tag"
+
+            gh pr edit "$PR_NUMBER" --body "$NEW_BODY"
+            echo "Added build options checkboxes to PR body"
+          fi
+
       - name: Add comment to PR
         if: steps.check_version.outputs.needs_update == 'true'
         env:
