@@ -590,6 +590,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   ) => {
     try{
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const filteredLines = combinedWorkflowsRef.current
       .filter(item => (item.work_order_workflow_id || item?.uuid_id) && item.line_number)
       .map(item => ({
@@ -692,7 +693,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           try {
             const result = await addWorkflowSummaryFromUuid(
               request_body,
-              { id: techcode, sponsor: 1 },
+              { id: techcode, sponsor: sponsor_id },
               sono,
               selOptions,
               data?.uuid_id,

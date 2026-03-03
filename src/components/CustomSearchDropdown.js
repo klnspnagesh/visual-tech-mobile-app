@@ -155,12 +155,27 @@ const CustomSearchDropdown = forwardRef(
         setActiveDropdownId(dropDownLabel);
         onDropDownActive(dropDownLabel);
       }
-      if (!allowKeyboard) {
-        Keyboard.dismiss();
-        setAllowKeyboard(true);
+      handleKeyboardVisibility()
+    }
+  };
+  
+  const dropdownHandlerFromTextField = () => {
+    if(!isDisabled){
+      if (!handleDropdown) {
+        setActiveDropdownId(dropDownLabel);
+        onDropDownActive(dropDownLabel);
       }
-      }
-    };
+      handleKeyboardVisibility()
+    }
+  };
+  
+  const handleKeyboardVisibility = () =>{
+    if (!allowKeyboard) {
+      Keyboard.dismiss();
+      setAllowKeyboard(true);
+    }
+
+    }
 
     const handleFocus = () => {
       if (textInputRef?.current) {
@@ -191,7 +206,7 @@ const CustomSearchDropdown = forwardRef(
         )}
         <Pressable
           style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
-          onPress={dropDownHandler}
+          onPress={dropdownHandlerFromTextField}
           disabled={handleDropdown ? false : pointerEvents}>
           <TextInput
             onLayout={onLayout}
@@ -309,8 +324,7 @@ const styles = StyleSheet.create({
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     // height: 40,
-    // flex:1,
-    
+    flex:1,
     //  width: isLabelRequired ? '95%' : '92%',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,

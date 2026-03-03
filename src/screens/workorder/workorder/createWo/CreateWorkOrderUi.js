@@ -225,7 +225,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   });
   const [workOrderData, setWorkOrderData] = React.useState({
     work_order_id: 0,
-    sponsor_id: 1,
+    sponsor_id: 0,
     name: createworkorderUI_keys.Work_Order,
     status: StatusTypeObj?.status || '',
     description: '',
