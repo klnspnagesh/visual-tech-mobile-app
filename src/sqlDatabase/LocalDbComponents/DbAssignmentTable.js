@@ -11,7 +11,7 @@ export const insertWOinAssignmentTable = async (
   technician,
   assignment_id
 ) => {
-  const isConnected = InternetConnectionCheck();
+  const isConnected = await InternetConnectionCheck();
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   const offlineAssignmentId = await generateUuidV32();
