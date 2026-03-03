@@ -122,20 +122,32 @@ const CustLibrary = ({ route, navigation }) => {
             refIds.push(String(rowItem.work_order_id));
           }
           let placeholders = '';
-          let params = [String(route?.params?.custItem)];
+let params = [
+  String(route?.params?.custItem), // a.reference_id
+  String(route?.params?.custItem), // al.reference_id
+];
 
-          if (refIds.length > 0) {
-            placeholders = `(${refIds.map(() => '?').join(',')})`;
-            params = [String(route?.params?.custItem), ...refIds];
-          } else {
-            placeholders = `(NULL)`;
-          }
+if (refIds.length > 0) {
+  placeholders = `(${refIds.map(() => '?').join(',')})`;
+  params = [
+    String(route?.params?.custItem),
+    String(route?.params?.custItem),
+    ...refIds
+  ];
+} else {
+  placeholders = `(NULL)`;
+}
 
           const sql = `
-          SELECT * FROM attachment
-          WHERE reference_id = ?
-          OR work_order_id IN ${placeholders}
-        `;
+  SELECT DISTINCT a.*
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE 
+    a.reference_id = ?
+    OR al.reference_id = ?
+    OR a.work_order_id IN ${placeholders}
+`;
 
           tx.executeSql(
             sql,

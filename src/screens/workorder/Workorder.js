@@ -519,7 +519,6 @@ const formattedDateHandler = async() => {
         const techB = b?.Technician[0];
         const timeA = normalizeTime(techA.scheduled_time);
         const timeB = normalizeTime(techB.scheduled_time);
-
         const dateA = new Date(`${techA.scheduled}T${timeA}`);
         const dateB = new Date(`${techB.scheduled}T${timeB}`);
 

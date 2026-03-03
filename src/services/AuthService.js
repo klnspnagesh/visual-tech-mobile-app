@@ -34,7 +34,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import moment from 'moment';
 import Environment from '../config/Environment';
 import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
-import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { setToken } from '../store/globalStore';
@@ -263,6 +263,7 @@ export const forgetPasswordAPI = async userEmail => {
       headers,
       body,
     });
+    console.log(response,'alfkjsdlkfjsd')
     if (!response.ok) {
       throw new Error('Invalid Username or Email or Phone number!');
     }
@@ -1178,6 +1179,37 @@ export const getWoOriginalImages = async woNo => {
   }
 };
 
+export const getWoAttachmentLinks = async woNo => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      Environment.middleWareUrl +
+      `/Maintenance/attachment/links?workorder_id=${Number(woNo)}`;
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers,
+    });
+console.log(response,'asdlkfjalskdjfgsd')
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    console.log(error,'asdlkfjalskdjfgsderror')
+
+    throw error;
+  }
+};
 export const getMediaOriginalImg = async id => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1357,8 +1389,9 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
         localFileThumbnail,
         localFileOriginal,
       );
-    }
+    }   
   } catch (error) {
+    console.log(error,'error43212')
   }
 };
 

@@ -19,8 +19,10 @@ import {
   UpdateTransactionInUUID,
 } from './uuidOperations';
 import {
+  insertAttachmentLink,
   insertOrUpdateAttachment,
   updateAttachment,
+  updateAttachmentLink,
 } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../utils/Strings';
 import {
@@ -126,6 +128,16 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       device_local_db_id: 2,
       action: APIMETHODS.POST,
     };
+    const localAttachmentLink = {
+  attachment_link_id: null, // let SQLite auto generate
+  sponsor_id: inpObj.sponsor_id,
+  reference_id: inpObj.reference_id,
+  reference_type: inpObj.reference_type,
+  attachment_id: inpObj.uuid_uuid, // temporarily use UUID
+  primary: 0,
+  created_by: inpObj.created_by,
+  created_date: inpObj.created_date,
+};
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
@@ -150,7 +162,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       handleAttachmentTable,
       inpObj?.isConnected
     );
+     await insertAttachmentLink(localAttachmentLink);
     if (results.rowsAffected > 0) {
+     
       await selectUUID();
     }
     // 🔒 Separated try-catch for the fetch block
@@ -179,12 +193,17 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     }
 
     if (res?.success) {
+     
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,
         handleAttachmentTable,
       );
-
+  if (Array.isArray(res?.data?.attachment?.attachment_link)) {
+         for (const attachLink of res?.data?.attachment?.attachment_link) {
+           await updateAttachmentLink(attachLink,inpObj?.uuid_uuid,);
+         }
+       }
       await UpdateTransactionFun(
         inpObj?.isConnected,
         res?.data?.attachment?.attachResponses?.attachment_id != null

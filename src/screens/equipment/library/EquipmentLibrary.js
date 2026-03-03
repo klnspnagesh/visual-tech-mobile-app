@@ -188,8 +188,28 @@ const EquipmentLibrary = ({ route, navigation }) => {
     setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-        [MathTruncHandler(route.params.equipmentId), notesTagsTypes.equipment],
+       `
+  SELECT DISTINCT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    a.created_date,
+    al.reference_id,
+    al.reference_type,
+    al.is_primary
+  FROM attachment_link al
+  INNER JOIN attachment a
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE
+    al.reference_id = ?
+    AND al.reference_type = ?
+  `,
+  [
+    MathTruncHandler(route.params.equipmentId),
+    notesTagsTypes.equipment,
+  ],
         async (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];

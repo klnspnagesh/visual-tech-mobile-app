@@ -172,7 +172,8 @@ const showWorkOrderMediaHandle = () => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
     // const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
     // const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
-    let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
+    let attachmentList = await getWorkOrderAttachments(route?.params?.sono,notesTagsTypes.work_order);
+    console.log(attachmentList,'attachmentListattachmentList')
     // let galleryAttach = attachmentList.filter(attachment => {
     //   const cat = getFileCategory(attachment.file_type);
     //   return (

@@ -97,6 +97,7 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
     setLoading(true);
     try {
       const response = await forgetPasswordAPI(userEmail);
+      console.log(response,'adjfskadjglkasdjglksd')
       setResetEmail(response?.data);
       handleClearPassword();
       // SubNavigation({
@@ -109,8 +110,9 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
 
       // Alert.alert(response.reason);
     } catch (error) {
-      handleOpenModal();
-      // setEmailError(error.message || 'An error occurred');
+      console.log(error,'errorerror',userEmail)
+      // handleOpenModal();
+      setEmailError(error.message || 'An error occurred');
     } finally {
       setLoading(false);
     }

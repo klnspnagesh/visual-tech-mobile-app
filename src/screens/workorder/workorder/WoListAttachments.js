@@ -12,11 +12,12 @@ import {
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
+import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   getMediaOriginalImg,
+  getWoAttachmentLinks,
   getWoOriginalImages,
   getWoThumbnails,
   originalWoDownLoadAttachments,
@@ -31,6 +32,8 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
+import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
+import { insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -46,7 +49,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
-  const ignoreFirstEvent = React.useRef(true);   // ⭐ FIX ADDED
+  const ignoreFirstEvent = React.useRef(true);   
 
   const getAttachemetnsList = React.useCallback(async () => {
     if (attachmentList) {
@@ -70,6 +73,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       setwolistImages(Woattachments);
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
+        const WoAttachmentLinks = await getWoAttachmentLinks(woId);
+     console.log(WoAttachmentLinks,'WoAttachmentLinks1234')
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
@@ -98,6 +103,15 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
               : attachment;
           });
         }
+       try {
+  if (Array.isArray(WoAttachmentLinks?.data)) {
+    for (const attachLink of WoAttachmentLinks.data) {
+      await insertAttachmentLink(attachLink);
+    }
+  }
+} catch (error) {
+  console.log(error, 'insertAttachmentLink error');
+}
         originalWoDownLoadAttachments(updatedAttachments, woId);
       } catch (bgError) {}
     } catch (error) {}
