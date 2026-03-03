@@ -31,7 +31,8 @@ import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import UserAvatar from 'react-native-user-avatar';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
-
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 const NotesItem = ({
   item,
   params,
@@ -55,6 +56,15 @@ const NotesItem = ({
   handleCustomerSelectedNoteId,
   index,
 }) => {
+  const userDetailsObj = React.useMemo(() => {
+    try {
+      return typeof item?.userDetails === 'string'
+        ? JSON.parse(item.userDetails)
+        : item?.userDetails || {};
+    } catch {
+      return {};
+    }
+  }, [item?.userDetails]);
   const { fontSize, iconSize } = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -66,6 +76,7 @@ const NotesItem = ({
   const [iconPosition, setIconPosition] = useState(0);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
+  const [NotesTechEdit, setNotesTechEdit] = useState(false);
   const navigation = useNavigation();
 
   const orientation = HandleModeChange();
@@ -124,7 +135,23 @@ const NotesItem = ({
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
+useEffect(() => {
+  const fetchUser = async () => {
+    try {
+      const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
 
+      if (userDetailsObj?.technician_code === techCode) {
+        setNotesTechEdit(true);
+      } else {
+        setNotesTechEdit(false);
+      }
+    } catch (e) {
+      console.error('Error fetching user:', e);
+    }
+  };
+
+  fetchUser();
+}, [userDetailsObj]);
 
   return (
     <View>
@@ -277,7 +304,7 @@ const NotesItem = ({
         />
       )}
 
-      {isNoteModalVisible && (
+     {isNoteModalVisible &&  NotesTechEdit && (
         <AddEditNoteNewModal
           NoteModalVisible={isNoteModalVisible}
           handleNoteModal={toggleModal}
