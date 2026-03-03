@@ -152,6 +152,7 @@ export default function WorkflowModalHost({
     if (status === 'Departed') {
       setWorkFlowStatus(status);
       setStatusUpdateVisible(true)
+      return;
     } if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
@@ -201,38 +202,51 @@ export default function WorkflowModalHost({
   }
   
   const handleNewStatusPush = async (newstatus, assignmentId) => {
-        const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
+    const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     try {
-          const apiObj = {
-            workorder_id: Number(sono),
-            laborstatus: workFlowStatus,
-            starttime: null,
-            stoptime: getRoundedHHMM(new Date()),
-            reference_id: Number(sono),
-            reference_type: notesTagsTypes.work_order,
-            uuid: await generateUUID(),
-            assignmentid: assignmentId || '',
-            DepartStatus: newstatus,
-            LunchStatus: "",
-          };
-          const changeFun = await statusChangeApi(apiObj);
-          await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
-          await updateStatusForWorkOrderAndAssignment(
-            sono,
-            changeFun?.workorderstatus,
-            changeFun?.assignment_status,
-            assignmentId
-          );
-           EventRegister.emit(
-                'Wo status change',
-                newstatus,
-              );
-          setWoDetails({...woDetails, status: newstatus});
-         setStatusUpdateVisible(false)  
-             } catch (error) {
-        console.error("Error in handleClick:", error);
-    } finally{
-        setLoadingStatus('');
+      const apiObj = {
+        workorder_id: Number(sono),
+        laborstatus: workFlowStatus,
+        starttime: null,
+        stoptime: getRoundedHHMM(new Date()),
+        reference_id: Number(sono),
+        reference_type: notesTagsTypes.work_order,
+        uuid: await generateUUID(),
+        assignmentid: assignmentId || '',
+        DepartStatus: '',
+        LunchStatus: "",
+      };
+      const changeFun = await statusChangeApi(apiObj);
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+      await updateStatusForWorkOrderAndAssignment(
+        sono,
+        changeFun?.workorderstatus,
+        changeFun?.assignment_status,
+        assignmentId
+      );
+
+      if (isConnected) {
+        res = await wostatusasync(sono, newstatus);
+        updateOfflineStatus(sono, newstatus);
+      } else {
+        updateOfflineStatus(sono, newstatus);
+        res = {
+          success: true,
+          data: { wrk_ord_nbr: sono, status: newstatus },
+          reason: '',
+        };
+      }
+      EventRegister.emit(
+        'Wo status change',
+        newstatus,
+      );
+      setWoDetails({ ...woDetails, status: newstatus });
+      setStatusUpdateVisible(false)
+    } catch (error) {
+      console.error("Error in handleClick:", error);
+    } finally {
+      setLoadingStatus('');
     }
   };
 

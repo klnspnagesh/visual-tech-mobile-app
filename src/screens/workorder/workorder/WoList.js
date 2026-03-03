@@ -77,6 +77,7 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import LunchUpdateModal from '../../workflow/WorkFlowModals/LunchUpdateModal';
+import { getCurrentStartedTimesheetWoAndAssignment } from '../../../services/StatusChangeService';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -350,15 +351,15 @@ const [showDots, setShowDots] = React.useState(false);
   const closeLunchUpdateModal = () => {
     setLunchUpdate(false)
   }
-  const handleLunchStatusPush = useCallback(async (prevAssaign) => {
+  const handleLunchStatusPush = useCallback(async (prevAssignment) => {
     try {
       const navWoData = await fetchDetails(
         item?.Technician?.technician_code,
-        prevAssaign?.work_order_id,
-        CustNo,
+        prevAssignment?.work_order_id,
+        prevAssignment?.customerId,
         [],
         '',
-        prevAssaign?.assignment_id,
+        prevAssignment?.assignment_id,
         ''
       );
       SubNavigation({
@@ -366,7 +367,7 @@ const [showDots, setShowDots] = React.useState(false);
         params: {
           sono: navWoData?.id,
           interfacenumber: navWoData?.interfacenumber,
-          custNo: navWoData?.Customer?.id,
+          custNo: prevAssignment?.customerId,
           customerName: navWoData?.Customer?.name,
           customerDesc: navWoData?.Customer?.description
             ? navWoData?.Customer?.description
@@ -388,6 +389,62 @@ const [showDots, setShowDots] = React.useState(false);
       setPrevAssignment({});
     }
   }, [prevAssaignment]);
+
+
+  const checkStartedTimesheetOrShowModal = async () => {
+    const latestStartedTimesheet = await getCurrentStartedTimesheetWoAndAssignment(
+      assignId,
+      item?.id
+    );
+    if (latestStartedTimesheet?.work_order_id && latestStartedTimesheet?.assignment_id) {
+      if (latestStartedTimesheet.assignment_id != assignId) {
+        setLunchUpdate(true);
+        setPrevAssignment({
+          work_order_id: latestStartedTimesheet.work_order_id,
+          assignment_id: latestStartedTimesheet.assignment_id,
+          interfaceNumber: latestStartedTimesheet.interface_number,
+          customerId: latestStartedTimesheet.customer_id,
+          currentWoId: item?.id,
+        });
+        return { blocked: true, latestStartedTimesheet };
+      }
+    }
+
+    return { blocked: false, latestStartedTimesheet };
+  };
+
+  const runWithTimesheetGuard = (action) => async () => {
+    try {
+      const { blocked } = await checkStartedTimesheetOrShowModal();
+      if (blocked) return;
+      await action?.();
+    } catch (e) {
+      console.error("Timesheet guard error", e);
+    }
+  };
+
+  const goTo = (screen) =>
+    runWithTimesheetGuard(async () => {
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        params: {
+          sono: item?.id,
+          interfacenumber: item?.interfacenumber,
+          custNo: item?.Customer?.id,
+          customerName: item?.Customer?.name,
+          customerDesc: item?.Customer?.description || '',
+          jobStatus: item?.status,
+          cookies: params?.cookies,
+          attachment: item?.attachments,
+          woObject: item,
+          woName: item?.name || '',
+          screen,
+          assignmentId: assignId,
+        },
+        navigation,
+      });
+    });
+
 
 
   const woInfo =  item?.woAdress ? item?.woAdress : item
@@ -412,27 +469,8 @@ const [showDots, setShowDots] = React.useState(false);
         testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
-        onPress={() => {
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-              sono: item?.id,
-              interfacenumber: item?.interfacenumber,
-              custNo: item?.Customer?.id,
-              customerName: item?.Customer?.name,
-              customerDesc: item?.Customer?.description
-                ? item?.Customer?.description
-                : '',
-              jobStatus: item?.status,
-              cookies: params?.cookies,
-              attachment: item?.attachments,
-              woObject: item,
-              woName: item?.name || '',
-              screen: Strings.DETAILS,
-              assignmentId: assignId,
-            },
-            navigation: navigation,
-          });
+        onPress={async () => {
+          await goTo(Strings.DETAILS)();
         }}>
         <View key={item.id}>
           <View style={Workorderstyles.woView}>
@@ -459,10 +497,10 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                     hitSlop={Workorderstyles.hitSlopAvatar}
                     testID='woMBoard'
-                    onPress={() => {
+                    onPress={runWithTimesheetGuard(async () => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
-                    }}
+                    })}
                     style={Workorderstyles.unCollapseIconFigma(iconSize)}>
                     <BlueMemoryBoardIcon
                       width={iconSizeValue}
@@ -474,7 +512,9 @@ const [showDots, setShowDots] = React.useState(false);
                   hitSlop={Workorderstyles.hitSlopAvatar}
                   testID='woBlueMBoard'
                     style={Workorderstyles.statusTouchableOpacity}
-                    onPress={() => setAddMemoryBoardModalVisible(true)}
+                    onPress={runWithTimesheetGuard(async () => {
+                      setAddMemoryBoardModalVisible(true);
+                    })}
                        >
                     <MemoryBoardIcon
                       width={iconSizeValue}
@@ -587,9 +627,11 @@ const [showDots, setShowDots] = React.useState(false);
                 ((Object.keys(item?.contact || {})?.length || item?.primaryContact?.length) ? (
                   <Pressable
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                    onPress={() => {
-                      setCustomerModalVisible(true, item);
-                    }}>
+                    onPress={
+                      runWithTimesheetGuard(async () => {
+                        setCustomerModalVisible(true, item);
+                      })}
+                  >
                     <View style={Workorderstyles.personIconFigma(iconSize)}>
                       <UserIcon
                         width={iconSizeValue}
@@ -635,41 +677,22 @@ const [showDots, setShowDots] = React.useState(false);
 
             {woViewExpanded === true && (
               <View>
-<DynamicTagRow
-  tags={tagsArr}
-  expanded={expanded}
-  setExpanded={setExpanded}
-  showDots={showDots}
-  setShowDots={setShowDots}
-  scrollWidth={scrollWidth}
-  iconStyle={Workorderstyles.iconHorizontal}
-  onLongPressTag={handlerLongClick}
-/>
+                <DynamicTagRow
+                  tags={tagsArr}
+                  expanded={expanded}
+                  setExpanded={setExpanded}
+                  showDots={showDots}
+                  setShowDots={setShowDots}
+                  scrollWidth={scrollWidth}
+                  iconStyle={Workorderstyles.iconHorizontal}
+                  onLongPressTag={handlerLongClick}
+                />
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <Pressable
                    hitSlop={{top: 0, bottom: 10, left: 10, right: 0}}
                     onPress={async () => {
-                      SubNavigation({
-                        to: TOP_TABS_NAVIGATION,
-                        params: {
-                          sono: item?.id,
-                          interfacenumber: item?.interfacenumber,
-                          custNo: item?.Customer?.id,
-                          customerName: item?.Customer?.name,
-                          customerDesc: item?.Customer?.description
-                            ? item?.Customer?.description
-                            : '',
-                          jobStatus: item?.status,
-                          cookies: params?.cookies,
-                          attachment: item?.attachments,
-                          woObject: item,
-                          woName: item?.name || '',
-                          screen: WORK_FLOW,
-                          assignmentId: assignId,
-                        },
-                        navigation: navigation,
-                      });
+                      await goTo(WORK_FLOW)();
                       let navigationObject = JSON.stringify({
                         to: TOP_TABS_NAVIGATION,
                         params: {
@@ -715,7 +738,8 @@ const [showDots, setShowDots] = React.useState(false);
                   </Pressable>
                   <Pressable
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
-                    onPress={async () => {
+                    onPress={
+                      runWithTimesheetGuard(async () => {
                       SubNavigation({
                         to: EQUIPMENT,
                         params: {
@@ -738,8 +762,10 @@ const [showDots, setShowDots] = React.useState(false);
                           },
                         },
                         navigation: navigation,
-                      });
-                    }}>
+                      })
+                    })
+                    }
+                  >
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={Vektor}
@@ -758,28 +784,7 @@ const [showDots, setShowDots] = React.useState(false);
                   <Pressable
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
                     onPress={async () => {
-                      SubNavigation({
-                        to: TOP_TABS_NAVIGATION,
-                        params: {
-                          sono: item?.id,
-                          interfacenumber: item?.interfacenumber
-                            ? item?.interfacenumber
-                            : item?.interface_id,
-                          custNo: item?.Customer?.id,
-                          customerName: item?.Customer?.name,
-                          customerDesc: item?.Customer?.description
-                            ? item?.Customer?.description
-                            : '',
-                          jobStatus: item?.status,
-                          cookies: params?.cookies,
-                          attachment: item?.attachments,
-                          woObject: item,
-                          woName: item?.name || '',
-                          screen: MEDIA,
-                          assignmentId: assignId,
-                        },
-                        navigation: navigation,
-                      });
+                      await goTo(MEDIA)();
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <View style={Workorderstyles.libraryIcon(iconSize)}>
@@ -903,7 +908,7 @@ const [showDots, setShowDots] = React.useState(false);
                   handleModal={closeLunchUpdateModal}
                   title="Work Order in Progress"
                   actions={[
-                    { key: 'NAVIGATE', label: 'Navigate to the WO' }]}
+                    { key: 'NAVIGATE', label: 'Navigate to' }]}
                   onSelectStatus={handleLunchStatusPush}
                   isPrevAssignment={prevAssaignment}
                 />
