@@ -1611,6 +1611,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       toolbarConfig: {
         annotationToolbarVisible: false, // hide annotation toolbar
         showInkToggleButton: false,
+        toolbarLeftItems: [],
         toolbarRightItems: ['search', 'menu'],
         customMoreMenuItems: [
           {
@@ -1697,6 +1698,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
       case "custom_share":
         try {
           const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample'}.pdf`;
+          const exists = await RNFS.exists(newPath);
+          if (exists) {
+            await RNFS.unlink(newPath);
+          }
           await RNFS.copyFile(filedPath, newPath);
           const options = {
             url: `file://${newPath}`,
