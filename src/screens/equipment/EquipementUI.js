@@ -601,7 +601,11 @@ const EquipementUI = ({
         setWarrantyDate(
           warrantyDateValue?.trim() ? warrantyDateValue : ''
         );
-        setAdditionalFields(additionalFields);
+        if(matchedEquipType?.equipment_code){
+          setAddFieldsDynamic(matchedEquipType?.equipment_code);
+        }else{
+          setAdditionalFields(additionalFields);
+        }
       }
     } catch (err) {
       console.error('Error while fetching preferences:', err);
