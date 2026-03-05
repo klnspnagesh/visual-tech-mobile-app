@@ -367,6 +367,7 @@ export const SMALLIMAGE = 'image';
 export const SIGNATURE = 'Signature';
 export const SMALLVIDEO = 'video';
 export const SMALLAUDIO = 'audio';
+export const TEXTONLY = 'text';
 export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 2;
 export const FONTDECREASERANGE = -2;
