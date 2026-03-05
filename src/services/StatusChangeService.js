@@ -3,6 +3,7 @@ import InternetConnectionCheck from "../components/molecules/InternetConnectionC
 import Environment from "../config/Environment";
 import db from "../sqlDatabase/SqliteMainDb";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN } from "../utils/constants";
+import Strings from "../utils/Strings";
 import { getUserFromStorageAsync } from "./LocalStorage";
 
 export const statusChangeApi = async inpObj => {
@@ -335,3 +336,92 @@ export const getUpdatedDataTime = (obj) => {
 
 
 
+export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrderId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      // 1) Get latest status of the clicked assignment/workorder
+      tx.executeSql(
+        `
+        SELECT status
+        FROM time_sheet
+        WHERE (reference_type != 120)
+          AND assignment_id = ?
+          AND work_order_id = ?
+        ORDER BY work_order_timesheet_id DESC
+        LIMIT 1
+        `,
+        [assignmentId, workOrderId],
+        (_, res1) => {
+          const clickedStatus = res1.rows.length > 0 ? res1.rows.item(0).status : null;
+          const clickedUpper = (clickedStatus || '').toUpperCase();
+          // If clicked one is currently STARTED -> return null
+          if (clickedUpper === Strings.STARTED) {
+            resolve(null);
+            return;
+          }
+
+          const shouldReturnActiveStarted =
+            clickedStatus == null ||
+            clickedUpper === Strings.TRAVELLING ||
+            clickedUpper === Strings.ACKNOWLEDGE;
+
+          if (!shouldReturnActiveStarted) {
+            resolve(null);
+            return;
+          }
+
+          // 2) Find the assignment/workorder whose LATEST row is still STARTED
+          // Join assignment for interface_number, join work_order for customer_id
+          tx.executeSql(
+            `
+            SELECT 
+              t.assignment_id, 
+              t.work_order_id,
+              a.interface_number AS assignment_interface_number,
+              wo.customer_id AS customer_id
+            FROM time_sheet t
+            LEFT JOIN assignment a
+              ON a.assignment_id = t.assignment_id
+             AND a.work_order_id = t.work_order_id
+            LEFT JOIN work_order wo
+              ON wo.work_order_id = t.work_order_id
+            WHERE t.reference_type != 120
+              AND t.work_order_timesheet_id = (
+                SELECT MAX(t2.work_order_timesheet_id)
+                FROM time_sheet t2
+                WHERE t2.reference_type != 120
+                  AND t2.assignment_id = t.assignment_id
+                  AND t2.work_order_id = t.work_order_id
+              )
+              AND UPPER(t.status) = 'STARTED'
+            ORDER BY t.work_order_timesheet_id DESC
+            LIMIT 1
+            `,
+            [],
+            (_, res2) => {
+              if (res2.rows.length > 0) {
+                const row = res2.rows.item(0);
+                resolve({
+                  assignment_id: row.assignment_id,
+                  work_order_id: row.work_order_id,
+                  interface_number: row.assignment_interface_number || null,
+                  customer_id: row.customer_id ?? null,
+                });
+              } else {
+                resolve(null);
+              }
+            },
+            (_, err2) => {
+              reject(err2);
+              return false;
+            }
+          );
+        },
+        (_, err1) => {
+          reject(err1);
+          return false;
+        }
+      );
+    });
+  });
+};

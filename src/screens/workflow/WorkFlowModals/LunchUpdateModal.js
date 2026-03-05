@@ -80,7 +80,7 @@ please complete the assignment that is already in progress.`}
                 onPress={() => handleAction(isPrevAssignment ? isPrevAssignment : action.key)}
               >
                 <Text style={styles.footerText}>
-                  {action.label}
+                  {isPrevAssignment ? `${action.label} - ${isPrevAssignment?.interfaceNumber ?? 'assignment'}` : action.label}
                 </Text>
               </Pressable>
             ))}
