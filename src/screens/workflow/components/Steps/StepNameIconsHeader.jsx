@@ -16,7 +16,7 @@ const StepNameIconsHeader = ({
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
       
-      <View style={styles.stepIcon}>
+      <View style={styles.stepIcon} accessible={true} accessibilityLabel={item?.type}>
         <IconComponent width={iconSize} height={iconSize} />
       </View>
 
