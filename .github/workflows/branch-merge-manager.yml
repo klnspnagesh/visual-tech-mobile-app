@@ -93,6 +93,30 @@ jobs:
             echo "AAB build not requested"
           fi
 
+          # Check for checked Create Git Tag checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*Create Git Tag'; then
+            echo "create_tag=true" >> $GITHUB_OUTPUT
+            echo "Git tag creation requested"
+          else
+            echo "create_tag=false" >> $GITHUB_OUTPUT
+            echo "Git tag creation not requested"
+          fi
+
+      - name: Create git tag for Release version
+        if: steps.pr_info.outputs.create_tag == 'true'
+        run: |
+          VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          TAG_NAME="V${VERSION}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists, skipping"
+          else
+            git tag -a "$TAG_NAME" -m "Release merge - Version $VERSION"
+            git push origin "$TAG_NAME"
+            echo "Created and pushed tag: $TAG_NAME"
+          fi
+
       - name: Trigger Web Repo Merge (Feature_Merge_Release to Release)
         uses: actions/github-script@v7
         with:
@@ -237,6 +261,30 @@ jobs:
             echo "AAB build not requested"
           fi
 
+          # Check for checked Create Git Tag checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*Create Git Tag'; then
+            echo "create_tag=true" >> $GITHUB_OUTPUT
+            echo "Git tag creation requested"
+          else
+            echo "create_tag=false" >> $GITHUB_OUTPUT
+            echo "Git tag creation not requested"
+          fi
+
+      - name: Create git tag for Feature-Release-Merge version
+        if: steps.pr_info.outputs.create_tag == 'true'
+        run: |
+          VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          TAG_NAME="V${VERSION}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists, skipping"
+          else
+            git tag -a "$TAG_NAME" -m "Feature-Release-Merge - Version $VERSION"
+            git push origin "$TAG_NAME"
+            echo "Created and pushed tag: $TAG_NAME"
+          fi
+
       - name: Trigger APK Build
         if: steps.pr_info.outputs.build_apk == 'true'
         uses: actions/github-script@v7
@@ -319,6 +367,30 @@ jobs:
           else
             echo "build_aab=false" >> $GITHUB_OUTPUT
             echo "AAB build not requested"
+          fi
+
+          # Check for checked Create Git Tag checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*Create Git Tag'; then
+            echo "create_tag=true" >> $GITHUB_OUTPUT
+            echo "Git tag creation requested"
+          else
+            echo "create_tag=false" >> $GITHUB_OUTPUT
+            echo "Git tag creation not requested"
+          fi
+
+      - name: Create git tag for Release_Merge_Main version
+        if: steps.pr_info.outputs.create_tag == 'true'
+        run: |
+          VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          TAG_NAME="V${VERSION}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists, skipping"
+          else
+            git tag -a "$TAG_NAME" -m "Release_Merge_Main - Version $VERSION"
+            git push origin "$TAG_NAME"
+            echo "Created and pushed tag: $TAG_NAME"
           fi
 
       - name: Trigger APK Build
@@ -405,6 +477,30 @@ jobs:
             echo "AAB build not requested"
           fi
 
+          # Check for checked Create Git Tag checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*Create Git Tag'; then
+            echo "create_tag=true" >> $GITHUB_OUTPUT
+            echo "Git tag creation requested"
+          else
+            echo "create_tag=false" >> $GITHUB_OUTPUT
+            echo "Git tag creation not requested"
+          fi
+
+      - name: Create git tag for Main version
+        if: steps.pr_info.outputs.create_tag == 'true'
+        run: |
+          VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          TAG_NAME="V${VERSION}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists, skipping"
+          else
+            git tag -a "$TAG_NAME" -m "Main merge - Version $VERSION"
+            git push origin "$TAG_NAME"
+            echo "Created and pushed tag: $TAG_NAME"
+          fi
+
       - name: Trigger APK Build
         if: steps.pr_info.outputs.build_apk == 'true'
         uses: actions/github-script@v7
@@ -487,6 +583,30 @@ jobs:
           else
             echo "build_aab=false" >> $GITHUB_OUTPUT
             echo "AAB build not requested"
+          fi
+
+          # Check for checked Create Git Tag checkbox
+          if echo "$PR_BODY" | grep -qiE '\[x\]\s*Create Git Tag'; then
+            echo "create_tag=true" >> $GITHUB_OUTPUT
+            echo "Git tag creation requested"
+          else
+            echo "create_tag=false" >> $GITHUB_OUTPUT
+            echo "Git tag creation not requested"
+          fi
+
+      - name: Create git tag for Feature version
+        if: steps.pr_info.outputs.create_tag == 'true'
+        run: |
+          VERSION=$(grep -E '^VERSION=' .env | cut -d '=' -f2)
+          TAG_NAME="V${VERSION}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists, skipping"
+          else
+            git tag -a "$TAG_NAME" -m "Feature merge - Version $VERSION"
+            git push origin "$TAG_NAME"
+            echo "Created and pushed tag: $TAG_NAME"
           fi
 
       - name: Trigger APK Build
@@ -623,6 +743,32 @@ jobs:
           - **Version Type**: Micro (Patch) increment
 
           This change has been added to your PR branch and will be included when you merge."
+
+  add-build-options-to-pr:
+    if: github.event_name == 'pull_request' && github.event.action == 'opened' && (github.event.pull_request.base.ref == 'Feature' || github.event.pull_request.base.ref == 'Feature-Release-Merge' || github.event.pull_request.base.ref == 'Release' || github.event.pull_request.base.ref == 'Release_Merge_Main' || github.event.pull_request.base.ref == 'Main')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Add build options checkboxes to PR body
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONING_SECRET }}
+        run: |
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          CURRENT_BODY=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json body -q '.body')
+
+          # Only add checkboxes if they don't already exist
+          if echo "$CURRENT_BODY" | grep -q 'Create Git Tag'; then
+            echo "Build options already present in PR body, skipping"
+          else
+            NEW_BODY="${CURRENT_BODY}
+
+          ### Build Options
+          After merging, generate:
+          - [x] Create Git Tag"
+
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --body "$NEW_BODY"
+            echo "Added build options checkboxes to PR #$PR_NUMBER"
+          fi
 
   validate-and-setup:
     if: github.event_name == 'workflow_dispatch'
@@ -774,6 +920,7 @@ jobs:
           After merging, generate:
           - [ ] APK
           - [ ] AAB
+          - [x] Create Git Tag
 
           ### Next Steps
           - Review and merge this PR when ready
@@ -901,6 +1048,7 @@ jobs:
           After merging, generate:
           - [x] APK
           - [ ] AAB
+          - [x] Create Git Tag
 
           ### Next Steps
           After this PR is merged:
@@ -1035,6 +1183,7 @@ jobs:
           After merging, generate:
           - [ ] APK
           - [ ] AAB
+          - [x] Create Git Tag
 
           ### Next Steps
           - Review and merge this PR when ready
@@ -1141,6 +1290,7 @@ jobs:
           After merging, generate:
           - [ ] APK
           - [ ] AAB
+          - [x] Create Git Tag
 
           ### Next Steps
           - Review and merge this PR when ready
@@ -1333,6 +1483,7 @@ jobs:
           After merging, generate:
           - [x] APK
           - [x] AAB
+          - [x] Create Git Tag
 
           ### ⚠️ Important
           This is a **HOTFIX** deployment that bypasses the normal release flow.
