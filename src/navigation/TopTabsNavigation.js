@@ -10,7 +10,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { BACKEND_TO_UI, notesTagsTypes, WORK_ORDER_DETAILS } from '../utils/constants';
+import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -58,7 +58,8 @@ const LibraryComponent = ({ params, navigation }) => (
 // --------------------------------------------------
 
 const TopTabsNavigation = ({ route, navigation }) => {
-
+const { workorderPreferences } = route.params;
+const customerNameField = workorderPreferences?.find(item => item.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || {};
   const { iconSize } = useFontSize();
   const { subscribedPackages } = UseAppContext();
   const layout = useWindowDimensions();
@@ -237,6 +238,7 @@ const renderScene = useCallback(
         assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         navigation={navigation}
         handleWoStatusFun={WoStatusFun}
+        customerNameField={customerNameField}
       />
 
       <TabView
