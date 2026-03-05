@@ -574,4 +574,9 @@ export default {
   NO_PARTS : "No parts found",
   TYPE_PART_TO_SEARCH : "Type a part name to search",
   LUNCH: 'LUNCH',
+  STARTED: 'STARTED',
+  TRAVELLING: 'TRAVELLING',
+  ACKNOWLEDGE: 'ACKNOWLEDGE',
+  SUSPEND: 'SUSPEND',
+  DONE: 'DONE',
 };
