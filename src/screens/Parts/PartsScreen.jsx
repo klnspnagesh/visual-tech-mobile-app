@@ -31,7 +31,8 @@ const PartsScreen = ({ navigation, route }) => {
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
   const [disableSave, setDisableSave] = useState(false);
-  
+  const [isSearching, setIsSearching] = useState(false);
+const [hasSearched, setHasSearched] = useState(false);
   
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
@@ -124,9 +125,26 @@ const searchFilterFunction = useCallback((text) => {
     clearTimeout(debounceRef.current);
   }
 
-  debounceRef.current = setTimeout(() => {
-    getPartsList(text);
+  // ✅ RESET when cleared
+  if (!text || text.trim().length === 0) {
+    setFilteredData([]);
+    setHasSearched(false);
+    setIsSearching(false);
+    return;
+  }
+
+  // ✅ typing started
+  setIsSearching(true);
+
+  debounceRef.current = setTimeout(async () => {
+    await getPartsList(text);
+
+    // ✅ search completed
+    setIsSearching(false);
+    setHasSearched(true);
+
   }, 1000);
+
 }, []);
 
 
@@ -183,7 +201,8 @@ const searchFilterFunction = useCallback((text) => {
         setFilteredData={setFilteredData}
         screenName={"screenName"}
         setDisableSave={setDisableSave}
-        
+        isSearching={isSearching}
+  hasSearched={hasSearched}
         />
       )}
 
