@@ -126,18 +126,9 @@ const WoStatusUpdateModal = ({
         const count = await workFlowCount(sono);
         if (count === 0) {
           let res = null;
-          if (internetConnection) {
-            await updateOfflineStatus(sono, newstatus);
-            res = {
-              success: true,
-              data: {wrk_ord_nbr: sono, status: newstatus},
-              reason: '',
-            };
-          } else {
-            res = await wostatusasync(sono, newstatus);
-            await updateOfflineStatus(sono, newstatus);
-          }
-
+            const onlineResp = await wostatusasync(sono, newstatus);
+            const offlineResp = await updateOfflineStatus(sono, newstatus);
+            res = internetConnection ? offlineResp : onlineResp;
           if (res?.success) {
             handleNewStatusPush(res);
             handleModal(!modalVisible);
@@ -172,18 +163,9 @@ const WoStatusUpdateModal = ({
         }
       } else {
         let res = null;
-        if (internetConnection) {
-          await updateOfflineStatus(sono, newstatus);
-          res = {
-            success: true,
-            data: {wrk_ord_nbr: MathTruncHandler(sono), status: newstatus},
-            reason: '',
-          };
-        } else {
-          res = await wostatusasync(sono, newstatus);
-          await updateOfflineStatus(sono, newstatus);
-        }
-
+          const onlineResp = await wostatusasync(sono, newstatus);
+          const offlineResp = await updateOfflineStatus(sono, newstatus);
+          res = internetConnection ? offlineResp : onlineResp;
         if (res?.success) {
           EventRegister.emit(
             'Wo status change',
