@@ -435,6 +435,8 @@ const safePressIn = useCallback((action) => {
 
                         {/* MID ► WORKFLOW NAME + COUNTER */}
                         <View
+                           accessible={true}
+                           accessibilityLabel={'WorkflowName'}
                             // style={[
                             //     {
                             //         width:
