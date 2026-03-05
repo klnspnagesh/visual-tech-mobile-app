@@ -2,6 +2,7 @@ import db from '../SqliteMainDb';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import { generateUuidV32 } from '../../services/Uuid';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -10,6 +11,7 @@ export const insertWOinAssignmentTable = async (
   technician,
   assignment_id
 ) => {
+  const isConnected = await InternetConnectionCheck();
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   const offlineAssignmentId = await generateUuidV32();
@@ -83,7 +85,7 @@ export const insertWOinAssignmentTable = async (
                     techCode,
                     presentWorkOrder.interface_number,
                     presentWorkOrder.work_order_id,
-                    offlineAssignmentId
+                    isConnected ? assignment_id : offlineAssignmentId
                   ],
                   (innertx, insertResults) => {
                     handlePostUpdate(innertx, insertResults, techCode);
