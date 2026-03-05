@@ -78,10 +78,12 @@ import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import LunchUpdateModal from '../../workflow/WorkFlowModals/LunchUpdateModal';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../services/StatusChangeService';
+import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
   const {showHideFields} = useTabData();
+  const { subscribedPackages } = UseAppContext();
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
@@ -415,8 +417,10 @@ const [showDots, setShowDots] = React.useState(false);
 
   const runWithTimesheetGuard = (action) => async () => {
     try {
+      if(subscribedPackages?.hasVisualTechLabor) {
       const { blocked } = await checkStartedTimesheetOrShowModal();
       if (blocked) return;
+      }
       await action?.();
     } catch (e) {
       console.error("Timesheet guard error", e);
