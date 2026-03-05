@@ -48,7 +48,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         const scheduledTime = Array.isArray(TechData)
       ? TechData[0]?.scheduled_time
       : TechData?.scheduled_time || '';
-  
+
+    const tagsById = useWorkOrderListStore((state) => state.tagsById[state.assignments[assignmentId]?.tagIds || []]);
+      const updateTag = useWorkOrderListStore((state) => state.updateTag);
     const scheduledDate = Array.isArray(TechData)
       ? TechData[0]?.scheduled
       : TechData?.scheduled || '';
@@ -249,7 +251,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   };
 
     const handleNewTagPush = async tag => {
-        setworkodrDetailsTags(prevTags => [...prevTags, tag]);
+        updateTag(tag.id, () => tag);
         setServiceId('');
     };
 
@@ -257,10 +259,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         const tagId = value?.id
           ? MathTruncHandler(value?.id)
           : MathTruncHandler(value?.tag_id);
-        const updateTagArr = workodrDetailsTags?.filter(
-          it => MathTruncHandler(it.id) !== tagId,
-        );
-        setworkodrDetailsTags(updateTagArr);
+            updateTag(tagId, () => value);
       };
 
     const handleClearAction = () => {
@@ -632,7 +631,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                             </View>
                           )}
           
-                          {woDetails?.tags?.length > 0 && (
+                          {tagsById?.length > 0 && (
                             <View
                               ref={tagsViewRef}
                               style={{
@@ -656,7 +655,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                                     paddingHorizontal: 10,
                                   }}
                                 >
-                                  {woDetails?.tags?.map((it) => (
+                                  {tagsById?.map((it) => (
                                     <TagItems
                                       key={it.id}
                                       it={it}

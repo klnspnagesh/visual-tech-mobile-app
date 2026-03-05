@@ -1,3 +1,4 @@
+import { tags } from 'react-native-svg/lib/typescript/xmlTags';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
@@ -16,6 +17,7 @@ export const useWorkOrderListStore = create(
     attachmentsById: {},
     techniciansById: {},
     additionalFieldsById: {},
+    tagsById: {},
 
 
     /**
@@ -37,6 +39,7 @@ addAssignmentWithDetails: (wo) =>
       attachments = [],
       Technician = [],
       additional_fields = [],
+      tags = [],
       ...metaFields
     } = wo;
 
@@ -64,6 +67,7 @@ addAssignmentWithDetails: (wo) =>
       attachmentIds: attachments.map(a => a.id),
       technicianIds: Technician.map(t => t.assignment_id),
       additionalFieldIds: additional_fields.map(f => f.id),
+      tagIds: tags.map(t => t.id),
     };
 
     // 4️⃣ Store entities separately
@@ -72,6 +76,10 @@ addAssignmentWithDetails: (wo) =>
 
     if (contact?.contact_id)
       state.contactsById[contact.contact_id] = contact;
+
+    tags.forEach(t => {
+      state.tagsById[t.id] = t;
+    });
 
     equipments.forEach(e => {
       state.equipmentsById[e.equipment_id] = e;
@@ -92,6 +100,7 @@ addAssignmentWithDetails: (wo) =>
     additional_fields.forEach(f => {
       state.additionalFieldsById[f.id] = f;
     });
+    
   }),
 
 updateNote: (noteId, updater) =>
@@ -110,6 +119,14 @@ updateNote: (noteId, updater) =>
     state.notesById[note.note_id] = note;
     assignment.noteIds.push(note.note_id);
   }),
+
+  updateTag: (tagId, updater) =>
+  set((state) => {
+    const existing = state.tagsById[tagId];
+    if (!existing) return;
+
+    state.tagsById[tagId] = updater(existing);
+  }),
     /**
      * Reset everything
      */
@@ -124,6 +141,7 @@ updateNote: (noteId, updater) =>
         state.attachmentsById = {};
         state.techniciansById = {};
         state.additionalFieldsById = {};
+        state.tagsById = {};
       });
     },
   }))

@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import Workorderstyles from './WorkorderStyles';
-import WoList from './WoList';
+import WoCard from './WoCard/WoCard';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -72,7 +72,7 @@ const closeModal = useCallback(() => {
         : { paddingBottom: '10%' }
     }
     renderItem={({ item: { assignmentId } }) => (
-      <WoList
+      <WoCard
         assignmentId={assignmentId}
         navigation={navigation}
         openModal={openModal}
