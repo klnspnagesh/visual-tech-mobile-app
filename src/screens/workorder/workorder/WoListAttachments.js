@@ -181,7 +181,7 @@ const showPdfFun = async (attachObj, realIndex) => {
     const workOrderId =
       attachObj?.reference_id || attachObj?.reference_id || '';
     const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
-
+console.log(attachmentsFromDB,'attachmentsFromDB1234')
     // 👉 Resolve index safely
     let idx = realIndex ?? getIndexFromMaster(attachObj);
     if (idx < 0) idx = 0;
@@ -218,7 +218,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       fileType.startsWith('audio/');
 
     const isPdfFile = isPdf(fileType);
-
+console.log(isMedia,'isMediaisMedia1234',isPdfFile, fileType)
     // ==================================================
     // 👉 CASE 2 — MEDIA (image/video/audio)
     // ==================================================
