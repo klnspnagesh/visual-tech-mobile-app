@@ -414,7 +414,15 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                                           { transform: [{ rotate: '0deg' }] },
                                         ]}
                                       />
-                                    ) : (
+                                    ) :  isText(attachment?.attachment_type)? <Image
+                                                                    source={require('../../../assets/Images/Notes.png')}
+                                                                    style={[
+                                          Workorderstyles.mediaImageStyle(
+                                            iconSize,
+                                          ),
+                                          { transform: [{ rotate: '0deg' }] },
+                                        ]}
+                                                                  />:(
                                       ''
                                     )}
                                   </View>

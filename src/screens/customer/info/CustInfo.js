@@ -536,7 +536,7 @@ const fetchFormattedPhone = async (contactList) => {
 
   const getAddress = (item) => {
 
-        return `${isAddressVisible && item?.state?.trim() && item?.state +", "}${isAddressVisible && item?.city?.trim() !== '' && item?.city + ", " }${isZipCodeVisible && item?.zip_code !== '' && item.zip_code + ', '}${isCountryVisible && item?.country !== '' && item?.country}`
+        return `${isAddressVisible && item?.state?.trim() && item?.state +", "}${isAddressVisible && item?.city?.trim() !== '' && item?.city + ", " }${isZipCodeVisible && item?.zip_code !== '' && item.zip_code + ', '}${isCountryVisible && item?.country?.trim() && item.country}`
 
   }
 

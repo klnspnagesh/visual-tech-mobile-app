@@ -500,7 +500,10 @@ const handleImageIndex = activeIndex => {
                                 source={require('../../../assets/Images/pdfimg.jpg')}
                                 style={styles.pdfwordIcon(iconSize)}
                               />
-                            ) : (
+                            ) : isText(data?.file_type)? <Image
+                                source={require('../../../assets/Images/Notes.png')}
+                                style={styles.pdfwordIcon(iconSize)}
+                              />:(
                               ''
                             )}
                           </Pressable>
