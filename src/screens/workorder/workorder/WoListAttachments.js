@@ -167,7 +167,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   }
 }, [wolistImages]);
 
-  // ⭐ ADD THIS NEW FUNCTION — Reliable index resolver
 const getIndexFromMaster = (attachment) => {
   return galleryAttachments.findIndex(a => 
     a?.id?.toString() === attachment?.id?.toString() ||
@@ -181,16 +180,12 @@ const showPdfFun = async (attachObj, realIndex) => {
     const workOrderId =
       attachObj?.reference_id || attachObj?.reference_id || '';
     const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
-console.log(attachmentsFromDB,'attachmentsFromDB1234')
-    // 👉 Resolve index safely
     let idx = realIndex ?? getIndexFromMaster(attachObj);
     if (idx < 0) idx = 0;
 
     let currentItem = attachmentsFromDB?.[idx] || attachObj;
 
-    // ==================================================
-    // 👉 CASE 1 — If DB empty → fetch original FIRST
-    // ==================================================
+
     if (!attachmentsFromDB?.length) {
       try {
         const res = await getMediaOriginalImg(
@@ -202,13 +197,11 @@ console.log(attachmentsFromDB,'attachmentsFromDB1234')
 
         setAttachApi(currentItem);
       } catch (e) {
-        console.log('original fetch failed:', e);
+        console.error('original fetch failed:', e);
       }
     }
 
-    // ==================================================
-    // 👉 AFTER resolving currentItem → run all cases
-    // ==================================================
+
     const fileType =
       currentItem?.file_type || currentItem?.attachment_type || '';
 
@@ -218,10 +211,7 @@ console.log(attachmentsFromDB,'attachmentsFromDB1234')
       fileType.startsWith('audio/');
 
     const isPdfFile = isPdf(fileType);
-console.log(isMedia,'isMediaisMedia1234',isPdfFile, fileType)
-    // ==================================================
-    // 👉 CASE 2 — MEDIA (image/video/audio)
-    // ==================================================
+
     if (isMedia) {
       SetWoImage(currentItem);
       setImageindex(idx);
@@ -245,9 +235,7 @@ console.log(isMedia,'isMediaisMedia1234',isPdfFile, fileType)
       return;
     }
 
-    // ==================================================
-    // 👉 CASE 3 — PDF
-    // ==================================================
+
     if (isPdfFile) {
       SubNavigation({
         to: PDFCOMVIEW,
@@ -263,17 +251,14 @@ console.log(isMedia,'isMediaisMedia1234',isPdfFile, fileType)
       return;
     }
 
-    // ==================================================
-    // 👉 CASE 4 — OTHER FILES
-    // ==================================================
+
     await FileViewer.open(currentItem?.original_file_path || currentItem?.path_url);
   } catch (err) {
-    console.log('showPdfFun error:', err);
+    console.error('showPdfFun error:', err);
   }
 };
 
 
-  // ⭐ FIX: IGNORE FIRST PAGE EVENT ONLY
  const handleImageIndex = activeIndex => {
   setImageindex(activeIndex);
   const nextValidIndex = galleryAttachments.findIndex((item, index) =>
