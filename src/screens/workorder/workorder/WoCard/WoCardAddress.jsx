@@ -72,11 +72,11 @@ const WoCardAddress = ({assignId, address, statusData, status }) => {
             <CustomText
               txtStyle={Workorderstyles.reqDate(fontSize)}
               text={[
-                address?.street_1 || item?.address,
-                address?.city || item?.city,
-                address?.state || item?.state,
-                address?.country || item?.country,
-                address?.zip || item?.zip_code,
+                address?.street_1,
+                address?.city,
+                address?.state,
+                address?.country,
+                address?.zip,
               ]
                 .filter(Boolean)
                 .join(', ')}

@@ -143,34 +143,36 @@ const WorkOrderDetails = ({ route, navigation }) => {
     useState(false);
   const [DeleteTag, SetDeleteTag] = useState({});
 
-  const {
-    serviceOrderNotes,
-    setServiceOrderNotes,
-    woDetails,
-    setWoDetails,
-    WoData,
-    setWoData,
-    WoTechinicians,
-    setWoTechinicians,
-    workOrderList,
-    setWorkOrderList,
-    getFlagForTabRender,
-    resetFlagForTabRender,
-    additionalFieldsRes,
-    setAdditionalFieldsRes,
-    contactDisplayObj,
-    setcontactDisplayObj,
-    additionalContacts,
-    setAdditionalContacts,
-    woScheduledDate,
-    setwoScheduledDate,
-    workodrDetailsTags,
-    setworkodrDetailsTags,
-    selectedItem,
-    setSelectedItem,
-    showHideFields,
-    setShowHideFields
-  } = useTabData();
+  // const {
+    // serviceOrderNotes,
+    // setServiceOrderNotes,
+    // woDetails,
+    // setWoDetails,
+    // WoData,
+    // setWoData,
+    // WoTechinicians,
+    // setWoTechinicians,
+    // workOrderList,
+    // setWorkOrderList,
+    // getFlagForTabRender,
+    // resetFlagForTabRender,
+    // additionalFieldsRes,
+    // setAdditionalFieldsRes,
+    // contactDisplayObj,
+    // setcontactDisplayObj,
+    // additionalContacts,
+    // setAdditionalContacts,
+    // woScheduledDate,
+    // setwoScheduledDate,
+    // workodrDetailsTags,
+    // setworkodrDetailsTags,
+    // selectedItem,
+    // setSelectedItem,
+    // showHideFields,
+    // setShowHideFields
+  // } = useTabData();
+  const [showHideFields,
+    setShowHideFields] = useState([]);
   const statusData = useWorkflowUIStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
@@ -178,17 +180,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [additionalFields, setAdditionalFields] = useState(false);
   const [equipList, setEquipList] = useState(0);
 
-  const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
-    useState(false);
-  const [TechnicianModalVisible, setTechnicianModalVisible] =
-    useState(false);
-  const [techName, setTechName] = useState('');
-  const [techId, setTechId] = useState('');
-  const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
 
-  const [isNoteModalVisible, setNoteModalVisible] = useState(false);
-
-  const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
 
 
   const handleDetailsSelectedNoteId = noteId => {
@@ -302,13 +294,6 @@ const [showDots, setShowDots] = useState(false);
 
 
 
-  const handleClearAction = () => {
-    setServiceId('');
-    setEquipmentId('');
-    setWorkflowId('');
-  };
-
-
   const tagUpdated = value => {
     const tagId = value?.id ? MathTruncHandler(value?.id) : MathTruncHandler(value?.tag_id);
     const updateTagArr = workodrDetailsTags?.filter(
@@ -317,67 +302,6 @@ const [showDots, setShowDots] = useState(false);
     setworkodrDetailsTags(updateTagArr);
   };
 
-  const wolinkedTechs = async res => {
-    const wotechs = await Promise.all(
-      res?.WorkOrderDetails?.Technician.map(async item => {
-        const technicianId = item?.technician_code;
-
-        return new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM Technician WHERE technician_code = ?',
-              [technicianId],
-              (_tx, results) => {
-                if (results.rows.length > 0) {
-                  const technician = results.rows.item(0);
-
-                  resolve(technician);
-                } else {
-                  resolve(null);
-                }
-              },
-              error => {
-                reject(error);
-              },
-            );
-          });
-        });
-      }),
-    );
-
-    return wotechs.filter(tech => tech !== null);
-  };
-
-  const handleNewPrimaryContact = React.useCallback(async (contactItem) => {
-    if (contactItem?.success) {
-      const primary = contactItem?.data || {};
-      const fullName = primary?.name?.split(' ')
-      setcontactDisplayObj(prev => ({
-        ...prev,
-        contact_id: primary?.contact_id,
-        first_name: primary?.first_name || fullName[0],
-        last_name: primary?.last_name || fullName[1],
-        telephone: primary?.telephone,
-        email: primary?.email,
-        note: primary?.note,
-        picture: primary?.picture,
-        name: primary?.name,
-      }));
-    }
-  }, [contactDisplayObj, showHideFields]);
-
-  const deleteTechFormDetails = async () => {
-    const removeDetailsTech = await deleteWoAssignment(techId, sono);
-    if (removeDetailsTech > 0) {
-      const deletedTech = WoTechinicians.filter(item => item.id !== techId);
-      setWoTechinicians(deletedTech);
-      setTechnicianModalVisible(false);
-    }
-  };
-
-  const toggleModal = () => {
-    setNoteModalVisible(!isNoteModalVisible);
-  };
 
   const handleAdditionalContactsData = async (res) => {
         const contacts = await getContactList(custNo);
@@ -386,73 +310,58 @@ const [showDots, setShowDots] = useState(false);
         ) 
   }
 
-const handleTechinicainData = async(res) => {
-  const workordertechs = await wolinkedTechs(res);
-        const uniqueArray = Array.from(
-          new Map(workordertechs.map(tech => [tech.technician_id, tech])).values(),
-        );
-        setWoTechinicians(uniqueArray);
-}
-
-const handleContactData = (res) => {
-  fetchFormattedPhone(res?.WorkOrderDetails?.contact).then(formattedPhone => {
-          setcontactDisplayObj({
-            ...res?.WorkOrderDetails?.contact,
-            telephone: formattedPhone, // ✅ replace telephone directly
-          })
-          })
-}
 
   const getWorkOrdersDetails = useCallback(async () => {
     try {
       
-
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
       const parsed = JSON.parse(response[0].work_order_preferences);
       const filteredParse = parsed?.filter(item => !item?.additional);
       setShowHideFields(filteredParse);
-      const additional_fields = parsed?.filter(item => item?.additional);
+      // const additional_fields = parsed?.filter(item => item?.additional);
 
-      const res = await getWorkorderDetailsasync(
-        sono,
-        id,
-        custNo,
-        additional_fields,
-      );
-      if (res) {
-        setWoData(res)
-        setWoDetails(res?.WorkOrderDetails)
-        handleTechinicainData(res)
-        handleContactData(res)
-        handleAdditionalContactsData(res)
-        getCustomerEquipmentList();
-        selectassignment()
-          setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields)
-          setWorkOrderList(res?.WorkOrderDetails?.equipments)
-          setworkodrDetailsTags(res?.WorkOrderDetails?.tags)
-          setServiceOrderNotes(res?.WorkOrderDetails?.notes)
-          setPrevStatus(res?.WorkOrderDetails?.status)
+  //     const res = await getWorkorderDetailsasync(
+  //       sono,
+  //       id,
+  //       custNo,
+  //       additional_fields,
+  //     );
+  //     if (res) {
+  //       // setWoData(res)
+  //       // setWoDetails(res?.WorkOrderDetails)
+  //       // handleTechinicainData(res)
+  //       handleContactData(res)
+  //       handleAdditionalContactsData(res)
+  //       getCustomerEquipmentList();
+  //       // selectassignment()
+  //         setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields)
+  //         setWorkOrderList(res?.WorkOrderDetails?.equipments)
+  //         setworkodrDetailsTags(res?.WorkOrderDetails?.tags)
+  //         setServiceOrderNotes(res?.WorkOrderDetails?.notes)
+  //         setPrevStatus(res?.WorkOrderDetails?.status)
         
 
-        setTimeout(() => {
-     rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-       setRightEndY(pageY + height);
-     });
+  //       setTimeout(() => {
+  //    rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+  //      setRightEndY(pageY + height);
+  //    });
   
-     tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-       setTagsStartY(pageY);
-     });
+  //    tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+  //      setTagsStartY(pageY);
+  //    });
   
-     reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-       setReasonStartY(pageY);
-     });
+  //    reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+  //      setReasonStartY(pageY);
+  //    });
   
-     descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-       setDescStartY(pageY);
-     });
-   }, 100);
-      }
+  //    descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+  //      setDescStartY(pageY);
+  //    });
+  //  }, 100);
+  //     }
+
     } catch (error) {
+      console.log(error, 'getWorkOrdersDetailsgetWorkOrdersDetails>>>');
     } finally {
       setInitialLoading(false);
     }
@@ -478,10 +387,6 @@ const handleContactData = (res) => {
   };
 
 
-
-  const removeItem = (woId, recentViewId) => {
-    setIsInMemoryBoard(false);
-  };
   const showWorkOrderDetailsHandle =  (_newStatus=true) => {
      setDetailsExpanded(_newStatus);
     setNotesExpanded(_newStatus);
@@ -525,16 +430,8 @@ const handleContactData = (res) => {
     };
   }, []);
 
-  const {subscribedPackages} = UseAppContext()
-  const checkAndUpdateData = useCallback(async () => {
+  // const {subscribedPackages} = UseAppContext()
 
-    const tabFlag = await getFlagForTabRender();
-    if (!WoData || tabFlag || isFocused) {
-      triggerApiIfNeeded();
-    }
-
-    if (tabFlag) resetFlagForTabRender();
-  }, [ triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
@@ -544,29 +441,15 @@ const handleContactData = (res) => {
     const equipment_enable = await getUserFromStorageAsync('create_equipment');
     setCreateEqpenable(equipment_enable);
   };
-  useFocusEffect(
-    useCallback(() => {
-      checkAndUpdateData();
+
+
+  useEffect(() => { 
+     triggerApiIfNeeded();
       getEnablevalues();
-      checkMemoryBoard();
-      // getWorkOrdersDetails();
-    }, [checkAndUpdateData]),
-  );
+
+  }, [ getWorkOrdersDetails]);
 
 
-  const checkMemoryBoard = async (syncResp) => {
-    const flag = await findByRecordeRcentViewExists(
-      10,
-      MathTruncHandler(sono),
-      notesTagsTypes?.work_order,
-      MathTruncHandler(sono),
-    );
-    if(flag){
-      setIsInMemoryBoard(true);
-    }else{
-      setIsInMemoryBoard(syncResp);
-    }
-  };
 
   const triggerApiIfNeeded = () => {
     setServiceId('');
@@ -574,6 +457,7 @@ const handleContactData = (res) => {
     setWorkflowId('');
 
     getWorkOrdersDetails();
+    
     setSelectedNoteId2(selectedNoteId);
   };
 
@@ -593,45 +477,17 @@ const isFieldVisible = fieldName =>
 
 
 
-  const detailsInfo = woDetails?.woAdress
-  const fullAddress = [
-    detailsInfo?.street_1,
-    detailsInfo?.street_2,
-    detailsInfo?.city,
-    detailsInfo?.state,
-    detailsInfo?.zip,
-    detailsInfo?.country,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
 
 
 
 
 
-  const itemToBeDeleted = (item,primaryContact) => {
-    setContactDeleteItem({
-      item: item,
-      isPrimary: primaryContact,
-    })
-    openContactDeleteModal();
-  };
-
-  const handleContactEdit = (item) => {
-    setEditContactModal(!editContactModal);
-    setEditContactData(item);
-  };
 
   const openContactDeleteModal = () => {
     setContactDeleteModal(true);
   }
 
-  const closeContactDeleteModal = () => {
-    setContactDeleteModal(false);
-    setContactDeleteItem({});
-  }
+
 
 
   const closeShowMessageModalhandler = () => {
@@ -640,25 +496,7 @@ const isFieldVisible = fieldName =>
     setContactDelete(false);
   }
 
-  const handleEditedContact = item => {
-    if (item?.contact_id == contactDisplayObj?.contact_id) {
-      setcontactDisplayObj(item);
-    } else {
-      setAdditionalContacts(
-        additionalContacts.map(contact =>
-          contact.contact_id === item.contact_id ? item : contact
-        )
-      );
-    }
-  };
 
-  const InfoExpandHandler = () => {
-    funExpand(Strings.WODETAILSDETAILS)
-  }
-
-  const toggleInfoHandler = (isExpanded) => {
-    setDetailsExpanded(isExpanded)
-  }
 
   const navigateToCommuncation = () => {
         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -670,102 +508,6 @@ const isFieldVisible = fieldName =>
         })
   }
 
-  const phoneLink = async () => {
-  try {
-    const sponsorCountry = await getSponsorCountry();
-    const callingCode = sponsorCountry?.callingCode || "";
-    const rawPhone = WoData?.WorkOrderDetails?.Customer?.phone
-
-    if (!rawPhone) {
-      return;
-    }
-    const cleaned = rawPhone.replace(/\D/g, "");
-    const fullNumber = `tel:+${callingCode}${cleaned}`;
-
-    Linking.openURL(fullNumber);
-  } catch (error) {
-  throw new Error('Unable to make phone call');
-}
-
-};
-
-  const mapUrlHandler = () => {
-    Linking.openURL(mapUrl)
-  }
-
-  const addMeomoryboardHandler = () => {
-      setAddMemoryBoardModalVisible(true);
-    }
-
-  const addTagHandler = () => {
-    
-  setColorModalVisible(true);
-  setServiceId(sono);
-                    
-  }
-
-  const expandImagesHandler = () => {
-    setExpanded(true)
-  }
-  const collapseImagesHandler = () => {
-    setExpanded(false)
-  }
-
-  const handleTechnicianModal = (item) => {
-    setTechnicianModalVisible(true);
-    setTechName(item?.name);
-    setTechId(item.id);                          
-  }
-
-  const toggleContactExpand = (isExpanded) => {
-    setContactsExpanded(isExpanded)
-  }
-
-  const contactexpandHandler = () => {
-    funExpand(Strings.CONTACTS)
-  }
-
-  const addContactHandler = () => {
-       SubNavigation({
-                          to: 'CustomerContacts',
-                          navigation: navigation,
-                          customerIdforContact: route?.params?.custNo,
-                          params: {
-                            // getContactFromStorage,
-                            customerIdforContact: route?.params?.custNo,
-                            newPrimaryContact: handleNewPrimaryContact,
-                            woNo: sono
-                          },
-                        });
-  }
-
-  const editContactHandler = () => {
-    handleContactEdit(contactDisplayObj)
-  }
-
-  const deleteContactHandler = () => {
-      itemToBeDeleted(contactDisplayObj, true)
-  }
-
-  const equipmentExpandHandler = () => {
-    funExpand(Strings.WODETAILSEQUIPMENTS)
-  }
-
-  const toggleEquipmentExpand = (isExpanded) => {
-    setEquipmentsExpanded(isExpanded)
-  }
-
-  const noteExpandHandler = () => {
-    funExpand(Strings.WODETAILSNOTES)
-  }
-
-  const toggleNotesExpand = (isExpanded) => {
-    setNotesExpanded(isExpanded)
-  }
-
-  const handleNotesModal = () => {
-      setNoteModalVisible(!isNoteModalVisible);
-  }
 
     const communicationExpandHandler = () => {
     funExpand(Strings.WODETAILSCOMMUNICATIONS)
@@ -778,8 +520,6 @@ const isFieldVisible = fieldName =>
   const handleCommuncationTypeModal = () => {
       setSelComTypeModal(!selComTypeModal)
   }
-
-
 
 
 
@@ -800,20 +540,16 @@ const isFieldVisible = fieldName =>
           pointerEvents={
             statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
-          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} />
+          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} showHideFields={showHideFields}/>
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} />}
           <AdditionalFields
-            additionalFields={additionalFields}
-            setAdditionalFields={() => setAdditionalFields(!additionalFields)}
-            navigation={navigation}
-            funExpand={funExpand}
-            additionalFieldsRes={additionalFieldsRes}
+            assignmentId={assignmentId}
           />
 
           <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} />
 
-          <DetailNotesSection route={route} navigation={navigation} id={id} />
+          <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId}/>
           {communicationEnable === true && (
             <Collapse
               isExpanded={!CommunicationsExpanded}

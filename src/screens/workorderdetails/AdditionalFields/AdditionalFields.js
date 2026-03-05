@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { use, useMemo } from 'react';
 import {View,Text, StyleSheet, Pressable} from 'react-native';
 import Strings from '../../../utils/Strings';
 import {
@@ -19,28 +19,42 @@ import {WoDetailsStyles} from '../WoDetailsStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const AdditionalFields = ({
-  additionalFields,
-  setAdditionalFields,
-  funExpand,
-  additionalFieldsRes,
-  custDetails,
+  // additionalFields,
+  // setAdditionalFields,
+  // funExpand,
+  // additionalFieldsRes,
+  // custDetails,
+  assignmentId
 }) => {
   const {fontSize, iconSize} = useFontSize();
-
+  const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
+  const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const additionalFieldsById = useWorkOrderListStore(state => state.assignments[assignmentId]?.additionalFieldIds);
+  const additionalByIdMap = useWorkOrderListStore(state => state.additionalFieldsById);
+
+
+  const additionalFieldsRes = useMemo(() => {
+    if (!additionalFieldsById) return [];
+    return additionalFieldsById.map(id => additionalByIdMap[id]);
+  }, [assignmentId, additionalByIdMap]);
+
+
   const filteredAdditionaFields = additionalFieldsRes?.filter((field)=>(
     field?.additional === true && field?.view === true &&
        field?.value?.trim() !== ''
 ));
   return (
     <Collapse
-      isExpanded={!additionalFields}
-      onToggle={isExpanded => setAdditionalFields(isExpanded)}>
+      isExpanded={collapseStates[Strings.ADDITIONAL_FIELDS]}
+      onToggle={() => toggleCollapse(Strings.ADDITIONAL_FIELDS)}>
       <CollapseHeader>
         {filteredAdditionaFields?.length > 0 && (<Pressable
-          onPress={() => funExpand(Strings.ADDITIONAL_FIELDS)}
+          onPress={() => toggleCollapse(Strings.ADDITIONAL_FIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
             <View style={styles.mainView}>

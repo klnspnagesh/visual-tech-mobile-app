@@ -36,7 +36,7 @@ import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagMo
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, showHideFields }) => {
     const { fontSize, iconSize } = useFontSize();
     const woDetails = useWorkOrderListStore(
         (state) => state.workOrdersById[assignmentId],
@@ -58,7 +58,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
         // woScheduledDate,
         selectedItem,
         setSelectedItem,
-        showHideFields,
+        // showHideFields,
         workodrDetailsTags,
         WoTechinicians,
         setWoTechinicians,
@@ -632,7 +632,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
                             </View>
                           )}
           
-                          {workodrDetailsTags?.length > 0 && (
+                          {woDetails?.tags?.length > 0 && (
                             <View
                               ref={tagsViewRef}
                               style={{
@@ -656,7 +656,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
                                     paddingHorizontal: 10,
                                   }}
                                 >
-                                  {workodrDetailsTags.map((it) => (
+                                  {woDetails?.tags?.map((it) => (
                                     <TagItems
                                       key={it.id}
                                       it={it}

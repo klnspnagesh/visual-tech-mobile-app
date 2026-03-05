@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import {
   Collapse,
@@ -20,12 +20,26 @@ import NotesItem from '../../NotesItem';
 import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
-const DetailNotesSection = memo(({ route, navigation, id }) => {
+const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
 
   const { sono, interfacenumber, custNo, customerName } = route?.params || {};
+  const noteIds = useWorkOrderListStore(
+    state => state.assignments[assignmentId]?.noteIds
+  );
+
+  const notesByIdMap = useWorkOrderListStore(
+    state => state.notesById
+  );
+
+  const serviceOrderNotes = useMemo(() => {
+    if (!noteIds) return [];
+    return noteIds.map(id => notesByIdMap[id]);
+  }, [noteIds, notesByIdMap]);
+
   const {
-        serviceOrderNotes,
+        // serviceOrderNotes,
         setServiceOrderNotes,
         statusData,
       } = useTabData();

@@ -35,10 +35,22 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
     (state) => state.workOrdersById[assignmentId]
   );
 
+  const equipmentIds = useWorkOrderListStore(
+    state => state.assignments[assignmentId]?.equipmentIds
+  );
+  const equipmentsByIdMap = useWorkOrderListStore(
+    state => state.equipmentsById
+  );
+
+  const workOrderList = useMemo(() => {
+    if (!equipmentIds) return [];
+    return equipmentIds.map(id => equipmentsByIdMap[id]);
+  }, [equipmentIds, equipmentsByIdMap]);
+
   const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
     const {
       // woDetails,
-      workOrderList,
+      // workOrderList,
       setWorkOrderList,
       statusData,
       workodrDetailsTags,
