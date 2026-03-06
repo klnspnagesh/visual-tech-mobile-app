@@ -1356,34 +1356,7 @@ const CONTACT_SIZE = { avatar: 30 };
               </View>
 
 
-               
-                 {isBillCommentVisible && (
-                  <View style={styles.woBillHeadingView}>
-                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
-                      Bill Comment :
-                    </Text>
-                    <View style={{ flexShrink: 1 }}>
-                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
-                        {' '}{WoData?.WorkOrderDetails?.bill_comment}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-                {isWoCommentVisible && (
-                  <View style={styles.woBillHeadingView}>
-                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
-                      Work Comment :
-                    </Text>
-
-                    <View style={{ flexShrink: 1 }}>
-                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
-                        {' '}{WoData?.WorkOrderDetails?.work_comment}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-               {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
+                 {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
                 {isDescriptionVisible && (
                   <View
                     ref={descViewRef}
@@ -1405,6 +1378,34 @@ const CONTACT_SIZE = { avatar: 30 };
                     </View>
                   </View>
                 )}
+                 {isWoCommentVisible && (
+                  <View style={styles.woBillHeadingView}>
+                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                      Work Comment :
+                    </Text>
+
+                    <View style={{ flexShrink: 1 }}>
+                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                        {' '}{WoData?.WorkOrderDetails?.work_comment}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+                 {isBillCommentVisible && (
+                  <View style={styles.woBillHeadingView}>
+                    <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                      Bill Comment :
+                    </Text>
+                    <View style={{ flexShrink: 1 }}>
+                      <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                        {' '}{WoData?.WorkOrderDetails?.bill_comment}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+
+               
+             
 
            <DynamicTagRow
   tags={workodrDetailsTags}
