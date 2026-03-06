@@ -28,7 +28,6 @@ import Toast from "../../../../utils/Toast";
 import { FontsFamily } from "../../../../utils/Values";
 import { HandleModeChange } from "../../../../utils/OrientationChange";
 import { referenceTypeLabels, Varaitions } from "../../../../utils/constants";
-import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
 
 import {
   isAudio,
@@ -141,7 +140,7 @@ export const WoListImageScreen = memo((props) => {
   /* Fetch username */
   useEffect(() => {
     let cancel = false;
-    getUserFromStorageAsync(Strings.TECH_NAME).then((u) => {
+     useLoginDetailsStore.getState()?.[Strings.TECH_NAME].then((u) => {
       if (!cancel) setUserName(u ?? "");
     });
     return () => (cancel = true);

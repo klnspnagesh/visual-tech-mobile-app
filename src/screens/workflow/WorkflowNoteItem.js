@@ -68,7 +68,7 @@ const WorkflowNoteItem = ({
 
   const getTechName = async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
-    const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
+    const avatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
     settechName(name);
     setTechAvatar(avatar);
   };

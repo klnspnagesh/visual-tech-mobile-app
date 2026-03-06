@@ -13,6 +13,7 @@ import {uploadTransactions} from './TransactionUploader';
 import Environment from '../config/Environment';
 import Strings from '../utils/Strings';
 import {MathTruncHandler} from '../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
@@ -85,8 +86,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
-  const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     let response = {};
     InpObj = {
@@ -142,7 +142,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       let maxRecentViewId = response?.data?.recentview?.recent_view_id
         ? response?.data?.recentview?.recent_view_id
         : 0;
-      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+      const user_id =useLoginDetailsStore.getState()?.[Strings.USER_ID];
       db.transaction(tx => {
         tx.executeSql(
           'SELECT MAX(recent_view_id) AS maxRecentViewId FROM recent_view',

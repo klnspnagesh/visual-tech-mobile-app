@@ -14,7 +14,6 @@ import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import CustomButton from '../../../components/atoms/CustomButton';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {ModalProperties} from '../../../utils/constants';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
 import LoginStyles from '../../login/LoginStyles';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -22,6 +21,7 @@ import {getnotesDetails} from '../../../sqlDatabase/LocalDbComponents/DbNotes';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AddNoteModal = ({
   handleAddNoteModal,
@@ -89,8 +89,8 @@ const AddNoteModal = ({
     let Input2 = null;
     let server_note_response200 = null;
     let note_id = 0;
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
+    const companyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID2];
     const trimmedDescription = discription.trim();
     const Input = {
       content: trimmedDescription,

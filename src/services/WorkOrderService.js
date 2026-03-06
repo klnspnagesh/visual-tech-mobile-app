@@ -25,7 +25,7 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
-import { setPrefrences } from '../store/globalStore';
+import { setPrefrences, useLoginDetailsStore } from '../store/globalStore';
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
 
@@ -86,9 +86,9 @@ export const getWorkorderAttachments = async (
 };
 
 export const shareFun = async item => {
-  const User = await getUserFromStorageAsync('EmpID');
-  const Password = await getUserFromStorageAsync('pswd');
-  const Company = await getUserFromStorageAsync('companyId');
+  const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
+  const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
+  const Company = await getUserFromStorageAsync('companyId')
   const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
   const secretKeyforPin = secretKeys.secretPin;
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();

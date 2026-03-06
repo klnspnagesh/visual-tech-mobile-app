@@ -101,6 +101,7 @@ import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
 import  { WoListImageScreen } from '../screens/workorder/modals/wolistimagemodal/WoListImageScreen';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 const Stack = createNativeStackNavigator();
 
@@ -557,7 +558,7 @@ const Navigation = ({navData}) => {
 
   const checkUser = async () => {
     let checked = await getUserFromStorageAsync('isChecked');
-    let id = await getUserFromStorageAsync('EmpID');
+    let id = useLoginDetailsStore()?.[Strings.EMPID];
     setUser(checked === true ? id : undefined);
   };
 
@@ -585,7 +586,7 @@ const Navigation = ({navData}) => {
   React.useEffect(() => {
     const prepare = async () => {
       let checked = await getUserFromStorageAsync('isChecked');
-      let id = await getUserFromStorageAsync('EmpID');
+      let id = useLoginDetailsStore.getState()?.[Strings.EMPID];
       setUser(checked === true ? id : undefined);
       setIsReady(true);
     };

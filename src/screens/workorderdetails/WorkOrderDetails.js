@@ -499,7 +499,7 @@ const handleContactData = (res) => {
 
   const userIdHandler = async() => {
     
-    const user = await getUserFromStorageAsync(Strings.EMPID)
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID]
     setId(user)
   }
   useEffect(() => {

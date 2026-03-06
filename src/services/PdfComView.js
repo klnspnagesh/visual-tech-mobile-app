@@ -6,7 +6,6 @@ import {PDFDocument} from 'pdf-lib';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
 import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
 import db from '../sqlDatabase/SqliteMainDb';
 import Strings from '../utils/Strings';
 import {
@@ -970,8 +969,8 @@ const PdfComView = ({route, navigation}) => {
     jsonPdf,
     filedPath,
   ) {
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     try {
       // Execute main database fetches in parallel
       const [

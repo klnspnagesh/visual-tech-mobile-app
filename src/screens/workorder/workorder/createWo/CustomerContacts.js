@@ -24,7 +24,7 @@ import CreateContactModal from './CreateContactModal';
 import { getContactList } from '../../../../services/CreateWoService';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
-import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getSponsorCountry} from '../../../../services/LocalStorage';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { ContactDisplayFields, getCountryCodeFromName } from '../../../../utils/constants';
 import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';

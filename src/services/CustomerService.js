@@ -17,9 +17,10 @@ import {generateUuiduuidv4} from './Uuid';
 import {insertStepsCommon} from './WorkFlowServicesDemo';
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const getCustomersAsync = async () => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {

@@ -28,6 +28,7 @@ import {
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
 import { MathTruncHandler } from '../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const createWorkOrderasync = async (
   createWorkOrderData,
@@ -137,7 +138,7 @@ export const createWorkOrderasync = async (
 };
 
 export const getWoAdditionalFieldsAync = async () => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
 
   try {
@@ -191,7 +192,7 @@ export const getWoAdditionalFieldsAync = async () => {
 };
 
 export const getcustomerWoAdditionalFieldsAync = async () => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   try {
     return new Promise((resolve, reject) => {
@@ -236,7 +237,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
 };
 
 export const geteqptAdditionalFieldsAync = async () => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   try {
     return new Promise((resolve, reject) => {
@@ -278,7 +279,7 @@ export const geteqptAdditionalFieldsAync = async () => {
 export const getContactList = async cusID => {
   try {
     return new Promise(async (resolve, reject) => {
-      const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+      const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
       db.transaction(tx => {
         tx.executeSql(
@@ -303,7 +304,7 @@ export const getContactList = async cusID => {
 export const getDbContactdata = async contactId => {
   try {
     return new Promise(async (resolve, reject) => {
-      const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+      const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
       db.transaction(tx => {
         tx.executeSql(
@@ -327,7 +328,7 @@ export const getDbContactdata = async contactId => {
 };
 
 export const getWODuplicateList = async () => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {

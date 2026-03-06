@@ -51,6 +51,7 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -105,7 +106,7 @@ const AddEditNote = ({navigation, route}) => {
   });
 
   const getWorkOrdersDetails = React.useCallback(async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     setPrevStatus(res?.WorkOrderDetails?.status);
   }, [sono, custNo]);
@@ -189,8 +190,7 @@ const AddEditNote = ({navigation, route}) => {
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     let error = '';
 
     if (!discription) {
@@ -386,10 +386,8 @@ const AddEditNote = ({navigation, route}) => {
   };
 
   const forWorkflowEditNote = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const name = await getUserFromStorageAsync(EMP_NAME);
-
-    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     let error = '';
 
     if (flag && !title) {
@@ -486,9 +484,8 @@ const AddEditNote = ({navigation, route}) => {
   };
 
   const forWorkflowAddNote = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];;
     const name = await getUserFromStorageAsync(EMP_NAME);
-    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     let error = '';
 
     if (flag && !title) {

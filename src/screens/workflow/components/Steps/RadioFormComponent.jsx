@@ -11,7 +11,6 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import {  deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
 import { getResponseWorkflow } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -22,6 +21,7 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -335,8 +335,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
           return { updatedWorkflows: response?.updated_workflows , newWFData: result?.results};
         }
       } else {
-        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-        const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+        const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+        const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         const result = await addWorkflowSummaryFromUuid(
           request_body,
           {

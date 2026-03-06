@@ -36,7 +36,6 @@ import {
 } from '../../../utils/constants';
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import CameraModal from '../../workflow/CameraModal';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
@@ -60,7 +59,6 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       return;
     }
 
-    const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {

@@ -76,9 +76,9 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import LunchUpdateModal from '../../workflow/WorkFlowModals/LunchUpdateModal';
-import { useAuthStore } from '../../../store/globalStore';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../services/StatusChangeService';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
+import { useAuthStore,useLoginDetailsStore } from '../../../store/globalStore';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -290,8 +290,8 @@ const HeaderName = () => {
 
   const shareOptionModalFun = async item => {
     try {
-      const User = await getUserFromStorageAsync('EmpID');
-      const Password = await getUserFromStorageAsync('pswd');
+      const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
+      const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
       const company = await getUserFromStorageAsync('companyId')
       const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 

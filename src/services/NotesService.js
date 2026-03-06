@@ -26,6 +26,7 @@ import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 import {MathTruncHandler} from '../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -500,7 +501,7 @@ export const getNotesBasedOnIds = async (
   workordWorkflowId, // Fixed typo in the parameter name
   workordStepId,
 ) => {
-  const user = await getUserFromStorageAsync(Strings.EMPID);
+  const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({

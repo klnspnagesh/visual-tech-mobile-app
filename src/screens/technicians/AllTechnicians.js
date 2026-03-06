@@ -28,7 +28,7 @@ import TechsUi from './TechsUi';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -43,7 +43,7 @@ const AllTechnicians = ({route, navigation}) => {
 
   const getTechniciansList = useCallback(async () => {
     setLoading(true);
-    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+    const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     try {
       const network = await InternetConnectionCheck();
       let res = await getTechnicianAync();

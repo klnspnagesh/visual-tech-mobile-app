@@ -57,6 +57,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Workorder = ({navigation, route}) => {
   const { resetState, setShowHideFields} = useTabData();
@@ -89,6 +90,7 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
       const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      console.log(fetchFlag, workOrderData, 'getFlagForSocketRender values in Workorder useEffect::::::::>>>>>>');
     if (fetchFlag) {
       setSocketUpdate(fetchFlag, workOrderData);
     }
@@ -380,8 +382,8 @@ const formattedDateHandler = async() => {
         setLoading(false);
         startBackgroundTask(workorder, res);
       } else {
-        const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+        const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
         const Wores = await fetchOpenWoList(techId, loggedInSponsor);
         const sortedArray = [...Wores.WorkOrderList].sort(
           network ? sortByDateAndId : sortByDateOnly
@@ -434,9 +436,12 @@ const formattedDateHandler = async() => {
   const setSocketUpdate = useCallback(
   async (fetchFlag, workOrderData) => {
     if (!fetchFlag) return;
+
+    console.log(workOrderData, 'WorkorderData from socket updateEvent:>>>>>>');
     
     if (Array.isArray(workOrderData) && workOrderData.length > 0) {
       const entry = workOrderData[0];
+      console.log(entry, 'First entry in workOrderData::::::::>>>>>>');
       const table = Array.isArray(entry) ? entry[0]?.tableName : entry?.tableName;
       const operation = Array.isArray(entry) ? entry[0]?.operation : entry?.operation;
       const obj = Array.isArray(entry) ? entry[0]?.objects?.[0] : entry?.objects?.[0];
@@ -446,7 +451,7 @@ const formattedDateHandler = async() => {
         table === 'work_order_equipment' ||
         (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
         table === 'attachment' || table === 'tag' && obj?.reference_type === notesTagsTypes.work_order;
-
+console.log(needsFetch, '><<<<<>>>>>>>>::::::::>');
       if (needsFetch) {
         try {
           await getWorkOrdersList();
@@ -501,8 +506,8 @@ const formattedDateHandler = async() => {
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
-      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const TechId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       isFirstLoad.current = true;
 
       await Promise.all(
@@ -543,8 +548,8 @@ const formattedDateHandler = async() => {
   const getAssaignmentViaOpen = useCallback(async (item) => {
     try {
       const network = await InternetConnectionCheck();
-       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+       const techId =  useLoginDetailsStore.getState()?.[Strings.TECH_ID]
+        const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
         const Wores = item ? await fetchOpenWoList(techId) : await fetchWoList(techId, loggedInSponsor);
         const sortedArray = [...Wores.WorkOrderList].sort(
           network ? sortByDateAndId : sortByDateOnly

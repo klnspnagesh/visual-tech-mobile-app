@@ -50,7 +50,7 @@ import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { useAuthStore } from '../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 
 const Header = ({
   IconWidth,
@@ -186,7 +186,7 @@ const Header = ({
 
     const fetchTechAvatar = async () => {
       try {
-        const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
+        const avatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
         setTechAvatar(avatar);
       } catch (error) {
         console.error('Error fetching techId:', error);

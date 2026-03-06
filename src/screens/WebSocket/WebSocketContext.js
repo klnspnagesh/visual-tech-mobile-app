@@ -70,6 +70,7 @@ export const WebSocketProvider = ({children}) => {
 
   const saveFlagForSocketRender = useCallback(
     value => {
+      console.log(value, 'First value in saveFlagForSocketRender::::::::>>>>>>');
       eventQueue.current.push(value);
       processNextEvent();
     },

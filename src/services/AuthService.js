@@ -37,7 +37,7 @@ import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { setToken } from '../store/globalStore';
+import { setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
@@ -184,7 +184,7 @@ export const loginUserDataAsync = async () => {
 
 export const resetPasswordApi = async (email, newName) => {
   try {
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const requestUrl = Environment.ninePackUrl + `/auth/invite`;
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(requestUrl, {
@@ -215,10 +215,10 @@ export const resetPasswordApi = async (email, newName) => {
 export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const token = await getUserFromStorageAsync(TOKEN);
     const device_id = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+    const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
     
     const response = await fetch(requestUrl, {
       method: 'POST',
@@ -410,9 +410,8 @@ export const getDateRelativeToToday = viewLimitStatus => {
 
 export const workorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-  const CompanyID = await getUserFromStorageAsync(Strings.COMPANYID2);
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
+  const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
   const clientCode = 'AND100'; // Static client code
   const integrationCode = 'AND';
@@ -509,8 +508,7 @@ function getFormattedDate() {
 // };
 export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
 
   // const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
   // const TechncianDate = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -548,7 +546,7 @@ export const initialworkorderListAsync = async workOrderNum => {
 };
 
 export const getUpdatedWorkOrdersData = async workOrderNum => {
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const LoginDate = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
 
   const inpObj = {
@@ -585,8 +583,8 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
 
 export const getModifiedWoByDate = async workOrderNum => {
   try {
-    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-    const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const TechncianDate = await getLoginTimeStampStorageAsync(
       Strings.FORMATTEDLOGINDATE,
     );

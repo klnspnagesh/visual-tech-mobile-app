@@ -1,8 +1,8 @@
 import db from '../SqliteMainDb';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import { generateUuidV32 } from '../../services/Uuid';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -12,8 +12,7 @@ export const insertWOinAssignmentTable = async (
   assignment_id
 ) => {
   const isConnected = await InternetConnectionCheck();
-  const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
   const offlineAssignmentId = await generateUuidV32();
   return new Promise((resolve, reject) => {
     let processedCount = 0;

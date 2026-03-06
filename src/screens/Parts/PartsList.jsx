@@ -13,6 +13,7 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,  }) => {
@@ -32,7 +33,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
-        const wareHouseCodeValue = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+        const wareHouseCodeValue = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
         
         setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
         setWareHouseCode(wareHouseCodeValue);

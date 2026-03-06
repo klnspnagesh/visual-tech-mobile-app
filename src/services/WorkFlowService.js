@@ -31,6 +31,7 @@ import Environment from '../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -1083,7 +1084,7 @@ export const insertworkorderstep = async (
   wono,
 ) => {
   // insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -1177,7 +1178,7 @@ export const insertWorkflowDataOffline = (
         });
 
         if (woworkflowres.length > 0) {
-          const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+          const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
           for (let data of woworkflowres) {
             promises.push(
               new Promise((resolve, reject) => {

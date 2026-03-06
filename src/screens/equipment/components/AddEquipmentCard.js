@@ -25,10 +25,10 @@ import {createWorkflowEquipFun, deleteWorkflowEquipFun} from '../workflows/workf
 import Icon from 'react-native-vector-icons/Ionicons';
 import {generateUuiduuidv4} from '../../../services/Uuid';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AddEquipmentCard = ({
   item,
@@ -117,7 +117,7 @@ const AddEquipmentCard = ({
       // Create new equipment link
       const uuidNo = await generateUuiduuidv4();
       const transId = await getTransactionIdFun(uuidNo);
-      const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   
       const request_body = {
         device_local_db_id: 0,

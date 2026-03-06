@@ -9,6 +9,7 @@ import Strings from '../../utils/Strings';
 import {upsertDivision} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const useSocketInit = onUpdateEvent => {
   // ✅ Converted to custom hook
@@ -42,6 +43,7 @@ export const useSocketInit = onUpdateEvent => {
       let batchTimer = null; // Timer to delay saving batched records
 
       socketRef.current.on('updateEvent', async data => {
+        console.log(data, 'Socket updateEvent received:>>>>>>');
         if (
           [
             'workflow',
@@ -57,7 +59,7 @@ export const useSocketInit = onUpdateEvent => {
             await processWorkflowUpdateBatch(data);
           } else if (tableName === 'division') {
             const storedDivisionId = Number(
-              await getUserFromStorageAsync(Strings.DIVISION_ID),
+             useLoginDetailsStore.getState()?.[Strings.DIVISION_ID],
             );
             const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
             if (storedDivisionId === incomingDivisionId) {

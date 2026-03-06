@@ -40,6 +40,7 @@ import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const addEquipmentFun = async (
   technician,
@@ -245,7 +246,7 @@ export const addEquipmentFun = async (
 };
 
 export const equipAdditionalFieldFun = async () => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id =  useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -430,7 +431,7 @@ export const handleBulkEquipmentSaveDelete = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const obj = {
       device_local_db_id: 2,
       device_id: 1,
@@ -545,7 +546,7 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
 
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
 
     // Run all operations in parallel using map + Promise.all
@@ -778,7 +779,7 @@ export const getEquipmentTypesAndManufacturers = async () => {
 
 export const getManfAndEquipTypesFromDb = async () => {
   try {
-    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     if (!sponsorId) {
       return { equipTypes: [], manufacturers: [] };
@@ -843,7 +844,7 @@ export const getManfAndEquipTypesFromDb = async () => {
 
 export const getEquipmentAddPreferencesBasedOnEquipType = async equipCode => {
   try {
-    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     if (!sponsorId) return [];
 
     return new Promise((resolve, reject) => {

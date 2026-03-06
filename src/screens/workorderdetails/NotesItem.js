@@ -31,8 +31,8 @@ import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import UserAvatar from 'react-native-user-avatar';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 const NotesItem = ({
   item,
   params,
@@ -138,8 +138,7 @@ const NotesItem = ({
 useEffect(() => {
   const fetchUser = async () => {
     try {
-      const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-
+      const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
       if (userDetailsObj?.technician_code === techCode) {
         setNotesTechEdit(true);
       } else {

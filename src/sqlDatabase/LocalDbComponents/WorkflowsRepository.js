@@ -14,6 +14,7 @@ import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -212,7 +213,7 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
 
 export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -248,7 +249,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
 }
 export async function fetchBasicWorkflowIds(id) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {

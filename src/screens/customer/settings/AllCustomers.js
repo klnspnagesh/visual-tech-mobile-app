@@ -32,7 +32,7 @@ import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
+import {saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
 import {CustomerSearchOptions, Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
@@ -52,6 +52,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
 import { isTablet } from 'react-native-device-info';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -229,7 +230,7 @@ const loadMoreCustomers = async () => {
       let updated_customer;
       if(isConnected){
       const custResponse = await customerInsertInLocalServer(item);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       updated_customer = {
         ...item,
         customer_id: custResponse?.customer_id,

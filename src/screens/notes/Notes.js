@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
@@ -38,6 +37,7 @@ import {useWebSocket} from '../WebSocket/WebSocketContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import { SubNavigation } from '../../navigation/SubNavigation';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -176,7 +176,7 @@ const Notes = ({route, navigation}) => {
 
   const getWorkOrdersDetails = useCallback(async () => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const res = await getWorkorderDetailsasync(sono, user, custNo);
 
     const responseWorkFlows = await getWorkFlowsAsync(sono);

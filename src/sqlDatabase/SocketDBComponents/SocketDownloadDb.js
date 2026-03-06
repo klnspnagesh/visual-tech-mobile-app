@@ -2,6 +2,8 @@ import {InteractionManager} from 'react-native';
 import db from '../SqliteMainDb';
 const socketInsertBulkObjects = async (tableData, saveFlagForSocketRender) => {
   const indTable = Array.isArray(tableData) ? tableData : [tableData];
+
+  console.log(indTable, '<<<<< indTable in socketInsertBulkObjects::::::::');
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
@@ -28,12 +30,14 @@ const socketInsertBulkObjects = async (tableData, saveFlagForSocketRender) => {
           }
         });
         if (typeof saveFlagForSocketRender === 'function') {
+          console.log(indTable, '<<<<< indTable in saveFlagForSocketRender::::::::');
           await saveFlagForSocketRender({
             flag: true,
             data: indTable,
           });
         }
       } catch (error) {
+        console.error('Error in socketInsertBulkObjects:', error);
       } finally {
       }
     });

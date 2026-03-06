@@ -40,7 +40,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import { fetchSingeResultSet } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../components/FontSizeContext';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
@@ -109,8 +108,8 @@ const Mediacenter = ({ route, navigation }) => {
  
 const getMemoryInfo = React.useCallback(async () => {
   try {
-    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const today = new Date().toISOString().substring(0, 10);
 
     setLoading(true);
