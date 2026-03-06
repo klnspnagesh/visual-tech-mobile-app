@@ -225,7 +225,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   });
   const [workOrderData, setWorkOrderData] = React.useState({
     work_order_id: 0,
-    sponsor_id: 1,
+    sponsor_id: 0,
     name: createworkorderUI_keys.Work_Order,
     status: StatusTypeObj?.status || '',
     description: '',
@@ -471,20 +471,20 @@ const roundUpToNextHalfHour = timeString => {
                 res?.data?.workOrderResponse?.data?.work_order_id,
                 transId,
               );
-              const eqpTags = await getTagsByReferenceId(MathTruncHandler(allEqptData[i]?.equipment_id));
-              if (eqpTags?.length > 0) {
-                for (let i = 0; i < eqpTags?.length; i++) {
-                  const tagObj = {
-                    work_order_id: res?.data?.workOrderResponse?.data?.work_order_id,
-                    referenceType: notesTagsTypes.equipment,
-                    referenceId: allEqptData[i]?.equipment_id,
-                    name: eqpTags[i]?.tag_data,
-                    color: eqpTags[i]?.color,
-                  };
-                  const uuid = await generateUuidGlobal();
-                  await postTagsAsync(tagObj, uuid);
-                }
-              }
+              // const eqpTags = await getTagsByReferenceId(MathTruncHandler(allEqptData[i]?.equipment_id));
+              // if (eqpTags?.length > 0) {
+              //   for (let i = 0; i < eqpTags?.length; i++) {
+              //     const tagObj = {
+              //       work_order_id: res?.data?.workOrderResponse?.data?.work_order_id,
+              //       referenceType: notesTagsTypes.equipment,
+              //       referenceId: allEqptData[i]?.equipment_id,
+              //       name: eqpTags[i]?.tag_data,
+              //       color: eqpTags[i]?.color,
+              //     };
+              //     const uuid = await generateUuidGlobal();
+              //     await postTagsAsync(tagObj, uuid);
+              //   }
+              // }
             }
           }
         }
@@ -770,10 +770,10 @@ const resolveScheduledDate = (scheduledValue) => {
     setCityArry(allCities)
 
     const defaultDuplicateStatus = statusTypeRes?.find(
-      item => ['to do', 'todo'].includes(item?.status?.trim().toLowerCase()));
+      item => ['open'].includes(item?.status?.trim().toLowerCase()));
     const resolveStatus = (statusValue) => {
       return getStatusType(
-        statusValue || defaultDuplicateStatus,
+        statusValue,
         statusTypeRes
       );
     };

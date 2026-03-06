@@ -23,6 +23,8 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW, Varaitions } from '../../utils/constants';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
+import { isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import FileViewer from 'react-native-file-viewer';
 
 const WorkFlowAttachments = ({
   media,
@@ -154,7 +156,13 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       showPdfFun(it);
       return;
     }
-    SetWoImage(it);
+    else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+          FileViewer.open(it?.path_url || it?.file_path)
+            .then(() => { })
+            .catch(error => { });
+        }
+        else{
+           SetWoImage(it);
     setImageindex(index);
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
@@ -174,6 +182,8 @@ if (imagesPerRow < 1) imagesPerRow = 1;
         handleImage: { isWfModalOpen },
         ImageModal: { closeModal }
       });
+        }
+   
 
     // showwoListModal ? showWoListFun(true) : setShowWoListModal(true);
   };

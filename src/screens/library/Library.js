@@ -30,6 +30,7 @@ import {
   notesTagsTypes,
   PDFCOMVIEW,
   SIGNATURE,
+  TEXTONLY,
 } from '../../utils/constants';
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -180,7 +181,7 @@ const Library = ({ route, navigation }) => {
         cat?.toLowerCase().includes(SMALLIMAGE) ||
         cat?.toLowerCase().includes(SMALLVIDEO) ||
         cat?.toLowerCase().includes(SMALLAUDIO) ||
-        cat?.toLowerCase().includes(SIGNATURE)
+        cat?.toLowerCase().includes(SIGNATURE) || cat?.toLowerCase().includes(TEXTONLY)
       );
     });
   }, [workorderAttachments]);
@@ -327,6 +328,12 @@ const Library = ({ route, navigation }) => {
             <Image
               source={require('../../assets/Images/videoimage.png')}
               style={Workorderstyles.mediaImageStyle(iconSize)}
+            />
+          ) : isText(item?.file_type) ? (
+            <Image
+              source={require('../../assets/Images/Notes.png')}
+              style={Workorderstyles.mediaImageStyle(iconSize)
+              }
             />
           ) : null}
 

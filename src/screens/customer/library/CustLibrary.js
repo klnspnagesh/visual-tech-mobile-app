@@ -379,6 +379,11 @@ const AttachmentPressable = ({ item, index, iconSize, NavigateToImage, HandleAtt
               source={require('../../../assets/Images/audio.png')}
               style={Workorderstyles.mediaImageStyle(iconSize)}
             />
+          ) : isText(item?.attachment_type) ? (
+            <Image
+              source={require('../../../assets/Images/Notes.png')}
+              style={Workorderstyles.mediaImageStyle(iconSize)}
+            />
           ) : null}
         </>
       )}

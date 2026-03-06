@@ -421,7 +421,13 @@ const renderAttachmentItem = ({ item, index }) => {
             style={styles.pdfwordIcon(iconSize)}
           />
 
-        ) : null}
+        ) : isText(item?.file_type) ? (
+          <Image
+            source={require('../../../assets/Images/Notes.png')}
+            style={styles.pdfwordIcon(iconSize)}
+          />
+
+        ):null}
       </Pressable>
     </View>
   );

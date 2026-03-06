@@ -73,12 +73,14 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
+import { useAuthStore } from '../../store/globalStore';
 const DynamicHeader = ({
   route,
   navigation,
   title,
   handleWoStatusFun,
-  assignmentId
+  assignmentId,
+  customerNameField
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
@@ -97,10 +99,18 @@ const DynamicHeader = ({
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
-  const [workOrderName, setWorkOrderName] = useState(route?.woName)
+  const [workOrderName, setWorkOrderName] = useState('');
+  const HeaderName = () => {
+    if (route?.woName === route?.customerName) {
+      return "Workorder";
+    }
+    if (customerNameField?.view === false && route?.woName !== route?.customerName) {
+      return route?.woName;
+    }
+    return route?.customerName;
+  };
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
-
   const isLunchTask = useMemo(() => {
     return Boolean(
       route?.woObject?.isTaskLunch ??
@@ -446,7 +456,7 @@ const DynamicHeader = ({
 
 const getTitleConfig = () => {
   const interfaceNumber = `${route?.interfacenumber ? route?.interfacenumber : route?.sono}`;
-  const woName = workOrderName ?? '';
+  const woName = HeaderName() ?? '';
   let onPressHandler = null;
 
   switch (title) {
@@ -467,8 +477,7 @@ const getTitleConfig = () => {
   }
 
   // Build prefix: use woName if available, else fallback
-  const rawPrefix =  woName  || `${Strings.WORKORDER4}`;
-
+  const rawPrefix =  woName;
   return {
     onPress: onPressHandler,
     labelPrefix:` ${rawPrefix}`,
@@ -583,6 +592,7 @@ const navigateToCustomerScreen = () => {
 const closeSyncErrorModal = () => {
   setDataSyncModalVisible(false)
 }
+
   return (
     <>
     <View>
