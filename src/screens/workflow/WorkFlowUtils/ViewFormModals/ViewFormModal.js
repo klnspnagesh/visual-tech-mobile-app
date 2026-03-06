@@ -227,7 +227,7 @@ const getCachedSplitFields = async () => {
     }
   }, [orientation, visible]);
  
-  if (formItem.length === 0) return null;
+  // if (formItem.length === 0) return null;
  
  
 //  const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
