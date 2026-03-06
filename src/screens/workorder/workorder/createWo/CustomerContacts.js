@@ -31,6 +31,7 @@ import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../.
 import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
+import { ActivityIndicator } from 'react-native-paper';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -41,6 +42,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
+  const [primaryContactLoading, setPrimaryContactLoading] = useState(false);
   useEffect(() => {
   let sortedData = [];
   if (searchQuery.trim() === '') {
@@ -138,6 +140,9 @@ try {
 
   const handleContactPress = async (selectedItem) => {
     try {
+      setPrimaryContactLoading(true);
+      setEditContactModal(false);
+      setCreateContactModal(false);
       // update contact for the work order from workorder details
       if (route?.params?.newPrimaryContact != null) {
         const responseData = await updateWoPrimaryContact(route?.params?.woNo,selectedItem.contact_id);
@@ -169,6 +174,7 @@ try {
         }
         route?.params?.handleCustPrimaryContact(selectedItem);
       }
+      setPrimaryContactLoading(false);
       navigation.goBack();
     } catch (error) {
       console.error('Error handling contact press:', error);
@@ -221,14 +227,22 @@ try {
           <Text style={styles.addcustText(fontSize)}>Contact List</Text>
         </View>
 
-        <Pressable
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={styles.iconView}
-          onPress={() => {
-            setCreateContactModal(!createContactModal);
-          }}>
-          <AddIcon width={headericonSizeValue} height={headericonSizeValue} />
-        </Pressable>
+        {primaryContactLoading ? 
+        (
+          <View style={styles.preogressIndicator}>
+          <ActivityIndicator size="small" color={Colors.blue7} />
+          </View>
+        ) 
+        : (
+          <Pressable
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            style={styles.iconView}
+            onPress={() => {
+              setCreateContactModal(!createContactModal);
+            }}>
+            <AddIcon width={headericonSizeValue} height={headericonSizeValue} />
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.blueLine} />
@@ -272,6 +286,7 @@ try {
          navigation={navigation}
          handlenewPrimaryContact={createContactModal ? route?.params?.newPrimaryContact : null}
          woNo={route?.params?.woNo}
+         setPrimaryContact={createContactModal ? handleContactPress : null}
       />}
       <View style={{ marginTop: 10 }}></View>
     </View>
@@ -320,5 +335,10 @@ const styles = StyleSheet.create({
   avatar: {
     backgroundColor: Colors.tochableColor,// customize color
     height: 30, width: 30
+  },
+  preogressIndicator: {
+    width: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
