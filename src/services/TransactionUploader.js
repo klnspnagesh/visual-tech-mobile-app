@@ -695,6 +695,12 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_STEP_COMPLETE
         : transactionType?.TYPE_Edit_STEP_COMPLETE;
 
+  }else if (transaction.table_name === tableName?.update_workorder_status) {
+
+    bodyData = null;
+
+    transType = transactionType?.UPDATE_WO_STATUS;
+
   } else if (transaction.table_name === tableName?.memory_board_note) {
 
     bodyData = jsonData;
@@ -792,7 +798,8 @@ const buildPayload = async (transaction, token) => {
   ) {
     apiMethod = APIMETHODS.DELETE;
   } else if (
-    transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
+    transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW ||
+    transType === transactionType?.UPDATE_WO_STATUS
   ) {
     apiMethod = APIMETHODS.PUT;
   }

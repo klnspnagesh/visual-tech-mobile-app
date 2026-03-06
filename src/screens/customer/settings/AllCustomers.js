@@ -169,7 +169,7 @@ const getCustomerOnSearch = async (value) => {
 
   try {
     const res = await getAllCustomersSearch(trimmedValue, 1, PAGE_SIZE);
-
+console.log(res?.data,'res?.data')
     setFilteredCustomerList(res?.data || []);
     setTotalCount(res?.count || 0);
     setHasMore(res?.data?.length === PAGE_SIZE);

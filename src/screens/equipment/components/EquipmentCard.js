@@ -25,6 +25,7 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
+  TEXTPLAIN,
   TOKEN,
   Varaitions,
   WINDOWWIDTH,
@@ -67,7 +68,7 @@ import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlD
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
-import { isAudio, isImage, isPdf, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import DynamicTagRow from '../../../components/DynamicTagRow';
@@ -537,7 +538,12 @@ const [showDots, setShowDots] = useState(false);
     if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()
-    } else {
+    }  else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+          FileViewer.open(it?.path_url || it?.file_path)
+            .then(() => { })
+            .catch(error => { });
+        } 
+    else {
         navigation.navigate("WoListImageScreen", {
         activeObject:it,
         workOrderAttachments: galleryAttachments,
@@ -937,7 +943,14 @@ const goToEquipLink = async () => {
                             // resizeMode: 'cover',
                           }}
                         />
-                      ) : (
+                      ) : isText(item.file_type)? <Image
+                                                      source={require('../../../assets/Images/Notes.png')}
+                                                        style={{
+                              width: 45,
+                            height: 45,
+                            // resizeMode: 'cover',
+                          }}
+                                                    />:(
                          ''
                       )}
                     </View>

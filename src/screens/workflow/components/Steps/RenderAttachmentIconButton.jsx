@@ -28,6 +28,8 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>
             <Pressable onPress={handleAttachments}  
+              accessible={true}
+              accessibilityLabel={`attachment-${Number(isRequired)}-${Number(hasAttachments)}`} // attachment-0-0, attachment-1-0, attachment-0-1, attachment-1-1
               hitSlop={styles.hitSlopStyleAttachment}>
                 <View
                     style={styles.marginRight3}

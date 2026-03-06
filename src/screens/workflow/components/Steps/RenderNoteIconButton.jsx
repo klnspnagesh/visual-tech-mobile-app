@@ -63,6 +63,8 @@ const RenderNoteIconButton = ({ item }) => {
     >
       <Pressable
        onPress={handleNote}
+         accessible={true}
+         accessibilityLabel={`note-${Number(isRequired)}-${Number(hasNotes)}`} //note-0-0, note-1-0, note-0-1, note-1-1
          hitSlop={styles.hitSlopNoteStyle}>
         <View style={styles.mr2}>
           <Icon style={iconStyle} width={iconSizeValue} height={iconSizeValue} />

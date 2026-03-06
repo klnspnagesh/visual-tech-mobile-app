@@ -32,6 +32,7 @@ const allTables = [
     'master_form',
     'browse',
     'division',
+    'time_sheet',
   ];
 
 export const clearAllTableData = async () => {

@@ -156,6 +156,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 
       break;
 
+    case transactionType.UPDATE_WO_STATUS:
+      await UpdateTransactionFun(
+        transID,
+        data?.wrk_ord_nbr,
+        JSON.stringify(data),
+        data?.wrk_ord_nbr,
+      );
+      break;
+    
     case transactionType.TYPE_EDIT_EQUIPMENT:
       await updateEquipmentAfterSyncEdit(data?.data?.equipmentResponse);
       await UpdateTransactionFun(
@@ -628,7 +637,15 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 updatePromises.push(
                   updateWorkorderEquipmentWOID(serverId, clientUuid),
                 );
-              } else if (transData?.table_name === 'tags') {
+              } else if (transData?.table_name === 'update_workorder_status') {
+                requestUrl = requestUrl?.replace(clientUuid, serverId);
+                const parsedData = JSON.parse(transData?.transaction_data);
+                transaction_data = JSON.stringify({
+                  ...parsedData,
+                  work_order: serverId,
+                })
+              }
+               else if (transData?.table_name === 'tags') {
                 let json;
                 try {
                   json = JSON.parse(transData?.transaction_data || '{}');

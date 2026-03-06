@@ -36,6 +36,7 @@ import {
   notesTagsTypes,
   PDFCOMVIEW,
   SIGNATURE,
+  TEXTONLY,
 } from '../../utils/constants';
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -360,7 +361,7 @@ const removeAttachment = (attachName, options) => {
         cat?.toLowerCase().includes(SMALLIMAGE) ||
         cat?.toLowerCase().includes(SMALLVIDEO) ||
         cat?.toLowerCase().includes(SMALLAUDIO) ||
-        cat?.toLowerCase().includes(SIGNATURE)
+        cat?.toLowerCase().includes(SIGNATURE) || cat?.toLowerCase().includes(TEXTONLY)
       );
     });
   }, [workorderAttachments])
@@ -413,6 +414,7 @@ const removeAttachment = (attachName, options) => {
                         key={
                           data?.attachment_name || parseInt(data?.attachment_id)
                         }>
+
                         <Pressable
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
@@ -496,7 +498,29 @@ const removeAttachment = (attachName, options) => {
                                 },
                               ]}
                             />
-                          ) : ''}
+                          ) : isText(data?.file_type) ? (
+                            <Image
+                              source={require('../../assets/Images/Notes.png')}
+                              style={[
+                                Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                {
+                                  transform: [
+                                    {
+                                      rotate:
+                                        data?.attachment_name?.includes(
+                                          'undefined',
+                                        ) ||
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
+                                          ? '0deg'
+                                          : '0deg',
+                                    },
+                                  ],
+                                },
+                              ]}
+                            />
+                          ):''}
                         </Pressable>
                       </View>
                     ))}
