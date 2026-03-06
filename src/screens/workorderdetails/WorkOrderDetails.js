@@ -839,9 +839,8 @@ const CONTACT_SIZE = { avatar: 30 };
     if (contactDeleteItem?.isPrimary) {
       setcontactDisplayObj({});
     } else {
-      setAdditionalContacts(prev =>
-        prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
-      );
+      const filteredArray = additionalContacts?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
+      setAdditionalContacts(filteredArray);
     }
     setContactDelete(true);
     setContactDeleteModal(false);
