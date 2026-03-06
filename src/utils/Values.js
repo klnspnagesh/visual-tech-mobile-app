@@ -336,6 +336,7 @@ export const LibraryCategories = {
   VIDEO: 'video',
   YOUTUBE: 'youtube',
   MANUALS: 'manuals',
+  MEMORYBOARD:'Memory Board'
 };
 
 
