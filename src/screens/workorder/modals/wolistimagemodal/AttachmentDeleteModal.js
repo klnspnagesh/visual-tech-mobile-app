@@ -16,6 +16,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
   DeleteAttachmentFromDb,
+  DeleteAttachmentLinkFromDb,
   DeleteAttachmentsRecordInTransactionList,
   DeleteAttachmnetById,
   getAttachmentId,
@@ -65,6 +66,7 @@ const AttachmentDeleteModal = ({
         attachmentItem?.reference_id,
         attachName,
       );
+      await DeleteAttachmentLinkFromDb(response?.id)
       await DeleteAttachmentsRecordInTransactionList(response?.id);
 
       TotalAttachmentsFilter(attachName);

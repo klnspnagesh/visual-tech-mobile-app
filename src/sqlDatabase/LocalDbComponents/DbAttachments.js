@@ -805,6 +805,21 @@ export const DeleteAttachmentFromDb = (
   }
 };
 
+export const DeleteAttachmentLinkFromDb = (attachId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        DELETE FROM attachment_link
+        WHERE attachment_id = ?
+        `,
+        [MathTruncHandler(attachId)],
+        (_, result) => resolve(result.rowsAffected > 0),
+        (_, err) => reject(err)
+      );
+    });
+  });
+};
 
 export const DeleteAttachmentsRecordInTransactionList = clientId => {
   return new Promise((resolve, reject) => {

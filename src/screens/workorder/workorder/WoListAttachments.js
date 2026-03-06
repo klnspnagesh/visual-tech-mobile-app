@@ -70,11 +70,10 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-      setwolistImages(Woattachments);
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);
-     console.log(WoAttachmentLinks,'WoAttachmentLinks1234')
+setwolistImages(Woattachments);
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
@@ -121,7 +120,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM attachment WHERE work_order_id = ?',
+          'SELECT * FROM attachment WHERE reference_id = ?',
           [work_order_id],
           (_, results) => {
             const attachments = [];
