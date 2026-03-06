@@ -33,6 +33,7 @@ import UserAvatar from 'react-native-user-avatar';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const WorkflowNoteItem = ({
   item,

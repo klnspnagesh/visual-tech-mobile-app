@@ -8,6 +8,7 @@ import Strings from "../../../utils/Strings";
 import RNFetchBlob from "rn-fetch-blob";
 import { SubNavigation } from "../../../navigation/SubNavigation";
 import { ContentTypes, PDFCOMVIEW } from "../../../utils/constants";
+import { useLoginDetailsStore } from "../../../store/globalStore";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {

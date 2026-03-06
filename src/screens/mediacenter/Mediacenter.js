@@ -44,6 +44,7 @@ import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { ActivityIndicator } from 'react-native-paper';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Mediacenter = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();

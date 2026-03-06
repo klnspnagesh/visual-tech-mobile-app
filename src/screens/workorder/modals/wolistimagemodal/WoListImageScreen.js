@@ -43,6 +43,7 @@ import {
 
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
+import { useLoginDetailsStore } from "../../../../store/globalStore";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
