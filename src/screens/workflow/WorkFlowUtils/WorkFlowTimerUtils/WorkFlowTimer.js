@@ -9,6 +9,7 @@ const CENTER = SIZE / 2;
 const RADIUS = SIZE / 2 - 1.5;
 
 const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
+  console.log(woWorkflowId, handleClick, TimerObj,'kajhdkjash')
   const [time, setTime] = useState(new Date());
   const intervalRef = useRef(null);
   useEffect(() => {
@@ -96,7 +97,7 @@ const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
       <Pressable onPress={() => handleClick(woWorkflowId)}>
         <View style={wrapperStyle}>
           {TimerObj === "running" ? (
-            renderClock()
+          <Icon name="access-time" size={26} color={Colors.black2} />
           ) : TimerObj === "pause" ? (
             <Icon name="pause-circle-filled" size={26} color={Colors.black2} />
           ) : (
