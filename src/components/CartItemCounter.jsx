@@ -9,12 +9,12 @@ import { FontsFamily, JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, onDeletePress, value, item, disable   }) => {
+const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, onDeletePress, value, item, disable,setEditingPartNumber,editingPartNumber   }) => {
   return (
     <View style={styles.container}>
       <View style={styles.floatingContainer}>
 
-          {value === 0 ? (
+          {value === 0 && editingPartNumber !== item.part_number ? (
             <Pressable
               disabled={disable}
               onPress={()=>handleAddPress(item)} 
@@ -42,13 +42,21 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
               <Icon name="remove" size={22} color={Colors.blue7} />
             </Pressable>
             <TextInput
-              style={styles.qtyInput}
+               style={[styles.qtyInput,{ width: Math.max(32, value?.toString().length * 12)}]}
               value={value?.toString()}
               onChangeText={(text)=>handleManualChange(item, text)}
               keyboardType="number-pad"
-              maxLength={3}
+              maxLength={4}
               returnKeyType='done'
               editable={!disable}
+                onFocus={() => setEditingPartNumber(item.part_number)}
+                onBlur={() => {
+                  setEditingPartNumber(null);
+
+                  if (!value) {
+                    handleManualChange(item, '0');
+                  }
+                }}
             />
             <Pressable
               onPress={()=>handleIncrement(item)}
@@ -99,7 +107,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   qtyInput: {
-    width: 32,
+    // width: 32,
     textAlign: 'center',
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,

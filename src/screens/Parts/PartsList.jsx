@@ -27,6 +27,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [deleteLoading, setDeleteLoading] = useState(false);
     const [deleteItem, setDeleteItem] = useState({});
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
+    const [editingPartNumber, setEditingPartNumber] = useState(null);
 
     const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData } = useTabData();
     
@@ -353,6 +354,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                         toggleSerialsParts={toggleSerialsParts[section?.part_number]}
                         disbleToggleSerialParts={section?.data.length < 1}
                         screenName={screenName}
+                        editingPartNumber={editingPartNumber}
+                        setEditingPartNumber={setEditingPartNumber}
                     />
                 )}
                 renderItem={({ item, section, index }) => {
