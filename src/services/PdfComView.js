@@ -3,6 +3,8 @@ import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {PDFDocument} from 'pdf-lib';
+import Share from 'react-native-share';
+import RNFS from 'react-native-fs';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
 import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
@@ -45,6 +47,7 @@ const PdfComView = ({route, navigation}) => {
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
+  const share_icon = require('../assets/Images/Shareimg.png')
   // const {saveFlagForTabRender} = useTabData();
   const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const [versionCode, setVersionCode] = useState('');
@@ -951,6 +954,7 @@ const PdfComView = ({route, navigation}) => {
         await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);
         allowNavigationRef.current = true;
+        readerRef.current = null;
         navigation.goBack();
       }
     } catch (error) {
@@ -1536,7 +1540,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
     return {whereCondition, whereArgs};
   };
 
-  // Handle button press for saving document
 
   const config = route?.params?.action === 'view'
     ? ComPDFKit.getDefaultConfig({
@@ -1569,21 +1572,24 @@ MathTruncHandler(inputitem?.workorder_step_id),
       toolbarConfig: {
         annotationToolbarVisible: false, // hide annotation toolbar
         showInkToggleButton: false,
-        androidAvailableActions: [
-          CPDFToolbarAction.SEARCH,
-          CPDFToolbarAction.MENU,
+        toolbarLeftItems: [],
+        toolbarRightItems: ['search', 'menu'],
+        customMoreMenuItems: [
+          {
+            action: CPDFToolbarAction.DOCUMENT_INFO,
+            title: "Document Info"
+          },
+          {
+            action: CPDFToolbarAction.CUSTOM,
+            title: 'Share',
+            icon: 'ic_test_pdf_share',
+            identifier: 'custom_share'
+          },
+          {
+            action: CPDFToolbarAction.VIEW_SETTINGS,
+            title: "View Settings"
+          }
         ],
-        iosLeftBarAvailableActions: [],
-        iosRightBarAvailableActions: [
-          CPDFToolbarAction.SEARCH,
-          CPDFToolbarAction.MENU
-        ],
-        availableMenus: [
-          // CPDFToolbarMenuAction.SAVE,
-          CPDFToolbarMenuAction.DOCUMENT_INFO,
-          CPDFToolbarMenuAction.SHARE,
-          CPDFToolbarMenuAction.VIEW_SETTINGS,
-        ]
       },
       formsConfig: {
         availableTypes: [],   // disable editing of all form fields
@@ -1597,6 +1603,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   const checkIfPdfModified = async () => {
     try {
+      await readerRef.current?.save();
       const changed = await readerRef.current?.hasChange();
       return changed;
     } catch (e) {
@@ -1629,6 +1636,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
     }
     // saveFlagForTabRender(true);
     allowNavigationRef.current = false;
+    readerRef.current = null;
   };
 
   const closeMessageModal = () => {
@@ -1645,6 +1653,32 @@ MathTruncHandler(inputitem?.workorder_step_id),
     await readerRef.current?.save();
     saveDocument();
   }
+
+  const onCustomToolbarItemTapped = async (identifier) => {
+    switch (identifier) {
+      case "custom_share":
+        try {
+          const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample'}.pdf`;
+          const exists = await RNFS.exists(newPath);
+          if (exists) {
+            await RNFS.unlink(newPath);
+          }
+          await RNFS.copyFile(filedPath, newPath);
+          const options = {
+            url: `file://${newPath}`,
+            type: 'application/pdf',
+            filename: 'shared_pdf',
+            failOnCancel: false,
+          };
+          await Share.open(options);
+        } catch (error) {
+          Alert.alert("Error", "Unable to share the document");
+        }
+        break;
+      default:
+        break;
+    }
+  };
 
   if (!isInitialized || !filedPath) {
     return (
@@ -1674,6 +1708,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
         configuration={config}
         style={{flex: 1}}
         onError={error => console.error('Error loading PDF:', error)}
+        onCustomToolbarItemTapped={onCustomToolbarItemTapped}
       />
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={closeMessageModal}
