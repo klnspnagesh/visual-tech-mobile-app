@@ -1540,46 +1540,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
     return {whereCondition, whereArgs};
   };
 
-  // Handle button press for saving document
-
-  const customToolbarConfig = {
-    // customToolbarLeftItems: [
-    //   {
-    //     action: "back"
-    //   },
-    //   {
-    //     action: "custom",                          // Custom button, must be custom
-    //     identifier: "custom_editor_action",        // Custom identifier, required
-    //     icon: "ic_test_edit",                      // Custom icon
-    //   },
-    // ],
-    toolbarRightItems: Platform.OS === "android" ? [
-        'search',
-        'bota'
-      ] : [
-        'search',
-        'thumbnail',
-        'bota',
-        'menu'
-      ],
-    // customMoreMenuItems: [
-    //   {
-    //     action: CPDFToolbarAction.DOCUMENT_INFO
-    //   },
-    //   {
-    //     action: CPDFToolbarAction.SHARE
-    //   },
-    //   {
-    //     action: CPDFToolbarAction.VIEW_SETTINGS
-    //   },
-    //   // {
-    //   //   action: "custom",                          // Custom button, must be custom
-    //   //   title: "Custom Share",                     // Option name in more menu
-    //   //   icon: "ic_test_share",                     // Icon in more menu
-    //   //   identifier: "custom_share",                // Custom menu identifier, required
-    //   // }
-    // ],
-  };
 
   const config = route?.params?.action === 'view'
     ? ComPDFKit.getDefaultConfig({
