@@ -3396,36 +3396,34 @@ const personIcon = () => {
 
                            
 
-                           
-
-                  {/* //BillComment */}
+                  {/* //Description */}
                   <CustomTextInputField
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldLabel(
-                          ORIGINALWOMASTERFIELDS.BILLCOMMENT,
-                          createworkorderUI_keys.Bill_Comment,
+                          ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+                          createworkorderUI_keys.Description,
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoBillComment}
-                    placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
-                    value={String(workOrderData?.bill_comment)}
-                    maxLength={100}
+                    testID={WorkOrderTestIds.WoDescription}
+                    placeholder={createworkorderUI_keys.Description_Placeholder}
+                    value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
+                    maxLength={2000}
                     label={
                       getFieldLabel(
-                        ORIGINALWOMASTERFIELDS.BILLCOMMENT,
-                        createworkorderUI_keys.Bill_Comment,
+                        ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+                        createworkorderUI_keys.Description,
                       )
                     }
                     required={isFieldRequired(
-                      ORIGINALWOMASTERFIELDS.BILLCOMMENT
+                      ORIGINALWOMASTERFIELDS.WODESCRIPTION
                     )}
-                    errorBorder={validationErrors.billComment_Err}
-                    onChangeText={text => handleFieldChange('bill_comment', text, 'billComment_Err')}
-                    preferancesVisibilty={isbillCommentFieldVisible}
-                    isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT)}
+                    errorBorder={validationErrors.note_Err}
+                    onChangeText={text => handleFieldChange('description', text, 'note_Err')}
+                    preferancesVisibilty={isDescriptionFieldVisible}
+                    isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION)}
                   />
                           
                   {/* //Wocomment */}
@@ -3456,37 +3454,36 @@ const personIcon = () => {
                     preferancesVisibilty={isworkCommentFieldVisible}
                     isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOCOMMENT)}
                   />
-
-                  {/* //Description */}
+                   {/* //BillComment */}
                   <CustomTextInputField
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldLabel(
-                          ORIGINALWOMASTERFIELDS.WODESCRIPTION,
-                          createworkorderUI_keys.Description,
+                          ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                          createworkorderUI_keys.Bill_Comment,
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoDescription}
-                    placeholder={createworkorderUI_keys.Description_Placeholder}
-                    value={String(workOrderData?.description)}
+                    testID={WorkOrderTestIds.WoBillComment}
+                    placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
+                    value={String(workOrderData?.bill_comment)}
+                    maxLength={100}
                     editable={!Boolean(activeDropdownId)}
-                    maxLength={2000}
                     label={
                       getFieldLabel(
-                        ORIGINALWOMASTERFIELDS.WODESCRIPTION,
-                        createworkorderUI_keys.Description,
+                        ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                        createworkorderUI_keys.Bill_Comment,
                       )
                     }
                     required={isFieldRequired(
-                      ORIGINALWOMASTERFIELDS.WODESCRIPTION
+                      ORIGINALWOMASTERFIELDS.BILLCOMMENT
                     )}
-                    errorBorder={validationErrors.note_Err}
-                    onChangeText={text => handleFieldChange('description', text, 'note_Err')}
-                    preferancesVisibilty={isDescriptionFieldVisible}
-                    isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WODESCRIPTION)}
+                    errorBorder={validationErrors.billComment_Err}
+                    onChangeText={text => handleFieldChange('bill_comment', text, 'billComment_Err')}
+                    preferancesVisibilty={isbillCommentFieldVisible}
+                    isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.BILLCOMMENT)}
                   />
-
+                 
                   {/* technician err */}
                   <Pressable
                     onPress={handleAllTechnicians}
