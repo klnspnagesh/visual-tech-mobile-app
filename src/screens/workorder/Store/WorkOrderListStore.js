@@ -284,6 +284,7 @@ deleteNoteById: (noteId) =>
         state.techniciansById = [];
         state.additionalFieldsById = {};
         state.tagsById = {};
+        state.allWoAssignAndWoIds = [];
       });
     },
   }))

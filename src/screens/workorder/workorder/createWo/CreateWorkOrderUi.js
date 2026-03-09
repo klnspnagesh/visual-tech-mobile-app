@@ -114,6 +114,7 @@ import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/Loca
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { useAuthStore } from '../../../../store/globalStore';
+import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 
 let previousDate = new Date();
@@ -387,7 +388,7 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);      
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -1464,6 +1465,7 @@ const handleChangeText = (value, item) => {
       return Errormsg;
     } else {
       const res = await CreateWoFun();
+      await insertSingleAssignmentWithDetails({...res?.data?.workOrderResponse?.data?.assignmentData[0], customer_id: res?.data?.workOrderResponse?.data?.customer_id || 0});
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)

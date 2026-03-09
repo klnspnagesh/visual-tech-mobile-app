@@ -850,6 +850,31 @@ export async function fetchOpenWoList(techCode) {
     // cleanup if needed
   }
 }
+
+
+export async function insertSingleAssignmentWithDetails(wo) {
+  const {
+    addAssignmentWithDetails,
+  } = useWorkOrderListStore.getState();
+
+  try {
+    const fetchedWorkOrder = await fetchDetails(
+      wo.technician_code,
+      MathTruncHandler(wo.work_order_id),
+      wo.customer_id,
+      [],
+      wo.status,
+      wo.assignment_id,
+      wo
+    );
+
+    if (fetchedWorkOrder) {
+      addAssignmentWithDetails(fetchedWorkOrder);
+    }
+  } catch (error) {
+    throw error;
+  }
+}
 // Helper function to format date as MM-DD-YYYY
 
 export const getadditionalFields = (wono, additionalFields) => {
