@@ -954,6 +954,7 @@ const PdfComView = ({route, navigation}) => {
         await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);
         allowNavigationRef.current = true;
+        readerRef.current = null;
         navigation.goBack();
       }
     } catch (error) {
@@ -1642,6 +1643,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
 
   const checkIfPdfModified = async () => {
     try {
+      await readerRef.current?.save();
       const changed = await readerRef.current?.hasChange();
       return changed;
     } catch (e) {
@@ -1674,6 +1676,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
     }
     // saveFlagForTabRender(true);
     allowNavigationRef.current = false;
+    readerRef.current = null;
   };
 
   const closeMessageModal = () => {
