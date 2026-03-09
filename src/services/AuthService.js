@@ -1126,7 +1126,7 @@ export const getWoThumbnails = async woNo => {
     };
 
     let url =
-      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}${modifiedDate}`; // TODO : WO should consider
+      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1162,7 +1162,7 @@ export const getWoOriginalImages = async woNo => {
 
     let url =
       Environment.ninePackUrl +
-      `/attachment/getoriginalattachment/${Number(woNo)}${modifiedDate}`;
+      `/attachment/getoriginalattachment/${Number(woNo)}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,

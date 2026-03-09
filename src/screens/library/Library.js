@@ -224,7 +224,7 @@ const showWorkOrderMediaHandle = () => {
     } else {
         navigation.navigate("WoListImageScreen", {
         activeObject: it,
-        workOrderAttachments: workorderAttachments,
+        workOrderAttachments: mediaAttachments,
         Index: index,                         // calculated index
         handleImageIndex: handleImageIndex,
         HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
