@@ -13,7 +13,7 @@ import CustomText from '../../../../components/atoms/CustomText';
 import WoListAttachments from '../WoListAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../../utils/Values';
-import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
 
 const WoCardStatsRow = ({
@@ -23,15 +23,18 @@ const WoCardStatsRow = ({
 }) => {
   const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]);
   const [attachCount, setAttachCount] = useState(
-    item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
+    item?.attachments_count ?? (item?.attachments ? item?.attachments.length : 0),
   );
-  const [imageViewExpanded, setimageViewExpanded] = useState(false);
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const HandleAttachCount = count => {
     setAttachCount(count);
   };
-
+  const equipmentCount = useWorkOrderListStore(
+      state => state.assignments[assignId]?.equipmentIds || [],
+      shallow
+    ).length;
+   const workflowCount = item?.workflow_count ?? (item?.workflows ? item.workflows.length : 0);
 
   return (
     <View style={styles.statsRow}>
@@ -79,10 +82,10 @@ const WoCardStatsRow = ({
 
             <CustomText
               txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-              text={`${Strings.WORKFLOW}${item?.workflow_count > 1 || item?.workflow_count < 1
+              text={`${Strings.WORKFLOW}${workflowCount > 1 || workflowCount < 1
                   ? ''
                   : ''
-                }  (${item?.workflow_count})`}
+                }  (${workflowCount})`}
             />
           </View>
         </Pressable>
@@ -122,7 +125,7 @@ const WoCardStatsRow = ({
             <View>
               <CustomText
                 txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                text={`Equipment (${item?.equipment_count})`}
+                text={`Equipment (${equipmentCount})`}
               />
             </View>
           </View>

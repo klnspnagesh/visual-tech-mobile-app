@@ -29,6 +29,7 @@ import WoCardHeader from './../WoCard/WoCardHeader';
 import WoCardAddress from './../WoCard/WoCardAddress';
 import WoCardSchedule from './../WoCard/WoCardSchedule';
 import WoCardStatsRow from './../WoCard/WoCardStatsRow';
+import { useAssignmentTags } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
 
 
@@ -64,12 +65,12 @@ const [showDots, setShowDots] = React.useState(false);
       : isTablet()
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
-
+    const tagsById = useAssignmentTags(assignmentId);
+      const deleteTagById = useWorkOrderListStore((state) => state.deleteTagById);
   
 
   const tagUpdated = value => {
-    const updateTagArr = tagsArr.filter(it => it.id !== value.id);
-    setTagsArr(updateTagArr);
+    deleteTagById(value?.id);
   };
 
 
@@ -130,7 +131,7 @@ const [showDots, setShowDots] = React.useState(false);
             navigation: navigation,
           });
         }}>
-        <View key={item.id}>
+        <View key={item?.id}>
           <View style={Workorderstyles.woView}>
 
             <WoCardHeader
@@ -156,7 +157,7 @@ const [showDots, setShowDots] = React.useState(false);
             {woViewExpanded === true && (
               <View>
                 <DynamicTagRow
-                  tags={tagsArr}
+                  tags={tagsById}
                   expanded={expanded}
                   setExpanded={setExpanded}
                   showDots={showDots}

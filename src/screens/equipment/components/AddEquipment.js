@@ -38,6 +38,7 @@ import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderS
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono, assignmentId} = route?.params;
@@ -56,7 +57,9 @@ const AddEquipment = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
 
-  const {setWorkOrderList,setworkflows,saveFlagForTabRender} = useTabData();
+  const {setWorkOrderList, saveFlagForTabRender} = useTabData();
+  const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
+  const deleteEquipmentById = useWorkOrderListStore(state => state.deleteEquipmentById);
 
   const uiBackHandler = () => {
     if (
@@ -429,7 +432,7 @@ const AddEquipment = ({route, navigation}) => {
               await deleteWorkflowEquipFun(
                 id,
                 wfid,
-                setWorkOrderList,
+                // setWorkOrderList,
                 route?.params?.sono,
               );
             }
@@ -487,24 +490,29 @@ const AddEquipment = ({route, navigation}) => {
         }
       }
 
-      if (updated_removedEquip?.length > 0 || filtered_list?.length > 0) {
-        setWorkOrderList(prevArr => {
-          let updatedList = prevArr;
+      if(updated_removedEquip?.length > 0){
+        deleteEquipmentById(updated_removedEquip?.[0]?.equipment_id);
+      }
 
-          if (updated_removedEquip?.length > 0) {
-            updatedList = updatedList.filter(
-              item =>
-                !updated_removedEquip.some(
-                  it => it?.equipment_id === item?.equipment_id,
-                ),
-            );
-          }
+      if (filtered_list?.length > 0) {
+        // setWorkOrderList(prevArr => {
+        //   let updatedList = prevArr;
 
-          if (filtered_list?.length > 0) {
-            updatedList = [...updatedList, ...filtered_list];
-          }
-          return updatedList;
-        });
+        //   if (updated_removedEquip?.length > 0) {
+        //     updatedList = updatedList.filter(
+        //       item =>
+        //         !updated_removedEquip.some(
+        //           it => it?.equipment_id === item?.equipment_id,
+        //         ),
+        //     );
+        //   }
+
+        //   if (filtered_list?.length > 0) {
+        //     updatedList = [...updatedList, ...filtered_list];
+        //   }
+        //   return updatedList;
+        // });
+      upsertEquipmentById(filtered_list?.[0]);
       }
 
       navigation.goBack();

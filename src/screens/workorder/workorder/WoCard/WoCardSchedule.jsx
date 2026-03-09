@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, Linking, Pressable } from 'react-native';
 import styles from './WoCardStyles';
 import Workorderstyles from '../WorkorderStyles';
@@ -16,13 +16,18 @@ import Environment, { mapsNavigation, secretKeys } from '../../../../config/Envi
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
 const WoCardSchedule = ({ address, id, assignId, openModal }) => {
-  const {showHideFields} = useTabData();
-  const TechData = useWorkOrderListStore((state) => state.techniciansById[assignId]);
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
+  const techniciansById = useWorkOrderListStore((state) => state.techniciansById);
   const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignId]?.contactId]);
   const custId = useWorkOrderListStore((state) => state.assignments[assignId]?.customerId);
-  if (!TechData || TechData.length === 0) return null;
+  if (!techniciansById || techniciansById.length === 0) return null;
+
+  const TechData = useMemo(() => {
+    return techniciansById.find(t => t.assignment_id === assignId);
+  }, [techniciansById, assignId]);
 
 
     const scheduledTime = Array.isArray(TechData)

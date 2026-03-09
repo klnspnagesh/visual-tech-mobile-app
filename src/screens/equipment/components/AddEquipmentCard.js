@@ -75,7 +75,7 @@ const AddEquipmentCard = ({
         await deleteWorkflowEquipFun(
               item?.equipment_id,
               woWfId,
-              setWorkOrderList,
+              // setWorkOrderList,
               sono
             );
         await deleteEquipmentByIdLocal(String(item?.equipment_id), woWfId, [woWfId], sono, route?.params?.custNo || route?.params?.custItem,);
@@ -174,7 +174,7 @@ const AddEquipmentCard = ({
       });
 
       await createWorkflowEquipFun(
-        setWorkOrderList,
+        // setWorkOrderList,
         MathTruncStringHandler(woWfId),
         item,
         sono,

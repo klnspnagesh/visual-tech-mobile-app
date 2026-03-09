@@ -182,12 +182,11 @@ const searchFilterFunction = (text = '') => {
     );
   }
 
-  const startBackgroundTask = async (workorders, resList) => {
+  const startBackgroundTask = async (resList) => {
     EventRegister.emit('LASTWORKORDER', true);
     try {
       if(!isInitialLogin){
         const res = await workorderListAsync();
-        console.log(res, 'workorderListAsync res in background task>>>>>>>');
         if (!res?.data)
           throw new Error('workorderListAsync returned no data?>>>>');
 
@@ -228,14 +227,13 @@ const searchFilterFunction = (text = '') => {
         }
       }
 
-      const lastWorkorder = workorders?.[workorders.length - 1];
-      if (lastWorkorder) {
-        await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
-      }
+      // const lastWorkorder = workorders?.[workorders.length - 1];
+      // if (lastWorkorder) {
+      //   await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+      // }
 
-      await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      formattedDateHandler()
-
+      // await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      // formattedDateHandler()
       if (Array.isArray(resList?.data) && resList.data.length > 0) {
         const uniqueCustomers = deduplicateByCustomerId(resList.data);
         console.log(uniqueCustomers, 'Unique customers>>>>>');
@@ -354,17 +352,30 @@ const searchFilterFunction = (text = '') => {
     try {
       const network = await InternetConnectionCheck();
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        await fetchOpenWoList(techId);
+         res = await initialworkorderListAsync()
+
         // const sortedArray = [...Wores.WorkOrderList].sort(
         //   network ? sortByDateAndId : sortByDateOnly
         // );
         // setWorkOrderList(sortedArray);
         // setWoListforFilter(sortedArray);
-        if (Wores?.WorkOrderList?.length > 0) {
-          await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        }
+        // if (Wores?.WorkOrderList?.length > 0) {
+        //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
+        // }
         // setWoListforFilter(Wores);
-      
+
+
+        //         const workorder = [];
+        // sortedArray.map(async workOrder => {
+        //   workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
+        //   localdbTimeSheet(workOrder.id);
+        // });
+        // setWorkOrderList(sortedArray);
+        // setWoListforFilter(sortedArray);
+        // setLoading(false);
+       await startBackgroundTask(res);
+        await fetchOpenWoList(techId);
+
     } catch (error) {
     } finally {
       setLoading(false);
@@ -453,7 +464,7 @@ const searchFilterFunction = (text = '') => {
           workOder={true}
           // isFocused={isFocused}
           woListLenth={workOrderList?.length}
-          // getAssaignmentViaOpen={getAssaignmentViaOpen}
+          getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
         {woListforFilter?.length > 0 && (
           <View style={{marginTop: 6,marginHorizontal:12}}>

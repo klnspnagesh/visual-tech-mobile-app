@@ -423,7 +423,7 @@ const [showDots, setShowDots] = useState(false);
       await deleteWorkflowEquipFun(
         equipmentId,
         wowfId,
-        setWorkOrderList,
+        // setWorkOrderList,
         workOrderId
       );
     }

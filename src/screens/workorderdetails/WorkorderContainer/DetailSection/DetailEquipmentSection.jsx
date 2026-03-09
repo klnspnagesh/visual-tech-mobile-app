@@ -25,6 +25,7 @@ import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { useAssignmentEquipment } from '../AssignSectionData/useAssignSplitData';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -35,17 +36,8 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
     (state) => state.workOrdersById[assignmentId]
   );
 
-  const equipmentIds = useWorkOrderListStore(
-    state => state.assignments[assignmentId]?.equipmentIds
-  );
-  const equipmentsByIdMap = useWorkOrderListStore(
-    state => state.equipmentsById
-  );
 
-  const workOrderList = useMemo(() => {
-    if (!equipmentIds) return [];
-    return equipmentIds.map(id => equipmentsByIdMap[id]);
-  }, [equipmentIds, equipmentsByIdMap]);
+  const equipmentList = useAssignmentEquipment(assignmentId);
 
   const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
     const {
@@ -113,7 +105,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
       deleteWorkflowEquipFun(
         equipId,
         woWfId,
-        setWorkOrderList,
+        // setWorkOrderList,
         route?.params?.sono,
       );
     };
@@ -128,7 +120,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
 
   
     const handleEquipmentNavigation = () => {
-      if (workOrderList?.length > 0 || equipList > 0) {
+      if (equipmentList?.length > 0 || equipList > 0) {
         SubNavigation({
           to: ADDEQUIPMENT,
           navigation: navigation,
@@ -200,9 +192,9 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
                 <View>
                   <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                     {Strings.EQUIPMENTS}{' '}
-                    {workOrderList &&
-                      workOrderList.length > 0 &&
-                      ` (${workOrderList.length})`}
+                    {equipmentList &&
+                      equipmentList.length > 0 &&
+                      ` (${equipmentList.length})`}
                   </Text>
                 </View>
               </View>
@@ -230,9 +222,9 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
         <CollapseBody>
           <View style={WoDetailsStyles.searchTop}></View>
 
-          {woDetails && workOrderList?.length > 0 ? (
+          {woDetails && equipmentList?.length > 0 ? (
             <View style={{paddingHorizontal: 6}}>
-              {(workOrderList?.slice(-3) || []).reverse().map((item, index) => (
+              {(equipmentList?.slice(-3) || []).reverse().map((item, index) => (
                 <EquipmentCard
                   key={index}
                   item={item}

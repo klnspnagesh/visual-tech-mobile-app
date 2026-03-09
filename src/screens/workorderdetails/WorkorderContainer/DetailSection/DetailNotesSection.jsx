@@ -21,6 +21,7 @@ import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { useAssignmentNotes } from '../AssignSectionData/useAssignSplitData';
 
 const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
 
@@ -29,18 +30,23 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
     state => state.assignments[assignmentId]?.noteIds
   );
 
-  const notesByIdMap = useWorkOrderListStore(
-    state => state.notesById
+  const notesByIdMap = useAssignmentNotes(assignmentId);
+  // const serviceOrderNotes = useMemo(() => {
+  //   if (!noteIds || !notesByIdMap) return [];
+  //   return noteIds
+  //     .map(noteId => notesByIdMap.find(note => String(note.note_id) === String(noteId)))
+  //     .filter(note => note !== undefined);
+  // }, [noteIds, notesByIdMap]);
+  const upsertNotesById = useWorkOrderListStore(
+    state => state.upsertNotesById
   );
-
-  const serviceOrderNotes = useMemo(() => {
-    if (!noteIds) return [];
-    return noteIds.map(id => notesByIdMap[id]);
-  }, [noteIds, notesByIdMap]);
+  const deleteNoteById = useWorkOrderListStore(
+    state => state.deleteNoteById
+  );
 
   const {
         // serviceOrderNotes,
-        setServiceOrderNotes,
+        // setServiceOrderNotes,
         statusData,
       } = useTabData();
   const { fontSize, iconSize } = useFontSize();
@@ -89,6 +95,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
       note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
+      userDetails: noteData.userDetails,
     };
     return targetObj;
   }
@@ -105,41 +112,42 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    setServiceOrderNotes(prevNotes => {
-      const updatedNotes = prevNotes.filter(
-        note => parseInt(note.note_id) !== parseInt(deletedNoteId),
-      );
-      return updatedNotes;
-    });
+    // setServiceOrderNotes(prevNotes => {
+    //   const updatedNotes = prevNotes.filter(
+    //     note => parseInt(note.note_id) !== parseInt(deletedNoteId),
+    //   );
+    //   return updatedNotes;
+    // });
+    deleteNoteById(deletedNoteId);
   };
 
   const handleinstantNotePush = useCallback(
     (instantnote, isEdited) => {
+      console.log(instantnote, 'instantnote in handleinstantNotePush');
       const noteData = instantnote?.data?.note;
 
       if (isEdited) {
         setSelectedNoteId2(MathTruncHandler(noteData?.id));
-        const updatedNoteList = serviceOrderNotes.map(note => {
-          if (
-            MathTruncHandler(note.note_id).toString() ===
-            MathTruncHandler(noteData?.id).toString()
-          ) {
-            return {...note, note: noteData?.note};
-          } else {
-            return note;
-          }
-        });
+        // const updatedNoteList = serviceOrderNotes.map(note => {
+        //   if (
+        //     MathTruncHandler(note.note_id).toString() ===
+        //     MathTruncHandler(noteData?.id).toString()
+        //   ) {
+        //     return {...note, note: noteData?.note};
+        //   } else {
+        //     return note;
+        //   }
+        // });
 
-        setServiceOrderNotes(updatedNoteList);
+        // setServiceOrderNotes(updatedNoteList);
+        upsertNotesById([mapSourceToTarget(instantnote)]);
       } else {
         setSelectedNoteId2(noteData?.id);
-        setServiceOrderNotes(prevNotes => [
-          ...prevNotes,
-          mapSourceToTarget(instantnote),
-        ]);
+        // setServiceOrderNotes(prevNotes => [mappedNote, ...prevNotes]);
+        upsertNotesById([mapSourceToTarget(instantnote)]);
       }
     },
-    [serviceOrderNotes, setServiceOrderNotes],
+    [notesByIdMap],
   );
 
 
@@ -169,9 +177,9 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.NOTES}{' '}
-                          {serviceOrderNotes &&
-                            serviceOrderNotes.length > 0 &&
-                            `(${serviceOrderNotes.length})`}
+                          {notesByIdMap &&
+                            notesByIdMap.length > 0 &&
+                            `(${notesByIdMap.length})`}
                         </Text>
                       </View>
                     </View>
@@ -197,8 +205,8 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
               </View>
             </CollapseHeader>
             <CollapseBody>
-              {serviceOrderNotes?.length > 0 ? (
-                serviceOrderNotes
+              {notesByIdMap?.length > 0 ? (
+                notesByIdMap
                   ?.map(n => ({ ...n, note_id: String(n.note_id) })) // normalize once
                   .sort((a, b) => b.note_id.localeCompare(a.note_id))
                   .slice(0, 3)

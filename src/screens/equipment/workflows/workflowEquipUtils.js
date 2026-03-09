@@ -6,6 +6,7 @@ import { processWorkflowCompletion } from '../../workflow/components/utils/Compl
 import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { handleTimerClickEvent } from '../../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
   const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
   const updateStep = useWorkflowDataStore.getState().updateStep; 
@@ -13,7 +14,7 @@ import { handleTimerClickEvent } from '../../workflow/WorkFlowUtils/WorkFlowTime
 
 
 export const createWorkflowEquipFun = async (
-  setWorkOrderList,
+  // setWorkOrderList,
   woWfId,
   item,
   sono,
@@ -21,6 +22,7 @@ export const createWorkflowEquipFun = async (
 ) => {
   try{
   const stepsById = useWorkflowDataStore.getState().stepsById;
+     upsertEquipmentById = useWorkOrderListStore.getState().upsertEquipmentById;
   const workflowSteps = await getWorkflowStepsForEquipment(item?.equipment_id, woWfId, sono);
     if (!workflowSteps.length) {
       if (assignmentId) {
@@ -31,6 +33,7 @@ export const createWorkflowEquipFun = async (
       "Equipments",
       () => [item]
     );
+    upsertEquipmentById(item);
       return;
     }
     const workorder_step_id = workflowSteps?.[0]?.work_order_workflow_step_id;
@@ -49,27 +52,29 @@ export const createWorkflowEquipFun = async (
       assignmentId,
     });
 
-  if (setWorkOrderList) {
-    setWorkOrderList(prevList => {
-      const index = prevList.findIndex(
-        obj => Number(obj.equipment_id) === Number(item.equipment_id),
-      );
-      return index !== -1
-        ? prevList.map((obj, i) => (i === index ? { ...obj, ...item } : obj))
-        : [...prevList, item];
-    });
-  }
+    upsertEquipmentById(item);
+    // setWorkOrderList(prevList => {
+    //   const index = prevList.findIndex(
+    //     obj => Number(obj.equipment_id) === Number(item.equipment_id),
+    //   );
+    //   return index !== -1
+    //     ? prevList.map((obj, i) => (i === index ? { ...obj, ...item } : obj))
+    //     : [...prevList, item];
+    // });
+
 } catch (error) { 
+  console.error(error, 'createWorkflowEquipFun error>>>>>>>');
 }
 };
 
 export const deleteWorkflowEquipFun = async (
   equipId,
   woWfId,
-  setWorkOrderList,
+  // setWorkOrderList,
   sono,
   assignmentId
 ) => {
+    const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
     const stepsById = useWorkflowDataStore.getState().stepsById;
   const equip_Id = Number(equipId);
   const workflowSteps = await getWorkflowStepsForEquipment(equipId, woWfId, sono);
@@ -90,11 +95,7 @@ export const deleteWorkflowEquipFun = async (
     list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
   );
 
-  if (typeof setWorkOrderList === 'function') {
-    setWorkOrderList(prevList =>
-      prevList.filter(equip => Number(equip.equipment_id) !== equip_Id),
-    );
-  }
+    deleteEquipmentById(equip_Id);
 
 };
 
@@ -110,10 +111,8 @@ export const deleteWfEquipFun = async (
     list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
   );
 
-  if (typeof setWorkOrderList === 'function') {
-    setWorkOrderList(prevList =>
-      prevList.filter(equip => Number(equip.equipment_id) !== equip_Id),
-    );
-  }
+    const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
+    deleteEquipmentById(equip_Id);
+
 
 };

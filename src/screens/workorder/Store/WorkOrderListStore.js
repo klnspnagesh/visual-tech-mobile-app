@@ -15,7 +15,7 @@ export const useWorkOrderListStore = create(
     equipmentsById: {},
     notesById: {},
     attachmentsById: {},
-    techniciansById: {},
+    techniciansById: [],
     additionalFieldsById: {},
     tagsById: {},
 
@@ -65,7 +65,7 @@ addAssignmentWithDetails: (wo) =>
       equipmentIds: equipments.map(e => e.equipment_id),
       noteIds: notes.map(n => n.note_id),
       attachmentIds: attachments.map(a => a.id),
-      technicianIds: Technician.map(t => t.assignment_id),
+      technicianIds: Technician.map(t => t.technician_id),
       additionalFieldIds: additional_fields.map(f => f.id),
       tagIds: tags.map(t => t.id),
     };
@@ -94,7 +94,7 @@ addAssignmentWithDetails: (wo) =>
     });
 
     Technician.forEach(t => {
-      state.techniciansById[t.assignment_id] = t;
+      state.techniciansById.push(t);
     });
 
     additional_fields.forEach(f => {
@@ -103,30 +103,172 @@ addAssignmentWithDetails: (wo) =>
     
   }),
 
-updateNote: (noteId, updater) =>
+upsertNotesById: (notesArray) =>
   set((state) => {
-    const existing = state.notesById[noteId];
-    if (!existing) return;
+    notesArray.forEach(note => {
+      if (!note || note.note_id == null) return;
+      const id = Number(note.note_id);
 
-    state.notesById[noteId] = updater(existing);
+      // If you want to avoid pointless rerenders:
+      const prev = state.notesById[id];
+      if (prev && JSON.stringify(prev) === JSON.stringify(note)) return;
+      state.notesById[id] = note;
+      state.assignments = Object.fromEntries(
+        Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+          if (assignment.noteIds.includes(id)) {
+            return [assignmentId, assignment]; // no change needed
+          } else {
+            return [assignmentId, {
+              ...assignment,
+              noteIds: [...assignment.noteIds, id],
+            }];
+          }
+        })
+      );
+    });
+  }),
+deleteNoteById: (noteId) =>
+  set((state) => {
+    const id = Number(noteId);
+    delete state.notesById[id];
+    state.assignments = Object.fromEntries(
+      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+        if (assignment.noteIds.includes(id)) {
+          return [assignmentId, {
+            ...assignment,
+            noteIds: assignment.noteIds.filter(nid => Number(nid) !== id),
+          }];
+        } else {
+          return [assignmentId, assignment]; // no change needed
+        }
+      })
+    );
+  }),
+  
+
+  upsertTagById: (tag) =>
+  set((state) => {
+    if (!tag || tag.id == null) return;
+    const id = Number(tag.id);
+
+    // If you want to avoid pointless rerenders:
+    const prev = state.tagsById[id];
+    if (prev && JSON.stringify(prev) === JSON.stringify(tag)) return;
+    state.tagsById[id] = tag;
+    state.assignments = Object.fromEntries(
+      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+        if (assignment.tagIds.includes(id)) {
+          return [assignmentId, assignment]; // no change needed
+        } else {
+          return [assignmentId, {
+            ...assignment,
+            tagIds: [...assignment.tagIds, id],
+          }];
+        }
+      })
+    );
   }),
 
-  addNoteToAssignment: (assignmentId, note) =>
+  deleteTagById: (tagId) =>
   set((state) => {
-    const assignment = state.assignments[assignmentId];
-    if (!assignment) return;
-
-    state.notesById[note.note_id] = note;
-    assignment.noteIds.push(note.note_id);
+    const id = Number(tagId);
+    delete state.tagsById[id];
+    state.assignments = Object.fromEntries(
+      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+        if (assignment.tagIds.includes(id)) {
+          return [assignmentId, {
+            ...assignment,
+            tagIds: assignment.tagIds.filter(tid => Number(tid) !== id),
+          }];
+        } else {
+          return [assignmentId, assignment]; // no change needed
+        }
+      })
+    );
   }),
 
-  updateTag: (tagId, updater) =>
+  upsertEquipmentById: (equipment) =>
   set((state) => {
-    const existing = state.tagsById[tagId];
-    if (!existing) return;
+    if (!equipment || equipment.equipment_id == null) return;
+    const id = Number(equipment.equipment_id);
 
-    state.tagsById[tagId] = updater(existing);
+    // If you want to avoid pointless rerenders:
+    const prev = state.equipmentsById[id];
+    if (prev && JSON.stringify(prev) === JSON.stringify(equipment)) return;
+    state.equipmentsById[id] = equipment;
+    state.assignments = Object.fromEntries(
+      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+        if (assignment.equipmentIds.includes(id)) {
+          return [assignmentId, assignment]; // no change needed
+        } else {
+          return [assignmentId, {
+            ...assignment,
+            equipmentIds: [...assignment.equipmentIds, id],
+          }];
+        }
+      })
+    );
   }),
+
+  upsertContactById: (contact) =>
+  set((state) => {
+    if (!contact || contact.contact_id == null) return;
+    const id = Number(contact.contact_id);
+
+    // If you want to avoid pointless rerenders:
+    const prev = state.contactsById[id];
+    if (prev && JSON.stringify(prev) === JSON.stringify(contact)) return;
+    state.contactsById[id] = contact;
+    state.assignments = Object.fromEntries(
+      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+        if (assignment.contactId === id) {
+          return [assignmentId, assignment]; // no change needed
+        } else {
+          return [assignmentId, {
+            ...assignment,
+            contactId: id,
+          }];
+        }
+      })
+    );
+  }),
+  
+  deleteContactById: (contactId) =>
+  set((state) => {
+    const id = Number(contactId);
+    delete state.contactsById[id];
+    state.assignments = Object.fromEntries(
+      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+        if (assignment.contactId === id) {
+          return [assignmentId, {
+            ...assignment,
+            contactId: null,
+          }];
+        } else {
+          return [assignmentId, assignment]; // no change needed
+        }
+      })
+    );
+  }),
+
+  deleteEquipmentById: (equipmentId) =>
+  set((state) => {
+    const id = Number(equipmentId);
+    delete state.equipmentsById[id];
+    state.assignments = Object.fromEntries(
+      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
+        if (assignment.equipmentIds.includes(id)) {
+          return [assignmentId, {
+            ...assignment,
+            equipmentIds: assignment.equipmentIds.filter(eid => Number(eid) !== id),
+          }];
+        } else {
+          return [assignmentId, assignment]; // no change needed
+        }
+      })
+    );
+  }),
+
     /**
      * Reset everything
      */
@@ -139,7 +281,7 @@ updateNote: (noteId, updater) =>
         state.equipmentsById = {};
         state.notesById = {};
         state.attachmentsById = {};
-        state.techniciansById = {};
+        state.techniciansById = [];
         state.additionalFieldsById = {};
         state.tagsById = {};
       });

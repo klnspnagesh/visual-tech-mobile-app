@@ -22,6 +22,7 @@ import ContactDeleteModal from '../../modals/ContactDeleteModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { getContactList } from '../../../../services/CreateWoService';
 
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) => {
     const { fontSize, iconSize } = useFontSize();
@@ -29,9 +30,10 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
             // woDetails,
             // contactDisplayObj,
             setcontactDisplayObj,
-            additionalContacts,
-            setAdditionalContacts,
+            // additionalContacts,
+            // setAdditionalContacts,
           } = useTabData();
+    const [additionalContacts, setAdditionalContacts] = useState([]);
     const iconSizeValue = increaseIconSize(20, iconSize);
     const [contactDeleteItem, setContactDeleteItem] = useState({});
     const [contactDeleteModal, setContactDeleteModal] = useState(false);
@@ -43,8 +45,9 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
     const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
     const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
 
-    const contactDisplayObj = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]) || {};
-
+    const contactsById = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]) || {};
+    const upsertContactById = useWorkOrderListStore((state) => state.upsertContactById);
+    const deleteContactById = useWorkOrderListStore((state) => state.deleteContactById);
 
     const addContactHandler = () => {
         SubNavigation({
@@ -64,8 +67,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
         if (contactItem?.success) {
             const primary = contactItem?.data || {};
             const fullName = primary?.name?.split(' ')
-            setcontactDisplayObj(prev => ({
-                ...prev,
+            upsertContactById({
                 contact_id: primary?.contact_id,
                 first_name: primary?.first_name || fullName[0],
                 last_name: primary?.last_name || fullName[1],
@@ -74,16 +76,16 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
                 note: primary?.note,
                 picture: primary?.picture,
                 name: primary?.name,
-            }));
+            });
         }
-    }, [contactDisplayObj]);
+    }, [contactsById]);
 
     const editContactHandler = () => {
-        handleContactEdit(contactDisplayObj)
+        handleContactEdit(contactsById)
     }
 
     const deleteContactHandler = () => {
-        itemToBeDeleted(contactDisplayObj, true)
+        itemToBeDeleted(contactsById, true)
     }
 
 
@@ -150,7 +152,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
             contactDeleteItem?.item?.contact_id,
         );
         if (contactDeleteItem?.isPrimary) {
-            setcontactDisplayObj({});
+            deleteContactById(contactDeleteItem?.item?.contact_id);
         } else {
             setAdditionalContacts(prev =>
                 prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
@@ -159,6 +161,18 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
         setContactDelete(true);
         setContactDeleteModal(false);
     }
+
+    useLayoutEffect(() => {
+        handleAdditionalContactsData();
+    }, [contactsById?.contact_id]);
+
+      const handleAdditionalContactsData = async () => {
+            const contacts = await getContactList(custNo);
+            setAdditionalContacts(
+             contacts?.filter(contact => contact?.contact_id != contactsById?.contact_id)
+            ) 
+      }
+    
 
     return (
         <>
@@ -205,11 +219,11 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
                 <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
                   Primary Contact:
                 </Text>
-                {contactDisplayObj && Object.keys(contactDisplayObj).length > 0 &&
-                (ContactDisplayFields.some(key => contactDisplayObj?.[key]?.trim())) ? (
+                {contactsById && Object.keys(contactsById).length > 0 &&
+                (ContactDisplayFields.some(key => contactsById?.[key]?.trim())) ? (
                   <View style={{paddingHorizontal: 4}}>
                   <ContactCard
-                    item={contactDisplayObj}
+                    item={contactsById}
                     size={{avatar: 30,icon: 22}}
                     // communicationEnable={communicationEnable}
                     onPressEdit={editContactHandler}
@@ -253,7 +267,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
                 isDeleteModal={contactDeleteModal}
                 closeModal={closeContactDeleteModal}
                 handleDeleteItem={handleDeleteCustomerContact}
-                deleteText={'Are you sure you want to delete the contact?'}
+                deleteText={Strings.CONTACT_DELETE_QUESTION}
                 deleteProgress={contactDelete}
                 deleteButtonText={Strings.DELETE}
                 deleteProgressButtonText={Strings.DELETING}

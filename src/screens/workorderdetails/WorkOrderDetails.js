@@ -108,6 +108,7 @@ import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEqu
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -171,8 +172,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
     // showHideFields,
     // setShowHideFields
   // } = useTabData();
-  const [showHideFields,
-    setShowHideFields] = useState([]);
+  // const [showHideFields,
+  //   setShowHideFields] = useState([]);
+  const setShowHideFields = useWorkOrderDetailsStore(state => state.setShowHideFields);
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const statusData = useWorkflowUIStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
@@ -287,28 +290,9 @@ const [showDots, setShowDots] = useState(false);
     });
   };
 
-  const handleNewTagPush = async tag => {
-    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
-    setServiceId('');
-  };
 
 
 
-  const tagUpdated = value => {
-    const tagId = value?.id ? MathTruncHandler(value?.id) : MathTruncHandler(value?.tag_id);
-    const updateTagArr = workodrDetailsTags?.filter(
-      it => MathTruncHandler(it.id) !== tagId,
-    );
-    setworkodrDetailsTags(updateTagArr);
-  };
-
-
-  const handleAdditionalContactsData = async (res) => {
-        const contacts = await getContactList(custNo);
-        setAdditionalContacts(
-         contacts?.filter(contact => contact?.contact_id != res?.WorkOrderDetails?.contact?.contact_id)
-        ) 
-  }
 
 
   const getWorkOrdersDetails = useCallback(async () => {
@@ -361,7 +345,7 @@ const [showDots, setShowDots] = useState(false);
   //     }
 
     } catch (error) {
-      console.log(error, 'getWorkOrdersDetailsgetWorkOrdersDetails>>>');
+      console.error(error, 'getWorkOrdersDetailsgetWorkOrdersDetails>>>');
     } finally {
       setInitialLoading(false);
     }
@@ -540,7 +524,7 @@ const isFieldVisible = fieldName =>
           pointerEvents={
             statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
-          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} showHideFields={showHideFields}/>
+          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation}/>
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} />}
           <AdditionalFields

@@ -572,7 +572,7 @@ async function handleSingleWorkOrderObject(record, setServiceOrderNotes, setWork
     await deleteWorkflowEquipFun(
       equipId,
       obj?.work_order_workflow_id,
-      setWorkOrderList,
+      // setWorkOrderList,
       sono
     );
   } else if (operation === 'DELETE' && tableName === 'tag') {

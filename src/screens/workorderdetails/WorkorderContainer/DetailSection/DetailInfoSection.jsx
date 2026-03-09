@@ -1,5 +1,5 @@
-import React, { memo, useLayoutEffect, useRef, useCallback, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView } from 'react-native';
+import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking } from 'react-native';
 import {
     Collapse,
     CollapseHeader,
@@ -35,22 +35,33 @@ import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import { useAssignmentTags } from '../AssignSectionData/useAssignSplitData';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, showHideFields }) => {
-    const { fontSize, iconSize } = useFontSize();
-    const woDetails = useWorkOrderListStore(
-        (state) => state.workOrdersById[assignmentId],
-        shallow
-      );
-      const TechData = useWorkOrderListStore((state) => state.techniciansById[assignmentId]);
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const [WoTechinicians, setWoTechinicians,] = useState([]);
+  const woDetails = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId],
+    shallow
+  );
+
+  const techniciansById = useWorkOrderListStore((state) => state.techniciansById);
+
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
+  const TechData = useMemo(() => {
+    if (!techniciansById || techniciansById.length === 0) return [];
+    return techniciansById.filter(tech => tech.assignment_id === assignmentId);
+  }, [techniciansById, assignmentId]);
     
     const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
         const scheduledTime = Array.isArray(TechData)
       ? TechData[0]?.scheduled_time
       : TechData?.scheduled_time || '';
-
-    const tagsById = useWorkOrderListStore((state) => state.tagsById[state.assignments[assignmentId]?.tagIds || []]);
-      const updateTag = useWorkOrderListStore((state) => state.updateTag);
+     const assignments = useWorkOrderListStore(state => state.assignments[assignmentId]);
+    const tagsById = useAssignmentTags(assignmentId);
+      const upsertTagById = useWorkOrderListStore((state) => state.upsertTagById);
+      const deleteTagById = useWorkOrderListStore((state) => state.deleteTagById);
     const scheduledDate = Array.isArray(TechData)
       ? TechData[0]?.scheduled
       : TechData?.scheduled || '';
@@ -61,10 +72,10 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         selectedItem,
         setSelectedItem,
         // showHideFields,
-        workodrDetailsTags,
-        WoTechinicians,
-        setWoTechinicians,
-        setworkodrDetailsTags
+        // workodrDetailsTags,
+        // WoTechinicians,
+        // setWoTechinicians,
+        // setworkodrDetailsTags
       } = useTabData();
     const avatariconSizeValue = increaseIconSize(30, iconSize);
     const iconSizeValue = increaseIconSize(20, iconSize);
@@ -116,15 +127,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     : WINDOWWIDTH * 1.9;
 
     const scrollWidth = containerWidth * 0.8;
-    // const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
     const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
     const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-    // const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
-    // const woScheduledDate = useWorkOrderDetailsStore(state => state.woScheduledDate);
-    // const woTechnicians = useWorkOrderDetailsStore(state => state.woTechnicians);
-    // const setWoTechnicians = useWorkOrderDetailsStore(state => state.setWoTechnicians);
-
-    // const woDetails = workOrder?.WorkOrderDetails || {};
 
     const detailsInfo = woDetails?.woAdress
     const fullAddress = [
@@ -140,45 +144,52 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
     const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
 
-    const isFieldVisible = fieldName =>
-        showHideFields?.some(i => i?.master_field === fieldName && i?.view);
-    const isCustomerNameVisible =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
-        !!customerData?.name;
-    const isWoNameVisible =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
-        !!woDetails?.name;
-    const isAddressVisible =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
-        !!woDetails?.woAdress;
-    const isReasonVisible =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
-        !!woDetails?.reason?.length;
-    const isDescriptionVisible =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
-        !!woDetails?.description?.length;
-    const shouldShowWorkOrderType =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
-        !!woDetails?.work_order_type;
-    const shouldShowCallType =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
-        !!woDetails?.call_type_code;
-    const isScheduledVisible =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
-        !!scheduledDate;
-    const isScheduledTimeVisible =
-        isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
-        !!scheduledTime;
-    const isTechnicianVisible = isFieldVisible(
-        ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
-    );
-    const isContactVisible = isFieldVisible(
-        ORIGINALWOMASTERFIELDS.CONTACT,
-    );
-    const isWoCommentVisible = isFieldVisible(
-        ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.work_comment;
-    const isBillCommentVisible = isFieldVisible(
-        ORIGINALWOMASTERFIELDS.WOCOMMENT) && !!woDetails?.bill_comment;
+
+  const visibleFields = useMemo(() => {
+    const map = {};
+
+    showHideFields?.forEach(field => {
+      map[field.master_field] = field.view;
+    });
+
+    return map;
+  }, [showHideFields]);
+
+    
+  const isCustomerNameVisible =
+    visibleFields[ORIGINALWOMASTERFIELDS.CUSTOMERNAME] &&
+    !!customerData?.name;
+  const isWoNameVisible =
+    visibleFields[ORIGINALWOMASTERFIELDS.WORKORDERNAME] &&
+    !!woDetails?.name;
+  const isAddressVisible =
+    visibleFields[ORIGINALWOMASTERFIELDS.ADDRESS] &&
+    !!woDetails?.woAdress;
+  const isReasonVisible =
+    visibleFields[ORIGINALWOMASTERFIELDS.WOREASON] &&
+    !!woDetails?.reason?.length;
+  const isDescriptionVisible =
+    visibleFields[ORIGINALWOMASTERFIELDS.WODESCRIPTION] &&
+    !!woDetails?.description?.length;
+  const shouldShowWorkOrderType =
+    visibleFields[ORIGINALWOMASTERFIELDS.WOTYPE] &&
+    !!woDetails?.work_order_type;
+  const shouldShowCallType =
+    visibleFields[ORIGINALWOMASTERFIELDS.CALLTYPECODE] &&
+    !!woDetails?.call_type_code;
+  const isScheduledVisible =
+    visibleFields[ORIGINALWOMASTERFIELDS.WODATE] &&
+    !!scheduledDate;
+  const isScheduledTimeVisible =
+    visibleFields[ORIGINALWOMASTERFIELDS.WOTIME] &&
+    !!scheduledTime;
+  const isTechnicianVisible = visibleFields[
+    ORIGINALWOMASTERFIELDS.WOTECHNICIAN
+  ];
+  const isWoCommentVisible = visibleFields[
+    ORIGINALWOMASTERFIELDS.WOCOMMENT] && !!woDetails?.work_comment;
+  const isBillCommentVisible = visibleFields[ORIGINALWOMASTERFIELDS.BILLCOMMENT] && !!woDetails?.bill_comment;
+
 
 
     const navigateToCommuncation = () => {
@@ -239,9 +250,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   };
 
     const addTagHandler = () => {
+        setServiceId(sono);
 
         setColorModalVisible(true);
-        setServiceId(sono);
 
     }
 
@@ -251,15 +262,15 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   };
 
     const handleNewTagPush = async tag => {
-        updateTag(tag.id, () => tag);
+        upsertTagById(tag);
         setServiceId('');
     };
 
-      const tagUpdated = value => {
+      const deleteTag = value => {
         const tagId = value?.id
           ? MathTruncHandler(value?.id)
           : MathTruncHandler(value?.tag_id);
-            updateTag(tagId, () => value);
+          deleteTagById(tagId);
       };
 
     const handleClearAction = () => {
@@ -312,9 +323,51 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     };
 
 
+  const wolinkedTechs = useCallback(async () => {
+    const wotechs = await Promise.all(
+      TechData.map(async item => {
+        const technicianId = item?.technician_code;
+
+        return new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM Technician WHERE technician_code = ?',
+              [technicianId],
+              (_tx, results) => {
+                if (results.rows.length > 0) {
+                  const technician = results.rows.item(0);
+
+                  resolve(technician);
+                } else {
+                  resolve(null);
+                }
+              },
+              error => {
+                reject(error);
+              },
+            );
+          });
+        });
+      }),
+    );
+
+    return wotechs.filter(tech => tech !== null);
+  }, [TechData]);
+  
+
+
     useLayoutEffect(() => {
         measure();
-    }, [collapseStates.details, orientation]);
+      const fetchTechnicians = async () => {
+        try {
+          const technicians = await wolinkedTechs();
+          setWoTechinicians(technicians);
+        } catch (error) {
+          console.error('Error fetching technicians:', error);
+        }
+      };
+        fetchTechnicians();
+    }, []);
 
     return (
         <>
@@ -794,7 +847,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
             handleDeleteTagCloseModal={DeleteTagModalVisible}
             navigation={navigation}
             tagname={DeleteTag}
-            tagupdate={value => tagUpdated(value)}
+            tagupdate={value => deleteTag(value)}
           />)}
         </>
     );

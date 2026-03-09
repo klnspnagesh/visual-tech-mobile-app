@@ -407,6 +407,7 @@ export default {
   WOHISTORY: 'Work Order History',
   EMAILADDRESS: 'Email Address  :',
   SECONDARYCONTACT: 'Secondary Contact',
+  CONTACT_DELETE_QUESTION: 'Are you sure you want to delete the contact?',
 
   NOTECANNOTBESAVED: 'Note cannot be saved.',
   ECANNOTBESAVED: 'Equipment Cannot be saved.',
