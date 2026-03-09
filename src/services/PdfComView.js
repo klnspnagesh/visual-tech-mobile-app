@@ -1621,7 +1621,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           {
             action: CPDFToolbarAction.CUSTOM,
             title: 'Share',
-            icon: 'ic_share_icon',
+            icon: 'ic_test_pdf_share',
             identifier: 'custom_share'
           },
           {
