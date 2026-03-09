@@ -22,11 +22,12 @@ import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 import Environment, { secretKeys } from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
-import {MathTruncHandler} from '../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import { setPrefrences } from '../store/globalStore';
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { generateUuiduuidv4 } from './Uuid';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -145,29 +146,60 @@ export const addNewTag = async inpObj => {
 export const wostatusasync = async (sono, status) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        'PUT',
-        Environment.ninePackUrl +
-          `/workorder/update/${MathTruncHandler(sono)}/${status}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-      )
-
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
+    const uuid = await generateUuiduuidv4();
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    const requestUrl = Environment.ninePackUrl + `/workorder/update/${MathTruncStringHandler(sono)}/${status}`;
+    await insertTransactionFun(
+      'update_workorder_status',
+      'Edit',
+      0,
+      false,
+      uuid,
+      requestUrl,
+      {
+        work_order: sono,
+        status: status
+      },
+      isConnected,
+    );
+    if (isConnected) {
+      const res = await RNFetchBlob.config({
+        trusty: true,
       })
-      .catch(_err => {
-        throw new Error('Failed to update work order status online');
-      });
+        .fetch(
+          'PUT',
+          Environment.ninePackUrl +
+          `/workorder/update/${MathTruncStringHandler(sono)}/${status}`,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+        )
 
-    return res;
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await UpdateTransactionFun(
+              resJson !== null,
+              resJson?.data?.wrk_ord_nbr ?? 0,
+              uuid,
+              resJson?.data
+                ? JSON.stringify(resJson?.data)
+                : null,
+            );
+          }
+
+          return resJson;
+        })
+        .catch(_err => {
+          throw new Error('Failed to update work order status online');
+        });
+
+      return res;
+    } else {
+      return {};
+    }
   } catch (error) {
     throw error;
   }

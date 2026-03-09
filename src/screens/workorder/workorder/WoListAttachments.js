@@ -107,7 +107,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM attachment WHERE work_order_id = ?',
+          'SELECT * FROM attachment WHERE reference_id = ?',
           [work_order_id],
           (_, results) => {
             const attachments = [];
@@ -132,6 +132,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
                 created_date: results.rows.item(i).created_date,
               });
             }
+
             setGalleryAttachments(attachments);
             resolve(attachments || []);
           },
@@ -166,7 +167,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   }
 }, [wolistImages]);
 
-  // ⭐ ADD THIS NEW FUNCTION — Reliable index resolver
 const getIndexFromMaster = (attachment) => {
   return galleryAttachments.findIndex(a => 
     a?.id?.toString() === attachment?.id?.toString() ||
@@ -175,93 +175,90 @@ const getIndexFromMaster = (attachment) => {
 };
 
 
-const showPdfFun = async (AttachObj, realIndex) => {
-  const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
-  const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
+const showPdfFun = async (attachObj, realIndex) => {
+  try {
+    const workOrderId =
+      attachObj?.reference_id || attachObj?.reference_id || '';
+    const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
+    let idx = realIndex ?? getIndexFromMaster(attachObj);
+    if (idx < 0) idx = 0;
 
-let idx = realIndex;   // always trust clicked index
+    let currentItem = attachmentsFromDB?.[idx] || attachObj;
 
-if (idx == null || idx < 0) {
-  idx = getIndexFromMaster(AttachObj); // fallback only if necessary
-}
-  if (idx < 0) idx = 0;
-    if (attachmentsFromDB.length === 0) {
+
+    if (!attachmentsFromDB?.length) {
       try {
-        const originalResponse = await getMediaOriginalImg(
-          AttachObj?.attachment_id || AttachObj?.id,
+        const res = await getMediaOriginalImg(
+          attachObj?.attachment_id || attachObj?.id,
         );
-        const { content, ...rest } = originalResponse?.data || {};
-        const transformedObject = { ...rest, thumbnail: content };
-        setAttachApi(transformedObject);
-        // ⭐ ALWAYS use correct index
-        setImageindex(idx);
-        navigation.navigate("WoListImageScreen", {
-          activeObject: AttachObj || WoImage || attachApi,
-          workOrderAttachments: galleryAttachments,
-          Index: idx,                         // calculated index
-          handleImageIndex: handleImageIndex,
-          HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-          AttachmentCloseModal: AttachmentCloseModal,
-          deleteModal: deleteModal,
-          attachmentItem: attachmentItem,
-          deleteAttachment: removeAttachment,
-          TotalAttachmentsFilter: name =>
-            removeAttachment(name, { updateIndex: false }),
-          screenName: "WorkOrderList",
-        });
-      } catch (error) { }
-      return;
+
+        const { content, ...rest } = res?.data || {};
+        currentItem = { ...rest, thumbnail: content };
+
+        setAttachApi(currentItem);
+      } catch (e) {
+        console.error('original fetch failed:', e);
+      }
     }
 
-  const image = isImage(AttachObj?.file_type);
-  const video = AttachObj?.file_type?.startsWith('video/');
-  const audio = AttachObj?.file_type?.startsWith('audio/');
-  const pdf = isPdf(AttachObj?.file_type || AttachObj?.attachment_type);
 
-    if (image || video || audio) {
-      // ⭐ ALWAYS use correct index
-      SetWoImage(attachmentsFromDB[idx] || AttachObj);
+    const fileType =
+      currentItem?.file_type || currentItem?.attachment_type || '';
+
+    const isMedia =
+      isImage(fileType) ||
+      fileType.startsWith('video/') ||
+      fileType.startsWith('audio/');
+
+    const isPdfFile = isPdf(fileType);
+
+    if (isMedia) {
+      SetWoImage(currentItem);
       setImageindex(idx);
-      navigation.navigate("WoListImageScreen", {
-        activeObject: AttachObj || WoImage || attachApi,
+
+      navigation.navigate('WoListImageScreen', {
+        activeObject: currentItem,
         workOrderAttachments: galleryAttachments,
-        Index: idx,                         // calculated index
-        handleImageIndex: handleImageIndex,
-        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        AttachmentCloseModal: AttachmentCloseModal,
-        deleteModal: deleteModal,
-        attachmentItem: attachmentItem,
+        Index: idx,
+        handleImageIndex,
+        HandleAttachmentDeleteModal,
+        AttachmentCloseModal,
+        deleteModal,
+        attachmentItem,
         deleteAttachment: removeAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
-        screenName: "WorkOrderList",
-          specificStepItem:attachmentItem.reference_id
+        screenName: 'WorkOrderList',
+        specificStepItem: attachmentItem?.reference_id,
       });
+
       return;
     }
 
-    if (pdf) {
+
+    if (isPdfFile) {
       SubNavigation({
         to: PDFCOMVIEW,
-        navigation: navigation,
+        navigation,
         params: {
-          fileName: AttachObj?.attachment_name || attachmentsFromDB[idx]?.attachment_name,
-          filePath: AttachObj?.original_file_path || attachmentsFromDB[idx]?.original_file_path,
+          fileName: currentItem?.attachment_name,
+          filePath: currentItem?.original_file_path,
           workorder: data?.id,
           action: 'view',
         },
       });
+
       return;
     }
 
-  FileViewer.open(
-    AttachObj.original_file_path ||
-      attachmentsFromDB[idx]?.original_file_path,
-  ).catch(() => {});
+
+    await FileViewer.open(currentItem?.original_file_path || currentItem?.path_url);
+  } catch (err) {
+    console.error('showPdfFun error:', err);
+  }
 };
 
 
-  // ⭐ FIX: IGNORE FIRST PAGE EVENT ONLY
  const handleImageIndex = activeIndex => {
   setImageindex(activeIndex);
   const nextValidIndex = galleryAttachments.findIndex((item, index) =>

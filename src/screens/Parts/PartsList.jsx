@@ -15,7 +15,7 @@ import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 
 
-const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave }) => {
+const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,  }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
@@ -383,9 +383,23 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 refreshing={isRefresh}
                 onRefresh={onRefresh}
                 contentContainerStyle={styles.contantStyle}
-                ListEmptyComponent={() => (
-                    <Text style={styles.emptyText}>{screenName === "Registry" ? "No cart items" : "No Parts Found"}</Text>
-                )}
+              ListEmptyComponent={() => {
+  const isEmpty = !data || data.length === 0;
+
+  if (!isEmpty) return null;
+
+  if (screenName === "Registry") {
+    return <Text style={styles.emptyText}>No cart items</Text>;
+  }
+
+  if (!hasSearched) {
+    return <Text style={styles.emptyText}>Please search for Parts</Text>;
+  }
+
+  if (isSearching) return null; // 🔥 important
+
+  return <Text style={styles.emptyText}>No Parts Found</Text>;
+}}
             />
             {barcodeScannerVisible && (<BarcodeScanner
                 visible={barcodeScannerVisible}

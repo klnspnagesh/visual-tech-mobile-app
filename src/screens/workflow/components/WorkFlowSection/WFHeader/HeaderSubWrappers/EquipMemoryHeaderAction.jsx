@@ -161,6 +161,8 @@ const EquipMemoryHeaderAction = ({
                     {section?.Equipments?.length > 0 ? (
                         <Pressable
                             testID="WorkFlowEqptEdit"
+                            accessible={true}
+                            accessibilityLabel={"workflowEquipmentEdit"}
                             onPressIn={() => addWorkflowEquipment(section)}
                             hitSlop={styles.hitSlopEqptbtnStyle}
                         >
@@ -176,6 +178,8 @@ const EquipMemoryHeaderAction = ({
                     ) : (
                         <Pressable
                             testID="wflEqptCreation"
+                            accessible={true}
+                            accessibilityLabel={"workflowEquipmentCreation"}
                             onPressIn={() => workflowEquipCreateHandler(section)}
                              hitSlop={styles.hitSlopEqptbtnStyle}
                         >
@@ -201,6 +205,8 @@ const EquipMemoryHeaderAction = ({
             {section?.isInMemoryBoard ? (
                 <Pressable
                     testID="mBoardBlue"
+                    accessible={true}
+                    accessibilityLabel={"memoryBoardBlue"}
                     onPressIn={() => blueMemoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                 >
@@ -213,6 +219,8 @@ const EquipMemoryHeaderAction = ({
             ) : (
                 <Pressable
                     testID="mBoard"
+                    accessible={true}
+                    accessibilityLabel={"memoryBoard"}
                     onPressIn={() => memoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                 >

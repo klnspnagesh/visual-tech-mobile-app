@@ -99,6 +99,7 @@ const CreateContactModal = ({
   editData,
   navigation,
   handlenewPrimaryContact,
+  setPrimaryContact,
   woNo
 }) => {
 
@@ -397,9 +398,8 @@ const CreateContactModal = ({
           },
           custdata.contact_id,
           Type);
-        if(woNo && handlenewPrimaryContact){
-        await updateWoPrimaryContact(woNo,custdata.contact_id);
-        await updateWorkOrderContactId(woNo, custdata.contact_id);
+        if (setPrimaryContact) {
+          setPrimaryContact(responseData?.data);
         }
       } catch (dbError) {
         console.error('💾 Local DB Save Error:', dbError);
@@ -411,10 +411,7 @@ const CreateContactModal = ({
         telephone: phNum, // keep formatted number for UI
       });
       resetFields();
-      if (handlenewPrimaryContact) {
-        handlenewPrimaryContact(responseData);
-        navigation.goBack();
-      } else {
+      if (!setPrimaryContact) {
         closeModalAndNavigateBack();
       }
     } catch (innerError) {
