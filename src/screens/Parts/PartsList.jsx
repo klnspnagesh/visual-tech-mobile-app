@@ -225,7 +225,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const onConfirmDeletePart = async () => {
         try {
             setDeleteLoading(true);
-            await deleteApiCallHandler(deleteItem);
+           await deleteApiCallHandler(deleteItem);
+            setEditingPartNumber(null);
         } catch (e) {
             console.error(e);
         } finally {
