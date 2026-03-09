@@ -28,11 +28,13 @@ import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
 import { FontsFamily } from "../../../../utils/Values";
 import { HandleModeChange } from "../../../../utils/OrientationChange";
-import { referenceTypeLabels, Varaitions } from "../../../../utils/constants";
+import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
 import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
 
 import {
-  isImage
+  isAudio,
+  isImage,
+  isPdf
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
 
 import VideoComponent from "./VideoComponent";
@@ -44,6 +46,7 @@ import {
 
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
+import { SubNavigation } from "../../../../navigation/SubNavigation";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -280,6 +283,19 @@ export const WoListImageScreen = memo((props) => {
       showToast(err?.message || "Error saving file");
     }
   }, [activeAttachment]);
+
+  const openPdf = (item) => {
+    SubNavigation({
+      to: PDFCOMVIEW,
+      navigation,
+      params: {
+        fileName: item?.attachment_name,
+        filePath: item?.original_file_path,
+        workorder: item?.workorder_id,
+        action: 'view',
+      },
+    });
+  }
 
   const shouldPagerScroll = !isRotating;
 
