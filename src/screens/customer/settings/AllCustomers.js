@@ -160,17 +160,17 @@ const handleSearchChange = text => {
   }, DEBOUNCE_DELAY);
 };
  
-const getCustomerOnSearch = async (value) => {
+const getCustomerOnSearch = async (value, isManual = false) => {
   const trimmedValue = value?.trim();
-
-  if (!trimmedValue || trimmedValue.length < 3 || !isConnected) return;
-
+ 
+  if (!trimmedValue || !isConnected) return;
+  if (!isManual && trimmedValue.length < 3) return;
+ 
   setCustSearchLoad(true);
   setPageNo(1);
-
+ 
   try {
     const res = await getAllCustomersSearch(trimmedValue, 1, PAGE_SIZE);
-console.log(res?.data,'res?.data')
     setFilteredCustomerList(res?.data || []);
     setTotalCount(res?.count || 0);
     setHasMore(res?.data?.length === PAGE_SIZE);
@@ -180,9 +180,6 @@ console.log(res?.data,'res?.data')
     setCustSearchLoad(false);
   }
 };
-
-
-
 
 
 const loadMoreCustomers = async () => {
@@ -477,7 +474,7 @@ const loadMoreCustomers = async () => {
       borderColor={Colors.gray4}
       iconColor={Colors.iconColor}
       automationTestId={WorkOrderTestIds.allCustSearchInput}
-      onSubmitEditing={() => getCustomerOnSearch(searchTerm)}
+      onSubmitEditing={() => getCustomerOnSearch(searchTerm, true)}
     />
   </View>
 
