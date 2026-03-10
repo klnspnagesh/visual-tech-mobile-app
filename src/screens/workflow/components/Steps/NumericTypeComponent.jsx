@@ -591,12 +591,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         const min = parseFloat(parts[0]);
         const max = parseFloat(parts[1]);
   
-        if (extra === 'min' && parts[1]?.trim()?.length <= 0) {
-          maxInputRef.current?.focus();
-        }
-        if (extra === 'max' && parts[0]?.trim()?.length <= 0) {
-          minInputRef.current?.focus();
-        }
   
         if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
           if (max <= min) {
@@ -1598,7 +1592,14 @@ const onKeyboardClose = () => {
                               numberOfLines={1}
                               textAlign="left"
                               submitBehavior="submit"
-                              onSubmitEditing={onKeyboardClose}
+                              onSubmitEditing={()=>{
+                                const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
+                                if (parts[1]?.trim()?.length <= 0) {
+                                  maxInputRef.current?.focus();
+                                } else {
+                                  onKeyboardClose();
+                                }
+                              }}
                             />
                           </View>
                           <View
@@ -1638,7 +1639,14 @@ const onKeyboardClose = () => {
                               numberOfLines={1}
                               textAlign="left"
                               submitBehavior="submit"
-                              onSubmitEditing={onKeyboardClose}
+                              onSubmitEditing={()=>{
+                                const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
+                                if (parts[0]?.trim()?.length <= 0) {
+                                  minInputRef.current?.focus();
+                                } else {
+                                  onKeyboardClose();
+                                }
+                              }}
                             />
                           </View>
                         </View>

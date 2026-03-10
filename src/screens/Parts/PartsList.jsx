@@ -397,7 +397,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
   }
 
   if (!hasSearched) {
-    return <Text style={styles.emptyText}>Please search for Parts</Text>;
+    return <Text style={styles.emptyText}>Please search a part number</Text>;
   }
 
   if (isSearching) return null; // 🔥 important
