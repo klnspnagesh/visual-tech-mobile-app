@@ -15,6 +15,7 @@ import {
   getModifiedWoByDate,
   getWoThumbnails,
   getWoOriginalImages,
+  getWoAttachmentLinks,
 } from '../../services/AuthService';
 
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
@@ -41,7 +42,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {fetchOpenWoList, fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
@@ -354,6 +355,7 @@ const formattedDateHandler = async() => {
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         setLoading(true);
         let res = await initialworkorderListAsync()
+        console.log(res,'resresresresresres13124')
         const sortedArray = res?.data.sort((a, b) => {
           // normalize the scheduled_time
           const techA = a?.Technician;
@@ -404,6 +406,8 @@ const formattedDateHandler = async() => {
     const Id = res[0].Customer.id;
     try {
       const Woattachments = await getRefAllMedia(Id);
+       const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
+      console.log(CustomerAttachmentLinks,'Woattachmentsadksjfglksdjg',Woattachments,Id)
       if (!Woattachments?.attachments) {
         return;
       }
@@ -425,7 +429,11 @@ const formattedDateHandler = async() => {
           };
         }),
       );
-
+  if (Array.isArray(CustomerAttachmentLinks?.data)) {
+    for (const attachLink of CustomerAttachmentLinks.data) {
+      await insertAttachmentLink(attachLink);
+    }
+  }
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
     }

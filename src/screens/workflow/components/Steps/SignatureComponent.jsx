@@ -102,8 +102,7 @@ const SignatureComponent = ({ item,
         iconSize={30}
         handleCheckbox={handleCheckbox}
       />
-       {!expanded && 
-                  <View>
+
       <StepInstruction item={item} />
       <View>
         <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -133,7 +132,7 @@ const SignatureComponent = ({ item,
         completeStepLevel={completeStepLevel}
         item={item}
       />
-      </View>}
+
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

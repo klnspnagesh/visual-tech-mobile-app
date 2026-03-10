@@ -103,8 +103,7 @@ const handleCheckbox = useCallback(async (item) => {
         iconSize={30}
         handleCheckbox={handleCheckbox}
       />
-            {!expanded && 
-            <View>
+
       <StepInstruction item={item} />
 
       <View>
@@ -137,7 +136,7 @@ const handleCheckbox = useCallback(async (item) => {
         item={item}
       />
 
-</View>}
+
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

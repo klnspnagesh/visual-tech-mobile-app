@@ -155,8 +155,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                     handleCheckbox={handleCheckbox}
                   // section={EquipmentSection}
                   />
-  {!expanded && 
-              <View>
+
                   <StepInstruction item={item}/>
 
                 <View style={WorkFlowStyles.textInptStyle}>
@@ -221,7 +220,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
           completeStepLevel={completeStepLevel}
           item={item}
         />
-        </View>}
+
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

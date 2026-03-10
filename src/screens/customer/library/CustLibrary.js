@@ -18,7 +18,7 @@ import Strings from '../../../utils/Strings';
 import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {APPLICATIONSLASH, PDF, PDFCOMVIEW, SIGNATURE} from '../../../utils/constants';
+import {APPLICATIONSLASH, notesTagsTypes, PDF, PDFCOMVIEW, SIGNATURE} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { useFontSize } from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
@@ -112,46 +112,26 @@ const CustLibrary = ({ route, navigation }) => {
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
-      const refIds = [];
-      tx.executeSql(
-        `SELECT work_order_id FROM work_order WHERE customer_id = ?`,
-        [route?.params?.custItem],
-        (_, results) => {
-          for (let i = 0; i < results.rows.length; i++) {
-            const rowItem = results.rows.item(i);
-            refIds.push(String(rowItem.work_order_id));
-          }
-          let placeholders = '';
-let params = [
-  String(route?.params?.custItem), // a.reference_id
-  String(route?.params?.custItem), // al.reference_id
-];
-
-if (refIds.length > 0) {
-  placeholders = `(${refIds.map(() => '?').join(',')})`;
-  params = [
-    String(route?.params?.custItem),
-    String(route?.params?.custItem),
-    ...refIds
-  ];
-} else {
-  placeholders = `(NULL)`;
-}
-
-          const sql = `
-  SELECT DISTINCT a.*
+tx.executeSql(
+            `SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
   FROM attachment a
-  LEFT JOIN attachment_link al
+  INNER JOIN attachment_link al
     ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE 
-    a.reference_id = ?
-    OR al.reference_id = ?
-    OR a.work_order_id IN ${placeholders}
-`;
-
-          tx.executeSql(
-            sql,
-            params,
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`,
+            [
+    route?.params?.custItem,
+    notesTagsTypes.customer,
+  ],
             (_, resultSet) => {
               const custAttachments = [];
 
@@ -188,7 +168,7 @@ if (refIds.length > 0) {
           setLoading(false);
         },
       );
-    });
+    // });
   }, [
     route?.params?.custItem,
     route?.params?.wonum,
@@ -224,7 +204,6 @@ if (refIds.length > 0) {
           const attachSocket = await getAttachmentDetailsByFilenameForCustomer(
             newNotes?.reference_type,
             newNotes?.reference_id,
-            newNotes?.filename,
           );
           setGalleryAttachments(prev => [...prev, attachSocket[0]]);
         }

@@ -89,8 +89,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
         iconSize={25}
         handleCheckbox={handleCheckbox}
       />
-         {!expanded && 
-                  <View>
+
       <StepInstruction item={item} />
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -107,7 +106,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
         completeStepLevel={completeStepLevel}
         item={item}
       />
-      </View>}
+
             {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

@@ -20,7 +20,7 @@ const RecursiveStep = React.memo(
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
-        <Pressable onPress={() => toggleStep(node.id)}>
+        <Pressable onPress={() => toggleStep(node.id)} disabled={!hasChildren}>
           <View
             pointerEvents={
               route?.params?.jobStatus === "Completed" ? "none" : "auto"

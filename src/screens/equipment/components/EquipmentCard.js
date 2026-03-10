@@ -247,7 +247,22 @@ const [showDots, setShowDots] = useState(false);
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+          `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`,
           [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
           async (_, results) => {
             try {
@@ -324,8 +339,23 @@ const [showDots, setShowDots] = useState(false);
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT * FROM attachment WHERE reference_id = ?`,
-          [EquipmentId],
+          `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`,
+          [EquipmentId, notesTagsTypes.equipment],
           (tx, selectResults) => {
             if (selectResults?.rows?.length > 0) {
               let items = [];

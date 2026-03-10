@@ -43,10 +43,39 @@ const insertAttachments =
   WHERE al.reference_id = ? AND al.reference_type = ?
 `;
 
-const selectAttachmentByfileName =
-  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
+const selectAttachmentByfileName =  `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ? AND  a.file_name= ?
+`;
 const selectAttachmentByfileNameforCustomer =
-  'SELECT * FROM attachment WHERE  reference_type = ? AND  reference_id = ? AND  file_name= ?';
+  `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`;
 
 const getAttachmentByWoId = `
   SELECT 
@@ -239,7 +268,7 @@ export const updateAttachmentLink = async (
           ],
           (_, resultSetUpdate) => {
             if (resultSetUpdate.rowsAffected > 0) {
-              console.log('attachment_link updated');
+              console.log('attachment_link updated',resultSetUpdate);
               resolve('updated');
             } else {
               resolve('no record updated');
@@ -360,7 +389,7 @@ export const getAttachmentDetails = async (
 export const getAttachmentDetailsByFilename = async (
   work_order_id,
   work_order_workflow_id,
-  work_order_step_id,
+  reference_id,
   file_name,
   refType,
 ) => {
@@ -372,9 +401,8 @@ export const getAttachmentDetailsByFilename = async (
         tx.executeSql(
           selectAttachmentByfileName,
           [
-            Number(work_order_id),
             refType,
-            Number(work_order_step_id),
+            Number(reference_id),
             file_name,
           ],
           async (txsel, results) => {
@@ -428,7 +456,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
 
         tx.executeSql(
           selectAttachmentByfileNameforCustomer,
-          [reference_type, reference_id, file_name],
+          [reference_type, reference_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -648,7 +676,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
               tx.executeSql(
                 updateQuery,
                 updateValues,
-                () => {
+                (_,results) => {
                   console.log('attachment_link updated');
                 },
                 (_, error) => {

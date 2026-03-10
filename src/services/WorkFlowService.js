@@ -33,6 +33,7 @@ import Environment from '../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -108,6 +109,70 @@ export const getSpecificWorkFlowsAsync = async () => {
   } catch (error) {}
 };
 
+const insertAttachmentLinksfirsttime = async inpObj => {
+  console.log(inpObj,'afsdhfsdhgshdgjhsdgjhsdgkjh')
+  try {
+    const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
+
+    const baseObj = {
+      sponsor_id: inpObj?.sponsor_id,
+      attachment_id: inpObj?.uuid_uuid, // temporary UUID
+      primary: 0,
+      created_by: inpObj?.created_by,
+      created_date: inpObj?.created_date,
+    };
+
+    let refs = [];
+
+    switch (inpObj?.reference_type) {
+      case notesTagsTypes?.work_order_workflow_step:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step },
+          { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
+          { id: customer_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      case notesTagsTypes?.work_order:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order },
+          { id: customer_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      case notesTagsTypes?.equipment:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.equipment },
+          { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
+          { id: customer_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      case notesTagsTypes?.customer:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      default:
+        return;
+    }
+
+    // 🔥 build objects once
+    const localattachmentLinks = refs.map(r => ({
+      ...baseObj,
+      reference_id: r.id,
+      reference_type: r.type,
+    }));
+console.log(localattachmentLinks,'localattachmentLinks1234')
+    // 🔥 insert parallel (faster than for-await)
+    await Promise.all(localattachmentLinks.map(insertAttachmentLink));
+
+  } catch (err) {
+    console.error('insertAttachmentLinksfirsttime error', err);
+  }
+};
+
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   const netState = await NetInfo.fetch();
   try {
@@ -128,16 +193,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       device_local_db_id: 2,
       action: APIMETHODS.POST,
     };
-    const localAttachmentLink = {
-  attachment_link_id: null, // let SQLite auto generate
-  sponsor_id: inpObj.sponsor_id,
-  reference_id: inpObj.reference_id,
-  reference_type: inpObj.reference_type,
-  attachment_id: inpObj.uuid_uuid, // temporarily use UUID
-  primary: 0,
-  created_by: inpObj.created_by,
-  created_date: inpObj.created_date,
-};
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
@@ -162,7 +217,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       handleAttachmentTable,
       inpObj?.isConnected
     );
-     await insertAttachmentLink(localAttachmentLink);
+    await insertAttachmentLinksfirsttime(inpObj)
     if (results.rowsAffected > 0) {
      
       await selectUUID();
@@ -191,9 +246,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         return false;
       }
     }
-
+ console.log(res,'resresresres')
     if (res?.success) {
-     
+     console.log(res,'resresresres')
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,
@@ -201,7 +256,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       );
   if (Array.isArray(res?.data?.attachment?.attachment_link)) {
          for (const attachLink of res?.data?.attachment?.attachment_link) {
-           await updateAttachmentLink(attachLink,inpObj?.uuid_uuid,);
+           await updateAttachmentLink(attachLink,inpObj?.uuid_uuid);
          }
        }
       await UpdateTransactionFun(

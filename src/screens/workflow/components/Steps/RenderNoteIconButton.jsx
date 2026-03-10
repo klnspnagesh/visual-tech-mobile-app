@@ -12,6 +12,7 @@ import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 const RenderNoteIconButton = ({ item }) => {
   const { iconSize } = useFontSize();
   const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
+   const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   const toggleStep = useWorkflowUIStore(state => state.toggleStep);
   // ✅ Memoize derived values so they only recompute when `item` changes
   const { hasNotes, isRequired, Icon, iconStyle, iconSizeValue } = useMemo(() => {
@@ -52,15 +53,15 @@ const RenderNoteIconButton = ({ item }) => {
 
   // ✅ Stable handler
   const handleNote = useCallback(() => {
-   
+// toggleStep(item.workorder_step_id);
     openAttachNoteModal("note", item.workorder_step_id);
-     toggleStep(item.workorder_step_id);
   }, [item.workorder_step_id]);
 
   return (
     <View
       style={hasNotes ? WorkFlowStyles.editIconView2 : WorkFlowStyles.pencilView}
     >
+      {console.log(expanded,'akjglksdjglksdjgisd',item.workorder_step_id)}
       <Pressable
        onPress={handleNote}
          accessible={true}

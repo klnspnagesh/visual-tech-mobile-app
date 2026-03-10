@@ -450,9 +450,11 @@ export const getwoAttachmentDetails = async work_order_id => {
 `,
           [MathTruncHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
+             console.log(results,'results')
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
+                  console.log(results.rows.item(i),'results.rows.item(i)')
                   const item = results.rows.item(i);
                   attachmentArray.push({
                     attachment_name: item?.file_name,

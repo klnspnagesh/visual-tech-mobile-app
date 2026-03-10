@@ -119,8 +119,7 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
           iconSize={30}
           handleCheckbox={handleCheckbox}
         />
-{!expanded && 
-<View>
+
       <StepInstruction item={item} />
 
       <View>
@@ -152,7 +151,7 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
         completeStepLevel={completeStepLevel}
         item={item}
       />
-</View>}
+
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

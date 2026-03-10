@@ -47,8 +47,7 @@ const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStep
                     </View>
                   </View>
                 </View>
-   {!expanded && 
-              <View>
+
             
                 <StepInstruction item={item}/>
   
@@ -71,7 +70,7 @@ const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStep
       />
             
                 <RenderNotesSection/>
-                </View>}
+
               </View>
             )
 }

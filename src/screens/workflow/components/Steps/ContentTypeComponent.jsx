@@ -96,8 +96,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId
             iconSize={30}
             handleCheckbox={handleCheckbox}
         />
-{!expanded && 
-<View>
+
         <StepInstruction item={item} />
 
 
@@ -116,7 +115,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId
             completeStepLevel={completeStepLevel}
             item={item}
         />
-        </View>}
+
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

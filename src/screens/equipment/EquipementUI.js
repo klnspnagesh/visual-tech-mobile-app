@@ -202,7 +202,22 @@ const EquipementUI = ({
         db.transaction(
           tx => {
             tx.executeSql(
-              'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+              `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`,
               [
                 MathTruncHandler(data?.equipObj?.equipment_id),
                 notesTagsTypes.equipment,

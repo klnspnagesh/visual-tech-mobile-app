@@ -70,10 +70,12 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
+     
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);
-setwolistImages(Woattachments);
+         console.log(Woattachments,'akljfhjglskadjhgls',WoAttachmentLinks,originalImagesOfWo)
+   setwolistImages({ ...Woattachments, data: originalImagesOfWo?.data });
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
@@ -102,6 +104,8 @@ setwolistImages(Woattachments);
               : attachment;
           });
         }
+        console.log(updatedAttachments,'updatedAttachments1234')
+              setwolistImages({ ...Woattachments, data: updatedAttachments });
        try {
   if (Array.isArray(WoAttachmentLinks?.data)) {
     for (const attachLink of WoAttachmentLinks.data) {
@@ -120,8 +124,23 @@ setwolistImages(Woattachments);
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM attachment WHERE reference_id = ?',
-          [work_order_id],
+           `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`,
+          [work_order_id,notesTagsTypes?.work_order],
           (_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {

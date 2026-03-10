@@ -111,8 +111,7 @@ const CompleteFormComponent = ({ item, route, sono,
                 iconSize={30}
                 handleCheckbox={handleCheckbox}
             />
-            {!expanded && 
-            <View>
+
             <StepInstruction item={item} />
 
             <View>
@@ -147,7 +146,7 @@ const CompleteFormComponent = ({ item, route, sono,
             completeStepLevel={completeStepLevel}
             item={item}
         />
-        </View>}
+
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

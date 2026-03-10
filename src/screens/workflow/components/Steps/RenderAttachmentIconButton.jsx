@@ -23,7 +23,7 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
     const iconSizeValue = increaseIconSize(24, iconSize);
     const handleAttachments = useCallback(() => {       
     openAttachNoteModal("attachment", item.workorder_step_id);
-     toggleStep(item.workorder_step_id)
+    //  toggleStep(item.workorder_step_id)
     }, [item.workorder_step_id]);
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>

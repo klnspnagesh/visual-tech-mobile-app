@@ -717,8 +717,7 @@ const onKeyboardClose = () => {
                   iconSize={30}
                   handleCheckbox={handleCheckbox}
                 />
-{!expanded && 
-<View>
+
                  <StepInstruction item={item}/>
   
                 <View>
@@ -1752,7 +1751,7 @@ const onKeyboardClose = () => {
             completeStepLevel={completeStepLevel}
             item={item}
         />
-</View>}
+
         {errorModal.visible && (
           <ErrorMsgModal
             props={() => setErrorModal({ visible: false, message: [] })}

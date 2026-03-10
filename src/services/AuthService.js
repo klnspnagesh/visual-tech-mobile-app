@@ -1136,6 +1136,7 @@ export const getWoThumbnails = async woNo => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
+    console.log(responseJson,'responseJsonresponseJsonresponseJson')
     return responseJson;
   } catch (error) {
     throw error;
@@ -1372,6 +1373,7 @@ export const getSpecificUserDetails = id => {
 };
 
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
+  console.log(inputList,'inputListinputList',woId)
   try {
     for (const attachment of inputList) {
       const localFileThumbnail = await storeLocalDeviceAttachments(
