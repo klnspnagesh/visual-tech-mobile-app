@@ -21,6 +21,10 @@ const ENV = {
   },
 };
 
+export const jiraURL = {
+urlMethod:'https://9packsoftware.atlassian.net'
+};
+
 export const secretKeys = {
  aiKey:"AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM",
  secretPin : '1234' //share
