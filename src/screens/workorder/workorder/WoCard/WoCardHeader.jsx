@@ -22,7 +22,8 @@ const WoCardHeader = ({
   handleExpandCollapse,
   assignId,
   navigation,
-  item
+  item,
+  runWithTimesheetGuard
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const statusData = useLabourStore(state => state.statusData);
@@ -71,10 +72,10 @@ const WoCardHeader = ({
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
               testID='woMBoard'
-              onPress={() => {
+              onPress={runWithTimesheetGuard(async () => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
                 setSelectedItem({ ...item, type: 'WORKORDER' });
-              }}
+              })}
               style={Workorderstyles.unCollapseIconFigma(iconSize)}>
               <BlueMemoryBoardIcon
                 width={iconSizeValue}
@@ -86,7 +87,9 @@ const WoCardHeader = ({
               hitSlop={Workorderstyles.hitSlopAvatar}
               testID='woBlueMBoard'
               style={Workorderstyles.statusTouchableOpacity}
-              onPress={() => setAddMemoryBoardModalVisible(true)}
+              onPress={runWithTimesheetGuard(async () => {
+                setAddMemoryBoardModalVisible(true);
+              })}
             >
               <MemoryBoardIcon
                 width={iconSizeValue}

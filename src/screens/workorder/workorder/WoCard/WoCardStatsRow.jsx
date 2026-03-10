@@ -19,9 +19,9 @@ import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 const WoCardStatsRow = ({
   item,
   assignId,
-  navigation,
+  navigateTo
 }) => {
-  const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]);
+  
   const [attachCount, setAttachCount] = useState(
     item?.attachments_count ?? (item?.attachments ? item?.attachments.length : 0),
   );
@@ -42,35 +42,7 @@ const WoCardStatsRow = ({
         <Pressable
           hitSlop={{ top: 0, bottom: 10, left: 10, right: 0 }}
           onPress={async () => {
-            const navParams = {
-              sono: item?.id,
-              interfacenumber: item?.interfacenumber,
-              custNo: customerData?.id,
-              customerName: customerData?.name,
-              customerDesc: customerData?.description
-                ? customerData?.description
-                : '',
-              jobStatus: item?.status,
-              attachment: item?.attachments,
-              woObject: item,
-              woName: item?.name || '',
-              screen: WORK_FLOW,
-              assignmentId: assignId,
-            }
-            SubNavigation({
-              to: TOP_TABS_NAVIGATION,
-              params: navParams,
-              navigation: navigation,
-            });
-            let navigationObject = JSON.stringify({
-              to: TOP_TABS_NAVIGATION,
-              params: navParams,
-              navigation: navigation,
-            });
-            await saveUserInLocalStorageAsync(
-              navigationObject,
-              'dynamicNavigation',
-            );
+            await navigateTo(WORK_FLOW)();
           }}>
           <View style={Workorderstyles.woEqipLibInsideView}>
             <View style={Workorderstyles.wrenchIconstyle(iconSize)}>
@@ -92,29 +64,7 @@ const WoCardStatsRow = ({
         <Pressable
           hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
           onPress={async () => {
-            SubNavigation({
-              to: EQUIPMENT,
-              params: {
-                woId: item?.id,
-                custId: customerData?.id,
-                orderAttachments: item?.attachments,
-                sono: item?.id,
-                interfacenumber: item?.interfacenumber,
-                custNo: customerData?.id,
-                customerName: customerData?.name,
-                equipmentId: '',
-                customerDesc: customerData?.description,
-                jobStatus: item?.status,
-                pageName: 'equipment',
-                params: {
-                  route: {
-                    sono: item?.id,
-                    customerName: customerData?.name,
-                  },
-                },
-              },
-              navigation: navigation,
-            });
+            await navigateTo(EQUIPMENT)();
           }}>
           <View style={Workorderstyles.woEqipLibInsideView}>
             <Image
@@ -134,27 +84,7 @@ const WoCardStatsRow = ({
         <Pressable
           hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
           onPress={async () => {
-            SubNavigation({
-              to: TOP_TABS_NAVIGATION,
-              params: {
-                sono: item?.id,
-                interfacenumber: item?.interfacenumber
-                  ? item?.interfacenumber
-                  : item?.interface_id,
-                custNo: customerData?.id,
-                customerName: customerData?.name,
-                customerDesc: customerData?.description
-                  ? customerData?.description
-                  : '',
-                jobStatus: item?.status,
-                attachment: item?.attachments,
-                woObject: item,
-                woName: item?.name || '',
-                screen: MEDIA,
-                assignmentId: assignId,
-              },
-              navigation: navigation,
-            });
+            await navigateTo(MEDIA)();
           }}>
           <View style={Workorderstyles.woEqipLibInsideView}>
             <View style={Workorderstyles.libraryIcon(iconSize)}>

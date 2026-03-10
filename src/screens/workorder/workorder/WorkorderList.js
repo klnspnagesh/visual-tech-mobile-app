@@ -11,19 +11,17 @@ import WoCard from './WoCard/WoCard';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
-import LunchWoList from './LunchWoList';
 import { LIBRARY, notesTagsTypes } from '../../../utils/constants';
 import { shallow, useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import CustomerModal from '../modals/customermodal/CustomerModal';
 import SharingOptionsModal from './modals/SharingOptionsModal';
+import LunchWoCard from './LunchWoCard';
 
 
 const WorkorderList = ({
   workOrderByIds,
-  params,
   navigation,
   loadMoreData,
-  selectedStatus,
   isRefreshing,
   onRefresh,
 }) => {
@@ -71,13 +69,20 @@ const closeModal = useCallback(() => {
         ? Workorderstyles.noWoView
         : { paddingBottom: '10%' }
     }
-    renderItem={({ item: { assignmentId } }) => (
-      <WoCard
-        assignmentId={assignmentId}
-        navigation={navigation}
-        openModal={openModal}
-      />
-    )}
+    renderItem={({ item: { assignmentId } }) => {
+      const isTaskLunch = useWorkOrderListStore.getState().workOrdersById[assignmentId]?.isTaskLunch;
+      if (isTaskLunch) {
+        return <LunchWoCard assignmentId={assignmentId} navigation={navigation} />;
+      }
+      return (
+        <WoCard
+          assignmentId={assignmentId}
+          navigation={navigation}
+          openModal={openModal}
+          isTaskLunch={isTaskLunch}
+        />
+      );
+    }}
     ListEmptyComponent={
       <CustomText
         txtStyle={Workorderstyles.noWoTxt(fontSize)}

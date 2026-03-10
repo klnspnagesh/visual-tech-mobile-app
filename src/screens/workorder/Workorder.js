@@ -236,17 +236,14 @@ const searchFilterFunction = (text = '') => {
       // formattedDateHandler()
       if (Array.isArray(resList?.data) && resList.data.length > 0) {
         const uniqueCustomers = deduplicateByCustomerId(resList.data);
-        console.log(uniqueCustomers, 'Unique customers>>>>>');
         for (const customer of uniqueCustomers) {
           try {
             const custData = await getCustOriginalEquip([customer]);
-            console.log(custData, 'Customer original equipment data>>>>>');
             await insertOrReplaceBulkObjects(custData);
             const tagNoteMemoryData =
               await getTagsNotesRecentViewsByReferenceId(
                 MathTruncHandler(customer?.Customer?.id),
               );
-              console.log(tagNoteMemoryData, 'tagNoteMemoryDatatagNoteMemoryData>>>>>>>')
             const tagData = {
               objects: tagNoteMemoryData?.tags,
               tableName: 'tag',
@@ -393,9 +390,8 @@ const searchFilterFunction = (text = '') => {
 
       await Promise.all(
         allWoAssignAndWoIds?.map(async (item) => {
-          console.log(item, 'item in onRefresh map');
+
           const res = await getModifiedWoByDate(item?.woId);
-          console.log(res, 'res in get modified wo by date');
           await insertOrReplaceBulkObjects(res);
           await fetchImagesapi(item?.id)
         }) || []
@@ -428,14 +424,17 @@ const searchFilterFunction = (text = '') => {
     }
   };
 
-  const getAssaignmentViaOpen = useCallback(async (item) => {
+  const getAssaignmentViaOpen = useCallback(async (flag) => {
     try {
-      const network = await InternetConnectionCheck();
+      const resetAllWorkOrdersFromStore = useWorkOrderListStore.getState().resetAllWorkOrdersFromStore;
+
+      resetAllWorkOrdersFromStore();
+      // const network = await InternetConnectionCheck();
        const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const Wores = item ? await fetchOpenWoList(techId) : await fetchWoList(techId);
-        const sortedArray = [...Wores?.WorkOrderList]?.sort(
-          network ? sortByDateAndId : sortByDateOnly
-        );
+        flag ? await fetchOpenWoList(techId) : await fetchWoList(techId);
+        // const sortedArray = [...Wores?.WorkOrderList]?.sort(
+        //   network ? sortByDateAndId : sortByDateOnly
+        // );
         // setWorkOrderList(sortedArray);
         // setWoListforFilter(sortedArray);
     } catch(error){

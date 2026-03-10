@@ -19,7 +19,7 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
-const WoCardSchedule = ({ address, id, assignId, openModal }) => {
+const WoCardSchedule = ({ address, id, assignId, openModal, runWithTimesheetGuard}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignId]?.contactId]);
   const custId = useWorkOrderListStore((state) => state.assignments[assignId]?.customerId);
@@ -135,9 +135,9 @@ const WoCardSchedule = ({ address, id, assignId, openModal }) => {
                 ((Object.keys(contactData || {})?.length) ? (
                   <Pressable
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                    onPress={() => {
+                    onPress={runWithTimesheetGuard(async () => {
                       openModal("CUSTOMER", contactData);
-                    }}>
+                    })}>
                     <View style={Workorderstyles.personIconFigma(iconSize)}>
                       <UserIcon
                         width={iconSizeValue}
@@ -159,7 +159,9 @@ const WoCardSchedule = ({ address, id, assignId, openModal }) => {
 
                 <Pressable
                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                  onPress={() => Linking.openURL(mapUrl)}
+                  onPress={runWithTimesheetGuard(async () => {
+                    await Linking.openURL(mapUrl);
+                  })}
                   disabled={!mapUrl}       
                 >
                   <View style={Workorderstyles.locationIconFigma(iconSize)}>

@@ -193,7 +193,7 @@ export async function fetchTaskTechnicians(taskId, workorder) {
               for (let i = 0; i < res.rows.length; i++) {
                 techs.push(res.rows.item(i));
               }
-              resolve(techs[0]);
+              resolve(techs);
             },
             (_, error) => {
               reject(error);
@@ -789,7 +789,7 @@ export async function fetchWoList(techcode) {
         }
       }),
     );
-
+console.log(fetchedWorkOrders, 'fetchedWorkOrders in fetchWoList>>>>>>>::::::::::');
     // Run selectAll functions concurrently
     await Promise.all([selectAllEquipmentTypes(), selectAllManufactureTypes()]);
 
@@ -825,7 +825,7 @@ export async function fetchOpenWoList(techCode) {
       workOrdersToFetch.map(async (wo) => {
         try {
           return await fetchDetails(
-            techCode,
+            '',
             MathTruncHandler(wo.work_order_id),
             wo.customer_id,
             [],
@@ -846,6 +846,8 @@ export async function fetchOpenWoList(techCode) {
         addAssignmentWithDetails(wo);
       });
 
+  } catch (error) {
+    throw error;
   } finally {
     // cleanup if needed
   }
@@ -1032,7 +1034,6 @@ export async function fetchDetails(
       additional_fields,
     );
 
-    console.log(resAdditional, 'resAdditional');
     const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
     const isRecentView = await findByRecordeRcentViewExists(
       ViewType.MEMORY_BOARD, //viewType

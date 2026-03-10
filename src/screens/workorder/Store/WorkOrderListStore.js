@@ -28,7 +28,7 @@ export const useWorkOrderListStore = create(
         const assignmentId = wo.assignmentId;
         const woId = wo.id;
 
-        if (!assignmentId || !woId) return;
+        if (!assignmentId) return;
 
         // 1️⃣ Extract heavy nested fields
         const {

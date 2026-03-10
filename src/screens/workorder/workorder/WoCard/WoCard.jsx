@@ -3,10 +3,11 @@ import {
   TouchableHighlight,
 
 } from 'react-native';
-import React, { useCallback, useState } from 'react';
+import React, { use, useCallback, useState } from 'react';
 import Workorderstyles from './../WorkorderStyles';
 import {replaceNavigation, SubNavigation} from '../../../../navigation/SubNavigation';
 import {
+  EQUIPMENT,
   TOP_TABS_NAVIGATION,
 
   WINDOWWIDTH,
@@ -29,7 +30,12 @@ import WoCardHeader from './../WoCard/WoCardHeader';
 import WoCardAddress from './../WoCard/WoCardAddress';
 import WoCardSchedule from './../WoCard/WoCardSchedule';
 import WoCardStatsRow from './../WoCard/WoCardStatsRow';
-import { useAssignmentTags } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import { useAssignmentCustomer, useAssignmentTags } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import LunchUpdateModal from '../../../workflow/WorkFlowModals/LunchUpdateModal';
+import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
+import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useAuthStore } from '../../../../store/globalStore';
 
 
 
@@ -38,13 +44,13 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
-  const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
-  
+ const { subscribedPackages } = UseAppContext();  
 
   const orientation = HandleModeChange();
 
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
-
+  const [lunchUpdate, setLunchUpdate] = useState(false);
+  const [prevAssaignment, setPrevAssignment] = useState({});
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -100,33 +106,144 @@ const [showDots, setShowDots] = React.useState(false);
 
 
 
+  const closeLunchUpdateModal = () => {
+    setLunchUpdate(false)
+  }
+
+  const handleLunchStatusPush = useCallback(async (prevAssignment) => {
+    try {
+      const navWoData = await fetchDetails(
+        item?.Technician?.technician_code,
+        prevAssignment?.work_order_id,
+        prevAssignment?.customerId,
+        [],
+        '',
+        prevAssignment?.assignment_id,
+        ''
+      );
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        params: {
+          sono: navWoData?.id,
+          interfacenumber: navWoData?.interfacenumber,
+          custNo: prevAssignment?.customerId,
+          customerName: navWoData?.Customer?.name,
+          customerDesc: navWoData?.Customer?.description
+            ? navWoData?.Customer?.description
+            : '',
+          jobStatus: navWoData?.status,
+          cookies: '',
+          attachment: navWoData?.attachments,
+          woObject: navWoData,
+          woName: navWoData?.name || '',
+          screen: Strings.DETAILS,
+          assignmentId: navWoData?.assignmentId,
+        },
+        navigation: navigation,
+      });
+    } catch (error) {
+      console.error('Error navigating to previous assignment:', error);
+    } finally {
+      setLunchUpdate(false);
+      setPrevAssignment({});
+    }
+  }, [prevAssaignment]);
+
+
+  const checkStartedTimesheetOrShowModal = async () => {
+    const latestStartedTimesheet = await getCurrentStartedTimesheetWoAndAssignment(
+      assignmentId,
+      item?.id
+    );
+    if (latestStartedTimesheet?.work_order_id && latestStartedTimesheet?.assignment_id) {
+      if (latestStartedTimesheet.assignment_id != assignmentId) {
+        setLunchUpdate(true);
+        setPrevAssignment({
+          work_order_id: latestStartedTimesheet.work_order_id,
+          assignment_id: latestStartedTimesheet.assignment_id,
+          interfaceNumber: latestStartedTimesheet.interface_number,
+          customerId: latestStartedTimesheet.customer_id,
+          currentWoId: item?.id,
+        });
+        return { blocked: true, latestStartedTimesheet };
+      }
+    }
+
+    return { blocked: false, latestStartedTimesheet };
+  };
+
+  const runWithTimesheetGuard = (action) => async () => {
+    try {
+      if(subscribedPackages?.hasVisualTechLabor) {
+      const { blocked } = await checkStartedTimesheetOrShowModal();
+      if (blocked) return;
+      }
+      await action?.();
+    } catch (e) {
+      console.error("Timesheet guard error", e);
+    }
+  };
+const workorderPreferences = useAuthStore.getState().preferences.work_order;
+  const Customer = useAssignmentCustomer(assignmentId);
+
+
+const navigateTo = (screen) =>
+  runWithTimesheetGuard(async () => {
+    const {
+      id,
+      interfacenumber,
+      status,
+      name,
+      attachments,
+    } = item || {};
+
+    const commonParams = {
+      sono: id,
+      interfacenumber,
+      custNo: Customer?.id,
+      customerName: Customer?.name,
+      customerDesc: Customer?.description || '',
+      jobStatus: status,
+      woId: id,
+      custId: Customer?.id,
+    };
+
+    if (screen === EQUIPMENT) {
+      return SubNavigation({
+        to: EQUIPMENT,
+        params: {
+          ...commonParams,
+          pageName: 'equipment',
+        },
+        navigation,
+      });
+    }
+
+    SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      params: {
+        ...commonParams,
+        cookies: params?.cookies,
+        attachment: attachments,
+        woObject: item,
+        woName: name || '',
+        screen,
+        assignmentId,
+        workorderPreferences,
+      },
+      navigation,
+    });
+  });
+
+
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
         testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
-        onPress={() => {
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-              sono: item?.id,
-              interfacenumber: item?.interfacenumber,
-              custNo: customerData?.id,
-              customerName: customerData?.name,
-              customerDesc: customerData?.description
-                ? customerData?.description
-                : '',
-              jobStatus: item?.status,
-              cookies: params?.cookies,
-              attachment: item?.attachments,
-              woObject: item,
-              woName: item?.name || '',
-              screen: Strings.DETAILS,
-              assignmentId: assignmentId,
-            },
-            navigation: navigation,
-          });
+        onPress={async () => {
+          await navigateTo(Strings.DETAILS)();
         }}>
         <View key={assignmentId}>
           <View style={Workorderstyles.woView}>
@@ -139,6 +256,7 @@ const [showDots, setShowDots] = React.useState(false);
               handleExpandCollapse={handleExpandCollapse}
               navigation={navigation}
               item={item}
+              runWithTimesheetGuard={runWithTimesheetGuard}
             />
 
             <WoCardAddress
@@ -148,7 +266,7 @@ const [showDots, setShowDots] = React.useState(false);
               status={item?.status}
             />
 
-            <WoCardSchedule address={item?.woAdress} id={item?.id} assignId={assignmentId} openModal={openModal} />
+            <WoCardSchedule address={item?.woAdress} id={item?.id} assignId={assignmentId} openModal={openModal} runWithTimesheetGuard={runWithTimesheetGuard} />
 
 
             {woViewExpanded && (
@@ -163,7 +281,7 @@ const [showDots, setShowDots] = React.useState(false);
                   iconStyle={Workorderstyles.iconHorizontal}
                   onLongPressTag={handlerLongClick}
                 />
-                <WoCardStatsRow item={item} assignId={assignmentId} navigation={navigation} />
+                <WoCardStatsRow item={item} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo}/>
               </View>
             )}
           </View>
@@ -179,6 +297,18 @@ const [showDots, setShowDots] = React.useState(false);
           navigation={navigation}
           tagname={DeleteTag}
           tagupdate={value => tagUpdated(value)}
+        />
+      )}
+
+      {lunchUpdate && (
+        <LunchUpdateModal
+          modalVisible={lunchUpdate}
+          handleModal={closeLunchUpdateModal}
+          title="Work Order in Progress"
+          actions={[
+            { key: 'NAVIGATE', label: 'Navigate to' }]}
+          onSelectStatus={handleLunchStatusPush}
+          isPrevAssignment={prevAssaignment}
         />
       )}
 

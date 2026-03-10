@@ -251,7 +251,7 @@ export default function WorkflowModalHost({
   };
 
   const handleLunchStatusPush = async (status) => {
-    const isSuspend = status === 'Suspend';
+    const isSuspend = status == 'Suspend';
     const rounded = getRoundedHHMM();
     const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
 

@@ -83,3 +83,13 @@ export const useAssignmentTechnicians = (assignmentId) => {
       .filter(tech => tech !== undefined);
   }, [technicianIds, techniciansById]);
 }
+
+
+export const useAssignmentCustomer = (assignmentId) => {
+  const customerId = useWorkOrderListStore.getState().assignments[assignmentId]?.customerId;
+  const customersById = useWorkOrderListStore.getState().customersById;
+  return useMemo(() => {
+    if (!customerId || !customersById) return null;
+    return customersById[customerId] || null;
+  }, [customerId, customersById]);
+}

@@ -24,12 +24,16 @@ import {
 } from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 import 'react-native-get-random-values';
+import { shallow, useWorkOrderListStore } from '../Store/WorkOrderListStore';
 
 
-const WoList = ({item, params, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const LunchWoCard = ({ navigation, assignmentId }) => {
+  const {fontSize} = useFontSize();
 
-
+   const item = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId],
+    shallow
+  );
 
 
   const scheduledTime = Array.isArray(item?.Technician)
@@ -76,7 +80,7 @@ const WoList = ({item, params, navigation}) => {
                 ? item?.Customer?.description
                 : '',
               jobStatus: item?.status,
-              cookies: params?.cookies,
+              // cookies: params?.cookies,
               attachment: item?.attachments,
               woObject: item,
               woName: item?.name || '',
@@ -163,4 +167,4 @@ const WoList = ({item, params, navigation}) => {
   );
 };
 
-export default WoList;
+export default LunchWoCard;
