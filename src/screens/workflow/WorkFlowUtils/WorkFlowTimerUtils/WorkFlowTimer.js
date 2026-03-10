@@ -9,7 +9,6 @@ const CENTER = SIZE / 2;
 const RADIUS = SIZE / 2 - 1.5;
 
 const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
-  console.log(woWorkflowId, handleClick, TimerObj,'kajhdkjash')
   const [time, setTime] = useState(new Date());
   const intervalRef = useRef(null);
   useEffect(() => {

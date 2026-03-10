@@ -103,7 +103,7 @@ const ReportBug = ({ navigation }) => {
       setUploadError('');
     } catch (err) {
       if (isCancel(err)) {
-        console.log('User cancelled picker');
+        console.error('isCancel', err);
       } else {
         console.error('DocumentPicker Error:', err);
         setUploadError('Failed to upload files.');
@@ -232,7 +232,7 @@ const openPreview = async (file, index) => {
       await FileViewer.open(finalPath, { showOpenWithDialog: true });
       return;
     } catch (err) {
-      console.log("Document viewer error:", err);
+      console.error("Document viewer error:", err);
     }
   }
 
@@ -245,7 +245,6 @@ const openPreview = async (file, index) => {
 
   // Anything else → do NOT open swiper
   if (!isImage && !isVideo && !isAudio) {
-    console.log("Blocked format from swiper:", safeType);
     return;
   }
 
