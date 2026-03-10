@@ -165,10 +165,11 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 8,
     backgroundColor: "#fff",
     padding: 12,
+    marginLeft:5,
+    marginBottom:5,
     borderBottomWidth: isCostMethod ? 1.5 :   0,
     borderBottomStartRadius:  isCostMethod ?  8 : 0,
     borderBottomEndRadius: isCostMethod ?  8 : 0,
-    marginTop: 10,
     }),
   /* ✅ CAMERA ICON STYLE */
   cameraIconWrapper: {
