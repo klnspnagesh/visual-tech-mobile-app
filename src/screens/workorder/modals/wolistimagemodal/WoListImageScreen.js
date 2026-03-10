@@ -232,7 +232,9 @@ export const WoListImageScreen = memo((props) => {
   /* Download handler */
   const attachmentDownload = useCallback(async () => {
     try {
-      const path = activeObject?.original_file_path;
+      const path = activeObject?.original_file_path || activeObject?.
+        original_path_url
+        ;
       if (!path) return showToast("No file to download");
 
       const uri = getValidUri(path);
@@ -307,6 +309,7 @@ export const WoListImageScreen = memo((props) => {
           onDelete={() => HandleAttachmentDeleteModal(activeObject)}
           workOrderAttachments={workOrderAttachments?.length}
           onDownload={attachmentDownload}
+          screenName={screenName}
         />
 
         {/* INDEX */}
@@ -334,8 +337,10 @@ export const WoListImageScreen = memo((props) => {
           }}
         >
           {workOrderAttachments?.map((item, i) => {
-            const uri = getValidUri(item?.original_file_path);
-
+            //  const uri = getValidUri(item?.original_file_path);
+            const uri = getValidUri(item?.original_file_path || item?.
+              original_path_url
+            );
             if (!uri) {
               return (
                 <View
