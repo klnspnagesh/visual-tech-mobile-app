@@ -13,7 +13,7 @@ import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION } from '../.
 
 
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments}) => (
+  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments,screenName}) => (
     <View style={styles.headerContainer}>
       {/* LEFT */}
       <View style={styles.left}>
@@ -29,12 +29,18 @@ export const RenderModalHeaderFooter = React.memo(
 
       {/* RIGHT */}
       <View style={styles.right}>
+            {screenName !== 'ReportBugPreview' &&   (
+        <>
+        {screenName !== 'FileRoom' &&
         <Pressable style={styles.iconPadding} onPress={onDelete}>
           <DeleteIcon width={20} height={20} />
         </Pressable>
+        }
         <Pressable style={styles.iconPadding} onPress={onDownload}>
           <DownloadIcon width={20} height={20} />
         </Pressable>
+        </>
+            )}
         <Pressable style={styles.iconPadding} onPress={onClose}>
           <CloseRoundIcon width={20} height={20} />
         </Pressable>
@@ -89,6 +95,7 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
   };
 
   return (
+    screenName !== 'ReportBugPreview' && (
     <View style={styles.footer}>
       
 
@@ -115,6 +122,7 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
         <Text>{formatedDate(activeObject?.created_date)}</Text>
       </View>
     </View>
+    )
   )
 });
 
