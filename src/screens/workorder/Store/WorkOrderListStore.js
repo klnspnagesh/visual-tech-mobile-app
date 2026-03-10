@@ -15,7 +15,7 @@ export const useWorkOrderListStore = create(
     equipmentsById: {},
     notesById: {},
     attachmentsById: {},
-    techniciansById: [],
+    techniciansById: {},
     additionalFieldsById: {},
     tagsById: {},
 
@@ -23,85 +23,113 @@ export const useWorkOrderListStore = create(
     /**
      * Insert or replace multiple work orders
      */
-addAssignmentWithDetails: (wo) =>
-  set((state) => {
-    const assignmentId = wo.assignmentId;
-    const woId = wo.id;
-    
-    if (!assignmentId || !woId) return;
+    addAssignmentWithDetails: (wo) =>
+      set((state) => {
+        const assignmentId = wo.assignmentId;
+        const woId = wo.id;
 
-    // 1️⃣ Extract heavy nested fields
-    const {
-      Customer,
-      contact,
-      equipments = [],
-      notes = [],
-      attachments = [],
-      Technician = [],
-      additional_fields = [],
-      tags = [],
-      ...metaFields
-    } = wo;
+        if (!assignmentId || !woId) return;
 
-    // 2️⃣ Store pure work order
-    state.workOrdersById[assignmentId] = metaFields;
+        // 1️⃣ Extract heavy nested fields
+        const {
+          Customer,
+          contact,
+          equipments = [],
+          notes = [],
+          attachments = [],
+          Technician = [],
+          additional_fields = [],
+          tags = [],
+          ...metaFields
+        } = wo;
+        // 2️⃣ Store pure work order
+        state.workOrdersById[assignmentId] = metaFields;
 
-    // Check if already exists
-    const exists = state.allWoAssignAndWoIds.find(
-      (item) => item.assignmentId === wo.assignmentId
-    );
+        // Check if already exists
+        const exists = state.allWoAssignAndWoIds.find(
+          (item) => item.assignmentId === wo.assignmentId
+        );
 
-    if (!exists) {
-      state.allWoAssignAndWoIds.push({
-        assignmentId: wo.assignmentId,
-        woId: wo.id, // actual work order id
-      });
-    }
-    // 3️⃣ Store assignment reference
-    state.assignments[assignmentId] = {
-      woId,
-      customerId: Customer?.id,
-      contactId: contact?.contact_id,
-      equipmentIds: equipments.map(e => e.equipment_id),
-      noteIds: notes.map(n => n.note_id),
-      attachmentIds: attachments.map(a => a.id),
-      technicianIds: Technician.map(t => t.technician_id),
-      additionalFieldIds: additional_fields.map(f => f.id),
-      tagIds: tags.map(t => t.id),
-    };
+        if (!exists) {
+          state.allWoAssignAndWoIds.push({
+            assignmentId: wo.assignmentId,
+            woId: wo.id, // actual work order id
+          });
+        }
+        // 3️⃣ Store assignment reference
+        state.assignments[assignmentId] = {
+          woId,
+          customerId: Customer?.id,
+          contactId: contact?.contact_id,
+          equipmentIds: equipments.map(e => e.equipment_id),
+          noteIds: notes.map(n => n.note_id),
+          attachmentIds: attachments.map(a => a.id),
+          technicianIds: Technician.map(t => t.assignment_id),
+          additionalFieldIds: additional_fields.map(f => f.id),
+          tagIds: tags.map(t => t.id),
+        };
 
-    // 4️⃣ Store entities separately
-    if (Customer?.id)
-      state.customersById[Customer.id] = Customer;
+        // 4️⃣ Store entities separately
+        if (Customer?.id)
+          state.customersById[Customer.id] = Customer;
 
-    if (contact?.contact_id)
-      state.contactsById[contact.contact_id] = contact;
+        if (contact?.contact_id)
+          state.contactsById[contact.contact_id] = contact;
 
-    tags.forEach(t => {
-      state.tagsById[t.id] = t;
-    });
+        tags.forEach(t => {
+          state.tagsById[t.id] = t;
+        });
 
-    equipments.forEach(e => {
-      state.equipmentsById[e.equipment_id] = e;
-    });
+        equipments.forEach(e => {
+          state.equipmentsById[e.equipment_id] = e;
+        });
 
-    notes.forEach(n => {
-      state.notesById[n.note_id] = n;
-    });
+        notes.forEach(n => {
+          state.notesById[n.note_id] = n;
+        });
 
-    attachments.forEach(a => {
-      state.attachmentsById[a.id] = a;
-    });
+        attachments.forEach(a => {
+          state.attachmentsById[a.id] = a;
+        });
 
-    Technician.forEach(t => {
-      state.techniciansById.push(t);
-    });
+        Technician.forEach(t => {
+          state.techniciansById[t.assignment_id] = t;
+        });
 
-    additional_fields.forEach(f => {
-      state.additionalFieldsById[f.id] = f;
-    });
-    
-  }),
+        additional_fields.forEach(f => {
+          state.additionalFieldsById[f.id] = f;
+        });
+
+      }),
+
+
+    // ✅ COMMON: update a single field by key
+    // ------------------------------------------
+    updateWorkOrderField: (assignmentId, key, value) =>
+      set((state) => {
+        if (!assignmentId || !key) return;
+
+        const wo = state.workOrdersById[assignmentId];
+        if (!wo) return; // or create: state.workOrdersById[assignmentId] = {}
+
+        if (wo[key] === value) return;
+        wo[key] = value;
+      }),
+
+    // ------------------------------------------
+    // ✅ COMMON: delete a single field by key
+    // ------------------------------------------
+    deleteWorkOrderField: (assignmentId, key) =>
+      set((state) => {
+        if (!assignmentId || !key) return;
+
+        const wo = state.workOrdersById[assignmentId];
+        if (!wo) return;
+
+        if (!(key in wo)) return; // nothing to delete, avoid update
+        delete wo[key];
+      }),
+
 
 upsertNotesById: (notesArray) =>
   set((state) => {
@@ -281,7 +309,7 @@ deleteNoteById: (noteId) =>
         state.equipmentsById = {};
         state.notesById = {};
         state.attachmentsById = {};
-        state.techniciansById = [];
+        state.techniciansById = {};
         state.additionalFieldsById = {};
         state.tagsById = {};
         state.allWoAssignAndWoIds = [];

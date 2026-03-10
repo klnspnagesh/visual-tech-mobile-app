@@ -139,7 +139,7 @@ const [showDots, setShowDots] = React.useState(false);
               sono={item?.id}
               assignId={assignmentId}
               interfaceNumber={item?.interfacenumber ? item?.interfacenumber : item?.id}
-              handleExpandCollapse={handleExpandCollapse} isRecentViewExist={item?.isRecentViewExist} 
+              handleExpandCollapse={handleExpandCollapse}
               navigation={navigation}
               item={item}
             />

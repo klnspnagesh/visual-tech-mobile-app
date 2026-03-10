@@ -17,18 +17,14 @@ import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
 const WoCardSchedule = ({ address, id, assignId, openModal }) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
-  const techniciansById = useWorkOrderListStore((state) => state.techniciansById);
   const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignId]?.contactId]);
   const custId = useWorkOrderListStore((state) => state.assignments[assignId]?.customerId);
-  if (!techniciansById || techniciansById.length === 0) return null;
 
-  const TechData = useMemo(() => {
-    return techniciansById.find(t => t.assignment_id === assignId);
-  }, [techniciansById, assignId]);
-
+  const TechData = useAssignmentTechnicians(assignId);
 
     const scheduledTime = Array.isArray(TechData)
       ? TechData[0]?.scheduled_time

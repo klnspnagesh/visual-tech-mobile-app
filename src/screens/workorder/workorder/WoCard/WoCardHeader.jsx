@@ -11,6 +11,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { increaseIconSize } from '../../../../utils/Values';
 import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
 
 
@@ -20,57 +21,30 @@ const WoCardHeader = ({
   sono,
   handleExpandCollapse,
   assignId,
-  isRecentViewExist,
   navigation,
   item
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const statusData = useLabourStore(state => state.statusData);
   const iconSizeValue = increaseIconSize(22, iconSize);
-  const [memoryBoardNote, setmemoryBoardNote] = useState([]);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
+  const isRecentViewExist = useWorkOrderListStore(state => state.workOrdersById[assignId]?.isRecentViewExist);
+  const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
 
-  useEffect(() => {
-    getMemoryInfo();
-  }, [getMemoryInfo]);
-
-  const getMemoryInfo = useCallback(async () => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM recent_view',
-        [],
-        async (_, results) => {
-          if (results.rows.length > 0) {
-            const memoryNoteData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              memoryNoteData.push(results.rows.item(i));
-            }
-            const res = await fetchSingeResultSet(memoryNoteData);
-            setmemoryBoardNote(res);
-          } else {
-            /* empty */
-          }
-        },
-        (_, _error) => { },
-      );
-    });
-  }, []);
 
   const handleCloseAddMemoryBoardModal = useCallback(() => {
     setAddMemoryBoardModalVisible(false);
   }, []);
 
-  const removeItem = useCallback((woId, recentViewId) => {
-    setmemoryBoardNote(prevNotes => {
-      return prevNotes.filter(
-        note =>
-          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
-      );
-    });
-    setIsInMemoryBoard(false);
-  }, []);
+  const removeMemoryItem = useCallback((woId, recentViewId) => {
+    updateWorkOrderField(assignId, 'isRecentViewExist', false);
+  }, [assignId]);
+
+  const saveMemoryBoardCallBack = useCallback(() => {
+    updateWorkOrderField(assignId, 'isRecentViewExist', true);
+  }, [assignId]);
 
   return (
     <View>
@@ -130,7 +104,7 @@ const WoCardHeader = ({
           mBoardProps={{
             sono: sono
           }}
-          setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+          setIsInMemoryBoardState={saveMemoryBoardCallBack}
         />
       )}
       {MemoryBoardPreview && (
@@ -139,11 +113,11 @@ const WoCardHeader = ({
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          removeItem={removeItem}
+          removeItem={removeMemoryItem}
           mBoardProps={{
             sono: sono,
           }}
-          setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+          setIsInMemoryBoardState={removeMemoryItem}
         />
       )}
     </View>

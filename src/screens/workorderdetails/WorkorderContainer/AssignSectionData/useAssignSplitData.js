@@ -66,3 +66,20 @@ export const useAssignmentContacts = (assignmentId) => {
       .filter(contact => contact !== undefined);
   }, [contactIds, contactsById]);
 }
+
+
+export const useAssignmentTechnicians = (assignmentId) => {
+  const technicianIds = useWorkOrderListStore(
+    state => state.assignments[assignmentId]?.technicianIds || [],
+    shallow
+  );
+  const techniciansById = useWorkOrderListStore(
+    state => state.techniciansById
+  );
+  return useMemo(() => {
+    if (!technicianIds || !techniciansById) return [];
+    return technicianIds
+      .map(techId => techniciansById[techId])
+      .filter(tech => tech !== undefined);
+  }, [technicianIds, techniciansById]);
+}

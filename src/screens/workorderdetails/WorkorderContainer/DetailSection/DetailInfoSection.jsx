@@ -36,7 +36,7 @@ import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagMo
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import db from '../../../../sqlDatabase/SqliteMainDb';
-import { useAssignmentTags } from '../AssignSectionData/useAssignSplitData';
+import { useAssignmentTags, useAssignmentTechnicians } from '../AssignSectionData/useAssignSplitData';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -46,19 +46,16 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
     shallow
   );
 
-  const techniciansById = useWorkOrderListStore((state) => state.techniciansById);
-
+  const isRecentViewExist = useWorkOrderListStore(state => state.workOrdersById[assignmentId]?.isRecentViewExist);
+  const updateWorkOrderField = useWorkOrderListStore(state => state.updateWorkOrderField);
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
-  const TechData = useMemo(() => {
-    if (!techniciansById || techniciansById.length === 0) return [];
-    return techniciansById.filter(tech => tech.assignment_id === assignmentId);
-  }, [techniciansById, assignmentId]);
+  const TechData = useAssignmentTechnicians(assignmentId);
+
     
     const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
         const scheduledTime = Array.isArray(TechData)
       ? TechData[0]?.scheduled_time
       : TechData?.scheduled_time || '';
-     const assignments = useWorkOrderListStore(state => state.assignments[assignmentId]);
     const tagsById = useAssignmentTags(assignmentId);
       const upsertTagById = useWorkOrderListStore((state) => state.upsertTagById);
       const deleteTagById = useWorkOrderListStore((state) => state.deleteTagById);
@@ -69,8 +66,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
       const {
         // woDetails,
         // woScheduledDate,
-        selectedItem,
-        setSelectedItem,
+        // selectedItem,
+        // setSelectedItem,
         // showHideFields,
         // workodrDetailsTags,
         // WoTechinicians,
@@ -96,13 +93,11 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
         useState(false);
       const [DeleteTag, SetDeleteTag] = useState({});
 
-    const [isNoteModalVisible, setNoteModalVisible] = useState(false);
-    const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [equipmentId, setEquipmentId] = useState('');
     const [serviceId, setServiceId] = useState('');
     const [workflowId, setWorkflowId] = useState('');
-    // const [selectedItem, setSelectedItem] = useState(null);
+    const [selectedItem, setSelectedItem] = useState(null);
 
     const handleDetailsSelectedNoteId = noteId => {
         setSelectedNoteId2(noteId);
@@ -241,20 +236,22 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
         return dateStr;
       };
 
-    const addMeomoryboardHandler = () => {
+    const addMemoryBoardHandler = () => {
         setAddMemoryBoardModalVisible(true);
     }
 
-      const removeItem = (woId, recentViewId) => {
-    setIsInMemoryBoard(false);
+  const removeMemoryItem = (woId, recentViewId) => {
+   updateWorkOrderField(assignmentId, 'isRecentViewExist', false);
   };
 
-    const addTagHandler = () => {
-        setServiceId(sono);
+  const saveMemoryBoardCallBack = () => {
+    updateWorkOrderField(assignmentId, 'isRecentViewExist', true);
+  }
 
-        setColorModalVisible(true);
-
-    }
+  const addTagHandler = () => {
+    setServiceId(sono);
+    setColorModalVisible(true);
+  }
 
       const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -303,24 +300,24 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
     }
 
 
-    const measure = () => {
-        rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-            setRightEndY(pageY + height);
-        });
+  const measure = () => {
+    rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+      setRightEndY(pageY + height);
+    });
 
-        tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-            setTagsStartY(pageY);
-        });
+    tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+      setTagsStartY(pageY);
+    });
 
-        reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-            setReasonStartY(pageY);
-        });
+    reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+      setReasonStartY(pageY);
+    });
 
-        descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-            setDescStartY(pageY);
-        });
+    descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+      setDescStartY(pageY);
+    });
 
-    };
+  };
 
 
   const wolinkedTechs = useCallback(async () => {
@@ -353,21 +350,21 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
 
     return wotechs.filter(tech => tech !== null);
   }, [TechData]);
-  
 
 
-    useLayoutEffect(() => {
-        measure();
-      const fetchTechnicians = async () => {
-        try {
-          const technicians = await wolinkedTechs();
-          setWoTechinicians(technicians);
-        } catch (error) {
-          console.error('Error fetching technicians:', error);
-        }
-      };
-        fetchTechnicians();
-    }, []);
+
+  useLayoutEffect(() => {
+    measure();
+    const fetchTechnicians = async () => {
+      try {
+        const technicians = await wolinkedTechs();
+        setWoTechinicians(technicians);
+      } catch (error) {
+        console.error('Error fetching technicians:', error);
+      }
+    };
+    fetchTechnicians();
+  }, []);
 
     return (
         <>
@@ -433,7 +430,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
                                   </Pressable>
                                   )} */}
           
-                                {isInMemoryBoard ? (
+                                {isRecentViewExist ? (
                                   <Pressable
                                     testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
                                     onPress={memoryBoardToggleHandler}
@@ -446,7 +443,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
                                 ) : (
                                   <Pressable
                                     testID={WorkOrderTestIds.WoDetailsMemBoard}
-                                    onPress={addMeomoryboardHandler}> 
+                                    onPress={addMemoryBoardHandler}> 
                                     <MemoryBoardIcon
                                       style={{ marginRight: 5 }}
                                       width={iconSizeValue}
@@ -813,7 +810,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
                     customerName: customerData?.name,
                     customerDesc: woDetails?.description,
                 }}
-                setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+                setIsInMemoryBoardState={saveMemoryBoardCallBack}
             />)}
 
             {MemoryBoardPreview && (
@@ -823,13 +820,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
                     navigation={navigation}
                     preview={selectedItem}
                     wodetails={true}
-                    removeItem={removeItem}
+                    removeItem={removeMemoryItem}
                     mBoardProps={{
                         sono: woDetails?.id,
                         custNo: customerData?.id,
                         customerName: customerData?.name,
                     }}
-                    setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+                    setIsInMemoryBoardState={removeMemoryItem}
                 />
             )}
             {TechnicianModalVisible && (<TechnicianModal
