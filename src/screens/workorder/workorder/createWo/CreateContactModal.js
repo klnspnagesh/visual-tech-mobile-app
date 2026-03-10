@@ -11,6 +11,7 @@ import {
   ScrollView,
   Keyboard,
   Pressable,
+  Alert,
 } from 'react-native';
 import {
   FontsFamily,
@@ -122,6 +123,7 @@ const CreateContactModal = ({
   const [contactDeleteModal, setContactDeleteModal] = React.useState(false);
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
   const [modalReady, setModalReady] = useState(false);
+  const scrollRef = useRef(null)
 
 
   const closeModalAndNavigateBack = () => {
@@ -910,6 +912,7 @@ const CreateContactModal = ({
                           enableOnAndroid: true,
                           keyboardShouldPersistTaps: 'handled',
                         })}
+                        ref={scrollRef}
                     >
 
                       {renderContactAvatar()}
@@ -1013,6 +1016,11 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleEmail}
+                            onFocus={()=>{
+                            setTimeout(()=>{
+                              scrollRef.current?.scrollToEnd({ animated: true });
+                            },500)
+                          }}
                         />
                       }
 
@@ -1031,6 +1039,11 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handledescription}
+                          onFocus={()=>{
+                            setTimeout(()=>{
+                              scrollRef.current?.scrollToEnd({ animated: true });
+                            },500)
+                          }}
                         />
                       }
 

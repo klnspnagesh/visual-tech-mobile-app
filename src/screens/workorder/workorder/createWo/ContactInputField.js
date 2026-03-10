@@ -18,6 +18,7 @@ const ContactInputField = ({
   handleDisabledField,
   isFieldVisible,
   onChangeText,
+  onFocus
 }) => {
 
   if (!isFieldVisible(fieldName)) return null;
@@ -54,6 +55,7 @@ const ContactInputField = ({
       disabled={handleDisabledField(fieldName)}
       preferancesVisibilty={isFieldVisible(fieldName)}
       isDisabled={handleDisabledField(fieldName)}
+      onFocus={onFocus}
     />
   );
 };
