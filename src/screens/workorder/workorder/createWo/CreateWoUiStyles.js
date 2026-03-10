@@ -723,7 +723,7 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
+    height: 40,
     width: '100%',
     borderWidth: 1,
     borderColor: validationErrors ? Colors.requiredRed : Colors.TXTINPT,
