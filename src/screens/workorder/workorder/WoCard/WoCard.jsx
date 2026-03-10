@@ -48,7 +48,6 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [tagsArr, setTagsArr] = React.useState(item?.tags);
     const [tagsStartY, setTagsStartY] = React.useState(0);
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
@@ -65,15 +64,13 @@ const [showDots, setShowDots] = React.useState(false);
       : isTablet()
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
-    const tagsById = useAssignmentTags(assignmentId);
-      const deleteTagById = useWorkOrderListStore((state) => state.deleteTagById);
+  const tagsById = useAssignmentTags(assignmentId);
+  const deleteTagById = useWorkOrderListStore((state) => state.deleteTagById);
   
 
   const tagUpdated = value => {
     deleteTagById(value?.id);
   };
-
-
 
 
   const handlerLongClick = tag => {
@@ -131,7 +128,7 @@ const [showDots, setShowDots] = React.useState(false);
             navigation: navigation,
           });
         }}>
-        <View key={item?.id}>
+        <View key={assignmentId}>
           <View style={Workorderstyles.woView}>
 
             <WoCardHeader
@@ -154,7 +151,7 @@ const [showDots, setShowDots] = React.useState(false);
             <WoCardSchedule address={item?.woAdress} id={item?.id} assignId={assignmentId} openModal={openModal} />
 
 
-            {woViewExpanded === true && (
+            {woViewExpanded && (
               <View>
                 <DynamicTagRow
                   tags={tagsById}

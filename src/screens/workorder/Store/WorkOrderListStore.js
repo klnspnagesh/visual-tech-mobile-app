@@ -42,12 +42,10 @@ export const useWorkOrderListStore = create(
           tags = [],
           ...metaFields
         } = wo;
-        // 2️⃣ Store pure work order
-        state.workOrdersById[assignmentId] = metaFields;
 
         // Check if already exists
         const exists = state.allWoAssignAndWoIds.find(
-          (item) => item.assignmentId === wo.assignmentId
+          (item) => Number(item.assignmentId) === Number(wo.assignmentId)
         );
 
         if (!exists) {
@@ -56,6 +54,10 @@ export const useWorkOrderListStore = create(
             woId: wo.id, // actual work order id
           });
         }
+        // 2️⃣ Store pure work order
+        state.workOrdersById[assignmentId] = metaFields;
+
+      
         // 3️⃣ Store assignment reference
         state.assignments[assignmentId] = {
           woId,

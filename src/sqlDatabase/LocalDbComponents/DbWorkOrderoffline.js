@@ -853,19 +853,33 @@ export async function fetchOpenWoList(techCode) {
 
 
 export async function insertSingleAssignmentWithDetails(wo) {
+
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const assignment = wo?.workOrderResponse?.data?.assignmentData?.find(
+    tech => tech.technician_code == Tech_Id
+  );
+if (!assignment) {
+    console.warn('No matching assignment found for technician_code:', Tech_Id);
+    return;
+  }
+  const woObject = {
+    ...assignment,
+    customer_id: wo?.workOrderResponse?.data?.customer_id || 0
+  };
+
   const {
     addAssignmentWithDetails,
   } = useWorkOrderListStore.getState();
 
   try {
     const fetchedWorkOrder = await fetchDetails(
-      wo.technician_code,
-      MathTruncHandler(wo.work_order_id),
-      wo.customer_id,
+      woObject?.technician_code,
+      MathTruncHandler(woObject?.work_order_id),
+      woObject?.customer_id,
       [],
-      wo.status,
-      wo.assignment_id,
-      wo
+      woObject?.status,
+      woObject?.assignment_id,
+      woObject
     );
 
     if (fetchedWorkOrder) {
@@ -875,6 +889,7 @@ export async function insertSingleAssignmentWithDetails(wo) {
     throw error;
   }
 }
+
 // Helper function to format date as MM-DD-YYYY
 
 export const getadditionalFields = (wono, additionalFields) => {
@@ -1016,13 +1031,15 @@ export async function fetchDetails(
       workorder,
       additional_fields,
     );
+
+    console.log(resAdditional, 'resAdditional');
     const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
     const isRecentView = await findByRecordeRcentViewExists(
-            ViewType.MEMORY_BOARD, //viewType
-            woDetailsObj?.work_order_id,
-            notesTagsTypes.work_order,
-            woDetailsObj?.work_order_id,
-          );
+      ViewType.MEMORY_BOARD, //viewType
+      woDetailsObj?.work_order_id,
+      notesTagsTypes.work_order,
+      woDetailsObj?.work_order_id,
+    );
 
     const serviceOrder = {
       id: MathTruncHandler(woDetailsObj?.work_order_id) || '',

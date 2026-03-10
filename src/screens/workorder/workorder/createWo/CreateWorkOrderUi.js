@@ -1465,7 +1465,7 @@ const handleChangeText = (value, item) => {
       return Errormsg;
     } else {
       const res = await CreateWoFun();
-      await insertSingleAssignmentWithDetails({...res?.data?.workOrderResponse?.data?.assignmentData[0], customer_id: res?.data?.workOrderResponse?.data?.customer_id || 0});
+      await insertSingleAssignmentWithDetails(res?.data);
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
