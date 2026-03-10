@@ -29,7 +29,9 @@ const PartsCatalogCard = ({
   navigateToPartsDetails,
   onToggleSerialParts,
   toggleSerialsParts,
-  disbleToggleSerialParts
+  disbleToggleSerialParts,
+  editingPartNumber,
+  setEditingPartNumber
 }) => {
 
   const itemType = product?.part_number;
@@ -133,6 +135,8 @@ const PartsCatalogCard = ({
                 item={product}
                 value={value}
                 disable={isCostMethod}
+                editingPartNumber={editingPartNumber}
+                setEditingPartNumber={setEditingPartNumber}
               />
 
               
