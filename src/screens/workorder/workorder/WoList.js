@@ -118,12 +118,8 @@ const WoList = ({item, params, navigation, isFocused}) => {
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
 const HeaderName = () => {
-  if ( item?.name === item?.Customer?.name) {
-    return "Workorder";
-  }
-  if (contactPreference?.view === false && item?.name !== item?.Customer?.name) {
-    return "Workorder";
-    return item?.Customer?.name;
+  if (!contactPreference?.view) { 
+    return item?.name;
   }
   return item?.Customer?.name;
 };
