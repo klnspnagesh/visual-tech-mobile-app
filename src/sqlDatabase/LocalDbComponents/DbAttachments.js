@@ -514,7 +514,6 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-                console.log(results.rows.item(i),'results.rows.item(i)')
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
@@ -937,6 +936,23 @@ export const updateSignatureAttachment = (
   } catch (err) {
     return false;
   }
+};
+
+export const getAttachmentReferenceTypeById = async (attachmentId) => {
+   return new Promise((resolve, reject) => {
+       db.transaction(tx => {
+         tx.executeSql(
+           'SELECT reference_type FROM attachment WHERE id = ?',
+           [MathTruncStringHandler(attachmentId)],
+           async (_, {rows}) => {
+            resolve(rows.item(0).reference_type);
+           },
+           (_, error) => {
+             reject(error);
+           },
+         );
+       });
+     });
 };
 
 export default insertattachmentlistFn;

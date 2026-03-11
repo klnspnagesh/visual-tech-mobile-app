@@ -266,7 +266,6 @@ export const forgetPasswordAPI = async userEmail => {
       headers,
       body,
     });
-    console.log(response,'alfkjsdlkfjsd')
     if (!response.ok) {
       throw new Error('Invalid Username or Email or Phone number!');
     }
@@ -1139,7 +1138,6 @@ export const getWoThumbnails = async woNo => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-    console.log(responseJson,'responseJsonresponseJsonresponseJson')
     return responseJson;
   } catch (error) {
     throw error;
@@ -1201,7 +1199,6 @@ export const getWoAttachmentLinks = async woNo => {
       method: APIMETHODS.GET,
       headers,
     });
-console.log(response,'asdlkfjalskdjfgsd')
     if (!response.ok) {
       throw new Error(Req_Failed_Status + response.status);
     }
@@ -1376,8 +1373,8 @@ export const getSpecificUserDetails = id => {
 };
 
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
-  console.log(inputList,'inputListinputList',woId)
   try {
+     const updatedList = [];
     for (const attachment of inputList) {
       const localFileThumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
@@ -1394,7 +1391,14 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
         localFileThumbnail,
         localFileOriginal,
       );
-    }   
+      const updatedAttachObj = {
+  ...attachment,
+  path_url: localFileThumbnail,
+  original_path_url: localFileOriginal,
+}
+ updatedList.push(updatedAttachObj); 
+    }  
+    return updatedList; 
   } catch (error) {
     console.log(error,'error43212')
   }

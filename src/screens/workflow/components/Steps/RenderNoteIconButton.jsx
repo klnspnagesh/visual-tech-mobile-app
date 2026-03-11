@@ -61,7 +61,6 @@ const RenderNoteIconButton = ({ item }) => {
     <View
       style={hasNotes ? WorkFlowStyles.editIconView2 : WorkFlowStyles.pencilView}
     >
-      {console.log(expanded,'akjglksdjglksdjgisd',item.workorder_step_id)}
       <Pressable
        onPress={handleNote}
          accessible={true}

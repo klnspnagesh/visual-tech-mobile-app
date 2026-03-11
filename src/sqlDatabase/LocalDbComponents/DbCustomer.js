@@ -120,7 +120,6 @@ export const getCustomerIdByWOId = async (WoId) => {
         'SELECT customer_id FROM work_order WHERE work_order_id=?',
         [WoId],
         (_, results) => {
-          console.log(results.rows.item(0),'asjfkjdsfkjsdlkfjd')
           resolve(results.rows.item(0).customer_id);
         },
         (_, error) => {

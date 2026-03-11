@@ -74,8 +74,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);
-         console.log(Woattachments,'akljfhjglskadjhgls',WoAttachmentLinks,originalImagesOfWo)
-   setwolistImages({ ...Woattachments, data: originalImagesOfWo?.data });
+
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
@@ -104,8 +103,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
               : attachment;
           });
         }
-        console.log(updatedAttachments,'updatedAttachments1234')
-              setwolistImages({ ...Woattachments, data: updatedAttachments });
+             
        try {
   if (Array.isArray(WoAttachmentLinks?.data)) {
     for (const attachLink of WoAttachmentLinks.data) {
@@ -115,7 +113,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 } catch (error) {
   console.log(error, 'insertAttachmentLink error');
 }
-        originalWoDownLoadAttachments(updatedAttachments, woId);
+     const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
+         setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
       } catch (bgError) {}
     } catch (error) {}
   };

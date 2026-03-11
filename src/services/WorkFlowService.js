@@ -110,7 +110,6 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 const insertAttachmentLinksfirsttime = async inpObj => {
-  console.log(inpObj,'afsdhfsdhgshdgjhsdgjhsdgkjh')
   try {
     const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
 
@@ -142,7 +141,7 @@ const insertAttachmentLinksfirsttime = async inpObj => {
 
       case notesTagsTypes?.equipment:
         refs = [
-          { id: inpObj?.reference_id, type: notesTagsTypes?.equipment },
+          { id: Number(inpObj?.reference_id), type: notesTagsTypes?.equipment },
           { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
           { id: customer_id, type: notesTagsTypes?.customer },
         ];
@@ -164,7 +163,6 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       reference_id: r.id,
       reference_type: r.type,
     }));
-console.log(localattachmentLinks,'localattachmentLinks1234')
     // 🔥 insert parallel (faster than for-await)
     await Promise.all(localattachmentLinks.map(insertAttachmentLink));
 
@@ -246,9 +244,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         return false;
       }
     }
- console.log(res,'resresresres')
     if (res?.success) {
-     console.log(res,'resresresres')
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,

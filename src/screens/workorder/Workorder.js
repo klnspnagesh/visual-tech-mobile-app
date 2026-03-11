@@ -355,7 +355,6 @@ const formattedDateHandler = async() => {
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         setLoading(true);
         let res = await initialworkorderListAsync()
-        console.log(res,'resresresresresres13124')
         const sortedArray = res?.data.sort((a, b) => {
           // normalize the scheduled_time
           const techA = a?.Technician;
@@ -407,7 +406,6 @@ const formattedDateHandler = async() => {
     try {
       const Woattachments = await getRefAllMedia(Id);
        const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
-      console.log(CustomerAttachmentLinks,'Woattachmentsadksjfglksdjg',Woattachments,Id)
       if (!Woattachments?.attachments) {
         return;
       }

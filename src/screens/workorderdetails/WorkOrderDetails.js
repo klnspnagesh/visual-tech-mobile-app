@@ -547,7 +547,6 @@ const handleContactData = (res) => {
   };
   useFocusEffect(
     useCallback(() => {
-      console.log('fdhdfdfhdhgdfh>>>>>>')
       checkAndUpdateData();
       getEnablevalues();
       checkMemoryBoard();
@@ -563,7 +562,6 @@ const handleContactData = (res) => {
       notesTagsTypes?.work_order,
       MathTruncHandler(sono),
     );
-    console.log(flag, 'cchgcfhddfhfddf>>>>>')
     if(flag){
       setIsInMemoryBoard(true);
     }

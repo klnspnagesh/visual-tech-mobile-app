@@ -97,7 +97,6 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
     setLoading(true);
     try {
       const response = await forgetPasswordAPI(userEmail);
-      console.log(response,'adjfskadjglkasdjglksd')
       setResetEmail(response?.data);
       handleClearPassword();
       // SubNavigation({

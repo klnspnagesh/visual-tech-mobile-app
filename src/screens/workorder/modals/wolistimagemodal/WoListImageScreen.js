@@ -65,7 +65,6 @@ export const WoListImageScreen = memo((props) => {
     screenName
   } = props.route.params;
 
-
   const ImageModal = () => navigation.goBack();
 
   const orientation = HandleModeChange();
