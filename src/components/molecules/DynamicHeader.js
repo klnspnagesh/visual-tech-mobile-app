@@ -100,11 +100,15 @@ const DynamicHeader = ({
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
+
+
+  
   const HeaderName = () => {
+    
   if (!customerNameField?.view) { 
     return route?.woName;
   }
-  return item?.Customer?.name;
+  return route?.customerName ?? route?.woObject?.Customer?.name;
 };
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
