@@ -101,10 +101,7 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
   const HeaderName = () => {
-    if (route?.woName === route?.customerName) {
-      return "Workorder";
-    }
-    if (customerNameField?.view === false && route?.woName !== route?.customerName) {
+    if (customerNameField?.view === false) {
       return route?.woName;
     }
     return route?.customerName;
