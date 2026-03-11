@@ -101,14 +101,11 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
   const HeaderName = () => {
-    if (route?.woName === route?.customerName) {
-      return "Workorder";
-    }
-    if (customerNameField?.view === false && route?.woName !== route?.customerName) {
-      return route?.woName;
-    }
-    return route?.customerName;
-  };
+  if (!customerNameField?.view) { 
+    return route?.woName;
+  }
+  return item?.Customer?.name;
+};
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const isLunchTask = useMemo(() => {
