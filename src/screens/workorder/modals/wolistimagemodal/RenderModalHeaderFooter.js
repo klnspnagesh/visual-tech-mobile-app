@@ -52,45 +52,45 @@ export const RenderModalHeaderFooter = React.memo(
 
 export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeName, referenceTypeObj, navigation, onClose,screenName }) => {
 
-  const handleNavigation = (object) => {
-    if(screenName === "Media Center"){
-      return;
-    }
-    const respectedType = referenceTypeLabels[activeObject?.reference_type];
-    onClose()
-    if (respectedType === 'Equipment') {
-      Alert.alert('Equipment');
-    }
-    else if (respectedType === 'Work Order') {
-      SubNavigation({
-        to: TOP_TABS_NAVIGATION,
-        params: {
-          sono: object?.work_order_id,
-          interfacenumber: object?.interface_number
-            ? object?.interface_number
-            : object?.interface_id,
-          custNo: object?.customer_id,
-          customerName: 'sudheer',
-          customerDesc: object?.Customer?.description
-            ? object?.Customer?.description
-            : '',
-          jobStatus: object?.status,
-          // cookies: params?.cookies,
-          attachment: object?.attachments,
-          woObject: object,
-          woName: object?.name || '',
-          screen: MEDIA,
-        },
-        navigation: navigation,
-      });
-    }
-    else if (respectedType === 'Work Order Step') {
-      Alert.alert('Step');
-    }
-    else {
-      Alert.alert('Unknown reference type');
-    }
-  };
+const handleNavigation = (object) => {
+  if(screenName === "Media Center"){
+    return;
+  }
+  const respectedType = referenceTypeLabels[activeObject?.reference_type];
+  onClose()
+  if (respectedType === 'Equipment') {
+    Alert.alert('Equipment');
+  }
+  else if (respectedType === 'Work Order') {
+    SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      params: {
+        sono: object?.work_order_id,
+        interfacenumber: object?.interface_number
+          ? object?.interface_number
+          : object?.interface_id,
+        custNo: object?.customer_id,
+        customerName: 'sudheer',
+        customerDesc: object?.Customer?.description
+          ? object?.Customer?.description
+          : '',
+        jobStatus: object?.status,
+        // cookies: params?.cookies,
+        attachment: object?.attachments,
+        woObject: object,
+        woName: object?.name || '',
+        screen: MEDIA,
+      },
+      navigation: navigation,
+    });
+  }
+  else if (respectedType === 'Work Order Step') {
+    Alert.alert('Step');
+  }
+  else {
+    Alert.alert('Unknown reference type');
+  }
+};
 
 return (
   screenName !== 'ReportBugPreview' && (
@@ -118,9 +118,9 @@ return (
       </View>
     </View>
     )
-  )
-);
+  );
 });
+
 
 
 const styles = StyleSheet.create({
