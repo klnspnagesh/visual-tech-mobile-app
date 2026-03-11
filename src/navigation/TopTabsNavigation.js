@@ -261,7 +261,7 @@ const renderScene = useCallback(
             </View>
 
              {/* STATUS WITHOUT SHADOW */}
-            {subscribedPackages?.hasVisualTechLabor && (
+            {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0  && (
               <View style={styles.statusBox}>
                 <LabourStatusFilter
                   initialParams={route?.params?.params ?? route?.params}

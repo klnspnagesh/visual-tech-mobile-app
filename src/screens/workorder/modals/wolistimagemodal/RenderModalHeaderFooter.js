@@ -117,6 +117,7 @@ return (
         <Text>{formatedDate(activeObject?.created_date)}</Text>
       </View>
     </View>
+    )
   )
 );
 });

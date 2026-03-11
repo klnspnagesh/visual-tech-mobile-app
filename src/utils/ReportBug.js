@@ -96,7 +96,7 @@ const ReportBug = ({ navigation }) => {
       setUploadError('');
     } catch (err) {
       if (isCancel(err)) {
-        console.log('User cancelled picker');
+        console.error('isCancel', err);
       } else {
         console.error('DocumentPicker Error:', err);
         setUploadError('Failed to upload files.');
@@ -222,25 +222,31 @@ const openPreview = async (file, index) => {
       await FileViewer.open(finalPath, { showOpenWithDialog: true });
       return;
     } catch (err) {
-      console.log("Document viewer error:", err);
+      console.error("Document viewer error:", err);
     }
   }
 
+  // ---------------------------
+  // 2. DEFINE WHAT IS ALLOWED IN SWIPER
+  // ---------------------------
   const isImage = safeType.startsWith("image/");
   const isVideo = safeType.startsWith("video/");
-  const isAudio = safeType.startsWith("audio/");
+  const isAudio = safeType.startsWith("audio/"); // OPTIONAL – remove if not needed
 
+  // Anything else → do NOT open swiper
   if (!isImage && !isVideo && !isAudio) {
-    console.log("Blocked format from swiper:", safeType);
     return;
   }
 
+  // ---------------------------
+  // 3. BUILD SWIPER ATTACHMENTS WITH ONLY ALLOWED TYPES
+  // ---------------------------
   const filtered = uploadedImages.filter(x => {
     const t = x?.type || "";
     return (
       t.startsWith("image/") ||
       t.startsWith("video/") ||
-      t.startsWith("audio/") 
+      t.startsWith("audio/") // OPTIONAL
     );
   });
 
@@ -383,7 +389,10 @@ const openPreview = async (file, index) => {
                         style={{ width: 60, height: 60, borderRadius: 8 }}
                       />);
                   } else {
-                    preview = <Text style={{ fontSize: 28 }}>📎</Text>;
+                    preview = (  <Image
+                        source={require('../assets/Images/Notes.png')}
+                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                      />);
                   }
  
                   return (

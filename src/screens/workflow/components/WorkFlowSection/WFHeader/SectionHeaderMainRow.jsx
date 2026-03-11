@@ -78,7 +78,7 @@ const SectionHeaderMainRow = ({
             const isForm = step.type === ContentTypes.COMPLETEFORM;
             const isEquip = step.type === ContentTypes.CREATEEQUIPMENT;
             if (isForm) {
-            const isRequiredAndIncomplete = step.step_required && !checkStepRules({ item: step, autoCheck: true });
+            const isRequiredAndIncomplete = step.step_required && step?.step_complete != 1;
                 if (isRequiredAndIncomplete) {
                     needsForm = true;
                 }

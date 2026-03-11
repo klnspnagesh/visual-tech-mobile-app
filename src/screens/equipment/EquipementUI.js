@@ -725,9 +725,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
   const onChangeTextHandler = (text, item) => {
 
-  let formattedText = text.replace(/^\s+/, "");
+  let formattedText = text?.replace(/^\s+/, "");
   
-  formattedText = formattedText.replace(/\s{2,}$/, ' ');
+  formattedText = formattedText?.replace(/\s{2,}$/, ' ');
 
     setHasEdited(true);
     setAdditionalFields(prevValues => {

@@ -19,8 +19,9 @@ const CheckMarakIconComponent = ({item, handleCheckbox}) => {
       <View style={WorkFlowStyles.checkmarkView}>
         <Pressable
         accessible={true}
-        accessibilityLabel={`checkbox-${isComplete ? 'complete' : 'incomplete'}`} //checkbox-complete, checkbox-incomplete
+        accessibilityLabel={`checkbox-${item?.type}`} 
          hitSlop={styles.hitSlopCheckMarkStyle}
+         
           onPress={checkBoxHandler}
           activeOpacity={0.8}>
           <Icon

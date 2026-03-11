@@ -39,7 +39,6 @@ import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUI
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { setToken } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
-import { useEffect } from 'react';
 import { VERSION } from '@env';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {

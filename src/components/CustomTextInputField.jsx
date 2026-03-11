@@ -23,6 +23,7 @@ const CustomTextInputField = forwardRef((
         isDisabled = false,
         onLayout,
         onFocus,
+         leftPrefix,
     }, ref) => {
     if (!preferancesVisibilty) {
         return null
@@ -42,6 +43,9 @@ const CustomTextInputField = forwardRef((
             </Text> }
             {/* <TouchableWithoutFeedback onPress={handlePress}> */}
             <View style={styles.fieldBoxView(errorBorder, isDisabled)}>
+                {leftPrefix && (  // <-- ADD THIS BLOCK
+        <Text style={styles.prefixText}>{leftPrefix}</Text>
+    )}
                 <View style={styles.textContainer}>
                     <TextInput
                         ref={ref}
@@ -105,6 +109,13 @@ const styles = StyleSheet.create({
     textContainer: {
         flex: 1,
        
-    }
+    },
+    prefixText: {
+    fontSize: 14,
+    alignSelf: 'center',
+    paddingLeft: 8,
+    // paddingRight: 4,
+    color: Colors.black,
+},
 
 })

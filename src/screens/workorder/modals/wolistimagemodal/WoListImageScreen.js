@@ -248,7 +248,9 @@ export const WoListImageScreen = memo((props) => {
 
   const attachmentDownload = useCallback(async () => {
     try {
-      const path = activeAttachment?.original_file_path;
+      const path = activeObject?.original_file_path || activeObject?.
+        original_path_url
+        ;
       if (!path) return showToast("No file to download");
 
       const uri = getValidUri(path);
@@ -401,7 +403,7 @@ const Footer = useMemo(() => (
           onDelete={() => HandleAttachmentDeleteModal(activeAttachment,false)}
           workOrderAttachments={attachments?.length}
           onDownload={attachmentDownload}
-           screenName={screenName}
+          screenName={screenName}
         />
 
         {!isLandscape && (
@@ -420,6 +422,56 @@ const Footer = useMemo(() => (
           onPageSelected={onPageSelected}
         >
           {MemoizedPagerView}
+          {/* {workOrderAttachments?.map((item, i) => {
+            //  const uri = getValidUri(item?.original_file_path);
+            const uri = getValidUri(item?.original_file_path || item?.
+              original_path_url
+            );
+            if (!uri) {
+              return (
+                <View
+                  key={i}
+                  style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+                >
+                  <Text style={{ color: "red" }}>Invalid image path</Text>
+                </View>
+              );
+            }
+
+            return (
+              <View key={i.toString()} style={{ flex: 1 }}>
+                {isImage(item.file_type) ? (
+                  <Pressable
+                    onPress={() => {
+                      if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri });
+                    }}
+                    style={styles.zoomableContainer}
+                  >
+                    <Image
+                      source={{ uri }}
+                      style={styles.fullImage}
+                      resizeMode="contain"
+                    />
+                  </Pressable>
+                ) : isPdf(item?.file_type) ? (
+                  <Pressable
+                    onPress={() => openPdf(item)}
+                    style={styles.zoomableContainer}
+                  >
+                    <Image
+                      source={require('../../../../assets/Images/pdfimg.jpg')}
+                      resizeMode="contain"
+                    />
+                  </Pressable>
+                ) : (
+                  <VideoComponent
+                    activeObject={item}
+                    isActive={Index === i}
+                  />
+                )}
+              </View>
+            );
+          })} */}
         </PagerView>
 
         {!isLandscape && Footer}
