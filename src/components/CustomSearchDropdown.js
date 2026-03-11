@@ -367,11 +367,11 @@ const styles = StyleSheet.create({
       if (orientation === Varaitions.LANDSCAPE) {
         if (Platform.OS === 'ios') {
           if (isIpadDevice) {
-            return screenHeight - 160; // iPad landscape
+            return screenHeight - 500; // iPad landscape
           } else if (isTabletDevice) {
-            return screenHeight - 140; // other iOS tablets (safe fallback)
+            return screenHeight - 180; // other iOS tablets (safe fallback)
           } else {
-            return screenHeight - 550; // iPhone landscape
+            return screenHeight - 570; // iPhone landscape
           }
         } else {
           if (isTabletDevice) {

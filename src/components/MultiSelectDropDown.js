@@ -25,6 +25,10 @@ import CloseMainIcon from '../assets/Images/CloseMain.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { Varaitions } from '../utils/constants';
+import { Dimensions } from 'react-native';
+
+const { width, height: screenHeight } = Dimensions.get('screen');
+const IS_TABLET = Math.min(width, screenHeight) >= 768; // iPads & Android tablets
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
     return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
@@ -254,12 +258,13 @@ const MultiSelectDropDown = forwardRef(
         </Pressable>
         {handleDropdown && (
           <View
-            style={styles.dropdownWrapper(
-              remainingHeight,
-              openAbove,
-              heightHandlerValues,
-              isLabelRequired,
-            )}
+          style={styles.dropdownWrapper(
+  remainingHeight,
+  openAbove,
+  heightHandlerValues,
+  isLabelRequired,
+  orientation
+)}
           >
             <FlatList
               data={textInput ? filteredData : data}
@@ -371,7 +376,7 @@ const styles = StyleSheet.create({
   }),
   labelDrpDown:{ color: 'black', fontFamily: FontsFamily.SOFIAPRO },
   iconStyle: { flexDirection: 'row' },
-  saveClose: { marginLeft: 4, marginTop: 2 },
+  saveClose: { marginLeft: 4 },
   dropdownLabelStyle: (fontSize) => ({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
@@ -409,17 +414,29 @@ minHeight:Platform.OS === 'ios' && 40,
     alignSelf: 'center',
     borderRadius: 5,
   },
-  dropdownWrapper:
-    (remainingHeight, openAbove, heightHandlerValues, isLabelRequired) => ({
-      //   maxHeight: remainingHeight || 300,
-      maxHeight: remainingHeight - 220 || 300,
+dropdownWrapper:
+  (remainingHeight, openAbove, heightHandlerValues, isLabelRequired, orientation) => {
+    const isLandscape = orientation === Varaitions.LANDSCAPE;
+    const LANDSCAPE_OFFSET = IS_TABLET ? 60 : 140;
+    const LANDSCAPE_MIN   = IS_TABLET ? 320 : 200;  // ⬆ was 160
+
+    const PORTRAIT_OFFSET = IS_TABLET ? 120 : 220;
+    const PORTRAIT_MIN    = IS_TABLET ? 400 : 300;  // ⬆ was 260
+
+    const maxHeight = isLandscape
+      ? Math.max(remainingHeight - LANDSCAPE_OFFSET, LANDSCAPE_MIN)
+      : Math.max(remainingHeight - PORTRAIT_OFFSET, PORTRAIT_MIN);
+
+    return {
+      maxHeight,
       borderWidth: 1,
       borderColor: '#ccc',
       borderRadius: 8,
       backgroundColor: '#fff',
       overflow: 'hidden',
       position: 'relative',
-    }),
+    };
+  },
   bottomButton: {
     flex: 1,
     marginHorizontal: 10,
