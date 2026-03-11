@@ -1667,7 +1667,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
           const options = {
             url: `file://${newPath}`,
             type: 'application/pdf',
-            filename: 'shared_pdf',
             failOnCancel: false,
           };
           await Share.open(options);
