@@ -92,8 +92,7 @@ const Mediacenter = ({ navigation }) => {
         `SELECT * FROM attachment
    WHERE file_type LIKE 'image%'
    OR file_type LIKE 'video%'
-   OR file_type LIKE 'audio%'
-   ORDER BY created_date DESC`,
+   OR file_type LIKE 'audio%'`,
         [],
         (_, results) => {
 
@@ -111,8 +110,7 @@ const Mediacenter = ({ navigation }) => {
       tx.executeSql(
         `SELECT * FROM attachment 
          WHERE file_type LIKE 'application%' 
-           OR file_type LIKE 'text/plain%'
-         ORDER BY created_date DESC`,
+           OR file_type LIKE 'text/plain%'`,
         [],
         (_, results) => {
 
