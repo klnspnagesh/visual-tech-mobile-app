@@ -1452,7 +1452,7 @@ const onKeyboardClose = () => {
                                         disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
-                                          let num = inputBuffer.current[item.workorder_step_id] ? inputBuffer.current[item.workorder_step_id] - 1 : 1;
+                                          let num = inputBuffer.current[item.workorder_step_id] ? Number(inputBuffer.current[item.workorder_step_id]) - 1 : 1;
                                           if (num < 1) num = 1;
                                           handleTextChange(num.toString(), item, "");
                                         }}
