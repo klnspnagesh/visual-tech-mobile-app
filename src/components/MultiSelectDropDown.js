@@ -417,11 +417,11 @@ minHeight:Platform.OS === 'ios' && 40,
 dropdownWrapper:
   (remainingHeight, openAbove, heightHandlerValues, isLabelRequired, orientation) => {
     const isLandscape = orientation === Varaitions.LANDSCAPE;
-    const LANDSCAPE_OFFSET = IS_TABLET ? 60 : 140;
-    const LANDSCAPE_MIN   = IS_TABLET ? 320 : 200;  // ⬆ was 160
+    const LANDSCAPE_OFFSET = IS_TABLET ? 500 : 550;
+    const LANDSCAPE_MIN   = IS_TABLET ? 500 : 200;  // ⬆ was 160
 
-    const PORTRAIT_OFFSET = IS_TABLET ? 120 : 220;
-    const PORTRAIT_MIN    = IS_TABLET ? 400 : 300;  // ⬆ was 260
+    const PORTRAIT_OFFSET = IS_TABLET ? 300 : 220;
+    const PORTRAIT_MIN    = IS_TABLET ? 100 : 300;  // ⬆ was 260
 
     const maxHeight = isLandscape
       ? Math.max(remainingHeight - LANDSCAPE_OFFSET, LANDSCAPE_MIN)
