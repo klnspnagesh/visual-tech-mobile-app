@@ -24,8 +24,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
 import { HandleModeChange } from '../utils/OrientationChange';
-import { isTablet } from 'react-native-device-info';
+import DeviceInfo,{ isTablet } from 'react-native-device-info';
 
+const isTabletDevice = DeviceInfo.isTablet()
+const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
 const EmptyListComponent = (filteredData, textInput,originalData) => {
    if (originalData?.length === 0) {
     return <Text style={{ textAlign: 'center' }}>No Data Available</Text>;
@@ -350,15 +352,60 @@ const styles = StyleSheet.create({
     //   : isLabelRequired
     //     ? orientation === Varaitions.LANDSCAPE ? screenHeight - 120 : screenHeight - 180
     //     : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
-     const calulatedHeight = openAbove
-      ? isLabelRequired
-        ? screenHeight - 200
-        : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceAbove - 120 : screenHeight - 200
-      : isLabelRequired
-        ? orientation === Varaitions.LANDSCAPE ? Platform.OS === 'ios' && isTablet() ?   screenHeight-140 :screenHeight - 120 : screenHeight - 180
-        : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
+
+    const calculatedHeight = (() => {
+  if (openAbove) {
+    if (isLabelRequired) {
+      return screenHeight - 200;
+    } else {
+      return heightHandlerValues?.spaceAbove
+        ? heightHandlerValues.spaceAbove - 120
+        : screenHeight - 200;
+    }
+  } else {
+    if (isLabelRequired) {
+      if (orientation === Varaitions.LANDSCAPE) {
+        if (Platform.OS === 'ios') {
+          if (isIpadDevice) {
+            return screenHeight - 160; // iPad landscape
+          } else if (isTabletDevice) {
+            return screenHeight - 140; // other iOS tablets (safe fallback)
+          } else {
+            return screenHeight - 550; // iPhone landscape
+          }
+        } else {
+          if (isTabletDevice) {
+            return screenHeight - 180; // Android Tablet landscape
+          } else {
+            return screenHeight - 130; // Android Phone landscape
+          }
+        }
+      } else {
+        if (Platform.OS === 'ios') {
+          if (isIpadDevice) {
+            return screenHeight - 200; // iPad portrait
+          } else if (isTabletDevice) {
+            return screenHeight - 200; // other iOS tablets
+          } else {
+            return screenHeight - 200; // iPhone portrait
+          }
+        } else {
+          if (isTabletDevice) {
+            return screenHeight - 210; // Android Tablet portrait
+          } else {
+            return screenHeight - 210; // Android Phone portrait
+          }
+        }
+      }
+    } else {
+      return heightHandlerValues?.spaceBelow
+        ? heightHandlerValues.spaceBelow - 130
+        : screenHeight - 120;
+    }
+  }
+})();
     return {
-      maxHeight: calulatedHeight,
+      maxHeight: calculatedHeight,
       // position: 'absolute',
       // top: openAbove ? 'auto' : '100%',
       // bottom: openAbove ? '100%' : 'auto',
@@ -427,3 +474,4 @@ const styles = StyleSheet.create({
     color: 'red',
   }
 });
+ 
