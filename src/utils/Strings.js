@@ -564,7 +564,7 @@ export default {
   MISCELLANEOUS: 'Add Miscellaneous',
   ADDLABOUR: 'Add Labors',
   ADDPARTS:'Add Parts',
-  CatalogSearch : 'Search on catalog',
+  CatalogSearch : 'Please input search',
   WAREHOUSECODE:'warehouse_code',
   USERINTERFACENUMBER:'user_interface_number',
   DIVISION_COUNTRY:'division_country',

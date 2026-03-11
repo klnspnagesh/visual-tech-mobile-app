@@ -1,0 +1,63 @@
+import React, { memo } from "react";
+import { Text } from "react-native";
+import CustomTextInputField from "../../../../components/CustomTextInputField";
+import CreateWoUiStyles from "./CreateWoUiStyles";
+
+
+const ContactInputField = ({
+  fieldName,
+  placeholder,
+  value,
+  validationError,
+  errorText,
+  defaultLabel,
+  fontSize,
+  fieldRefs,
+  getFieldLabel,
+  getFieldReq,
+  handleDisabledField,
+  isFieldVisible,
+  onChangeText,
+  onFocus
+}) => {
+
+  if (!isFieldVisible(fieldName)) return null;
+
+  const labelName = getFieldLabel(fieldName, defaultLabel);
+
+  const handleLayout = (event) => {
+    if (!fieldRefs?.current[labelName]) {
+      fieldRefs.current[labelName] = event.nativeEvent.layout;
+    }
+  };
+
+  return (
+    <CustomTextInputField
+      onLayout={handleLayout}
+      placeholder={placeholder}
+      value={value}
+      label={
+        validationError ? (
+          <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
+            {errorText}
+          </Text>
+        ) : (
+          labelName
+        )
+      }
+      required={
+        getFieldReq(fieldName, false) ? (
+          <Text style={{ color: "red" }}> *</Text>
+        ) : null
+      }
+      errorBorder={validationError}
+      onChangeText={onChangeText}
+      disabled={handleDisabledField(fieldName)}
+      preferancesVisibilty={isFieldVisible(fieldName)}
+      isDisabled={handleDisabledField(fieldName)}
+      onFocus={onFocus}
+    />
+  );
+};
+
+export default memo(ContactInputField);

@@ -1092,8 +1092,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
           <Pressable 
+           accessible={true}
+          accessibilityLabel={'workflowDelete'} 
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          onPress={onDelete}>
+          onPress={onDelete}
+          >
             <Icon
               name="trash"
               size={increaseIconSize(IconSizes.SMALL, iconSize)}
