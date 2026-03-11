@@ -120,7 +120,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
 const HeaderName = () => {
-  if (contactPreference?.view === false) { 
+  if (!contactPreference?.view) { 
     return item?.name;
   }
   return item?.Customer?.name;
