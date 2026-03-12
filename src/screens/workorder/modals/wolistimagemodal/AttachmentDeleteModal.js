@@ -46,13 +46,14 @@ const AttachmentDeleteModal = ({
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {
-
+console.log('attachmentsDelete',attachmentItem)
     try {
       setAttachDeleteProgress(true);
       let attachId = attachmentItem?.id
         ? attachmentItem?.id
         : attachmentItem?.attachment_id;
       const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
+      console.log(deleteReferenceType,'hbuhbubhbuhbhb',attachmentItem?.reference_type)
       const attachName = attachmentItem?.attachment_name
         ? attachmentItem?.attachment_name
         : attachmentItem?.filename;
@@ -79,11 +80,12 @@ const AttachmentDeleteModal = ({
         TotalAttachmentsFilter(attachName);
       }
       else {
-        Alert.alert('Delete from original location only');
+        Alert.alert('This file can only be deleted from its original location.');
       }
 
       setAttachDeleteProgress(false);
     } catch (error) {
+      console.log(error,'errorerrorerrorerror')
     } finally {
       AttachmentCloseModal();
     }

@@ -169,6 +169,7 @@ const showWorkOrderMediaHandle = () => {
   };
 
   const getPreviousWorkorders = React.useCallback(async () => {
+    console.log('anansdlknsdvlknsdlkvnsd')
     setLoading(true);
     // const user = await getUserFromStorageAsync(Strings.EMPID);
     // const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
@@ -196,9 +197,9 @@ const showWorkOrderMediaHandle = () => {
     setLoading(false);
   }, [route?.params?.sono]);
 
-  React.useEffect(() => {
+React.useEffect(() => {
     getPreviousWorkorders();
-  }, [getPreviousWorkorders]);
+}, [getPreviousWorkorders]);
 
 
   function chunkArray(arr, size) {

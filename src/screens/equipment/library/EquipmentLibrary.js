@@ -172,17 +172,24 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getImageBase64();
   }, [galleryAttachments]);
 
-  React.useEffect(() => {
-    const zoneWoStatusListener = EventRegister.addEventListener(
-      'EventListener for Equipment Library add',
-      inpObj => {
-        setGalleryAttachments(prevState => [...prevState, inpObj])
-      },
-    );
-    return () => {
-      EventRegister.removeEventListener(zoneWoStatusListener);
-    };
-  }, [galleryAttachments]);
+React.useEffect(() => {
+  const zoneWoStatusListener = EventRegister.addEventListener(
+    'EventListener for Equipment Library add',
+    inpObj => {
+      setGalleryAttachments(prevState => {
+                console.log(prevState,'afsdkjnfkjsadnfj',inpObj)
+        const exists = prevState.some(item => item.uuid_uuid === inpObj.uuid_uuid);
+        if (exists) {
+          return prevState.map(item => item.uuid_uuid === inpObj.uuid_uuid ? inpObj : item);
+        }
+        return [...prevState, inpObj];
+      });
+    },
+  );
+  return () => {
+    EventRegister.removeEventListener(zoneWoStatusListener);
+  };
+}, [galleryAttachments]);
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
     setLoading(true);

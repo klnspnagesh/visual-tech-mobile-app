@@ -40,7 +40,6 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
     });
   const loadSeriesChildren = useWorkflowAsyncStore(state => state.loadSeriesChildren);
   const updateStep = useWorkflowDataStore.getState().updateStep;
- const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
   const checkIfAllChildCompleteDone = async (step) => {
     try {
@@ -218,7 +217,6 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
           iconSize={30}
           handleCheckbox={handleCheckbox}
         />
- {!expanded && 
                   <View>
         <StepInstruction item={item} />
 
@@ -236,7 +234,7 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
           completeStepLevel={completeStepLevel}
           item={item}
         />
-</View>}
+</View>
       </View>
 
       {errorModal.visible && (

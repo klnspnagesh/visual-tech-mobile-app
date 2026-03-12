@@ -359,8 +359,16 @@ const DetailHeaderModal = ({
       created_date: '',
       modified_date: '',
     };
-    PostAttachMediaAsync(inpObj, handleAttachmentTable);
     EventRegister.emit('EventListener for Library add', inpObj);
+    const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+        if(res.success){
+        const serverImgObj = res?.data?.attachment?.attachResponses;
+               const serverObj = { 
+                ...inpObj, 
+                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+              };
+        EventRegister.emit('EventListener for Library add', serverObj);
+        }  
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
     handleWorkFlowHeaderModal();

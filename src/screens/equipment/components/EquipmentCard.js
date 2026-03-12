@@ -319,12 +319,12 @@ const [showDots, setShowDots] = useState(false);
       });
     });
   };
-    const deleteAttachmentlinksEquipment = EquipmentId => {
+    const deleteAttachmentlinksEquipment = attachmentId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `DELETE FROM attachment_link WHERE reference_id = ?`,
-          [EquipmentId],
+          `DELETE FROM attachment_link WHERE attachment_id = ?`,
+          [attachmentId],
           (tx, updateResults) => {
             resolve({
               success: true,
@@ -486,12 +486,13 @@ const [showDots, setShowDots] = useState(false);
       if (ids?.length > 0) {
         for (let i = 0; i < ids?.length; i++) {
           await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
+                await deleteAttachmentlinksEquipment(MathTruncHandler(ids[i]))
+
         }
       }
       await deleteAttachmentsEquipment(
         MathTruncHandler(eqpDeleteItem?.equipment_id),
       );
-      await deleteAttachmentlinksEquipment(MathTruncHandler(eqpDeleteItem?.equipment_id))
       const eqptTagsData = await getTagsEquipment(MathTruncHandler(eqpDeleteItem?.equipment_id));
       if(eqptTagsData?.length > 0){
         for (let i = 0; i < eqptTagsData?.length; i++) {

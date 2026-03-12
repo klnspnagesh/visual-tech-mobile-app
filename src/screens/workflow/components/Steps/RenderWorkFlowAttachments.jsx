@@ -66,64 +66,97 @@ const RenderWorkFlowAttachments = ({route,
   }, []);
 
 
-  const handleimgChange = async (
-    img,
-    inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
-  ) => {
-    const newObj = {
-      ...inpObj,
-      created_by: localinpObj?.technician,
-      modified_by: localinpObj?.technician,
-      created_date: '',
-      modified_date: '',
-    };
-    // item.resallowAttachment = true;
-    // item?.attachment_list?.push(img);
-    const stepUpdate = {
-      ...item,
-      resallowAttachment: true,
-      attachment_list: [...(item.attachment_list || []), img],
-    };
-    setWorflowAttachments(stepUpdate?.attachment_list);
-    setWorkorderAttachments(prev => ([...prev, img]))
-    const dataFlag = await checkStepRules({
-      item: stepUpdate,
-      autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
-    });
+ const handleimgChange = async (
+  img,
+  inpObj,
+  selectedStep,
+  localinpObj,
+  companyId,
+) => {
+  const newObj = {
+    ...inpObj,
+    created_by: localinpObj?.technician,
+    modified_by: localinpObj?.technician,
+    created_date: '',
+    modified_date: '',
+  };
 
-    if (dataFlag) {
-      const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
-      const trimmedNote = content_note?.trim() || '';
-      let isValid = false;
+  const stepUpdate = {
+    ...item,
+    resallowAttachment: true,
+    attachment_list: [...(item.attachment_list || []), img],
+  };
 
-      if (numeric_unit === 'Phone number input') {
-        isValid = await mobileNumberValidation(trimmedNote);
-      } else if (numeric_unit === 'Email input') {
-        isValid = emailValidation(trimmedNote);
-      } else {
-        isValid = true; // Default case: assume valid
-      }
+  // 1. Optimistic update immediately with local UUID object
+  setWorflowAttachments(stepUpdate?.attachment_list);
+  setWorkorderAttachments(prev => ([...prev, img]));
+  EventRegister.emit('EventListener for Library add', img);
 
-      if (isValid) {
-        // item.step_complete = 1;
-        const updatedItem = {
-          ...stepUpdate, // Spread the updated step
-          step_complete: 1,
-        };
-        await updateStepComplete(workorder_step_id, false);
-        await completeStepLevel(updatedItem);
-      }
+  const dataFlag = await checkStepRules({
+    item: stepUpdate,
+    autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
+  });
+
+  if (dataFlag) {
+    const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
+    const trimmedNote = content_note?.trim() || '';
+    let isValid = false;
+
+    if (numeric_unit === 'Phone number input') {
+      isValid = await mobileNumberValidation(trimmedNote);
+    } else if (numeric_unit === 'Email input') {
+      isValid = emailValidation(trimmedNote);
     } else {
-      await completeStepLevel(stepUpdate);
+      isValid = true; // Default case: assume valid
     }
 
-    // setWorflowAttachments(item?.attachment_list);
-    handleCloseModal()
-    item?.type === 'Signature' ? await PostAttachMediaAsync({ ...inpObj, ...img }) : await PostAttachMediaAsync(inpObj);
-  };
+    if (isValid) {
+      const updatedItem = {
+        ...stepUpdate,
+        step_complete: 1,
+      };
+      await updateStepComplete(workorder_step_id, false);
+      await completeStepLevel(updatedItem);
+    }
+  } else {
+    await completeStepLevel(stepUpdate);
+  }
+console.log(handleCloseModal,'ahgldshglksdglk')
+
+  handleCloseModal();
+
+  // 2. Server call - capture response
+  const res = item?.type === 'Signature'
+    ? await PostAttachMediaAsync({ ...inpObj, ...img })
+    : await PostAttachMediaAsync(inpObj);
+  // 3. Patch both states replacing UUID object with server object
+  if (res?.data) {
+  const serverImgObj = res?.data?.attachment?.attachResponses;
+       const serverObj = { 
+        ...inpObj, 
+        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+      };
+
+    setWorflowAttachments(prev =>
+      prev.map(att =>
+        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+          ? serverObj
+          : att
+      )
+    );
+
+    setWorkorderAttachments(prev =>
+      prev.map(att =>
+        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+          ? {...serverObj,reference_type:notesTagsTypes?.work_order,reference_id:inpObj?.work_order_id}
+          : att
+      )
+    );
+
+    // Emit again so Library event listener patches with real server ID
+    EventRegister.emit('EventListener for Library add', {...serverObj,reference_type:notesTagsTypes?.work_order,reference_id:inpObj?.work_order_id});
+  }
+};
 
   const handleTakeaPhoto = async () => {
     if (Platform.OS === 'ios') {
@@ -314,6 +347,30 @@ const RenderWorkFlowAttachments = ({route,
           try {
             const res = await PostAttachMediaAsync(inpObj);
             if (res.success) {
+    const serverImgObj = res?.data?.attachment?.attachResponses;
+       const serverObj = { 
+        ...inpObj, 
+        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+      };
+
+    setWorflowAttachments(prev =>
+      prev.map(att =>
+        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+          ? serverObj
+          : att
+      )
+    );
+
+    setWorkorderAttachments(prev =>
+      prev.map(att =>
+        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+          ? {...serverObj,reference_type:notesTagsTypes?.work_order,reference_id:inpObj?.work_order_id}
+          : att
+      )
+    );
+
+    // Emit again so Library event listener patches with real server ID
+    EventRegister.emit('EventListener for Library add', serverObj);
               return true;
             } else {
               return false;
