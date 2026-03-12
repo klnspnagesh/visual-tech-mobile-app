@@ -1,0 +1,88 @@
+import Environment from "../config/Environment";
+import { ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN } from "../utils/constants";
+import { getUserFromStorageAsync } from "./LocalStorage";
+
+export const getAttachmentSasUrlByPathUrl = async (blobUrl) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const url =
+      `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}`;
+
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: {
+        Accept: "text/plain",
+        Authorization: `Bearer ${token}`, // safer than BEARER_VALUE + token
+      },
+    });
+
+    if (!response.ok) {
+      console.error("Failed to fetch SAS URL:", response.status, response.statusText);
+      return null;
+    }
+
+    const sasUrl = await response.text();
+    return sasUrl;
+  } catch (error) {
+    console.error("Error fetching SAS URL:", error);
+    return null;
+  }
+};
+
+
+
+export const postVideoAttachByUrl = async (fileName) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  const url = `${Environment.middleWareUrl}/Attachment/attachment/sas/url?filename=${encodeURIComponent(fileName)}`;
+
+  try {  
+    const sasResponse = await fetch(
+            Environment.middleWareUrl +
+              `/Attachment/Upload/Url`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ file_name: fileName }),
+      }
+    );
+
+    const responseData = await sasResponse.json();
+    if (!sasResponse.ok) throw new Error('Failed to get upload URL')
+    return responseData;
+  } catch (error) {
+    console.error('Error in postVideoAttachByUrl:', error);
+    throw error;
+  }
+};
+
+
+export const postVideoAttachForBlob = async (attachmentData) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  const requestUrl =
+    Environment.middleWareUrl + '/attachment/AddAttachmentUUID';
+  try {
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(attachmentData),
+    });
+    return await response.json();
+
+  } catch (fetchError) {
+    console.error(
+      'Error during RNFetchBlob fetch:',
+      fetchError.message || fetchError,
+    );
+    // return false;
+  }
+};

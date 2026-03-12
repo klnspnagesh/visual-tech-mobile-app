@@ -22,7 +22,7 @@ import {
 } from '../../utils/Values';
 
 import RNFS from 'react-native-fs';
-
+import RNFetchBlob from 'react-native-blob-util';
 import {
   ADD_WORKFLOW_PAGE,
   DYNAMICHEADER,
@@ -32,6 +32,10 @@ import {
   TOP_CUST_TABS_NAVIGATION,
   DocumentPickerTabs,
   WORK_ORDER_DETAILS,
+  TOKEN,
+  APIMETHODS,
+  CONTENT_TYPE,
+  ACCEPT,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -59,7 +63,7 @@ import {
 import VideoModal from '../../screens/workflow/VideoModal';
 import {Video} from 'react-native-compressor';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
-import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
@@ -74,6 +78,8 @@ import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyn
 import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
+import Environment from '../../config/Environment';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob } from '../../services/AttachServices';
 const DynamicHeader = ({
   route,
   navigation,
@@ -270,39 +276,190 @@ const DynamicHeader = ({
     setRecVideo(false)
   }
 
-  const handleMediaCaptured = async (video, type) => {
-    if (type === 'video') {
-      try {
-        const uri = video.path;
-        const fileInfo = await RNFS.stat(uri);
-        const fileSizeInBytes = fileInfo.size;
-        const maxFileSize = 20 * 1024 * 1024;
-        if (fileSizeInBytes > maxFileSize) {
-          Alert.alert(
-            'File Size Exceeded',
-            'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress:stopRecordingHandler}],
-          );
-          return;
-        }
+  // const handleMediaCaptured = async (video, type) => {
+  //   if (type === 'video') {
+  //     try {
+  //       const uri = video.path;
+  //       const fileInfo = await RNFS.stat(uri);
+  //       const fileSizeInBytes = fileInfo.size;
+  //       const maxFileSize = 20 * 1024 * 1024;
+  //       if (fileSizeInBytes > maxFileSize) {
+  //         Alert.alert(
+  //           'File Size Exceeded',
+  //           'Video file size exceeds the limit. Please record a shorter video.',
+  //           [{text: 'OK', onPress:stopRecordingHandler}],
+  //         );
+  //         return;
+  //       }
 
-        const base64Original = await RNFS.readFile(uri, 'base64');
-        const compressedUri = await Video.compress(uri, {
-          compressionMethod: 'manual',
-        });
-        const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
+  //       const base64Original = await RNFS.readFile(uri, 'base64');
+  //       const compressedUri = await Video.compress(uri, {
+  //         compressionMethod: 'manual',
+  //       });
+  //       const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
-        const data = {
-          base64Original: base64Original,
-          base64Compressed: base64Compressed,
-          base64: base64Original,
-          uri: uri,
-        };
+  //       const data = {
+  //         base64Original: base64Original,
+  //         base64Compressed: base64Compressed,
+  //         base64: base64Original,
+  //         uri: uri,
+  //       };
 
-        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {}
+  //       await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+  //     } catch (error) {}
+  //   }
+  // };
+
+
+
+const handleMediaCaptured = async (video, type) => {
+  if (type !== 'video') return; // keep image flow as-is if needed
+   let res = null;
+  try {
+    const originalUri = video.path;
+
+    // Quick size check (optional – you can raise limit a lot now)
+    const stat = await RNFS.stat(originalUri);
+    const fileSizeMB = stat.size / (1024 * 1024);
+    if (fileSizeMB > 1500) { // e.g. 1.5 GB – adjust as you like
+      Alert.alert('Video too large', 'Please record shorter video (max ~1.5 GB).');
+      return;
     }
-  };
+
+    // Optional: compress only if very large (test without!)
+    let uploadUri = originalUri;
+    let shouldCompress = fileSizeMB > 80; // example threshold
+
+    if (shouldCompress) {
+      uploadUri = await Video.compress(originalUri, {
+        compressionMethod: 'auto', // or 'manual' + bitrate: 2000 * 1000
+      });
+    }
+
+    // Generate unique filename (match your backend convention)
+    const uuid = await generateUuidGlobal(); // your helper
+    const woOrRefId = route.sono || route?.wonum || route?.custItem;
+    const fileName = `${woOrRefId}_${uuid}_video.mp4`; // adjust pattern
+    // Step 1: Get SAS from your backend
+    const responseData = await postVideoAttachByUrl(fileName);
+
+    const { upload_url, blob_url, filename } = responseData;
+
+
+    const finalBlobUrl = await uploadVideoToAzureBlob({
+      videoUri: uploadUri,
+      sasBlobUrl: upload_url,       // ← this is the full blob SAS URL
+      blobName: filename,           // or extract from upload_url if needed
+    });
+
+
+    // Step 3: Notify backend / save locally (replaces old base64 POST)
+    const attachmentData = {
+      file_type: 'video/mp4',
+      filename:  filename,
+      work_order_id: Number(woOrRefId),
+      reference_id: Number(woOrRefId),
+      reference_type: route?.custItem ? 10 : 100,
+      uuid_uuid: uuid,
+      created_date: `${new Date()}`,
+      attachment_id: 0,
+      path_url: blob_url,  
+      device_local_db_id: "2",
+      action: APIMETHODS.POST,
+    };
+    const res = await postVideoAttachForBlob(attachmentData);
+    // Call your old endpoint but without content/base64
+    // OR better: create new endpoint like /api/Attachment/RegisterAfterUpload
+
+    if (res?.success) {
+      const attachmentRecord = res?.data?.attachment;
+      const ifFileExists = await checkWorkOrderAttachmentExists(
+        attachmentRecord.reference_id,
+        attachmentRecord.file_name,
+      );
+      if (ifFileExists) {
+        Alert.alert('File Already Exsits!');
+        return;
+      } else {
+        const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+          attachmentRecord.file_name,
+          attachmentRecord.thumbnail_content,
+        );
+      }
+      let sasUrl = null;
+
+      try {
+        sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url);
+      } catch (e) {
+      }
+
+      await insertAttachment(
+        attachmentRecord,
+        attachmentRecord?.path_url,
+        sasUrl
+      );
+        
+    }
+
+
+    // Success
+    Alert.alert('Success', 'Video uploaded!');
+    // clean up local files if wanted
+    await RNFS.unlink(originalUri).catch(() => {});
+    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
+
+  } catch (error) {
+    console.error('Video upload failed:', error);
+    Alert.alert('Upload failed', 'Please try again.');
+  } finally {
+
+  }
+};
+
+
+
+
+async function uploadVideoToAzureBlob({
+  videoUri,
+  sasBlobUrl,          // full upload_url like https://.../blobname?sv=...&sp=cw...
+
+}) {
+  let filePath = videoUri.replace('file://', '');
+  const MAX_RETRIES = 3;
+ 
+  try {
+    // Step 2: Upload video directly to Azure
+    const resp = await RNFetchBlob.fetch(
+      "PUT",
+      sasBlobUrl,
+      {
+        "x-ms-blob-type": "BlockBlob",
+        "Content-Type": "video/mp4"
+      },
+      RNFetchBlob.wrap(filePath)
+    );
+ 
+    // Optional: log more detail on failure
+    if (resp.respInfo.status !== 201) {
+      console.warn('Chunk failed response:', resp.respInfo, await resp.text?.());
+      throw new Error(`Chunk ${idx} failed with ${resp.respInfo.status}`);
+    }
+
+  } catch (err) {
+    console.error(`Chunk ${idx} error (retry ${retry}):`, err);
+    if (retry < MAX_RETRIES) {
+      const delay = 1000 * Math.pow(2, retry);
+      await new Promise(r => setTimeout(r, delay));
+      return uploadOne(idx, retry + 1);
+    }
+    throw err;
+  }
+};
+
+
+
+
+
 
   const stopRecording = async cameraRef => {
     if (cameraRef.current) {

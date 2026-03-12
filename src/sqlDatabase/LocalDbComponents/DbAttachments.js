@@ -506,9 +506,9 @@ export const insertAttachment = async (
             const values = [
               attachmentData?.attachment_id,
               path_url,
-              original_path_url,
+              original_path_url ,
               attachmentData?.file_type,
-              attachmentData?.filename,
+              attachmentData?.filename || attachmentData?.file_name,
               attachmentData?.file_type,
               attachmentData?.work_order_id,
               attachmentData?.reference_id,
