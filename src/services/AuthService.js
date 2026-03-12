@@ -1343,29 +1343,62 @@ export const getSpecificUserDetails = id => {
   });
 };
 
+// export const originalWoDownLoadAttachments = async (inputList, woId) => {
+//   try {
+//     for (const attachment of inputList) {
+//       const localFileThumbnail = await storeLocalDeviceAttachments(
+//         attachment.filename,
+//         attachment.thumbnail_content,
+//       );
+
+//       const localFileOriginal = await storeLocalDeviceAttachments(
+//         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
+//         attachment.content,
+//       );
+
+//       const attachmentsUpload = await insertAttachment(
+//         attachment,
+//         localFileThumbnail,
+//         localFileOriginal,
+//       );
+//     }
+//   } catch (error) {
+//   }
+// };
+
+
+
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
   try {
+     const updatedList = [];
     for (const attachment of inputList) {
       const localFileThumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
         attachment.thumbnail_content,
       );
-
+ 
       const localFileOriginal = await storeLocalDeviceAttachments(
         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
         attachment.content,
       );
-
+ 
       const attachmentsUpload = await insertAttachment(
         attachment,
         localFileThumbnail,
         localFileOriginal,
       );
-    }
+      const updatedAttachObj = {
+  ...attachment,
+  path_url: localFileThumbnail,
+  original_path_url: localFileOriginal,
+}
+ updatedList.push(updatedAttachObj);
+    }  
+    return updatedList;
   } catch (error) {
+    console.log(error,'error43212')
   }
 };
-
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {

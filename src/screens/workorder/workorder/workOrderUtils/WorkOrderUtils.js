@@ -2,6 +2,7 @@ import {Buffer} from 'buffer';
 import {Platform} from 'react-native';
 import { AUDIO_TYPES, DOCUMENT_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
 
+
 export const convertToBase64 = hexString => {
   if (!hexString || typeof hexString !== 'string') {
     return null;
@@ -40,6 +41,7 @@ export const getImageUri = imageData => {
 
 export const getFileCategory = (file_type = "") => {
   const ft = file_type.toLowerCase();
+  console.log(ft,'yegyfdgfeyfcgeuf')
   const check = (list) => list.some(t => t.toLowerCase().includes(ft));
 
   if (check(IMAGE_TYPES)) return PICK_MEDIA.IMAGE;

@@ -65,7 +65,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-      setwolistImages(Woattachments);
+
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         let updatedAttachments;
@@ -97,6 +97,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           });
         }
         originalWoDownLoadAttachments(updatedAttachments, woId);
+               const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
+         setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
       } catch (bgError) {}
     } catch (error) {}
   };
@@ -411,7 +413,6 @@ const numRows = Math.ceil(
   const renderAttachment = (it, index, globalIndex,rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
- 
     return (
       <Pressable
         key={it?.id || index}
