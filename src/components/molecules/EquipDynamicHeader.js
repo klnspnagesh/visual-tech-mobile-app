@@ -68,6 +68,7 @@ const EquipDynamicHeader = ({
   navigateToDuplicateScreen,
 }) => {
   const statusData = useLabourStore(state => state.statusData);
+   const {setWorkorderAttachments} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);

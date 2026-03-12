@@ -179,7 +179,13 @@ tx.executeSql(
     const showInst = EventRegister.addEventListener(
       'EventListener for Customer Library add',
       newStatus => {
-        setGalleryAttachments(prev => [...prev, newStatus]);
+         setGalleryAttachments(prevState => {
+        const exists = prevState.some(item => item.uuid_uuid === newStatus.uuid_uuid);
+        if (exists) {
+          return prevState.map(item => item.uuid_uuid === newStatus.uuid_uuid ? newStatus : item);
+        }
+        return [...prevState, newStatus];
+      });
       },
     );
     return () => {
