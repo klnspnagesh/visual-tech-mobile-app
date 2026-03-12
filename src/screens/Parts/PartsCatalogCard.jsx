@@ -183,9 +183,11 @@ const styles = StyleSheet.create({
   imageContainer: {
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 5,
   },
   content: {
     flex: 1,
+    // padding:5
   },
   title: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
