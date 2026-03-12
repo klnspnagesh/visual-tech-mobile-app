@@ -1409,7 +1409,7 @@ export const insertWorkOrderStepData = async (dataArray, wowfId) => {
         Number(data.sponsor_id ?? null),
         MathTruncStringHandler(data.work_order_workflow_id ?? wowfId ?? ''), // VARCHAR (fall back to wowfId)
         data.choice_result ?? null,
-        data.step_complete ? 1 : 0,
+        Number(data.step_complete) ? 1 : 0,
         Number(data.line_number ?? null),
         Number(data.workflow_id ?? null),
         data.exchangeId ? 1 : 0,
