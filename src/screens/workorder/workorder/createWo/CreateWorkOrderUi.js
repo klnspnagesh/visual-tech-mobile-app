@@ -377,6 +377,7 @@ const roundUpToNextHalfHour = timeString => {
         browse_type: workOrderData?.browse_type || '',
         work_comment: workOrderData.work_comment,
         bill_comment: workOrderData.bill_comment,
+        isDuplicate:creationType === creationTypes.DUPLICATE ? 1 :0
       };
       const sanitizeInput = obj => {
         const sanitized = {};

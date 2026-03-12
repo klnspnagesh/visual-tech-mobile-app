@@ -404,6 +404,8 @@ const numRows = Math.ceil(
     [PICK_MEDIA.VIDEO]: require('../../../assets/Images/videoimage.png'),
     [PICK_MEDIA.AUDIO]: require('../../../assets/Images/audio.png'),
     [PICK_MEDIA.TEXT]: require('../../../assets/Images/Notes.png'),
+    [PICK_MEDIA.OCTETSTREAM]: require('../../../assets/Images/pdfimg.jpg'),
+    [PICK_MEDIA.XMLFILES]: require('../../../assets/Images/pdfimg.jpg'),
   };
 
   const renderAttachment = (it, index, globalIndex,rowItems) => {

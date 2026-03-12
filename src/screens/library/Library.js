@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -17,7 +18,7 @@ import {
 import LibraryStyles from './LibraryStyles';
 import { useIsFocused } from '@react-navigation/native';
 import Strings from '../../utils/Strings';
-import { FlexProps, LibraryCategories } from '../../utils/Values';
+import { FlexProps, IconSizes, increaseIconSize, LibraryCategories } from '../../utils/Values';
 import Loader from '../../utils/Loader';
 
 import {
@@ -31,6 +32,11 @@ import {
   PDFCOMVIEW,
   SIGNATURE,
   TEXTONLY,
+  PICK_MEDIA,
+  DOCUMENT_TYPES,
+  XML_TYPES,
+  TEXT_TYPES,
+  PDF_TYPES,
 } from '../../utils/constants';
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -55,6 +61,7 @@ import {
   isPdf,
   isText,
   isVideo,
+  isXml,
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 import FileViewer from 'react-native-file-viewer';
@@ -181,7 +188,7 @@ const Library = ({ route, navigation }) => {
         cat?.toLowerCase().includes(SMALLIMAGE) ||
         cat?.toLowerCase().includes(SMALLVIDEO) ||
         cat?.toLowerCase().includes(SMALLAUDIO) ||
-        cat?.toLowerCase().includes(SIGNATURE) || cat?.toLowerCase().includes(TEXTONLY)
+        cat?.toLowerCase().includes(SIGNATURE)
       );
     });
   }, [workorderAttachments]);
@@ -192,7 +199,10 @@ const Library = ({ route, navigation }) => {
 
     return workorderAttachments.filter(attachment => {
       const cat = getFileCategory(attachment.file_type);
-      return cat?.includes(APPLICATIONSLASH);
+      return  DOCUMENT_TYPES?.includes(cat?.toLowerCase()) ||
+      XML_TYPES?.includes(cat?.toLowerCase()) ||
+      TEXT_TYPES?.includes(cat?.toLowerCase()) ||
+      PDF_TYPES?.includes(cat?.toLowerCase());
     });
   }, [workorderAttachments]);
 
@@ -200,7 +210,7 @@ const Library = ({ route, navigation }) => {
   const NavigateToImage = (it, index) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
-    } else if (isText(it.file_type) || isDoc(it?.file_type)) {
+    } else if (isText(it.file_type) || isDoc(it?.file_type) || isXml(it?.file_type)) {
       FileViewer.open(it?.original_file_path).catch(() => { });
     } else {
       navigation.navigate("WoListImageScreen", {
@@ -301,49 +311,52 @@ const Library = ({ route, navigation }) => {
       specificStepItem: attachmentItem.reference_id
     });
     }};
+  const fileTypeMapping = {
+    [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
+    [PICK_MEDIA.SIGNATURE]: styles.pdfwordIcon,
+    [PICK_MEDIA.ONLYPNG]: styles.pdfwordIcon,
+    [PICK_MEDIA.PDF]: require('../../assets/Images/pdfimg.jpg'),
+    [PICK_MEDIA.MSWORD]: require('../../assets/Images/word.png'),
+    [PICK_MEDIA.EXCEL]: require('../../assets/Images/excel.png'),
+    [PICK_MEDIA.VIDEO]: require('../../assets/Images/videoimage.png'),
+    [PICK_MEDIA.AUDIO]: require('../../assets/Images/audio.png'),
+    [PICK_MEDIA.TEXT]: require('../../assets/Images/Notes.png'),
+    [PICK_MEDIA.OCTETSTREAM]: require('../../assets/Images/Notes.png'),
+    [PICK_MEDIA.XMLFILES]: require('../../assets/Images/pdfimg.jpg'),
+  };
 
 
-  const renderAttachmentItem = useCallback(
-    ({ item, index }) => (
+  const renderAttachmentItem =   ({ item, index }) => {
+    const fileType = getFileCategory(item?.file_type);
+    if (!fileType) return null;
+    return (
       <View style={Workorderstyles.mediaimageLeft}>
-        <Pressable
-          onPress={() => NavigateToImage(item, index)}
-          onLongPress={() => HandleAttachmentDeleteModal(item,true)}  
+      <Pressable
+        onPress={() => NavigateToImage(item, index)}
+        onLongPress={() => HandleAttachmentDeleteModal(item,true)}
+        delayLongPress={300}
         >
-          {isImage(item?.file_type) ? (
-            <Image
-              source={
-                item?.thumbnail?.includes(Strings.BASE64)
-                  ? { uri: item?.thumbnail }
-                  : { uri: `data:${item?.file_type};base64,${item?.thumbnail}` }
-              }
-              style={[Workorderstyles.mediaImageStyle(iconSize)]}
-            />
-          ) : isAudio(item?.file_type) ? (
-            <Image
-              source={require('../../assets/Images/audio.png')}
-              style={Workorderstyles.mediaImageStyle(iconSize)}
-            />
-          ) : isVideo(item?.file_type) ? (
-            <Image
-              source={require('../../assets/Images/videoimage.png')}
-              style={Workorderstyles.mediaImageStyle(iconSize)}
-            />
-          ) : isText(item?.file_type) ? (
-            <Image
-              source={require('../../assets/Images/Notes.png')}
-              style={Workorderstyles.mediaImageStyle(iconSize)
-              }
-            />
-          ) : null}
-
-        </Pressable>
+        <Image
+          source={
+            (item?.file_type === PICK_MEDIA.OCTETSTREAM)
+              ? 
+              (
+               fileTypeMapping[item?.file_type]
+              ) : (fileType === PICK_MEDIA.IMAGE)
+              ? (
+                item?.thumbnail
+                  ? { uri: `data:${item?.file_type};base64,${item?.thumbnail}` }
+                  : { uri: `file://${item?.file_path}` }
+              )
+              : fileTypeMapping[fileType]
+          }
+          style={styles.excelandText(iconSize)}
+          resizeMode="cover"
+        />
+      </Pressable>
       </View>
-    ),
-    [NavigateToImage, HandleAttachmentDeleteModal, iconSize]
-  );
-
-
+    );
+  };
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
@@ -420,19 +433,14 @@ const Library = ({ route, navigation }) => {
               <View style={Workorderstyles.newViewTop}>
                 {dExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {documentAttachments.map((data, index) => (
-                      <View style={Workorderstyles.mediaimageLeft} key={index}>
-                        <Pressable
-                          onPress={() => NavigateToImage(data, index)}
-                         onLongPress={() => HandleAttachmentDeleteModal(data, true)}  
-                        >
-                          <Image
-                            source={PdfIcon}
-                            style={Workorderstyles.mediaImageStyle(iconSize)}
-                          />
-                        </Pressable>
-                      </View>
-                    ))}
+                    <FlatList
+                      contentContainerStyle={styles.containerStyle}
+                      data={documentAttachments}
+                      keyExtractor={item =>
+                        item?.attachment_id?.toString() || item?.attachment_name
+                      }
+                      renderItem={renderAttachmentItem}
+                    />
                   </View>
                 )}
               </View>
@@ -474,5 +482,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 2,
-  }
+  },
+    pdfwordIcon: iconSize => ({
+      height: increaseIconSize(IconSizes.SIZE48, iconSize),
+      width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    }),
+    excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    borderRadius: 2,
+  }),
 });

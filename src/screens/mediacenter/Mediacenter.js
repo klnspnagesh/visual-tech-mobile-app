@@ -382,9 +382,14 @@ useFocusEffect(
             height: Workorderstyles.mediaImageStyle(iconSize).height,
           }}
         >
-          <Text style={{ color: Colors.blue7 }}>
-            {docsPagination.hasMore ? 'Show More' : 'Show Less'}
-          </Text>
+      
+        {docsPagination.hasMore ? <Text style={styles.ellipsisText}>...</Text> : <Icon
+              name={Strings.UPARROW}
+              size={20}
+              color={Colors.black2}
+              style={Workorderstyles.imgLstIcon}
+            />}
+       
         </Pressable>
       )}
     </View>

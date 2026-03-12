@@ -85,6 +85,8 @@ export const PICK_MEDIA = {
   TEXT: 'text/',
   AUDIOMP3: 'audio/',
   ONLYPNG: '.png',
+  OCTETSTREAM:'application/octet-stream',
+  XMLFILES:'application/xml'
 };
 export const IMAGE_TYPES = [
   "image/png",
@@ -144,6 +146,7 @@ export const TEXT_TYPES = [
   ".csv",
   ".html",
   ".xml",
+  "text/",
 ];
 export const XML_TYPES = [
   "text/xml",
@@ -159,6 +162,7 @@ export const DOCUMENT_TYPES = [
   ".docx",
   ".xls",
   ".xlsx",
+  "application/octet-stream",
 ];
 
 export const ContactDisplayFields = [
