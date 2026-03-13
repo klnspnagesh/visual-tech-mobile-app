@@ -30,6 +30,7 @@ import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/Attac
 import { ReadFilesFromLocalStorage, storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
+  getEqptManualsBase64,
   getViewEqptManualsAsync,
 } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
@@ -88,14 +89,19 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const openManuals = async (manual) => {
     try {
-      const manualBase64 = manual?.manual_link;
+      let manualBase64;
       const safeFileName = manual?.manual_name
         ?.replace(/[\/\\?%*:|"<>]/g, '-')
         ?.replace(/\s+/g, '_');
-      const finalFileName = safeFileName?.endsWith('.pdf')
-        ? safeFileName
-        : `${safeFileName}.pdf`;
-      if (manualBase64) {
+        if (manual?.manual_link) {
+        const finalFileName = safeFileName?.endsWith('.pdf')
+          ? safeFileName
+          : `${safeFileName}.pdf`;
+          manualBase64 = await getEqptManualsBase64(
+            manual?.manufacturer_code,
+            manual?.model_code,
+            manual?.manual_link
+          );
         const localFilePath = await storeLocalDeviceAttachments(
           finalFileName,
           manualBase64,
