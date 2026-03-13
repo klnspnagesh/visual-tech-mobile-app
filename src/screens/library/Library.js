@@ -26,10 +26,6 @@ import {
   PDFCOMVIEW,
   SIGNATURE,
   PICK_MEDIA,
-  DOCUMENT_TYPES,
-  XML_TYPES,
-  TEXT_TYPES,
-  PDF_TYPES,
 } from '../../utils/constants';
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -52,7 +48,7 @@ import {
 
 import FileViewer from 'react-native-file-viewer';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource } from '../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -297,9 +293,10 @@ const renderDocumentItem = useCallback(
     const fileType = getFileCategory(item.file_type);
     if (!fileType) return null;
     const isPdf = fileType === PICK_MEDIA.PDF;
-    const imageSource = isPdf
-      ? fileTypeMapping[fileType]
-      : getThumbnailSource(item, fileType);
+    // const imageSource = isPdf
+    //   ? fileTypeMapping[fileType]
+    //   : getThumbnailSource(item, fileType);
+   const imageSource = resolveImageSource(item, fileType);
 
     return (
       <View style={Workorderstyles.mediaimageLeft}>
@@ -319,41 +316,44 @@ const renderDocumentItem = useCallback(
   },
   []
 );
-  const renderAttachmentItem =   ({ item, index }) => {
-    const fileType = getFileCategory(item?.file_type);
+const renderAttachmentItem = useCallback(
+  ({ item, index }) => {
+    if (!item?.file_type) return null;
+
+    const fileType = getFileCategory(item.file_type);
     if (!fileType) return null;
-    const thumbnail_content = item?.thumbnail?.includes('base64') 
-    ? item?.thumbnail 
-    : `data:${item?.file_type};base64,${item?.thumbnail}`;
+
+
+    const handlePress = () => {
+      NavigateToImage(item, index);
+    };
+
+    const handleLongPress = () => {
+      HandleAttachmentDeleteModal(item, true);
+    };
+
+    const imageSource = resolveImageSource(item, fileType);
     return (
       <View style={Workorderstyles.mediaimageLeft}>
-      <Pressable
-        onPress={() => NavigateToImage(item, index)}
-        onLongPress={() => HandleAttachmentDeleteModal(item,true)}
-        delayLongPress={300}
+        <Pressable
+          onPress={handlePress}
+          onLongPress={handleLongPress}
+          delayLongPress={300}
         >
-          {console.log(item,'ashdgajhsdgADASDADSADASajsh')}
-        <Image
-          source={
-            (item?.file_type === PICK_MEDIA.OCTETSTREAM)
-              ? 
-              (
-               fileTypeMapping[item?.file_type]
-              ) : (fileType.includes(PICK_MEDIA.IMAGE))
-              ? (
-                item?.thumbnail
-                  ? { uri: thumbnail_content }
-                  : { uri: `file://${item?.file_path}` }
-              )
-              : fileTypeMapping[fileType]
-          }
-          style={styles.excelandText(iconSize)}
-          resizeMode="cover"
-        />
-      </Pressable>
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode="cover"
+          />
+        </Pressable>
       </View>
     );
-  };
+  },
+  [ NavigateToImage, HandleAttachmentDeleteModal]
+);
+
+
+
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
@@ -385,6 +385,7 @@ const renderDocumentItem = useCallback(
 
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
+             {console.log(mediaAttachments,'mediaAttachments')}
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
                     <FlatList
@@ -430,6 +431,7 @@ const renderDocumentItem = useCallback(
               <View style={Workorderstyles.newViewTop}>
                 {dExpanded && (
                   <View style={Workorderstyles.imagesView}>
+                    {console.log(documentAttachments,'documentAttachments')}
                     <FlatList
                       contentContainerStyle={styles.containerStyle}
                       data={documentAttachments}

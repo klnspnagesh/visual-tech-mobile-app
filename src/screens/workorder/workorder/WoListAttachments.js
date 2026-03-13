@@ -30,6 +30,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
+import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -396,23 +397,17 @@ const numRows = Math.ceil(
   (remainingAttachments?.length || 0) / imagesPerRow
 );
 
-  const fileTypeMapping = {
-    [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
-    [PICK_MEDIA.SIGNATURE]: styles.pdfwordIcon,
-    [PICK_MEDIA.ONLYPNG]: styles.pdfwordIcon,
-    [PICK_MEDIA.PDF]: require('../../../assets/Images/pdfimg.jpg'),
-    [PICK_MEDIA.MSWORD]: require('../../../assets/Images/word.png'),
-    [PICK_MEDIA.EXCEL]: require('../../../assets/Images/excel.png'),
-    [PICK_MEDIA.VIDEO]: require('../../../assets/Images/videoimage.png'),
-    [PICK_MEDIA.AUDIO]: require('../../../assets/Images/audio.png'),
-    [PICK_MEDIA.TEXT]: require('../../../assets/Images/Notes.png'),
-    [PICK_MEDIA.OCTETSTREAM]: require('../../../assets/Images/pdfimg.jpg'),
-    [PICK_MEDIA.XMLFILES]: require('../../../assets/Images/pdfimg.jpg'),
-  };
+
 
   const renderAttachment = (it, index, globalIndex,rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
+      const imageSource = resolveImageSource(it, fileType);
+
+        //  const isPdf = fileType === PICK_MEDIA.PDF;
+        //  const imageSource = isPdf
+        //    ? fileTypeMapping[fileType]
+        //    : getThumbnailSource(it, fileType);
     return (
       <Pressable
         key={it?.id || index}
@@ -425,17 +420,19 @@ const numRows = Math.ceil(
         style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
         <Image
           source={
-            (fileType === PICK_MEDIA.IMAGE)
-              ? (
-                it?.thumbnail_content
-                  ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
-                  : { uri: `file://${it?.file_path}` }
-              )
-              : fileTypeMapping[fileType]
+             imageSource
+            // (fileType === PICK_MEDIA.IMAGE)
+            //   ? (
+            //     it?.thumbnail_content
+            //       ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
+            //       : { uri: `file://${it?.file_path}` }
+            //   )
+            //   : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
           resizeMode="cover"
         />
+
       </Pressable>
     );
   };

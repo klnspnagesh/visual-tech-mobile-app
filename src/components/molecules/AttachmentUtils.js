@@ -12,7 +12,7 @@ export const getThumbnailSource = (item, fileType) => {
         uri: `data:${item?.file_type};base64,${item?.thumbnail}`,
       };
     }
-    return { uri: `file://${item?.file_path}` };
+    return { uri: `file://${item?.file_path ? item?.file_path : item?.path_url}` };
   }
 };
 
@@ -28,6 +28,7 @@ export const fileTypeMapping = {
     [PICK_MEDIA.TEXT]: require('../../assets/Images/Notes.png'),
     [PICK_MEDIA.OCTETSTREAM]: require('../../assets/Images/Notes.png'),
     [PICK_MEDIA.XMLFILES]: require('../../assets/Images/Notes.png'),
+     default: require('../../assets/Images/Notes.png'),
 };
 
 export const filterAttachmentsByType = (attachments, type) => {
@@ -57,6 +58,25 @@ export const filterAttachmentsByType = (attachments, type) => {
     return false;
   });
 };
+
+
+export const  resolveImageSource = (item, fileType) => {
+  if (item?.file_type === PICK_MEDIA.OCTETSTREAM) {
+    return fileTypeMapping[item?.file_type];
+  }
+
+  if (fileType?.includes(PICK_MEDIA.IMAGE)) {
+    const thumbnailContent = item?.thumbnail?.includes('base64')
+      ? item?.thumbnail
+      : `data:${item?.file_type};base64,${item?.thumbnail}`;
+
+    return item?.thumbnail
+      ? { uri: thumbnailContent }
+      : { uri: `file://${item?.file_path ? item?.file_path : item?.path_url}` };
+  }
+
+    return fileTypeMapping[fileType] || fileTypeMapping.default;
+}
 
 
 

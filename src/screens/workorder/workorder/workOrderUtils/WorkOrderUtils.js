@@ -41,7 +41,6 @@ export const getImageUri = imageData => {
 
 export const getFileCategory = (file_type = "") => {
   const ft = file_type.toLowerCase();
-  console.log(ft,'yegyfdgfeyfcgeuf')
   const check = (list) => list.some(t => t.toLowerCase().includes(ft));
 
   if (check(IMAGE_TYPES)) return PICK_MEDIA.IMAGE;

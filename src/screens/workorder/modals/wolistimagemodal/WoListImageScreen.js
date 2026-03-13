@@ -20,6 +20,7 @@ import {
 
 import PagerView from "react-native-pager-view";
 import RNFS from "react-native-fs";
+import FileViewer from 'react-native-file-viewer';
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
@@ -28,13 +29,15 @@ import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
 import { FontsFamily } from "../../../../utils/Values";
 import { HandleModeChange } from "../../../../utils/OrientationChange";
-import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
+import { PDF, PDFCOMVIEW, PICK_MEDIA, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
 import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
 
 import {
+  getFileCategory,
   isAudio,
   isImage,
-  isPdf
+  isPdf,
+  isVideo,
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
 
 import VideoComponent from "./VideoComponent";
@@ -47,6 +50,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
+import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -66,7 +70,7 @@ export const WoListImageScreen = memo((props) => {
     screenName
   } = props.route.params;
 
-
+console.log(workOrderAttachments,'workOrderAttachmentsworkOrderAttachments')
   const ImageModal = () => navigation.goBack();
 
   const orientation = HandleModeChange();
@@ -299,6 +303,14 @@ export const WoListImageScreen = memo((props) => {
     });
   }
 
+  const OpenFiles = (item) => {
+    try {
+      FileViewer.open(item?.original_file_path).catch(() => { });
+    } catch (err) {
+
+    }
+  }
+
   const shouldPagerScroll = !isRotating;
 
 
@@ -306,8 +318,11 @@ export const WoListImageScreen = memo((props) => {
 
 
 const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation }) => {
-  const uri = getValidUri(item?.original_file_path);
+  console.log(item,'askdnaksjdhaksj')
+  const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item.file_type);
+  const ispdf = isPdf(item.file_type);
+  const fileType = getFileCategory(item.file_type);
 
   if (!uri) {
     return (
@@ -333,7 +348,40 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
             resizeMode="contain"
           />
         </Pressable>
-      ) : (
+      ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf  ? (
+          <Pressable
+            onPress={() => OpenFiles(item)}
+            style={styles.zoomableContainer}
+          >
+            <Image
+              source={fileTypeMapping[fileType] || fileTypeMapping.default}
+              // style={styles.fullImage}
+              style={{height:'40%',width:'40%'}}
+              resizeMode="contain"
+            />
+
+            <View style={styles.centerText}>
+              <Text style={styles.tapText}>
+                Tap to open file
+              </Text>
+            </View>
+          </Pressable>
+        ) : isPdf(item?.file_type) ? (
+          <Pressable
+            onPress={() => openPdf(item)}
+            style={styles.zoomableContainer}
+          >
+            <Image
+              source={require('../../../../assets/Images/pdfimg.jpg')}
+              resizeMode="contain"
+            />
+              <View style={styles.centerText}>
+              <Text style={styles.tapText}>
+                Tap to open file
+              </Text>
+            </View>
+          </Pressable>
+        ) :  (
       isActive ? (
   <VideoComponent
     activeObject={item}
@@ -563,7 +611,32 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10
-  }
+  },
+  centerText: {
+  position: "absolute",
+  top: 0,
+  bottom: 0,
+  left: 0,
+  right: 0,
+  justifyContent: "center",
+  alignItems: "center",
+},
+tapText: {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: [
+    { translateX: -70 },
+    { translateY: -10 },
+  ],
+  color: "#fff",
+  fontSize: 16,
+  fontWeight: "600",
+  backgroundColor: "rgba(0,0,0,0.5)",
+  paddingHorizontal: 10,
+  paddingVertical: 5,
+  borderRadius: 6,
+},
 });
 
 export default WoListImageScreen;

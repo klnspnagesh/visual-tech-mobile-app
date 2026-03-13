@@ -88,6 +88,7 @@ import { uploadDataplate } from '../../services/AIServices';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore } from '../../store/globalStore';
+import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
 
 const EquipementUI = ({
   data,
@@ -2298,91 +2299,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
-                        {data?.file_type?.includes('image/') ? (
-                          <Image
-                            key={data.id}
-                            source={
-                              data?.thumbnail?.includes(Strings.BASE64)
-                                ? { uri: data?.thumbnail }
-                                : {
-                                  uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
-                                }
-                            }
-                            style={[
-                              Workorderstyles.mediaImageStyle(iconSize),
-                              {
-                                transform: [
-                                  {
-                                    rotate:
-                                      data?.attachment_name?.includes(
-                                        'undefined',
-                                      ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                        ? '0deg'
-                                        : '0deg',
-                                  },
-                                ],
-                              },
-                            ]}
-                          />
-                        ) : data?.file_type?.includes('application/pdf') ? (
-                          <Image
-                            source={require('../../assets/Images/pdfimg.jpg')}
-                            style={{
-                              width: 48,
-                              height: 48,
-                              resizeMode: 'cover',
-                            }}
-                          />
-                        ) : data?.file_type?.startsWith('audio/') ? (
-                          <Image
-                            key={data.id}
-                            source={require('../../assets/Images/audio.png')}
-                            style={[
-                              Workorderstyles.mediaImageStyle(iconSize),
-                              {
-                                transform: [
-                                  {
-                                    rotate:
-                                      data?.attachment_name?.includes(
-                                        'undefined',
-                                      ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                        ? '0deg'
-                                        : '0deg',
-                                  },
-                                ],
-                              },
-                            ]}
-                          />
-                        ) : (
-                          // Default: Assume video or other
-                          <Image
-                            source={require('../../assets/Images/videoimage.png')}
-                            style={[
-                              Workorderstyles.mediaImageStyle(iconSize),
-                              {
-                                transform: [
-                                  {
-                                    rotate:
-                                      data?.attachment_name?.includes(
-                                        'undefined',
-                                      ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                        ? '0deg'
-                                        : '0deg',
-                                  },
-                                ],
-                              },
-                            ]}
-                          />
-                        )}
+
+                        <Image
+                          source={resolveImageSource(data, data?.file_type)}
+                          style={styles.excelandText(iconSize)}
+                          resizeMode="cover"
+                        />
+
                       </Pressable>
                     </View>
                   ))}
@@ -2409,28 +2332,12 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
                                 }>
-                                {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
-                                  <Image
-                                    key={it.id}
-                                    source={
-                                      it?.thumbnail?.includes(Strings.BASE64)
-                                        ? { uri: it?.thumbnail }
-                                        : {
-                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                        }
-                                    }
-                                    style={Workorderstyles.mediaImageStyle(
-                                      iconSize,
-                                    )}
-                                  />
-                                ) : (
-                                  <Image
-                                    source={require('../../assets/Images/videoimage.png')}
-                                    style={Workorderstyles.mediaImageStyle(
-                                      iconSize,
-                                    )}
-                                  />
-                                )}
+                                <Image
+                                  source={resolveImageSource(it, it?.file_type)}
+                                  style={styles.excelandText(iconSize)}
+                                  resizeMode="cover"
+                                />
+
                               </Pressable>
                             </View>
                           ))}
@@ -2620,5 +2527,10 @@ const styles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
+      excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    borderRadius: 2,
+  }),
 });
 

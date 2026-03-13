@@ -54,7 +54,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { equipmentDeleteProp, FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
+import { equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -69,13 +69,14 @@ import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlD
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
-import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
+import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 
 const EquipmentCard = ({ 
   item,
@@ -717,50 +718,88 @@ const handleEquipNav = () => {
 };
 
 
-const renderAttachmentItem = ({ item, index }) => {
-  const isImg = isImage(item.file_type);
-  const isVid = isVideo(item.file_type);
-  const isAud = isAudio(item.file_type);
-  const isPdfFile = isPdf(item.file_type);
-  const isTxt = isText(item.file_type);
+// const renderAttachmentItem = ({ item, index }) => {
+//   const isImg = isImage(item.file_type);
+//   const isVid = isVideo(item.file_type);
+//   const isAud = isAudio(item.file_type);
+//   const isPdfFile = isPdf(item.file_type);
+//   const isTxt = isText(item.file_type);
 
-  let source = null;
+//   let source = null;
 
-  if (isImg) {
-    source = {
-      uri: item?.thumbnail_content
-        ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
-        : `file://${item?.file_path}`,
+//   if (isImg) {
+//     source = {
+//       uri: item?.thumbnail_content
+//         ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
+//         : `file://${item?.file_path}`,
+//     };
+//   } else if (isVid) {
+//     source = require('../../../assets/Images/videoimage.png');
+//   } else if (isAud) {
+//     source = require('../../../assets/Images/audio.png');
+//   } else if (isPdfFile) {
+//     source = require('../../../assets/Images/pdfimg.jpg');
+//   }else if (isTxt) {
+//     source = require('../../../assets/Images/Notes.png');
+//   }
+
+
+//   return (
+//     <Pressable
+//       onPress={() => NavigateToImage(item, index)}
+//       onLongPress={() => HandleAttachmentDeleteModal(item,true)}
+//       style={{ margin: 2 }}
+//     >
+//       <Image
+//         source={source}
+//         style={{
+//           width: 45,
+//           height: 45,
+//           borderRadius: 3,
+//         }}
+//         resizeMode="cover"
+//       />
+//     </Pressable>
+//   );
+// };
+
+
+
+const renderAttachmentItem = useCallback(
+  ({ item, index }) => {
+    if (!item?.file_type) return null;
+
+    const fileType = getFileCategory(item.file_type);
+    if (!fileType) return null;
+
+
+    const handlePress = () => {
+      NavigateToImage(item, index);
     };
-  } else if (isVid) {
-    source = require('../../../assets/Images/videoimage.png');
-  } else if (isAud) {
-    source = require('../../../assets/Images/audio.png');
-  } else if (isPdfFile) {
-    source = require('../../../assets/Images/pdfimg.jpg');
-  }else if (isTxt) {
-    source = require('../../../assets/Images/Notes.png');
-  }
 
+    const handleLongPress = () => {
+      HandleAttachmentDeleteModal(item, true);
+    };
 
-  return (
-    <Pressable
-      onPress={() => NavigateToImage(item, index)}
-      onLongPress={() => HandleAttachmentDeleteModal(item,true)}
-      style={{ margin: 2 }}
-    >
-      <Image
-        source={source}
-        style={{
-          width: 45,
-          height: 45,
-          borderRadius: 3,
-        }}
-        resizeMode="cover"
-      />
-    </Pressable>
-  );
-};
+    const imageSource = resolveImageSource(item, fileType);
+    return (
+      <View style={Workorderstyles.mediaimageLeft}>
+        <Pressable
+          onPress={handlePress}
+          onLongPress={handleLongPress}
+          delayLongPress={300}
+        >
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode="cover"
+          />
+        </Pressable>
+      </View>
+    );
+  },
+  [ NavigateToImage, HandleAttachmentDeleteModal]
+);
 
 const goToEquipLink = async () => {
  const token = await getUserFromStorageAsync(TOKEN);
@@ -929,14 +968,25 @@ const goToEquipLink = async () => {
             </View>
           )}
           <View style={styles.equipmentImageContainer}>
-            {galleryAttachments?.length > 0 && (
+            {/* {galleryAttachments?.length > 0 && (
+              <View style={Workorderstyles.imagesView}>
                 <FlatList
-                  contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}
+                   contentContainerStyle={styles.containerStyle}
                   data={galleryAttachments}
                   keyExtractor={(item) => item?.attachment_id?.toString() || item?.attachment_name}
                   renderItem={renderAttachmentItem}
                 />
-            )}
+                </View>
+            )} */}
+              <View style={styles.equipmentImageContainer}>
+                {galleryAttachments?.length > 0 && (
+                  <View style={styles.attachmentsWrapper}>
+                    {galleryAttachments.map((attachItem, index) =>
+                      renderAttachmentItem({ item: attachItem, index })
+                    )}
+                  </View>
+                )}
+              </View>
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
 
@@ -1046,4 +1096,19 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     gap: 3,
   },
+    containerStyle: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 2,
+  },
+      excelandText: iconSize => ({
+      height: increaseIconSize(IconSizes.SIZE44, iconSize),
+      width: increaseIconSize(IconSizes.SIZE44, iconSize),
+      borderRadius: 2,
+    }),
+    attachmentsWrapper: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: 3,
+},
 });

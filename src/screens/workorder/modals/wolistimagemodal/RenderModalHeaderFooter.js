@@ -31,9 +31,11 @@ export const RenderModalHeaderFooter = React.memo(
       <View style={styles.right}>
         {screenName !== 'ReportBugPreview' && (
           <>
-            <Pressable style={styles.iconPadding} onPress={onDelete}>
-              <DeleteIcon width={20} height={20} />
-            </Pressable>
+            {screenName !== 'FileRoom' && (
+              <Pressable style={styles.iconPadding} onPress={onDelete}>
+                <DeleteIcon width={20} height={20} />
+              </Pressable>
+            )}
             <Pressable style={styles.iconPadding} onPress={onDownload}>
               <DownloadIcon width={20} height={20} />
             </Pressable>

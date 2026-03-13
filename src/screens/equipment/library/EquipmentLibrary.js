@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
@@ -20,7 +20,7 @@ import Strings from '../../../utils/Strings';
 import { IconSizes, increaseIconSize, FlexProps, LibraryCategories, FontsFamily, FontsValues, increaseFontSize } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {manufacture_type, notesTagsTypes, PDFCOMVIEW, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
+import {manufacture_type, notesTagsTypes, PDFCOMVIEW} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -36,10 +36,11 @@ import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -372,68 +373,41 @@ const removeAttachment = (attachName, options = {}) => {
 
 
 
-const renderAttachmentItem = ({ item, index }) => {
-  const rotateDeg =
-    item?.attachment_name?.includes('undefined') ||
-    item?.attachment_name?.includes('Screenshot')
-      ? '0deg'
-      : '0deg';
+const renderAttachmentItem = useCallback(
+  ({ item, index }) => {
+    if (!item?.file_type) return null;
 
-  return (
-    <View style={Workorderstyles.mediaimageLeft}>
-      <Pressable
-        onPress={() => NavigateToImage(item, index)}
-        onLongPress={() => HandleAttachmentDeleteModal(item,true)}>
+    const fileType = getFileCategory(item.file_type);
+    if (!fileType) return null;
 
-        {isImage(item?.file_type) ? (
+
+    const handlePress = () => {
+      NavigateToImage(item, index);
+    };
+
+    const handleLongPress = () => {
+      HandleAttachmentDeleteModal(item, true);
+    };
+
+    const imageSource = resolveImageSource(item, fileType);
+    return (
+      <View style={Workorderstyles.mediaimageLeft}>
+        <Pressable
+          onPress={handlePress}
+          onLongPress={handleLongPress}
+          delayLongPress={300}
+        >
           <Image
-            key={item.id}
-            source={{
-              uri: item?.file_path?.includes('storage')
-                ? `file://${item?.file_path}`
-                : item?.file_path,
-            }}
-            style={[
-              Workorderstyles.mediaImageStyle(iconSize),
-              { transform: [{ rotate: rotateDeg }] },
-            ]}
-          />
-
-        ) : isAudio(item?.file_type) ? (
-          <Image
-            key={item.id}
-            source={require('../../../assets/Images/audio.png')}
-            style={[
-              Workorderstyles.mediaImageStyle(iconSize),
-              { transform: [{ rotate: rotateDeg }] },
-            ]}
-          />
-
-        ) : isVideo(item?.file_type) ? (
-          <Image
-            source={require('../../../assets/Images/videoimage.png')}
+            source={imageSource}
             style={styles.excelandText(iconSize)}
+            resizeMode="cover"
           />
-
-        ) : isPdf(item?.file_type) ? (
-          <Image
-            source={require('../../../assets/Images/pdfimg.jpg')}
-            style={styles.pdfwordIcon(iconSize)}
-          />
-
-        ) : isText(item?.file_type) ? (
-          <Image
-            source={require('../../../assets/Images/Notes.png')}
-            style={styles.pdfwordIcon(iconSize)}
-          />
-
-        ):null}
-      </Pressable>
-    </View>
-  );
-};
-
-
+        </Pressable>
+      </View>
+    );
+  },
+  [ NavigateToImage, HandleAttachmentDeleteModal]
+);
 
   const getManualLabel = (type) => {
     if (type === 'pack_manual') return 'internal manuals';
