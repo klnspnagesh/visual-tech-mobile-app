@@ -104,6 +104,21 @@ export const IMAGE_TYPES = [
   ".bmp",
   ".svg",
   "Signature",
+  "png",
+  "gif",
+  "bmp",
+  "webp",
+  "tiff",
+  "tif",
+  "svg",
+  "heic",
+  "heif",
+  "ico",
+  "raw",
+  "psd",
+  "ai",
+  "eps",
+  "indd"
 ];
 export const VIDEO_TYPES = [
   "video/mp4",
@@ -118,7 +133,23 @@ export const VIDEO_TYPES = [
   ".ogg",
   ".3gp",
   ".3g2",
-  'video/quicktime'
+  'video/quicktime',
+  "mp4",
+  "mov",
+  "avi",
+  "mkv",
+  "flv",
+  "wmv",
+  "webm",
+  "3gp",
+  "mpeg",
+  "mpg",
+  "m4v",
+  "vob",
+  "ogv",
+  "rm",
+  "rmvb"
+
 ];
 export const AUDIO_TYPES = [
   "audio/mp3",
@@ -132,6 +163,18 @@ export const AUDIO_TYPES = [
   ".ogg",
   ".aac",
   ".flac",
+  "mp3",
+  "wav",
+  "aac",
+  "ogg",
+  "flac",
+  "opus",
+  "wma",
+  "m4a",
+  "amr",
+  "mid",
+  "midi",
+  "aiff"
 ];
 export const PDF_TYPES = [
   "application/pdf",
@@ -147,6 +190,38 @@ export const TEXT_TYPES = [
   ".html",
   ".xml",
   "text/",
+  "txt",
+  "log",
+  "sql",
+  "json",
+  "xml",
+  "yaml",
+  "yml",
+  "md",
+  "ini",
+  "conf",
+  "env",
+  "cfg",
+  "toml",
+  "js",
+  "ts",
+  "jsx",
+  "tsx",
+  "html",
+  "htm",
+  "css",
+  "java",
+  "c",
+  "cpp",
+  "cs",
+  "go",
+  "php",
+  "py",
+  "rb",
+  "swift",
+  "kt",
+  "sh",
+  "bat"
 ];
 export const XML_TYPES = [
   "text/xml",
@@ -163,6 +238,12 @@ export const DOCUMENT_TYPES = [
   ".xls",
   ".xlsx",
   "application/octet-stream",
+  "docx",
+  "doc",
+  "rtf",
+  "odt",
+  "dot",
+  "dotx"
 ];
 
 export const ContactDisplayFields = [
