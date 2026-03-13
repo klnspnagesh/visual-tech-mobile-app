@@ -445,12 +445,14 @@ const RenderWorkFlowAttachments = ({route,
           );
 
           handlenoteImageFun(
-            {
-              ...attachmentRecord, file_path: localfileattachmentscompressed,
+            Object.assign(attachmentRecord, {
+              file_path: attachmentRecord?.path_url,
               original_file_path: sasUrl,
-            },
+              thumbnail: `base64:video/mp4;base64,${attachmentRecord?.thumbnail_content}`,
+              attachment_name: attachmentRecord?.file_name,
+            }),
             item,
-            localfileattachmentscompressed,
+            null,
             null,
             null,
           );

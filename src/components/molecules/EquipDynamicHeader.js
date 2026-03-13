@@ -202,7 +202,7 @@ const EquipDynamicHeader = ({
 
       // Generate unique filename (match your backend convention)
       const uuid = await generateUuidGlobal(); // your helper
-      const woOrRefId = route.sono || route?.wonum || route?.custItem;
+      const woOrRefId = route?.params?.equipmentId || route?.params?.sono;
       const fileName = `${woOrRefId}_${uuid}_video.mp4`; // adjust pattern
       // Step 1: Get SAS from your backend
       const responseData = await postVideoAttachByUrl(fileName);
@@ -221,6 +221,7 @@ const EquipDynamicHeader = ({
         filename: filename,
         work_order_id: route?.params?.sono,
         reference_id: route?.params?.equipmentId,
+        reference_type: notesTagsTypes.equipment,
         uuid_uuid: uuid,
         created_date: `${new Date()}`,
         attachment_id: 0,

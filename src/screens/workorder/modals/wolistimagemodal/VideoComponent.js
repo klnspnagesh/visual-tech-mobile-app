@@ -400,7 +400,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     getTime,       // function that returns currentRef.current
     isDragging,
     dragTime,
-    style,
     isVisible,     // optional: update only when controls shown
   }) {
     const [t, setT] = useState(0);
@@ -435,10 +434,10 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     }, [getTime, isDragging, dragTime, isVisible]);
 
     return (
-      <>         <Text style={style}>
-        {formatTime(isDragging ? dragTime : t)}
-      </Text>
+      <>     
 
+       <Text style={styles.timeText}>{formatTime(isDragging ? dragTime : t)}</Text>
+   
         <View
           style={styles.seekTouchable}
           onLayout={(e) =>
@@ -617,7 +616,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
                 getTime={getTime}
                 isDragging={isDragging}
                 dragTime={dragTime}
-                style={styles.timeText}
                 isVisible={showControls}   // optional: stops updating when hidden
               />
 
