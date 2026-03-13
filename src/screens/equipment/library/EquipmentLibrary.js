@@ -42,6 +42,7 @@ import FileViewer from 'react-native-file-viewer';
 import Colors from '../../../utils/Colors';
 import RNFS from 'react-native-fs';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -199,6 +200,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
               const content_type_compressed = await ReadFilesFromLocalStorage(
                 rowItem.path_url,
               );
+              const isVideoFile = isVideo(rowItem?.file_type);
+              let sasUrl = null;
+              if (isVideoFile) {
+                sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+              }
               woEqptAttachments.push({
                 attachment_name: rowItem?.file_name,
                 attachment_type: rowItem?.file_type,
@@ -212,7 +218,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
                 technician_id: rowItem?.technician_id,
                 thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
                 file_path: rowItem?.path_url,
-                original_file_path: rowItem?.original_path_url,
+                original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
                 workorder_id: rowItem?.work_order_id,
                 workorder_step_id: rowItem?.workorder_step_id,
                 workorder_workflow_id: rowItem?.workorder_workflow_id,

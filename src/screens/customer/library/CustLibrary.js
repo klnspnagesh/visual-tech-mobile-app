@@ -33,6 +33,7 @@ import FileOutlineIcon from '../../../assets/Images/File.svg';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 
 const CustLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -140,11 +141,17 @@ const CustLibrary = ({ route, navigation }) => {
           tx.executeSql(
             sql,
             params,
-            (_, resultSet) => {
+            async (_, resultSet) => {
               const custAttachments = [];
 
               for (let i = 0; i < resultSet.rows.length; i++) {
                 const rowItem = resultSet.rows.item(i);
+                const isVideoFile = isVideo(rowItem?.file_type);
+                let sasUrl = null;
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+                }
+
                 custAttachments.push({
                   attachment_name: rowItem?.file_name,
                   attachment_type: rowItem?.file_type,
@@ -157,7 +164,7 @@ const CustLibrary = ({ route, navigation }) => {
                   reference_id: rowItem?.reference_id,
                   technician_id: rowItem?.technician_id,
                   file_path: rowItem?.path_url,
-                  original_file_path: rowItem?.original_path_url,
+                  original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
                   workorder_id: rowItem?.work_order_id,
                   workorder_step_id: rowItem?.workorder_step_id,
                   workorder_workflow_id: rowItem?.workorder_workflow_id,

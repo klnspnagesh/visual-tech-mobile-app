@@ -33,7 +33,6 @@ import Animated, {
 
 import Colors from "../../../../utils/Colors";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAttachmentSasUrlByPathUrl } from "../../../../services/AttachServices";
 
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
@@ -44,12 +43,14 @@ const formatTime = (t) => {
 
 const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => {
   const videoRef = useRef(null);
-    const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  const currentRef = useRef(0);
+  const [currentTimeUI, setCurrentTimeUI] = useState(0);
+  const lastUIUpdateRef = useRef(0);
 
+  const bufferedRef = useRef(0);
   const [paused, setPaused] = useState(true);
-  const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(1);
-  const [buffered, setBuffered] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
@@ -62,8 +63,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const [isDragging, setIsDragging] = useState(false);
   const [dragTime, setDragTime] = useState(0);
   const [seekBarWidth, setSeekBarWidth] = useState(1);
-  const [source, setSource] = useState(null);
-
 
   const TOTAL_BARS = 24;
 
@@ -74,13 +73,13 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
 
   const isLandscape = windowWidth > windowHeight;
-const videoWidth = fullscreen
-  ? windowWidth - insets.left - insets.right
-  : windowWidth;
+  const videoWidth = fullscreen
+    ? windowWidth - insets.left - insets.right
+    : windowWidth;
 
-const videoHeight = fullscreen
-  ? windowHeight - insets.top - insets.bottom
-  : Math.max(200, windowHeight * 0.45);
+  const videoHeight = fullscreen
+    ? windowHeight - insets.top - insets.bottom
+    : Math.max(200, windowHeight * 0.45);
   const isAudio =
     activeObject?.file_type?.toLowerCase()?.includes("audio");
 
@@ -142,7 +141,7 @@ const videoHeight = fullscreen
     return () => {
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     };
-  }, [current, fullscreen, paused]);
+  }, [fullscreen, paused]);
 
   useEffect(() => {
     if (!isActive) setPaused(true);
@@ -200,60 +199,34 @@ const videoHeight = fullscreen
       return next;
     });
 
-  useEffect(() => {
-    let mounted = true;
+  const source = useMemo(() => {
+    if (!activeObject?.original_file_path) return null;
 
-    const prepareSource = async () => {
-      try {
-        let uri;
+    let uri = activeObject.original_file_path.trim();
 
-        if (!activeObject?.sas_Url) {
-          const sasUrl = await getAttachmentSasUrlByPathUrl(
-            activeObject?.original_file_path
-          );
+    if (Platform.OS === "android") {
+      uri = uri.replace(/^file:\/+/, "file://");
+      uri = uri.replace(/^content:\/+/, "content://");
+      if (uri.startsWith("/") && !uri.startsWith("file://"))
+        uri = `file://${uri}`;
+    }
 
-          if (!sasUrl) {
-            setHasError(true);
-            setIsLoading(false);
-            return;
-          }
+    if (
+      Platform.OS === "ios" &&
+      uri.startsWith("/") &&
+      !uri.startsWith("file://")
+    )
 
-          uri = sasUrl.trim();
-        } else {
-          uri = activeObject.sas_Url.trim();
-        }
-
-        if (Platform.OS === "android") {
-          uri = uri.replace(/^file:\/+/, "file://");
-          uri = uri.replace(/^content:\/+/, "content://");
-
-          if (uri.startsWith("/") && !uri.startsWith("file://")) {
-            uri = `file://${uri}`;
-          }
-        }
-
-        if (
-          Platform.OS === "ios" &&
-          uri.startsWith("/") &&
-          !uri.startsWith("file://")
-        ) {
-          uri = `file://${uri}`;
-        }
-
-        if (mounted) {
-          setSource({ uri });
-        }
-      } catch (e) {
-        setHasError(true);
-        setIsLoading(false);
+      if (uri) {
+        setHasError(false);
+        setIsLoading(true);
+        setPaused(true);
       }
-    };
+    // uri = `file://${uri}`;
 
-    prepareSource();
 
-    return () => {
-      mounted = false;
-    };
+
+    return { uri };
   }, [activeObject]);
 
   const retryVideo = useCallback(() => {
@@ -271,24 +244,24 @@ const videoHeight = fullscreen
   const savedY = useSharedValue(0);
 
 
-const swipeDownGesture = Gesture.Pan()
-  .onTouchesDown((touches) => {
-    if (!touches || !touches[0]) return false;
-    return touches[0].y < 50;
-  })
-  .onUpdate((e) => {
-    if (e.translationY > 0) {
-      translateY.value = e.translationY;
-    }
-  })
-  .onEnd((e) => {
-    if (e.translationY > 100 && e.velocityY > 500) {
-      runOnJS(toggleFullscreen)(); // ✅ call JS safely
-      translateY.value = withSpring(0);
-    } else {
-      translateY.value = withSpring(0);
-    }
-  });
+  const swipeDownGesture = Gesture.Pan()
+    .onTouchesDown((touches) => {
+      if (!touches || !touches[0]) return false;
+      return touches[0].y < 50;
+    })
+    .onUpdate((e) => {
+      if (e.translationY > 0) {
+        translateY.value = e.translationY;
+      }
+    })
+    .onEnd((e) => {
+      if (e.translationY > 100 && e.velocityY > 500) {
+        runOnJS(toggleFullscreen)(); // ✅ call JS safely
+        translateY.value = withSpring(0);
+      } else {
+        translateY.value = withSpring(0);
+      }
+    });
 
 
 
@@ -362,14 +335,14 @@ const swipeDownGesture = Gesture.Pan()
       }
     });
 
-const composedGesture = fullscreen
-  ? Gesture.Simultaneous(
+  const composedGesture = fullscreen
+    ? Gesture.Simultaneous(
       pinchGesture,
       panGesture,
       doubleTapGesture,
       swipeDownGesture
     )
-  : Gesture.Simultaneous(pinchGesture, panGesture, doubleTapGesture);
+    : Gesture.Simultaneous(pinchGesture, panGesture, doubleTapGesture);
   const animatedStyles = useAnimatedStyle(() => ({
     transform: [
       { translateX: translateX.value },
@@ -387,33 +360,151 @@ const composedGesture = fullscreen
       resizeMode="contain"
       volume={volume}
       muted={muted}
+      progressUpdateInterval={500}
       playInBackground
       playWhenInactive
       ignoreSilentSwitch="ignore"
       controls={false}
+
       onLoadStart={() => setIsLoading(true)}
+
       onLoad={(e) => {
         setIsLoading(false);
         setDuration(e.duration || 1);
-        setCurrent(0);
-        setBuffered(0);
+
+        currentRef.current = 0;
+        bufferedRef.current = 0;
       }}
+
       onProgress={(e) => {
         if (!isDragging && !hasError) {
-          setCurrent(e.currentTime);
-          setBuffered(e.playableDuration);
+          currentRef.current = e.currentTime;
+          bufferedRef.current = e.playableDuration;
         }
       }}
+
       onEnd={() => {
         setPaused(true);
-        setCurrent(duration);
+        currentRef.current = duration;
       }}
+
       onError={() => {
         setHasError(true);
         setIsLoading(false);
       }}
     />
   );
+
+
+  const CurrentTimeText = React.memo(function CurrentTimeText({
+    getTime,       // function that returns currentRef.current
+    isDragging,
+    dragTime,
+    style,
+    isVisible,     // optional: update only when controls shown
+  }) {
+    const [t, setT] = useState(0);
+
+    useEffect(() => {
+      if (isDragging) {
+        setT(dragTime);
+        return;
+      }
+      if (isVisible === false) return;
+
+      let alive = true;
+      let last = 0;
+
+      const tick = () => {
+        if (!alive) return;
+
+        const now = Date.now();
+        // throttle to ~4fps (250ms). adjust if you want.
+        if (now - last > 250) {
+          last = now;
+          setT(getTime());
+        }
+        raf = requestAnimationFrame(tick);
+      };
+
+      let raf = requestAnimationFrame(tick);
+      return () => {
+        alive = false;
+        cancelAnimationFrame(raf);
+      };
+    }, [getTime, isDragging, dragTime, isVisible]);
+
+    return (
+      <>         <Text style={style}>
+        {formatTime(isDragging ? dragTime : t)}
+      </Text>
+
+        <View
+          style={styles.seekTouchable}
+          onLayout={(e) =>
+            setSeekBarWidth(
+              e.nativeEvent.layout.width
+            )
+          }
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => {
+            setIsDragging(true);
+            const x =
+              e.nativeEvent.locationX;
+            const pct = Math.max(
+              0,
+              Math.min(1, x / seekBarWidth)
+            );
+            setDragTime(pct * duration);
+          }}
+          onResponderMove={(e) => {
+            const x =
+              e.nativeEvent.locationX;
+            const pct = Math.max(
+              0,
+              Math.min(1, x / seekBarWidth)
+            );
+            setDragTime(pct * duration);
+          }}
+          onResponderRelease={() => {
+            videoRef.current?.seek(dragTime);
+            currentRef.current = dragTime;
+            setIsDragging(false);
+          }}
+        >
+          <View style={styles.seekTrack}>
+            <View
+              style={[
+                styles.seekBuffered,
+                {
+                  width: `${(bufferedRef.current / duration) *
+                    100
+                    }%`,
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.seekPlayed,
+                {
+                  width: `${((isDragging
+                    ? dragTime
+                    : currentRef.current) /
+                    duration) *
+                    100
+                    }%`,
+                },
+              ]}
+            />
+          </View>
+        </View></>
+
+    );
+  });
+
+
+  const getTime = useCallback(() => currentRef.current, []);
+
 
   const renderVideoElement = () => {
     return (
@@ -492,9 +583,9 @@ const composedGesture = fullscreen
             {paused && (
               <Pressable
                 onPress={() => {
-                  if (current >= duration - 0.3) {
+                  if (currentRef.current >= duration - 0.3) {
                     videoRef.current?.seek(0);
-                    setCurrent(0);
+                    currentRef.current = 0;
                   }
                   setPaused(false);
                   resetControlsTimeout();
@@ -521,69 +612,16 @@ const composedGesture = fullscreen
                 />
               </Pressable>
 
-              <Text style={styles.timeText}>
-                {formatTime(current)}
-              </Text>
 
-              <View
-                style={styles.seekTouchable}
-                onLayout={(e) =>
-                  setSeekBarWidth(
-                    e.nativeEvent.layout.width
-                  )
-                }
-                onStartShouldSetResponder={() => true}
-                onResponderGrant={(e) => {
-                  setIsDragging(true);
-                  const x =
-                    e.nativeEvent.locationX;
-                  const pct = Math.max(
-                    0,
-                    Math.min(1, x / seekBarWidth)
-                  );
-                  setDragTime(pct * duration);
-                }}
-                onResponderMove={(e) => {
-                  const x =
-                    e.nativeEvent.locationX;
-                  const pct = Math.max(
-                    0,
-                    Math.min(1, x / seekBarWidth)
-                  );
-                  setDragTime(pct * duration);
-                }}
-                onResponderRelease={() => {
-                  videoRef.current?.seek(dragTime);
-                  setCurrent(dragTime);
-                  setIsDragging(false);
-                }}
-              >
-                <View style={styles.seekTrack}>
-                  <View
-                    style={[
-                      styles.seekBuffered,
-                      {
-                        width: `${(buffered / duration) *
-                          100
-                          }%`,
-                      },
-                    ]}
-                  />
-                  <View
-                    style={[
-                      styles.seekPlayed,
-                      {
-                        width: `${((isDragging
-                          ? dragTime
-                          : current) /
-                          duration) *
-                          100
-                          }%`,
-                      },
-                    ]}
-                  />
-                </View>
-              </View>
+              <CurrentTimeText
+                getTime={getTime}
+                isDragging={isDragging}
+                dragTime={dragTime}
+                style={styles.timeText}
+                isVisible={showControls}   // optional: stops updating when hidden
+              />
+
+
 
               <Text style={styles.timeText}>
                 {formatTime(duration)}
@@ -665,12 +703,12 @@ const composedGesture = fullscreen
       <Modal
         visible={fullscreen}
         animationType="none"
-     supportedOrientations={["portrait", "landscape"]}
+        supportedOrientations={["portrait", "landscape"]}
         onRequestClose={toggleFullscreen}
         presentationStyle="fullScreen"
       >
         <GestureHandlerRootView style={{ flex: 1 }} >
-          <SafeAreaView style={styles.fullscreenContainer} edges={["top","left", "right", "bottom"]}>
+          <SafeAreaView style={styles.fullscreenContainer} edges={["top", "left", "right", "bottom"]}>
             <Pressable
               style={[
                 styles.closeButton,
@@ -704,13 +742,13 @@ const styles = StyleSheet.create({
   },
 
 
-fullscreenContainer: {
-  flex: 1,
-  backgroundColor: "#000",
-  alignItems: "center",
-  justifyContent: "center",
-  overflow: "hidden", // ✅ prevents going outside
-},
+  fullscreenContainer: {
+    flex: 1,
+    backgroundColor: "#000",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden", // ✅ prevents going outside
+  },
   videoWrapper: {
     backgroundColor: "#000",
     overflow: "hidden",
@@ -732,11 +770,11 @@ fullscreenContainer: {
   //   paddingHorizontal: 10,
   // },
   controlsContainer: {
-  ...StyleSheet.absoluteFillObject,
-  justifyContent: "flex-end",
-  paddingBottom: 40, // safe bottom space
-  paddingHorizontal: 16,
-},
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
+    paddingBottom: 40, // safe bottom space
+    paddingHorizontal: 16,
+  },
   centerPlay: {
     position: "absolute",
     alignSelf: "center",

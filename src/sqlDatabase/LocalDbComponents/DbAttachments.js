@@ -18,6 +18,8 @@ import {Alert} from 'react-native';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
+import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -251,27 +253,31 @@ export const getAttachmentDetails = async (
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
+                const attachment = results.rows.item(i);
                 const content_type_compressed = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).path_url,
+                  attachment.path_url,
                 );
-                const content_type_original = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).original_path_url,
-                );
-                if (results.rows.item(i).path_url !== null) {
+                const isVideoFile = isVideo(attachment.file_type);
+
+                let sasUrl = null;
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment?.id);
+                }
+                if (attachment.path_url !== null) {
                   attachmentArray.push({
-                    file_path: results.rows.item(i).path_url,
-                    original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).file_name,
-                    file_type: results.rows.item(i).file_type,
-                    reference_type: results.rows.item(i).reference_type,
-                    reference_id: results.rows.item(i).reference_id,
+                    file_path: attachment.path_url,
+                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    attachment_name: attachment.file_name,
+                    file_type: attachment.file_type,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
                     thumbnail: `data:${
-                      results.rows.item(i).file_type
+                      attachment.file_type
                     };base64,${content_type_compressed}`,
                     // thumbnail_original: `data:${
-                    //   results.rows.item(i).file_type
+                    //   attachment.file_type
                     // };base64,${content_type_original}`,
-                    attachment_id: results.rows.item(i).id,
+                    attachment_id: attachment.id,
                   });
                 }
               }
@@ -315,10 +321,16 @@ export const getAttachmentDetailsByFilename = async (
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
+                const isVideoFile = isVideo(results.rows.item(i).file_type);
+
+                let sasUrl = null;
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(results.rows.item(i)?.path_url, results.rows.item(i)?.id);
+                }
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,
-                    original_file_path: results.rows.item(i).original_path_url,
+                    original_file_path: isVideoFile ? sasUrl : results.rows.item(i).original_path_url,
                     attachment_name: results.rows.item(i).file_name,
                     file_type: results.rows.item(i).file_type,
                     reference_type: results.rows.item(i).reference_type,
@@ -423,6 +435,12 @@ export const getWorkOrderAttachments = async work_order_id => {
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   attachment.path_url,
                 );
+                const isVideoFile = isVideo(attachment.file_type);
+
+                let sasUrl = null;
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment?.id);
+                }
                 // const content_type_original = await ReadFilesFromLocalStorage(
                 //   attachment.original_path_url,
                 // );
@@ -430,7 +448,7 @@ export const getWorkOrderAttachments = async work_order_id => {
                 if (attachment.path_url !== null) {
                   attachmentArray.push({
                     file_path: attachment.path_url,
-                    original_file_path: attachment.original_path_url,
+                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
                     attachment_name: attachment.file_name,
                     file_type: attachment.file_type,
                     attachment_id: attachment.id,

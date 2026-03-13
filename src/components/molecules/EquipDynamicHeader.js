@@ -20,6 +20,7 @@ import {
 } from '../../utils/Values';
 import {
   ADDEQUIPMENT,
+  APIMETHODS,
   CREATEEQUIPMENT,
   DocumentPickerTabs,
   Status,
@@ -48,7 +49,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
-import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
@@ -58,6 +59,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../MathTruncHandler';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 
 const EquipDynamicHeader = ({
   route,
@@ -175,36 +177,106 @@ const EquipDynamicHeader = ({
   };
 
   const handleMediaCaptured = async (video, type) => {
-    if (type === 'video') {
-      try {
-        const uri = video.path;
-        const fileInfo = await RNFS.stat(uri);
-        const fileSizeInBytes = fileInfo.size;
+    if (type !== 'video') return; // keep image flow as-is if needed
+    setcameraLoading(true);
+    try {
+      const originalUri = video.path;
 
-        const maxFileSize = 20 * 1024 * 1024;
-        if (fileSizeInBytes > maxFileSize) {
-          Alert.alert(
-            'File Size Exceeded',
-            'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress: () => setRecVideo(false)}],
-          );
+      // Quick size check (optional – you can raise limit a lot now)
+      const stat = await RNFS.stat(originalUri);
+      const fileSizeMB = stat.size / (1024 * 1024);
+      if (fileSizeMB > 1500) { // e.g. 1.5 GB – adjust as you like
+        Alert.alert('Video too large', 'Please record shorter video (max ~1.5 GB).');
+        return;
+      }
+
+      // Optional: compress only if very large (test without!)
+      let uploadUri = originalUri;
+      let shouldCompress = fileSizeMB > 80; // example threshold
+
+      if (shouldCompress) {
+        uploadUri = await Video.compress(originalUri, {
+          compressionMethod: 'auto', // or 'manual' + bitrate: 2000 * 1000
+        });
+      }
+
+      // Generate unique filename (match your backend convention)
+      const uuid = await generateUuidGlobal(); // your helper
+      const woOrRefId = route.sono || route?.wonum || route?.custItem;
+      const fileName = `${woOrRefId}_${uuid}_video.mp4`; // adjust pattern
+      // Step 1: Get SAS from your backend
+      const responseData = await postVideoAttachByUrl(fileName);
+
+      const { upload_url, blob_url, filename } = responseData;
+
+      const finalBlobUrl = await uploadVideoToAzureBlob({
+        videoUri: uploadUri,
+        sasBlobUrl: upload_url,       // ← this is the full blob SAS URL
+        blobName: filename,           // or extract from upload_url if needed
+      });
+
+      // Step 3: Notify backend / save locally (replaces old base64 POST)
+      const attachmentData = {
+        file_type: 'video/mp4',
+        filename: filename,
+        work_order_id: route?.params?.sono,
+        reference_id: route?.params?.equipmentId,
+        uuid_uuid: uuid,
+        created_date: `${new Date()}`,
+        attachment_id: 0,
+        path_url: blob_url,
+        device_local_db_id: "2",
+        action: APIMETHODS.POST,
+      };
+      const res = await postVideoAttachForBlob(attachmentData);
+      // Call your old endpoint but without content/base64
+      // OR better: create new endpoint like /api/Attachment/RegisterAfterUpload
+
+      if (res?.success) {
+        const attachmentRecord = res?.data?.attachment;
+        const ifFileExists = await checkWorkOrderAttachmentExists(
+          attachmentRecord.reference_id,
+          attachmentRecord.file_name,
+        );
+        if (ifFileExists) {
+          Alert.alert('File Already Exsits!');
           return;
+        } else {
+          let sasUrl = null;
+          try {
+            sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url, attachmentRecord?.attachment_id);
+          } catch (e) {
+            console.warn(e, 'Failed to get SAS URL....');
+          }
+          setvideoModalVisible(false);
+          setcameraLoading(false);
+          setVideoSwitch(false);
+          await insertAttachment(
+            attachmentRecord,
+            attachmentRecord?.path_url,
+            sasUrl,
+          );
+          EventRegister.emit('EventListener for Equipment Library add', {
+            ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          });
         }
 
-        const base64Original = await RNFS.readFile(uri, 'base64');
-        const compressedUri = await Video.compress(uri, {
-          compressionMethod: 'manual',
-        });
-        const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
+      }
 
-        const data = {
-          base64Original: base64Original,
-          base64Compressed: base64Compressed,
-          base64: base64Original,
-          uri: uri,
-        };
-        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {}
+
+      // Success
+      Alert.alert('Success', 'Video uploaded!');
+      // clean up local files if wanted
+      await RNFS.unlink(originalUri).catch(() => { });
+      if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => { });
+
+    } catch (error) {
+      console.error('Video upload failed:', error);
+      Alert.alert('Upload failed', 'Please try again.');
+    } finally {
+
     }
   };
 
@@ -545,10 +617,10 @@ const EquipDynamicHeader = ({
 
         <View style={[styles.bottomLine]} />
       </View>
-      {videoModalVisible && (
-        <VideoModal
+        {videoModalVisible && (<VideoModal
           handleVideoModal={() => {
             setvideoModalVisible(false);
+            setVideoSwitch(false);
             setSelectedDocPickerModalVisible(false);
           }}
           handleVideoCloseModal={videoModalVisible}
@@ -557,8 +629,8 @@ const EquipDynamicHeader = ({
           stopRecording={stopRecording}
           RecVideo={RecVideo}
           cameraFlip={videoSwitch}
-        />
-      )}
+          isSaving={cameraLoading}
+        />)}
       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}

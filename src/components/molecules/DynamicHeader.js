@@ -79,7 +79,7 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 const DynamicHeader = ({
   route,
   navigation,
@@ -380,33 +380,29 @@ const handleMediaCaptured = async (video, type) => {
         Alert.alert('File Already Exsits!');
         return;
       } else {
-        const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-          attachmentRecord.file_name,
-          attachmentRecord.thumbnail_content,
-        );
+
+        let sasUrl = null;
+        try {
+          sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url, attachmentRecord?.attachment_id);
+        } catch (e) {
+          console.warn(e, 'Failed to get SAS URL....');
+        }
+
         setvideoModalVisible(false);
         setcameraLoading(false);
         setVideoSwitch(false);
         EventRegister.emit('EventListener for Library add', {
           ...attachmentRecord,
-          file_path: localfileattachmentscompressed,
-          original_file_path: attachmentRecord?.path_url,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
           id: attachmentRecord?.attachment_id,
         });
        await insertAttachment(
         attachmentRecord,
-        localfileattachmentscompressed,
-        attachmentRecord?.path_url
+        attachmentRecord?.path_url,
+        sasUrl
       );
       }
-      // let sasUrl = null;
-
-      // try {
-      //   sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url);
-      // } catch (e) {
-      //   console.warn(e, 'Failed to get SAS URL....');
-      // }
-
 
         
     }
@@ -425,47 +421,6 @@ const handleMediaCaptured = async (video, type) => {
 
   }
 };
-
-
-
-
-async function uploadVideoToAzureBlob({
-  videoUri,
-  sasBlobUrl,
-}) {
-  let filePath = videoUri.replace('file://', '');
-  const MAX_RETRIES = 3;
- 
-  try {
-    // Step 2: Upload video directly to Azure
-    const resp = await RNFetchBlob.fetch(
-      "PUT",
-      sasBlobUrl,
-      {
-        "x-ms-blob-type": "BlockBlob",
-        "Content-Type": "video/mp4"
-      },
-      RNFetchBlob.wrap(filePath)
-    );
- 
-    // Optional: log more detail on failure
-    if (resp.respInfo.status !== 201) {
-      console.warn('Chunk failed response:', resp.respInfo, await resp.text?.());
-      throw new Error(`Chunk ${idx} failed with ${resp.respInfo.status}`);
-    }
-
-  } catch (err) {
-    console.error(`Chunk ${idx} error (retry ${retry}):`, err);
-    if (retry < MAX_RETRIES) {
-      const delay = 1000 * Math.pow(2, retry);
-      await new Promise(r => setTimeout(r, delay));
-    }
-    throw err;
-  }
-};
-
-
-
 
 
 

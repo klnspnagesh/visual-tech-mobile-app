@@ -33,8 +33,7 @@ import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
 import {
   isAudio,
   isImage,
-  isPdf,
-  isVideo
+  isPdf
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
 
 import VideoComponent from "./VideoComponent";
@@ -338,36 +337,27 @@ export const WoListImageScreen = memo((props) => {
           }}
         >
           {workOrderAttachments?.map((item, i) => {
-            const { file_type, original_file_path, original_path_url } = item;
-
-            if (isVideo(file_type)) {
-              return (
-                <VideoComponent
-                  key={i.toString()}
-                  activeObject={item}
-                  isActive={Index === i}
-                />
-              );
-            }
-
-            const uri = getValidUri(original_file_path || original_path_url);
-
+            //  const uri = getValidUri(item?.original_file_path);
+            const uri = getValidUri(item?.original_file_path || item?.
+              original_path_url
+            );
             if (!uri) {
               return (
-                <View key={i.toString()} style={styles.invalid}>
+                <View
+                  key={i}
+                  style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+                >
                   <Text style={{ color: "red" }}>Invalid image path</Text>
                 </View>
               );
             }
 
-            if (isImage(file_type)) {
-              return (
-                <View key={i.toString()} style={{ flex: 1 }}>
+            return (
+              <View key={i.toString()} style={{ flex: 1 }}>
+                {isImage(item.file_type) ? (
                   <Pressable
                     onPress={() => {
-                      if (!isRotating) {
-                        navigation.navigate("FullScreenWithZoom", { uri });
-                      }
+                      if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri });
                     }}
                     style={styles.zoomableContainer}
                   >
@@ -377,27 +367,25 @@ export const WoListImageScreen = memo((props) => {
                       resizeMode="contain"
                     />
                   </Pressable>
-                </View>
-              );
-            }
-
-            if (isPdf(file_type)) {
-              return (
-                <View key={i.toString()} style={{ flex: 1 }}>
+                ) : isPdf(item?.file_type) ? (
                   <Pressable
                     onPress={() => openPdf(item)}
                     style={styles.zoomableContainer}
                   >
                     <Image
-                      source={require("../../../../assets/Images/pdfimg.jpg")}
+                      source={require('../../../../assets/Images/pdfimg.jpg')}
                       resizeMode="contain"
                     />
                   </Pressable>
-                </View>
-              );
-            }
-
-            return null;
+                ) : (
+                  <VideoComponent
+                  key={i.toString()}
+                  activeObject={item}
+                  isActive={Index === i}
+                />
+                )}
+              </View>
+            );
           })}
         </PagerView>
 

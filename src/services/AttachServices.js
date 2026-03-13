@@ -1,13 +1,14 @@
+import RNFetchBlob from "rn-fetch-blob";
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN } from "../utils/constants";
 import { getUserFromStorageAsync } from "./LocalStorage";
 
-export const getAttachmentSasUrlByPathUrl = async (blobUrl) => {
+export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const url =
-      `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}`;
+      `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(attachment_id)}`;
 
 
     const response = await fetch(url, {
@@ -20,17 +21,53 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl) => {
 
     if (!response.ok) {
       console.error("Failed to fetch SAS URL:", response.status, response.statusText);
-      return null;
+      return '';
     }
 
     const sasUrl = await response.text();
     return sasUrl;
   } catch (error) {
     console.error("Error fetching SAS URL:", error);
-    return null;
+    return '';
   }
 };
 
+
+
+export async function uploadVideoToAzureBlob({
+  videoUri,
+  sasBlobUrl,
+}) {
+  let filePath = videoUri.replace('file://', '');
+  const MAX_RETRIES = 3;
+  let retry = 0;
+  try {
+    // Step 2: Upload video directly to Azure
+    const resp = await RNFetchBlob.fetch(
+      "PUT",
+      sasBlobUrl,
+      {
+        "x-ms-blob-type": "BlockBlob",
+        "Content-Type": "video/mp4"
+      },
+      RNFetchBlob.wrap(filePath)
+    );
+ 
+    // Optional: log more detail on failure
+    if (resp.respInfo.status !== 201) {
+      console.warn('Chunk failed response:', resp.respInfo, await resp.text?.());
+      throw new Error(`Chunk ${idx} failed with ${resp.respInfo.status}`);
+    }
+
+  } catch (err) {
+    console.error(`Chunk ${idx} error (retry ${retry}):`, err);
+    if (retry < MAX_RETRIES) {
+      const delay = 1000 * Math.pow(2, retry);
+      await new Promise(r => setTimeout(r, delay));
+    }
+    throw err;
+  }
+};
 
 
 export const postVideoAttachByUrl = async (fileName) => {

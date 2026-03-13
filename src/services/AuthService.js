@@ -40,6 +40,7 @@ import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from 
 import { setToken } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
+import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -1345,6 +1346,14 @@ export const getSpecificUserDetails = id => {
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
   try {
     for (const attachment of inputList) {
+      if (isVideo(attachment?.file_type)) {
+        await insertAttachment(
+          attachment,
+          attachment?.path_url,
+          null,
+        );
+        continue; // move to next loop item
+      }
       const localFileThumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
         attachment.thumbnail_content,
