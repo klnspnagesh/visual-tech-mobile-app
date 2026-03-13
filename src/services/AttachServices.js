@@ -86,3 +86,32 @@ export const postVideoAttachForBlob = async (attachmentData) => {
     // return false;
   }
 };
+
+
+export const deleteVideoAttachmentById = async (attachmentId) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+
+    const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${attachmentId}`;
+
+  try {
+    const response = await fetch(url, {
+      method: APIMETHODS.DELETE,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      console.error("Failed to delete attachment:", response.status, response.statusText);
+      return false;
+    }
+
+    const responseData = await response.json();
+    return responseData.success;
+  } catch (error) {
+    console.error("Error deleting attachment:", error);
+    return false;
+  }
+}

@@ -314,7 +314,7 @@ const DynamicHeader = ({
 
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return; // keep image flow as-is if needed
-   let res = null;
+   setcameraLoading(true);
   try {
     const originalUri = video.path;
 
@@ -344,7 +344,6 @@ const handleMediaCaptured = async (video, type) => {
     const responseData = await postVideoAttachByUrl(fileName);
 
     const { upload_url, blob_url, filename } = responseData;
-
 
     const finalBlobUrl = await uploadVideoToAzureBlob({
       videoUri: uploadUri,
@@ -385,19 +384,30 @@ const handleMediaCaptured = async (video, type) => {
           attachmentRecord.file_name,
           attachmentRecord.thumbnail_content,
         );
-      }
-      let sasUrl = null;
-
-      try {
-        sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url);
-      } catch (e) {
-      }
-
-      await insertAttachment(
+        setvideoModalVisible(false);
+        setcameraLoading(false);
+        setVideoSwitch(false);
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: localfileattachmentscompressed,
+          original_file_path: attachmentRecord?.path_url,
+          id: attachmentRecord?.attachment_id,
+        });
+       await insertAttachment(
         attachmentRecord,
-        attachmentRecord?.path_url,
-        sasUrl
+        localfileattachmentscompressed,
+        attachmentRecord?.path_url
       );
+      }
+      // let sasUrl = null;
+
+      // try {
+      //   sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url);
+      // } catch (e) {
+      //   console.warn(e, 'Failed to get SAS URL....');
+      // }
+
+
         
     }
 
@@ -421,8 +431,7 @@ const handleMediaCaptured = async (video, type) => {
 
 async function uploadVideoToAzureBlob({
   videoUri,
-  sasBlobUrl,          // full upload_url like https://.../blobname?sv=...&sp=cw...
-
+  sasBlobUrl,
 }) {
   let filePath = videoUri.replace('file://', '');
   const MAX_RETRIES = 3;
@@ -450,7 +459,6 @@ async function uploadVideoToAzureBlob({
     if (retry < MAX_RETRIES) {
       const delay = 1000 * Math.pow(2, retry);
       await new Promise(r => setTimeout(r, delay));
-      return uploadOne(idx, retry + 1);
     }
     throw err;
   }
@@ -940,6 +948,7 @@ const closeSyncErrorModal = () => {
         stopRecording={stopRecording}
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
+        isSaving={cameraLoading}
       />)}
        {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}

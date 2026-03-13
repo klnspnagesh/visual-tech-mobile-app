@@ -418,29 +418,30 @@ export const getWorkOrderAttachments = async work_order_id => {
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-                const content_type_compressed = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).path_url,
-                );
+                const attachment = results.rows.item(i);
 
+                const content_type_compressed = await ReadFilesFromLocalStorage(
+                  attachment.path_url,
+                );
                 // const content_type_original = await ReadFilesFromLocalStorage(
-                //   results.rows.item(i).original_path_url,
+                //   attachment.original_path_url,
                 // );
 
-                if (results.rows.item(i).path_url !== null) {
+                if (attachment.path_url !== null) {
                   attachmentArray.push({
-                    file_path: results.rows.item(i).path_url,
-                    original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).file_name,
-                    file_type: results.rows.item(i).file_type,
-                    attachment_id: results.rows.item(i).id,
-                    reference_type: results.rows.item(i).reference_type,
-                    reference_id: results.rows.item(i).reference_id,
-                    created_date:results.rows.item(i).created_date,
+                    file_path: attachment.path_url,
+                    original_file_path: attachment.original_path_url,
+                    attachment_name: attachment.file_name,
+                    file_type: attachment.file_type,
+                    attachment_id: attachment.id,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
+                    created_date:attachment.created_date,
                     thumbnail: `data:${
-                      results.rows.item(i).file_type
+                      attachment.file_type
                     };base64,${content_type_compressed}`,
                     // thumbnail_original: `data:${
-                    //   results.rows.item(i).file_type
+                    //   attachment.file_type
                     // };base64,${content_type_original}`,
                   });
                 }

@@ -33,6 +33,7 @@ import Animated, {
 
 import Colors from "../../../../utils/Colors";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { getAttachmentSasUrlByPathUrl } from "../../../../services/AttachServices";
 
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
@@ -61,6 +62,8 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const [isDragging, setIsDragging] = useState(false);
   const [dragTime, setDragTime] = useState(0);
   const [seekBarWidth, setSeekBarWidth] = useState(1);
+  const [source, setSource] = useState(null);
+
 
   const TOTAL_BARS = 24;
 
@@ -197,35 +200,61 @@ const videoHeight = fullscreen
       return next;
     });
 
-  const source = useMemo(() => {
-    if (!activeObject?.original_file_path) return null;
-
-    let uri = activeObject.original_file_path.trim();
-
-    if (Platform.OS === "android") {
-      uri = uri.replace(/^file:\/+/, "file://");
-      uri = uri.replace(/^content:\/+/, "content://");
-      if (uri.startsWith("/") && !uri.startsWith("file://"))
-        uri = `file://${uri}`;
-    }
-
-    if (
-      Platform.OS === "ios" &&
-      uri.startsWith("/") &&
-      !uri.startsWith("file://")
-    )
-      uri = `file://${uri}`;
-
-    return { uri };
-  }, [activeObject]);
-
   useEffect(() => {
-    if (source?.uri) {
-      setHasError(false);
-      setIsLoading(true);
-      setPaused(true);
-    }
-  }, [source]);
+    let mounted = true;
+
+    const prepareSource = async () => {
+      try {
+        let uri;
+
+        if (!activeObject?.sas_Url) {
+          const sasUrl = await getAttachmentSasUrlByPathUrl(
+            activeObject?.original_file_path
+          );
+
+          if (!sasUrl) {
+            setHasError(true);
+            setIsLoading(false);
+            return;
+          }
+
+          uri = sasUrl.trim();
+        } else {
+          uri = activeObject.sas_Url.trim();
+        }
+
+        if (Platform.OS === "android") {
+          uri = uri.replace(/^file:\/+/, "file://");
+          uri = uri.replace(/^content:\/+/, "content://");
+
+          if (uri.startsWith("/") && !uri.startsWith("file://")) {
+            uri = `file://${uri}`;
+          }
+        }
+
+        if (
+          Platform.OS === "ios" &&
+          uri.startsWith("/") &&
+          !uri.startsWith("file://")
+        ) {
+          uri = `file://${uri}`;
+        }
+
+        if (mounted) {
+          setSource({ uri });
+        }
+      } catch (e) {
+        setHasError(true);
+        setIsLoading(false);
+      }
+    };
+
+    prepareSource();
+
+    return () => {
+      mounted = false;
+    };
+  }, [activeObject]);
 
   const retryVideo = useCallback(() => {
     setHasError(false);

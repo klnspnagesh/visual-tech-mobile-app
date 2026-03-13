@@ -23,7 +23,8 @@ import {
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import { getImageUri } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { deleteVideoAttachmentById } from '../../../../services/AttachServices';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -37,36 +38,52 @@ const AttachmentDeleteModal = ({
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
   const orientation = HandleModeChange();
-  const {setworkflows} = useTabData();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {
     try {
-      setAttachDeleteProgress(true);
+      console.log(attachmentItem, 'attachmentItem in attachmentsDelete');
+
       let attachId = attachmentItem?.id
         ? attachmentItem?.id
         : attachmentItem?.attachment_id;
       const attachName = attachmentItem?.attachment_name
         ? attachmentItem?.attachment_name
         : attachmentItem?.filename;
-      const response = await getAttachmentId(
-        attachmentItem?.reference_type,
-        attachmentItem?.reference_id,
-        attachName,
-      );
-      const uuidNo = await generateUuidGlobal();
-      await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
+
+      setAttachDeleteProgress(true);
+
+      if (isVideo(attachmentItem?.file_type)) {
+        const vidResp = await deleteVideoAttachmentById(attachId);
+        console.log('This is a video attachment', vidResp);
+        vidResp && await DeleteAttachmentFromDb(
+          attachId,
+          attachmentItem?.reference_type,
+          attachmentItem?.reference_id,
+          attachName,
+        );
+      } else {
+        const response = await getAttachmentId(
+          attachmentItem?.reference_type,
+          attachmentItem?.reference_id,
+          attachName,
+        );
+
+
+        const uuidNo = await generateUuidGlobal();
+        await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
+
+        await DeleteAttachmentFromDb(
+          response?.id,
+          attachmentItem?.reference_type,
+          attachmentItem?.reference_id,
+          attachName,
+        );
+        await DeleteAttachmentsRecordInTransactionList(response?.id);
+      }
       if (specificStepItem === null || specificStepItem === undefined) {
         await deleteAttachment(attachName);
-        }
-        await DeleteAttachmentFromDb(
-        response?.id,
-        attachmentItem?.reference_type,
-        attachmentItem?.reference_id,
-        attachName,
-      );
-      await DeleteAttachmentsRecordInTransactionList(response?.id);
-
+      }
       TotalAttachmentsFilter(attachName);
       setAttachDeleteProgress(false);
     } catch (error) {
