@@ -1420,6 +1420,9 @@ export const numericUnitShortcuts = {
   'rupees': '₹',
   'items': 'pcs',
   'units': 'U',
+  'month/day/year': 'MM/DD/YYYY',
+  'day/month/year': 'DD/MM/YYYY',
+  'month/year': 'MM/YYYY',
 };
  
 export const partsCostMethod = ["4", "7"] 

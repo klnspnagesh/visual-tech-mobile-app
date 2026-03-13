@@ -2924,7 +2924,7 @@ const personIcon = () => {
                     )}
                     value={CityTypeObj?.city_name || workOrderData?.city}
                     placeholder={
-                      createworkorderUI_keys.City
+                      'Search for cities to display'
                     }
                     getModelOnSearch={getLocationOnSearch}
                     isApiSearch={true}
@@ -2973,7 +2973,7 @@ const personIcon = () => {
                     )}
                     value={StateTypeObj?.state_name || workOrderData?.state}
                     placeholder={
-                      createworkorderUI_keys.State
+                      'Search for states to display'
                     }
                     getModelOnSearch={getLocationOnSearch}
                     isApiSearch={true}
@@ -3021,7 +3021,7 @@ const personIcon = () => {
                     )}
                     value={CityTypeObj?.zip_code || workOrderData?.zip_code}
                     placeholder={
-                      createworkorderUI_keys.Zip
+                      'Search for zip to display'
                     }
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
@@ -3156,7 +3156,7 @@ const personIcon = () => {
                       WorkOrderTypeObj?.['work_order_type_code']
                     }
                     placeholder={
-                      createworkorderUI_keys.Select_WoType
+                      'Search for work order types to display'
                     }
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
@@ -3217,7 +3217,7 @@ const personIcon = () => {
                       ]
                     }
                     placeholder={
-                      createworkorderUI_keys.Select_WoStatus
+                      'Search for work order status to display'
                     }
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
@@ -3278,7 +3278,7 @@ const personIcon = () => {
                       ]
                     }
                     placeholder={
-                      createworkorderUI_keys.Select_WoCallType
+                      'Search for call types to display'
                     }
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
@@ -3356,7 +3356,7 @@ const personIcon = () => {
                       //   'request_code'
                       //   ]
                       // }
-                      placeholder={createworkorderUI_keys.Reason}
+                      placeholder={'Search for reasons to display'}
                       activeDropdownId={activeDropdownId}
                       setActiveDropdownId={setActiveDropdownId}
                       openAbove={

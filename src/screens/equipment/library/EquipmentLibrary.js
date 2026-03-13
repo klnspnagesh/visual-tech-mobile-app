@@ -9,6 +9,7 @@ import {
   Pressable,
   ActivityIndicator,
   FlatList,
+  Linking,
 } from 'react-native';
 import {
   Collapse,
@@ -29,6 +30,7 @@ import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/Attac
 import { ReadFilesFromLocalStorage, storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
+  getEqptManualsBase64,
   getViewEqptManualsAsync,
 } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
@@ -86,14 +88,19 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const openManuals = async (manual) => {
     try {
-      const manualBase64 = manual?.manual_link;
+      let manualBase64;
       const safeFileName = manual?.manual_name
         ?.replace(/[\/\\?%*:|"<>]/g, '-')
         ?.replace(/\s+/g, '_');
-      const finalFileName = safeFileName?.endsWith('.pdf')
-        ? safeFileName
-        : `${safeFileName}.pdf`;
-      if (manualBase64) {
+        if (manual?.manual_link) {
+        const finalFileName = safeFileName?.endsWith('.pdf')
+          ? safeFileName
+          : `${safeFileName}.pdf`;
+          manualBase64 = await getEqptManualsBase64(
+            manual?.manufacturer_code,
+            manual?.model_code,
+            manual?.manual_link
+          );
         const localFilePath = await storeLocalDeviceAttachments(
           finalFileName,
           manualBase64,
@@ -108,7 +115,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           },
         });
       } else {
-        Alert.alert('Error', 'No manual link found.');
+        Linking.openURL(manual?.manual_url)
       }
     } catch (error) {
       Alert.alert('Error', 'Failed to fetch manual.');
@@ -255,7 +262,7 @@ React.useEffect(() => {
 
   const loadMoreManuals = async () => {
     setManualsLoading(true);
-    const pageNo = Math.round(equipmentManuals?.manuals?.length / 5);
+    const pageNo = Math.round(equipmentManuals?.manuals?.length / 10);
     let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateManufacturer ? alternateManufacturer : manufacturecode, pageNo + 1);
     if(eqptManuals?.success){
       setEquipmentManuals({
@@ -284,9 +291,10 @@ React.useEffect(() => {
         manuals: eqptManuals?.manuals,
         total_count: eqptManuals?.total_count
       })
-    }else{
-      await loadAiManuals();
     }
+    // else{
+    //   await loadAiManuals();
+    // }
     setManualsLoading(false);
   };
 
@@ -300,8 +308,8 @@ React.useEffect(() => {
       if (aiManualsResponse?.success) {
         setEquipmentManuals({
         equipment_id: route?.params?.equipmentId,
-        database_type: aiManualsResponse?.data?.database || aiManualsResponse?.data?.source || '',
-        manuals: aiManualsResponse?.data?.manuals,
+        database_type: aiManualsResponse?.database || aiManualsResponse?.source || '',
+        manuals: aiManualsResponse?.manuals,
         total_count: aiManualsResponse?.total_count
       })
       }
@@ -481,17 +489,31 @@ const renderAttachmentItem = useCallback(
 
           <Collapse isExpanded={ManualsExpanded}>
             <CollapseHeader>
-              <Pressable
-                onPress={() => funExpand(LibraryCategories.MANUALS)}>
-                <View style={EquipmentLibraryStyles.mainIconTxt}>
+              
+              <View style={[EquipmentLibraryStyles.mainIconTxt,
+                {justifyContent: 'space-between'}
+              ]}>
+                <View>
+                <Pressable
+                  onPress={() => funExpand(LibraryCategories.MANUALS)}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
                     <AnchorIcon width={25} height={25} />
                     <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
                       {Strings.MANUALS}
                     </Text>
                   </View>
+                </Pressable>
                 </View>
-              </Pressable>
+                <View>
+                  <Pressable
+                  onPress={loadAiManuals}
+                  style={[styles.retryButton,{opacity: manualsLoading ? 0.5 : 1}]}
+                  disabled={manualsLoading}
+                  >
+                  <Text style={styles.retryButtonText(fontSize)}>AI Manuals</Text>
+                  </Pressable>
+                </View>
+                </View>
             </CollapseHeader>
 
             <CollapseBody>
@@ -544,19 +566,12 @@ const renderAttachmentItem = useCallback(
                   {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && (
                     <View style={styles.retryContainer}>
                       <Text style={styles.retryText(fontSize)}>
-                        Failed to load manuals. You can retry to get AI manuals.
+                        Failed to load manuals. You can get them from AI manuals.
                       </Text>
-                      <Pressable
-                        onPress={loadAiManuals}
-                        style={styles.retryButton}>
-                        <Text style={styles.retryButtonText(fontSize)}>
-                          Retry
-                        </Text>
-                      </Pressable>
                     </View>
                   )}
                   {/*load more button*/}
-                  {!manualsLoading && equipmentManuals?.manuals?.length > 0 && equipmentManuals?.manuals?.length < equipmentManuals?.total_count && (
+                  {/* {!manualsLoading && equipmentManuals?.manuals?.length > 0 && equipmentManuals?.manuals?.length < equipmentManuals?.total_count && (
                     <View style={styles.retryContainer}>
                       <Pressable
                         onPress={loadMoreManuals}
@@ -566,7 +581,7 @@ const renderAttachmentItem = useCallback(
                         </Text>
                       </Pressable>
                     </View>
-                  )}
+                  )} */}
                 </View>
               )}
             </CollapseBody>

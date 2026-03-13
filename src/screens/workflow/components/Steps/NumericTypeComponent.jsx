@@ -364,7 +364,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       stringify = `${allDays}`;
     }
 
-    item.content_note = stringify;
+    // item.content_note = stringify;
     addinputFunction(item, stringify, '');
   };
 
@@ -745,7 +745,7 @@ const onKeyboardClose = () => {
                                 ) : (
                                   <Text
                                     style={[styles.selectStartDataTxt, styles.selectStartDataTxtColor]}>
-                                    Input Date ({item?.numeric_unit})
+                                    Input Date ({numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit})
                                   </Text>
                                 )}
                               </View>
@@ -821,7 +821,7 @@ const onKeyboardClose = () => {
                                 style={[styles.weekDayTxt(item?.content_note), styles.letterSpacing0_5]}>
                                 {item?.content_note
                                   ? item?.content_note
-                                  : `Input Date (${item?.numeric_unit})`}
+                                  : `Input Date (${numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit})`}
                               </Text>
                             </View>
                           </Pressable>

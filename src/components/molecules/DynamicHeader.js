@@ -447,19 +447,19 @@ const DynamicHeader = ({
       created_date: '',
       modified_date: '',
     };
-    const tempInpObj = {...inpObj, local_id: Date.now().toString()};
-        EventRegister.emit('EventListener for Library add', tempInpObj);
+    const tempInpObj = { ...inpObj, local_id: Date.now().toString() };
+    EventRegister.emit('EventListener for Library add', tempInpObj);
 
     const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-    if(res.success){
-    const serverImgObj = res?.data?.attachment?.attachResponses;
-           const serverObj = { 
-            ...inpObj, 
-            id: serverImgObj?.attachment_id,
-            local_id: tempInpObj.local_id,  // replace UUID id with real server attachment_id
-          };
-    EventRegister.emit('EventListener for Library add', serverObj);
-    }         
+    if (res.success) {
+      const serverImgObj = res?.data?.attachment?.attachResponses;
+      const serverObj = {
+        ...inpObj,
+        id: serverImgObj?.attachment_id,
+        local_id: tempInpObj.local_id,  // replace UUID id with real server attachment_id
+      };
+      EventRegister.emit('EventListener for Library add', serverObj);
+    }
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
     // handleWorkFlowHeaderModal();
