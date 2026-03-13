@@ -2,6 +2,7 @@ import React, {
   memo,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState
 } from "react";
@@ -19,6 +20,7 @@ import {
 
 import PagerView from "react-native-pager-view";
 import RNFS from "react-native-fs";
+import FileViewer from 'react-native-file-viewer';
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
@@ -27,13 +29,15 @@ import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
 import { FontsFamily } from "../../../../utils/Values";
 import { HandleModeChange } from "../../../../utils/OrientationChange";
-import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
+import { PDF, PDFCOMVIEW, PICK_MEDIA, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
 import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
 
 import {
+  getFileCategory,
   isAudio,
   isImage,
-  isPdf
+  isPdf,
+  isVideo,
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
 
 import VideoComponent from "./VideoComponent";
@@ -46,6 +50,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
+import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -68,6 +73,11 @@ export const WoListImageScreen = memo((props) => {
   const orientation = HandleModeChange();
   const isLandscape = orientation === Varaitions.LANDSCAPE;
 
+  const [attachments, setAttachments] = useState(workOrderAttachments);
+  const [currentIndex, setCurrentIndex] = useState(Index);
+
+  const activeAttachment = attachments[currentIndex]; // ⭐ FIX APPLIED
+
   const [userName, setUserName] = useState("");
   const [referenceTypeName, setReferenceTypeName] = useState("");
   const [referenceTypeObj, setReferenceTypeObj] = useState({});
@@ -82,8 +92,6 @@ export const WoListImageScreen = memo((props) => {
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
 
-const [attachments, setAttachments] = useState(workOrderAttachments || []);
-  const [currentIndex, setCurrentIndex] = useState(Index);
 const [deleteModal, setDeleteModal] = useState(false);
 const [attachmentItem, setAttachmentItem] = useState(null);
 
@@ -101,7 +109,24 @@ const AttachmentCloseModal = useCallback(() => {
   //   setCurrentIndex(Index);
   // }, [Index]);
 
-  /* Handle rotation debounce */
+  // ⭐ FIX #1 — React to new attachments using param change
+  useEffect(() => {
+    const newList = props.route.params.workOrderAttachments;
+
+    if (Array.isArray(newList)) {
+      setAttachments([...newList]); // force new reference
+
+      if (currentIndex >= newList.length) {
+        const newIndex = newList.length - 1;
+        setCurrentIndex(newIndex);
+
+        setTimeout(() => {
+          pagerRef.current?.setPageWithoutAnimation?.(newIndex);
+        }, 50);
+      }
+    }
+  }, [props.route.params.workOrderAttachments]); // ⭐ FIX APPLIED
+
   useEffect(() => {
     isUnmountingRef.current = false;
 
@@ -160,10 +185,10 @@ const AttachmentCloseModal = useCallback(() => {
 
   /* DB fetch based on reference_type */
   const fetchReferenceData = useCallback(() => {
-    if (!activeObject) return;
+    if (!activeAttachment) return;
 
-    const type = referenceTypeLabels[activeObject?.reference_type];
-    const id = Number(activeObject?.reference_id);
+    const type = referenceTypeLabels[activeAttachment?.reference_type];
+    const id = Number(activeAttachment?.reference_id);
 
     if (!type || !id) return;
 
@@ -200,11 +225,10 @@ const AttachmentCloseModal = useCallback(() => {
         () => true
       )
     );
-  }, [activeObject]);
+  }, [activeAttachment]);
 
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
-  /* Auto-hide footer in landscape */
   useEffect(() => {
     if (isRotating) return;
 
@@ -220,14 +244,12 @@ const AttachmentCloseModal = useCallback(() => {
     return () => clearTimeout(landscapeTimerRef.current);
   }, [isLandscape, isRotating]);
 
-  /* Toast utility */
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 2200);
   }, []);
 
-  /* Safe URI builder */
   const getValidUri = (path) => {
     if (!path) return null;
 
@@ -238,7 +260,6 @@ const AttachmentCloseModal = useCallback(() => {
     return "file://" + cleaned;
   };
 
-  /* Download handler */
   const attachmentDownload = useCallback(async () => {
     try {
       const path = activeObject?.original_file_path || activeObject?.
@@ -251,7 +272,7 @@ const AttachmentCloseModal = useCallback(() => {
 
       const ext = uri.split(".").pop();
       const name =
-        activeObject.attachment_name || `file_${Date.now()}.${ext}`;
+        activeAttachment.attachment_name || `file_${Date.now()}.${ext}`;
 
       const basePath =
         Platform.OS === "android"
@@ -277,7 +298,7 @@ const AttachmentCloseModal = useCallback(() => {
     } catch (err) {
       showToast(err?.message || "Error saving file");
     }
-  }, [activeObject]);
+  }, [activeAttachment]);
 
   const openPdf = (item) => {
     SubNavigation({
@@ -292,21 +313,144 @@ const AttachmentCloseModal = useCallback(() => {
     });
   }
 
+  const OpenFiles = (item) => {
+    try {
+      FileViewer.open(item?.original_file_path).catch(() => { });
+    } catch (err) {
+
+    }
+  }
+
   const shouldPagerScroll = !isRotating;
 
-  /* Footer Component */
-  const Footer = (
-    <FooterSection
-      activeObject={activeObject}
-      userName={userName}
-      formatedDate={(d) => d}
-      referenceTypeName={referenceTypeName}
-      referenceTypeObj={referenceTypeObj}
-      navigation={navigation}
-      onClose={ImageModal}
-      screenName={screenName}
-    />
+
+
+
+
+const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation }) => {
+  console.log(item,'askdnaksjdhaksj')
+  const uri = getValidUri(item?.original_file_path || item?.original_path_url);
+  const isImg = isImage(item.file_type);
+  const ispdf = isPdf(item.file_type);
+  const fileType = getFileCategory(item.file_type);
+
+  if (!uri) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text style={{ color: "red" }}>Invalid Image path</Text>
+      </View>
+    );
+  }
+  const isActive = currentIndex === index;
+  return (
+    <View style={{ flex: 1 }}>
+      {isImg ? (
+        <Pressable
+          onPress={() => {
+            if (!isRotating)
+              navigation.navigate("FullScreenWithZoom", { uri });
+          }}
+          style={styles.zoomableContainer}
+        >
+          <Image
+            source={{ uri }}
+            style={styles.fullImage}
+            resizeMode="contain"
+          />
+        </Pressable>
+      ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf  ? (
+          <Pressable
+            onPress={() => OpenFiles(item)}
+            style={styles.zoomableContainer}
+          >
+            <Image
+              source={fileTypeMapping[fileType] || fileTypeMapping.default}
+              // style={styles.fullImage}
+              style={{height:'40%',width:'40%'}}
+              resizeMode="contain"
+            />
+
+            <View style={styles.centerText}>
+              <Text style={styles.tapText}>
+                Tap to open file
+              </Text>
+            </View>
+          </Pressable>
+        ) : isPdf(item?.file_type) ? (
+          <Pressable
+            onPress={() => openPdf(item)}
+            style={styles.zoomableContainer}
+          >
+            <Image
+              source={require('../../../../assets/Images/pdfimg.jpg')}
+              resizeMode="contain"
+            />
+              <View style={styles.centerText}>
+              <Text style={styles.tapText}>
+                Tap to open file
+              </Text>
+            </View>
+          </Pressable>
+        ) :  (
+      isActive ? (
+  <VideoComponent
+    activeObject={item}
+    freezeFrame={false}
+    isActive={true}
+  />
+) : (
+  <VideoComponent
+    activeObject={item}
+    freezeFrame={true}
+    isActive={false}
+  />
+))}
+    </View>
   );
+});
+
+
+
+const MemoizedPagerView = useMemo(() => {
+  if (!attachments?.length) return null;
+
+  return attachments.map((item, index) => (
+    <AttachmentPage
+      key={item.id || index}
+      item={item}
+      index={index}
+      currentIndex={currentIndex}
+      isRotating={isRotating}
+      navigation={navigation}
+    />
+  ));
+}, [attachments, currentIndex, isRotating]);
+
+
+  const onPageSelected = useCallback(
+  (e) => {
+    if (isRotating) return;
+    const pos = e.nativeEvent.position;
+    if (pos !== currentIndex) {
+      setCurrentIndex(pos);
+      handleImageIndex(pos); // correct update
+    }
+  },
+  [isRotating, currentIndex, handleImageIndex]
+);
+
+const Footer = useMemo(() => (
+  <FooterSection
+    activeObject={activeAttachment}
+    userName={userName}
+    formatedDate={(d) => d}
+    referenceTypeName={referenceTypeName}
+    referenceTypeObj={referenceTypeObj}
+    navigation={navigation}
+    onClose={() => navigation.goBack()}
+    screenName={screenName}
+  />
+), [activeAttachment, referenceTypeName, referenceTypeObj]);
 
   const handleDeleteAttachment = useCallback((name) => {
 
@@ -347,7 +491,6 @@ const AttachmentCloseModal = useCallback(() => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.white }}>
       <GestureHandlerRootView style={styles.pageContainer(isLandscape)}>
-        {/* HEADER */}
         <RenderModalHeaderFooter
           onBack={ImageModal}
           onClose={ImageModal}
@@ -357,7 +500,6 @@ const AttachmentCloseModal = useCallback(() => {
           screenName={screenName}
         />
 
-        {/* INDEX */}
         {!isLandscape && (
           <View style={styles.indexWrapper}>
             <Text style={styles.indexText}>
@@ -366,18 +508,15 @@ const AttachmentCloseModal = useCallback(() => {
           </View>
         )}
 
-        {/* PAGER */}
         <PagerView
           ref={pagerRef}
           style={{ flex: 1 }}
           initialPage={currentIndex}
           scrollEnabled={shouldPagerScroll}
-         onPageSelected={(e) => {
-  if (isRotating) return;
-  setCurrentIndex(e.nativeEvent.position);
-}}
+          onPageSelected={onPageSelected}
         >
-          {attachments?.map((item, i) => {
+          {MemoizedPagerView}
+          {/* {workOrderAttachments?.map((item, i) => {
             //  const uri = getValidUri(item?.original_file_path);
             const uri = getValidUri(item?.original_file_path || item?.
               original_path_url
@@ -426,10 +565,9 @@ const AttachmentCloseModal = useCallback(() => {
                 )}
               </View>
             );
-          })}
+          })} */}
         </PagerView>
 
-        {/* FOOTER */}
         {!isLandscape && Footer}
 
         {isLandscape && !isRotating && showLandscapeUI && (
@@ -492,7 +630,32 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10
-  }
+  },
+  centerText: {
+  position: "absolute",
+  top: 0,
+  bottom: 0,
+  left: 0,
+  right: 0,
+  justifyContent: "center",
+  alignItems: "center",
+},
+tapText: {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: [
+    { translateX: -70 },
+    { translateY: -10 },
+  ],
+  color: "#fff",
+  fontSize: 16,
+  fontWeight: "600",
+  backgroundColor: "rgba(0,0,0,0.5)",
+  paddingHorizontal: 10,
+  paddingVertical: 5,
+  borderRadius: 6,
+},
 });
 
 export default WoListImageScreen;

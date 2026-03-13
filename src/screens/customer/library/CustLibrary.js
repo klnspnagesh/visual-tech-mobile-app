@@ -1,12 +1,12 @@
-import React, {useEffect, useState}from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Image,
-  useWindowDimensions,
   Pressable,
-  Alert
+  FlatList,
+  StyleSheet
 } from 'react-native';
 import {
   Collapse,
@@ -15,13 +15,11 @@ import {
 } from 'accordion-collapse-react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
-import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
-import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
+import { IconSizes, increaseIconSize, LibraryCategories } from '../../../utils/Values';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {APPLICATIONSLASH, notesTagsTypes, PDF, PDFCOMVIEW, SIGNATURE} from '../../../utils/constants';
+import {APPLICATIONSLASH, notesTagsTypes, PDF, PDFCOMVIEW, SIGNATURE, PICK_MEDIA} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { useFontSize } from '../../../components/FontSizeContext';
-import PdfIcon from '../../../assets/Images/pdfimg.jpg';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
@@ -31,8 +29,9 @@ import Loader from '../../../utils/Loader';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import FileOutlineIcon from '../../../assets/Images/File.svg';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 
 const CustLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -44,18 +43,13 @@ const CustLibrary = ({ route, navigation }) => {
   const [dExpanded, setdExpanded] = useState(true);
 
   const [loading, setLoading] = useState(true);
-  const [ImageModalVisible, setImageModalVisible] = useState(false);
   const [WoImage, SetWoImage] = useState('');
   const [imageindex, setImageindex] = useState(0);
   const [galleryAttachments, setGalleryAttachments] = useState([]);
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
+  const [isItLongPress, setisItLongPress] = useState(false);
 
-  const windowWidth = useWindowDimensions().width;
-
-  const imageSizeWithPadding = 40 + 6;
-
-  const attachmentsPerRow = Math.floor(windowWidth* 90/100 / imageSizeWithPadding) || 1;
 
   const funExpand = item => {
     switch (item) {
@@ -70,27 +64,25 @@ const CustLibrary = ({ route, navigation }) => {
     }
   };
 
+  const showCustomerLibraryHandle = React.useCallback(
+    async newStatus => {
+      setGalleryExpanded(newStatus);
+      setdExpanded(newStatus);
+    },
+    [GalleryExpanded, dExpanded],
+  );
 
-
-    const showCustomerLibraryHandle = React.useCallback(
-      async newStatus => {
-        setGalleryExpanded(newStatus);
-        setdExpanded(newStatus);
+  useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'EXPANDED_LIBRARY',
+      newStatus => {
+        showCustomerLibraryHandle(newStatus);
       },
-      [GalleryExpanded, dExpanded],
     );
-  
-    useEffect(() => {
-      const showInst = EventRegister.addEventListener(
-        'EXPANDED_LIBRARY',
-        newStatus => {
-          showCustomerLibraryHandle(newStatus);
-        },
-      );
-      return () => {
-        EventRegister.removeEventListener(showInst);
-      };
-    }, [showCustomerLibraryHandle]);
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, [showCustomerLibraryHandle]);
 
   const showPdfFun = async dataObj => {
     try {
@@ -194,7 +186,7 @@ tx.executeSql(
   }, []);
 
   useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
 
@@ -222,43 +214,50 @@ tx.executeSql(
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
-  // Chunk array dynamically based on attachmentsPerRow
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-    return chunkedArr;
-  }
 
   const NavigateToImage = (attachment, fullIndex) => {
+
     if (isPdf(attachment.file_type)) {
-      setImageModalVisible(false);
       showPdfFun(attachment);
-    } else if (isText(attachment.file_type) || isDoc(attachment?.file_type)) {
-      FileViewer.open(attachment?.original_file_path)
-        .then(() => { })
-        .catch(error => { });
-    } else {
-      navigation.navigate("WoListImageScreen", {
-        activeObject: attachment,
-        workOrderAttachments: galleryAttachments,
-        Index: fullIndex,                         // calculated index
-        handleImageIndex: handleImageIndex,
-        // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        // AttachmentCloseModal: AttachmentCloseModal,
-        // deleteModal: deleteModal,
-        // attachmentItem: attachmentItem,
-        deleteAttachment: removeAttachment,
-        TotalAttachmentsFilter: name =>
-          removeAttachment(name, { updateIndex: false }),
-        screenName: "WorkOrderList",
-          specificStepItem:attachmentItem.reference_id
-      });
+      return;
     }
+
+    if (isText(attachment.file_type) || isDoc(attachment.file_type)) {
+      FileViewer.open(attachment.original_file_path).catch(() => { });
+      return;
+    }
+
+    // 🔥 FIX: Only media files for swipe screen
+    const mediaOnly = galleryAttachments.filter(att => {
+      const t = att?.file_type?.toLowerCase();
+      return (
+        t.includes("image/") ||
+        t.includes("video/") ||
+        t.includes("audio/") ||
+        t.includes("signature")
+      );
+    });
+
+    // find index inside mediaOnly array
+    const mediaIndex = mediaOnly.findIndex(
+      x => x.attachment_name === attachment.attachment_name
+    );
+
+    navigation.navigate("WoListImageScreen", {
+      activeObject: attachment,
+      workOrderAttachments: mediaOnly,
+      Index: mediaIndex >= 0 ? mediaIndex : 0,
+      handleImageIndex,
+      // HandleAttachmentDeleteModal,
+      // AttachmentCloseModal,
+      // deleteModal,
+      // attachmentItem,
+      deleteAttachment: removeAttachment,
+      TotalAttachmentsFilter: name =>
+        removeAttachment(name, { updateIndex: false }),
+      screenName: "WorkOrderList",
+      specificStepItem: attachmentItem.reference_id,
+    });
   };
 
   const handleImageIndex = activeIndex => {
@@ -272,15 +271,24 @@ tx.executeSql(
     SetWoImage(galleryAttachments[indexToUse]);
   };
 
-  const galleryCount = galleryAttachments.filter(
-    attachment => !attachment?.file_type?.startsWith(APPLICATIONSLASH),
-  ).length;
+  // const galleryCount = useMemo(() =>
+  //   galleryAttachments.filter(
+  //     a => !a?.file_type?.startsWith(APPLICATIONSLASH)
+  //   ).length,
+  //   [galleryAttachments]);
 
-  const documentCount = galleryAttachments.filter(attachment =>
-    attachment?.file_type?.startsWith(APPLICATIONSLASH),
-  ).length;
+  // const documentCount = useMemo(() =>
+  //   galleryAttachments.filter(
+  //     a => a?.file_type?.startsWith(APPLICATIONSLASH)
+  //   ).length,
+  //   [galleryAttachments]);
 
-  const HandleAttachmentDeleteModal = item => {
+  // const galleryCount = mediaAttachments?.length
+  // const documentCount = documentAttachments?.length
+
+
+  const HandleAttachmentDeleteModal = (item, value) => {
+    setisItLongPress(value)
     setDeleteModal(true);
     setAttachmentItem(item);
   };
@@ -288,45 +296,130 @@ tx.executeSql(
     setDeleteModal(false);
   };
 
-const removeAttachment = (attachName, { updateIndex = false } = {}) => {
-  if (!attachName) return;
-
-  const normalizedId = attachName.toString();
-
-  const filterAttachments = (attachments) =>
-    (attachments || []).filter(
-      item =>
-        !(
+  const removeAttachment = (attachName, options = {}) => {
+    const { updateIndex } = options;
+    if (!attachName) return;
+    setDeleteModal(false);
+    setTimeout(() => {
+      const normalizedId = attachName.toString();
+      const currentIndex = galleryAttachments.findIndex(
+        item =>
           item?.attachment_name?.toString() === normalizedId ||
           item?.filename?.toString() === normalizedId
-        )
+      );
+
+      const updatedMaster = galleryAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          )
+      );
+
+      setGalleryAttachments(updatedMaster);
+
+      const updatedMedia = updatedMaster.filter(att => {
+        const t = att?.file_type?.toLowerCase();
+        return (
+          t?.includes("image/") ||
+          t?.includes("video/") ||
+          t?.includes("audio/") ||
+          t?.includes("signature")
+        );
+      });
+
+      if (updatedMedia.length === 0) {
+        navigation.goBack();
+        return;
+      }
+
+      const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+      if (!isItLongPress) {
+        setTimeout(() => {
+          navigation.navigate("WoListImageScreen", {
+            activeObject: updatedMedia[newIndex],
+            workOrderAttachments: updatedMedia,
+            Index: newIndex,
+            handleImageIndex,
+            HandleAttachmentDeleteModal,
+            AttachmentCloseModal,
+            deleteModal: false,
+            attachmentItem,
+            deleteAttachment: removeAttachment,
+            TotalAttachmentsFilter: name =>
+              removeAttachment(name, { updateIndex: false }),
+            screenName: "WorkOrderList",
+            specificStepItem: attachmentItem?.reference_id
+          });
+        }, 50);
+      }
+    }, 50);
+  };
+
+  const mediaAttachments = useMemo(() => {
+    return filterAttachmentsByType(galleryAttachments, "media");
+  }, [galleryAttachments]);
+  const documentAttachments = useMemo(() => {
+    return filterAttachmentsByType(galleryAttachments, "document");
+  }, [galleryAttachments]);
+
+
+  const galleryCount = mediaAttachments?.length;
+  const documentCount = documentAttachments?.length;
+
+  const renderDocumentItem = useCallback(
+  ({ item, index }) => {
+    if (!item) return null;
+    const fileType = getFileCategory(item.file_type);
+    if (!fileType) return null;
+    const isPdf = fileType === PICK_MEDIA.PDF;
+       const imageSource = resolveImageSource(item, fileType);
+    // const imageSource = isPdf
+    //   ? fileTypeMapping[fileType]
+    //   : getThumbnailSource(item, fileType);
+
+    return (
+      <View style={Workorderstyles.mediaimageLeft}>
+        <Pressable
+          onPress={() => NavigateToImage(item, index)}
+          onLongPress={() => HandleAttachmentDeleteModal(item, true)}
+          delayLongPress={300}
+        >
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode="cover"
+          />
+        </Pressable>
+      </View>
     );
+  },
+  []
+);
 
-  const currentIndex = galleryAttachments.findIndex(
-    item =>
-      item?.attachment_name?.toString() === normalizedId ||
-      item?.filename?.toString() === normalizedId
-  );
 
-  const updatedGalleryAttachments = filterAttachments(galleryAttachments);
-  // const updatedDocAttachments = filterAttachments(docAttachments);
+  const renderAttachmentItem = ({ item, index }) => {
+    const fileType = getFileCategory(item?.file_type);
+    if (!fileType) return null;
+    const imageSource = resolveImageSource(item, fileType);
+    return (
+      <View style={Workorderstyles.mediaimageLeft}>
+        <Pressable
+          onPress={() => NavigateToImage(item, index)}
+          onLongPress={() => HandleAttachmentDeleteModal(item, true)}
+          delayLongPress={300}
+        >
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode="cover"
+          />
+        </Pressable>
+      </View>
+    );
+  };
 
-  if (updatedGalleryAttachments.length !== galleryAttachments.length) {
-    setGalleryAttachments(updatedGalleryAttachments);
-  }
 
-  // 🔹 Always update index if the deleted item was found
-  if (currentIndex !== -1) {
-    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
-    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
-    handleImageIndex(nextIndex);
-  }
-
-  // 🔹 Close modal if updateIndex is true OR no attachments left
-  if (updateIndex || updatedGalleryAttachments.length === 0) {
-    setTimeout(() => setImageModalVisible(false), 100);
-  }
-};
 
 
   return (
@@ -343,7 +436,6 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
                     <GalleryIcon width={iconSizeValue} height={iconSizeValue} />
-
                     <Text style={CustLibraryStyles.typeText(fontSize)}>
                       {Strings.GALLERY} ({galleryCount})
                     </Text>
@@ -352,86 +444,18 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
               </Pressable>
             </CollapseHeader>
             <CollapseBody>
-              <View style={Workorderstyles.newViewTop}>
-                <View>
-                  <ScrollView>
-                    {chunkArray(galleryAttachments, attachmentsPerRow).map(
-                      (row, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={{
-                            flexDirection: 'row',
-                            marginBottom: 10,
-                            paddingHorizontal: 10,
-                          }}>
-                          {row.map((attachment, colIndex) => (
-                            <Pressable
-                              key={colIndex}
-                              onPress={() =>
-                                NavigateToImage(
-                                  attachment,
-                                  rowIndex * attachmentsPerRow + colIndex,
-                                )
-                              }
-                              onLongPress={() =>
-                                HandleAttachmentDeleteModal(attachment)
-                              }>
-                              {!isPdf(attachment?.file_type) && (
-                                  <View style={{ flex: 1, paddingHorizontal: 3 }}>
-                                    {isImage(attachment?.attachment_type) ? (
-                                      <Image
-                                        source={{
-                                          uri: attachment?.file_path?.includes(
-                                            'storage',
-                                          )
-                                            ? `file://${attachment?.file_path}`
-                                            : attachment?.file_path,
-                                        }}
-                                        style={Workorderstyles.mediaImageStyle(
-                                          iconSize,
-                                        )}
-                                      />
-                                    ) : isVideo(attachment?.attachment_type) ? (
-                                      <Image
-                                        source={require('../../../assets/Images/videoimage.png')}
-                                        style={[
-                                          Workorderstyles.mediaImageStyle(
-                                            iconSize,
-                                          ),
-                                          { transform: [{ rotate: '0deg' }] },
-                                        ]}
-                                      />
-                                    ) : isAudio(attachment?.attachment_type) ? (
-                                      <Image
-                                        source={require('../../../assets/Images/audio.png')}
-                                        style={[
-                                          Workorderstyles.mediaImageStyle(
-                                            iconSize,
-                                          ),
-                                          { transform: [{ rotate: '0deg' }] },
-                                        ]}
-                                      />
-                                    ) :  isText(attachment?.attachment_type)? <Image
-                                                                    source={require('../../../assets/Images/Notes.png')}
-                                                                    style={[
-                                          Workorderstyles.mediaImageStyle(
-                                            iconSize,
-                                          ),
-                                          { transform: [{ rotate: '0deg' }] },
-                                        ]}
-                                                                  />:(
-                                      ''
-                                    )}
-                                  </View>
-                                )}
-                            </Pressable>
-                          ))}
-                        </View>
-                      ),
-                    )}
-                  </ScrollView>
-                </View>
-              </View>
+                <FlatList
+                  contentContainerStyle={styles.containerStyle}
+                  data={mediaAttachments}
+                  renderItem={renderAttachmentItem}
+                  keyExtractor={(item) => item?.attachment_id?.toString() || item?.attachment_name}
+                  removeClippedSubviews
+                  initialNumToRender={8}
+                  maxToRenderPerBatch={8}
+                  windowSize={5}
+                  updateCellsBatchingPeriod={50}
+                />
+
             </CollapseBody>
           </Collapse>
 
@@ -456,35 +480,26 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
-                {galleryAttachments?.length > 0 && (
+                {documentAttachments?.length > 0 && (
                   <View style={Workorderstyles.apiImage}>
-                    {galleryAttachments?.map((docAttachItem, index) => (
-                      <View
-                        style={{ paddingHorizontal: 0.3 }}
-                        key={
-                          docAttachItem?.attachment_name ||
-                          parseInt(docAttachItem?.attachment_id)
-                        }>
-                        {isPdf(docAttachItem?.attachment_type) && (
-                            <Pressable
-                              onPress={() =>
-                                NavigateToImage(docAttachItem, index)
-                              }
-                              onLongPress={() =>
-                                HandleAttachmentDeleteModal(docAttachItem)
-                              }>
-                              <Image
-                                key={
-                                  parseInt(docAttachItem?.attachment_id) ||
-                                  parseInt(docAttachItem?.id)
-                                }
-                                source={PdfIcon}
-                                style={Workorderstyles.mediaImageStyle(iconSize)}
-                              />
-                            </Pressable>
-                          )}
+
+                    {dExpanded && (
+                      <View style={Workorderstyles.imagesView}>
+                        <FlatList
+                          contentContainerStyle={styles.containerStyle}
+                          data={documentAttachments}
+                          keyExtractor={item =>
+                            item?.attachment_id?.toString() || item?.attachment_name
+                          }
+                          renderItem={renderDocumentItem}
+                          removeClippedSubviews
+                          initialNumToRender={8}
+                          maxToRenderPerBatch={8}
+                          windowSize={5}
+                          updateCellsBatchingPeriod={50}
+                        />
                       </View>
-                    ))}
+                    )}
                   </View>
                 )}
               </View>
@@ -496,23 +511,6 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
       ) : (
         <Loader />
       )}
-
-      {ImageModalVisible && <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        workOrderAttachments={galleryAttachments}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
-        specificStepItem={attachmentItem?.reference_id}
-        navigation={navigation}
-      />}
       {deleteModal && <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
@@ -525,3 +523,20 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
 };
 
 export default CustLibrary;
+const styles = StyleSheet.create({
+  containerStyle: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 2,
+    paddingHorizontal:8
+  },
+  pdfwordIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+  }),
+  excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    borderRadius: 2,
+  }),
+});

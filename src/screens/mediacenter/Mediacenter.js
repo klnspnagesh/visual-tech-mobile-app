@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -29,16 +29,15 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import GalleryIcon from '../../assets/Images/GallerySvg.svg';
-import PdfIcon from '../../assets/Images/pdfimg.jpg';
-import NotesIcon from '../../assets/Images/Notes.png';
 import FileIcon from '../../assets/Images/File.svg';
-import { isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDF, PDFCOMVIEW } from '../../utils/constants';
+import { PDF, PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
 import FileViewer from 'react-native-file-viewer';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
+import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 
 
 const usePagination = (items, step = 10) => {
@@ -92,8 +91,7 @@ const Mediacenter = ({ navigation }) => {
         `SELECT * FROM attachment
    WHERE file_type LIKE 'image%'
    OR file_type LIKE 'video%'
-   OR file_type LIKE 'audio%'
-   ORDER BY created_date DESC`,
+   OR file_type LIKE 'audio%'`,
         [],
         (_, results) => {
 
@@ -111,8 +109,7 @@ const Mediacenter = ({ navigation }) => {
       tx.executeSql(
         `SELECT * FROM attachment 
          WHERE file_type LIKE 'application%' 
-           OR file_type LIKE 'text/plain%'
-         ORDER BY created_date DESC`,
+           OR file_type LIKE 'text/plain%'`,
         [],
         (_, results) => {
 
@@ -222,7 +219,6 @@ useFocusEffect(
   };
 
   const NavigateToImage = (it, index, attachments) => {
-
     const activeIndex = attachments.findIndex(
       x => x.path_url === it.path_url
     );
@@ -253,77 +249,78 @@ useFocusEffect(
     }
   };
 
-  const renderGalleryViewItem = useCallback(({ item, index }) => {
-    if (!item) return null;
+ 
 
-   const uri = `file://${item?.original_file_path || item?.path_url}`;
-    let source = null;
 
-    if (isImage(item?.file_type)) {
-      source = { uri };
-    } else if (isVideo(item?.file_type)) {
-      source = require('../../assets/Images/videoimage.png');
-    } else if (isAudio(item?.file_type)) {
-      source = require('../../assets/Images/audio.png');
-    } else {
-      return null;
-    }
+const renderGalleryViewItem = useCallback(
+  ({ item, index }) => {
+    if (!item?.file_type) return null;
 
+    const fileType = getFileCategory(item.file_type);
+    if (!fileType) return null;
+
+
+    const handlePress = () => {
+      NavigateToImage(item, index,galleryAttachments);
+    };
+
+    // const handleLongPress = () => {
+    //   HandleAttachmentDeleteModal(item, true);
+    // };
+
+    const imageSource = resolveImageSource(item, fileType);
     return (
-      <View key={item?.id || index} style={{ padding: 5 }}>
+      <View style={Workorderstyles.mediaimageLeft}>
         <Pressable
-          onPress={() => NavigateToImage(item, index, galleryAttachments)}
+          onPress={handlePress}
+          // onLongPress={handleLongPress}
+          delayLongPress={300}
         >
           <Image
-            source={source}
-            style={Workorderstyles.mediaImageStyle(iconSize)}
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
             resizeMode="cover"
           />
         </Pressable>
       </View>
     );
-  }, [galleryAttachments]);
+  },
+  [ NavigateToImage]
+);
 
 
-  const renderDocumentViewItem = ({ item, index }) => {
-    if (!item?.file_type) return null;
-    if (item.file_type.includes('application/pdf')) {
-      return (
-        <View key={item.id || index} style={{ padding: 5 }}>
-          <Pressable
-            onPress={() => NavigateToImage(item, index,documentView)}
-          // onLongPress={() =>
-          //   HandleAttachmentDeleteModal(data)
-          // }
-          >
-            <Image
-              source={PdfIcon}
-              style={Workorderstyles.mediaImageStyle(iconSize)}
-            />
-          </Pressable>
-        </View>
-      );
-    }
 
-        if (item.file_type.includes('text/plain')) {
-      return (
-        <View key={item.id || index} style={{ padding: 5 }}>
-          <Pressable
-            onPress={() => NavigateToImage(item, index,documentView)}
-          // onLongPress={() =>
-          //   HandleAttachmentDeleteModal(data)
-          // }
-          >
-            <Image
-              source={NotesIcon}
-              style={Workorderstyles.mediaImageStyle(iconSize)}
-            />
-          </Pressable>
-        </View>
-      );
-    }
-    return null;
-  };
+  const renderDocumentViewItem = useCallback(
+  ({ item, index }) => {
+    if (!item) return null;
+    const fileType = getFileCategory(item.file_type);
+    if (!fileType) return null;
+    const isPdf = fileType === PICK_MEDIA.PDF;
+    // const imageSource = isPdf
+    //   ? fileTypeMapping[fileType]
+    //   : getThumbnailSource(item, fileType);
+         const imageSource = resolveImageSource(item, fileType);
+
+    return (
+      <View style={Workorderstyles.mediaimageLeft}>
+        <Pressable
+          onPress={() => NavigateToImage(item, index,documentView)}
+          // onLongPress={() => HandleAttachmentDeleteModal(item, true)}
+          delayLongPress={300}
+        >
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode="cover"
+          />
+        </Pressable>
+      </View>
+    );
+  },
+  []
+);
+
+
 
 
   const renderGalleryItem = () => (
@@ -365,32 +362,42 @@ useFocusEffect(
       )}
     </View>
   );
-  const renderDocumentItem = () => (
-    <View style={{ paddingHorizontal: 10 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {docsPagination.visibleItems.map((item, index) =>
-          renderDocumentViewItem({ item, index })
-        )}
-      </View>
+const renderDocumentItem = () => (
+  <View style={{ paddingHorizontal: 10 }}>
+
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+      
+      {docsPagination.visibleItems.map((item, index) =>
+        renderDocumentViewItem({ item, index })
+      )}
 
       {docsPagination.showToggle && (
         <Pressable
           onPress={docsPagination.toggle}
           style={{
-            justifyContent: 'flex-end',
-            paddingHorizontal: 10,
+            justifyContent: 'center',
+            alignItems: 'center',
             height: Workorderstyles.mediaImageStyle(iconSize).height,
+            paddingHorizontal: 6,
           }}
         >
-          <Text style={{ color: Colors.blue7 }}>
-            {docsPagination.hasMore ? 'Show More' : 'Show Less'}
-          </Text>
+          {docsPagination.hasMore ? (
+            <Text style={styles.ellipsisText}>...</Text>
+          ) : (
+            <Icon
+              name={Strings.UPARROW}
+              size={20}
+              color={Colors.black2}
+              style={Workorderstyles.imgLstIcon}
+            />
+          )}
         </Pressable>
       )}
+
     </View>
 
-  );
-
+  </View>
+);
   const removeItem = useCallback((woId, recentViewId) => {
     setmemoryBoardNote(prev =>
       prev.filter(note =>
@@ -511,4 +518,9 @@ const styles = StyleSheet.create({
     marginTop: 5,
     color: 'black',
   },
+      excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    borderRadius: 2,
+  }),
 });

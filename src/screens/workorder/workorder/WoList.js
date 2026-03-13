@@ -26,7 +26,6 @@ import {
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
-import {WoListImageScreen} from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
 import {
@@ -93,7 +92,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     React.useState(false);
@@ -222,30 +220,6 @@ const HeaderName = () => {
     setIsInMemoryBoard(false);
   };
 
-  const handleImageIndex = activeIndex => {
-    if (workOrderAttachments[activeIndex]?.file_type?.includes('application')) {
-      navigation.navigate("WoListImageScreen", {
-          activeObject: AttachObj || WoImage || attachApi,
-          workOrderAttachments: galleryAttachments,
-          Index: idx,                         // calculated index
-          handleImageIndex: handleImageIndex,
-          HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-          AttachmentCloseModal: AttachmentCloseModal,
-          deleteModal:'',
-          attachmentItem: attachmentItem,
-          deleteAttachment: removeAttachment,
-          TotalAttachmentsFilter: name =>
-            removeAttachment(name, { updateIndex: false }),
-          screenName: "WorkOrderList",
-        });
-      showPdfFun(workOrderAttachments[activeIndex]);
-    } else {
-      setImageindex(activeIndex);
-
-      SetWoImage(workOrderAttachments[activeIndex]);
-      setWorkOrderAttachments(item?.attachments);
-    }
-  };
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -839,26 +813,7 @@ const HeaderName = () => {
         </View>
       </TouchableHighlight>
 
-      {ImageModalVisible && <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        customerNum={CustNo}
-        workOrderAttachments={workOrderAttachments}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        libProps={{
-          sono: item.id,
-          custNo: item?.Customer?.id,
-          customerName: item?.Customer?.name,
-          customerDesc: item?.Customer?.description,
-          jobStatus: item?.status,
-          screen: LIBRARY,
-        }}
-        navigation={navigation}
-      />}
-
+ 
       {CustomerModalVisible && (
         <CustomerModal
           closeCustomerModal={() => setCustomerModalVisible(false)}

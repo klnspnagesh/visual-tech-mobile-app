@@ -24,7 +24,6 @@ import {
 } from '../../../services/AuthService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import { WoListImageScreen } from '../modals/wolistimagemodal/WoListImageScreen';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -34,13 +33,13 @@ import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [attachApi, setAttachApi] = React.useState([]);
@@ -48,6 +47,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [isItLongPress, setisItLongPress] = React.useState(false);
 
   const ignoreFirstEvent = React.useRef(true);   
 
@@ -302,49 +302,60 @@ const showPdfFun = async (attachObj, realIndex) => {
   }
 };
 
-  React.useEffect(() => {
-    if (ImageModalVisible) {
-      ignoreFirstEvent.current = true;   // ⭐ Reset when modal opens
-    }
-  }, [ImageModalVisible]);
 
-  const HandleAttachmentDeleteModal = item => {
+
+  const HandleAttachmentDeleteModal = (item,value) => {
+    setisItLongPress(value)
     setDeleteModal(true);
     setAttachmentItem(item);
   };
 
   const AttachmentCloseModal = () => setDeleteModal(false);
 
-  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
-    if (!attachName) return;
-    const normalizedId = attachName.toString();
-    const currentIndex = wolistImages?.data?.findIndex(
-      item =>
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+  if (!attachName) return;
+  const normalizedId = attachName.toString();
+  const currentIndex = wolistImages?.data?.findIndex(
+    item =>
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId
+  );
+  const filteredAttachments = (wolistImages?.data || []).filter(
+    item =>
+      !(
         item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId,
-    );
-    const filteredAttachments = (wolistImages?.data || []).filter(
-      item =>
-        !(
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId
-        ),
-    );
-    if (currentIndex !== -1) {
-      const isLastAttachment = currentIndex === wolistImages.data.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
-      handleImageIndex(nextIndex);
-    }
+        item?.filename?.toString() === normalizedId
+      )
+  );
 
-    if (updateIndex || filteredAttachments.length === 0) {
-      setTimeout(() => setImageModalVisible(false), 100);
-    }
+  setGalleryAttachments(filteredAttachments);
+  HandleAttachCount(filteredAttachments.length);
+  setwolistImages({ ...wolistImages, data: filteredAttachments });
 
-    setGalleryAttachments(filteredAttachments);
-    HandleAttachCount(filteredAttachments.length);
-    setwolistImages({ ...wolistImages, data: filteredAttachments });
-  };
+  if (filteredAttachments.length === 0) {
+    navigation.goBack();
+    return;
+  }
 
+  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+
+if(!isItLongPress){
+  navigation.navigate("WoListImageScreen", {
+    activeObject: filteredAttachments[newIndex],
+    workOrderAttachments: [...filteredAttachments],
+    Index: newIndex,
+    handleImageIndex,
+    HandleAttachmentDeleteModal,
+    AttachmentCloseModal,
+    deleteAttachment: removeAttachment,
+    deleteModal: false,
+    attachmentItem: {},
+    TotalAttachmentsFilter: name =>
+      removeAttachment(name, { updateIndex: false }),
+    screenName: "WorkOrderList",
+    refreshKey: Date.now() 
+  })};
+};
  const round = v => PixelRatio.roundToNearestPixel(v);
 
 const orientation = HandleModeChange();
@@ -415,22 +426,17 @@ const numRows = Math.ceil(
   (remainingAttachments?.length || 0) / imagesPerRow
 );
 
-  const fileTypeMapping = {
-    [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
-    [PICK_MEDIA.SIGNATURE]: styles.pdfwordIcon,
-    [PICK_MEDIA.ONLYPNG]: styles.pdfwordIcon,
-    [PICK_MEDIA.PDF]: require('../../../assets/Images/pdfimg.jpg'),
-    [PICK_MEDIA.MSWORD]: require('../../../assets/Images/word.png'),
-    [PICK_MEDIA.EXCEL]: require('../../../assets/Images/excel.png'),
-    [PICK_MEDIA.VIDEO]: require('../../../assets/Images/videoimage.png'),
-    [PICK_MEDIA.AUDIO]: require('../../../assets/Images/audio.png'),
-    [PICK_MEDIA.TEXT]: require('../../../assets/Images/Notes.png'),
-  };
+
 
   const renderAttachment = (it, index, globalIndex,rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
- 
+      const imageSource = resolveImageSource(it, fileType);
+
+        //  const isPdf = fileType === PICK_MEDIA.PDF;
+        //  const imageSource = isPdf
+        //    ? fileTypeMapping[fileType]
+        //    : getThumbnailSource(it, fileType);
     return (
       <Pressable
         key={it?.id || index}
@@ -438,22 +444,24 @@ const numRows = Math.ceil(
           const realIndex = globalIndex + index;
           showPdfFun(it, realIndex);
         }}
-        onLongPress={() => HandleAttachmentDeleteModal(it)}
+        onLongPress={() => HandleAttachmentDeleteModal(it,true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
         <Image
           source={
-            (fileType === PICK_MEDIA.IMAGE)
-              ? (
-                it?.thumbnail_content
-                  ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
-                  : { uri: `file://${it?.file_path}` }
-              )
-              : fileTypeMapping[fileType]
+             imageSource
+            // (fileType === PICK_MEDIA.IMAGE)
+            //   ? (
+            //     it?.thumbnail_content
+            //       ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
+            //       : { uri: `file://${it?.file_path}` }
+            //   )
+            //   : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
           resizeMode="cover"
         />
+
       </Pressable>
     );
   };
@@ -465,8 +473,7 @@ const numRows = Math.ceil(
           styles.rowFirst,
           {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
         ]}>
-        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) // passing ARRAY instead of LENGTH
-)}
+        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) )}
         {remainingAttachments?.length > 0 && !showAll && (
           <Pressable
             onPress={() => setShowAll(true)}
@@ -497,7 +504,7 @@ const numRows = Math.ceil(
                 {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
               ]}>
               {rowItems.map((it, index) =>
-                renderAttachment(it, index, globalIndex, rowItems) // passing ARRAY instead of LENGTH
+                renderAttachment(it, index, globalIndex, rowItems)
               )}
               {isLastRow && (
                 <Pressable

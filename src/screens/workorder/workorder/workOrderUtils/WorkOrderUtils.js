@@ -1,6 +1,7 @@
 import {Buffer} from 'buffer';
 import {Platform} from 'react-native';
-import { AUDIO_TYPES, DOCUMENT_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES } from '../../../../utils/constants';
+import { AUDIO_TYPES, DOCUMENT_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
+
 
 export const convertToBase64 = hexString => {
   if (!hexString || typeof hexString !== 'string') {
@@ -70,6 +71,9 @@ export const isImage = (ft) =>
 
   export const isDoc = (ft) =>
   DOCUMENT_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+
+  export const isXml = (ft) =>
+  XML_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
 
   export const isAtleastOneRequiredAdditionalField = (data) => {
     return data?.some(item => item?.required);

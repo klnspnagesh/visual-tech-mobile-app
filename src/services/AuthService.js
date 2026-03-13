@@ -246,6 +246,7 @@ export const reportBugApi = async (payload) => {
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
+    console.log(jsonResponse,'jsonResponsejsonResponse')
     return jsonResponse;
   } catch (error) {
     throw error;
@@ -1372,6 +1373,31 @@ export const getSpecificUserDetails = id => {
   });
 };
 
+// export const originalWoDownLoadAttachments = async (inputList, woId) => {
+//   try {
+//     for (const attachment of inputList) {
+//       const localFileThumbnail = await storeLocalDeviceAttachments(
+//         attachment.filename,
+//         attachment.thumbnail_content,
+//       );
+
+//       const localFileOriginal = await storeLocalDeviceAttachments(
+//         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
+//         attachment.content,
+//       );
+
+//       const attachmentsUpload = await insertAttachment(
+//         attachment,
+//         localFileThumbnail,
+//         localFileOriginal,
+//       );
+//     }
+//   } catch (error) {
+//   }
+// };
+
+
+
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
   try {
      const updatedList = [];
@@ -1380,12 +1406,12 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
         attachment.filename,
         attachment.thumbnail_content,
       );
-
+ 
       const localFileOriginal = await storeLocalDeviceAttachments(
         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
         attachment.content,
       );
-
+ 
       const attachmentsUpload = await insertAttachment(
         attachment,
         localFileThumbnail,
@@ -1396,14 +1422,13 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
   path_url: localFileThumbnail,
   original_path_url: localFileOriginal,
 }
- updatedList.push(updatedAttachObj); 
+ updatedList.push(updatedAttachObj);
     }  
-    return updatedList; 
+    return updatedList;
   } catch (error) {
     console.log(error,'error43212')
   }
 };
-
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {
