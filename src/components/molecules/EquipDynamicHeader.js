@@ -267,7 +267,6 @@ const EquipDynamicHeader = ({
     companyId,
   ) => {
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
-     setWorkorderAttachments(prev => ([...prev, inpObj]));
     setSelectedDocPickerModalVisible(false);
     const res = await PostAttachMediaAsync(inpObj);
      if(res.success){
@@ -275,14 +274,7 @@ const EquipDynamicHeader = ({
                const serverObj = { 
                 ...inpObj, 
                 id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-              };
-                setWorkorderAttachments(prev =>
-                    prev.map(att =>
-                      att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-                        ? {...serverObj,reference_type:notesTagsTypes?.work_order,reference_id:inpObj?.work_order_id}
-                        : att
-                    )
-                  );              
+              };         
         EventRegister.emit('EventListener for Equipment Library add', serverObj);
         }      
   };

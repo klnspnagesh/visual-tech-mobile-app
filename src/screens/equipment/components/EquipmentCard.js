@@ -265,6 +265,7 @@ const [showDots, setShowDots] = useState(false);
 `,
           [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
           async (_, results) => {
+
             try {
               if (results.rows.length > 0) {
                 const woEqptAttachments = await Promise.all(
@@ -319,12 +320,12 @@ const [showDots, setShowDots] = useState(false);
       });
     });
   };
-    const deleteAttachmentlinksEquipment = attachmentId => {
+    const deleteAttachmentlinksEquipment = (woorkorderId,attachId) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `DELETE FROM attachment_link WHERE attachment_id = ?`,
-          [attachmentId],
+          `DELETE FROM attachment_link WHERE reference_id = ? and attachment_id = ?`,
+          [woorkorderId,attachId],
           (tx, updateResults) => {
             resolve({
               success: true,
@@ -479,20 +480,21 @@ const [showDots, setShowDots] = useState(false);
     try {
       setEquipDeleteProgress(true);
      if(deleteProp !== equipmentDeleteProp?.workflow){
-      const uuidNo = await generateUuidGlobal();
+      // const uuidNo = await generateUuidGlobal();
+      const workOrderId =
+      eqpDeleteItem?.work_order_id || route?.params?.sono;
       const ids = await getAttachmentsEquipment(
         MathTruncHandler(eqpDeleteItem?.equipment_id),
       );
       if (ids?.length > 0) {
         for (let i = 0; i < ids?.length; i++) {
-          await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
-                await deleteAttachmentlinksEquipment(MathTruncHandler(ids[i]))
-
+          await deleteAttachmentlinksEquipment(MathTruncHandler(workOrderId),ids[i]);
         }
       }
-      await deleteAttachmentsEquipment(
-        MathTruncHandler(eqpDeleteItem?.equipment_id),
-      );
+      // await deleteAttachmentsEquipment(
+      //   MathTruncHandler(eqpDeleteItem?.equipment_id),
+      // );
+       
       const eqptTagsData = await getTagsEquipment(MathTruncHandler(eqpDeleteItem?.equipment_id));
       if(eqptTagsData?.length > 0){
         for (let i = 0; i < eqptTagsData?.length; i++) {
@@ -830,7 +832,6 @@ const goToEquipLink = async () => {
                     setAddMemoryBoardModalVisible(true);
                   }}>
                   <View style={EquipmentStyles.memoView}>
-
                     <MemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}

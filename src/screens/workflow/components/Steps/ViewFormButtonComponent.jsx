@@ -43,7 +43,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 
       // Generate UUID and get company ID
       const uuidNo = await generateUuidGlobal();
-     
+      const currentAttachments = item?.attachment_list || [];
 
       // Create signature object
       const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}_${uuidNo}.png`;
@@ -59,6 +59,10 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         id: uuidNo,
         isConnected: isConnected,
       };
+
+      const signatureIndex = currentAttachments.findIndex(
+        attachment => (attachment?.file_type || attachment?.filetype) === fileType
+      );
 
 
       // Save locally
@@ -77,12 +81,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         original_file_path: localSignaturePath,
       };
 
-      // Update attachments list: Replace or Add
-      const currentAttachments = item?.attachment_list || [];
 
-      const signatureIndex = currentAttachments.findIndex(
-        attachment => (attachment?.file_type || attachment?.filetype) === fileType
-      );
       let updatedAttachments;
       // updatedAttachments = [signatureAttachment];
       if (signatureIndex !== -1) {
@@ -124,7 +123,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       // Save to API
       let apiResult = null;
       try {
-        apiResult = await PostAttachMediaAsync(signatureAttachment);
+        apiResult = await PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
       } catch (apiError) {
         console.error('API call failed (will retry later):', apiError);
         apiResult = { success: false };
@@ -205,7 +204,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
                 viewFormStep.attachment_list = allAttachments;
 
                 // Send to API
-                const result = await PostAttachMediaAsync(pdfAttachment);
+                // const result = await PostAttachMediaAsync(pdfAttachment);
 
                 // Show success message
 

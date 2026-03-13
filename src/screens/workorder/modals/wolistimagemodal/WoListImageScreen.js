@@ -57,10 +57,8 @@ export const WoListImageScreen = memo((props) => {
     workOrderAttachments,
     Index,
     handleImageIndex,
-    deleteModal,
-    attachmentItem,
-    HandleAttachmentDeleteModal,
-    AttachmentCloseModal,
+    // HandleAttachmentDeleteModal,
+    // AttachmentCloseModal,
     deleteAttachment,
     screenName
   } = props.route.params;
@@ -84,12 +82,24 @@ export const WoListImageScreen = memo((props) => {
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
 
-
+const [attachments, setAttachments] = useState(workOrderAttachments || []);
   const [currentIndex, setCurrentIndex] = useState(Index);
+const [deleteModal, setDeleteModal] = useState(false);
+const [attachmentItem, setAttachmentItem] = useState(null);
 
-  useEffect(() => {
-    setCurrentIndex(Index);
-  }, [Index]);
+const HandleAttachmentDeleteModal = useCallback((item) => {
+  setAttachmentItem(item);
+  setDeleteModal(true);
+}, []);
+
+const AttachmentCloseModal = useCallback(() => {
+  setDeleteModal(false);
+}, []);
+
+
+  // useEffect(() => {
+  //   setCurrentIndex(Index);
+  // }, [Index]);
 
   /* Handle rotation debounce */
   useEffect(() => {
@@ -298,6 +308,42 @@ export const WoListImageScreen = memo((props) => {
     />
   );
 
+  const handleDeleteAttachment = useCallback((name) => {
+
+  setAttachments(prev => {
+
+    const updated = prev.filter(
+      i =>
+        i?.attachment_name !== name &&
+        i?.filename !== name
+    );
+
+    // 👉 no items left → go back
+    if (!updated.length) {
+      navigation.goBack();
+      return updated;
+    }
+
+    // 👉 calculate next index
+    let nextIndex = currentIndex;
+
+    if (currentIndex >= updated.length) {
+      nextIndex = updated.length - 1; // go previous
+    }
+
+    requestAnimationFrame(() => {
+      pagerRef.current?.setPageWithoutAnimation(nextIndex);
+      setCurrentIndex(nextIndex);
+    });
+
+    return updated;
+  });
+
+  // 👉 update parent also
+  deleteAttachment(name);
+
+}, [currentIndex, navigation, deleteAttachment]);
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.white }}>
       <GestureHandlerRootView style={styles.pageContainer(isLandscape)}>
@@ -305,8 +351,8 @@ export const WoListImageScreen = memo((props) => {
         <RenderModalHeaderFooter
           onBack={ImageModal}
           onClose={ImageModal}
-          onDelete={() => HandleAttachmentDeleteModal(activeObject)}
-          workOrderAttachments={workOrderAttachments?.length}
+          onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
+          workOrderAttachments={attachments?.length}
           onDownload={attachmentDownload}
           screenName={screenName}
         />
@@ -315,7 +361,7 @@ export const WoListImageScreen = memo((props) => {
         {!isLandscape && (
           <View style={styles.indexWrapper}>
             <Text style={styles.indexText}>
-              {`${currentIndex + 1} / ${workOrderAttachments?.length}`}
+              {`${currentIndex + 1} / ${attachments?.length}`}
             </Text>
           </View>
         )}
@@ -326,16 +372,12 @@ export const WoListImageScreen = memo((props) => {
           style={{ flex: 1 }}
           initialPage={currentIndex}
           scrollEnabled={shouldPagerScroll}
-          onPageSelected={(e) => {
-            if (isRotating) return;
-            const pos = e.nativeEvent.position;
-            if (pos !== currentIndex) {
-              setCurrentIndex(pos);
-              handleImageIndex(pos);
-            }
-          }}
+         onPageSelected={(e) => {
+  if (isRotating) return;
+  setCurrentIndex(e.nativeEvent.position);
+}}
         >
-          {workOrderAttachments?.map((item, i) => {
+          {attachments?.map((item, i) => {
             //  const uri = getValidUri(item?.original_file_path);
             const uri = getValidUri(item?.original_file_path || item?.
               original_path_url
@@ -379,7 +421,7 @@ export const WoListImageScreen = memo((props) => {
                 ) : (
                   <VideoComponent
                     activeObject={item}
-                    isActive={Index === i}
+                    isActive={currentIndex === i}
                   />
                 )}
               </View>
@@ -393,14 +435,13 @@ export const WoListImageScreen = memo((props) => {
         {isLandscape && !isRotating && showLandscapeUI && (
           <View style={styles.overlayBottom}>{Footer}</View>
         )}
-
         {/* DELETE MODAL */}
         {deleteModal && (
           <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}
             deleteModal={deleteModal}
             attachmentItem={attachmentItem}
-            deleteAttachment={deleteAttachment}
+             deleteAttachment={handleDeleteAttachment}
             TotalAttachmentsFilter={props.route.params.TotalAttachmentsFilter}
           />
         )}

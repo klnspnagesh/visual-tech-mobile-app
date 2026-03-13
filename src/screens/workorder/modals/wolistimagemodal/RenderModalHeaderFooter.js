@@ -32,7 +32,7 @@ export const RenderModalHeaderFooter = React.memo(
             {screenName !== 'ReportBugPreview' &&   (
         <>
         {screenName !== 'FileRoom' &&
-        <Pressable style={styles.iconPadding} onPress={onDelete}>
+        <Pressable style={styles.iconPadding} onPress={()=>onDelete()}>
           <DeleteIcon width={20} height={20} />
         </Pressable>
         }

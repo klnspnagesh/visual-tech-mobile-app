@@ -50,7 +50,7 @@ import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
@@ -58,6 +58,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderEquipment';
 
 const Workorder = ({navigation, route}) => {
   const { resetState, setShowHideFields} = useTabData();
@@ -184,6 +185,57 @@ const formattedDateHandler = async() => {
                         );
                       }
 
+                      const processEquipmentAttachments = async (equipmentList, workorderId) => {
+  if (!equipmentList?.length) return;
+
+  await Promise.all(
+    equipmentList.map(async item => {
+      const equipment_id = MathTruncStringHandler(item?.equipment_id);
+
+      try {
+        const [Woattachments, originalImagesOfWo, WoAttachmentLinks] =
+          await Promise.all([
+            getWoThumbnails(equipment_id),
+            getWoOriginalImages(equipment_id),
+            getWoAttachmentLinks(equipment_id),
+          ]);
+
+        const updatedAttachments = (Woattachments?.data || []).map(att => {
+          const originalImage = (originalImagesOfWo?.data || []).find(
+            img => img.attachment_id === att.attachment_id,
+          );
+
+          if (!originalImage) return att;
+
+          return {
+            ...att,
+            content: originalImage.content,
+            work_order_id: Number(workorderId),
+          };
+        });
+
+        console.log('updatedAttachments:', updatedAttachments);
+
+        // insert links
+        if (Array.isArray(WoAttachmentLinks?.data)) {
+          await Promise.all(
+            WoAttachmentLinks.data.map(link => insertAttachmentLink(link)),
+          );
+        }
+
+        // download originals
+        await originalWoDownLoadAttachments(updatedAttachments, equipment_id);
+
+        console.log('DONE equipment:', equipment_id);
+      } catch (err) {
+        console.log('equipment error:', equipment_id, err);
+      }
+    }),
+  );
+
+  console.log('ALL EQUIPMENTS DONE');
+};
+
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
     try {
@@ -270,6 +322,15 @@ const formattedDateHandler = async() => {
           }
         }
       }
+     const workOrderIds = (resList?.data || []).map(i => i.id);
+
+await Promise.all(
+  workOrderIds.map(async workorderId => {
+    const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
+
+    await processEquipmentAttachments(equipmentList, workorderId);
+  }),
+);
     } catch (error) {
     } finally {
       EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done

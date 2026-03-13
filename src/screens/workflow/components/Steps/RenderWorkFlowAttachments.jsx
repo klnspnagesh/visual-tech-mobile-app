@@ -22,6 +22,7 @@ import {Video} from 'react-native-compressor';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { EventRegister } from 'react-native-event-listeners';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -90,7 +91,6 @@ const RenderWorkFlowAttachments = ({route,
   // 1. Optimistic update immediately with local UUID object
   setWorflowAttachments(stepUpdate?.attachment_list);
   setWorkorderAttachments(prev => ([...prev, img]));
-  EventRegister.emit('EventListener for Library add', img);
 
   const dataFlag = await checkStepRules({
     item: stepUpdate,
@@ -121,7 +121,6 @@ const RenderWorkFlowAttachments = ({route,
   } else {
     await completeStepLevel(stepUpdate);
   }
-console.log(handleCloseModal,'ahgldshglksdglk')
 
   handleCloseModal();
 
@@ -139,7 +138,7 @@ console.log(handleCloseModal,'ahgldshglksdglk')
 
     setWorflowAttachments(prev =>
       prev.map(att =>
-        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+        att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
           ? serverObj
           : att
       )
@@ -153,8 +152,6 @@ console.log(handleCloseModal,'ahgldshglksdglk')
       )
     );
 
-    // Emit again so Library event listener patches with real server ID
-    EventRegister.emit('EventListener for Library add', {...serverObj,reference_type:notesTagsTypes?.work_order,reference_id:inpObj?.work_order_id});
   }
 };
 

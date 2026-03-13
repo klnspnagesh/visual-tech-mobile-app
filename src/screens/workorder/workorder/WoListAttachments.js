@@ -74,7 +74,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);
-
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {

@@ -111,7 +111,9 @@ export const getSpecificWorkFlowsAsync = async () => {
 
 const insertAttachmentLinksfirsttime = async inpObj => {
   try {
-    const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
+    if (inpObj?.pdfExists || inpObj?.signatureExists) {
+      return;
+    }
 
     const baseObj = {
       sponsor_id: inpObj?.sponsor_id,
@@ -128,22 +130,18 @@ const insertAttachmentLinksfirsttime = async inpObj => {
         refs = [
           { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step },
           { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
-          { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
 
       case notesTagsTypes?.work_order:
         refs = [
           { id: inpObj?.reference_id, type: notesTagsTypes?.work_order },
-          { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
 
       case notesTagsTypes?.equipment:
         refs = [
           { id: Number(inpObj?.reference_id), type: notesTagsTypes?.equipment },
-          { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
-          { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
 
@@ -245,6 +243,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       }
     }
     if (res?.success) {
+      console.log(res,'akjflksdjfklsjdafkljsadlkfjasdkl')
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,
