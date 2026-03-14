@@ -559,9 +559,10 @@ const Footer = useMemo(() => (
                   </Pressable>
                 ) : (
                   <VideoComponent
-                    activeObject={item}
-                    isActive={currentIndex === i}
-                  />
+                  key={i.toString()}
+                  activeObject={item}
+                  isActive={Index === i}
+                />
                 )}
               </View>
             );

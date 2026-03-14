@@ -46,12 +46,22 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
             await updateSignatureAttachment(attachment, signatureAttachment);
         }
       }else{
-        await insertAttachment(
-          attachment,
-          localfileattachmentsthumbnail,
-          localfileattachmentsoriginal,
-        );
-      }
+        if (isVideo(attachment?.file_type)) {
+          const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment?.attachment_id);
+
+          await insertAttachment(
+            attachment,
+            attachment?.path_url,
+            sasUrl,
+          );
+        } else {
+          await insertAttachment(
+            attachment,
+            localfileattachmentsthumbnail,
+            localfileattachmentsoriginal,
+          );
+        }
+    }
     }
     await saveFlagForSocketRender({
       flag: true,

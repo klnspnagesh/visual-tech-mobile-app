@@ -26,9 +26,10 @@ import {
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import { getImageUri } from '../../workorder/workOrderUtils/WorkOrderUtils';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { deleteVideoAttachmentById } from '../../../../services/AttachServices';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -42,30 +43,43 @@ const AttachmentDeleteModal = ({
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
   const orientation = HandleModeChange();
-  const {setworkflows} = useTabData();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {
     try {
-      setAttachDeleteProgress(true);
+      console.log(attachmentItem, 'attachmentItem in attachmentsDelete');
+  setAttachDeleteProgress(true);
       let attachId = attachmentItem?.id
         ? attachmentItem?.id
         : attachmentItem?.attachment_id;
       const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
+      if (deleteReferenceType === attachmentItem?.reference_type) {
       const attachName = attachmentItem?.attachment_name
         ? attachmentItem?.attachment_name
         : attachmentItem?.filename;
-      const response = await getAttachmentId(
-        attachmentItem?.reference_type,
-        attachmentItem?.reference_id,
-        attachName,
-      );
-      if (deleteReferenceType === attachmentItem?.reference_type) {
+
+    
+
+      if (isVideo(attachmentItem?.file_type)) {
+        const vidResp = await deleteVideoAttachmentById(attachId);
+        console.log('This is a video attachment', vidResp);
+        vidResp && await DeleteAttachmentFromDb(
+          attachId,
+          attachmentItem?.reference_type,
+          attachmentItem?.reference_id,
+          attachName,
+        );
+      } else {
+        const response = await getAttachmentId(
+          attachmentItem?.reference_type,
+          attachmentItem?.reference_id,
+          attachName,
+        );
+
+
         const uuidNo = await generateUuidGlobal();
         await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
-        if (specificStepItem === null || specificStepItem === undefined) {
-          await deleteAttachment(attachName);
-        }
+
         await DeleteAttachmentFromDb(
           response?.id,
           attachmentItem?.reference_type,
@@ -74,10 +88,12 @@ const AttachmentDeleteModal = ({
         );
         await DeleteAttachmentLinkFromDb(response?.id)
         await DeleteAttachmentsRecordInTransactionList(response?.id);
-
+if (specificStepItem === null || specificStepItem === undefined) {
+        await deleteAttachment(attachName);
+      }
         TotalAttachmentsFilter(attachName);
       }
-      else {
+    }else {
         Alert.alert('This file can only be deleted from its original location.');
       }
 

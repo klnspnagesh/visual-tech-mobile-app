@@ -29,11 +29,12 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -142,6 +143,12 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           (_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {
+              const isVideoFile = isVideo(results.rows.item(i).file_type);
+              let sasUrl = null;
+              if (isVideoFile) {
+                sasUrl = await getAttachmentSasUrlByPathUrl(results.rows.item(i).path_url, results.rows.item(i).id);
+              }
+
               attachments.push({
                 attachment_name: results.rows.item(i).file_name,
                 attachment_type: results.rows.item(i).file_type,
@@ -154,7 +161,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
                 reference_id: results.rows.item(i).reference_id,
                 technician_id: results.rows.item(i).technician_id,
                 file_path: results.rows.item(i).path_url,
-                original_file_path: results.rows.item(i).original_path_url,
+                original_file_path: isVideoFile ? sasUrl : results.rows.item(i).original_path_url,
                 workorder_id: results.rows.item(i).work_order_id,
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
