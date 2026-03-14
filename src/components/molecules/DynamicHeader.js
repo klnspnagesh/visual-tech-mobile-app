@@ -63,7 +63,7 @@ import {
 import VideoModal from '../../screens/workflow/VideoModal';
 import {Video} from 'react-native-compressor';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
-import {checkWorkOrderAttachmentExists, insertAttachment, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
@@ -369,9 +369,10 @@ const handleMediaCaptured = async (video, type) => {
     const res = await postVideoAttachForBlob(attachmentData);
     // Call your old endpoint but without content/base64
     // OR better: create new endpoint like /api/Attachment/RegisterAfterUpload
-
+console.log(res,'aksjklsdajgklsdjglksjg')
     if (res?.success) {
       const attachmentRecord = res?.data?.attachment;
+      const attachmentlinkRecords = res?.data?.attachment_link;
       const ifFileExists = await checkWorkOrderAttachmentExists(
         attachmentRecord.reference_id,
         attachmentRecord.file_name,
@@ -402,6 +403,11 @@ const handleMediaCaptured = async (video, type) => {
         attachmentRecord?.path_url,
         sasUrl
       );
+       if (Array.isArray(attachmentlinkRecords)) {
+                for (const attachLink of attachmentlinkRecords) {
+                  await insertAttachmentLink(attachLink);
+                }
+              }
       }
 
         

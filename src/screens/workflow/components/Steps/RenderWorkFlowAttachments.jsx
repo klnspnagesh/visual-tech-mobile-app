@@ -473,6 +473,7 @@ const RenderWorkFlowAttachments = ({route,
 
       if (res?.success) {
         const attachmentRecord = res?.data?.attachment;
+         const attachmentlinkRecords = res?.data?.attachment_link;
         const ifFileExists = await checkWorkOrderAttachmentExists(
           attachmentRecord.reference_id,
           attachmentRecord.file_name,
@@ -497,7 +498,11 @@ const RenderWorkFlowAttachments = ({route,
             attachmentRecord?.path_url,
             sasUrl, 
           );
-
+ if (Array.isArray(attachmentlinkRecords)) {
+                          for (const attachLink of attachmentlinkRecords) {
+                            await insertAttachmentLink(attachLink);
+                          }
+                        }
           handlenoteImageFun(
             Object.assign(attachmentRecord, {
               file_path: attachmentRecord?.path_url,

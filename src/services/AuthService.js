@@ -41,6 +41,7 @@ import { setToken } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
 import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getAttachmentSasUrlByPathUrl } from './AttachServices';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -1401,41 +1402,63 @@ export const getSpecificUserDetails = id => {
 
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
   try {
-     const updatedList = [];
+    const updatedList = [];
     for (const attachment of inputList) {
       if (isVideo(attachment?.file_type)) {
+        console.log(attachment,'afsadfsdafadsf')
+        const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment.attachment_id);
+        console.log('originalWoDownLoadAttachments0 - video branch');
         await insertAttachment(
           attachment,
           attachment?.path_url,
-          null,
+          sasUrl,
         );
-        continue; // move to next loop item
+
+        // ✅ Push video attachment to updatedList before continuing
+        const updatedAttachObj = {
+          ...attachment,
+          path_url: attachment?.path_url,
+          original_path_url: sasUrl,
+        };
+        updatedList.push(updatedAttachObj);
+        continue;
       }
+
+      console.log('originalWoDownLoadAttachments1');
       const localFileThumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
         attachment.thumbnail_content,
       );
- 
+      console.log('originalWoDownLoadAttachments2');
+
       const localFileOriginal = await storeLocalDeviceAttachments(
-        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
+        attachment?.filename?.includes('original')
+          ? attachment?.filename
+          : 'original_' + attachment.filename,
         attachment.content,
       );
- 
+      console.log('originalWoDownLoadAttachments3');
+
       const attachmentsUpload = await insertAttachment(
         attachment,
         localFileThumbnail,
         localFileOriginal,
       );
+      console.log('originalWoDownLoadAttachments4');
+
       const updatedAttachObj = {
-  ...attachment,
-  path_url: localFileThumbnail,
-  original_path_url: localFileOriginal,
-}
- updatedList.push(updatedAttachObj);
-    }  
+        ...attachment,
+        path_url: localFileThumbnail,
+        original_path_url: localFileOriginal,
+      };
+      console.log('originalWoDownLoadAttachments5');
+      updatedList.push(updatedAttachObj);
+    }
+    console.log('originalWoDownLoadAttachments6');
     return updatedList;
   } catch (error) {
-    console.log(error,'error43212')
+    console.log('originalWoDownLoadAttachments7');
+    console.log(error, 'error43212');
   }
 };
 export const getCustOriginalEquip = async customerData => {

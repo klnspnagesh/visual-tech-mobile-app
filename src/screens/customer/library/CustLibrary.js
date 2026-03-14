@@ -29,7 +29,7 @@ import Loader from '../../../utils/Loader';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import FileOutlineIcon from '../../../assets/Images/File.svg';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isDoc, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
@@ -125,7 +125,7 @@ tx.executeSql(
     route?.params?.custItem,
     notesTagsTypes.customer,
   ],
-            (_, resultSet) => {
+            async(_, resultSet) => {
               const custAttachments = [];
 
               for (let i = 0; i < resultSet.rows.length; i++) {

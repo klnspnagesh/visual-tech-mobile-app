@@ -46,7 +46,7 @@ import {
 } from '../organisms/CompressFunction';
 import {Video} from 'react-native-compressor';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
@@ -178,6 +178,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 
       if (res?.success) {
         const attachmentRecord = res?.data?.attachment;
+        const attachmentlinkRecords = res?.data?.attachment_link;
         const ifFileExists = await checkWorkOrderAttachmentExists(
           attachmentRecord.reference_id,
           attachmentRecord.file_name,
@@ -200,6 +201,11 @@ const CustDynamicHeader = ({route, navigation, title}) => {
             attachmentRecord?.path_url,
             sasUrl,
           );
+           if (Array.isArray(attachmentlinkRecords)) {
+          for (const attachLink of attachmentlinkRecords) {
+            await insertAttachmentLink(attachLink);
+          }
+        }
           EventRegister.emit('EventListener for Customer Library add', {
             ...attachmentRecord,
           file_path: attachmentRecord?.path_url,

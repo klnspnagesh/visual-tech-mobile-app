@@ -236,6 +236,7 @@ const EquipDynamicHeader = ({
 
       if (res?.success) {
         const attachmentRecord = res?.data?.attachment;
+         const attachmentlinkRecords = res?.data?.attachment_link;
         const ifFileExists = await checkWorkOrderAttachmentExists(
           attachmentRecord.reference_id,
           attachmentRecord.file_name,
@@ -258,6 +259,11 @@ const EquipDynamicHeader = ({
             attachmentRecord?.path_url,
             sasUrl,
           );
+          if (Array.isArray(attachmentlinkRecords)) {
+                          for (const attachLink of attachmentlinkRecords) {
+                            await insertAttachmentLink(attachLink);
+                          }
+                        }
           EventRegister.emit('EventListener for Equipment Library add', {
             ...attachmentRecord,
           file_path: attachmentRecord?.path_url,

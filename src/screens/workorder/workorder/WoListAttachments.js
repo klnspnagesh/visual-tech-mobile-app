@@ -75,6 +75,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);
+        console.log(Woattachments,'Woattachments1234',originalImagesOfWo,WoAttachmentLinks)
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
@@ -113,6 +114,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 } catch (error) {
   console.log(error, 'insertAttachmentLink error');
 }
+console.log(updatedAttachments,'updatedAttachments1234')
      const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
          setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
       } catch (bgError) {}
@@ -140,7 +142,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   WHERE al.reference_id = ? AND al.reference_type = ?
 `,
           [work_order_id,notesTagsTypes?.work_order],
-          (_, results) => {
+          async(_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {
               const isVideoFile = isVideo(results.rows.item(i).file_type);
@@ -258,10 +260,10 @@ const showPdfFun = async (attachObj, realIndex) => {
         workOrderAttachments: galleryAttachments,
         Index: idx,
         handleImageIndex,
-        HandleAttachmentDeleteModal,
-        AttachmentCloseModal,
-        deleteModal,
-        attachmentItem,
+        // HandleAttachmentDeleteModal,
+        // AttachmentCloseModal,
+        // deleteModal,
+        // attachmentItem,
         deleteAttachment: removeAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
@@ -434,7 +436,7 @@ const numRows = Math.ceil(
 );
 
 
-
+console.log(wolistImages,'wolistImages1234')
   const renderAttachment = (it, index, globalIndex,rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
