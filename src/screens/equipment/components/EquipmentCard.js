@@ -585,10 +585,10 @@ const [showDots, setShowDots] = useState(false);
         workOrderAttachments: galleryAttachments,
         Index: index,                         // calculated index
         handleImageIndex: handleImageIndex,
-        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        AttachmentCloseModal: AttachmentCloseModal,
-        deleteModal: deleteModal,
-        attachmentItem: attachmentItem,
+        // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        // AttachmentCloseModal: AttachmentCloseModal,
+        // deleteModal: deleteModal,
+        // attachmentItem: attachmentItem,
         deleteAttachment: removeAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
@@ -658,10 +658,10 @@ const removeAttachment = (attachName, { updateIndex = true } = {}) => {
     workOrderAttachments: updated,
     Index: newIndex,
     handleImageIndex,
-    HandleAttachmentDeleteModal,
-    AttachmentCloseModal,
-    deleteModal: false,            // <-- Make sure modal is closed
-    attachmentItem,
+    // HandleAttachmentDeleteModal,
+    // AttachmentCloseModal,
+    // deleteModal: false,            // <-- Make sure modal is closed
+    // attachmentItem,
     deleteAttachment: removeAttachment,
     TotalAttachmentsFilter: name =>
       removeAttachment(name, { updateIndex: false }),

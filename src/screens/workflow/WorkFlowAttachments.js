@@ -169,9 +169,9 @@ if (imagesPerRow < 1) imagesPerRow = 1;
         workOrderAttachments: galleryAttachments?.data,
         Index: index,                         
         handleImageIndex: handleImageIndex,
-        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        AttachmentCloseModal: AttachmentCloseModal,
-        deleteAttachment: deleteAttachment,
+        // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        // AttachmentCloseModal: AttachmentCloseModal,
+        // deleteAttachment: deleteAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",

@@ -214,7 +214,6 @@ const formattedDateHandler = async() => {
           };
         });
 
-        console.log('updatedAttachments:', updatedAttachments);
 
         // insert links
         if (Array.isArray(WoAttachmentLinks?.data)) {
@@ -226,14 +225,12 @@ const formattedDateHandler = async() => {
         // download originals
         await originalWoDownLoadAttachments(updatedAttachments, equipment_id);
 
-        console.log('DONE equipment:', equipment_id);
       } catch (err) {
         console.log('equipment error:', equipment_id, err);
       }
     }),
   );
 
-  console.log('ALL EQUIPMENTS DONE');
 };
 
   const startBackgroundTask = async (workorders, resList) => {
