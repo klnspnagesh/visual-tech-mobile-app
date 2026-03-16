@@ -139,10 +139,12 @@ const Library = ({ route, navigation }) => {
 
 
   const mediaAttachments = useMemo(() => {
-    return filterAttachmentsByType(workorderAttachments, "media");
+    const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
+    return filterAttachmentsByType(validAttachments, "media");
   }, [workorderAttachments]);
   const documentAttachments = useMemo(() => {
-    return filterAttachmentsByType(workorderAttachments, "document");
+    const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
+    return filterAttachmentsByType(validAttachments, "document");
   }, [workorderAttachments]);
 
   const NavigateToImage = useCallback((it, index) => {

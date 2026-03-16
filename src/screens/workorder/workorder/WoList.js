@@ -87,8 +87,17 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
   const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
-  const contactPreference =
-        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT) || item?.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME;
+  const { contactPreference, customerPreference } = showHideFields?.reduce(
+    (acc, item) => {
+      if (item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT) {
+        acc.contactPreference = item;
+      } else if (item?.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) {
+        acc.customerPreference = item;
+      }
+      return acc;
+    },
+    {}
+  ) ?? {};
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -118,7 +127,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
 const HeaderName = () => {
-  if (!contactPreference?.view) { 
+  if (!customerPreference?.view) { 
     return item?.name;
   }
   return item?.Customer?.name;

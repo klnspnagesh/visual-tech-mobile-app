@@ -330,8 +330,8 @@ const AttachmentCloseModal = useCallback(() => {
 const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation }) => {
   console.log(item,'askdnaksjdhaksj')
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
-  const isImg = isImage(item.file_type);
-  const ispdf = isPdf(item.file_type);
+  const isImg = isImage(item?.file_type);
+  const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
 
   if (!uri) {
@@ -416,7 +416,7 @@ const MemoizedPagerView = useMemo(() => {
 
   return attachments.map((item, index) => (
     <AttachmentPage
-      key={item.id || index}
+      key={item?.id || index}
       item={item}
       index={index}
       currentIndex={currentIndex}

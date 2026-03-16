@@ -68,6 +68,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [manualsLoading, setManualsLoading] = React.useState(false);
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [alternateManufacturer, setAlternateManufacturer] = React.useState([]);
+  const [manualPressed, setManualPressed] = React.useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -95,6 +96,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         ?.replace(/[\/\\?%*:|"<>]/g, '-')
         ?.replace(/\s+/g, '_');
         if (manual?.manual_link) {
+          setManualPressed(true);
         const finalFileName = safeFileName?.endsWith('.pdf')
           ? safeFileName
           : `${safeFileName}.pdf`;
@@ -116,6 +118,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
             action: 'view',
           },
         });
+        setManualPressed(false);
       } else {
         Linking.openURL(manual?.manual_url)
       }
@@ -482,7 +485,7 @@ const renderAttachmentItem = useCallback(
   };
 
   return (
-    <View style={EquipmentLibraryStyles.mainView}>
+    <View style={EquipmentLibraryStyles.mainView} pointerEvents={manualPressed ? 'none' : 'auto'}>
       <View style={EquipmentLibraryStyles.subView} />
 
       {!loading ? (
@@ -581,7 +584,7 @@ const renderAttachmentItem = useCallback(
                   <Pressable
                   onPress={loadAiManuals}
                   style={[styles.retryButton,{opacity: manualsLoading ? 0.5 : 1}]}
-                  disabled={manualsLoading}
+                  disabled={manualsLoading || manualPressed}
                   >
                   <Text style={styles.retryButtonText(fontSize)}>AI Manuals</Text>
                   </Pressable>
