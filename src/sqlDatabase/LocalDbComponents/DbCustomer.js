@@ -113,4 +113,20 @@ export const updateCustomerInLocal = async (item, additionalFields) => {
   });
 };
 
+export const getCustomerIdByWOId = async (WoId) => {
+    return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT customer_id FROM work_order WHERE work_order_id=?',
+        [WoId],
+        (_, results) => {
+          resolve(results.rows.item(0).customer_id);
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
 export default insertcustomerlistFn;

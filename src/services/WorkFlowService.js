@@ -19,8 +19,10 @@ import {
   UpdateTransactionInUUID,
 } from './uuidOperations';
 import {
+  insertAttachmentLink,
   insertOrUpdateAttachment,
   updateAttachment,
+  updateAttachmentLink,
 } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../utils/Strings';
 import {
@@ -32,6 +34,7 @@ import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncH
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import { useLoginDetailsStore } from '../store/globalStore';
+import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -107,6 +110,66 @@ export const getSpecificWorkFlowsAsync = async () => {
   } catch (error) {}
 };
 
+const insertAttachmentLinksfirsttime = async inpObj => {
+  try {
+    if (inpObj?.pdfExists || inpObj?.signatureExists) {
+      return;
+    }
+
+    const baseObj = {
+      sponsor_id: inpObj?.sponsor_id,
+      attachment_id: inpObj?.uuid_uuid, // temporary UUID
+      primary: 0,
+      created_by: inpObj?.created_by,
+      created_date: inpObj?.created_date,
+    };
+
+    let refs = [];
+
+    switch (inpObj?.reference_type) {
+      case notesTagsTypes?.work_order_workflow_step:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step },
+          { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
+        ];
+        break;
+
+      case notesTagsTypes?.work_order:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order },
+        ];
+        break;
+
+      case notesTagsTypes?.equipment:
+        refs = [
+          { id: Number(inpObj?.reference_id), type: notesTagsTypes?.equipment },
+        ];
+        break;
+
+      case notesTagsTypes?.customer:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      default:
+        return;
+    }
+
+    // 🔥 build objects once
+    const localattachmentLinks = refs.map(r => ({
+      ...baseObj,
+      reference_id: r.id,
+      reference_type: r.type,
+    }));
+    // 🔥 insert parallel (faster than for-await)
+    await Promise.all(localattachmentLinks.map(insertAttachmentLink));
+
+  } catch (err) {
+    console.error('insertAttachmentLinksfirsttime error', err);
+  }
+};
+
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   const netState = await NetInfo.fetch();
   try {
@@ -151,7 +214,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       handleAttachmentTable,
       inpObj?.isConnected
     );
+    await insertAttachmentLinksfirsttime(inpObj)
     if (results.rowsAffected > 0) {
+     
       await selectUUID();
     }
     // 🔒 Separated try-catch for the fetch block
@@ -178,14 +243,18 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         return false;
       }
     }
-
     if (res?.success) {
+      console.log(res,'akjflksdjfklsjdafkljsadlkfjasdkl')
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,
         handleAttachmentTable,
       );
-
+  if (Array.isArray(res?.data?.attachment?.attachment_link)) {
+         for (const attachLink of res?.data?.attachment?.attachment_link) {
+           await updateAttachmentLink(attachLink,inpObj?.uuid_uuid);
+         }
+       }
       await UpdateTransactionFun(
         inpObj?.isConnected,
         res?.data?.attachment?.attachResponses?.attachment_id != null
@@ -1410,7 +1479,7 @@ export const insertWorkOrderStepData = async (dataArray, wowfId) => {
         Number(data.sponsor_id ?? null),
         MathTruncStringHandler(data.work_order_workflow_id ?? wowfId ?? ''), // VARCHAR (fall back to wowfId)
         data.choice_result ?? null,
-        data.step_complete ? 1 : 0,
+        Number(data.step_complete) ? 1 : 0,
         Number(data.line_number ?? null),
         Number(data.workflow_id ?? null),
         data.exchangeId ? 1 : 0,

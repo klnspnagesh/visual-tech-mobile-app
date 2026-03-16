@@ -96,7 +96,7 @@ const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
       <Pressable onPress={() => handleClick(woWorkflowId)}>
         <View style={wrapperStyle}>
           {TimerObj === "running" ? (
-            renderClock()
+          <Icon name="access-time" size={26} color={Colors.black2} />
           ) : TimerObj === "pause" ? (
             <Icon name="pause-circle-filled" size={26} color={Colors.black2} />
           ) : (

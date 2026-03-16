@@ -4,7 +4,7 @@ import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentPro
 import Colors from '../utils/Colors'
 import ArrowIcon from '../assets/Images/arrow.svg';
 import ShareIcon from '../assets/Images/share.svg';
-import BarCodeIcon from '../assets/Images/Qr_code.svg';
+import BarCodeIcon from '../assets/Images/Bar_code_outline.svg';
 import CartIcon from '../assets/Images/Cart.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import { useFontSize } from './FontSizeContext';

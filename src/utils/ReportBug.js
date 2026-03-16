@@ -19,6 +19,11 @@ import { pick, types, isCancel } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Strings from './Strings';
 import WorkOrderErrorModal from '../screens/workorder/workorder/modals/WorkOrderErrorModal';
+import { isDoc, isPdf, isText } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import FileViewer from 'react-native-file-viewer';
+import { SubNavigation } from '../navigation/SubNavigation';
+import { PDFCOMVIEW } from './constants';
+
 const ReportBug = ({ navigation }) => {
   const orientation = HandleModeChange();
   const [summary, setSummary] = useState('');
@@ -39,72 +44,65 @@ const ReportBug = ({ navigation }) => {
   const isLandscape = orientation === 'LANDSCAPE';
   const containerWidth =  '95%';
   const inputHeight = isLandscape ? 40 : 50;
- 
-async function uriToAttachment(uri, name, index) {
-  try {
-    let ext = '';
-    if (name && name.includes('.')) {
-      ext = name.substring(name.lastIndexOf('.')).toLowerCase();
-    } else {
-      ext = '.bin';
+  async function uriToAttachment(uri, name, index) {
+    try {
+      let ext = '';
+      if (name && name.includes('.')) {
+        ext = name.substring(name.lastIndexOf('.')).toLowerCase();
+      } else {
+        ext = '.bin';
+      }
+      const filename = `attachment_${index + 1}${ext}`;
+      const base64 = await RNFS.readFile(uri, 'base64');
+      return { filename, base64 };
+    } catch (error) {
+      console.error('Error converting file to base64:', error);
+      return null;
     }
-    const filename = `attachment_${index + 1}${ext}`;
-    const base64 = await RNFS.readFile(uri, 'base64');
- 
-    return { filename, base64 };
-  } catch (error) {
-    console.error('Error converting file to base64:', error);
-    return null;
   }
-}
- 
-async function preparePayload(summary, description, uploadedFiles) {
-  const attachments = await Promise.all(
-    uploadedFiles.map((file, index) =>
-      uriToAttachment(file.uri, file.name, index)
-    )
-  );
- 
-  return {
-    summary: summary.trim(),
-    description: description.trim(),
-    mode: 'MOBILE',
-    attachments: attachments.filter(Boolean),
+  async function preparePayload(summary, description, uploadedFiles) {
+    const attachments = await Promise.all(
+      uploadedFiles.map((file, index) =>
+        uriToAttachment(file.uri, file.name, index)
+      )
+    );
+    return {
+      summary: summary.trim(),
+      description: description.trim(),
+      mode: 'MOBILE',
+      attachments: attachments.filter(Boolean),
+    };
+  }
+  const handleImageUpload = async () => {
+    try {
+      const results = await pick({
+        type: [
+          types.images,
+          types.pdf,
+          types.doc,
+          types.docx,
+          types.plainText,
+          types.video,
+          types.audio,
+        ],
+        allowMultiSelection: true,
+      });
+      const files = results.map(res => ({
+        uri: res.uri || res.fileCopyUri,
+        name: res.name || 'unknown',
+        type: res.type || 'application/octet-stream',
+      }));
+      setUploadedImages(prev => [...prev, ...files]);
+      setUploadError('');
+    } catch (err) {
+      if (isCancel(err)) {
+        console.error('isCancel', err);
+      } else {
+        console.error('DocumentPicker Error:', err);
+        setUploadError('Failed to upload files.');
+      }
+    }
   };
-}
- 
-const handleImageUpload = async () => {
-  try {
-    const results = await pick({
-      type: [
-        types.images,
-        types.pdf,
-        types.doc,
-        types.docx,
-        types.plainText,
-        types.video,
-        types.audio,
-      ],
-      allowMultiSelection: true,
-    });
- 
-    const files = results.map(res => ({
-      uri: res.uri || res.fileCopyUri,
-      name: res.name || 'unknown',
-      type: res.type || 'unknown',
-    }));
- 
-    setUploadedImages(prev => [...prev, ...files]);
-    setUploadError('');
-  } catch (err) {
-    if (isCancel(err)) {
-      console.log('User cancelled picker');
-    } else {
-      console.error('DocumentPicker Error:', err);
-      setUploadError('Failed to upload files.');
-    }
-  }
-};
 
   const handleRemoveImage = index => {
     setUploadedImages(prev => prev.filter((_, i) => i !== index));
@@ -197,6 +195,104 @@ const handleImageUpload = async () => {
   }
   };
  
+const openPreview = async (file, index) => {
+  let rawUri = file?.uri;
+  const safeType = file?.type || "";
+
+  const isDocument =
+    safeType.includes("pdf") ||
+    safeType.includes("msword") ||
+    safeType.includes("wordprocessingml") ||
+    safeType.includes("text/") ||
+    safeType.includes("xml") ||
+    safeType.includes("zip") ||
+    safeType.includes("json") ||
+    safeType.includes("csv");
+
+  if (isDocument) {
+    try {
+      let finalPath = rawUri;
+
+      if (rawUri.startsWith("content://")) {
+        const dest = `${RNFS.CachesDirectoryPath}/${file.name}`;
+        await RNFS.copyFile(rawUri, dest);
+        finalPath = "file://" + dest;
+      }
+
+      await FileViewer.open(finalPath, { showOpenWithDialog: true });
+      return;
+    } catch (err) {
+      console.error("Document viewer error:", err);
+    }
+  }
+
+  // ---------------------------
+  // 2. DEFINE WHAT IS ALLOWED IN SWIPER
+  // ---------------------------
+  const isImage = safeType.startsWith("image/");
+  const isVideo = safeType.startsWith("video/");
+  const isAudio = safeType.startsWith("audio/"); // OPTIONAL – remove if not needed
+
+  // Anything else → do NOT open swiper
+  if (!isImage && !isVideo && !isAudio) {
+    return;
+  }
+
+  // ---------------------------
+  // 3. BUILD SWIPER ATTACHMENTS WITH ONLY ALLOWED TYPES
+  // ---------------------------
+  const filtered = uploadedImages.filter(x => {
+    const t = x?.type || "";
+    return (
+      t.startsWith("image/") ||
+      t.startsWith("video/") ||
+      t.startsWith("audio/") // OPTIONAL
+    );
+  });
+
+  let formattedAttachments = await Promise.all(
+    filtered.map(async (x, i) => {
+      let validUri = x.uri;
+
+      if (validUri.startsWith("content://")) {
+        try {
+          const target = `${RNFS.CachesDirectoryPath}/${x.name}`;
+          await RNFS.copyFile(validUri, target);
+          validUri = "file://" + target;
+        } catch (err) {}
+      }
+
+      return {
+        attachment_name: x.name,
+        filename: x.name,
+        file_type: x.type || "application/octet-stream",
+        original_file_path: validUri,
+        thumbnail: validUri,
+        id: i + 1,
+        attachment_id: i + 1,
+        local_id: i + 1,
+      };
+    })
+  );
+
+  const activeIndex = filtered.findIndex(x => x.uri === file.uri);
+  const activeObject = formattedAttachments[activeIndex];
+
+  navigation.navigate("WoListImageScreen", {
+    activeObject,
+    workOrderAttachments: formattedAttachments,
+    Index: activeIndex,
+    handleImageIndex: () => {},
+    // HandleAttachmentDeleteModal: () => {},
+    // AttachmentCloseModal: () => {},
+    // deleteModal: false,
+    // attachmentItem: {},
+    deleteAttachment: () => {},
+    TotalAttachmentsFilter: () => {},
+    screenName: "ReportBugPreview",
+    specificStepItem: null,
+  });
+};
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -293,13 +389,19 @@ const handleImageUpload = async () => {
                         style={{ width: 60, height: 60, borderRadius: 8 }}
                       />);
                   } else {
-                    preview = <Text style={{ fontSize: 28 }}>📎</Text>;
+                    preview = (  <Image
+                        source={require('../assets/Images/Notes.png')}
+                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                      />);
                   }
  
                   return (
                     <View key={index} style={{ margin: 5 }}>
                       <View style={{ position: 'relative', alignItems: 'center' }}>
-                        {preview}
+   
+                        <Pressable onPress={() => openPreview(file, index)}>
+                          {preview}
+                        </Pressable>
                         <Pressable
                           onPress={() => handleRemoveImage(index)}
                           style={{

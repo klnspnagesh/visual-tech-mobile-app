@@ -32,13 +32,14 @@ import Strings from '../utils/Strings';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
-import Environment from '../config/Environment';
+import Environment, { jiraURL } from '../config/Environment';
 import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
-import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
+import { VERSION } from '@env';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -231,11 +232,13 @@ export const reportBugApi = async (payload) => {
         summary: payload.summary,
         description: payload.description,
         mode: "MOBILE",
-        sponsor_id: String(sponsor_id),
-        device_id: String(device_id),
-        user_id : String(user_id),
-        page: 'Work Order',
         attachments: payload.attachments,
+        sponsor_id: String(sponsor_id),
+        user_id : String(user_id),
+        device_id: String(device_id),
+        page: 'Work Order',
+        version: VERSION,
+        link_url: jiraURL.urlMethod,
       }),
     });
     if (!response.ok) {
@@ -243,6 +246,7 @@ export const reportBugApi = async (payload) => {
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
+    console.log(jsonResponse,'jsonResponsejsonResponse')
     return jsonResponse;
   } catch (error) {
     throw error;
@@ -1176,6 +1180,36 @@ export const getWoOriginalImages = async woNo => {
   }
 };
 
+export const getWoAttachmentLinks = async woNo => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      Environment.middleWareUrl +
+      `/Maintenance/attachment/links?workorder_id=${Number(woNo)}`;
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers,
+    });
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    console.log(error,'asdlkfjalskdjfgsderror')
+
+    throw error;
+  }
+};
 export const getMediaOriginalImg = async id => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1337,29 +1371,62 @@ export const getSpecificUserDetails = id => {
   });
 };
 
+// export const originalWoDownLoadAttachments = async (inputList, woId) => {
+//   try {
+//     for (const attachment of inputList) {
+//       const localFileThumbnail = await storeLocalDeviceAttachments(
+//         attachment.filename,
+//         attachment.thumbnail_content,
+//       );
+
+//       const localFileOriginal = await storeLocalDeviceAttachments(
+//         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
+//         attachment.content,
+//       );
+
+//       const attachmentsUpload = await insertAttachment(
+//         attachment,
+//         localFileThumbnail,
+//         localFileOriginal,
+//       );
+//     }
+//   } catch (error) {
+//   }
+// };
+
+
+
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
   try {
+     const updatedList = [];
     for (const attachment of inputList) {
       const localFileThumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
         attachment.thumbnail_content,
       );
-
+ 
       const localFileOriginal = await storeLocalDeviceAttachments(
         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
         attachment.content,
       );
-
+ 
       const attachmentsUpload = await insertAttachment(
         attachment,
         localFileThumbnail,
         localFileOriginal,
       );
-    }
+      const updatedAttachObj = {
+  ...attachment,
+  path_url: localFileThumbnail,
+  original_path_url: localFileOriginal,
+}
+ updatedList.push(updatedAttachObj);
+    }  
+    return updatedList;
   } catch (error) {
+    console.log(error,'error43212')
   }
 };
-
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {

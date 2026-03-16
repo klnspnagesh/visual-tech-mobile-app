@@ -29,7 +29,9 @@ const PartsCatalogCard = ({
   navigateToPartsDetails,
   onToggleSerialParts,
   toggleSerialsParts,
-  disbleToggleSerialParts
+  disbleToggleSerialParts,
+  editingPartNumber,
+  setEditingPartNumber
 }) => {
 
   const itemType = product?.part_number;
@@ -133,6 +135,8 @@ const PartsCatalogCard = ({
                 item={product}
                 value={value}
                 disable={isCostMethod}
+                editingPartNumber={editingPartNumber}
+                setEditingPartNumber={setEditingPartNumber}
               />
 
               
@@ -161,10 +165,11 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 8,
     backgroundColor: "#fff",
     padding: 12,
+    marginLeft:5,
+    marginBottom:5,
     borderBottomWidth: isCostMethod ? 1.5 :   0,
     borderBottomStartRadius:  isCostMethod ?  8 : 0,
     borderBottomEndRadius: isCostMethod ?  8 : 0,
-    marginTop: 10,
     }),
   /* ✅ CAMERA ICON STYLE */
   cameraIconWrapper: {
@@ -178,9 +183,11 @@ const styles = StyleSheet.create({
   imageContainer: {
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 5,
   },
   content: {
     flex: 1,
+    // padding:5
   },
   title: {
     fontFamily: FontsFamily.SOFIAPROBOLD,

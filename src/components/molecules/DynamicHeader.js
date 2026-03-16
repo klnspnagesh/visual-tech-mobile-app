@@ -100,15 +100,16 @@ const DynamicHeader = ({
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
+
+
+  
   const HeaderName = () => {
-    if (route?.woName === route?.customerName) {
-      return "Workorder";
-    }
-    if (customerNameField?.view === false && route?.woName !== route?.customerName) {
-      return route?.woName;
-    }
-    return route?.customerName;
-  };
+    
+  if (!customerNameField?.view) { 
+    return route?.woName;
+  }
+  return route?.customerName ?? route?.woObject?.Customer?.name;
+};
   const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const isLunchTask = useMemo(() => {
@@ -446,8 +447,19 @@ const DynamicHeader = ({
       created_date: '',
       modified_date: '',
     };
-    PostAttachMediaAsync(inpObj, handleAttachmentTable);
-    EventRegister.emit('EventListener for Library add', inpObj);
+    const tempInpObj = { ...inpObj, local_id: Date.now().toString() };
+    EventRegister.emit('EventListener for Library add', tempInpObj);
+
+    const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+    if (res.success) {
+      const serverImgObj = res?.data?.attachment?.attachResponses;
+      const serverObj = {
+        ...inpObj,
+        id: serverImgObj?.attachment_id,
+        local_id: tempInpObj.local_id,  // replace UUID id with real server attachment_id
+      };
+      EventRegister.emit('EventListener for Library add', serverObj);
+    }
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
     // handleWorkFlowHeaderModal();
@@ -480,7 +492,7 @@ const getTitleConfig = () => {
   const rawPrefix =  woName;
   return {
     onPress: onPressHandler,
-    labelPrefix:` ${rawPrefix}`,
+    labelPrefix:` ${ route?.woName ?? route?.customerName}`,
     labelSuffix: `#${interfaceNumber}`,
   };
 };

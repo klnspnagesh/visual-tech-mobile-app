@@ -81,4 +81,32 @@ export const insertwoequipmentlistFn = async (item, wono) => {
   return woEquipmentArray;
 };
 
+export const getEquipmentIdsFromWorkOrders = workOrderIds => {
+  return new Promise((resolve, reject) => {
+    if (!workOrderIds?.length) return resolve([]);
+
+    const placeholders = workOrderIds.map(() => '?').join(',');
+
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT equipment_id, work_order_id 
+         FROM work_order_equipment 
+         WHERE work_order_id IN (${placeholders})`,
+        workOrderIds,
+        (_, res) => {
+          const equipmentIds = [];
+
+          for (let i = 0; i < res.rows.length; i++) {
+            equipmentIds.push(res.rows.item(i));
+          }
+
+          resolve(equipmentIds);
+        },
+        (_, err) => {
+          reject(err);
+        },
+      );
+    });
+  });
+};
 export default insertwoequipmentlistFn;

@@ -1,238 +1,503 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
-  ScrollView,
-  StyleSheet,
+  SectionList,
+  Pressable,
   RefreshControl,
-  Pressable
+  Image,
+  StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
-import {
-  Collapse,
-  CollapseHeader,
-  CollapseBody,
-} from 'accordion-collapse-react-native';
 import MediacenterStyles from './MediacenterStyles';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import Strings from '../../utils/Strings';
-import FileViewer from 'react-native-file-viewer';
-import {
-  IconSizes,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
-} from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import { getWorkorderAttachments } from '../../services/WorkOrderService';
-import { LibraryCategories } from '../../utils/Values';
-import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
-import {
-  DocumentPickerTabs,
-  Mediacenter_values,
-  PDFVIEW,
-  PICK_MEDIA,
-  WINDOWWIDTH,
-} from '../../utils/constants';
-import { SubNavigation } from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import { CommunicationsStyles } from '../communication/CommunicationStyles';
-import db from '../../sqlDatabase/SqliteMainDb';
-import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
-import { fetchSingeResultSet } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../components/FontSizeContext';
-import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
-import ClipboardIcon from '../../assets/Images/clipboard.svg';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {
+  increaseFontSize,
+  increaseIconSize,
+  IconSizes,
+  FontsValues,
+  FontsFamily,
+} from '../../utils/Values';
 import { ActivityIndicator } from 'react-native-paper';
+import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
+import db from '../../sqlDatabase/SqliteMainDb';
+import { fetchSingeResultSet } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
+import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import GalleryIcon from '../../assets/Images/GallerySvg.svg';
+import FileIcon from '../../assets/Images/File.svg';
+import { getFileCategory, isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { PDF, PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
+import FileViewer from 'react-native-file-viewer';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { useFocusEffect } from '@react-navigation/native';
+import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
-const Mediacenter = ({ route, navigation }) => {
+const usePagination = (items, step = 10) => {
+  const [limit, setLimit] = useState(step);
+  const visibleItems = useMemo(() => items.slice(0, limit), [items, limit]);
+  const hasMore = items.length > limit;
+  const showToggle = items.length > step;
+
+  const toggle = () => {
+    if (hasMore) {
+      setLimit(prev => prev + step);
+    } else {
+      setLimit(step);
+    }
+  };
+  return { visibleItems, hasMore, showToggle, toggle };
+};
+
+const Mediacenter = ({ navigation }) => {
+
   const { fontSize, iconSize } = useFontSize();
-  const isFocused = useIsFocused();
-  const [pExpanded, setpExpanded] = React.useState(false);
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
-  const [wExpanded, setwExpanded] = React.useState(false);
-  const [dExpanded, setdExpanded] = React.useState(false);
-  const [loading, setLoading] = React.useState(true);
- 
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [imageindex, setImageindex] = React.useState(0);
-  const [galleryAttachments, setGalleryAttachments] = React.useState('');
- 
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
- 
-  const funExpand = item => {
-    switch (item) {
-      case LibraryCategories.PHOTOS:
-        setpExpanded(!pExpanded);
-        break;
-      case LibraryCategories.GALLERY:
-        setGalleryExpanded(!GalleryExpanded);
-        break;
-      case Mediacenter_values.WORKORDERHIST:
-        setwExpanded(!wExpanded);
-        break;
-      default:
-        break;
-    }
-  };
- 
-  const showPdfFun = async data => {
-    const res = await getWorkorderAttachments(
-      data.id,
-      data.workorder_step_id,
-      data.workorder_workflow_id,
-      data.customer_id,
-      data.workorder_id,
-      data.equipment_id,
-      data.created_by,
-    );
-    if (res.success) {
-      if (res.data.file_type.includes(DocumentPickerTabs.PDF)) {
-        SubNavigation({
-          to: PDFVIEW,
-          params: {
-            uri: res.data?.attachment,
-            file_type: res.data?.file_type,
-          },
-          navigation: navigation,
-        });
-      } else {
-        FileViewer.open(res.data.attachment)
-          .then(() => { })
-          .catch(error => { });
-      }
-    }
-  };
- 
-const getMemoryInfo = React.useCallback(async () => {
-  try {
-    const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
-    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const today = new Date().toISOString().substring(0, 10);
+  const [memoryBoardNote, setmemoryBoardNote] = useState([]);
+  const [galleryAttachments, setgalleryAttachments] = useState([]);
+  const [documentView, setdocumentView] = useState([]);
 
-    setLoading(true);
+  const [expanded, setExpanded] = useState({
+    memory: true,
+    gallery: true,
+    docs: true,
+  });
 
+  const { width } = useWindowDimensions();
+
+const CONTAINER_PADDING = 0; // paddingHorizontal:10 + 10
+const MIN_ITEM_SIZE = 48; // your base size
+
+const itemsPerRow = Math.floor((width - CONTAINER_PADDING) / MIN_ITEM_SIZE);
+
+const ITEM_SIZE =
+  (width - CONTAINER_PADDING) / itemsPerRow;
+
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
+  const galleryPagination = usePagination(galleryAttachments, 10);
+  const docsPagination = usePagination(documentView, 10);
+
+  const toggleSection = useCallback((key) => {
+    setExpanded(prev => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  }, []);
+
+
+  const getAllAttachments = useCallback((async) => {
     db.transaction(tx => {
       tx.executeSql(
-        `
-        SELECT *
-        FROM recent_view
-        WHERE user_id = ?
-          AND sponsor_id = ?
-          AND view_type = ?
-          AND SUBSTR(modified_date, 1, 10) = ?
-        ORDER BY recent_view_id DESC
-        LIMIT 5
-        `,
-        [
-          String(MathTruncHandler(user_id)),
-          loggedInSponsor,
-          10,
-          today,
-        ],
-        async (_, results) => {
-          try {
-            const memoryNoteData = [];
 
+        `SELECT * FROM attachment
+   WHERE file_type LIKE 'image%'
+   OR file_type LIKE 'video%'
+   OR file_type LIKE 'audio%'`,
+        [],
+        (_, results) => {
+
+          const gallery = [];
+
+          for (let i = 0; i < results.rows.length; i++) {
+            gallery.push(results.rows.item(i));
+          }
+
+          setgalleryAttachments(gallery);
+
+        }
+      );
+
+      tx.executeSql(
+        `SELECT * FROM attachment 
+         WHERE file_type LIKE 'application%' 
+           OR file_type LIKE 'text/plain%'`,
+        [],
+        (_, results) => {
+
+          const docs = [];
+
+          for (let i = 0; i < results.rows.length; i++) {
+            docs.push(results.rows.item(i));
+          }
+          setdocumentView(docs);
+        }
+      );
+
+    });
+
+  }, []);
+
+
+  const getMemoryInfo = useCallback(async () => {
+    try {
+      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const today = new Date().toISOString().substring(0, 10);
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT *
+           FROM recent_view
+           WHERE user_id = ?
+           AND sponsor_id = ?
+           AND view_type = ?
+           AND SUBSTR(modified_date,1,10)=?
+           ORDER BY recent_view_id DESC
+           LIMIT 5`,
+          [
+            String(MathTruncHandler(user_id)),
+            loggedInSponsor,
+            10,
+            today,
+          ],
+          async (_, results) => {
+            const memoryNoteData = [];
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
-
-
             if (memoryNoteData.length === 0) {
               setmemoryBoardNote([]);
+              setLoading(false);
               return;
             }
-
             const res = await fetchSingeResultSet(memoryNoteData);
             setmemoryBoardNote(res);
-          } catch (err) {
-            console.error('SQL success callback error:', err);
-          } finally {
+            setLoading(false);
+          },
+          (_, error) => {
+            console.log(error);
             setLoading(false);
           }
-        },
-        (_, error) => {
-          console.error('SQL execution error:', error);
-          setLoading(false);
-        }
-      );
-    });
-  } catch (err) {
-    console.error('getMemoryInfo error:', err);
-    setLoading(false);
-  }
-}, []);
- 
- 
-  useFocusEffect(
-    React.useCallback(() => {
-      // if (memoryBoardNote?.length === 0) {
-        getMemoryInfo();
-      // }
-    }, [getMemoryInfo]),
-  );
- 
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
+        );
+      });
+
+    } catch (err) {
+      console.log(err);
+      setLoading(false);
     }
-    return chunkedArr;
-  }
- 
-  const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith(PICK_MEDIA.APPLICATION)) {
-      showPdfFun(it);
-    } else {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setGalleryAttachments(galleryAttachments);
-    }
-  };
- 
-  const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    SetWoImage(galleryAttachments[activeIndex]);
-    setGalleryAttachments(galleryAttachments);
-  };
- 
-  const removeItem = (woId, recentViewId) => {
-    setmemoryBoardNote(prevNotes => {
-      return prevNotes.filter(
-        note =>
-          MathTruncHandler(note.recent_view_id) !==
-          MathTruncHandler(recentViewId) ||
-          MathTruncHandler(note.work_order_id) !== MathTruncHandler(woId),
-      );
-    });
-  };
- 
-  const onMediaCenterRefresh = () => {
-    setRefreshing(true);
+  }, []);
+
+useFocusEffect(
+  useCallback(() => {
     getMemoryInfo();
+    getAllAttachments();
+  }, [getMemoryInfo, getAllAttachments])
+);
+
+  const onMediaCenterRefresh = async () => {
+    setRefreshing(true);
+    await getMemoryInfo();
+    await getAllAttachments();
     setRefreshing(false);
   };
+
+
+  const renderMemoryItem = useCallback(({ item }) => (
+    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+      <MemoryBoardNoteItem
+        item={item}
+        removeItem={removeItem}
+        onRefresh={onRefresh}
+      />
+    </View>
+  ), []);
+
+
+  const showPdfFun = async data => {
+    try {
+      if (data.file_type.includes(PDF)) {
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            fileName: data?.file_name,
+            filePath: data?.original_path_url,
+            workorder: '',
+            action: 'view',
+          },
+        });
+      }
+    } catch (err) { }
+  };
+
+  const NavigateToImage = (it, index, attachments) => {
+    const activeIndex = attachments.findIndex(
+      x => x.path_url === it.path_url
+    );
+
+    const activeObject = attachments[activeIndex >= 0 ? activeIndex : index];
+
+    if (isPdf(it.file_type)) {
+      showPdfFun(it);
+    }
+    else if (isText(it.file_type) || isDoc(it?.file_type)) {
+      FileViewer.open(it?.original_file_path || it?.original_path_url).catch(() => { });
+    }
+    else {
+      navigation.navigate("WoListImageScreen", {
+        activeObject,
+        workOrderAttachments: attachments,
+        Index: activeIndex >= 0 ? activeIndex : index,
+        handleImageIndex: () => { },
+        // HandleAttachmentDeleteModal: () => { },
+        // AttachmentCloseModal: () => { },
+        // deleteModal: false,
+        // attachmentItem: {},
+        deleteAttachment: () => { },
+        TotalAttachmentsFilter: () => { },
+        screenName: "FileRoom",
+        specificStepItem: null,
+      });
+    }
+  };
+
  
-  const onRefresh = async editedNote => {
-    setmemoryBoardNote(prevNotes =>
-      prevNotes.map(note =>
-        MathTruncHandler(note.recent_view_id) ===
-          MathTruncHandler(editedNote.recent_view_id)
+
+
+const renderGalleryViewItem = useCallback(
+  ({ item, index }) => {
+    if (!item?.file_type) return null;
+
+    const fileType = getFileCategory(item?.file_type);
+    if (!fileType) return null;
+
+
+    const handlePress = () => {
+      NavigateToImage(item, index,galleryAttachments);
+    };
+
+    // const handleLongPress = () => {
+    //   HandleAttachmentDeleteModal(item, true);
+    // };
+
+    const imageSource = resolveImageSource(item, fileType);
+    return (
+      <View style={Workorderstyles.mediaimageLeft}>
+        <Pressable
+          onPress={handlePress}
+          // onLongPress={handleLongPress}
+          delayLongPress={300}
+        >
+          <Image
+            source={imageSource}
+             style={styles.excelandText(iconSize,ITEM_SIZE)}
+            resizeMode="cover"
+          
+          />
+        </Pressable>
+      </View>
+    );
+  },
+  [ NavigateToImage]
+);
+
+
+
+  const renderDocumentViewItem = useCallback(
+  ({ item, index }) => {
+    if (!item) return null;
+    const fileType = getFileCategory(item?.file_type);
+    if (!fileType) return null;
+    const isPdf = fileType === PICK_MEDIA.PDF;
+    // const imageSource = isPdf
+    //   ? fileTypeMapping[fileType]
+    //   : getThumbnailSource(item, fileType);
+         const imageSource = resolveImageSource(item, fileType);
+
+    return (
+      <View style={Workorderstyles.mediaimageLeft}>
+        <Pressable
+          onPress={() => NavigateToImage(item, index,documentView)}
+          // onLongPress={() => HandleAttachmentDeleteModal(item, true)}
+          delayLongPress={300}
+        >
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize,ITEM_SIZE)}
+            resizeMode="cover"
+          />
+        </Pressable>
+      </View>
+    );
+  },
+  []
+);
+
+
+
+
+  const renderGalleryItem = () => (
+    <View
+      style={{
+        paddingHorizontal: 10,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+      }}
+    >
+      {galleryPagination.visibleItems.map((item, index) =>
+        renderGalleryViewItem({ item, index })
+      )}
+
+      {galleryPagination.showToggle && (
+        <Pressable
+          onPress={galleryPagination.toggle}
+          style={{
+            justifyContent: 'flex-end',
+            paddingHorizontal: 10,
+            height: Workorderstyles.mediaImageStyle(iconSize).height,
+          }}
+        >
+          <Text
+            style={{
+              color: Colors.blue7,
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            }}
+          >
+            {galleryPagination.hasMore ? <Text style={styles.ellipsisText}>...</Text> : <Icon
+              name={Strings.UPARROW}
+              size={20}
+              color={Colors.black2}
+              style={Workorderstyles.imgLstIcon}
+            />}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
+const renderDocumentItem = () => (
+  <View style={{ paddingHorizontal: 10 }}>
+
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+      
+      {docsPagination.visibleItems.map((item, index) =>
+        renderDocumentViewItem({ item, index })
+      )}
+
+      {docsPagination.showToggle && (
+        <Pressable
+          onPress={docsPagination.toggle}
+          style={{
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: Workorderstyles.mediaImageStyle(iconSize).height,
+            paddingHorizontal: 6,
+          }}
+        >
+          {docsPagination.hasMore ? (
+            <Text style={styles.ellipsisText}>...</Text>
+          ) : (
+            <Icon
+              name={Strings.UPARROW}
+              size={20}
+              color={Colors.black2}
+              style={Workorderstyles.imgLstIcon}
+            />
+          )}
+        </Pressable>
+      )}
+
+    </View>
+
+  </View>
+);
+  const removeItem = useCallback((woId, recentViewId) => {
+    setmemoryBoardNote(prev =>
+      prev.filter(note =>
+        String(MathTruncHandler(note.recent_view_id)) !==
+        String(MathTruncHandler(recentViewId)) ||
+        String(MathTruncHandler(note.work_order_id)) !==
+        String(MathTruncHandler(woId))
+      )
+    );
+  }, []);
+
+  const onRefresh = useCallback((editedNote) => {
+    setmemoryBoardNote(prev =>
+      prev.map(note =>
+        String(MathTruncHandler(note.recent_view_id)) ===
+          String(MathTruncHandler(editedNote.recent_view_id))
           ? { ...note, ...editedNote }
-          : note,
-      ),
+          : note
+      )
+    );
+  }, []);
+
+  const sections = useMemo(() => [
+    {
+      key: 'memory',
+      title: 'Memory Board',
+      icon: MboardIcon,
+      data: expanded.memory ? memoryBoardNote : [],
+      count: memoryBoardNote?.length,
+    },
+    {
+      key: 'gallery',
+      title: 'Gallery',
+      icon: GalleryIcon,
+      data: expanded.gallery ? [{}] : [],
+      count: galleryAttachments?.length,
+    },
+    {
+      key: 'docs',
+      title: 'Documents',
+      icon: FileIcon,
+      data: expanded.docs ? [{}] : [],
+        count: documentView?.length,
+    },
+  ], [expanded, memoryBoardNote]);
+
+  const renderItem = ({ item, section }) => {
+    switch (section.key) {
+      case 'memory':
+        return renderMemoryItem({ item });
+      case 'gallery':
+        return renderGalleryItem();
+      case 'docs':
+        return renderDocumentItem();
+      default:
+        return null;
+    }
+  };
+
+  const getSectionTitle = (title, count) => {
+  if (count > 0) {
+    return `${title} (${count})`;
+  }
+  return title;
+};
+
+  const renderSectionHeader = ({ section }) => {
+    const Icon = section.icon;
+    return (
+      <Pressable onPress={() => toggleSection(section.key)}>
+        <View style={MediacenterStyles.MainIconsContainer}>
+          <View style={MediacenterStyles.iconTxt}>
+            <Icon width={iconSizeValue} height={iconSizeValue} />
+            <Text style={MediacenterStyles.typeText(fontSize)}>
+              {getSectionTitle(section.title, section.count)}
+            </Text>
+          </View>
+        </View>
+      </Pressable>
     );
   };
- 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size={'small'} />
+      </View>
+    );
+  }
   return (
     <View style={MediacenterStyles.mainView}>
       <Header
@@ -244,83 +509,41 @@ const getMemoryInfo = React.useCallback(async () => {
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
-
-     {loading ? <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><ActivityIndicator size={'small'}/></View>:
-   <ScrollView
-        keyboardShouldPersistTaps="always"
+      <SectionList
+        sections={sections}
+        keyExtractor={(item, index) => String(item?.id || index)}
+        renderItem={renderItem}
+        renderSectionHeader={renderSectionHeader}
+        stickySectionHeadersEnabled={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onMediaCenterRefresh}
           />
-        }>
-          
-
-        <Collapse
-          isExpanded={GalleryExpanded}
-          onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
-          <CollapseHeader>
-            <Pressable
-              onPress={() => funExpand(LibraryCategories.GALLERY)}>
-              <View style={MediacenterStyles.MainIconsContainer}>
-                <View style={MediacenterStyles.iconTxt}>
-                  <MboardIcon width={iconSizeValue} height={iconSizeValue} />
-                  <Text style={MediacenterStyles.typeText(fontSize)}>
-                    Memory Board
-                  </Text>
-                </View>
-              </View>
-            </Pressable>
-          </CollapseHeader>
- 
-          <CollapseBody>
-            {memoryBoardNote?.length > 0 ? (
-              <View style={{ flex: 1, alignItems: 'center' }}>
-                {memoryBoardNote?.map((item, index) => (
-                  <MemoryBoardNoteItem
-                    key={index}
-                    item={item}
-                    removeItem={removeItem}
-                    onRefresh={onRefresh}
-                  />
-                ))}
-              </View>
-            ) : (
-              <View
-                style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: (WINDOWWIDTH * 80) / 100,
-                }}>
-                <Text>No Memory Board data</Text>
-              </View>
-            )}
-          </CollapseBody>
-        </Collapse>
- 
-        <View style={MediacenterStyles.bottomLineTop} />
-      </ScrollView>
-          }
-      {ImageModalVisible && <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        workOrderAttachments={galleryAttachments}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-      />}
+        }
+        initialNumToRender={5}
+        maxToRenderPerBatch={5}
+        windowSize={5}
+        removeClippedSubviews
+      />
       <View style={MediacenterStyles.bottomLine} />
     </View>
   );
 };
- 
-export default Mediacenter;
- 
+export default React.memo(Mediacenter);
+
+
 const styles = StyleSheet.create({
-  documentSubView: { paddingHorizontal: 3 },
-  documentView: { paddingHorizontal: 3 },
-  gallerySubView: { paddingHorizontal: 4 },
-  galleryView: { paddingHorizontal: 4 },
+  ellipsisText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginTop: 5,
+    color: 'black',
+  },
+
+  excelandText: (size,ITEM_SIZE) => ({
+    height: ITEM_SIZE,
+    width: ITEM_SIZE,
+    borderRadius: 5,
+  }),
 });

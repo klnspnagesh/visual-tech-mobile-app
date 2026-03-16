@@ -159,6 +159,14 @@ const DetailHeaderModal = ({
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
 
+
+  //   const formData = new FormData();
+  // formData.append("file", {
+  //   uri,
+  //   type: "video/mp4", // adjust if needed
+  //   name: filename,
+  // });
+
         const maxFileSize = 20 * 1024 * 1024;
         if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
@@ -181,6 +189,9 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
+
+
+
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
       } catch (error) { }
     }
@@ -360,8 +371,16 @@ const DetailHeaderModal = ({
       created_date: '',
       modified_date: '',
     };
-    PostAttachMediaAsync(inpObj, handleAttachmentTable);
     EventRegister.emit('EventListener for Library add', inpObj);
+    const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+        if(res.success){
+        const serverImgObj = res?.data?.attachment?.attachResponses;
+               const serverObj = { 
+                ...inpObj, 
+                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+              };
+        EventRegister.emit('EventListener for Library add', serverObj);
+        }  
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
     handleWorkFlowHeaderModal();

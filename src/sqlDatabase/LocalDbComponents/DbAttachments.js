@@ -26,13 +26,73 @@ const insertAttachments =
   'INSERT INTO attachment(file_name, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
 
   const selectAttachmentByWoId =
-  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ?';
+  `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`;
 
-const selectAttachmentByfileName =
-  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
+const selectAttachmentByfileName =  `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ? AND  a.file_name= ?
+`;
 const selectAttachmentByfileNameforCustomer =
-  'SELECT * FROM attachment WHERE  reference_type = ? AND  reference_id = ? AND  file_name= ?';
-const getAttachmentByWoId = `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != (${notesTagsTypes.customer})`;
+  `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`;
+
+const getAttachmentByWoId = `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`;
 
 const countstar = 'count(*)';
 
@@ -187,6 +247,43 @@ export const insertOrUpdateAttachment = async (
   });
 };
 
+export const updateAttachmentLink = async (
+  serverAttachmentId,
+  uuid_id
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `
+            UPDATE attachment_link
+            SET attachment_id = ?, sponsor_id = ?, created_by = ?
+            WHERE attachment_id = ?
+          `,
+          [
+            serverAttachmentId?.attachment_id, // new server id
+            serverAttachmentId?.sponsor_id,
+            serverAttachmentId?.created_by,
+            uuid_id,            // old uuid
+          ],
+          (_, resultSetUpdate) => {
+            if (resultSetUpdate.rowsAffected > 0) {
+              console.log('attachment_link updated',resultSetUpdate);
+              resolve('updated');
+            } else {
+              resolve('no record updated');
+            }
+          },
+          (_, errorUpdate) => {
+            console.error('attachment_link update error', errorUpdate);
+            reject(errorUpdate);
+          },
+        );
+      },
+      error => reject(error),
+    );
+  });
+};
 
 export const updateAttachment = async (
   attachment,
@@ -247,7 +344,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-          [MathTruncHandler(work_order_id), notesTagsTypes.work_order_step, MathTruncHandler(work_order_step_id)],
+          [MathTruncHandler(work_order_step_id), notesTagsTypes.work_order_step ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -292,7 +389,7 @@ export const getAttachmentDetails = async (
 export const getAttachmentDetailsByFilename = async (
   work_order_id,
   work_order_workflow_id,
-  work_order_step_id,
+  reference_id,
   file_name,
   refType,
 ) => {
@@ -304,9 +401,8 @@ export const getAttachmentDetailsByFilename = async (
         tx.executeSql(
           selectAttachmentByfileName,
           [
-            Number(work_order_id),
             refType,
-            Number(work_order_step_id),
+            Number(reference_id),
             file_name,
           ],
           async (txsel, results) => {
@@ -360,7 +456,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
 
         tx.executeSql(
           selectAttachmentByfileNameforCustomer,
-          [reference_type, reference_id, file_name],
+          [reference_type, reference_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -406,7 +502,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
   });
 };
 
-export const getWorkOrderAttachments = async work_order_id => {
+export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -414,10 +510,11 @@ export const getWorkOrderAttachments = async work_order_id => {
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_id)],
+          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
+                console.log(results.rows.item(i),'afdsvdfvnajvnfd')
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
@@ -531,6 +628,110 @@ export const insertAttachment = async (
   } catch (error) {}
 };
 
+export const insertAttachmentLink = async attachmentLinkData => {
+  try {
+    const selectQuery = `
+      SELECT attachment_link_id
+      FROM attachment_link
+      WHERE attachment_id = ?
+        AND reference_id = ?
+        AND reference_type = ?
+    `;
+
+    const selectValues = [
+      attachmentLinkData.attachment_id,
+      attachmentLinkData.reference_id,
+      attachmentLinkData.reference_type,
+    ];
+
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          selectQuery,
+          selectValues,
+          (tx, results) => {
+            if (results.rows.length > 0) {
+              // 🔥 UPDATE existing record
+              const updateQuery = `
+                UPDATE attachment_link
+                SET sponsor_id = ?,
+                    is_primary = ?,
+                    created_by = ?,
+                    created_date = ?
+                WHERE attachment_id = ?
+                  AND reference_id = ?
+                  AND reference_type = ?
+              `;
+
+              const updateValues = [
+                attachmentLinkData.sponsor_id,
+                Number(attachmentLinkData.primary ?? 0),
+                attachmentLinkData.created_by,
+                attachmentLinkData.created_date,
+                attachmentLinkData.attachment_id,
+                attachmentLinkData.reference_id,
+                attachmentLinkData.reference_type,
+              ];
+
+              tx.executeSql(
+                updateQuery,
+                updateValues,
+                (_,results) => {
+                  console.log('attachment_link updated');
+                },
+                (_, error) => {
+                  console.error('attachment_link update failed', error);
+                },
+              );
+            } else {
+              // 🔥 INSERT new record
+              const insertQuery = `
+                INSERT INTO attachment_link (
+                  sponsor_id,
+                  reference_id,
+                  reference_type,
+                  attachment_id,
+                  is_primary,
+                  created_by,
+                  created_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?);
+              `;
+
+              const insertValues = [
+                attachmentLinkData.sponsor_id,
+                attachmentLinkData.reference_id,
+                attachmentLinkData.reference_type,
+                attachmentLinkData.attachment_id,
+                Number(attachmentLinkData.primary ?? 0),
+                attachmentLinkData.created_by,
+                attachmentLinkData.created_date,
+              ];
+
+              tx.executeSql(
+                insertQuery,
+                insertValues,
+                () => {
+                  console.log('attachment_link inserted');
+                },
+                (_, error) => {
+                  console.error('attachment_link insert failed', error);
+                },
+              );
+            }
+          },
+          (_, error) => {
+            console.error('attachment_link select failed', error);
+          },
+        );
+      },
+      txError => {
+        console.error('attachment_link transaction failed', txError);
+      },
+    );
+  } catch (error) {
+    console.error('insertAttachmentLink error', error);
+  }
+};
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
@@ -632,6 +833,21 @@ export const DeleteAttachmentFromDb = (
   }
 };
 
+export const DeleteAttachmentLinkFromDb = (attachId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        DELETE FROM attachment_link
+        WHERE attachment_id = ?
+        `,
+        [MathTruncHandler(attachId)],
+        (_, result) => resolve(result.rowsAffected > 0),
+        (_, err) => reject(err)
+      );
+    });
+  });
+};
 
 export const DeleteAttachmentsRecordInTransactionList = clientId => {
   return new Promise((resolve, reject) => {
@@ -721,6 +937,23 @@ export const updateSignatureAttachment = (
   } catch (err) {
     return false;
   }
+};
+
+export const getAttachmentReferenceTypeById = async (attachmentId) => {
+   return new Promise((resolve, reject) => {
+       db.transaction(tx => {
+         tx.executeSql(
+           'SELECT reference_type FROM attachment WHERE id = ?',
+           [MathTruncStringHandler(attachmentId)],
+           async (_, {rows}) => {
+            resolve(rows?.item(0)?.reference_type);
+           },
+           (_, error) => {
+             reject(error);
+           },
+         );
+       });
+     });
 };
 
 export default insertattachmentlistFn;

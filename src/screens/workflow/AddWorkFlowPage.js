@@ -114,9 +114,10 @@ import WorkflowErrorAlert from './WorkflowErrorAlert';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../components/KeyboardDoneOverlay';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
-    setWorkOrderList,
+    setWorkOrderList,setWorkorderAttachments
   } = useTabData();
 
   const batchUpdateWorkflows = useWorkflowAsyncStore(state => state.batchUpdateWorkflows);
@@ -156,7 +157,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
-
   const isConnected = useIsConnected();
   const {handleScrollVerticalPostion} = useWorkflowContext();
   
@@ -782,6 +782,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         ]).catch(_error => { });
       } catch (error) {
         // Optionally handle/log the error here
+      } finally {
+        const attachmentsList = await getWorkOrderAttachments(sono,notesTagsTypes.work_order);
+        setWorkorderAttachments(attachmentsList);
       }
     },
     [internetConnection, sono],
@@ -1093,8 +1096,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
           <Pressable 
+           accessible={true}
+          accessibilityLabel={'workflowDelete'} 
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          onPress={onDelete}>
+          onPress={onDelete}
+          >
             <Icon
               name="trash"
               size={increaseIconSize(IconSizes.SMALL, iconSize)}

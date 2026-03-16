@@ -248,7 +248,6 @@ const renderScene = useCallback(
         onIndexChange={setIndex}
         initialLayout={{ width: layout.width }}
         lazy
-        lazyPreloadDistance={1}
         swipeEnabled
         renderTabBar={(props) => (
           <View>
@@ -261,7 +260,7 @@ const renderScene = useCallback(
             </View>
 
              {/* STATUS WITHOUT SHADOW */}
-            {subscribedPackages?.hasVisualTechLabor && (
+            {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0  && (
               <View style={styles.statusBox}>
                 <LabourStatusFilter
                   initialParams={route?.params?.params ?? route?.params}

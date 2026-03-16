@@ -28,6 +28,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [deleteLoading, setDeleteLoading] = useState(false);
     const [deleteItem, setDeleteItem] = useState({});
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
+    const [editingPartNumber, setEditingPartNumber] = useState(null);
 
     const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData } = useTabData();
     
@@ -225,7 +226,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const onConfirmDeletePart = async () => {
         try {
             setDeleteLoading(true);
-            await deleteApiCallHandler(deleteItem);
+           await deleteApiCallHandler(deleteItem);
+            setEditingPartNumber(null);
         } catch (e) {
             console.error(e);
         } finally {
@@ -354,6 +356,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                         toggleSerialsParts={toggleSerialsParts[section?.part_number]}
                         disbleToggleSerialParts={section?.data.length < 1}
                         screenName={screenName}
+                        editingPartNumber={editingPartNumber}
+                        setEditingPartNumber={setEditingPartNumber}
                     />
                 )}
                 renderItem={({ item, section, index }) => {
@@ -394,7 +398,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
   }
 
   if (!hasSearched) {
-    return <Text style={styles.emptyText}>Please search for Parts</Text>;
+    return <Text style={styles.emptyText}>Please search a part number</Text>;
   }
 
   if (isSearching) return null; // 🔥 important

@@ -516,6 +516,7 @@ useEffect(() => {
                                     ? preview?.note
                                     : preview?.description,
                                   jobStatus: preview?.status,
+                                  woName: preview?.name,
                                 },
                                 navigation: navigation,
                               });
