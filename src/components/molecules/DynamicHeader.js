@@ -316,13 +316,13 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return; // keep image flow as-is if needed
    setcameraLoading(true);
   try {
-    const originalUri = video.path;
+    const originalUri = (type === 'video') ? video.path : video.uri;
 
     // Quick size check (optional – you can raise limit a lot now)
     const stat = await RNFS.stat(originalUri);
     const fileSizeMB = stat.size / (1024 * 1024);
-    if (fileSizeMB > 1500) { // e.g. 1.5 GB – adjust as you like
-      Alert.alert('Video too large', 'Please record shorter video (max ~1.5 GB).');
+    if (fileSizeMB > 1000) { // e.g. 1.5 GB – adjust as you like
+      Alert.alert('Video too large', 'Please record shorter video (max ~1.00GB).');
       return;
     }
 
@@ -566,6 +566,10 @@ console.log(res,'aksjklsdajgklsdjglksjg')
     localinpObj,
     companyId,
   ) => {
+    if (inpObj?.type?.includes('video/')) {
+     await handleMediaCaptured(inpObj, 'Video_Gallery');
+      return;
+    }
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,

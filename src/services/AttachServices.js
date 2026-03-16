@@ -72,7 +72,6 @@ export async function uploadVideoToAzureBlob({
 
 export const postVideoAttachByUrl = async (fileName) => {
   const token = await getUserFromStorageAsync(TOKEN);
-  const url = `${Environment.middleWareUrl}/Attachment/attachment/sas/url?filename=${encodeURIComponent(fileName)}`;
 
   try {  
     const sasResponse = await fetch(
