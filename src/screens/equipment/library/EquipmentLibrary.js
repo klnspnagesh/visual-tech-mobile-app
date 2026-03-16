@@ -283,6 +283,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
         manuals: eqptManuals?.manuals,
         total_count: eqptManuals?.total_count
       })
+    }else{
+      setEquipmentManuals({
+        manuals: [],
+      })
     }
     // else{
     //   await loadAiManuals();
@@ -405,8 +409,8 @@ const handleImageIndex = activeIndex => {
   };
 
   const getManualLabel = (type) => {
-    if (type === 'pack_manual') return 'internal manuals';
-    if (type?.toLowerCase()?.includes('ai')) return 'ai manuals';
+    if (type === 'pack_manual') return 'Internal manuals';
+    if (type?.toLowerCase()?.includes('ai')) return 'Ai manuals';
     return '';
   };
 
