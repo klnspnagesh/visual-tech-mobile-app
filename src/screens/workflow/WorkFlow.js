@@ -468,7 +468,7 @@ const pressTimeoutRef = useRef(null);
             renderItem={({ item }) => <SectionRenderItems item={item} />}
             initialNumToRender={8}
             maxToRenderPerBatch={4}
-            windowSize={5}                   
+            windowSize={15}                   
             removeClippedSubviews={true} 
             updateCellsBatchingPeriod={100}
             stickySectionHeadersEnabled={true}
