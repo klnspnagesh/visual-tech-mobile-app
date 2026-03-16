@@ -187,9 +187,7 @@ const CustomCalendarModal = ({
               ? styles.modalContainer
               : styles.daymodalContainer(orientation)
           }>
-            {console.log(numericUnit,"numericUnit")}
           <Text style={styles.modalTitle}>{`Select ${numericUnit}`}</Text>
-
           <View style={styles.pickerRow}>
             {numericUnit === 'Day of the week' ||
             numericUnit === 'Day of the week selection' ? (
