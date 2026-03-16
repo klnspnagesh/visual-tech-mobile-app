@@ -2,13 +2,14 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN } from "../utils/constants";
 import { getUserFromStorageAsync } from "./LocalStorage";
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-
+    const truncatedId = MathTruncHandler(attachment_id);
     const url =
-      `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(attachment_id)}`;
+      `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(truncatedId)}`;
 
 
     const response = await fetch(url, {

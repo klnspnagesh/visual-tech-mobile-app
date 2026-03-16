@@ -48,7 +48,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
  
   const bufferedRef = useRef(0);
   const [paused, setPaused] = useState(true);
-  const [duration, setDuration] = useState(1);
+  const [duration, setDuration] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
