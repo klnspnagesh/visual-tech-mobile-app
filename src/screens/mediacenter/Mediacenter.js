@@ -7,6 +7,7 @@ import {
   RefreshControl,
   Image,
   StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import MediacenterStyles from './MediacenterStyles';
 import Strings from '../../utils/Strings';
@@ -70,6 +71,16 @@ const Mediacenter = ({ navigation }) => {
     gallery: true,
     docs: true,
   });
+
+  const { width } = useWindowDimensions();
+
+const CONTAINER_PADDING = 0; // paddingHorizontal:10 + 10
+const MIN_ITEM_SIZE = 48; // your base size
+
+const itemsPerRow = Math.floor((width - CONTAINER_PADDING) / MIN_ITEM_SIZE);
+
+const ITEM_SIZE =
+  (width - CONTAINER_PADDING) / itemsPerRow;
 
   const iconSizeValue = increaseIconSize(24, iconSize);
 
@@ -278,8 +289,9 @@ const renderGalleryViewItem = useCallback(
         >
           <Image
             source={imageSource}
-            style={styles.excelandText(iconSize)}
+             style={styles.excelandText(iconSize,ITEM_SIZE)}
             resizeMode="cover"
+          
           />
         </Pressable>
       </View>
@@ -310,7 +322,7 @@ const renderGalleryViewItem = useCallback(
         >
           <Image
             source={imageSource}
-            style={styles.excelandText(iconSize)}
+            style={styles.excelandText(iconSize,ITEM_SIZE)}
             resizeMode="cover"
           />
         </Pressable>
@@ -518,9 +530,10 @@ const styles = StyleSheet.create({
     marginTop: 5,
     color: 'black',
   },
-      excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+
+  excelandText: (size,ITEM_SIZE) => ({
+    height: ITEM_SIZE,
+    width: ITEM_SIZE,
     borderRadius: 2,
   }),
 });

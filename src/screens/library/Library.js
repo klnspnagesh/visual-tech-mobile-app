@@ -307,16 +307,18 @@ const Library = ({ route, navigation }) => {
   ]);
 
 
-  const overrideItemLayout = useCallback(
-    (layout, item, index, maxColumns) => {
-      if (item.type === "header") {
-        layout.span = maxColumns; // full width
-      } else {
-        layout.span = 1;
-      }
-    },
-    []
-  );
+const overrideItemLayout = useCallback(
+  (layout, item, index, maxColumns) => {
+    if (item.type === "header") {
+      layout.span = maxColumns;
+      layout.size = 40;   // ✅ IMPORTANT (header height)
+    } else {
+      layout.span = 1;
+      layout.size = ITEM_SIZE; // ✅ IMPORTANT (item height)
+    }
+  },
+  [ITEM_SIZE]
+);
 
   const renderItem = useCallback(({ item }) => {
     if (item.type === "header") {
@@ -344,9 +346,11 @@ const Library = ({ route, navigation }) => {
                     : LibraryStyles.forwardIconDocs(iconSize)
                 }
               />
-              <Text style={LibraryStyles.typeText(fontSize)}>
-                {item.title} ({item.count})
-              </Text>
+              <View style={styles.headerContainer}>
+        <Text style={styles.headerText}>
+          {item?.title} ({item?.count})
+        </Text>
+      </View>
 
             </View>
           </View>
@@ -363,24 +367,42 @@ const Library = ({ route, navigation }) => {
       fileType
     );
 
-    return (
-      <View style={Workorderstyles.mediaimageLeft}>
-        <Pressable
-          onPress={() =>
-            NavigateToImage(item.item, item.index)
-          }
-          onLongPress={() =>
-            HandleAttachmentDeleteModal(item.item, true)
-          }
-        >
-          <Image
-            source={imageSource}
-            style={styles.excelandText(iconSize)}
-            resizeMethod='cover'
-          />
-        </Pressable>
+return (
+  <View
+    style={[
+      Workorderstyles.mediaimageLeft,
+      { overflow: "visible", alignItems: "center", justifyContent: "center" }
+    ]}
+  >
+    <Pressable
+      onPress={() =>
+        NavigateToImage(item.item, item.index)
+      }
+      onLongPress={() =>
+        HandleAttachmentDeleteModal(item.item, true)
+      }
+    >
+      <View
+        style={{
+          height: ITEM_SIZE - 7,
+          width: ITEM_SIZE - 7,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <Image
+          source={imageSource}
+          resizeMode="cover"
+          style={{
+            height: "100%",
+            width: "100%",
+            borderRadius:5
+          }}
+        />
       </View>
-    );
+    </Pressable>
+  </View>
+);
 
   }, [
     iconSize,
@@ -389,24 +411,25 @@ const Library = ({ route, navigation }) => {
     HandleAttachmentDeleteModal,
   ]);
 
+  const getItemType = (item) => {
+  return item?.type === "header" ? "header" : "item";
+};
+
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
       {!loading ? (
-        <FlashList
-          data={listData}
-          renderItem={renderItem}
-          keyExtractor={(item) => item?.key.toString()}
-          estimatedItemSize={ITEM_SIZE}
-          numColumns={numColumns}
-          overrideItemLayout={overrideItemLayout}
-          removeClippedSubviews
-          windowSize={5}
-          initialNumToRender={12}
-          maxToRenderPerBatch={10}
-          updateCellsBatchingPeriod={40}
-           contentContainerStyle={{ paddingLeft: 5 }}
-        />
+       <FlashList
+  data={listData}
+  renderItem={renderItem}
+  keyExtractor={(item) => item.key}
+  estimatedItemSize={ITEM_SIZE}
+  numColumns={numColumns}
+  overrideItemLayout={overrideItemLayout}
+  getItemType={getItemType}
+  extraData={listData}
+  contentContainerStyle={{ paddingLeft: 5 }}
+/>
 
       ) : (
         <Loader />
@@ -431,7 +454,7 @@ const styles = StyleSheet.create({
   funLnline: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent:'center',
-    alignItems:'center',paddingvertical:4,
+    alignItems:'center',
     // marginBottom:3
   },
   containerStyle: {
@@ -448,4 +471,17 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE45, iconSize),
     borderRadius: 2,
   }),
+   headerContainer: {
+    height: 30,
+    justifyContent: "center",
+    paddingHorizontal: 5,
+    // borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+  },
+
+  headerText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#000",
+  },
 });

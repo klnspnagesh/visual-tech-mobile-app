@@ -427,9 +427,11 @@ const overrideItemLayout = useCallback(
                     : LibraryStyles.forwardIconDocs(iconSize)
                 }
               />
-              <Text style={LibraryStyles.typeText(fontSize)}>
+                <View style={styles.headerContainer}>
+                      <Text style={styles.headerText}>
                 {item?.title} ({item?.count})
               </Text>
+              </View>
             </View>
           </View>
         </Pressable>
@@ -534,4 +536,17 @@ const styles = StyleSheet.create({
       alignItems:'center',paddingvertical:4,
       // marginBottom:3
     },
+      headerContainer: {
+    height: 30,
+    justifyContent: "center",
+    paddingHorizontal: 5,
+    // borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+  },
+
+  headerText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#000",
+  },
 });
