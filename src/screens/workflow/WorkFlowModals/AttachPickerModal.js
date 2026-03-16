@@ -194,7 +194,6 @@ const AttachPickerModal = ({
     try {
       setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const internet = await InternetConnectionCheck();
       let base64Content = '';
       let base64Content_original = '';
       let compressedUri = '';
@@ -205,10 +204,7 @@ const AttachPickerModal = ({
           item?.fileCopyUri,
         );
       } else if (item?.type?.includes('video/')) {
-        base64Content = await compressVideoFun(item?.fileCopyUri);
-        base64Content_original = await originalVideoCompressFun(
-          item?.fileCopyUri,
-        );
+      await handleimg('Video_Gallery', item);
       } else {
         try {
           base64Content = await RNFS.readFile(item?.uri, 'base64');
