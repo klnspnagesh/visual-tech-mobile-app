@@ -438,18 +438,21 @@ const renderDocumentItem = () => (
       title: 'Memory Board',
       icon: MboardIcon,
       data: expanded.memory ? memoryBoardNote : [],
+      count: memoryBoardNote?.length,
     },
     {
       key: 'gallery',
       title: 'Gallery',
       icon: GalleryIcon,
       data: expanded.gallery ? [{}] : [],
+      count: galleryAttachments?.length,
     },
     {
       key: 'docs',
       title: 'Documents',
       icon: FileIcon,
       data: expanded.docs ? [{}] : [],
+        count: documentView?.length,
     },
   ], [expanded, memoryBoardNote]);
 
@@ -466,6 +469,13 @@ const renderDocumentItem = () => (
     }
   };
 
+  const getSectionTitle = (title, count) => {
+  if (count > 0) {
+    return `${title} (${count})`;
+  }
+  return title;
+};
+
   const renderSectionHeader = ({ section }) => {
     const Icon = section.icon;
     return (
@@ -474,7 +484,7 @@ const renderDocumentItem = () => (
           <View style={MediacenterStyles.iconTxt}>
             <Icon width={iconSizeValue} height={iconSizeValue} />
             <Text style={MediacenterStyles.typeText(fontSize)}>
-              {section.title}
+              {getSectionTitle(section.title, section.count)}
             </Text>
           </View>
         </View>
@@ -534,6 +544,6 @@ const styles = StyleSheet.create({
   excelandText: (size,ITEM_SIZE) => ({
     height: ITEM_SIZE,
     width: ITEM_SIZE,
-    borderRadius: 2,
+    borderRadius: 5,
   }),
 });

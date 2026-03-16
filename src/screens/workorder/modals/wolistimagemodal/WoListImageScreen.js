@@ -109,9 +109,9 @@ const AttachmentCloseModal = useCallback(() => {
   //   setCurrentIndex(Index);
   // }, [Index]);
 
-  // ⭐ FIX #1 — React to new attachments using param change
+
   useEffect(() => {
-    const newList = props.route.params.workOrderAttachments;
+    const newList = props?.route?.params?.workOrderAttachments;
 
     if (Array.isArray(newList)) {
       setAttachments([...newList]); // force new reference
@@ -125,7 +125,7 @@ const AttachmentCloseModal = useCallback(() => {
         }, 50);
       }
     }
-  }, [props.route.params.workOrderAttachments]); // ⭐ FIX APPLIED
+  }, [props?.route?.params?.workOrderAttachments]);
 
   useEffect(() => {
     isUnmountingRef.current = false;
