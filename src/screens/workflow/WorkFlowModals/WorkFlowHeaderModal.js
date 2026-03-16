@@ -201,7 +201,7 @@ const WorkFlowHeaderModal = ({
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
-                    <View style={{backgroundColor:'red'}}>
+                    <View style={{justifyContent:'center',alignItems:'center'}}>
                     <Text
                       style={[
                         styles.shareText(fontSize),
@@ -240,6 +240,7 @@ const WorkFlowHeaderModal = ({
                       />
                     )}
 
+                    <View style={{justifyContent:'center',alignItems:'center'}}>
                     {/* Dynamic Text */}
                     <Text  style={[
                         styles.shareText(fontSize),
@@ -251,6 +252,7 @@ const WorkFlowHeaderModal = ({
                           ? 'Show All Steps'
                           : 'Show Required Steps'}
                     </Text>
+                    </View>
                   </Pressable>
                 </View>
 
