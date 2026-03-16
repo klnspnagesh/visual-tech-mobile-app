@@ -30,7 +30,7 @@ const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
 const EmptyListComponent = (filteredData, textInput,originalData) => {
    if (originalData?.length === 0) {
-    return <Text style={{ textAlign: 'center' }}>No Data Available</Text>;
+    return <Text style={{ textAlign: 'center' }}>Enter Text to Browse Models</Text>;
   }
   else if (filteredData?.length === 0 && textInput?.length > 0) {
     return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;

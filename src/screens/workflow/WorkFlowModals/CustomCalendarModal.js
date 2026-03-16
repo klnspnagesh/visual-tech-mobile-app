@@ -72,7 +72,7 @@ const ScrollPicker = ({
         !isCalendarGrid
           ? (_data, index) => ({
               length: ITEM_HEIGHT,
-              offset: type === 'Years' ? 38 * index : 40 * index,
+             offset: ITEM_HEIGHT * index,
               index,
             })
           : undefined
@@ -93,6 +93,12 @@ const ScrollPicker = ({
           </Text>
         </Pressable>
       )}
+      onScrollToIndexFailed={(info) => {
+        listRef.current?.scrollToOffset({
+          offset: ITEM_HEIGHT * info.index,
+          animated: true,
+        });
+      }}
     />
   );
 };
@@ -181,6 +187,7 @@ const CustomCalendarModal = ({
               ? styles.modalContainer
               : styles.daymodalContainer(orientation)
           }>
+            {console.log(numericUnit,"numericUnit")}
           <Text style={styles.modalTitle}>{`Select ${numericUnit}`}</Text>
 
           <View style={styles.pickerRow}>
@@ -310,11 +317,13 @@ const styles = StyleSheet.create({
   scrollPickerContent: {
     alignItems: 'center',
   },
-  scrollItem: {
-    paddingVertical: 9,
-    fontSize: 16,
-    color: '#000',
-  },
+ scrollItem: {
+  height: ITEM_HEIGHT,
+  textAlign: 'center',
+  textAlignVertical: 'center',
+  fontSize: 16,
+  color: '#000',
+},
   scrollItemSelected: {
     color: Colors.blue7,
     fontWeight: 'bold',
