@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Pressable,
   Alert,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -275,44 +276,9 @@ const DynamicHeader = ({
     setRecVideo(false)
   }
 
-  // const handleMediaCaptured = async (video, type) => {
-  //   if (type === 'video') {
-  //     try {
-  //       const uri = video.path;
-  //       const fileInfo = await RNFS.stat(uri);
-  //       const fileSizeInBytes = fileInfo.size;
-  //       const maxFileSize = 20 * 1024 * 1024;
-  //       if (fileSizeInBytes > maxFileSize) {
-  //         Alert.alert(
-  //           'File Size Exceeded',
-  //           'Video file size exceeds the limit. Please record a shorter video.',
-  //           [{text: 'OK', onPress:stopRecordingHandler}],
-  //         );
-  //         return;
-  //       }
-
-  //       const base64Original = await RNFS.readFile(uri, 'base64');
-  //       const compressedUri = await Video.compress(uri, {
-  //         compressionMethod: 'manual',
-  //       });
-  //       const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
-
-  //       const data = {
-  //         base64Original: base64Original,
-  //         base64Compressed: base64Compressed,
-  //         base64: base64Original,
-  //         uri: uri,
-  //       };
-
-  //       await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-  //     } catch (error) {}
-  //   }
-  // };
-
-
 
 const handleMediaCaptured = async (video, type) => {
-  if (type !== 'video') return; // keep image flow as-is if needed
+  if (type !== 'video') return; 
    setcameraLoading(true);
   try {
     const originalUri = video.path
@@ -321,6 +287,7 @@ const handleMediaCaptured = async (video, type) => {
     const fileSizeMB = stat.size / (1024 * 1024);
     if (fileSizeMB > 1000) { // e.g. 1.5 GB – adjust as you like
       Alert.alert('Video too large', 'Please record shorter video (max ~1.00GB).');
+      setcameraLoading(false);
       return;
     }
 
@@ -419,7 +386,7 @@ const handleMediaCaptured = async (video, type) => {
     console.error('Video upload failed:', error);
     Alert.alert('Upload failed', 'Please try again.');
   } finally {
-
+    setcameraLoading(false);
   }
 };
 

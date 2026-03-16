@@ -188,6 +188,7 @@ const EquipDynamicHeader = ({
       const fileSizeMB = stat.size / (1024 * 1024);
       if (fileSizeMB > 1500) { // e.g. 1.5 GB – adjust as you like
         Alert.alert('Video too large', 'Please record shorter video (max ~1.5 GB).');
+        setcameraLoading(false);
         return;
       }
 
@@ -284,7 +285,7 @@ const EquipDynamicHeader = ({
       console.error('Video upload failed:', error);
       Alert.alert('Upload failed', 'Please try again.');
     } finally {
-
+      setcameraLoading(false);
     }
   };
 
