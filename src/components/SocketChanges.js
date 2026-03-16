@@ -48,7 +48,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
       }else{
         if (isVideo(attachment?.file_type)) {
           const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment?.attachment_id);
-
+          if(!sasUrl) continue;
           await insertAttachment(
             attachment,
             attachment?.path_url,

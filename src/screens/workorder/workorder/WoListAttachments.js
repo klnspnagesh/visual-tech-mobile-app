@@ -148,6 +148,7 @@ console.log(updatedAttachments,'updatedAttachments1234')
               let sasUrl = null;
               if (isVideoFile) {
                 sasUrl = await getAttachmentSasUrlByPathUrl(results.rows.item(i).path_url, results.rows.item(i).id);
+                if(!sasUrl) continue;
               }
 
               attachments.push({

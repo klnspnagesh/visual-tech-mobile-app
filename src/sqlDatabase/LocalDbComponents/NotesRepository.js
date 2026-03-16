@@ -11,7 +11,7 @@ import {
 import db from '../SqliteMainDb';
 import {insertnotestoDb} from './DbNotes';
 import NetInfo from '@react-native-community/netinfo';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const addWorkflowStepNoteByIdsInLocal = (res, isServerOff) => {
   return new Promise((resolve, reject) => {
@@ -211,10 +211,7 @@ export const addWorkFlowNotesAsyncV2 = async (
         Environment.ninePackUrl +
         `/notes?woId=${sono}&id=${id}&referenceId=${workordStepId}&referenceType=${refType}&Uuid=test`;
 
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj))
+      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj))
         .then(resp => resp.json())
         .then(resJson => {
           return resJson;
@@ -266,10 +263,7 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
       return response;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+      const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.PUT,
           Environment.ninePackUrl +
             `/technician/${user}/service_orders/${sono}/notes/${noteId}`,

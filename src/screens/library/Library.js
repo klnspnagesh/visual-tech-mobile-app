@@ -108,7 +108,6 @@ const showWorkOrderMediaHandle = useCallback(() => {
   };
 
   const getPreviousWorkorders = React.useCallback(async () => {
-    console.log('anansdlknsdvlknsdlkvnsd')
     setLoading(true);
     let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
     setWorkorderAttachments(attachmentList);

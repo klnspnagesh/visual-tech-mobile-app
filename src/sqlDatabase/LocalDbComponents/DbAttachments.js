@@ -10,7 +10,7 @@ import {
   TOKEN,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
@@ -360,6 +360,7 @@ export const getAttachmentDetails = async (
 
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue; 
                 } else {
                   content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
@@ -426,6 +427,7 @@ export const getAttachmentDetailsByFilename = async (
                 let content_type_compressed = null;
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue; 
                 } else {
                   content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
@@ -539,6 +541,8 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                 let content_type_compressed = null;
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue; 
+
                 } else {
                   content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
@@ -777,10 +781,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {

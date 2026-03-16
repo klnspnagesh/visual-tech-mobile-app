@@ -134,6 +134,7 @@ tx.executeSql(
                 let sasUrl = null;
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+                  if(!sasUrl) continue;
                 }
 
                 custAttachments.push({

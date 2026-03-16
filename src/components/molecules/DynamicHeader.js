@@ -22,7 +22,6 @@ import {
 } from '../../utils/Values';
 
 import RNFS from 'react-native-fs';
-import RNFetchBlob from 'react-native-blob-util';
 import {
   ADD_WORKFLOW_PAGE,
   DYNAMICHEADER,

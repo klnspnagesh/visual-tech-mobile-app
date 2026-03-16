@@ -23,7 +23,7 @@ import Loader from '../../../utils/Loader';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {manufacture_type, notesTagsTypes, PDFCOMVIEW} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
@@ -149,7 +149,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       for (const attachment of galleryAttachments) {
         const imagePath = attachment.original_path_url;
         try {
-          const response = await RNFetchBlob.fs.readFile(imagePath, 'base64');
+          const response = await ReactNativeBlobUtil.fs.readFile(imagePath, 'base64');
           attachment.thumbnail = response;
           images.push(response);
         } catch (error) {
@@ -218,6 +218,7 @@ React.useEffect(() => {
               let content_type_compressed = null;
               if (isVideoFile) {
                 sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+                if(!sasUrl) continue;
               } else {
                 content_type_compressed = await ReadFilesFromLocalStorage(rowItem?.path_url);
               }

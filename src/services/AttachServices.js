@@ -1,4 +1,3 @@
-import RNFetchBlob from "rn-fetch-blob";
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN } from "../utils/constants";
@@ -131,7 +130,7 @@ export const postVideoAttachForBlob = async (attachmentData) => {
 
   } catch (fetchError) {
     console.error(
-      'Error during RNFetchBlob fetch:',
+      'Error during ReactNativeBlobUtil fetch:',
       fetchError.message || fetchError,
     );
     // return false;
