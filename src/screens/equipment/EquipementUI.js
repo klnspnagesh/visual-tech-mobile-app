@@ -1945,7 +1945,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 value={
                   modelNumber?.['model']
                 }
-                placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                placeholder={'Search for model numbers to display'}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
@@ -2028,7 +2028,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
                   ]
                 }
-                placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                placeholder={'Search for manufacturers to display'}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
@@ -2086,7 +2086,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                 )}
                 value={equipType?.['equipment_code']}
-                placeholder={equipementUI_keys.EquipType_Placeholder}
+                placeholder={'Search for equipment types to display'}
                 openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                 onDropDownActive={label => {
                   handleBgColorForDropDown(label);

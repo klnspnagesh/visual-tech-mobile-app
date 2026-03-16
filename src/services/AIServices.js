@@ -91,7 +91,7 @@ export const getEquipmentManuals = async (manufacturer, model) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await axios.get(
-      `${Environment.ninePackUrl}/AI/manuals/${encodeURIComponent(manufacturer)}/${encodeURIComponent(model)}`,
+      `${Environment.middleWareUrl}/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
       {
         headers: {
           Accept: 'application/json',
@@ -102,7 +102,7 @@ export const getEquipmentManuals = async (manufacturer, model) => {
     );
 
     if (response?.data?.success) {
-      return { success: true, data: response.data.data };
+      return response?.data;
     }
     return { success: false, error: response?.data?.message || 'Failed to fetch manuals' };
   } catch (err) {

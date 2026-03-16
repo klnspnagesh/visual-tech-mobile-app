@@ -1161,7 +1161,7 @@ const fetchFormattedPhone = async (contactList) => {
                       isHighlight={validationErrors.city}
                       isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCITY)}
                       value={CityTypeObj?.city_name || customerData?.city}
-                      placeholder={'City'}
+                      placeholder={'Search for cities to display'}
                       activeDropdownId={activeDropdownId}
                       setActiveDropdownId={setActiveDropdownId}
                       openAbove={openAboveMap['City']}
@@ -1192,7 +1192,7 @@ const fetchFormattedPhone = async (contactList) => {
                     isHighlight={validationErrors.state}
                     isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERSTATE)}
                     value={StateTypeObj?.state_name || customerData?.state}
-                    placeholder={'State'}
+                    placeholder={'Search for states to display'}
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
                     openAbove={openAboveMap['State']}
@@ -1223,7 +1223,7 @@ const fetchFormattedPhone = async (contactList) => {
                       isHighlight={validationErrors.zip_code}
                       isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE)}
                       value={MathTruncHandler(CityTypeObj?.zip_code) || MathTruncHandler(customerData?.zip_code)}
-                      placeholder={'Zip'}
+                      placeholder={'Search for zip to display'}
                       activeDropdownId={activeDropdownId}
                       setActiveDropdownId={setActiveDropdownId}
                       openAbove={openAboveMap['Zip']}
