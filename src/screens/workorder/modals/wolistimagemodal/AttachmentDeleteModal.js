@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Image,
   Pressable,
+  Alert,
 } from 'react-native';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
@@ -16,14 +17,18 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
   DeleteAttachmentFromDb,
+  DeleteAttachmentLinkFromDb,
   DeleteAttachmentsRecordInTransactionList,
   DeleteAttachmnetById,
   getAttachmentId,
+  getAttachmentReferenceTypeById,
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import { getImageUri } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -46,6 +51,7 @@ const AttachmentDeleteModal = ({
       let attachId = attachmentItem?.id
         ? attachmentItem?.id
         : attachmentItem?.attachment_id;
+      const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
       const attachName = attachmentItem?.attachment_name
         ? attachmentItem?.attachment_name
         : attachmentItem?.filename;
@@ -54,22 +60,30 @@ const AttachmentDeleteModal = ({
         attachmentItem?.reference_id,
         attachName,
       );
-      const uuidNo = await generateUuidGlobal();
-      await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
-      if (specificStepItem === null || specificStepItem === undefined) {
-        await deleteAttachment(attachName);
+      if (deleteReferenceType === attachmentItem?.reference_type) {
+        const uuidNo = await generateUuidGlobal();
+        await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
+        if (specificStepItem === null || specificStepItem === undefined) {
+          await deleteAttachment(attachName);
         }
         await DeleteAttachmentFromDb(
-        response?.id,
-        attachmentItem?.reference_type,
-        attachmentItem?.reference_id,
-        attachName,
-      );
-      await DeleteAttachmentsRecordInTransactionList(response?.id);
+          response?.id,
+          attachmentItem?.reference_type,
+          attachmentItem?.reference_id,
+          attachName,
+        );
+        await DeleteAttachmentLinkFromDb(response?.id)
+        await DeleteAttachmentsRecordInTransactionList(response?.id);
 
-      TotalAttachmentsFilter(attachName);
+        TotalAttachmentsFilter(attachName);
+      }
+      else {
+        Alert.alert('This file can only be deleted from its original location.');
+      }
+
       setAttachDeleteProgress(false);
     } catch (error) {
+      console.log(error,'errorerrorerrorerror')
     } finally {
       AttachmentCloseModal();
     }
@@ -82,6 +96,7 @@ const AttachmentDeleteModal = ({
       attachmentsDelete();
     }
   };
+
 
   return (
     <View>

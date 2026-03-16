@@ -44,7 +44,6 @@ const ReportBug = ({ navigation }) => {
   const isLandscape = orientation === 'LANDSCAPE';
   const containerWidth =  '95%';
   const inputHeight = isLandscape ? 40 : 50;
-
   async function uriToAttachment(uri, name, index) {
     try {
       let ext = '';
@@ -55,21 +54,18 @@ const ReportBug = ({ navigation }) => {
       }
       const filename = `attachment_${index + 1}${ext}`;
       const base64 = await RNFS.readFile(uri, 'base64');
-
       return { filename, base64 };
     } catch (error) {
       console.error('Error converting file to base64:', error);
       return null;
     }
   }
-
   async function preparePayload(summary, description, uploadedFiles) {
     const attachments = await Promise.all(
       uploadedFiles.map((file, index) =>
         uriToAttachment(file.uri, file.name, index)
       )
     );
-
     return {
       summary: summary.trim(),
       description: description.trim(),
@@ -77,7 +73,6 @@ const ReportBug = ({ navigation }) => {
       attachments: attachments.filter(Boolean),
     };
   }
-
   const handleImageUpload = async () => {
     try {
       const results = await pick({
@@ -92,13 +87,11 @@ const ReportBug = ({ navigation }) => {
         ],
         allowMultiSelection: true,
       });
-
       const files = results.map(res => ({
         uri: res.uri || res.fileCopyUri,
         name: res.name || 'unknown',
         type: res.type || 'application/octet-stream',
       }));
-
       setUploadedImages(prev => [...prev, ...files]);
       setUploadError('');
     } catch (err) {
@@ -206,9 +199,6 @@ const openPreview = async (file, index) => {
   let rawUri = file?.uri;
   const safeType = file?.type || "";
 
-  // ---------------------------
-  // 1. BLOCK DOCUMENTS → FILE VIEWER
-  // ---------------------------
   const isDocument =
     safeType.includes("pdf") ||
     safeType.includes("msword") ||
@@ -285,22 +275,18 @@ const openPreview = async (file, index) => {
     })
   );
 
-  // Find correct index within filtered list
   const activeIndex = filtered.findIndex(x => x.uri === file.uri);
   const activeObject = formattedAttachments[activeIndex];
 
-  // ---------------------------
-  // 4. NAVIGATE TO IMAGE/VIDEO/AUDIO PREVIEW
-  // ---------------------------
   navigation.navigate("WoListImageScreen", {
     activeObject,
     workOrderAttachments: formattedAttachments,
     Index: activeIndex,
     handleImageIndex: () => {},
-    HandleAttachmentDeleteModal: () => {},
-    AttachmentCloseModal: () => {},
-    deleteModal: false,
-    attachmentItem: {},
+    // HandleAttachmentDeleteModal: () => {},
+    // AttachmentCloseModal: () => {},
+    // deleteModal: false,
+    // attachmentItem: {},
     deleteAttachment: () => {},
     TotalAttachmentsFilter: () => {},
     screenName: "ReportBugPreview",

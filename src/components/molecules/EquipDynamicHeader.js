@@ -68,6 +68,7 @@ const EquipDynamicHeader = ({
   navigateToDuplicateScreen,
 }) => {
   const statusData = useLabourStore(state => state.statusData);
+   const {setWorkorderAttachments} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
@@ -267,7 +268,15 @@ const EquipDynamicHeader = ({
   ) => {
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
-    await PostAttachMediaAsync(inpObj);
+    const res = await PostAttachMediaAsync(inpObj);
+     if(res.success){
+        const serverImgObj = res?.data?.attachment?.attachResponses;
+               const serverObj = { 
+                ...inpObj, 
+                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+              };         
+        EventRegister.emit('EventListener for Equipment Library add', serverObj);
+        }      
   };
 
   const handlenoteImageFun = async (
@@ -300,6 +309,12 @@ const EquipDynamicHeader = ({
       setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);
       if (res.success) {
+          const serverImgObj = res?.data?.attachment?.attachResponses;
+               const serverObj = { 
+                ...inpObj, 
+                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+              };
+         EventRegister.emit('EventListener for Equipment Library add', serverObj);
         return true;
       } else {
         return false;

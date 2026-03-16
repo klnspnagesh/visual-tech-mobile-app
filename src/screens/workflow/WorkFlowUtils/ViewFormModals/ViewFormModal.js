@@ -11,7 +11,7 @@ import {
   ScrollView,
   findNodeHandle,
   UIManager
- 
+  
 } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import ViewFormIcon from '../../../../assets/Images/View_Form_Icon.svg';
@@ -230,46 +230,46 @@ const getCachedSplitFields = async () => {
     }
   }, [orientation, visible]);
  
-  // if (formItem.length === 0) return null;
- 
- 
+  if (formItem.length === 0) return null;
+
+
 //  const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
 //   const iconRef = useRef(null);
- 
+
   const DROPDOWN_WIDTH = 180;
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCROLL_MAX_HEIGHT = SCREEN_HEIGHT * 0.5;
- 
+
   const measureIcon = () => {
     if (!iconRef.current) return;
     const handle = findNodeHandle(iconRef.current);
     if (!handle) return;
- 
+
     UIManager.measureInWindow(handle, (x, y, width, height) => {
       let left = x + width - DROPDOWN_WIDTH;
       if (left < 5) left = 5;
- 
+
       let top = y + height + 4;
       if (top + SCROLL_MAX_HEIGHT > SCREEN_HEIGHT - 5) {
         top = SCREEN_HEIGHT - SCROLL_MAX_HEIGHT - 5;
       }
- 
+
       setIconPosition({ x: left, y: top, width, height });
     });
   };
- 
- 
+
+
   useEffect(() => {
     if (!visible) return;
- 
+
     const interval = setInterval(measureIcon, 100); // updates every 100ms
     return () => clearInterval(interval);
   }, [visible]);
- 
+
   if (!formItem.length) return null;
- 
- 
- 
+
+
+
   return (
     <View style={styles.addquipment}>
  
@@ -327,7 +327,6 @@ const getCachedSplitFields = async () => {
         </Pressable>
       </Modal>
       {/* </Modal> */}
- 
       {/* LOADING MODAL (unchanged) */}
       {loading && (
         <Modal visible={loading} transparent>
@@ -359,7 +358,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
- 
   // modalOverlay: {
   //   flex: 1,
   //   backgroundColor: Colors.modalbgColor,
@@ -382,8 +380,8 @@ modalOverlay: {
 },
   menuItem: { paddingVertical: 5, paddingHorizontal: 12 },
   menuTitle: { fontSize: 15, color: '#333' },
- 
- 
+
+
   dropdownContainer: {
     backgroundColor: "white",
     borderRadius: 8,

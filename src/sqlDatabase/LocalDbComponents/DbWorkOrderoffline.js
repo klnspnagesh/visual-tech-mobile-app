@@ -432,8 +432,23 @@ export const getwoAttachmentDetails = async work_order_id => {
       db.transaction(tx => {
         let attachmentArray = [];
         tx.executeSql(
-          `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != ${notesTagsTypes.customer}`,
-          [MathTruncHandler(work_order_id)],
+           `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`,
+          [MathTruncHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {

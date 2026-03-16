@@ -12,18 +12,18 @@ import {
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, Varaitions } from '../../../utils/constants';
+import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   getMediaOriginalImg,
+  getWoAttachmentLinks,
   getWoOriginalImages,
   getWoThumbnails,
   originalWoDownLoadAttachments,
 } from '../../../services/AuthService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import { WoListImageScreen } from '../modals/wolistimagemodal/WoListImageScreen';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -31,13 +31,15 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
+import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
+import { insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [attachApi, setAttachApi] = React.useState([]);
@@ -45,8 +47,9 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [isItLongPress, setisItLongPress] = React.useState(false);
 
-  const ignoreFirstEvent = React.useRef(true);   // ⭐ FIX ADDED
+  const ignoreFirstEvent = React.useRef(true);   
 
   const getAttachemetnsList = React.useCallback(async () => {
     if (attachmentList) {
@@ -67,9 +70,10 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-      setwolistImages(Woattachments);
+     
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
+        const WoAttachmentLinks = await getWoAttachmentLinks(woId);
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
@@ -98,7 +102,18 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
               : attachment;
           });
         }
-        originalWoDownLoadAttachments(updatedAttachments, woId);
+             
+       try {
+  if (Array.isArray(WoAttachmentLinks?.data)) {
+    for (const attachLink of WoAttachmentLinks.data) {
+      await insertAttachmentLink(attachLink);
+    }
+  }
+} catch (error) {
+  console.log(error, 'insertAttachmentLink error');
+}
+     const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
+         setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
       } catch (bgError) {}
     } catch (error) {}
   };
@@ -107,8 +122,23 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM attachment WHERE reference_id = ?',
-          [work_order_id],
+           `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`,
+          [work_order_id,notesTagsTypes?.work_order],
           (_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {
@@ -242,7 +272,7 @@ const showPdfFun = async (attachObj, realIndex) => {
         navigation,
         params: {
           fileName: attachObj?.attachment_name || attachmentsFromDB?.[idx]?.filename,
-          filePath: attachObj?.original_file_path || attachmentsFromDB?.[idx]?.original_file_path,
+          filePath: attachObj?.original_file_path || attachmentsFromDB?.[idx]?.original_file_path ||  attachObj?.original_path_url,
           workorder: data?.id,
           action: 'view',
         },
@@ -272,49 +302,60 @@ const showPdfFun = async (attachObj, realIndex) => {
   }
 };
 
-  React.useEffect(() => {
-    if (ImageModalVisible) {
-      ignoreFirstEvent.current = true;   // ⭐ Reset when modal opens
-    }
-  }, [ImageModalVisible]);
 
-  const HandleAttachmentDeleteModal = item => {
+
+  const HandleAttachmentDeleteModal = (item,value) => {
+    setisItLongPress(value)
     setDeleteModal(true);
     setAttachmentItem(item);
   };
 
   const AttachmentCloseModal = () => setDeleteModal(false);
 
-  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
-    if (!attachName) return;
-    const normalizedId = attachName.toString();
-    const currentIndex = wolistImages?.data?.findIndex(
-      item =>
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+  if (!attachName) return;
+  const normalizedId = attachName.toString();
+  const currentIndex = wolistImages?.data?.findIndex(
+    item =>
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId
+  );
+  const filteredAttachments = (wolistImages?.data || []).filter(
+    item =>
+      !(
         item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId,
-    );
-    const filteredAttachments = (wolistImages?.data || []).filter(
-      item =>
-        !(
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId
-        ),
-    );
-    if (currentIndex !== -1) {
-      const isLastAttachment = currentIndex === wolistImages.data.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
-      handleImageIndex(nextIndex);
-    }
+        item?.filename?.toString() === normalizedId
+      )
+  );
 
-    if (updateIndex || filteredAttachments.length === 0) {
-      setTimeout(() => setImageModalVisible(false), 100);
-    }
+  setGalleryAttachments(filteredAttachments);
+  HandleAttachCount(filteredAttachments.length);
+  setwolistImages({ ...wolistImages, data: filteredAttachments });
 
-    setGalleryAttachments(filteredAttachments);
-    HandleAttachCount(filteredAttachments.length);
-    setwolistImages({ ...wolistImages, data: filteredAttachments });
-  };
+  if (filteredAttachments.length === 0) {
+    navigation.goBack();
+    return;
+  }
 
+  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+
+if(!isItLongPress){
+  navigation.navigate("WoListImageScreen", {
+    activeObject: filteredAttachments[newIndex],
+    workOrderAttachments: [...filteredAttachments],
+    Index: newIndex,
+    handleImageIndex,
+    // HandleAttachmentDeleteModal,
+    // AttachmentCloseModal,
+    deleteAttachment: removeAttachment,
+    // deleteModal: false,
+    // attachmentItem: {},
+    TotalAttachmentsFilter: name =>
+      removeAttachment(name, { updateIndex: false }),
+    screenName: "WorkOrderList",
+    refreshKey: Date.now() 
+  })};
+};
  const round = v => PixelRatio.roundToNearestPixel(v);
 
 const orientation = HandleModeChange();
@@ -385,22 +426,17 @@ const numRows = Math.ceil(
   (remainingAttachments?.length || 0) / imagesPerRow
 );
 
-  const fileTypeMapping = {
-    [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
-    [PICK_MEDIA.SIGNATURE]: styles.pdfwordIcon,
-    [PICK_MEDIA.ONLYPNG]: styles.pdfwordIcon,
-    [PICK_MEDIA.PDF]: require('../../../assets/Images/pdfimg.jpg'),
-    [PICK_MEDIA.MSWORD]: require('../../../assets/Images/word.png'),
-    [PICK_MEDIA.EXCEL]: require('../../../assets/Images/excel.png'),
-    [PICK_MEDIA.VIDEO]: require('../../../assets/Images/videoimage.png'),
-    [PICK_MEDIA.AUDIO]: require('../../../assets/Images/audio.png'),
-    [PICK_MEDIA.TEXT]: require('../../../assets/Images/Notes.png'),
-  };
+
 
   const renderAttachment = (it, index, globalIndex,rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
- 
+      const imageSource = resolveImageSource(it, fileType);
+
+        //  const isPdf = fileType === PICK_MEDIA.PDF;
+        //  const imageSource = isPdf
+        //    ? fileTypeMapping[fileType]
+        //    : getThumbnailSource(it, fileType);
     return (
       <Pressable
         key={it?.id || index}
@@ -408,22 +444,24 @@ const numRows = Math.ceil(
           const realIndex = globalIndex + index;
           showPdfFun(it, realIndex);
         }}
-        onLongPress={() => HandleAttachmentDeleteModal(it)}
+        onLongPress={() => HandleAttachmentDeleteModal(it,true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
         <Image
           source={
-            (fileType === PICK_MEDIA.IMAGE)
-              ? (
-                it?.thumbnail_content
-                  ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
-                  : { uri: `file://${it?.file_path}` }
-              )
-              : fileTypeMapping[fileType]
+             imageSource
+            // (fileType === PICK_MEDIA.IMAGE)
+            //   ? (
+            //     it?.thumbnail_content
+            //       ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
+            //       : { uri: `file://${it?.file_path}` }
+            //   )
+            //   : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
           resizeMode="cover"
         />
+
       </Pressable>
     );
   };
@@ -435,8 +473,7 @@ const numRows = Math.ceil(
           styles.rowFirst,
           {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
         ]}>
-        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) // passing ARRAY instead of LENGTH
-)}
+        {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) )}
         {remainingAttachments?.length > 0 && !showAll && (
           <Pressable
             onPress={() => setShowAll(true)}
@@ -467,7 +504,7 @@ const numRows = Math.ceil(
                 {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
               ]}>
               {rowItems.map((it, index) =>
-                renderAttachment(it, index, globalIndex, rowItems) // passing ARRAY instead of LENGTH
+                renderAttachment(it, index, globalIndex, rowItems)
               )}
               {isLastRow && (
                 <Pressable
