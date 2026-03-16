@@ -45,62 +45,89 @@ const AttachmentDeleteModal = ({
   const orientation = HandleModeChange();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
+
   const attachmentsDelete = async () => {
     try {
-      console.log(attachmentItem, 'attachmentItem in attachmentsDelete');
-  setAttachDeleteProgress(true);
-      let attachId = attachmentItem?.id
-        ? attachmentItem?.id
-        : attachmentItem?.attachment_id;
+      setAttachDeleteProgress(true);
+
+      const {
+        id,
+        attachment_id,
+        reference_type,
+        reference_id,
+        file_type,
+        attachment_name,
+        filename,
+      } = attachmentItem || {};
+
+      const attachId = id ?? attachment_id;
+      const referenceType = reference_type;
+      const referenceId = reference_id;
+      const attachName = attachment_name ?? filename;
+
       const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
-      if (deleteReferenceType === attachmentItem?.reference_type) {
-      const attachName = attachmentItem?.attachment_name
-        ? attachmentItem?.attachment_name
-        : attachmentItem?.filename;
 
-    
+      if (deleteReferenceType !== referenceType) {
+        Alert.alert("This file can only be deleted from its original location.");
+        return;
+      }
 
-      if (isVideo(attachmentItem?.file_type)) {
+      // -------- VIDEO ATTACHMENT --------
+      if (isVideo(file_type)) {
         const vidResp = await deleteVideoAttachmentById(attachId);
-        console.log('This is a video attachment', vidResp);
-        vidResp && await DeleteAttachmentFromDb(
-          attachId,
-          attachmentItem?.reference_type,
-          attachmentItem?.reference_id,
-          attachName,
-        );
-      } else {
+
+        if (vidResp) {
+          await DeleteAttachmentFromDb(
+            attachId,
+            referenceType,
+            referenceId,
+            attachName
+          );
+        }
+
+        await Promise.all([
+          DeleteAttachmentLinkFromDb(attachId),
+          DeleteAttachmentsRecordInTransactionList(attachId),
+        ]);
+      }
+      // -------- NORMAL ATTACHMENT --------
+      else {
         const response = await getAttachmentId(
-          attachmentItem?.reference_type,
-          attachmentItem?.reference_id,
-          attachName,
+          referenceType,
+          referenceId,
+          attachName
         );
 
+        const attachmentDbId = Number(response?.id);
 
         const uuidNo = await generateUuidGlobal();
-        await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
+
+        await DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
 
         await DeleteAttachmentFromDb(
-          response?.id,
-          attachmentItem?.reference_type,
-          attachmentItem?.reference_id,
-          attachName,
+          attachmentDbId,
+          referenceType,
+          referenceId,
+          attachName
         );
-        await DeleteAttachmentLinkFromDb(response?.id)
-        await DeleteAttachmentsRecordInTransactionList(response?.id);
-if (specificStepItem === null || specificStepItem === undefined) {
-        await deleteAttachment(attachName);
-      }
-        TotalAttachmentsFilter(attachName);
-      }
-    }else {
-        Alert.alert('This file can only be deleted from its original location.');
+
+        await Promise.all([
+          DeleteAttachmentLinkFromDb(attachmentDbId),
+          DeleteAttachmentsRecordInTransactionList(attachmentDbId),
+        ]);
       }
 
-      setAttachDeleteProgress(false);
+      // -------- COMMON CLEANUP --------
+      if (specificStepItem == null) {
+        await deleteAttachment(attachName);
+      }
+
+      TotalAttachmentsFilter(attachName);
+
     } catch (error) {
-      console.log(error,'errorerrorerrorerror')
+      console.error(error, "attachmentsDelete error");
     } finally {
+      setAttachDeleteProgress(false);
       AttachmentCloseModal();
     }
   };

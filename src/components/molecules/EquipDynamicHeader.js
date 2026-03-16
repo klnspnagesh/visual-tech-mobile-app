@@ -49,7 +49,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
-import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
@@ -260,10 +260,10 @@ const EquipDynamicHeader = ({
             sasUrl,
           );
           if (Array.isArray(attachmentlinkRecords)) {
-                          for (const attachLink of attachmentlinkRecords) {
-                            await insertAttachmentLink(attachLink);
-                          }
-                        }
+            for (const attachLink of attachmentlinkRecords) {
+              await insertAttachmentLink(attachLink);
+            }
+          }
           EventRegister.emit('EventListener for Equipment Library add', {
             ...attachmentRecord,
           file_path: attachmentRecord?.path_url,
@@ -345,6 +345,10 @@ const EquipDynamicHeader = ({
     localinpObj,
     companyId,
   ) => {
+    if (inpObj?.type?.includes('video/')) {
+      await handleMediaCaptured(inpObj, 'video');
+      return;
+    }
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     const res = await PostAttachMediaAsync(inpObj);

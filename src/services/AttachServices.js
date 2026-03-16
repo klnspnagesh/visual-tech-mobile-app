@@ -1,4 +1,5 @@
 import RNFetchBlob from "rn-fetch-blob";
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN } from "../utils/constants";
 import { getUserFromStorageAsync } from "./LocalStorage";
@@ -34,41 +35,55 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
 
 
 
-export async function uploadVideoToAzureBlob({
-  videoUri,
-  sasBlobUrl,
-}) {
-  let filePath = videoUri.replace('file://', '');
+export async function uploadVideoToAzureBlob({ videoUri, sasBlobUrl }) {
+  const filePath = videoUri.replace('file://', '');
   const MAX_RETRIES = 3;
-  let retry = 0;
-  try {
-    // Step 2: Upload video directly to Azure
-    const resp = await RNFetchBlob.fetch(
-      "PUT",
-      sasBlobUrl,
-      {
-        "x-ms-blob-type": "BlockBlob",
-        "Content-Type": "video/mp4"
-      },
-      RNFetchBlob.wrap(filePath)
-    );
- 
-    // Optional: log more detail on failure
-    if (resp.respInfo.status !== 201) {
-      console.warn('Chunk failed response:', resp.respInfo, await resp.text?.());
-      throw new Error(`Chunk ${idx} failed with ${resp.respInfo.status}`);
-    }
 
-  } catch (err) {
-    console.error(`Chunk ${idx} error (retry ${retry}):`, err);
-    if (retry < MAX_RETRIES) {
-      const delay = 1000 * Math.pow(2, retry);
-      await new Promise(r => setTimeout(r, delay));
+  // get file size
+  const stat = await ReactNativeBlobUtil.fs.stat(filePath);
+  const fileSize = Number(stat.size);
+
+  let lastErr;
+
+  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+    try {
+      const resp = await ReactNativeBlobUtil.fetch(
+        'PUT',
+        sasBlobUrl,
+        {
+          'x-ms-blob-type': 'BlockBlob',
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(fileSize),
+
+          // optional but sometimes helps with some proxies:
+          'Connection': 'keep-alive',
+        },
+        ReactNativeBlobUtil.wrap(filePath)
+      );
+
+      const status = resp?.respInfo?.status;
+
+      // read body if not 201
+      if (status !== 201) {
+        const body = typeof resp?.text === 'function' ? await resp.text() : '';
+        console.warn('Azure error body:', body);
+        throw new Error(`Azure upload failed: ${status} ${body}`);
+      }
+
+      return true;
+    } catch (err) {
+      lastErr = err;
+      console.error(`Upload failed attempt ${attempt + 1}/${MAX_RETRIES}:`, err);
+
+      if (attempt < MAX_RETRIES - 1) {
+        const delay = 1000 * Math.pow(2, attempt);
+        await new Promise(r => setTimeout(r, delay));
+      }
     }
-    throw err;
   }
-};
 
+  throw lastErr;
+}
 
 export const postVideoAttachByUrl = async (fileName) => {
   const token = await getUserFromStorageAsync(TOKEN);
@@ -145,6 +160,7 @@ export const deleteVideoAttachmentById = async (attachmentId) => {
     }
 
     const responseData = await response.json();
+    console.log(responseData, "deleteVideoAttachmentById responseData");
     return responseData.success;
   } catch (error) {
     console.error("Error deleting attachment:", error);

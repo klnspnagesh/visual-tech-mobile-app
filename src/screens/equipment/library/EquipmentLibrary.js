@@ -212,13 +212,14 @@ React.useEffect(() => {
 
             for (let i = 0; i < results.rows.length; i++) {
               let rowItem = results.rows.item(i);
-              const content_type_compressed = await ReadFilesFromLocalStorage(
-                rowItem.path_url,
-              );
+
               const isVideoFile = isVideo(rowItem?.file_type);
               let sasUrl = null;
+              let content_type_compressed = null;
               if (isVideoFile) {
                 sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+              } else {
+                content_type_compressed = await ReadFilesFromLocalStorage(rowItem?.path_url);
               }
               woEqptAttachments.push({
                 attachment_name: rowItem?.file_name,

@@ -204,7 +204,9 @@ const AttachPickerModal = ({
           item?.fileCopyUri,
         );
       } else if (item?.type?.includes('video/')) {
-      await handleimg('Video_Gallery', item);
+      await handleimg('Video_Gallery', {...item, path: item?.uri});
+      setLoading(false);
+      return;
       } else {
         try {
           base64Content = await RNFS.readFile(item?.uri, 'base64');

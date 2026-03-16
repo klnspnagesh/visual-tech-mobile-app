@@ -413,6 +413,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     localinpObj,
     companyId,
   ) => {
+    if (inpObj?.type?.includes('video/')) {
+      await handleMediaCaptured(inpObj, 'video');
+      return;
+    }
     EventRegister.emit('EventListener for Customer Library add', inpObj);
     setDetailsHeaderModalVisable(false);
     const res = await PostAttachMediaAsync({...inpObj, work_order_id: 0});

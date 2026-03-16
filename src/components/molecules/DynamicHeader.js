@@ -316,8 +316,7 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return; // keep image flow as-is if needed
    setcameraLoading(true);
   try {
-    const originalUri = (type === 'video') ? video.path : video.uri;
-
+    const originalUri = video.path
     // Quick size check (optional – you can raise limit a lot now)
     const stat = await RNFS.stat(originalUri);
     const fileSizeMB = stat.size / (1024 * 1024);
@@ -335,14 +334,12 @@ const handleMediaCaptured = async (video, type) => {
         compressionMethod: 'auto', // or 'manual' + bitrate: 2000 * 1000
       });
     }
-
     // Generate unique filename (match your backend convention)
     const uuid = await generateUuidGlobal(); // your helper
     const woOrRefId = route.sono || route?.wonum || route?.custItem;
     const fileName = `${woOrRefId}_${uuid}_video.mp4`; // adjust pattern
     // Step 1: Get SAS from your backend
     const responseData = await postVideoAttachByUrl(fileName);
-
     const { upload_url, blob_url, filename } = responseData;
 
     const finalBlobUrl = await uploadVideoToAzureBlob({
@@ -369,7 +366,6 @@ const handleMediaCaptured = async (video, type) => {
     const res = await postVideoAttachForBlob(attachmentData);
     // Call your old endpoint but without content/base64
     // OR better: create new endpoint like /api/Attachment/RegisterAfterUpload
-console.log(res,'aksjklsdajgklsdjglksjg')
     if (res?.success) {
       const attachmentRecord = res?.data?.attachment;
       const attachmentlinkRecords = res?.data?.attachment_link;
@@ -403,11 +399,11 @@ console.log(res,'aksjklsdajgklsdjglksjg')
         attachmentRecord?.path_url,
         sasUrl
       );
-       if (Array.isArray(attachmentlinkRecords)) {
-                for (const attachLink of attachmentlinkRecords) {
-                  await insertAttachmentLink(attachLink);
-                }
-              }
+        if (Array.isArray(attachmentlinkRecords)) {
+          for (const attachLink of attachmentlinkRecords) {
+            await insertAttachmentLink(attachLink);
+          }
+        }
       }
 
         
@@ -567,7 +563,7 @@ console.log(res,'aksjklsdajgklsdjglksjg')
     companyId,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-     await handleMediaCaptured(inpObj, 'Video_Gallery');
+     await handleMediaCaptured(inpObj, 'video');
       return;
     }
     const newObj = {

@@ -45,8 +45,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const videoRef = useRef(null);
   const insets = useSafeAreaInsets();
   const currentRef = useRef(0);
-  const [currentTimeUI, setCurrentTimeUI] = useState(0);
-  const lastUIUpdateRef = useRef(0);
  
   const bufferedRef = useRef(0);
   const [paused, setPaused] = useState(true);
@@ -143,9 +141,9 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     };
   }, [fullscreen, paused]);
  
-  useEffect(() => {
-    if (!isActive) setPaused(true);
-  }, [isActive]);
+  // useEffect(() => {
+  //   if (!isActive) setPaused(true);
+  // }, [isActive]);
  
   const toggleFullscreen = useCallback(() => {
     const next = !fullscreen;

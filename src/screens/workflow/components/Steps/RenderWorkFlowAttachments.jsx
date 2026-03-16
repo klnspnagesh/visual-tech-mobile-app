@@ -14,7 +14,7 @@ import VideoModal from '../../VideoModal';
 import { compressImagefun, originalImageCompressFun } from '../../../../components/organisms/CompressFunction';
 import { generateUuidGlobal } from '../../../../services/Uuid';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
-import { checkWorkOrderAttachmentExists, insertAttachment } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
@@ -75,6 +75,10 @@ const RenderWorkFlowAttachments = ({route,
   localinpObj,
   companyId,
 ) => {
+   if (inpObj?.type?.includes('video/')) {
+     await handleMediaCaptured(inpObj, 'video');
+     return;
+   }
   const newObj = {
     ...inpObj,
     created_by: localinpObj?.technician,
@@ -498,11 +502,11 @@ const RenderWorkFlowAttachments = ({route,
             attachmentRecord?.path_url,
             sasUrl, 
           );
- if (Array.isArray(attachmentlinkRecords)) {
-                          for (const attachLink of attachmentlinkRecords) {
-                            await insertAttachmentLink(attachLink);
-                          }
-                        }
+          if (Array.isArray(attachmentlinkRecords)) {
+            for (const attachLink of attachmentlinkRecords) {
+              await insertAttachmentLink(attachLink);
+            }
+          }
           handlenoteImageFun(
             Object.assign(attachmentRecord, {
               file_path: attachmentRecord?.path_url,

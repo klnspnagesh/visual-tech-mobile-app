@@ -75,7 +75,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);
-        console.log(Woattachments,'Woattachments1234',originalImagesOfWo,WoAttachmentLinks)
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
@@ -436,7 +435,6 @@ const numRows = Math.ceil(
 );
 
 
-console.log(wolistImages,'wolistImages1234')
   const renderAttachment = (it, index, globalIndex,rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;

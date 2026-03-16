@@ -72,7 +72,7 @@ const VideoModal = ({
           </View>
          {/* Close Button */}
          <Pressable
-            style={styles.closeButton}
+            style={[styles.closeButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]}
             onPress={() => {
               handleVideoModal();
             }}>
@@ -94,7 +94,7 @@ const VideoModal = ({
             />
           </Pressable>
           {/* Switch Camera Button */}
-          <Pressable style={styles.switchButton} onPress={switchCameraFun}>
+          <Pressable style={[styles.switchButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]} onPress={switchCameraFun}>
             <Icon
               name="camera-reverse"
               size={increaseIconSize(IconSizes.SIZE30, iconSize)}
