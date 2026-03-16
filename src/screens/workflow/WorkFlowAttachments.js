@@ -137,11 +137,12 @@ if (imagesPerRow < 1) imagesPerRow = 1;
      =============================== */
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type?.includes('application/pdf')) {
+      const fileName = dataObj?.attachment_name || dataObj?.filename || '';
       SubNavigation({
         to: PDFCOMVIEW,
         navigation,
         params: {
-          fileName: dataObj?.attachment_name,
+          fileName: fileName,
           filePath: dataObj?.original_file_path,
           workorder: sono,
           action: 'view',
@@ -167,13 +168,11 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
         workOrderAttachments: galleryAttachments?.data,
-        Index: index,                         // calculated index
+        Index: index,                         
         handleImageIndex: handleImageIndex,
-        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        AttachmentCloseModal: AttachmentCloseModal,
-        deleteModal: deleteModal,
-        attachmentItem: attachmentItem,
-        deleteAttachment: deleteAttachment,
+        // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        // AttachmentCloseModal: AttachmentCloseModal,
+        // deleteAttachment: deleteAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
@@ -363,7 +362,6 @@ const handleCloseImageModal = () => {
           deleteAttachment={deleteAttachment}
         />
       )}
-
       {deleteModal && (
         <AttachmentDeleteModal
           AttachmentCloseModal={AttachmentCloseModal}

@@ -1,7 +1,7 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {updateAttachment, updateAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
@@ -309,6 +309,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data?.attachment, transID, clientId);
       await updateAttachment(data?.attachment?.attachResponses, clientId);
+      if (Array.isArray(data?.attachment?.attachment_link)) {
+               for (const attachLink of data?.attachment?.attachment_link) {
+                 await updateAttachmentLink(attachLink,clientId);
+               }
+             }
     }catch(err){}
       break;
 

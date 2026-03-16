@@ -14,6 +14,7 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const YesNoSelectionComponent = ({ item, 
     navigation,
@@ -31,8 +32,8 @@ const YesNoSelectionComponent = ({ item,
 
 
 const updateStep = useWorkflowDataStore(state => state.updateStep);
-
-
+ const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
+const toggleStep = useWorkflowUIStore(state => state.toggleStep);
 
   const getReadableRandomColor = () => {
     const hue = Math.floor(Math.random() * 360);     // full color wheel
@@ -42,7 +43,7 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
   };
 
   const onHeaderPress = () => {
-    if (item?.children?.length > 0) setCollapsed(prev => !prev);
+   toggleStep(item.workorder_step_id)
     // else you could trigger other behavior for header press here
   };
 
@@ -111,19 +112,13 @@ const updateStep = useWorkflowDataStore(state => state.updateStep);
       item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView,
       // {borderColor: borderColor}
     ]}>
-      <Pressable
-        // activeOpacity={0.8}
-        onPress={onHeaderPress}
-        disabled={item?.children?.length <= 0}
-      >
+
         <StepNameIconsHeader
           item={item}
           IconComponent={YesNofill} 
           iconSize={30}
           handleCheckbox={handleCheckbox}
         />
-      </Pressable>
-
 
       <StepInstruction item={item} />
 

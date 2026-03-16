@@ -26,7 +26,6 @@ import {
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
-import {WoListImageScreen} from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
 import {
@@ -88,12 +87,20 @@ const WoList = ({item, params, navigation, isFocused}) => {
   const orientation = HandleModeChange();
   const CustNo = item?.Customer?.id;
   const assignId = item?.assignment_id ?? item?.assignmentId ?? "";
-  const contactPreference =
-        showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT) || item?.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME;
+  const { contactPreference, customerPreference } = showHideFields?.reduce(
+    (acc, item) => {
+      if (item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT) {
+        acc.contactPreference = item;
+      } else if (item?.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) {
+        acc.customerPreference = item;
+      }
+      return acc;
+    },
+    {}
+  ) ?? {};
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     React.useState(false);
@@ -120,7 +127,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
 const HeaderName = () => {
-  if (!contactPreference?.view) { 
+  if (!customerPreference?.view) { 
     return item?.name;
   }
   return item?.Customer?.name;
@@ -222,30 +229,6 @@ const HeaderName = () => {
     setIsInMemoryBoard(false);
   };
 
-  const handleImageIndex = activeIndex => {
-    if (workOrderAttachments[activeIndex]?.file_type?.includes('application')) {
-      navigation.navigate("WoListImageScreen", {
-          activeObject: AttachObj || WoImage || attachApi,
-          workOrderAttachments: galleryAttachments,
-          Index: idx,                         // calculated index
-          handleImageIndex: handleImageIndex,
-          HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-          AttachmentCloseModal: AttachmentCloseModal,
-          deleteModal:'',
-          attachmentItem: attachmentItem,
-          deleteAttachment: removeAttachment,
-          TotalAttachmentsFilter: name =>
-            removeAttachment(name, { updateIndex: false }),
-          screenName: "WorkOrderList",
-        });
-      showPdfFun(workOrderAttachments[activeIndex]);
-    } else {
-      setImageindex(activeIndex);
-
-      SetWoImage(workOrderAttachments[activeIndex]);
-      setWorkOrderAttachments(item?.attachments);
-    }
-  };
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -497,7 +480,7 @@ const HeaderName = () => {
                 <Text
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
-                  #{item?.interfacenumber  ? item?.interfacenumber : item?.id}
+                  #{item?.interfacenumber && item?.interfacenumber !== '0' ? item?.interfacenumber : item?.id}
                 </Text>
               </View>
 
@@ -839,26 +822,7 @@ const HeaderName = () => {
         </View>
       </TouchableHighlight>
 
-      {ImageModalVisible && <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        customerNum={CustNo}
-        workOrderAttachments={workOrderAttachments}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        libProps={{
-          sono: item.id,
-          custNo: item?.Customer?.id,
-          customerName: item?.Customer?.name,
-          customerDesc: item?.Customer?.description,
-          jobStatus: item?.status,
-          screen: LIBRARY,
-        }}
-        navigation={navigation}
-      />}
-
+ 
       {CustomerModalVisible && (
         <CustomerModal
           closeCustomerModal={() => setCustomerModalVisible(false)}

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Equipment from '../../equipment/Equipment';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import { EventRegister } from 'react-native-event-listeners';
 
 
 const CustEquipments = ({route, navigation}) => {
@@ -29,6 +30,20 @@ const CustEquipments = ({route, navigation}) => {
   useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
+
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      'REFRESH_CUSTOMER_EQUIPMENTS',
+      () => {
+        getCustomerEquipmentList();
+      },
+    );
+ 
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, []);
+
   return (
       <Equipment
         route={route}

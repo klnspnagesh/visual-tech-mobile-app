@@ -113,9 +113,10 @@ import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../components/KeyboardDoneOverlay';
+import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
-    setWorkOrderList,
+    setWorkOrderList,setWorkorderAttachments
   } = useTabData();
 
   const batchUpdateWorkflows = useWorkflowAsyncStore(state => state.batchUpdateWorkflows);
@@ -155,7 +156,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
-
   const isConnected = useIsConnected();
   const {handleScrollVerticalPostion} = useWorkflowContext();
   
@@ -781,6 +781,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         ]).catch(_error => { });
       } catch (error) {
         // Optionally handle/log the error here
+      } finally {
+        const attachmentsList = await getWorkOrderAttachments(sono,notesTagsTypes.work_order);
+        setWorkorderAttachments(attachmentsList);
       }
     },
     [internetConnection, sono],
