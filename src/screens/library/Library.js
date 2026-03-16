@@ -188,35 +188,45 @@ const Library = ({ route, navigation }) => {
   const AttachmentCloseModal = () => setDeleteModal(false);
 
   const removeAttachment = (attachName, options = {}) => {
-    const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
-    const { updateIndex } = options;
-    if (!attachName) return;
-    setDeleteModal(false);
-    const normalizedId = attachName.toString();
-    const currentIndex = mediaAttachments.findIndex(
-      item =>
-        item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId
-    );
-    const updatedMaster = workorderAttachments.filter(
-      item =>
-        !(
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId
-        )
-    );
-    setWorkorderAttachments(updatedMaster);
-    const updatedMedia = updatedMaster.filter(item => {
-      const cat = getFileCategory(item.file_type);
-      return (
-        cat?.toLowerCase().includes(SMALLIMAGE) ||
-        cat?.toLowerCase().includes(SMALLVIDEO) ||
-        cat?.toLowerCase().includes(SMALLAUDIO) ||
-        cat?.toLowerCase().includes(SIGNATURE)
-      );
-    });
-    const refId = Number(attachmentItem?.reference_id);
-    if (refId) {
+  const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
+  const { updateIndex } = options;
+  if (!attachName) return;
+  setDeleteModal(false);
+
+  const normalizedId = attachName.toString();
+
+  let currentIndex = -1;
+
+  // single loop instead of multiple filters
+  const updatedMaster = [];
+  for (let i = 0; i < workorderAttachments.length; i++) {
+    const item = workorderAttachments[i];
+
+    const match =
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId;
+
+    if (!match) {
+      updatedMaster.push(item);
+    } else {
+      currentIndex = i;
+    }
+  }
+
+  //  update state once
+  setWorkorderAttachments(updatedMaster);
+
+  //  use existing util (faster than manual filter)
+  const updatedMedia = filterAttachmentsByType(
+    updatedMaster,
+    "media"
+  );
+
+  const refId = Number(attachmentItem?.reference_id);
+
+  //  move zustand update to next frame (prevents lag)
+  if (refId) {
+    requestAnimationFrame(() => {
       updateStepArray(refId, "attachment_list", current =>
         current.filter(
           att =>
@@ -226,26 +236,33 @@ const Library = ({ route, navigation }) => {
             )
         )
       );
-    }
-    if (updatedMedia.length === 0) {
-      navigation.goBack();
-      return;
-    }
-    const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-    if (!isItLongPress) {
+    });
+  }
+
+  if (updatedMedia.length === 0) {
+    navigation.goBack();
+    return;
+  }
+
+  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+
+  //  delay navigation to avoid UI freeze
+  if (!isItLongPress) {
+    setTimeout(() => {
       navigation.navigate("WoListImageScreen", {
         activeObject: updatedMedia[newIndex],
         workOrderAttachments: updatedMedia,
         Index: newIndex,
         handleImageIndex,
         deleteAttachment: removeAttachment,
-        TotalAttachmentsFilter: name => removeAttachment(name, { updateIndex: false }),
+        TotalAttachmentsFilter: name =>
+          removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
         specificStepItem: attachmentItem.reference_id
       });
-    }
-  };
-
+    }, 0);
+  }
+};
 
   const listData = useMemo(() => {
     const buildSection = (type, title, items, expanded) => [
@@ -260,7 +277,7 @@ const Library = ({ route, navigation }) => {
         ? items.map((item, index) => ({
           type,
           key: item?.attachment_id ?? type + "_" + index,
-          item,
+          item: item || {},
           index,
         }))
         : []),
@@ -302,11 +319,8 @@ const Library = ({ route, navigation }) => {
   );
 
   const renderItem = useCallback(({ item }) => {
-    // ---------- HEADER ----------
     if (item.type === "header") {
-      const isGallery = item.key === "media_header";
-
-
+      const isGallery = item?.key === "media_header";
       return (
         <Pressable
           onPress={() => {
@@ -341,11 +355,11 @@ const Library = ({ route, navigation }) => {
     }
 
     // ---------- ITEM ----------
-    const fileType = getFileCategory(item.item.file_type);
+    const fileType = getFileCategory(item?.item?.file_type);
     if (!fileType) return null;
 
     const imageSource = resolveImageSource(
-      item.item,
+      item?.item,
       fileType
     );
 
@@ -382,7 +396,7 @@ const Library = ({ route, navigation }) => {
         <FlashList
           data={listData}
           renderItem={renderItem}
-          keyExtractor={(item) => item.key.toString()}
+          keyExtractor={(item) => item?.key.toString()}
           estimatedItemSize={ITEM_SIZE}
           numColumns={numColumns}
           overrideItemLayout={overrideItemLayout}

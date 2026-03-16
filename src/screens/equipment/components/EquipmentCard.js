@@ -10,6 +10,7 @@ import {
   Linking,
   Alert,
   FlatList,
+  useWindowDimensions,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
@@ -77,6 +78,7 @@ import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
 import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { FlashList } from '@shopify/flash-list';
 
 const EquipmentCard = ({ 
   item,
@@ -133,10 +135,33 @@ const EquipmentCard = ({
   const [EqptinfoModalVisible, setEqptinfoModalVisible] = useState(false);
   const [selectedEquipInfo, setSelectedEquipInfo] = useState(null);
   const [tagsStartY, setTagsStartY] = useState(0);
-    const tagsViewRef = useRef(null);
-const [expanded, setExpanded] = useState(false);
-const [showDots, setShowDots] = useState(false);
+  const tagsViewRef = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  const [showDots, setShowDots] = useState(false);
   const [isItLongPress, setisItLongPress] = React.useState(false);
+
+
+    const { width } = useWindowDimensions();
+  
+  const ITEM_SIZE =
+    increaseIconSize(IconSizes.SIZE44, iconSize) + 7;
+  
+  const numColumns = Math.max(
+    1,
+    Math.floor(width / ITEM_SIZE)
+  );
+
+
+    const overrideItemLayout = useCallback(
+    (layout, item, index, maxColumns) => {
+      if (item.type === "header") {
+        layout.span = maxColumns;
+      } else {
+        layout.span = 1;
+      }
+    },
+    []
+  );
 
   const {getFlagForSocketRender,} = useWebSocket();
  const scrollWidth =
@@ -819,7 +844,7 @@ const renderAttachmentItem = useCallback(
   ({ item, index }) => {
     if (!item?.file_type) return null;
 
-    const fileType = getFileCategory(item.file_type);
+    const fileType = getFileCategory(item?.file_type);
     if (!fileType) return null;
 
 
@@ -833,7 +858,7 @@ const renderAttachmentItem = useCallback(
 
     const imageSource = resolveImageSource(item, fileType);
     return (
-      <View style={Workorderstyles.mediaimageLeft}>
+      <View style={{paddingVertical:3}}>
         <Pressable
           onPress={handlePress}
           onLongPress={handleLongPress}
@@ -1027,7 +1052,7 @@ const goToEquipLink = async () => {
                 />
                 </View>
             )} */}
-              <View style={styles.equipmentImageContainer}>
+              {/* <View style={styles.equipmentImageContainer}>
                 {galleryAttachments?.length > 0 && (
                   <View style={styles.attachmentsWrapper}>
                     {galleryAttachments.map((attachItem, index) =>
@@ -1035,7 +1060,22 @@ const goToEquipLink = async () => {
                     )}
                   </View>
                 )}
-              </View>
+              </View> */}
+              
+                      <FlashList
+                data={galleryAttachments}
+                renderItem={renderAttachmentItem}
+                // keyExtractor={(item) => item.key.toString()}
+                estimatedItemSize={ITEM_SIZE}
+                numColumns={numColumns}
+                overrideItemLayout={overrideItemLayout}
+                removeClippedSubviews
+                windowSize={5}
+                initialNumToRender={12}
+                maxToRenderPerBatch={10}
+                updateCellsBatchingPeriod={40}
+                contentContainerStyle={{ paddingLeft: 5 }}
+              />
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
 

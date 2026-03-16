@@ -332,7 +332,7 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item.file_type);
   const ispdf = isPdf(item.file_type);
-  const fileType = getFileCategory(item.file_type);
+  const fileType = getFileCategory(item?.file_type);
 
   if (!uri) {
     return (

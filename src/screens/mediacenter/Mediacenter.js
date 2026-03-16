@@ -256,7 +256,7 @@ const renderGalleryViewItem = useCallback(
   ({ item, index }) => {
     if (!item?.file_type) return null;
 
-    const fileType = getFileCategory(item.file_type);
+    const fileType = getFileCategory(item?.file_type);
     if (!fileType) return null;
 
 
@@ -293,7 +293,7 @@ const renderGalleryViewItem = useCallback(
   const renderDocumentViewItem = useCallback(
   ({ item, index }) => {
     if (!item) return null;
-    const fileType = getFileCategory(item.file_type);
+    const fileType = getFileCategory(item?.file_type);
     if (!fileType) return null;
     const isPdf = fileType === PICK_MEDIA.PDF;
     // const imageSource = isPdf

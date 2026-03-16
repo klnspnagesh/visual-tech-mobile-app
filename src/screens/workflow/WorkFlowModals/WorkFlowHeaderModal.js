@@ -201,6 +201,7 @@ const WorkFlowHeaderModal = ({
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
+                    <View style={{backgroundColor:'red'}}>
                     <Text
                       style={[
                         styles.shareText(fontSize),
@@ -210,6 +211,7 @@ const WorkFlowHeaderModal = ({
                         ? 'Enable Instructions'
                         : 'Disable Instructions'}
                     </Text>
+                    </View>
                   </Pressable>
                 </View>
 
