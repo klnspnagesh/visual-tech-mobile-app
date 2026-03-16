@@ -109,9 +109,9 @@ const AttachmentCloseModal = useCallback(() => {
   //   setCurrentIndex(Index);
   // }, [Index]);
 
-  // ⭐ FIX #1 — React to new attachments using param change
+
   useEffect(() => {
-    const newList = props.route.params.workOrderAttachments;
+    const newList = props?.route?.params?.workOrderAttachments;
 
     if (Array.isArray(newList)) {
       setAttachments([...newList]); // force new reference
@@ -125,7 +125,7 @@ const AttachmentCloseModal = useCallback(() => {
         }, 50);
       }
     }
-  }, [props.route.params.workOrderAttachments]); // ⭐ FIX APPLIED
+  }, [props?.route?.params?.workOrderAttachments]);
 
   useEffect(() => {
     isUnmountingRef.current = false;
@@ -329,9 +329,9 @@ const AttachmentCloseModal = useCallback(() => {
 
 const AttachmentPage = memo(({ item, index, isRotating, navigation }) => {
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
-  const isImg = isImage(item.file_type);
-  const ispdf = isPdf(item.file_type);
-  const fileType = getFileCategory(item.file_type);
+  const isImg = isImage(item?.file_type);
+  const ispdf = isPdf(item?.file_type);
+  const fileType = getFileCategory(item?.file_type);
 
   if (!uri) {
     return (
@@ -405,7 +405,7 @@ const MemoizedPagerView = useMemo(() => {
   if (!attachments?.length) return null;
   return attachments.map((item, index) => (
     <AttachmentPage
-      key={item.id || index}
+      key={item?.id || index}
       item={item}
       index={index}
       isRotating={isRotating}

@@ -35,7 +35,7 @@ export const filterAttachmentsByType = (attachments, type) => {
   if (!attachments?.length) return [];
 
   return attachments.filter(att => {
-    const cat = getFileCategory(att.file_type)?.toLowerCase();
+    const cat = getFileCategory(att?.file_type)?.toLowerCase();
 
     if (type === "media") {
       return (

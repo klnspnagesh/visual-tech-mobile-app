@@ -54,26 +54,26 @@ export const getFileCategory = (file_type = "") => {
 };
 
 export const isImage = (ft) =>
-  IMAGE_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase())) ||
+  IMAGE_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase())) ||
   ft?.toLowerCase().includes("signature");
 
   export const isAudio = (ft) =>
-  AUDIO_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+  AUDIO_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isVideo = (ft) =>
-  VIDEO_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+  VIDEO_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isPdf = (ft) =>
-  PDF_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+  PDF_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isText = (ft) =>
-  TEXT_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+  TEXT_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isDoc = (ft) =>
-  DOCUMENT_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+  DOCUMENT_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isXml = (ft) =>
-  XML_TYPES.some(t => t?.toLowerCase().includes(ft.toLowerCase()));
+  XML_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isAtleastOneRequiredAdditionalField = (data) => {
     return data?.some(item => item?.required);

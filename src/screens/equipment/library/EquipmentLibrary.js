@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -36,14 +36,16 @@ import {
 import { getEquipmentManuals } from '../../../services/AIServices';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
+import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import LibraryStyles from '../../library/LibraryStyles';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -67,6 +69,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [manualsLoading, setManualsLoading] = React.useState(false);
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [alternateManufacturer, setAlternateManufacturer] = React.useState([]);
+  const [manualPressed, setManualPressed] = React.useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -94,6 +97,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         ?.replace(/[\/\\?%*:|"<>]/g, '-')
         ?.replace(/\s+/g, '_');
         if (manual?.manual_link) {
+          setManualPressed(true);
         const finalFileName = safeFileName?.endsWith('.pdf')
           ? safeFileName
           : `${safeFileName}.pdf`;
@@ -115,6 +119,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
             action: 'view',
           },
         });
+        setManualPressed(false);
       } else {
         Linking.openURL(manual?.manual_url)
       }
@@ -261,6 +266,13 @@ React.useEffect(() => {
     getManuals();
   }, [route?.params?.equipmentId])
 
+    const mediaAttachments = useMemo(() => {
+      return filterAttachmentsByType(galleryAttachments, "media");
+    }, [galleryAttachments]);
+    const documentAttachments = useMemo(() => {
+      return filterAttachmentsByType(galleryAttachments, "document");
+    }, [galleryAttachments]);
+
   const getAlternateManufacturer = () => {
     const manufacturer = manufacture_type?.find(item => item?.manufacturer_code === manufacturecode);
     setAlternateManufacturer(manufacturer?.alt_mfg);
@@ -331,7 +343,31 @@ React.useEffect(() => {
     }
   };
 
-const NavigateToImage = (it, index) => {
+// const NavigateToImage = (it, index) => {
+//   if (isPdf(it?.file_type)) {
+//     showPdfFun(it);
+//   } else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+//     FileViewer.open(it?.path_url || it?.file_path).catch(() => {});
+//   } else {
+//     navigation.navigate("WoListImageScreen", {
+//       activeObject: it,
+//       workOrderAttachments: galleryAttachments,
+//       Index: index,
+//       handleImageIndex,
+//       // HandleAttachmentDeleteModal,
+//       // AttachmentCloseModal,
+//       // deleteModal,
+//       // attachmentItem,
+//       deleteAttachment: removeAttachment,
+//       TotalAttachmentsFilter: name =>
+//         removeAttachment(name, { updateIndex: false }),
+//       screenName: "WorkOrderList",
+//       specificStepItem: attachmentItem.reference_id
+//     });
+//   }
+// };
+
+const NavigateToImage = (it, index, list) => {
   if (isPdf(it?.file_type)) {
     showPdfFun(it);
   } else if (isText(it?.file_type) || isDoc(it?.file_type)) {
@@ -339,13 +375,9 @@ const NavigateToImage = (it, index) => {
   } else {
     navigation.navigate("WoListImageScreen", {
       activeObject: it,
-      workOrderAttachments: galleryAttachments,
+      workOrderAttachments: list, // ✅ use filtered list
       Index: index,
       handleImageIndex,
-      // HandleAttachmentDeleteModal,
-      // AttachmentCloseModal,
-      // deleteModal,
-      // attachmentItem,
       deleteAttachment: removeAttachment,
       TotalAttachmentsFilter: name =>
         removeAttachment(name, { updateIndex: false }),
@@ -354,7 +386,6 @@ const NavigateToImage = (it, index) => {
     });
   }
 };
-
 
 const handleImageIndex = (activeIndex) => {
   setImageindex(activeIndex);
@@ -420,41 +451,41 @@ const removeAttachment = (attachName, options = {}) => {
 
 
 const renderAttachmentItem = useCallback(
-  ({ item, index }) => {
-    if (!item?.file_type) return null;
+  (list) =>
+    ({ item, index }) => {
+      if (!item?.file_type) return null;
 
-    const fileType = getFileCategory(item.file_type);
-    if (!fileType) return null;
+      const fileType = getFileCategory(item?.file_type);
+      if (!fileType) return null;
 
+      const handlePress = () => {
+        NavigateToImage(item, index, list); // ✅ pass list
+      };
 
-    const handlePress = () => {
-      NavigateToImage(item, index);
-    };
+      const handleLongPress = () => {
+        HandleAttachmentDeleteModal(item, true);
+      };
 
-    const handleLongPress = () => {
-      HandleAttachmentDeleteModal(item, true);
-    };
+      const imageSource = resolveImageSource(item, fileType);
 
-    const imageSource = resolveImageSource(item, fileType);
-    return (
-      <View style={Workorderstyles.mediaimageLeft}>
-        <Pressable
-          onPress={handlePress}
-          onLongPress={handleLongPress}
-          delayLongPress={300}
-        >
-          <Image
-            source={imageSource}
-            style={styles.excelandText(iconSize)}
-            resizeMode="cover"
-          />
-        </Pressable>
-      </View>
-    );
-  },
-  [ NavigateToImage, HandleAttachmentDeleteModal]
+      return (
+        <View style={Workorderstyles.mediaimageLeft}>
+          <Pressable
+            onPress={handlePress}
+            onLongPress={handleLongPress}
+            delayLongPress={300}
+          >
+            <Image
+              source={imageSource}
+              style={styles.excelandText(iconSize)}
+              resizeMode="cover"
+            />
+          </Pressable>
+        </View>
+      );
+    },
+  [iconSize]
 );
-
   const getManualLabel = (type) => {
     if (type === 'pack_manual') return 'Internal manuals';
     if (type?.toLowerCase()?.includes('ai')) return 'Ai manuals';
@@ -462,7 +493,7 @@ const renderAttachmentItem = useCallback(
   };
 
   return (
-    <View style={EquipmentLibraryStyles.mainView}>
+    <View style={EquipmentLibraryStyles.mainView} pointerEvents={manualPressed ? 'none' : 'auto'}>
       <View style={EquipmentLibraryStyles.subView} />
 
       {!loading ? (
@@ -489,9 +520,50 @@ const renderAttachmentItem = useCallback(
                 <View style={Workorderstyles.imagesView}>
                   <FlatList
                     contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}
-                    data={galleryAttachments?.filter(item => !isPdf(item?.file_type))}
+                    // data={galleryAttachments?.filter(item => !isPdf(item?.file_type))}
+                      data={mediaAttachments}
                     keyExtractor={(item, index) => item?.id?.toString() || index.toString()}
-                    renderItem={renderAttachmentItem}
+                    renderItem={renderAttachmentItem(mediaAttachments)}
+                  />
+                </View>
+                )}
+              </View>
+            </CollapseBody>
+          </Collapse>
+
+
+          <Collapse
+            isExpanded={dExpanded}
+            onToggle={isExpanded => setdExpanded(isExpanded)}>
+            <CollapseHeader>
+              <Pressable
+                onPress={() => funExpand(LibraryCategories.dExpanded)}>
+                <View style={EquipmentLibraryStyles.mainIconTxt}>
+                  <View style={EquipmentLibraryStyles.iconTxt}>
+                    <Image
+                      source={DocFilled}
+                      resizeMode="contain"
+                      style={
+                        LibraryStyles.forwardIcon(iconSize)
+                      }
+                    />
+                    <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
+                      {Strings.DOCUMENTS}
+                    </Text>
+                  </View>
+                </View>
+              </Pressable>
+            </CollapseHeader>
+            <CollapseBody>
+              <View>
+                {GalleryExpanded && (
+                <View style={Workorderstyles.imagesView}>
+                  <FlatList
+                    contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}
+                    // data={galleryAttachments?.filter(item => !isPdf(item?.file_type))}
+                      data={documentAttachments}
+                    keyExtractor={(item, index) => item?.id?.toString() || index.toString()}
+                    renderItem={renderAttachmentItem(documentAttachments)}
                   />
                 </View>
                 )}
@@ -520,7 +592,7 @@ const renderAttachmentItem = useCallback(
                   <Pressable
                   onPress={loadAiManuals}
                   style={[styles.retryButton,{opacity: manualsLoading ? 0.5 : 1}]}
-                  disabled={manualsLoading}
+                  disabled={manualsLoading || manualPressed}
                   >
                   <Text style={styles.retryButtonText(fontSize)}>AI Manuals</Text>
                   </Pressable>
@@ -627,9 +699,9 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE48, iconSize),
   }),
   excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    marginTop: 3,
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    // marginTop: 3,
     marginLeft: 3,
     borderRadius: 5,
   }),

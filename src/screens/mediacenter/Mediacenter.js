@@ -7,6 +7,7 @@ import {
   RefreshControl,
   Image,
   StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import MediacenterStyles from './MediacenterStyles';
 import Strings from '../../utils/Strings';
@@ -70,6 +71,16 @@ const Mediacenter = ({ navigation }) => {
     gallery: true,
     docs: true,
   });
+
+  const { width } = useWindowDimensions();
+
+const CONTAINER_PADDING = 0; // paddingHorizontal:10 + 10
+const MIN_ITEM_SIZE = 48; // your base size
+
+const itemsPerRow = Math.floor((width - CONTAINER_PADDING) / MIN_ITEM_SIZE);
+
+const ITEM_SIZE =
+  (width - CONTAINER_PADDING) / itemsPerRow;
 
   const iconSizeValue = increaseIconSize(24, iconSize);
 
@@ -256,7 +267,7 @@ const renderGalleryViewItem = useCallback(
   ({ item, index }) => {
     if (!item?.file_type) return null;
 
-    const fileType = getFileCategory(item.file_type);
+    const fileType = getFileCategory(item?.file_type);
     if (!fileType) return null;
 
 
@@ -278,8 +289,9 @@ const renderGalleryViewItem = useCallback(
         >
           <Image
             source={imageSource}
-            style={styles.excelandText(iconSize)}
+             style={styles.excelandText(iconSize,ITEM_SIZE)}
             resizeMode="cover"
+          
           />
         </Pressable>
       </View>
@@ -293,7 +305,7 @@ const renderGalleryViewItem = useCallback(
   const renderDocumentViewItem = useCallback(
   ({ item, index }) => {
     if (!item) return null;
-    const fileType = getFileCategory(item.file_type);
+    const fileType = getFileCategory(item?.file_type);
     if (!fileType) return null;
     const isPdf = fileType === PICK_MEDIA.PDF;
     // const imageSource = isPdf
@@ -310,7 +322,7 @@ const renderGalleryViewItem = useCallback(
         >
           <Image
             source={imageSource}
-            style={styles.excelandText(iconSize)}
+            style={styles.excelandText(iconSize,ITEM_SIZE)}
             resizeMode="cover"
           />
         </Pressable>
@@ -426,18 +438,21 @@ const renderDocumentItem = () => (
       title: 'Memory Board',
       icon: MboardIcon,
       data: expanded.memory ? memoryBoardNote : [],
+      count: memoryBoardNote?.length,
     },
     {
       key: 'gallery',
       title: 'Gallery',
       icon: GalleryIcon,
       data: expanded.gallery ? [{}] : [],
+      count: galleryAttachments?.length,
     },
     {
       key: 'docs',
       title: 'Documents',
       icon: FileIcon,
       data: expanded.docs ? [{}] : [],
+        count: documentView?.length,
     },
   ], [expanded, memoryBoardNote]);
 
@@ -454,6 +469,13 @@ const renderDocumentItem = () => (
     }
   };
 
+  const getSectionTitle = (title, count) => {
+  if (count > 0) {
+    return `${title} (${count})`;
+  }
+  return title;
+};
+
   const renderSectionHeader = ({ section }) => {
     const Icon = section.icon;
     return (
@@ -462,7 +484,7 @@ const renderDocumentItem = () => (
           <View style={MediacenterStyles.iconTxt}>
             <Icon width={iconSizeValue} height={iconSizeValue} />
             <Text style={MediacenterStyles.typeText(fontSize)}>
-              {section.title}
+              {getSectionTitle(section.title, section.count)}
             </Text>
           </View>
         </View>
@@ -518,9 +540,10 @@ const styles = StyleSheet.create({
     marginTop: 5,
     color: 'black',
   },
-      excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
-    borderRadius: 2,
+
+  excelandText: (size,ITEM_SIZE) => ({
+    height: ITEM_SIZE,
+    width: ITEM_SIZE,
+    borderRadius: 5,
   }),
 });

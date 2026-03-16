@@ -37,7 +37,7 @@ const RecursiveStep = React.memo(
         </Pressable>
 
         {/* Children */}
-        {hasChildren && expanded && (
+        {hasChildren && !expanded && (
           <View style={styles.flexContainer}>
             {node.children.map((child) => (
               <View style={styles.ChildrenStepsContainer} key={child.id}>
