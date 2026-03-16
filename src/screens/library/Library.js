@@ -83,11 +83,15 @@ const Library = ({ route, navigation }) => {
   const showPdfFun = async data => {
     try {
       if (data.file_type.includes(PDF)) {
+        // FileViewer.open(data.original_file_path)
+        //   .then(() => {})
+        //   .catch(error => {});
+        const fileName = data?.attachment_name || data?.filename || '';
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,
           params: {
-            fileName: data?.attachment_name,
+            fileName: fileName,
             filePath: data?.original_file_path,
             workorder: route?.params?.sono,
             action: 'view',

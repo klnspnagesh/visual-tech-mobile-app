@@ -23,10 +23,12 @@ import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlD
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 
 
 
 const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId}) => {
+  const {setWorkorderAttachments} = useTabData();
     const [loading, setLoading] = useState(false);
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);
@@ -449,6 +451,7 @@ const getCachedSplitFields = async () => {
         ...resp,
         ...mediaPayload,
       };
+      setWorkorderAttachments(prev => ([...prev, mergedAttachment]))
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {

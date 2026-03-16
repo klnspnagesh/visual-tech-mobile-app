@@ -291,9 +291,8 @@ React.useEffect(() => {
         manuals: eqptManuals?.manuals,
         total_count: eqptManuals?.total_count
       })
-    } else {
+    }else{
       setEquipmentManuals({
-        database_type: '',
         manuals: [],
       })
     }
