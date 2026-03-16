@@ -137,11 +137,12 @@ if (imagesPerRow < 1) imagesPerRow = 1;
      =============================== */
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type?.includes('application/pdf')) {
+      const fileName = dataObj?.attachment_name || dataObj?.filename || '';
       SubNavigation({
         to: PDFCOMVIEW,
         navigation,
         params: {
-          fileName: dataObj?.attachment_name,
+          fileName: fileName,
           filePath: dataObj?.original_file_path,
           workorder: sono,
           action: 'view',

@@ -31,6 +31,7 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
 import {Dimensions} from 'react-native';
 import {FontsFamily} from '../../../../utils/Values';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
  
  
 export default function ViewFormIconButton({
@@ -42,6 +43,7 @@ export default function ViewFormIconButton({
   viewFormRequired,
   assignmentId
 }) {
+  const {setWorkorderAttachments} = useTabData();
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showMessage, setShowMessage] = useState('');
@@ -173,11 +175,12 @@ const getCachedSplitFields = async () => {
           const attachResponse = await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
           const resp = attachResponse?.data?.attachment?.attachResponses;
  
-          if (resp && attachResponse.success) {
+          if ((resp && attachResponse.success) || attachResponse) {
             const mergedAttachment = {
               ...resp,
               ...mediaPayload,
             };
+            setWorkorderAttachments(prev => ([...prev, mergedAttachment]))
             if (item.step_complete === 0) {
               await completeStepLevel({ ...item, step_complete: 1, attachment_list: [...item.attachment_list, mergedAttachment] }, false);
             }
