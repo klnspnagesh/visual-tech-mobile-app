@@ -480,7 +480,7 @@ const HeaderName = () => {
                 <Text
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
-                  #{item?.interfacenumber  ? item?.interfacenumber : item?.id}
+                  #{item?.interfacenumber && item?.interfacenumber !== '0' ? item?.interfacenumber : item?.id}
                 </Text>
               </View>
 
