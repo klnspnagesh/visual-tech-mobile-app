@@ -248,7 +248,6 @@ const renderScene = useCallback(
         onIndexChange={setIndex}
         initialLayout={{ width: layout.width }}
         lazy
-        lazyPreloadDistance={1}
         swipeEnabled
         renderTabBar={(props) => (
           <View>

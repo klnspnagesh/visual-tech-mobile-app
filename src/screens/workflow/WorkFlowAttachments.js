@@ -168,13 +168,11 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
         workOrderAttachments: galleryAttachments?.data,
-        Index: index,                         // calculated index
+        Index: index,                         
         handleImageIndex: handleImageIndex,
-        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        AttachmentCloseModal: AttachmentCloseModal,
-        deleteModal: deleteModal,
-        attachmentItem: attachmentItem,
-        deleteAttachment: deleteAttachment,
+        // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        // AttachmentCloseModal: AttachmentCloseModal,
+        // deleteAttachment: deleteAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
@@ -364,7 +362,6 @@ const handleCloseImageModal = () => {
           deleteAttachment={deleteAttachment}
         />
       )}
-
       {deleteModal && (
         <AttachmentDeleteModal
           AttachmentCloseModal={AttachmentCloseModal}

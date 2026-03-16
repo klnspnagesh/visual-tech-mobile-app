@@ -223,8 +223,14 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       EventRegister.emit('EventListener for Customer Library add', inpObj);
  
       const res = await PostAttachMediaAsync(inpObj);
- 
+     
       if (res.success) {
+         const serverImgObj = res?.data?.attachment?.attachResponses;
+       const serverObj = { 
+        ...inpObj, 
+        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+      };
+ EventRegister.emit('EventListener for Customer Library add', serverObj);
         return true;
       } else {
         return false;
@@ -327,7 +333,13 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   ) => {
     EventRegister.emit('EventListener for Customer Library add', inpObj);
     setDetailsHeaderModalVisable(false);
-    await PostAttachMediaAsync({...inpObj, work_order_id: 0});
+    const res = await PostAttachMediaAsync({...inpObj, work_order_id: 0});
+    const serverImgObj = res?.data?.attachment?.attachResponses;
+       const serverObj = { 
+        ...inpObj, 
+        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+      };
+ EventRegister.emit('EventListener for Customer Library add', serverObj);
   };
  
   const handleTakeaPhoto = () => {

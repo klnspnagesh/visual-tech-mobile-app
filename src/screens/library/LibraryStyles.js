@@ -37,6 +37,7 @@ const LibraryStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
+     paddingVertical: 5, 
   },
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 6},
   bottomLine: {height: 10},

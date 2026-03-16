@@ -37,6 +37,7 @@ import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandl
 import { getTagsByReferenceId } from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { postTagsAsync } from '../../services/TagService';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
+import { EventRegister } from 'react-native-event-listeners';
 
 const CreateEquipment = ({ route, navigation }) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -335,6 +336,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
 
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
+          if (route.params.pageName = 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
           navigation.pop(2);
           // --- Navigate to Equipment Info ---
           SubNavigation({

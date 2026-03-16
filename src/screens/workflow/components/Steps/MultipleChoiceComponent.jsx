@@ -20,6 +20,7 @@ import { getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 const MultipleChoiceComponent = ({item, sono,
     route,navigation, assignmentId
@@ -30,7 +31,7 @@ const MultipleChoiceComponent = ({item, sono,
     message: []
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);
-
+     const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
 
 const handleCheckbox = useCallback(async (item) => {
