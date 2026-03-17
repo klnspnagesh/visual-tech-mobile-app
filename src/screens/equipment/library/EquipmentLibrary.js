@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray5,
+    color: Colors.gray6,
   }),
   retryContainer: {
     alignItems: 'center',
@@ -725,8 +725,8 @@ const styles = StyleSheet.create({
   retryText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray5,
-    marginBottom: 10,
+    color: Colors.gray6,
+    marginLeft: 14,
   }),
   retryButton: {
     backgroundColor: Colors.blue7,
