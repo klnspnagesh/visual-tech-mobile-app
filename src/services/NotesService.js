@@ -1,4 +1,4 @@
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   CONTENT_TYPE,
   ACCEPT,
@@ -30,10 +30,7 @@ import {MathTruncHandler} from '../components/MathTruncHandler';
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl +
           `/technician/${user}/workorder/${sono}/notes/create`,
@@ -250,9 +247,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     if (network) {
-      const response = await RNFetchBlob.config({
-        trusty: true,
-      }).fetch(
+      const response = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl +
           `/notes?woId=${sono}&id=${noteId}&referenceId=${wo}&referenceType=${type}&Uuid=test`,
@@ -350,7 +345,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
       };
 
       try {
-        const resp = await RNFetchBlob.config({ trusty: true }).fetch(
+        const resp = await ReactNativeBlobUtil.fetch(
           APIMETHODS.DELETE,
           requestUrl,
           headers,
@@ -503,10 +498,7 @@ export const getNotesBasedOnIds = async (
   const user = await getUserFromStorageAsync(Strings.EMPID);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
           `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,

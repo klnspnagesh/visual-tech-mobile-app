@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {PDFDocument} from 'pdf-lib';
 import Share from 'react-native-share';
 import RNFS from 'react-native-fs';
@@ -423,7 +423,7 @@ const PdfComView = ({route, navigation}) => {
 
         // Step 1: Load the PDF document from the file path
         const existingPdfDoc = await PDFDocument.load(
-          await RNFetchBlob.fs.readFile(filePath, 'base64'),
+          await ReactNativeBlobUtil.fs.readFile(filePath, 'base64'),
         );
 
         // Step 2: Extract the form from the PDF

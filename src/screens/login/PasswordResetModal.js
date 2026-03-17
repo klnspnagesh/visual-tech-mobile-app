@@ -14,7 +14,7 @@ import Colors from '../../utils/Colors';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import { FontsFamily } from '../../utils/Values';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCallBack}) => {
   const state = UseAppContext();
@@ -29,12 +29,12 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCa
       params: '',
       navigation: navigation,
     });
-    await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
+    await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
     Platform.OS === 'ios'
-      ? await RNFetchBlob.fs
+      ? await ReactNativeBlobUtil.fs
         .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
         .then(data => { })
-      : await RNFetchBlob.fs
+      : await ReactNativeBlobUtil.fs
         .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
         .then(data => { });
         handleUsePasswordLoginHide();

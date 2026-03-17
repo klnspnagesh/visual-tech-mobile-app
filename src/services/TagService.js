@@ -1,4 +1,4 @@
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {getUserFromStorageAsync} from './LocalStorage';
 import {
   ACCEPT,
@@ -26,10 +26,7 @@ import {MathTruncHandler} from '../components/MathTruncHandler';
 export const getTagsAsync = async inputObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         `https://vtapi-dev.azurewebsites.net/workorder/GlobalSearch/{query}?query=${inputObj}`,
 

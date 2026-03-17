@@ -29,11 +29,12 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isImage, isPdf } from './workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import { insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentByWoId, insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 
 const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -122,26 +123,18 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-           `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+          getAttachmentByWoId,
           [work_order_id,notesTagsTypes?.work_order],
-          (_, results) => {
+          async(_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {
+              const isVideoFile = isVideo(results.rows.item(i).file_type);
+              let sasUrl = null;
+              if (isVideoFile) {
+                sasUrl = await getAttachmentSasUrlByPathUrl(results.rows.item(i).path_url, results.rows.item(i).id);
+                if(!sasUrl) continue;
+              }
+
               attachments.push({
                 attachment_name: results.rows.item(i).file_name,
                 attachment_type: results.rows.item(i).file_type,
@@ -154,7 +147,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
                 reference_id: results.rows.item(i).reference_id,
                 technician_id: results.rows.item(i).technician_id,
                 file_path: results.rows.item(i).path_url,
-                original_file_path: results.rows.item(i).original_path_url,
+                original_file_path: isVideoFile ? sasUrl : results.rows.item(i).original_path_url,
                 workorder_id: results.rows.item(i).work_order_id,
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
@@ -251,10 +244,10 @@ const showPdfFun = async (attachObj, realIndex) => {
         workOrderAttachments: galleryAttachments,
         Index: idx,
         handleImageIndex,
-        HandleAttachmentDeleteModal,
-        AttachmentCloseModal,
-        deleteModal,
-        attachmentItem,
+        // HandleAttachmentDeleteModal,
+        // AttachmentCloseModal,
+        // deleteModal,
+        // attachmentItem,
         deleteAttachment: removeAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
@@ -427,7 +420,6 @@ const numRows = Math.ceil(
 );
 
 
-
   const renderAttachment = (it, index, globalIndex,rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
@@ -487,43 +479,53 @@ const numRows = Math.ceil(
         )}
       </View>
  
-      {showAll &&
-        Array.from({ length: numRows }).map((_, rowIndex) => {
-          const rowItems = remainingAttachments?.slice(
-            rowIndex * imagesPerRow,
-            rowIndex * imagesPerRow + imagesPerRow,
-          );
-          const isLastRow = rowIndex === numRows - 1;
-          const globalIndex = firstRow.length + rowIndex * imagesPerRow;
+  {showAll && (
+  <>
+    {Array.from({ length: numRows }).map((_, rowIndex) => {
+      const rowItems = remainingAttachments?.slice(
+        rowIndex * imagesPerRow,
+        rowIndex * imagesPerRow + imagesPerRow,
+      );
+      const globalIndex = firstRow.length + rowIndex * imagesPerRow;
+      const isLastRow = rowIndex === numRows - 1;
  
-          return (
-            <View
-              key={rowIndex}
+      return (
+        <View key={rowIndex} style={[styles.rowWrap, { marginLeft: containerPadding }]}>
+          {rowItems.map((it, index) =>
+            renderAttachment(it, index, globalIndex, rowItems)
+          )}
+ 
+          {/* Up arrow appended at end of last row, only if space exists */}
+          {isLastRow && rowItems.length < imagesPerRow && (
+            <Pressable
+              onPress={() => setShowAll(false)}
               style={[
-                styles.rowWrap,
-                {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
+                Workorderstyles.newView,
+                {
+                  width: baseIconWidth,
+                  height: baseIconWidth,
+                  marginLeft: dynamicGap,  // same gap as between images
+                },
               ]}>
-              {rowItems.map((it, index) =>
-                renderAttachment(it, index, globalIndex, rowItems)
-              )}
-              {isLastRow && (
-                <Pressable
-                  onPress={() => setShowAll(false)}
-                  style={[
-                    Workorderstyles.newView,
-                    { width: baseIconWidth, height: baseIconWidth },
-                  ]}>
-                  <Icon
-                    name={Strings.UPARROW}
-                    size={20}
-                    color={Colors.black2}
-                    style={Workorderstyles.imgLstIcon}
-                  />
-                </Pressable>
-              )}
-            </View>
-          );
-        })}
+              <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+            </Pressable>
+          )}
+        </View>
+      );
+    })}
+ 
+    {/* Up arrow on new row ONLY if last row is full */}
+    {remainingAttachments?.length % imagesPerRow === 0 && (
+      <View style={[styles.rowWrap, { marginLeft: containerPadding }]}>
+        <Pressable
+          onPress={() => setShowAll(false)}
+          style={[Workorderstyles.newView, { width: baseIconWidth, height: baseIconWidth }]}>
+          <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+        </Pressable>
+      </View>
+    )}
+  </>
+)}
  
  
       {deleteModal && (

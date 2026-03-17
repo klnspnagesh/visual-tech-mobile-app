@@ -1,4 +1,4 @@
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import RNFS from 'react-native-fs';
 import {Platform} from 'react-native';
 
@@ -48,7 +48,7 @@ export const ReadFilesFromLocalStorage = async filepath => {
     localPath = filepath.startsWith('file://')
       ? filepath.replace('file://', '')
       : filepath;
-    const fileContents = await RNFetchBlob.fs.readFile(localPath, 'base64');
+    const fileContents = await ReactNativeBlobUtil.fs.readFile(localPath, 'base64');
     return fileContents;
   } catch (error) {
     console.error('Failed to read file:', error);

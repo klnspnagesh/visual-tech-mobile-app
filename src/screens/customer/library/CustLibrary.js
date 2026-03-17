@@ -17,12 +17,13 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentByWoId, getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isDoc, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
@@ -98,31 +99,23 @@ const numColumns = Math.max(
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
-tx.executeSql(
-            `SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  INNER JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+tx.executeSql(getAttachmentByWoId,
             [
     route?.params?.custItem,
     notesTagsTypes.customer,
   ],
-            (_, resultSet) => {
+            async(_, resultSet) => {
               const custAttachments = [];
 
               for (let i = 0; i < resultSet.rows.length; i++) {
                 const rowItem = resultSet.rows.item(i);
+                const isVideoFile = isVideo(rowItem?.file_type);
+                let sasUrl = null;
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+                  if(!sasUrl) continue;
+                }
+
                 custAttachments.push({
                   attachment_name: rowItem?.file_name,
                   attachment_type: rowItem?.file_type,
@@ -135,7 +128,7 @@ tx.executeSql(
                   reference_id: rowItem?.reference_id,
                   technician_id: rowItem?.technician_id,
                   file_path: rowItem?.path_url,
-                  original_file_path: rowItem?.original_path_url,
+                  original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
                   workorder_id: rowItem?.work_order_id,
                   workorder_step_id: rowItem?.workorder_step_id,
                   workorder_workflow_id: rowItem?.workorder_workflow_id,
