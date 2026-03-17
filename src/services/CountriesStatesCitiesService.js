@@ -1,6 +1,7 @@
 
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment from '../config/Environment';
+import { getToken } from '../store/globalStore';
 import {
   ACCEPT,
   APIMETHODS,
@@ -8,14 +9,12 @@ import {
   CONTENT_TYPE,
   TOKEN,
 } from '../utils/constants';
-import { getUserFromStorageAsync } from './LocalStorage';
 
 
 export const getCountriesAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
         Environment.middleWareUrl + '/Maintenance/search/countries',
         {
@@ -23,7 +22,7 @@ export const getCountriesAync = async () => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -44,7 +43,6 @@ export const getStateByIdSearchAync = async (stateId) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
         Environment.middleWareUrl + `/Maintenance/search/states?stateId=${stateId}`,
         {
@@ -52,7 +50,7 @@ export const getStateByIdSearchAync = async (stateId) => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -79,7 +77,6 @@ export const searchLocationAsync = async ({
   try {
     if (!network) return [];
 
-    const token = await getUserFromStorageAsync(TOKEN);
     const configMap = {
       State: {
         endpoint: '/Maintenance/search/states',
@@ -109,7 +106,7 @@ export const searchLocationAsync = async ({
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${token}`,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
       },
     });
 
@@ -130,7 +127,6 @@ export const getStatesAync = async (countryId) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
         Environment.middleWareUrl + `/Maintenance/search/states?countryId=${countryId}`,
         {
@@ -138,7 +134,7 @@ export const getStatesAync = async (countryId) => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -159,7 +155,6 @@ export const getCitiesAync = async (stateId) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
         Environment.middleWareUrl + `/Maintenance/search/cities?state_id=${stateId}`,
         {
@@ -167,7 +162,7 @@ export const getCitiesAync = async (stateId) => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );

@@ -1,6 +1,5 @@
 import NetInfo from '@react-native-community/netinfo';
 
-import {getUserFromStorageAsync} from './LocalStorage';
 import {
   action,
   referenceType,
@@ -28,7 +27,7 @@ import {
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
 import { MathTruncHandler } from '../components/MathTruncHandler';
-import { useLoginDetailsStore } from '../store/globalStore';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 
 export const createWorkOrderasync = async (
   createWorkOrderData,
@@ -90,11 +89,10 @@ export const createWorkOrderasync = async (
 
       return res;
     } else {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const response = await fetch(requestUrl, {
         method: 'POST',

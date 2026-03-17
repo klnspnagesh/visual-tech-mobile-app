@@ -2,13 +2,12 @@ import { MathTruncHandler } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import Environment from "../config/Environment";
 import db from "../sqlDatabase/SqliteMainDb";
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN } from "../utils/constants";
+import { getToken } from "../store/globalStore";
+import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE} from "../utils/constants";
 import Strings from "../utils/Strings";
-import { getUserFromStorageAsync } from "./LocalStorage";
 
 export const statusChangeApi = async inpObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
@@ -17,7 +16,7 @@ export const statusChangeApi = async inpObj => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify(inpObj),
       },
@@ -37,7 +36,6 @@ export const statusChangeApi = async inpObj => {
 
 export const getTimeSheetService = async (item) => { 
   try {
-      const token = await getUserFromStorageAsync(TOKEN);
 
       const response = await fetch(
         Environment.middleWareUrl + `/PartsAndLabour/GetTimeSheet?workorder_id=${item}`,
@@ -46,7 +44,7 @@ export const getTimeSheetService = async (item) => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -67,7 +65,6 @@ export const getPreviousStartedAssignment = async (workorderId,
   assignmentId,
   customerId,) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.middleWareUrl + `/VTSWorkOrders/GetPreviousAssignment?workorder_id=${workorderId}&assignment_id=${assignmentId}&customer_id=${customerId}`,
@@ -76,7 +73,7 @@ export const getPreviousStartedAssignment = async (workorderId,
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -241,7 +238,6 @@ export const getTimeSheetAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
          Environment.middleWareUrl + `/PartsAndLabour/GetTimeSheet`,
         {
@@ -249,7 +245,7 @@ export const getTimeSheetAync = async () => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -272,11 +268,10 @@ export const updateTimeSheetasync = async (inputObj) => {
 
     const requestUrl = Environment.middleWareUrl + '/Maintenance/update/timesheet';
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const response = await fetch(requestUrl, {
         method: 'POST',

@@ -1,12 +1,11 @@
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import Environment from '../../config/Environment';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { getToken } from '../../store/globalStore';
 import {
   ACCEPT,
   APIMETHODS,
   CONTENT_TYPE,
   Mediacenter_values,
-  TOKEN,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {insertnotestoDb} from './DbNotes';
@@ -201,11 +200,10 @@ export const addWorkFlowNotesAsyncV2 = async (
         // Handle offline mode
       });
     } else {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const url =
         Environment.ninePackUrl +
@@ -262,7 +260,6 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
       // You may implement local storage or other offline handling logic here
       return response;
     } else {
-      const token = await getUserFromStorageAsync(TOKEN);
       const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.PUT,
           Environment.ninePackUrl +
@@ -270,7 +267,7 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           JSON.stringify(inpObj),
         )

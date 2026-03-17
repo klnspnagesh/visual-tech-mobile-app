@@ -1,7 +1,6 @@
 import db from '../sqlDatabase/SqliteMainDb';
-import {TOKEN} from '../utils/constants';
-import {getUserFromStorageAsync} from './LocalStorage';
 import Environment from '../config/Environment';
+import { getToken } from '../store/globalStore';
 
 export const getWoTypeAync = async () => {
   try {
@@ -53,11 +52,10 @@ export const getSponsorMaintenanceData = async () => {
 
 export const getStatusListAsync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + '/maintenance/workorder/status/fetch';
     const response = await fetch(url, {
@@ -78,11 +76,10 @@ export const getStatusListAsync = async () => {
 
 export const getCallTypeListAsync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + '/maintenance/call/type';
     const response = await fetch(url, {

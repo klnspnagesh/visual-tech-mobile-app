@@ -7,7 +7,6 @@ import {
   notesTagsTypes,
   TOKEN,
 } from '../utils/constants';
-import {getUserFromStorageAsync} from './LocalStorage';
 import db from '../sqlDatabase/SqliteMainDb';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import NetInfo from '@react-native-community/netinfo';
@@ -17,7 +16,7 @@ import {generateUuiduuidv4} from './Uuid';
 import {insertStepsCommon} from './WorkFlowServicesDemo';
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
-import { useLoginDetailsStore } from '../store/globalStore';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 
 export const getCustomersAsync = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -44,13 +43,12 @@ export const getCustomersAsync = async () => {
 
 export const getCustomersOnlineAsync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(Environment.ninePackUrl + '/customer', {
       method: APIMETHODS.GET,
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${token}`,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
       },
     });
     if (!response.ok) {
@@ -71,7 +69,6 @@ export const getAllCustomersList = async (
   pageSize = 30,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const inputObj = {
       custnameOrId: custName,
@@ -89,7 +86,7 @@ export const getAllCustomersList = async (
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
         body: JSON.stringify(inputObj),
       },
@@ -117,7 +114,6 @@ export const getAllCustomersSearch = async (
   pageSize = 30,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
  
     const apiObj = {
       pageNo: pageNo,
@@ -131,7 +127,7 @@ export const getAllCustomersSearch = async (
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
         body: JSON.stringify(apiObj),
       },
@@ -154,7 +150,6 @@ export const getAllCustomersSearch = async (
 
 export const getAllCustomersCount = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       `${Environment.middleWareUrl}/VTSCustomer/customer/count`,
@@ -162,7 +157,7 @@ export const getAllCustomersCount = async () => {
         method: APIMETHODS.GET,
         headers: {
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -188,8 +183,6 @@ export const getCustomerContactsOnlineAsync = async custId => {
       throw new Error('Customer ID is required');
     }
 
-    const token = await getUserFromStorageAsync(TOKEN);
-
     const response = await fetch(
       `${Environment.middleWareUrl}/VTSCustomer/GetCustomerContactList?customer_id=${custId}`,
       {
@@ -197,7 +190,7 @@ export const getCustomerContactsOnlineAsync = async custId => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -223,7 +216,6 @@ export const getTagsNotesRecentViewsByReferenceId = async referenceId => {
       throw new Error('Reference ID is required');
     }
 
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       `${Environment.middleWareUrl}/VTSCustomer/TagsRecentViewNotes/{reference_id}?reference_id=${referenceId}`,
@@ -232,7 +224,7 @@ export const getTagsNotesRecentViewsByReferenceId = async referenceId => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -269,7 +261,6 @@ export const getCustomerPrimaryContactbyId = async Id => {
               resolve(customersContactArray);
             } else {
               if (isConnected) {
-                const token = await getUserFromStorageAsync(TOKEN);
                 const response = await fetch(
                   Environment.ninePackUrl + `/customer/${Id}`,
                   {
@@ -277,7 +268,7 @@ export const getCustomerPrimaryContactbyId = async Id => {
                     headers: {
                       'Content-Type': CONTENT_TYPE,
                       Accept: ACCEPT,
-                      Authorization: `${BEARER_VALUE} ${token}`,
+                      Authorization: `${BEARER_VALUE} ${getToken()}`,
                     },
                   },
                 );
@@ -303,11 +294,10 @@ export const getCustomerPrimaryContactbyId = async Id => {
 
 export const CustomerContactAsyn = async data => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + '/customer/contact/add';
     const response = await fetch(url, {
@@ -329,11 +319,10 @@ export const CustomerContactAsyn = async data => {
 
 export const CreateDuplicateAsyn = async data => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + '/workorder/duplicate/workorder';
     const response = await fetch(url, {
@@ -352,11 +341,10 @@ export const CreateDuplicateAsyn = async data => {
 
 export const CreateWoDuplicate = async data => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + '/workorder/workorder/update/equipment/workflows';
     const response = await fetch(url, {
@@ -375,11 +363,10 @@ export const CreateWoDuplicate = async data => {
 
 export const updateWoPrimaryContact= async (woId,contactId) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + `/workorder/primarycontactupdate/${Number(woId)}/${Number(contactId)}`;
     const response = await fetch(url, {
@@ -395,11 +382,11 @@ export const updateWoPrimaryContact= async (woId,contactId) => {
 
 export const updateCustomerPrimaryContact= async (data) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
+
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + `/customer/primaryContactUpdate`;
     const response = await fetch(url, 
@@ -1474,7 +1461,6 @@ try {
     };
 
 
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const resJson = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
@@ -1482,7 +1468,7 @@ try {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(inpObj)
       )
@@ -1549,7 +1535,6 @@ export const customerCommonDataDownload = async (item) => {
     if (!item) {
       throw new Error('Customer ID is required');
     }
-    const token = await getUserFromStorageAsync(TOKEN);
     const payload = {
       customer_id: String(item?.customer_id),
       interface_number: String(item?.interface_number),
@@ -1561,7 +1546,7 @@ export const customerCommonDataDownload = async (item) => {
         headers: {
           'Content-Type': 'application/json',
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
         body: JSON.stringify(payload),
       },
@@ -1587,7 +1572,6 @@ export const customerInsertInLocalServer = async (item) => {
     if (!item) {
       throw new Error('Customer ID is required');
     }
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       `${Environment.middleWareUrl}/VTSCustomer/add/update/customer`,
       {
@@ -1595,7 +1579,7 @@ export const customerInsertInLocalServer = async (item) => {
         headers: {
           'Content-Type': 'application/json',
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
         body: JSON.stringify(item),
       },
@@ -1616,11 +1600,10 @@ export const customerInsertInLocalServer = async (item) => {
 
 export const customerContactDelete = async (custId,contactId) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url =
       Environment.ninePackUrl + `/customer/delete/customer/${custId}/contact/${contactId}`;

@@ -1,12 +1,12 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment from '../config/Environment';
 import db from '../sqlDatabase/SqliteMainDb';
+import { getToken } from '../store/globalStore';
 import {
   ACCEPT,
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  TOKEN,
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -15,7 +15,6 @@ export const getTechnicianAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
         Environment.ninePackUrl + '/maintenance/user/setup/getTechDetails',
         {
@@ -23,7 +22,7 @@ export const getTechnicianAync = async () => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );

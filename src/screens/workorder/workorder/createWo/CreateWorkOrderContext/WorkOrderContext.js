@@ -3,7 +3,7 @@ import reducer from './Reducer';
 import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
 import {uploadTransactions} from '../../../../../services/TransactionUploader';
 import useIsConnected from '../../../../../components/atoms/useIsConnected';
-import { setIsOfflineSyncing } from '../../../../../store/globalStore';
+import { getToken, setIsOfflineSyncing } from '../../../../../store/globalStore';
 
 const WorkOrderContext = createContext();
 
@@ -25,7 +25,7 @@ const WorkOrderProvider = ({children}) => {
   const isConnected = useIsConnected();
   useEffect(() => {
     const getFetch = async () => {
-        const token = await getUserFromStorageAsync('Token');
+    const token = getToken();
           if(token && isConnected) {        
           uploadTransactions()  
         }

@@ -1,11 +1,10 @@
 import axios from 'axios';
 import Environment from '../config/Environment';
-import {getUserFromStorageAsync} from './LocalStorage';
-import {TOKEN} from '../utils/constants';
+import { getToken } from '../store/globalStore';
+import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 export const paraphraseFields = async fields => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await axios.post(
       `${Environment.ninePackUrl}/AI/paraphrase/fields`,
       {fields},
@@ -13,7 +12,7 @@ export const paraphraseFields = async fields => {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
@@ -31,7 +30,6 @@ export const paraphraseFields = async fields => {
 
 export const paraphraseText = async text => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await axios.post(
       `${Environment.ninePackUrl}/AI/paraphrase/text`,
       {text},
@@ -39,7 +37,7 @@ export const paraphraseText = async text => {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
@@ -56,7 +54,6 @@ export const paraphraseText = async text => {
 
 export const uploadDataplate = async (base64Image, additionalFields = []) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await axios.post(
       `${Environment.middleWareUrl}/Equipment/upload/dataplate`,
       {
@@ -66,7 +63,7 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
@@ -89,14 +86,13 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
 
 export const getEquipmentManuals = async (manufacturer, model) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await axios.get(
       `${Environment.middleWareUrl}/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
       {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
