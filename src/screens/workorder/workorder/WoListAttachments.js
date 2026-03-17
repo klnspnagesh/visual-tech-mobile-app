@@ -32,7 +32,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import { insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentByWoId, insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 
@@ -113,7 +113,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 } catch (error) {
   console.log(error, 'insertAttachmentLink error');
 }
-console.log(updatedAttachments,'updatedAttachments1234')
      const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
          setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
       } catch (bgError) {}
@@ -124,22 +123,7 @@ console.log(updatedAttachments,'updatedAttachments1234')
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-           `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+          getAttachmentByWoId,
           [work_order_id,notesTagsTypes?.work_order],
           async(_, results) => {
             const attachments = [];

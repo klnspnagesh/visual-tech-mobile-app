@@ -27,23 +27,23 @@ const selectAttachmentByWoWfId =
 const insertAttachments =
   'INSERT INTO attachment(file_name, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
 
-  const selectAttachmentByWoId =
-  `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`;
+//   const selectAttachmentByWoId =
+//   `
+//   SELECT 
+//     a.id,
+//     a.path_url,
+//     a.original_path_url,
+//     a.file_name,
+//     a.file_type,
+//     al.reference_type,
+//     al.reference_id,
+//     a.created_date,
+//     al.is_primary
+//   FROM attachment a
+//   LEFT JOIN attachment_link al
+//     ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+//   WHERE al.reference_id = ? AND al.reference_type = ?
+// `;
 
 const selectAttachmentByfileName =  `
   SELECT 
@@ -58,29 +58,29 @@ const selectAttachmentByfileName =  `
     al.is_primary
   FROM attachment a
   LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+    ON CAST(a.id AS INTEGER) = al.attachment_id
   WHERE al.reference_id = ? AND al.reference_type = ? AND  a.file_name= ?
 `;
-const selectAttachmentByfileNameforCustomer =
-  `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`;
+// const selectAttachmentByfileNameforCustomer =
+//   `
+//   SELECT 
+//     a.id,
+//     a.path_url,
+//     a.original_path_url,
+//     a.file_name,
+//     a.file_type,
+//     al.reference_type,
+//     al.reference_id,
+//     a.created_date,
+//     al.is_primary
+//   FROM attachment a
+//   LEFT JOIN attachment_link al
+//     ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+//   WHERE al.reference_id = ? AND al.reference_type = ?
+// `;
 
-const getAttachmentByWoId = `
-  SELECT 
+export const getAttachmentByWoId = `
+  SELECT
     a.id,
     a.path_url,
     a.original_path_url,
@@ -90,9 +90,9 @@ const getAttachmentByWoId = `
     al.reference_id,
     a.created_date,
     al.is_primary
-  FROM attachment a
+   FROM attachment a
   LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+    ON CAST(a.id AS INTEGER) = al.attachment_id
   WHERE al.reference_id = ? AND al.reference_type = ?
 `;
 
@@ -344,7 +344,7 @@ export const getAttachmentDetails = async (
         let attachmentArray = [];
 
         tx.executeSql(
-          selectAttachmentByWoId,
+          getAttachmentByWoId,
           [MathTruncHandler(work_order_step_id), notesTagsTypes.work_order_step ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
@@ -476,7 +476,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
         let attachmentArray = [];
 
         tx.executeSql(
-          selectAttachmentByfileNameforCustomer,
+          getAttachmentByWoId,
           [reference_type, reference_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {

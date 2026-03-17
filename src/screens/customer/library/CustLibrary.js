@@ -17,7 +17,7 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentByWoId, getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
@@ -99,22 +99,7 @@ const numColumns = Math.max(
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
-tx.executeSql(
-            `SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  INNER JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+tx.executeSql(getAttachmentByWoId,
             [
     route?.params?.custItem,
     notesTagsTypes.customer,
