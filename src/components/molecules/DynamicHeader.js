@@ -1,4 +1,4 @@
-import React, {useState,useEffect, useMemo} from 'react';
+import React, {useState,useEffect, useMemo, useRef} from 'react';
 import {
   View,
   Text,
@@ -106,6 +106,8 @@ const DynamicHeader = ({
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
+  const recordingTimeoutRef = useRef(null);
+  const isRecordingRef = useRef(false);
 
 
   
@@ -254,20 +256,38 @@ const DynamicHeader = ({
     setVideoSwitch(!videoSwitch);
   };
 
+
   const handleStartRecording = async cameraRef => {
     if (cameraRef.current) {
       try {
         setRecVideo(true);
+
+        // ⏱ Auto stop after 180 seconds (180000 ms)
+        recordingTimeoutRef.current = setTimeout(() => {
+          if (cameraRef.current) {
+            cameraRef.current.stopRecording();
+            Alert.alert('Recording stopped', 'Max 3 minutes reached');
+          }
+        }, 180000);
+        isRecordingRef.current = true;
+
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: stopRecordingHandler,
+          onRecordingError: (err) => {
+            clearTimeout(recordingTimeoutRef.current);
+            stopRecordingHandler();
+          },
           onRecordingFinished: video => {
+            clearTimeout(recordingTimeoutRef.current); // ✅ important
+            console.log('Recording finished:', video);
             handleMediaCaptured(video, 'video');
-            stopRecordingHandler()
+            stopRecordingHandler();
           },
         });
+
       } catch (error) {
-        stopRecordingHandler()
+        clearTimeout(recordingTimeoutRef.current);
+        stopRecordingHandler();
       }
     }
   };
@@ -278,8 +298,8 @@ const DynamicHeader = ({
 
 
 const handleMediaCaptured = async (video, type) => {
-  if (type !== 'video') return; 
-   setcameraLoading(true);
+  if (type !== 'video') return;
+  setcameraLoading(true);
   try {
     const originalUri = decodeURIComponent(video.path);
     const stat = await RNFS.stat(originalUri);
@@ -299,9 +319,9 @@ const handleMediaCaptured = async (video, type) => {
       });
     }
     // Generate unique filename (match your backend convention)
-    const uuid = await generateUuidGlobal(); 
+    const uuid = await generateUuidGlobal();
     const woOrRefId = route.sono || route?.wonum || route?.custItem;
-    const fileName = `${woOrRefId}_${uuid}_video.mp4`; 
+    const fileName = `${woOrRefId}_${uuid}_video.mp4`;
     // Step 1: Get SAS from your backend
     const responseData = await postVideoAttachByUrl(fileName);
     const { upload_url, blob_url, filename } = responseData;
@@ -316,14 +336,14 @@ const handleMediaCaptured = async (video, type) => {
     // Step 3: Notify backend / save locally (replaces old base64 POST)
     const attachmentData = {
       file_type: 'video/mp4',
-      filename:  filename,
+      filename: filename,
       work_order_id: Number(woOrRefId),
       reference_id: Number(woOrRefId),
       reference_type: route?.custItem ? 10 : 100,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
       attachment_id: 0,
-      path_url: blob_url,  
+      path_url: blob_url,
       device_local_db_id: "2",
       action: APIMETHODS.POST,
     };
@@ -377,8 +397,8 @@ const handleMediaCaptured = async (video, type) => {
     // Success
     Alert.alert('Success', 'Video uploaded!');
     // clean up local files if wanted
-    await RNFS.unlink(originalUri).catch(() => {});
-    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
+    await RNFS.unlink(originalUri).catch(() => { });
+    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => { });
 
   } catch (error) {
     console.error('Video upload failed:', error);
@@ -389,14 +409,14 @@ const handleMediaCaptured = async (video, type) => {
 };
 
 
-
-  const stopRecording = async cameraRef => {
-    if (cameraRef.current) {
-      try {
-        await cameraRef.current.stopRecording();        
-        stopRecordingHandler()
-      } catch (error) {}
+  const stopRecording = (cameraRef) => {
+    if (!isRecordingRef.current) return;
+    if (recordingTimeoutRef.current) {
+      clearTimeout(recordingTimeoutRef.current);
     }
+    cameraRef?.current?.stopRecording();
+    isRecordingRef.current = false;
+    stopRecordingHandler()
   };
 
   const handlenoteImageFun = async (
@@ -978,3 +998,4 @@ titileView: {
     maxWidth:'100%'
   }
 });
+
