@@ -405,48 +405,42 @@ const AttachmentCloseModal = () => {
   };
 
 
-const removeAttachment = (attachName, options = {}) => {
-  const { updateIndex } = options;
+
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   if (!attachName) return;
-  setDeleteModal(false);
+ 
   const normalizedId = attachName.toString();
-  // Current index BEFORE removing
-  const currentIndex = galleryAttachments.findIndex(
-    item =>
-      String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
-  );
-  // Filter → master list after removing
-  const updatedList = galleryAttachments.filter(
-    item =>
-      !(
-        String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
-      )
-  );
-  setGalleryAttachments(updatedList);
-  if (updatedList.length === 0) {
-    navigation.goBack();
-    return;
-  }
-  // Pick the next index (just like Library)
-  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-
-  if(!isItLongPress){
-  navigation.navigate("WoListImageScreen", {
-    activeObject: updatedList[newIndex],
-    workOrderAttachments: updatedList,
-    Index: newIndex,
-    handleImageIndex,
-    // HandleAttachmentDeleteModal,
-    // AttachmentCloseModal,
-    // attachmentItem,
-    // deleteAttachment: removeAttachment,
-    TotalAttachmentsFilter: name => removeAttachment(name, { updateIndex: false }),
-    screenName: "WorkOrderList",
-    specificStepItem: attachmentItem?.reference_id,
-  });}
+ 
+  setGalleryAttachments(prev => {
+    const currentIndex = prev.findIndex(
+      item =>
+        item?.attachment_name?.toString() === normalizedId ||
+        item?.filename?.toString() === normalizedId
+    );
+ 
+    const updated = prev.filter(
+      item =>
+        !(
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId
+        )
+    );
+ 
+    if (updated.length > 0 && currentIndex !== -1) {
+      const nextIndex =
+        currentIndex >= updated.length
+          ? updated.length - 1
+          : currentIndex;
+ 
+      setTimeout(() => {
+        handleImageIndex(nextIndex);
+      }, 0);
+    }
+ 
+    return updated;
+  });
 };
-
-
+ 
 
 const renderAttachmentItem = useCallback(
   (list) =>
