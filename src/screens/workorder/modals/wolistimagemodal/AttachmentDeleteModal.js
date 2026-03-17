@@ -102,7 +102,7 @@ const AttachmentDeleteModal = ({
 
         const uuidNo = await generateUuidGlobal();
 
-        await DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
+        DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
 
         await DeleteAttachmentFromDb(
           attachmentDbId,

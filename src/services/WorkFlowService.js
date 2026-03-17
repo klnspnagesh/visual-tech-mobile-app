@@ -856,17 +856,15 @@ export const workflowApiCall = async (
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
     const token = await getUserFromStorageAsync(TOKEN);
-
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(request_body),
-      )
+    const res = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(request_body),
+    })
       .then(resp => resp.json())
       .then( resJson => {
         if (resJson.success) {
