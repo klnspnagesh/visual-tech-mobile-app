@@ -25,7 +25,7 @@ import ImageZoom from 'react-native-image-pan-zoom';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {useFontSize} from '../../../../components/FontSizeContext';
 const closeImg = '../../../../assets/Images/close.png';
@@ -56,10 +56,10 @@ export const OriginalandCompressedModal = ({
     activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
   const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
   const getImageSizes = React.useCallback(async () => {
-    // const Original_URLPath = await RNFetchBlob.base64.decode(
+    // const Original_URLPath = await ReactNativeBlobUtil.base64.decode(
     //   activeObject?.thumbnail_original.split(',').pop(),
     // );
-    const Compressed_URLPath = await RNFetchBlob.base64.decode(
+    const Compressed_URLPath = await ReactNativeBlobUtil.base64.decode(
       activeObject?.thumbnail?.split(',').pop(),
     );
     // const Original_SizeMB = Original_URLPath.length / (1024 * 1024);

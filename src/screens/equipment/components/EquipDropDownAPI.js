@@ -1,4 +1,4 @@
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   ACCEPT,
   APIMETHODS,
@@ -34,8 +34,7 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
     const token = await getUserFromStorageAsync(TOKEN);
     try {
       if (isConnected) {
-        const res = await RNFetchBlob.config({ trusty: true })
-          .fetch(
+        const res = await ReactNativeBlobUtil.fetch(
             APIMETHODS.GET,
             Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
             {
@@ -67,8 +66,7 @@ export const getMaintenanceData = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
 
-    const res = await RNFetchBlob.config({ trusty: true })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.middleWareUrl + `${GET_MAINTENANCE_DATA}?sponsor_id=${sponsor_id}`,
         {
@@ -388,8 +386,7 @@ export const getAllTagMaintanceData = async () => {
 const token = await getUserFromStorageAsync(TOKEN);
  try {
       if (isConnected) {
-        const res = await RNFetchBlob.config({ trusty: true })
-          .fetch(
+        const res = await ReactNativeBlobUtil.fetch(
             APIMETHODS.GET,
             Environment.middleWareUrl + GET_ALL_TAG_MAINTANACE,
             {

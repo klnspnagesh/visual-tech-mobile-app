@@ -328,8 +328,7 @@ const AttachmentCloseModal = useCallback(() => {
 
 
 
-const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation }) => {
-  console.log(item,'askdnaksjdhaksj')
+const AttachmentPage = memo(({ item, index, isRotating, navigation }) => {
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item?.file_type);
   const ispdf = isPdf(item?.file_type);
@@ -342,7 +341,6 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
       </View>
     );
   }
-  const isActive = currentIndex === index;
   return (
     <View style={{ flex: 1 }}>
       {isImg ? (
@@ -391,21 +389,13 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
                 Tap to open file
               </Text>
             </View>
-          </Pressable>
-        ) :  (
-      isActive ? (
-  <VideoComponent
-    activeObject={item}
-    freezeFrame={false}
-    isActive={true}
-  />
-) : (
-  <VideoComponent
-    activeObject={item}
-    freezeFrame={true}
-    isActive={false}
-  />
-))}
+        </Pressable>
+      ) :
+        <VideoComponent
+          activeObject={item}
+          freezeFrame={true}
+        />
+      }
     </View>
   );
 });
@@ -414,18 +404,16 @@ const AttachmentPage = memo(({ item, index, currentIndex, isRotating, navigation
 
 const MemoizedPagerView = useMemo(() => {
   if (!attachments?.length) return null;
-
   return attachments.map((item, index) => (
     <AttachmentPage
       key={item?.id || index}
       item={item}
       index={index}
-      currentIndex={currentIndex}
       isRotating={isRotating}
       navigation={navigation}
     />
   ));
-}, [attachments, currentIndex, isRotating]);
+}, [attachments, isRotating]);
 
 
   const onPageSelected = useCallback(
@@ -560,9 +548,10 @@ const Footer = useMemo(() => (
                   </Pressable>
                 ) : (
                   <VideoComponent
-                    activeObject={item}
-                    isActive={currentIndex === i}
-                  />
+                  key={i.toString()}
+                  activeObject={item}
+                  isActive={Index === i}
+                />
                 )}
               </View>
             );

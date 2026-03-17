@@ -89,6 +89,7 @@ import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore } from '../../store/globalStore';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const EquipementUI = ({
   data,
@@ -203,22 +204,7 @@ const EquipementUI = ({
         db.transaction(
           tx => {
             tx.executeSql(
-              `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+getAttachmentByWoId,
               [
                 MathTruncHandler(data?.equipObj?.equipment_id),
                 notesTagsTypes.equipment,

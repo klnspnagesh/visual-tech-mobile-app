@@ -9,7 +9,7 @@ import {
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import db from '../sqlDatabase/SqliteMainDb';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import Strings from '../utils/Strings';
@@ -1476,8 +1476,7 @@ try {
 
     const token = await getUserFromStorageAsync(TOKEN);
 
-    const resJson = await RNFetchBlob.config({ trusty: true })
-      .fetch(
+    const resJson = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl + '/customer/add/uuid',
         {

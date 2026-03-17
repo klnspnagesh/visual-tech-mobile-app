@@ -27,7 +27,7 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Loginstyles from './LoginStyles';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import PasswordSyncModal from './PasswordSyncModal';
 import RNFS from 'react-native-fs';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
@@ -308,12 +308,12 @@ const isWeakPassword = (password) => {
     await clearAsyncStorageExceptMode();
     await clearAllTableData();
     await handlePinVerification(false);
-    await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
+    await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
     Platform.OS === 'ios'
-      ? await RNFetchBlob.fs
+      ? await ReactNativeBlobUtil.fs
         .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
         .then(data => { })
-      : await RNFetchBlob.fs
+      : await ReactNativeBlobUtil.fs
         .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
         .then(data => { });
         handleUsePasswordLoginHide();

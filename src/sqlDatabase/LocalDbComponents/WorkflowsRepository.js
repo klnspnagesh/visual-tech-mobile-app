@@ -7,7 +7,7 @@ import {
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
@@ -1016,8 +1016,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       woWorkflowId: MathTruncHandler(woWorkflowId),
       note: note,
     };
-    const res = await RNFetchBlob.config({trusty: true})
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
         {

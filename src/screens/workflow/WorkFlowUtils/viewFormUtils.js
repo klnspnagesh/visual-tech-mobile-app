@@ -5,7 +5,7 @@ import { Buffer } from 'buffer';
 import { Platform } from "react-native";
 import { MathTruncHandler, MathTruncStringHandler } from "../../../components/MathTruncHandler";
 import Strings from "../../../utils/Strings";
-import RNFetchBlob from "rn-fetch-blob";
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import { SubNavigation } from "../../../navigation/SubNavigation";
 import { ContentTypes, PDFCOMVIEW } from "../../../utils/constants";
 import { useLoginDetailsStore } from "../../../store/globalStore";
@@ -381,7 +381,7 @@ export const getPdfmapping_fields = async (
       });
 
       const pdfBase64 = Buffer.from(bytes).toString('base64');
-      await RNFetchBlob.fs.writeFile(newFilePath, pdfBase64, 'base64');
+      await ReactNativeBlobUtil.fs.writeFile(newFilePath, pdfBase64, 'base64');
 
       SubNavigation({
         to: PDFCOMVIEW,

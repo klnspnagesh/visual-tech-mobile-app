@@ -1,4 +1,4 @@
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {getUserFromStorageAsync} from './LocalStorage';
 import {ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -42,10 +42,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
         Authorization: `Bearer ${token}`,
       };
 
-      await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
@@ -270,10 +267,7 @@ export const deleteMemoryBoardNoteAsync = async (
 
     const transId = await getTransactionIdFun(uuidNo);
 
-    const response = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.DELETE, requestUrl, headers)
+    const response = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success) {

@@ -126,6 +126,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       let apiResult = null;
       try {
         apiResult = await PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
+        setWorkorderAttachments(prev => ([...prev, signatureAttachment]))
       } catch (apiError) {
         console.error('API call failed (will retry later):', apiError);
         apiResult = { success: false };

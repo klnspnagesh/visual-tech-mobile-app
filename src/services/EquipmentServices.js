@@ -1,4 +1,4 @@
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {v4 as uuidv4} from 'uuid';
 import {
   ACCEPT,
@@ -313,10 +313,7 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.DELETE, requestUrl, headers)
+    await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
           if (resJson?.success) {
@@ -336,10 +333,7 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
 // export const updateWoWfEquipment = async request_body => {
 //   try {
 //     const token = await getUserFromStorageAsync(TOKEN);
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(
+//     const res = await ReactNativeBlobUtil.fetch(
 //         APIMETHODS.PUT,
 //         Environment.ninePackUrl +
 //           `/equipment/equipments/upDateworkflowEquipment`,
@@ -385,10 +379,7 @@ export const updateWoWfEquipment = async inputObj => {
       uuidNo,
     );
     if (isConnected) {
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+      const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.PUT,
           requestUrl,
           {
@@ -467,10 +458,7 @@ export const handleBulkEquipmentSaveDelete = async (
     );
 
     if (isConnected) {
-      res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+      res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.POST,
           requestUrl,
           {

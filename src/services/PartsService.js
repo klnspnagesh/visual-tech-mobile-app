@@ -9,7 +9,7 @@ import {
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getUserFromStorageAsync } from './LocalStorage';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const getPartsDataAync = async (PartsObj) => {
 const {
@@ -161,7 +161,7 @@ export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type
       `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +
       `?itemNo=${itemNo}&wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}&whsCode=${whsCode}&line_item_id=${line_item_id}`;
 
-    const response = await RNFetchBlob.config({ trusty: true }).fetch(
+    const response = await ReactNativeBlobUtil.fetch(
       APIMETHODS.DELETE,
       url,
       {
