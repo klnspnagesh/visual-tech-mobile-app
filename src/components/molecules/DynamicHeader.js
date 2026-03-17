@@ -281,8 +281,7 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return; 
    setcameraLoading(true);
   try {
-    const originalUri = video.path
-    // Quick size check (optional – you can raise limit a lot now)
+    const originalUri = decodeURIComponent(video.path);
     const stat = await RNFS.stat(originalUri);
     const fileSizeMB = stat.size / (1024 * 1024);
     if (fileSizeMB > 1000) { // e.g. 1.5 GB – adjust as you like
@@ -294,16 +293,15 @@ const handleMediaCaptured = async (video, type) => {
     // Optional: compress only if very large (test without!)
     let uploadUri = originalUri;
     let shouldCompress = fileSizeMB > 80; // example threshold
-
     if (shouldCompress) {
       uploadUri = await Video.compress(originalUri, {
         compressionMethod: 'auto', // or 'manual' + bitrate: 2000 * 1000
       });
     }
     // Generate unique filename (match your backend convention)
-    const uuid = await generateUuidGlobal(); // your helper
+    const uuid = await generateUuidGlobal(); 
     const woOrRefId = route.sono || route?.wonum || route?.custItem;
-    const fileName = `${woOrRefId}_${uuid}_video.mp4`; // adjust pattern
+    const fileName = `${woOrRefId}_${uuid}_video.mp4`; 
     // Step 1: Get SAS from your backend
     const responseData = await postVideoAttachByUrl(fileName);
     const { upload_url, blob_url, filename } = responseData;
