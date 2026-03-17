@@ -62,7 +62,7 @@ const AttachmentDeleteModal = ({
       );
       if (deleteReferenceType === attachmentItem?.reference_type) {
         const uuidNo = await generateUuidGlobal();
-        await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
+        DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
         if (specificStepItem === null || specificStepItem === undefined) {
           await deleteAttachment(attachName);
         }
