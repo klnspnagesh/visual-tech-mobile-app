@@ -479,43 +479,53 @@ const numRows = Math.ceil(
         )}
       </View>
  
-      {showAll &&
-        Array.from({ length: numRows }).map((_, rowIndex) => {
-          const rowItems = remainingAttachments?.slice(
-            rowIndex * imagesPerRow,
-            rowIndex * imagesPerRow + imagesPerRow,
-          );
-          const isLastRow = rowIndex === numRows - 1;
-          const globalIndex = firstRow.length + rowIndex * imagesPerRow;
+  {showAll && (
+  <>
+    {Array.from({ length: numRows }).map((_, rowIndex) => {
+      const rowItems = remainingAttachments?.slice(
+        rowIndex * imagesPerRow,
+        rowIndex * imagesPerRow + imagesPerRow,
+      );
+      const globalIndex = firstRow.length + rowIndex * imagesPerRow;
+      const isLastRow = rowIndex === numRows - 1;
  
-          return (
-            <View
-              key={rowIndex}
+      return (
+        <View key={rowIndex} style={[styles.rowWrap, { marginLeft: containerPadding }]}>
+          {rowItems.map((it, index) =>
+            renderAttachment(it, index, globalIndex, rowItems)
+          )}
+ 
+          {/* Up arrow appended at end of last row, only if space exists */}
+          {isLastRow && rowItems.length < imagesPerRow && (
+            <Pressable
+              onPress={() => setShowAll(false)}
               style={[
-                styles.rowWrap,
-                {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
+                Workorderstyles.newView,
+                {
+                  width: baseIconWidth,
+                  height: baseIconWidth,
+                  marginLeft: dynamicGap,  // same gap as between images
+                },
               ]}>
-              {rowItems.map((it, index) =>
-                renderAttachment(it, index, globalIndex, rowItems)
-              )}
-              {isLastRow && (
-                <Pressable
-                  onPress={() => setShowAll(false)}
-                  style={[
-                    Workorderstyles.newView,
-                    { width: baseIconWidth, height: baseIconWidth },
-                  ]}>
-                  <Icon
-                    name={Strings.UPARROW}
-                    size={20}
-                    color={Colors.black2}
-                    style={Workorderstyles.imgLstIcon}
-                  />
-                </Pressable>
-              )}
-            </View>
-          );
-        })}
+              <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+            </Pressable>
+          )}
+        </View>
+      );
+    })}
+ 
+    {/* Up arrow on new row ONLY if last row is full */}
+    {remainingAttachments?.length % imagesPerRow === 0 && (
+      <View style={[styles.rowWrap, { marginLeft: containerPadding }]}>
+        <Pressable
+          onPress={() => setShowAll(false)}
+          style={[Workorderstyles.newView, { width: baseIconWidth, height: baseIconWidth }]}>
+          <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+        </Pressable>
+      </View>
+    )}
+  </>
+)}
  
  
       {deleteModal && (
