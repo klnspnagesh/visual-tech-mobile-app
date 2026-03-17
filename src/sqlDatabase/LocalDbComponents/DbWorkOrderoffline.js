@@ -10,6 +10,7 @@ import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import { getAttachmentByWoId } from './DbAttachments';
 
 async function fetchWorkOrders(workorder) {
   
@@ -427,29 +428,17 @@ export const equipmentDataDuplicateDetails = async equipId => {
 };
 
 export const getwoAttachmentDetails = async work_order_id => {
+              console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id)
+
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
         let attachmentArray = [];
         tx.executeSql(
-           `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+           getAttachmentByWoId,
           [MathTruncHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
+            console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id,'dfgsgsdfg',results)
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {

@@ -54,7 +54,7 @@ import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/Attac
 import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
@@ -275,22 +275,7 @@ const EquipmentCard = ({
     try {
       db.transaction(tx => {
         tx.executeSql(
-          `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+    getAttachmentByWoId,
           [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
           async (_, results) => {
 
@@ -368,22 +353,7 @@ const EquipmentCard = ({
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-  WHERE al.reference_id = ? AND al.reference_type = ?
-`,
+        getAttachmentByWoId,
           [EquipmentId, notesTagsTypes.equipment],
           (tx, selectResults) => {
             if (selectResults?.rows?.length > 0) {
