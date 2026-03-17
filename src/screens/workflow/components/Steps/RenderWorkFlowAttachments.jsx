@@ -1,5 +1,5 @@
 import { View, Text, Platform, Alert } from 'react-native'
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import WorkFlowAttachments from '../../WorkFlowAttachments';
 import AttachPickerModal from '../../WorkFlowModals/AttachPickerModal';
@@ -39,6 +39,9 @@ const RenderWorkFlowAttachments = ({route,
             const [RecVideo, setRecVideo] = useState(false);
   const [showwoListModal, setShowWoListModal] = useState(false);
   const [activeAttachment, setActiveAttachment] = useState('');
+  const recordingTimeoutRef = useRef(null);
+  const isRecordingRef = useRef(false);
+
   const closeAttachNoteModal = useWorkflowUIStore((s) => s.closeAttachNoteModal);
   const attachPickerModal = useWorkflowUIStore(
     (state) =>
@@ -388,40 +391,60 @@ const RenderWorkFlowAttachments = ({route,
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
- const handleStartRecording = async cameraRef => {
+
+  const handleStartRecording = async cameraRef => {
     if (cameraRef.current) {
       try {
         setRecVideo(true);
+
+        // ⏱ Auto stop after 180 seconds (180000 ms)
+        recordingTimeoutRef.current = setTimeout(() => {
+          if (cameraRef.current) {
+            cameraRef.current.stopRecording();
+            Alert.alert('Recording stopped', 'Max 3 minutes reached');
+          }
+        }, 180000);
+        isRecordingRef.current = true;
+
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: _error => {
-            setRecVideo(false);
+          onRecordingError: (err) => {
+            clearTimeout(recordingTimeoutRef.current);
+            stopRecordingHandler();
           },
           onRecordingFinished: video => {
+            clearTimeout(recordingTimeoutRef.current); // ✅ important
             handleMediaCaptured(video, 'video');
-            setRecVideo(false);
+            stopRecordingHandler();
           },
         });
+
       } catch (error) {
-        setRecVideo(false);
+        clearTimeout(recordingTimeoutRef.current);
+        stopRecordingHandler();
       }
     }
   };
 
-    const stopRecording = async cameraRef => {
-    if (cameraRef.current) {
-      try {
-        await cameraRef.current.stopRecording();
-        setRecVideo(false);
-      } catch (error) {}
+  const stopRecordingHandler = () => {
+    setRecVideo(false)
+  }
+
+  const stopRecording = (cameraRef) => {
+    if (!isRecordingRef.current) return;
+    if (recordingTimeoutRef.current) {
+      clearTimeout(recordingTimeoutRef.current);
     }
+    cameraRef?.current?.stopRecording();
+    isRecordingRef.current = false;
+    stopRecordingHandler()
   };
   
   const handleMediaCaptured = async (video, type) => {
     if (type !== 'video') return; // keep image flow as-is if needed
     setcameraLoading(true);
     try {
-      const originalUri = video.path;
+    const originalUri = decodeURIComponent(video.path);
 
       // Quick size check (optional – you can raise limit a lot now)
       const stat = await RNFS.stat(originalUri);

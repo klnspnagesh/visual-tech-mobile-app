@@ -620,15 +620,13 @@ const removeAttachment = (attachName, { updateIndex = true } = {}) => {
 
   const currentIndex = galleryAttachments.findIndex(
     item =>
-      item?.attachment_name?.toString() === normalizedId ||
-      item?.filename?.toString() === normalizedId
+      String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
   );
 
   const updated = galleryAttachments.filter(
     item =>
       !(
-        item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId
+        String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
       )
   );
 
