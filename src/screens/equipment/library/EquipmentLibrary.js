@@ -413,15 +413,13 @@ const removeAttachment = (attachName, options = {}) => {
   // Current index BEFORE removing
   const currentIndex = galleryAttachments.findIndex(
     item =>
-      item?.attachment_name?.toString() === normalizedId ||
-      item?.filename?.toString() === normalizedId
+      String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
   );
   // Filter → master list after removing
   const updatedList = galleryAttachments.filter(
     item =>
       !(
-        item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId
+        String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
       )
   );
   setGalleryAttachments(updatedList);

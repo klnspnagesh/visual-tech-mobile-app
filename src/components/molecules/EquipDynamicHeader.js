@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   View,
   Text,
@@ -93,6 +93,8 @@ const EquipDynamicHeader = ({
 
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
+  const recordingTimeoutRef = useRef(null);
+  const isRecordingRef = useRef(false);
 
   const isFocused = useIsFocused();
 
@@ -161,27 +163,45 @@ const EquipDynamicHeader = ({
     if (cameraRef.current) {
       try {
         setRecVideo(true);
+
+        // ⏱ Auto stop after 180 seconds (180000 ms)
+        recordingTimeoutRef.current = setTimeout(() => {
+          if (cameraRef.current) {
+            cameraRef.current.stopRecording();
+            Alert.alert('Recording stopped', 'Max 3 minutes reached');
+          }
+        }, 180000);
+        isRecordingRef.current = true;
+
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: _error => {
-            setRecVideo(false);
+          onRecordingError: (err) => {
+            clearTimeout(recordingTimeoutRef.current);
+            stopRecordingHandler();
           },
           onRecordingFinished: video => {
+            clearTimeout(recordingTimeoutRef.current); // ✅ important
             handleMediaCaptured(video, 'video');
-            setRecVideo(false);
+            stopRecordingHandler();
           },
         });
+
       } catch (error) {
-        setRecVideo(false);
+        clearTimeout(recordingTimeoutRef.current);
+        stopRecordingHandler();
       }
     }
   };
+
+  const stopRecordingHandler = () => {
+    setRecVideo(false)
+  }
 
   const handleMediaCaptured = async (video, type) => {
     if (type !== 'video') return; // keep image flow as-is if needed
     setcameraLoading(true);
     try {
-      const originalUri = video.path;
+      const originalUri = decodeURIComponent(video.path);
 
       // Quick size check (optional – you can raise limit a lot now)
       const stat = await RNFS.stat(originalUri);
@@ -289,15 +309,16 @@ const EquipDynamicHeader = ({
     }
   };
 
-  const stopRecording = async cameraRef => {
-    if (cameraRef.current) {
-      try {
-        await cameraRef.current.stopRecording();
-        setRecVideo(false);
+  const stopRecording = (cameraRef) => {
+    if (!isRecordingRef.current) return;
+    if (recordingTimeoutRef.current) {
+      clearTimeout(recordingTimeoutRef.current);
+    }
+    cameraRef?.current?.stopRecording();
+    isRecordingRef.current = false;
         setvideoModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {}
-    }
+    stopRecordingHandler()
   };
 
   const getCustItem = (params, route) => {
