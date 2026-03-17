@@ -280,7 +280,7 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
            FROM recent_view 
            WHERE work_order_id = ? 
            AND recent_view_id = ?`,
-          [String(woId), recentViewId],
+          [woId, recentViewId],
           (_, results) => {
 
             if (results.rows.item(0).count > 0) {
@@ -289,7 +289,7 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
                 `DELETE FROM recent_view 
                  WHERE work_order_id = ? 
                  AND recent_view_id = ?`,
-                [String(woId), recentViewId],
+                [woId, recentViewId],
                 () => resolve(true),
                 (_, error) => reject(error),
               );
