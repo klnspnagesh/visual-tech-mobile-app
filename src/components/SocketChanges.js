@@ -8,6 +8,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
