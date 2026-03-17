@@ -199,9 +199,15 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     });
  
   const source = useMemo(() => {
-    if (!activeObject?.original_file_path) return null;
+
+    if(Object.hasOwn(activeObject, "original_file_path")) {
+      if (!activeObject?.original_file_path) return null;
+    }
+    if(Object.hasOwn(activeObject, "original_path_url")) {
+      if (!activeObject?.original_path_url) return null;
+    }
  
-    let uri = activeObject.original_file_path.trim();
+    let uri = activeObject?.original_file_path?.trim() ?? activeObject?.original_path_url?.trim();
  
     if (Platform.OS === "android") {
       uri = uri.replace(/^file:\/+/, "file://");
