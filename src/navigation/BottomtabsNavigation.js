@@ -1,8 +1,9 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   StatusBar,
   StyleSheet,
-  Pressable
+  Pressable,
+  AppState
 } from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -29,7 +30,7 @@ import {
   increaseIconSize,
   FlexProps,
 } from '../utils/Values';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
+import {getCurrentTimeWithOffset, getUserFromStorageAsync} from '../services/LocalStorage';
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
@@ -45,6 +46,8 @@ import {
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import ShakeReportModal from '../utils/ShakeReportModal';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { getModifiedWoByDate, workorderListAsync } from '../services/AuthService';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -128,6 +131,82 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     }
   });
 
+// ── Refs ──────────────────────────────────────────────────────────
+const initSocketRef = useRef(initializeSocket);
+const disconnectSocketRef = useRef(disconnectSocket);
+const saveFlagRef = useRef(saveFlagForSocketRender);
+const appStateRef = useRef(AppState.currentState);
+const isSyncing = useRef(false);
+const beforeLockTimeRef = useRef(null);
+// Keep all refs fresh — no stale closures
+useEffect(() => {
+  initSocketRef.current = initializeSocket;
+  disconnectSocketRef.current = disconnectSocket;
+  saveFlagRef.current = saveFlagForSocketRender;
+}, [initializeSocket, disconnectSocket, saveFlagForSocketRender]);
+
+// ── AppState listener ─────────────────────────────────────────────
+useEffect(() => {
+  const handleAppStateChange = async nextAppState => {
+    const prev = appStateRef.current;
+    console.log('[BottomTab AppState]', prev, '→', nextAppState);
+    appStateRef.current = nextAppState;
+
+   if (prev === 'active' && nextAppState === 'background') {
+  beforeLockTimeRef.current = getCurrentTimeWithOffset();
+
+  console.log('Captured Background Time:', beforeLockTimeRef.current);
+
+  disconnectSocketRef.current();
+  return;
+}
+
+    if (
+      (prev === 'background' || prev === 'inactive') &&
+      nextAppState === 'active'
+    ) {
+      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+      if (token) {
+        disconnectSocketRef.current();
+        initSocketRef.current(token);
+      }
+
+      if (isSyncing.current) return;
+      isSyncing.current = true;
+
+      try {
+        const beforeLockTime = beforeLockTimeRef.current;
+
+if (!beforeLockTime) {
+  console.log('No background time, skipping sync');
+  return;
+}
+
+const res = await getModifiedWoByDate(0, beforeLockTime);
+console.log(res,'ajfsafhsakjghusahg')
+        if (res?.data) {
+          await insertOrReplaceBulkObjects(res);
+          await saveFlagRef.current({       
+            flag: true,
+            data: [{
+              tableName: 'work_order',
+              operation: 'UPDATE',
+              objects: [],
+              source: 'appstate_sync',
+            }],
+          });
+        }
+      } catch (error) {
+        console.error('[BottomTab] Sync error:', error);
+      } finally {
+        isSyncing.current = false;
+      }
+    }
+  };
+
+  const subscription = AppState.addEventListener('change', handleAppStateChange);
+  return () => subscription.remove();
+}, []); 
 
     const [visible, setVisible] = React.useState(false);
   const [shakeEnabled, setShakeEnabled] = React.useState(true);
