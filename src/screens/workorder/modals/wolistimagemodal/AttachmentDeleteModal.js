@@ -57,13 +57,14 @@ const AttachmentDeleteModal = ({
         reference_id,
         file_type,
         attachment_name,
-        filename,
+        file_name,
+        filename
       } = attachmentItem || {};
 
       const attachId = id ?? attachment_id;
       const referenceType = reference_type;
       const referenceId = reference_id;
-      const attachName = attachment_name ?? filename;
+      const attachName = attachment_name ?? file_name ?? filename;
 
       const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
 

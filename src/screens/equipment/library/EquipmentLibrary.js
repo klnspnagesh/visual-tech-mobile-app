@@ -405,50 +405,42 @@ const AttachmentCloseModal = () => {
   };
 
 
-const removeAttachment = (attachName, options = {}) => {
-  const { updateIndex } = options;
+
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   if (!attachName) return;
-  setDeleteModal(false);
+ 
   const normalizedId = attachName.toString();
-  // Current index BEFORE removing
-  const currentIndex = galleryAttachments.findIndex(
-    item =>
-      item?.attachment_name?.toString() === normalizedId ||
-      item?.filename?.toString() === normalizedId
-  );
-  // Filter → master list after removing
-  const updatedList = galleryAttachments.filter(
-    item =>
-      !(
+ 
+  setGalleryAttachments(prev => {
+    const currentIndex = prev.findIndex(
+      item =>
         item?.attachment_name?.toString() === normalizedId ||
         item?.filename?.toString() === normalizedId
-      )
-  );
-  setGalleryAttachments(updatedList);
-  if (updatedList.length === 0) {
-    navigation.goBack();
-    return;
-  }
-  // Pick the next index (just like Library)
-  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-
-  if(!isItLongPress){
-  navigation.navigate("WoListImageScreen", {
-    activeObject: updatedList[newIndex],
-    workOrderAttachments: updatedList,
-    Index: newIndex,
-    handleImageIndex,
-    // HandleAttachmentDeleteModal,
-    // AttachmentCloseModal,
-    // attachmentItem,
-    // deleteAttachment: removeAttachment,
-    TotalAttachmentsFilter: name => removeAttachment(name, { updateIndex: false }),
-    screenName: "WorkOrderList",
-    specificStepItem: attachmentItem?.reference_id,
-  });}
+    );
+ 
+    const updated = prev.filter(
+      item =>
+        !(
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId
+        )
+    );
+ 
+    if (updated.length > 0 && currentIndex !== -1) {
+      const nextIndex =
+        currentIndex >= updated.length
+          ? updated.length - 1
+          : currentIndex;
+ 
+      setTimeout(() => {
+        handleImageIndex(nextIndex);
+      }, 0);
+    }
+ 
+    return updated;
+  });
 };
-
-
+ 
 
 const renderAttachmentItem = useCallback(
   (list) =>
@@ -716,7 +708,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray5,
+    color: Colors.gray6,
   }),
   retryContainer: {
     alignItems: 'center',
@@ -727,8 +719,8 @@ const styles = StyleSheet.create({
   retryText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray5,
-    marginBottom: 10,
+    color: Colors.gray6,
+    marginLeft: 14,
   }),
   retryButton: {
     backgroundColor: Colors.blue7,

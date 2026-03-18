@@ -1334,8 +1334,7 @@ if (aiWarrantyDate) {
     try {
       const currentIndex = galleryAttachments.findIndex(
         item =>
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
+         String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
       );
       const isLastAttachment = currentIndex === galleryAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -1346,8 +1345,7 @@ if (aiWarrantyDate) {
       const attachments = galleryAttachments.filter(
         item =>
           !(
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId
+            String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
           ),
       );
 

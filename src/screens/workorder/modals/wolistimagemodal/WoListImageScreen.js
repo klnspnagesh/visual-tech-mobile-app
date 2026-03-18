@@ -484,7 +484,7 @@ const Footer = useMemo(() => (
           onClose={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
           workOrderAttachments={attachments?.length}
-          onDownload={attachmentDownload}
+          onDownload={isVideo(attachments[currentIndex]?.file_type) ? undefined : attachmentDownload}
           screenName={screenName}
         />
 

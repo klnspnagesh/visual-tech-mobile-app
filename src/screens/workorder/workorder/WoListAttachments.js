@@ -310,14 +310,12 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   const normalizedId = attachName.toString();
   const currentIndex = wolistImages?.data?.findIndex(
     item =>
-      item?.attachment_name?.toString() === normalizedId ||
-      item?.filename?.toString() === normalizedId
+      String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
   );
   const filteredAttachments = (wolistImages?.data || []).filter(
     item =>
       !(
-        item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId
+        String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
       )
   );
 
