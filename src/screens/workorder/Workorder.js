@@ -528,7 +528,7 @@ console.log(needsFetch, '><<<<<>>>>>>>>::::::::>');
 
     if (
       typeof workOrderData === 'object' &&
-      (workOrderData?.tableName === 'work_order_workflow' || workOrderData?.tableName === 'recent_view' || workOrderData?.tableName === 'tag') &&
+      (workOrderData?.tableName === 'work_order_workflow' || workOrderData?.tableName === 'recent_view' || workOrderData?.tableName === 'tag' || workOrderData?.tableName === 'attachment') &&
       workOrderData?.operation === 'DELETE'
     ) {
       try {

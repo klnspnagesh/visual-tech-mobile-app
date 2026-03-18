@@ -8,7 +8,7 @@ import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import Strings from '../../../../utils/Strings';
@@ -48,14 +48,14 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const currentAttachments = item?.attachment_list || [];
 
       // Create signature object
-      const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}_${uuidNo}.png`;
+      const filename = `signature_${MathTruncStringHandler(selectedSignatureStep?.workorder_step_id)}_${uuidNo}.png`;
       const fileType = 'Signature';
       const signatureObj = {
         file_type: fileType,
         filename,
         content: signatureData.split(',')[1], // Remove base64 prefix
         work_order_id: sono,
-        reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+        reference_id: MathTruncStringHandler(selectedSignatureStep?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid: uuidNo,
         id: uuidNo,
@@ -126,7 +126,21 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       let apiResult = null;
       try {
         apiResult = await PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
-        setWorkorderAttachments(prev => ([...prev, signatureAttachment]))
+        setWorkorderAttachments(prev => {
+        const index = prev?.findIndex(
+          attachment =>
+            (attachment?.file_type || attachment?.filetype) === fileType &&
+             (attachment?.filename || attachment?.attachment_name)?.includes(MathTruncStringHandler(selectedSignatureStep?.workorder_step_id))
+        );
+
+        if (index !== -1) {
+          const updated = [...prev];
+          updated[index] = signatureAttachment;
+          return updated;
+        } else {
+          return [...prev, signatureAttachment];
+        }
+      })
       } catch (apiError) {
         console.error('API call failed (will retry later):', apiError);
         apiResult = { success: false };
@@ -450,7 +464,22 @@ const getCachedSplitFields = async () => {
         ...resp,
         ...mediaPayload,
       };
-      setWorkorderAttachments(prev => ([...prev, mergedAttachment]))
+      setWorkorderAttachments(prev => {
+        const index = prev?.findIndex(
+          attachment =>
+            (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
+        );
+
+        if (index !== -1) {
+          // Replace item immutably
+          const updated = [...prev];
+          updated[index] = mergedAttachment;
+          return updated;
+        } else {
+          // Add new item
+          return [...prev, mergedAttachment];
+        }
+      })
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {

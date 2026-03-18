@@ -36,9 +36,11 @@ export const RenderModalHeaderFooter = React.memo(
                 <DeleteIcon width={20} height={20} />
               </Pressable>
             )}
+           {typeof onDownload === 'function' && (
             <Pressable style={styles.iconPadding} onPress={onDownload}>
               <DownloadIcon width={20} height={20} />
             </Pressable>
+           )}
           </>
         )}
         <Pressable style={styles.iconPadding} onPress={onClose}>

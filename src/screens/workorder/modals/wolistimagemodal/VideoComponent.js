@@ -33,6 +33,7 @@ import Animated, {
  
 import Colors from "../../../../utils/Colors";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import Loader from "../../../../utils/Loader";
  
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
@@ -198,9 +199,15 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     });
  
   const source = useMemo(() => {
-    if (!activeObject?.original_file_path) return null;
+
+    if(Object.hasOwn(activeObject, "original_file_path")) {
+      if (!activeObject?.original_file_path) return null;
+    }
+    if(Object.hasOwn(activeObject, "original_path_url")) {
+      if (!activeObject?.original_path_url) return null;
+    }
  
-    let uri = activeObject.original_file_path.trim();
+    let uri = activeObject?.original_file_path?.trim() ?? activeObject?.original_path_url?.trim();
  
     if (Platform.OS === "android") {
       uri = uri.replace(/^file:\/+/, "file://");
@@ -533,14 +540,15 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
               </View>
             ) : (
               <View style={styles.loadingContent}>
-                <Icon
+                {/* <Icon
                   name="play"
                   size={48}
                   color="#fff"
                 />
                 <Text style={styles.loadingText}>
                   Loading video...
-                </Text>
+                </Text> */}
+                <Loader/>
               </View>
             )}
           </View>
@@ -572,7 +580,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
           videoComponent
         )}
  
-        {showControls && !hasError && (
+        {!isLoading && showControls && !hasError && (
           <View style={[
             styles.controlsContainer,
             fullscreen && isLandscape && { paddingBottom: 40 },
@@ -827,6 +835,7 @@ const styles = StyleSheet.create({
   },
   loadingContent: {
     alignItems: "center",
+    zIndex:9
   },
   loadingText: {
     color: "#fff",

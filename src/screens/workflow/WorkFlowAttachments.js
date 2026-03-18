@@ -218,15 +218,13 @@ if (imagesPerRow < 1) imagesPerRow = 1;
     const normalizedId = attachName.toString();
     const currentIndex = galleryAttachments?.data?.findIndex(
       item =>
-        item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId,
+        String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
     );
 
     const updatedAttachments = (galleryAttachments?.data || []).filter(
       item =>
         !(
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId
+          String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
         ),
     );
 

@@ -203,18 +203,15 @@ const Library = ({ route, navigation }) => {
   const updatedMaster = [];
   for (let i = 0; i < workorderAttachments.length; i++) {
     const item = workorderAttachments[i];
+      const libAttachName = item?.attachment_name ?? item?.file_name ?? item?.filename;
 
-    const match =
-      item?.attachment_name?.toString() === normalizedId ||
-      item?.filename?.toString() === normalizedId;
-
+    const match = String(libAttachName) === normalizedId
     if (!match) {
       updatedMaster.push(item);
     } else {
       currentIndex = i;
     }
   }
-
   //  update state once
   setWorkorderAttachments(updatedMaster);
 
@@ -233,8 +230,7 @@ const Library = ({ route, navigation }) => {
         current.filter(
           att =>
             !(
-              String(att?.attachment_name) === attachName ||
-              String(att?.filename) === attachName
+              String(att?.attachment_name ?? att?.file_name ?? att?.filename) === normalizedId
             )
         )
       );

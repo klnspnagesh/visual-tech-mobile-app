@@ -60,7 +60,6 @@ const VideoModal = ({
               audio={true}
               videoStabilizationMode="standard"
               enableZoomGesture
-              onRecordingFinished={video => stopRecording(cameraRef, video)}
               onRecordingError={error => {
                 Alert.alert(
                   'Recording Error',
