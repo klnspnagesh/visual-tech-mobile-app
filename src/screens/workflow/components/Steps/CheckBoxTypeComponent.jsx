@@ -20,6 +20,7 @@ import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/Wo
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import StepNameIconsHeader from './StepNameIconsHeader'
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const updateStep = useWorkflowDataStore(state => state.updateStep);
@@ -27,7 +28,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
       visible: false,
       message: []
     });
-
+ const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
     const handleCheckbox = useCallback(async (item) => {
       const AttachContentRules = [];
   
@@ -88,6 +89,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
         iconSize={25}
         handleCheckbox={handleCheckbox}
       />
+
       <StepInstruction item={item} />
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -104,6 +106,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
         completeStepLevel={completeStepLevel}
         item={item}
       />
+
             {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

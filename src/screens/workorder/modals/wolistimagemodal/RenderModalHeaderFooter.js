@@ -29,18 +29,20 @@ export const RenderModalHeaderFooter = React.memo(
 
       {/* RIGHT */}
       <View style={styles.right}>
-            {screenName !== 'ReportBugPreview' &&   (
-        <>
-        {screenName !== 'FileRoom' &&
-        <Pressable style={styles.iconPadding} onPress={onDelete}>
-          <DeleteIcon width={20} height={20} />
-        </Pressable>
-        }
-        <Pressable style={styles.iconPadding} onPress={onDownload}>
-          <DownloadIcon width={20} height={20} />
-        </Pressable>
-        </>
+        {screenName !== 'ReportBugPreview' && (
+          <>
+            {screenName !== 'FileRoom' && (
+              <Pressable style={styles.iconPadding} onPress={()=>onDelete()}>
+                <DeleteIcon width={20} height={20} />
+              </Pressable>
             )}
+           {typeof onDownload === 'function' && (
+            <Pressable style={styles.iconPadding} onPress={onDownload}>
+              <DownloadIcon width={20} height={20} />
+            </Pressable>
+           )}
+          </>
+        )}
         <Pressable style={styles.iconPadding} onPress={onClose}>
           <CloseRoundIcon width={20} height={20} />
         </Pressable>
@@ -54,54 +56,51 @@ export const RenderModalHeaderFooter = React.memo(
 
 export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeName, referenceTypeObj, navigation, onClose,screenName }) => {
 
-  const handleNavigation = (object) => {
-    if(screenName === "Media Center"){
-      return;
-    }
-    const respectedType = referenceTypeLabels[activeObject?.reference_type];
-    onClose()
-    if (respectedType === 'Equipment') {
-      Alert.alert('Equipment');
-    }
-    else if (respectedType === 'Work Order') {
-      SubNavigation({
-        to: TOP_TABS_NAVIGATION,
-        params: {
-          sono: object?.work_order_id,
-          interfacenumber: object?.interface_number
-            ? object?.interface_number
-            : object?.interface_id,
-          custNo: object?.customer_id,
-          customerName: 'sudheer',
-          customerDesc: object?.Customer?.description
-            ? object?.Customer?.description
-            : '',
-          jobStatus: object?.status,
-          // cookies: params?.cookies,
-          attachment: object?.attachments,
-          woObject: object,
-          woName: object?.name || '',
-          screen: MEDIA,
-        },
-        navigation: navigation,
-      });
-    }
-    else if (respectedType === 'Work Order Step') {
-      Alert.alert('Step');
-    }
-    else {
-      Alert.alert('Unknown reference type');
-    }
-  };
+const handleNavigation = (object) => {
+  if(screenName === "Media Center"){
+    return;
+  }
+  const respectedType = referenceTypeLabels[activeObject?.reference_type];
+  onClose()
+  if (respectedType === 'Equipment') {
+    Alert.alert('Equipment');
+  }
+  else if (respectedType === 'Work Order') {
+    SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      params: {
+        sono: object?.work_order_id,
+        interfacenumber: object?.interface_number
+          ? object?.interface_number
+          : object?.interface_id,
+        custNo: object?.customer_id,
+        customerName: 'sudheer',
+        customerDesc: object?.Customer?.description
+          ? object?.Customer?.description
+          : '',
+        jobStatus: object?.status,
+        // cookies: params?.cookies,
+        attachment: object?.attachments,
+        woObject: object,
+        woName: object?.name || '',
+        screen: MEDIA,
+      },
+      navigation: navigation,
+    });
+  }
+  else if (respectedType === 'Work Order Step') {
+    Alert.alert('Step');
+  }
+  else {
+    Alert.alert('Unknown reference type');
+  }
+};
 
-  return (
-    screenName !== 'ReportBugPreview' && (
+return (
+  screenName !== 'ReportBugPreview' && (
     <View style={styles.footer}>
-      
-
-      <Pressable style={styles.footerItem} 
-      // onPress={() => handleNavigation(referenceTypeObj)}
-      >
+      <Pressable style={styles.footerItem}>
+        {/* // onPress={() => handleNavigation(referenceTypeObj)}> */}
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.footerText}>
             {referenceTypeLabels[activeObject?.reference_type]}
@@ -123,8 +122,9 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
       </View>
     </View>
     )
-  )
+  );
 });
+
 
 
 const styles = StyleSheet.create({

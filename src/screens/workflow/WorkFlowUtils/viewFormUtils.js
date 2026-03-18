@@ -6,7 +6,7 @@ import { Platform } from "react-native";
 import { MathTruncHandler, MathTruncStringHandler } from "../../../components/MathTruncHandler";
 import { getUserFromStorageAsync } from "../../../services/LocalStorage";
 import Strings from "../../../utils/Strings";
-import RNFetchBlob from "rn-fetch-blob";
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import { SubNavigation } from "../../../navigation/SubNavigation";
 import { ContentTypes, PDFCOMVIEW } from "../../../utils/constants";
 
@@ -381,7 +381,7 @@ export const getPdfmapping_fields = async (
       });
 
       const pdfBase64 = Buffer.from(bytes).toString('base64');
-      await RNFetchBlob.fs.writeFile(newFilePath, pdfBase64, 'base64');
+      await ReactNativeBlobUtil.fs.writeFile(newFilePath, pdfBase64, 'base64');
 
       SubNavigation({
         to: PDFCOMVIEW,
@@ -680,6 +680,7 @@ export const formatIfDate = (value) => {
     // Only treat as ISO if it matches YYYY-MM-DDT... pattern
     if (/^\d{1,4}-\d{1,4}-\d{1,4}T/.test(value)) {
       value = value.split('T')[0]; // take date part only
+      value = value.replace(/-/g, "/");
     }
 
     // YYYY-MM-DD
@@ -717,7 +718,7 @@ const parseManualDate = (p1, p2, yearStr) => {
   const date = new Date(year, month - 1, day);
   if (!isNaN(date.getTime())) return formatToMMDDYY(date);
 
-  return `${pad2(month)}-${pad2(day)}-${String(year).slice(-2)}`;
+  return `${pad2(month)}/${pad2(day)}/${String(year).slice(-2)}`;
 };
 
 // Format Date to MM-DD-YY
@@ -725,7 +726,7 @@ const formatToMMDDYY = (date) => {
   const month = String(date.getMonth()+1).padStart(2,'0');
   const day = String(date.getDate()).padStart(2,'0');
   const year = String(date.getFullYear());
-  return `${month}-${day}-${year}`;
+  return `${month}/${day}/${year}`;
 };
 
 const pad2 = (n) => String(n).padStart(2,'0');

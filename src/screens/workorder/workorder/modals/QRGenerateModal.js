@@ -12,7 +12,7 @@ import {
 import RNQRGenerator from 'rn-qr-generator';
 import {makeImageFromView} from '@shopify/react-native-skia';
 import RNFS from 'react-native-fs';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
@@ -64,7 +64,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       await RNFS.writeFile(path, base64, 'base64');
 
       if (Platform.OS === 'android') {
-        await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
+        await ReactNativeBlobUtil.fs.scanFile([{path: path, mime: 'image/png'}]);
       } else if (Platform.OS === 'ios') {
         await CameraRoll.save(path, {type: 'photo'});
       }

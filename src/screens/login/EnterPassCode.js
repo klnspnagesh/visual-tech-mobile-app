@@ -35,7 +35,7 @@ import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import RNFS from 'react-native-fs';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -111,10 +111,10 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     await clearAsyncStorageExceptMode();
     await handleEnabledTraining(false);
     await LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
-    try { await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
+    try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
     try {
-      if (Platform.OS === 'ios') await RNFetchBlob.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
-      else await RNFetchBlob.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
+      if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
+      else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
     } catch {}
     handleUsePasswordLoginHide();
     await routeCallBack(false, undefined);

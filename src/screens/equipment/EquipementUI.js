@@ -88,6 +88,8 @@ import { uploadDataplate } from '../../services/AIServices';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore } from '../../store/globalStore';
+import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const EquipementUI = ({
   data,
@@ -202,7 +204,7 @@ const EquipementUI = ({
         db.transaction(
           tx => {
             tx.executeSql(
-              'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+getAttachmentByWoId,
               [
                 MathTruncHandler(data?.equipObj?.equipment_id),
                 notesTagsTypes.equipment,
@@ -1287,10 +1289,10 @@ if (aiWarrantyDate) {
         workOrderAttachments: galleryAttachments,
         Index: fullIndex,                       // calculated index
         handleImageIndex: handleImageIndex,
-        HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
-        AttachmentCloseModal: AttachmentCloseModal,
-        deleteModal: deleteModal,
-        attachmentItem: attachmentItem,
+        // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
+        // AttachmentCloseModal: AttachmentCloseModal,
+        // deleteModal: deleteModal,
+        // attachmentItem: attachmentItem,
         // deleteAttachment: removeAttachment,
          TotalAttachmentsFilter:{TotalAttachmentsFilter} , 
          screenName: "WorkOrderList",
@@ -1332,8 +1334,7 @@ if (aiWarrantyDate) {
     try {
       const currentIndex = galleryAttachments.findIndex(
         item =>
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
+         String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
       );
       const isLastAttachment = currentIndex === galleryAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -1344,8 +1345,7 @@ if (aiWarrantyDate) {
       const attachments = galleryAttachments.filter(
         item =>
           !(
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId
+            String(item?.attachment_name ?? item?.file_name ?? item?.filename) === normalizedId
           ),
       );
 
@@ -1945,7 +1945,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 value={
                   modelNumber?.['model']
                 }
-                placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                placeholder={'Search for model numbers to display'}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
@@ -2028,7 +2028,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
                   ]
                 }
-                placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                placeholder={'Search for manufacturers to display'}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
@@ -2086,7 +2086,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                 )}
                 value={equipType?.['equipment_code']}
-                placeholder={equipementUI_keys.EquipType_Placeholder}
+                placeholder={'Search for equipment types to display'}
                 openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                 onDropDownActive={label => {
                   handleBgColorForDropDown(label);
@@ -2298,91 +2298,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
-                        {data?.file_type?.includes('image/') ? (
-                          <Image
-                            key={data.id}
-                            source={
-                              data?.thumbnail?.includes(Strings.BASE64)
-                                ? { uri: data?.thumbnail }
-                                : {
-                                  uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
-                                }
-                            }
-                            style={[
-                              Workorderstyles.mediaImageStyle(iconSize),
-                              {
-                                transform: [
-                                  {
-                                    rotate:
-                                      data?.attachment_name?.includes(
-                                        'undefined',
-                                      ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                        ? '0deg'
-                                        : '0deg',
-                                  },
-                                ],
-                              },
-                            ]}
-                          />
-                        ) : data?.file_type?.includes('application/pdf') ? (
-                          <Image
-                            source={require('../../assets/Images/pdfimg.jpg')}
-                            style={{
-                              width: 48,
-                              height: 48,
-                              resizeMode: 'cover',
-                            }}
-                          />
-                        ) : data?.file_type?.startsWith('audio/') ? (
-                          <Image
-                            key={data.id}
-                            source={require('../../assets/Images/audio.png')}
-                            style={[
-                              Workorderstyles.mediaImageStyle(iconSize),
-                              {
-                                transform: [
-                                  {
-                                    rotate:
-                                      data?.attachment_name?.includes(
-                                        'undefined',
-                                      ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                        ? '0deg'
-                                        : '0deg',
-                                  },
-                                ],
-                              },
-                            ]}
-                          />
-                        ) : (
-                          // Default: Assume video or other
-                          <Image
-                            source={require('../../assets/Images/videoimage.png')}
-                            style={[
-                              Workorderstyles.mediaImageStyle(iconSize),
-                              {
-                                transform: [
-                                  {
-                                    rotate:
-                                      data?.attachment_name?.includes(
-                                        'undefined',
-                                      ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                        ? '0deg'
-                                        : '0deg',
-                                  },
-                                ],
-                              },
-                            ]}
-                          />
-                        )}
+
+                        <Image
+                          source={resolveImageSource(data, data?.file_type)}
+                          style={styles.excelandText(iconSize)}
+                          resizeMode="cover"
+                        />
+
                       </Pressable>
                     </View>
                   ))}
@@ -2409,28 +2331,12 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
                                 }>
-                                {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
-                                  <Image
-                                    key={it.id}
-                                    source={
-                                      it?.thumbnail?.includes(Strings.BASE64)
-                                        ? { uri: it?.thumbnail }
-                                        : {
-                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                        }
-                                    }
-                                    style={Workorderstyles.mediaImageStyle(
-                                      iconSize,
-                                    )}
-                                  />
-                                ) : (
-                                  <Image
-                                    source={require('../../assets/Images/videoimage.png')}
-                                    style={Workorderstyles.mediaImageStyle(
-                                      iconSize,
-                                    )}
-                                  />
-                                )}
+                                <Image
+                                  source={resolveImageSource(it, it?.file_type)}
+                                  style={styles.excelandText(iconSize)}
+                                  resizeMode="cover"
+                                />
+
                               </Pressable>
                             </View>
                           ))}
@@ -2620,5 +2526,10 @@ const styles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
+      excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    borderRadius: 2,
+  }),
 });
 

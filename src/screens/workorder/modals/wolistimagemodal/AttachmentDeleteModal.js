@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Image,
   Pressable,
+  Alert,
 } from 'react-native';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
@@ -16,14 +17,19 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
   DeleteAttachmentFromDb,
+  DeleteAttachmentLinkFromDb,
   DeleteAttachmentsRecordInTransactionList,
   DeleteAttachmnetById,
   getAttachmentId,
+  getAttachmentReferenceTypeById,
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import { getImageUri } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { deleteVideoAttachmentById } from '../../../../services/AttachServices';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -37,40 +43,92 @@ const AttachmentDeleteModal = ({
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
   const orientation = HandleModeChange();
-  const {setworkflows} = useTabData();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
+
   const attachmentsDelete = async () => {
     try {
       setAttachDeleteProgress(true);
-      let attachId = attachmentItem?.id
-        ? attachmentItem?.id
-        : attachmentItem?.attachment_id;
-      const attachName = attachmentItem?.attachment_name
-        ? attachmentItem?.attachment_name
-        : attachmentItem?.filename;
-      const response = await getAttachmentId(
-        attachmentItem?.reference_type,
-        attachmentItem?.reference_id,
-        attachName,
-      );
-      const uuidNo = await generateUuidGlobal();
-      await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
-      if (specificStepItem === null || specificStepItem === undefined) {
-        await deleteAttachment(attachName);
+
+      const {
+        id,
+        attachment_id,
+        reference_type,
+        reference_id,
+        file_type,
+        attachment_name,
+        file_name,
+        filename
+      } = attachmentItem || {};
+
+      const attachId = id ?? attachment_id;
+      const referenceType = reference_type;
+      const referenceId = reference_id;
+      const attachName = attachment_name ?? file_name ?? filename;
+
+      const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
+
+      if (deleteReferenceType !== referenceType) {
+        Alert.alert("This file can only be deleted from its original location.");
+        return;
+      }
+
+      // -------- VIDEO ATTACHMENT --------
+      if (isVideo(file_type)) {
+        const vidResp = await deleteVideoAttachmentById(attachId);
+
+        if (vidResp) {
+          await DeleteAttachmentFromDb(
+            attachId,
+            referenceType,
+            referenceId,
+            attachName
+          );
         }
+
+        await Promise.all([
+          DeleteAttachmentLinkFromDb(attachId),
+          DeleteAttachmentsRecordInTransactionList(attachId),
+        ]);
+      }
+      // -------- NORMAL ATTACHMENT --------
+      else {
+        const response = await getAttachmentId(
+          referenceType,
+          referenceId,
+          attachName
+        );
+
+        const attachmentDbId = Number(response?.id);
+
+        const uuidNo = await generateUuidGlobal();
+
+        DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
+
         await DeleteAttachmentFromDb(
-        response?.id,
-        attachmentItem?.reference_type,
-        attachmentItem?.reference_id,
-        attachName,
-      );
-      await DeleteAttachmentsRecordInTransactionList(response?.id);
+          attachmentDbId,
+          referenceType,
+          referenceId,
+          attachName
+        );
+
+        await Promise.all([
+          DeleteAttachmentLinkFromDb(attachmentDbId),
+          DeleteAttachmentsRecordInTransactionList(attachmentDbId),
+        ]);
+      }
+
+      // -------- COMMON CLEANUP --------
+      if (specificStepItem == null) {
+        await deleteAttachment(attachName);
+      }
 
       TotalAttachmentsFilter(attachName);
-      setAttachDeleteProgress(false);
+
     } catch (error) {
+      console.error(error, "attachmentsDelete error");
     } finally {
+      setAttachDeleteProgress(false);
       AttachmentCloseModal();
     }
   };
@@ -82,6 +140,7 @@ const AttachmentDeleteModal = ({
       attachmentsDelete();
     }
   };
+
 
   return (
     <View>

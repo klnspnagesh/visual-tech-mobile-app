@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {View, Modal, StyleSheet, Pressable, Alert} from 'react-native';
+import {View, Modal, StyleSheet, Pressable, Alert, ActivityIndicator} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -13,6 +13,7 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
+import Loader from '../../utils/Loader';
 
 const VideoModal = ({
   handleVideoModal,
@@ -22,6 +23,7 @@ const VideoModal = ({
   stopRecording,
   RecVideo,
   cameraFlip,
+  isSaving
 }) => {
   const cameraRef = useRef(null);
   const {iconSize} = useFontSize();
@@ -58,7 +60,6 @@ const VideoModal = ({
               audio={true}
               videoStabilizationMode="standard"
               enableZoomGesture
-              onRecordingFinished={video => stopRecording(cameraRef, video)}
               onRecordingError={error => {
                 Alert.alert(
                   'Recording Error',
@@ -70,7 +71,7 @@ const VideoModal = ({
           </View>
          {/* Close Button */}
          <Pressable
-            style={styles.closeButton}
+            style={[styles.closeButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]}
             onPress={() => {
               handleVideoModal();
             }}>
@@ -80,6 +81,7 @@ const VideoModal = ({
           <Pressable
             testID='Record'
             style={styles.recordButton}
+            disabled={isSaving}
             onPress={() =>
               RecVideo ? stopRecording(cameraRef) : takeVideo(cameraRef)
             }>
@@ -91,13 +93,18 @@ const VideoModal = ({
             />
           </Pressable>
           {/* Switch Camera Button */}
-          <Pressable style={styles.switchButton} onPress={switchCameraFun}>
+          <Pressable style={[styles.switchButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]} onPress={switchCameraFun}>
             <Icon
               name="camera-reverse"
               size={increaseIconSize(IconSizes.SIZE30, iconSize)}
               color={Colors.white}
             />
           </Pressable>
+          {isSaving && (
+            <View style={styles.loaderContainer}>
+              <Loader />
+            </View>
+          )}
         </View>
       </Modal>
     </View>
@@ -155,6 +162,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 30,
     padding: 10,
+  },
+   loaderContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
 });
  

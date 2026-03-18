@@ -6,7 +6,7 @@ import {
   notesTagsTypes,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   getTransactionIdFun,
   insertTransactionFun,
@@ -19,8 +19,10 @@ import {
   UpdateTransactionInUUID,
 } from './uuidOperations';
 import {
+  insertAttachmentLink,
   insertOrUpdateAttachment,
   updateAttachment,
+  updateAttachmentLink,
 } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../utils/Strings';
 import {
@@ -31,14 +33,12 @@ import Environment from '../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 
 export const getWorkFlowsAsync = async sono => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
           `/workorder_workflow/workorder/${MathTruncHandler(sono)}`,
@@ -59,10 +59,7 @@ export const getWorkFlowsAsync = async sono => {
 export const PostWorkFlowsAsync = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl + '/workorder_workflow',
         {
@@ -104,6 +101,66 @@ export const getSpecificWorkFlowsAsync = async () => {
       throw new Error('Request failed with status ' + response.status);
     }
   } catch (error) {}
+};
+
+const insertAttachmentLinksfirsttime = async inpObj => {
+  try {
+    if (inpObj?.pdfExists || inpObj?.signatureExists) {
+      return;
+    }
+
+    const baseObj = {
+      sponsor_id: inpObj?.sponsor_id,
+      attachment_id: inpObj?.uuid_uuid, // temporary UUID
+      primary: 0,
+      created_by: inpObj?.created_by,
+      created_date: inpObj?.created_date,
+    };
+
+    let refs = [];
+
+    switch (inpObj?.reference_type) {
+      case notesTagsTypes?.work_order_workflow_step:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step },
+          { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
+        ];
+        break;
+
+      case notesTagsTypes?.work_order:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order },
+        ];
+        break;
+
+      case notesTagsTypes?.equipment:
+        refs = [
+          { id: Number(inpObj?.reference_id), type: notesTagsTypes?.equipment },
+        ];
+        break;
+
+      case notesTagsTypes?.customer:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      default:
+        return;
+    }
+
+    // 🔥 build objects once
+    const localattachmentLinks = refs.map(r => ({
+      ...baseObj,
+      reference_id: r.id,
+      reference_type: r.type,
+    }));
+    // 🔥 insert parallel (faster than for-await)
+    await Promise.all(localattachmentLinks.map(insertAttachmentLink));
+
+  } catch (err) {
+    console.error('insertAttachmentLinksfirsttime error', err);
+  }
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
@@ -150,7 +207,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       handleAttachmentTable,
       inpObj?.isConnected
     );
+    await insertAttachmentLinksfirsttime(inpObj)
     if (results.rowsAffected > 0) {
+     
       await selectUUID();
     }
     // 🔒 Separated try-catch for the fetch block
@@ -171,20 +230,23 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         res = resJson;
       } catch (fetchError) {
         console.error(
-          'Error during RNFetchBlob fetch:',
+          'Error during ReactNativeBlobUtil fetch:',
           fetchError.message || fetchError,
         );
         return false;
       }
     }
-
     if (res?.success) {
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,
         handleAttachmentTable,
       );
-
+  if (Array.isArray(res?.data?.attachment?.attachment_link)) {
+         for (const attachLink of res?.data?.attachment?.attachment_link) {
+           await updateAttachmentLink(attachLink,inpObj?.uuid_uuid);
+         }
+       }
       await UpdateTransactionFun(
         inpObj?.isConnected,
         res?.data?.attachment?.attachResponses?.attachment_id != null
@@ -267,10 +329,7 @@ export const UpdateWorkorderstep = async inpObj => {
       0,
     );
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
         {
@@ -327,10 +386,7 @@ export const UpdateWorkorderstepsInput = async inpObj => {
       UpdatedObject,
       0,
     );
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
         {
@@ -411,10 +467,7 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
@@ -471,10 +524,7 @@ export const deleteWorkFlowAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.DELETE, requestUrl, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success) {
@@ -612,10 +662,7 @@ export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
 export const updateWorkFlowAsync = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.PUT,
         Environment.ninePackUrl + '/workorder_workflow/update/steps',
         {
@@ -688,10 +735,7 @@ export const getStepChoiceSummary = async () => {
 export const getwoWorkflowSummary = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl + '/workorder_workflow/woWorkflowSummary',
         {
@@ -711,10 +755,7 @@ export const getwoWorkflowSummary = async () => {
 export const getwoWorkflowStepSummary = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl + '/workorder_workflow/woWorkflowStepSummary',
         {
@@ -754,8 +795,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
       };
 
       if (inpObj?.isConnected === true) {
-        const res = await RNFetchBlob.config({trusty: true})
-          .fetch(
+        const res = await ReactNativeBlobUtil.fetch(
             APIMETHODS.POST,
             requestUrl,
             {
@@ -816,18 +856,15 @@ export const workflowApiCall = async (
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
     const token = await getUserFromStorageAsync(TOKEN);
-
-    const res = await RNFetchBlob.config({trusty: true})
-      .fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(request_body),
-      )
+    const res = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(request_body),
+    })
       .then(resp => resp.json())
       .then( resJson => {
         if (resJson.success) {
@@ -874,8 +911,7 @@ export const automationWorkflowsApiCall = async (
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
     const token = await getUserFromStorageAsync(TOKEN);
 
-    const res = await RNFetchBlob.config({trusty: true})
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
         {
@@ -946,12 +982,9 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
     );
     let res;
     if (isConnected) {
-      res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
-          APIMETHODS.POST,
-          requestUrl,
+      res = await ReactNativeBlobUtil.fetch(
+        APIMETHODS.POST,
+        requestUrl,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -1409,7 +1442,7 @@ export const insertWorkOrderStepData = async (dataArray, wowfId) => {
         Number(data.sponsor_id ?? null),
         MathTruncStringHandler(data.work_order_workflow_id ?? wowfId ?? ''), // VARCHAR (fall back to wowfId)
         data.choice_result ?? null,
-        data.step_complete ? 1 : 0,
+        Number(data.step_complete) ? 1 : 0,
         Number(data.line_number ?? null),
         Number(data.workflow_id ?? null),
         data.exchangeId ? 1 : 0,
@@ -1455,10 +1488,7 @@ export const InsertWorkorderstep = async inpObj => {
     };
 
     if (inpObj?.isConnected === true) {
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+      const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.POST,
           requestUrl,
           {
@@ -1506,10 +1536,7 @@ export const getworkFlowsAttachments = async (
 ) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
           `/workorder_workflow/getAttachmentsByStepID/${MathTruncHandler(
@@ -1532,10 +1559,7 @@ export const getworkFlowsAttachments = async (
 export const getEquipmentWorkFlows = async equipmentId => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
           `/workorder_workflow/equipment/${MathTruncHandler(equipmentId)}`,
@@ -1558,10 +1582,7 @@ export const getEquipmentWorkFlows = async equipmentId => {
 export const getEquipmentLibrary = async equipmentId => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
           `/attachment/library/equipment/${MathTruncHandler(equipmentId)}`,
@@ -1612,10 +1633,7 @@ export const workflowUpDateStep = async (
 
     const transId = await getTransactionIdFun(uuid);
     if (isConnected) {
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+      const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.POST,
           requestUrl,
           {
@@ -1669,10 +1687,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
     );
 
     if (isConnected) {
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+      const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.POST,
           requestUrl,
           {

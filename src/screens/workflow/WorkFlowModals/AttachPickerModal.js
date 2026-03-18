@@ -194,24 +194,24 @@ const AttachPickerModal = ({
     try {
       setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const internet = await InternetConnectionCheck();
       let base64Content = '';
       let base64Content_original = '';
       let compressedUri = '';
       let Original_compressedUri = '';
+      const safeUri = decodeURIComponent(item?.uri);
+      const safeCopyUri = decodeURIComponent(item?.fileCopyUri || item?.uri);
       if (item?.type?.includes('image/')) {
-        base64Content = await compressImagefun(item?.fileCopyUri);
+        base64Content = await compressImagefun(safeCopyUri);
         base64Content_original = await originalImageCompressFun(
-          item?.fileCopyUri,
+          safeCopyUri,
         );
       } else if (item?.type?.includes('video/')) {
-        base64Content = await compressVideoFun(item?.fileCopyUri);
-        base64Content_original = await originalVideoCompressFun(
-          item?.fileCopyUri,
-        );
+      await handleimg('Video_Gallery', {...item, path: safeUri});
+      setLoading(false);
+      return;
       } else {
         try {
-          base64Content = await RNFS.readFile(item?.uri, 'base64');
+          base64Content = await RNFS.readFile(safeUri, 'base64');
         } catch (error) {}
       }
  
@@ -221,18 +221,18 @@ const AttachPickerModal = ({
           selectedStep?.workorder_step_id,
         )}_${item?.name.replace(/\s+/g, '_')}`,
         content:
-          item?.fileCopyUri?.includes('.doc') ||
-          item?.fileCopyUri?.includes('.xls') ||
-          item?.fileCopyUri?.includes('.txt')
-            ? item?.fileCopyUri
-            : item?.uri,
+          safeCopyUri?.includes('.doc') ||
+          safeCopyUri?.includes('.xls') ||
+          safeCopyUri?.includes('.txt')
+            ? safeCopyUri
+            : safeUri,
         technician: typeof user === 'string' ? user : JSON.parse(user),
         customer: custNo,
         workorder: sono,
         equipment: 0,
         workorder_workflow: selectedStep?.work_order_workflow_id,
         workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
-        file_path: item?.fileCopyUri,
+        file_path: safeCopyUri,
         compressed_uri:
           !item?.type?.includes('application/') && base64Content?.compressedUri,
       };
@@ -278,8 +278,8 @@ const AttachPickerModal = ({
           // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
           'thumbnail-name': inpObj.filename,
           filename: inpObj?.filename,
-          file_path: item?.fileCopyUri,
-          original_file_path: item?.fileCopyUri,
+          file_path: safeCopyUri,
+          original_file_path: safeCopyUri,
           file_type: inpObj?.file_type,
           attachment_type: inpObj?.file_type,
           ...inpObj,

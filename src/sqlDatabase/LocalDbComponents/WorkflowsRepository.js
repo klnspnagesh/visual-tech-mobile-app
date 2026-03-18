@@ -7,7 +7,7 @@ import {
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
@@ -1015,8 +1015,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       woWorkflowId: MathTruncHandler(woWorkflowId),
       note: note,
     };
-    const res = await RNFetchBlob.config({trusty: true})
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
         {
@@ -1157,23 +1156,48 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
   reference_type,
 ) => {
   try {
-    const affectedRows = await new Promise((resolve, reject) => {
+    const result = await new Promise((resolve, reject) => {
       db.transaction(tx => {
+        // First, delete from attachment_link based on attachment_id
         tx.executeSql(
-          'DELETE FROM attachment WHERE reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
+          `DELETE FROM attachment_link 
+ WHERE attachment_id IN (
+   SELECT CAST(id AS INTEGER) FROM attachment 
+   WHERE reference_id IN (
+     SELECT work_order_workflow_step_id FROM work_order_workflow_step 
+     WHERE work_order_workflow_id = ?
+   ) 
+   AND reference_type = ?
+ )`,
           [MathTruncStringHandler(work_order_workflow_id), reference_type],
-          (_, resultSet) => resolve(resultSet.rowsAffected),
+          (_, linkResultSet) => {
+            // Then, delete from attachment
+            tx.executeSql(
+              `DELETE FROM attachment 
+               WHERE reference_id IN (
+                 SELECT work_order_workflow_step_id FROM work_order_workflow_step 
+                 WHERE work_order_workflow_id = ?
+               ) 
+               AND reference_type = ?`,
+              [MathTruncStringHandler(work_order_workflow_id), reference_type],
+              (_, attachmentResultSet) =>
+                resolve({
+                  attachmentLinkRowsAffected: linkResultSet.rowsAffected,
+                  attachmentRowsAffected: attachmentResultSet.rowsAffected,
+                }),
+              (_, error) => reject(error),
+            );
+          },
           (_, error) => reject(error),
         );
       });
     });
 
-    return affectedRows;
+    return result;
   } catch (error) {
     throw error;
   }
 };
-
 export const deleteNotesBasedOnWorkOrderWorkflowId = async (
   work_order_workflow_id,
   reference_type,

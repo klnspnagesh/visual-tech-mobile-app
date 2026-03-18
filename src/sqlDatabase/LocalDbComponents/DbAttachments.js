@@ -10,7 +10,7 @@ import {
   TOKEN,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
@@ -18,6 +18,8 @@ import {Alert} from 'react-native';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
+import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -25,14 +27,74 @@ const selectAttachmentByWoWfId =
 const insertAttachments =
   'INSERT INTO attachment(file_name, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
 
-  const selectAttachmentByWoId =
-  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ?';
+//   const selectAttachmentByWoId =
+//   `
+//   SELECT 
+//     a.id,
+//     a.path_url,
+//     a.original_path_url,
+//     a.file_name,
+//     a.file_type,
+//     al.reference_type,
+//     al.reference_id,
+//     a.created_date,
+//     al.is_primary
+//   FROM attachment a
+//   LEFT JOIN attachment_link al
+//     ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+//   WHERE al.reference_id = ? AND al.reference_type = ?
+// `;
 
-const selectAttachmentByfileName =
-  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
-const selectAttachmentByfileNameforCustomer =
-  'SELECT * FROM attachment WHERE  reference_type = ? AND  reference_id = ? AND  file_name= ?';
-const getAttachmentByWoId = `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != (${notesTagsTypes.customer})`;
+const selectAttachmentByfileName =  `
+  SELECT 
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS INTEGER) = al.attachment_id
+  WHERE al.reference_id = ? AND al.reference_type = ? AND  a.file_name= ?
+`;
+// const selectAttachmentByfileNameforCustomer =
+//   `
+//   SELECT 
+//     a.id,
+//     a.path_url,
+//     a.original_path_url,
+//     a.file_name,
+//     a.file_type,
+//     al.reference_type,
+//     al.reference_id,
+//     a.created_date,
+//     al.is_primary
+//   FROM attachment a
+//   LEFT JOIN attachment_link al
+//     ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+//   WHERE al.reference_id = ? AND al.reference_type = ?
+// `;
+
+export const getAttachmentByWoId = `
+  SELECT
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.file_name,
+    a.file_type,
+    al.reference_type,
+    al.reference_id,
+    a.created_date,
+    al.is_primary
+   FROM attachment a
+  LEFT JOIN attachment_link al
+    ON CAST(a.id AS INTEGER) = al.attachment_id
+  WHERE al.reference_id = ? AND al.reference_type = ?
+`;
 
 const countstar = 'count(*)';
 
@@ -187,6 +249,42 @@ export const insertOrUpdateAttachment = async (
   });
 };
 
+export const updateAttachmentLink = async (
+  serverAttachmentId,
+  uuid_id
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `
+            UPDATE attachment_link
+            SET attachment_id = ?, sponsor_id = ?, created_by = ?
+            WHERE attachment_id = ?
+          `,
+          [
+            serverAttachmentId?.attachment_id, // new server id
+            serverAttachmentId?.sponsor_id,
+            serverAttachmentId?.created_by,
+            uuid_id,            // old uuid
+          ],
+          (_, resultSetUpdate) => {
+            if (resultSetUpdate.rowsAffected > 0) {
+              resolve('updated');
+            } else {
+              resolve('no record updated');
+            }
+          },
+          (_, errorUpdate) => {
+            console.error('attachment_link update error', errorUpdate);
+            reject(errorUpdate);
+          },
+        );
+      },
+      error => reject(error),
+    );
+  });
+};
 
 export const updateAttachment = async (
   attachment,
@@ -246,32 +344,42 @@ export const getAttachmentDetails = async (
         let attachmentArray = [];
 
         tx.executeSql(
-          selectAttachmentByWoId,
-          [MathTruncHandler(work_order_id), notesTagsTypes.work_order_step, MathTruncHandler(work_order_step_id)],
+          getAttachmentByWoId,
+          [MathTruncHandler(work_order_step_id), notesTagsTypes.work_order_step ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-                const content_type_compressed = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).path_url,
-                );
-                const content_type_original = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).original_path_url,
-                );
-                if (results.rows.item(i).path_url !== null) {
+                const attachment = results.rows.item(i);
+
+                const { file_type, path_url, id } = attachment;
+
+                const isVideoFile = isVideo(file_type);
+
+                let sasUrl = null;
+                let content_type_compressed = null;
+
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue; 
+                } else {
+                  content_type_compressed = await ReadFilesFromLocalStorage(path_url);
+                }
+
+                if (path_url !== null) {
                   attachmentArray.push({
-                    file_path: results.rows.item(i).path_url,
-                    original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).file_name,
-                    file_type: results.rows.item(i).file_type,
-                    reference_type: results.rows.item(i).reference_type,
-                    reference_id: results.rows.item(i).reference_id,
+                    file_path: path_url,
+                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    attachment_name: attachment.file_name,
+                    file_type: file_type,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
                     thumbnail: `data:${
-                      results.rows.item(i).file_type
+                      file_type
                     };base64,${content_type_compressed}`,
                     // thumbnail_original: `data:${
-                    //   results.rows.item(i).file_type
+                    //   file_type
                     // };base64,${content_type_original}`,
-                    attachment_id: results.rows.item(i).id,
+                    attachment_id: attachment.id,
                   });
                 }
               }
@@ -292,7 +400,7 @@ export const getAttachmentDetails = async (
 export const getAttachmentDetailsByFilename = async (
   work_order_id,
   work_order_workflow_id,
-  work_order_step_id,
+  reference_id,
   file_name,
   refType,
 ) => {
@@ -304,32 +412,41 @@ export const getAttachmentDetailsByFilename = async (
         tx.executeSql(
           selectAttachmentByfileName,
           [
-            Number(work_order_id),
             refType,
-            Number(work_order_step_id),
+            Number(reference_id),
             file_name,
           ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-                const content_type_compressed = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).path_url,
-                );
-                if (results.rows.item(i).path_url !== null) {
+                const attachment = results.rows.item(i);
+                const { file_type, path_url, id } = attachment;
+                const isVideoFile = isVideo(file_type);
+
+                let sasUrl = null;
+                let content_type_compressed = null;
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue; 
+                } else {
+                  content_type_compressed = await ReadFilesFromLocalStorage(path_url);
+                }
+
+                if (path_url !== null) {
                   attachmentArray.push({
-                    file_path: results.rows.item(i).path_url,
-                    original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).file_name,
-                    file_type: results.rows.item(i).file_type,
-                    reference_type: results.rows.item(i).reference_type,
-                    reference_id: results.rows.item(i).reference_id,
+                    file_path: path_url,
+                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    attachment_name: attachment.file_name,
+                    file_type: file_type,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
                     thumbnail: `data:${
-                      results.rows.item(i).file_type
+                      file_type
                     };base64,${content_type_compressed}`,
                     // thumbnail_original: `data:${
-                    //   results.rows.item(i).file_type
+                    //   file_type
                     // };base64,${content_type_original}`,
-                    attachment_id: results.rows.item(i).id,
+                    attachment_id: id,
                   });
                 }
               }
@@ -359,35 +476,33 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
         let attachmentArray = [];
 
         tx.executeSql(
-          selectAttachmentByfileNameforCustomer,
-          [reference_type, reference_id, file_name],
+          getAttachmentByWoId,
+          [reference_type, reference_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
+                const attachment = results.rows.item(i);
                 const content_type_compressed = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).path_url,
+                  attachment.path_url,
                 );
                 const content_type_original = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).original_path_url,
+                  attachment.original_path_url,
                 );
-                if (results.rows.item(i).path_url !== null) {
+                if (attachment.path_url !== null) {
                   attachmentArray.push({
-                    attachment_name: results?.rows?.item(0)?.filename,
-                    attachment_type: results?.rows?.item(0)?.file_type,
-                    company_id: results?.rows?.item(0)?.sponsor_id,
-                    customer_id: results?.rows?.item(0)?.reference_id,
-                    equipment_id: results?.rows?.item(0)?.equipment_id,
-                    file_type: results?.rows?.item(0)?.file_type,
-                    id: results?.rows?.item(0)?.id,
-                    technician_id: results?.rows?.item(0)?.technician_id,
-                    file_path: results?.rows?.item(0)?.path_url,
-                    original_file_path:
-                      results?.rows?.item(0)?.original_path_url,
-                    workorder_id: results?.rows?.item(0)?.work_order_id,
-                    workorder_step_id:
-                      results?.rows?.item(0)?.workorder_step_id,
-                    workorder_workflow_id:
-                      results?.rows?.item(0)?.workorder_workflow_id,
+                    attachment_name: attachment.filename,
+                    attachment_type: attachment.file_type,
+                    company_id: attachment.sponsor_id,
+                    customer_id: attachment.reference_id,
+                    equipment_id: attachment.equipment_id,
+                    file_type: attachment.file_type,
+                    id: attachment.id,
+                    technician_id: attachment.technician_id,
+                    file_path: attachment.path_url,
+                    original_file_path: attachment.original_path_url,
+                    workorder_id: attachment.work_order_id,
+                    workorder_step_id: attachment.workorder_step_id,
+                    workorder_workflow_id: attachment.workorder_workflow_id,
                   });
                 }
               }
@@ -406,7 +521,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
   });
 };
 
-export const getWorkOrderAttachments = async work_order_id => {
+export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -414,33 +529,42 @@ export const getWorkOrderAttachments = async work_order_id => {
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_id)],
+          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-                const content_type_compressed = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).path_url,
-                );
+                const attachment = results.rows.item(i);
+                const { file_type, path_url, id } = attachment;
+                const isVideoFile = isVideo(attachment.file_type);
 
+                let sasUrl = null;
+                let content_type_compressed = null;
+                if (isVideoFile) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue; 
+
+                } else {
+                  content_type_compressed = await ReadFilesFromLocalStorage(path_url);
+                }
                 // const content_type_original = await ReadFilesFromLocalStorage(
-                //   results.rows.item(i).original_path_url,
+                //   attachment.original_path_url,
                 // );
 
-                if (results.rows.item(i).path_url !== null) {
+                if (path_url !== null) {
                   attachmentArray.push({
-                    file_path: results.rows.item(i).path_url,
-                    original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).file_name,
-                    file_type: results.rows.item(i).file_type,
-                    attachment_id: results.rows.item(i).id,
-                    reference_type: results.rows.item(i).reference_type,
-                    reference_id: results.rows.item(i).reference_id,
-                    created_date:results.rows.item(i).created_date,
+                    file_path: path_url,
+                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    attachment_name: attachment.file_name,
+                    file_type: file_type,
+                    attachment_id: id,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
+                    created_date:attachment.created_date,
                     thumbnail: `data:${
-                      results.rows.item(i).file_type
+                      file_type
                     };base64,${content_type_compressed}`,
                     // thumbnail_original: `data:${
-                    //   results.rows.item(i).file_type
+                    //   file_type
                     // };base64,${content_type_original}`,
                   });
                 }
@@ -506,9 +630,9 @@ export const insertAttachment = async (
             const values = [
               attachmentData?.attachment_id,
               path_url,
-              original_path_url,
+              original_path_url ,
               attachmentData?.file_type,
-              attachmentData?.filename,
+              attachmentData?.filename || attachmentData?.file_name,
               attachmentData?.file_type,
               attachmentData?.work_order_id,
               attachmentData?.reference_id,
@@ -531,6 +655,110 @@ export const insertAttachment = async (
   } catch (error) {}
 };
 
+export const insertAttachmentLink = async attachmentLinkData => {
+  try {
+    const selectQuery = `
+      SELECT attachment_link_id
+      FROM attachment_link
+      WHERE attachment_id = ?
+        AND reference_id = ?
+        AND reference_type = ?
+    `;
+
+    const selectValues = [
+      attachmentLinkData.attachment_id,
+      attachmentLinkData.reference_id,
+      attachmentLinkData.reference_type,
+    ];
+
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          selectQuery,
+          selectValues,
+          (tx, results) => {
+            if (results.rows.length > 0) {
+              // 🔥 UPDATE existing record
+              const updateQuery = `
+                UPDATE attachment_link
+                SET sponsor_id = ?,
+                    is_primary = ?,
+                    created_by = ?,
+                    created_date = ?
+                WHERE attachment_id = ?
+                  AND reference_id = ?
+                  AND reference_type = ?
+              `;
+
+              const updateValues = [
+                attachmentLinkData.sponsor_id,
+                Number(attachmentLinkData.primary ?? 0),
+                attachmentLinkData.created_by,
+                attachmentLinkData.created_date,
+                attachmentLinkData.attachment_id,
+                attachmentLinkData.reference_id,
+                attachmentLinkData.reference_type,
+              ];
+
+              tx.executeSql(
+                updateQuery,
+                updateValues,
+                (_,results) => {
+                  console.log('attachment_link updated');
+                },
+                (_, error) => {
+                  console.error('attachment_link update failed', error);
+                },
+              );
+            } else {
+              // 🔥 INSERT new record
+              const insertQuery = `
+                INSERT INTO attachment_link (
+                  sponsor_id,
+                  reference_id,
+                  reference_type,
+                  attachment_id,
+                  is_primary,
+                  created_by,
+                  created_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?);
+              `;
+
+              const insertValues = [
+                attachmentLinkData.sponsor_id,
+                attachmentLinkData.reference_id,
+                attachmentLinkData.reference_type,
+                attachmentLinkData.attachment_id,
+                Number(attachmentLinkData.primary ?? 0),
+                attachmentLinkData.created_by,
+                attachmentLinkData.created_date,
+              ];
+
+              tx.executeSql(
+                insertQuery,
+                insertValues,
+                () => {
+                  console.log('attachment_link inserted');
+                },
+                (_, error) => {
+                  console.error('attachment_link insert failed', error);
+                },
+              );
+            }
+          },
+          (_, error) => {
+            console.error('attachment_link select failed', error);
+          },
+        );
+      },
+      txError => {
+        console.error('attachment_link transaction failed', txError);
+      },
+    );
+  } catch (error) {
+    console.error('insertAttachmentLink error', error);
+  }
+};
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
@@ -553,10 +781,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
@@ -632,6 +857,21 @@ export const DeleteAttachmentFromDb = (
   }
 };
 
+export const DeleteAttachmentLinkFromDb = (attachId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        DELETE FROM attachment_link
+        WHERE attachment_id = ?
+        `,
+        [MathTruncHandler(attachId)],
+        (_, result) => resolve(result.rowsAffected > 0),
+        (_, err) => reject(err)
+      );
+    });
+  });
+};
 
 export const DeleteAttachmentsRecordInTransactionList = clientId => {
   return new Promise((resolve, reject) => {
@@ -721,6 +961,23 @@ export const updateSignatureAttachment = (
   } catch (err) {
     return false;
   }
+};
+
+export const getAttachmentReferenceTypeById = async (attachmentId) => {
+   return new Promise((resolve, reject) => {
+       db.transaction(tx => {
+         tx.executeSql(
+           'SELECT reference_type FROM attachment WHERE id = ?',
+           [MathTruncStringHandler(attachmentId)],
+           async (_, {rows}) => {
+            resolve(rows?.item(0)?.reference_type);
+           },
+           (_, error) => {
+             reject(error);
+           },
+         );
+       });
+     });
 };
 
 export default insertattachmentlistFn;

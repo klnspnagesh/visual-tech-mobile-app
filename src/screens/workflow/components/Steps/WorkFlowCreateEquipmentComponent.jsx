@@ -22,6 +22,7 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 
 const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
@@ -38,6 +39,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
   });
   const { setWorkOrderList } = useTabData();
   const { fontSize, iconSize } = useFontSize();
+       const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   const equipmentIconPressHandler = () => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -153,7 +155,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
                     handleCheckbox={handleCheckbox}
                   // section={EquipmentSection}
                   />
-  
+
                   <StepInstruction item={item}/>
 
                 <View style={WorkFlowStyles.textInptStyle}>
@@ -218,6 +220,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
           completeStepLevel={completeStepLevel}
           item={item}
         />
+
       {errorModal.visible && (
         <ErrorMsgModal
           props={() => setErrorModal({ visible: false, message: [] })}

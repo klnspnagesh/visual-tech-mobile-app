@@ -8,6 +8,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
@@ -46,12 +47,22 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
             await updateSignatureAttachment(attachment, signatureAttachment);
         }
       }else{
-        await insertAttachment(
-          attachment,
-          localfileattachmentsthumbnail,
-          localfileattachmentsoriginal,
-        );
-      }
+        if (isVideo(attachment?.file_type)) {
+          const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment?.attachment_id);
+          if(!sasUrl) continue;
+          await insertAttachment(
+            attachment,
+            attachment?.path_url,
+            sasUrl,
+          );
+        } else {
+          await insertAttachment(
+            attachment,
+            localfileattachmentsthumbnail,
+            localfileattachmentsoriginal,
+          );
+        }
+    }
     }
     await saveFlagForSocketRender({
       flag: true,

@@ -1,4 +1,4 @@
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import NetInfo from '@react-native-community/netinfo';
 import {
   CONTENT_TYPE,
@@ -34,12 +34,14 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import moment from 'moment';
 import Environment, { jiraURL } from '../config/Environment';
 import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
-import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { setToken } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
+import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getAttachmentSasUrlByPathUrl } from './AttachServices';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -70,13 +72,10 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
    const updateTran = await UpdateTransactionIdInUUID(
         getTran[0].transaction_id, uuidNo);
     if (network) {
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+      const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.GET,
           Environment.ninePackUrl +
-            `/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
+            `/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj?.name}&device=${inpObj?.device_id}&app_type=visual%20tech%20mobile`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -118,13 +117,13 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
         .catch(err => {
           return err;
         });
-
       return res;
     } else {
       const success = await findByUserName(username, password);
       return success;
     }
   } catch (error) {
+    console.error(error, 'gjbkrguebg>>>>>>>')
   }
 };
 
@@ -161,10 +160,7 @@ export const loginUserDataAsync = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl + `/workorder/getUserData`,
         {
@@ -281,10 +277,7 @@ export const UsersDataAsync = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl + `/maintenance/user/setup/fetch`,
         {
@@ -685,9 +678,7 @@ export const getloginworkOrders = async () => {
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
   const token = await getUserFromStorageAsync(TOKEN);
   try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    }).fetch(
+    const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
       Environment.middleWareUrl + `/CommonData/GetTechDetails`,
       {
@@ -710,10 +701,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
 };
 
 export const generateTokenAsync = async user => {
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(
+  const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
       Environment.ninePackUrl + CHAT_AUTH_ENDPOINT,
       {
@@ -768,10 +756,7 @@ export const changePasswordApi = async (email, newName, type) => {
 
 export const getContactsAsync = async () => {
   const token = await getUserFromStorageAsync(TOKEN);
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(APIMETHODS.GET, Environment.ninePackUrl + GET_TECH_ENDPOINT, {
+  const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, Environment.ninePackUrl + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -792,11 +777,7 @@ export const getContactsAsync = async () => {
 export const readMailsFromCust = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl + GET_EMAILS_ENDPOINT,
         {
@@ -818,12 +799,9 @@ export const readMailsFromCust = async inpObj => {
 };
 
 export const createConversationAsync = async name => {
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + CREATECHAT_ENDPOINT,
+  const res = await ReactNativeBlobUtil.fetch(
+    APIMETHODS.POST,
+    Environment.ninePackUrl + CREATECHAT_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -841,10 +819,7 @@ export const createConversationAsync = async name => {
 };
 
 export const addParticipant = async (token, user) => {
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(
+  const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
       Environment.ninePackUrl + ADDPARCIPANT_ENDPOINT,
       {
@@ -865,10 +840,7 @@ export const addParticipant = async (token, user) => {
 };
 
 export const generateVideoToken = async (user, room) => {
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(
+  const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
       Environment.ninePackUrl + VIDEO_TOKEN_ENDPOINT,
       {
@@ -893,10 +865,7 @@ export const generateVideoToken = async (user, room) => {
 const getOAuthtoken = async () => {
   const token = await getUserFromStorageAsync(TOKEN);
   try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, Environment.ninePackUrl + '/firebasetoken/token', {
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, Environment.ninePackUrl + '/firebasetoken/token', {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -913,10 +882,7 @@ const getOAuthtoken = async () => {
 export const pushnotifcationasync = async inpObj => {
   const FIREBASE_SERVER_KEY = await getOAuthtoken();
   try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         FIREBASE_PUSH_NOTIFICATION,
         {
@@ -938,12 +904,9 @@ export const pushnotifcationasync = async inpObj => {
 export const wopushnotifcationasync = async inpObj => {
   const FIREBASE_SERVER_KEY = await getUserFromStorageAsync(TOKEN);
   try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl + WO_FIREBASE_PUSH_NOTIFICATION,
+    const res = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.POST,
+      Environment.ninePackUrl + WO_FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
           Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
@@ -962,10 +925,7 @@ export const wopushnotifcationasync = async inpObj => {
 
 export const getMediaCenterGalleryAsync = async user => {
   const token = await getUserFromStorageAsync(TOKEN);
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(
+  const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.GET,
       Environment.ninePackUrl + `/attachment/library/${user}/date/0`,
       {
@@ -985,10 +945,10 @@ export const getMediaCenterGalleryAsync = async user => {
 export const getDeviceDetailsList = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, Environment.ninePackUrl + DEVICE_DETAILS_LIST, {
+    const res = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.GET,
+      Environment.ninePackUrl + DEVICE_DETAILS_LIST,
+      {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -1005,12 +965,9 @@ export const getDeviceDetailsList = async () => {
 export const addDeviceDetailsfun = async inpObj => {
   const token = await getUserFromStorageAsync(TOKEN);
   try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl + DEVICE_DETAIL_ADD,
+    const res = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.POST,
+      Environment.ninePackUrl + DEVICE_DETAIL_ADD,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1030,12 +987,9 @@ export const addDeviceDetailsfun = async inpObj => {
 };
 
 export const removeParticipants = async (token, user) => {
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + REMOVE_PARTICIPANT_API,
+  const res = await ReactNativeBlobUtil.fetch(
+    APIMETHODS.POST,
+    Environment.ninePackUrl + REMOVE_PARTICIPANT_API,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -1054,16 +1008,13 @@ export const removeParticipants = async (token, user) => {
 };
 
 export const deleteCoversation = async token => {
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + DELETE_CONVERSATION,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-      },
+  const res = await ReactNativeBlobUtil.fetch(
+    APIMETHODS.POST,
+    Environment.ninePackUrl + DELETE_CONVERSATION,
+    {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+    },
       JSON.stringify({
         conversationID: token,
       }),
@@ -1181,6 +1132,35 @@ export const getWoOriginalImages = async woNo => {
   }
 };
 
+export const getWoAttachmentLinks = async woNo => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      Environment.middleWareUrl +
+      `/Maintenance/attachment/links?workorder_id=${Number(woNo)}`;
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers,
+    });
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+
+    throw error;
+  }
+};
 export const getMediaOriginalImg = async id => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1211,9 +1191,7 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    }).fetch(
+    const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
       Environment.middleWareUrl + `/CommonData/DownloadAttachments`,
       {
@@ -1238,10 +1216,10 @@ export const getMultiplePdfs = async (flagValue) => {
   const token = await getUserFromStorageAsync(TOKEN);
 
   // Fetch the list of PDFs
-  const pdfres = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(APIMETHODS.GET, Environment.middleWareUrl + `/Maintenance/get/masterformsids?flag=${flagValue}`, {
+  const pdfres = await ReactNativeBlobUtil.fetch(
+    APIMETHODS.GET,
+    Environment.middleWareUrl + `/Maintenance/get/masterformsids?flag=${flagValue}`,
+    {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -1257,9 +1235,7 @@ export const getMultiplePdfs = async (flagValue) => {
   // Now iterate over the array of PDFs and fetch data for each master_form_id
   const pdfDataPromises = pdfres.map(async it => {
     try {
-      const response = await RNFetchBlob.config({
-        trusty: true,
-      }).fetch(
+      const response = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl + `/pdf/field/mapping/${it.master_form_id}`,
         {
@@ -1342,16 +1318,62 @@ export const getSpecificUserDetails = id => {
   });
 };
 
+// export const originalWoDownLoadAttachments = async (inputList, woId) => {
+//   try {
+//     for (const attachment of inputList) {
+//       const localFileThumbnail = await storeLocalDeviceAttachments(
+//         attachment.filename,
+//         attachment.thumbnail_content,
+//       );
+
+//       const localFileOriginal = await storeLocalDeviceAttachments(
+//         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
+//         attachment.content,
+//       );
+
+//       const attachmentsUpload = await insertAttachment(
+//         attachment,
+//         localFileThumbnail,
+//         localFileOriginal,
+//       );
+//     }
+//   } catch (error) {
+//   }
+// };
+
+
+
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
   try {
+    const updatedList = [];
     for (const attachment of inputList) {
+      if (isVideo(attachment?.file_type)) {
+        const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment.attachment_id);
+        if(!sasUrl) continue;
+        await insertAttachment(
+          attachment,
+          attachment?.path_url,
+          sasUrl,
+        );
+        // ✅ Push video attachment to updatedList before continuing
+        const updatedAttachObj = {
+          ...attachment,
+          path_url: attachment?.path_url,
+          original_path_url: sasUrl,
+        };
+        updatedList.push(updatedAttachObj);
+        continue;
+      }
+
       const localFileThumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
         attachment.thumbnail_content,
       );
 
       const localFileOriginal = await storeLocalDeviceAttachments(
-        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
+        attachment?.filename?.includes('original')
+          ? attachment?.filename
+          : 'original_' + attachment.filename,
         attachment.content,
       );
 
@@ -1360,11 +1382,19 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
         localFileThumbnail,
         localFileOriginal,
       );
+
+      const updatedAttachObj = {
+        ...attachment,
+        path_url: localFileThumbnail,
+        original_path_url: localFileOriginal,
+      };
+      updatedList.push(updatedAttachObj);
     }
+    return updatedList;
   } catch (error) {
+    throw error;
   }
 };
-
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {

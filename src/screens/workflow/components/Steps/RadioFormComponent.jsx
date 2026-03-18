@@ -210,7 +210,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0)
       ) {
         const choiceId = obj.choice_id
-        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '' });
+        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '', isAddOrRemoveText: item.automation_work_flow_ids?.length > 0 ? true : false });
         const choiceStepItem = await handleRadioYesNoButtonPress(
           choiceId,
           uuidNo,
@@ -220,6 +220,9 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
           choiceId,
           choiceStepItem,
         );
+        if (updateReqStatus?.workflow_response.length > 0) {
+         await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '', isAddOrRemoveText: false });
+        }
         if (updateReqStatus?.success === true) {
           const choiceAttributes = updateReqStatus?.data.choice_attribute || [];
           const matchedChoice = choiceAttributes.find(

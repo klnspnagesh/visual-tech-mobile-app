@@ -12,6 +12,9 @@ import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { findByRecordeRcentViewExists } from './MemoryBoardRepository';
+import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
+import { getAttachmentByWoId } from './DbAttachments';
 
 async function fetchWorkOrders(workorder) {
   
@@ -429,18 +432,30 @@ export const equipmentDataDuplicateDetails = async equipId => {
 };
 
 export const getwoAttachmentDetails = async work_order_id => {
+              console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id)
+
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
         let attachmentArray = [];
         tx.executeSql(
-          `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != ${notesTagsTypes.customer}`,
-          [MathTruncHandler(work_order_id)],
+           getAttachmentByWoId,
+          [MathTruncHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
+            console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id,'dfgsgsdfg',results)
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
                   const item = results.rows.item(i);
+                  const { file_type, path_url, id } = item;
+
+                  const isVideoFile = isVideo(file_type);
+                  let sasUrl = null;
+                  if (isVideoFile) {
+                    sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                    if (!sasUrl) continue;
+                  } 
+
                   attachmentArray.push({
                     attachment_name: item?.file_name,
                     attachment_type: item?.file_type,
@@ -453,7 +468,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                     reference_id: item?.reference_id,
                     technician_id: item?.technician_id,
                     file_path: item?.path_url,
-                    original_file_path: item?.original_path_url,
+                    original_file_path: isVideoFile ? sasUrl : item?.original_path_url,
                     workorder_id: item?.work_order_id,
                     workorder_step_id: item?.workorder_step_id,
                     workorder_workflow_id:

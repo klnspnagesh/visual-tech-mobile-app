@@ -1,5 +1,5 @@
 import {Alert, Share} from 'react-native';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   CONTENT_TYPE,
   ACCEPT,
@@ -71,10 +71,7 @@ export const getWorkorderAttachments = async (
       Environment.ninePackUrl +
       `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, url, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
         return resJson;
@@ -94,10 +91,7 @@ export const shareFun = async messageUrl => {
 export const addNewTag = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl + '/tag',
         {
@@ -138,18 +132,15 @@ export const wostatusasync = async (sono, status) => {
       isConnected,
     );
     if (isConnected) {
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
-          'PUT',
-          Environment.ninePackUrl +
-          `/workorder/update/${MathTruncStringHandler(sono)}/${status}`,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
-          },
+      const res = await ReactNativeBlobUtil.fetch(
+        'PUT',
+        Environment.ninePackUrl +
+        `/workorder/update/${MathTruncStringHandler(sono)}/${status}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
         )
 
         .then(resp => resp.json())
@@ -203,10 +194,7 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
@@ -339,10 +327,7 @@ export const getCustomerInfoAsync = async (
           custId,
         )}/${userId}/${startIndex}/${endIndex}/info`;
 
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.GET, url, headers)
+      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
         .then(resp => resp.json())
         .then(resJson => {
           return resJson;
@@ -368,10 +353,7 @@ export const getPreviousWoList = async user => {
     const url =
       Environment.ninePackUrl + `/workorder/previous/technician/${user}`;
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, url, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
         return resJson;
@@ -393,10 +375,7 @@ export const getDownloadData = async (user, sono) => {
     const url =
       Environment.ninePackUrl +
       `/workorder/downLoadData/${user}/${MathTruncHandler(sono)}`;
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, url, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
         return resJson;
@@ -426,10 +405,7 @@ export const getWorkorderPDF = async (
         woId,
       )}/${stepId}/${MathTruncHandler(woWorkflowId)}/${workFlowId}`;
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, url, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
         return resJson;
@@ -644,10 +620,7 @@ export const getWoCaliculations = async (interfacenumber,column_values) => {
       Environment.middleWareUrl +
       `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, url, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
         return resJson;

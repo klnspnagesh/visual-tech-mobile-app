@@ -33,6 +33,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
@@ -109,7 +110,7 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] = useState(false);
   const [selectedSepTime, setSelectedSepTime] = useState(new Date());
-
+ const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
     //referenceces
   const maxInputRef = useRef(null);
   const minInputRef = useRef(null);
@@ -363,7 +364,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       stringify = `${allDays}`;
     }
 
-    item.content_note = stringify;
+    // item.content_note = stringify;
     addinputFunction(item, stringify, '');
   };
 
@@ -710,6 +711,7 @@ const onKeyboardClose = () => {
                   iconSize={30}
                   handleCheckbox={handleCheckbox}
                 />
+
                  <StepInstruction item={item}/>
   
                 <View>
@@ -743,7 +745,7 @@ const onKeyboardClose = () => {
                                 ) : (
                                   <Text
                                     style={[styles.selectStartDataTxt, styles.selectStartDataTxtColor]}>
-                                    Input Date ({item?.numeric_unit})
+                                    Input Date ({numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit})
                                   </Text>
                                 )}
                               </View>
@@ -819,7 +821,7 @@ const onKeyboardClose = () => {
                                 style={[styles.weekDayTxt(item?.content_note), styles.letterSpacing0_5]}>
                                 {item?.content_note
                                   ? item?.content_note
-                                  : `Input Date (${item?.numeric_unit})`}
+                                  : `Input Date (${numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit})`}
                               </Text>
                             </View>
                           </Pressable>
@@ -1441,7 +1443,7 @@ const onKeyboardClose = () => {
                                         disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
-                                          let num = item?.content_note ? Number(item?.content_note) + 1 : 1;
+                                          let num = inputBuffer.current[item.workorder_step_id] ? Number(inputBuffer.current[item.workorder_step_id]) + 1 : 1;
                                           handleTextChange(num.toString(), item, "");
                                         }}
                                       >
@@ -1452,7 +1454,7 @@ const onKeyboardClose = () => {
                                         disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
-                                          let num = item?.content_note ? Number(item?.content_note) - 1 : 1;
+                                          let num = inputBuffer.current[item.workorder_step_id] ? Number(inputBuffer.current[item.workorder_step_id]) - 1 : 1;
                                           if (num < 1) num = 1;
                                           handleTextChange(num.toString(), item, "");
                                         }}

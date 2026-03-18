@@ -30,25 +30,26 @@ import Animated, {
   withSpring,
   runOnJS,
 } from "react-native-reanimated";
-
+ 
 import Colors from "../../../../utils/Colors";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-
+import Loader from "../../../../utils/Loader";
+ 
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
   const m = Math.floor(t / 60);
   const s = Math.floor(t % 60);
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 };
-
+ 
 const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => {
   const videoRef = useRef(null);
-    const insets = useSafeAreaInsets();
-
+  const insets = useSafeAreaInsets();
+  const currentRef = useRef(0);
+ 
+  const bufferedRef = useRef(0);
   const [paused, setPaused] = useState(true);
-  const [current, setCurrent] = useState(0);
-  const [duration, setDuration] = useState(1);
-  const [buffered, setBuffered] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
@@ -61,29 +62,29 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const [isDragging, setIsDragging] = useState(false);
   const [dragTime, setDragTime] = useState(0);
   const [seekBarWidth, setSeekBarWidth] = useState(1);
-
+ 
   const TOTAL_BARS = 24;
-
+ 
   const bars = useRef(
     Array.from({ length: TOTAL_BARS }, () => useSharedValue(30))
   ).current;
-
+ 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-
+ 
   const isLandscape = windowWidth > windowHeight;
-const videoWidth = fullscreen
-  ? windowWidth - insets.left - insets.right
-  : windowWidth;
-
-const videoHeight = fullscreen
-  ? windowHeight - insets.top - insets.bottom
-  : Math.max(200, windowHeight * 0.45);
+  const videoWidth = fullscreen
+    ? windowWidth - insets.left - insets.right
+    : windowWidth;
+ 
+  const videoHeight = fullscreen
+    ? windowHeight - insets.top - insets.bottom
+    : Math.max(200, windowHeight * 0.45);
   const isAudio =
     activeObject?.file_type?.toLowerCase()?.includes("audio");
-
+ 
   useEffect(() => {
     if (!isAudio || paused || hasError) return;
-
+ 
     const interval = setInterval(() => {
       bars.forEach((bar) => {
         bar.value = withSpring(
@@ -92,21 +93,21 @@ const videoHeight = fullscreen
         );
       });
     }, 300);
-
+ 
     return () => clearInterval(interval);
-
+ 
   }, [isAudio, paused, hasError]);
-
-
+ 
+ 
   const RADIUS = 70; // distance from center
-
+ 
   const EqualizerBar = ({ index }) => {
     const animatedStyle = useAnimatedStyle(() => ({
       height: bars[index].value,
     }));
-
+ 
     const angle = (360 / TOTAL_BARS) * index;
-
+ 
     return (
       <Animated.View
         style={[
@@ -122,34 +123,34 @@ const videoHeight = fullscreen
       />
     );
   };
-
+ 
   const resetControlsTimeout = useCallback(() => {
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     setShowControls(true);
-
+ 
     if (fullscreen && !paused && !hasError) {
       controlsTimeoutRef.current = setTimeout(() => {
         setShowControls(false);
       }, 3000);
     }
   }, [fullscreen, paused, hasError]);
-
+ 
   useEffect(() => {
     resetControlsTimeout();
     return () => {
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     };
-  }, [current, fullscreen, paused]);
-
-  useEffect(() => {
-    if (!isActive) setPaused(true);
-  }, [isActive]);
-
+  }, [fullscreen, paused]);
+ 
+  // useEffect(() => {
+  //   if (!isActive) setPaused(true);
+  // }, [isActive]);
+ 
   const toggleFullscreen = useCallback(() => {
     const next = !fullscreen;
     setFullscreen(next);
     StatusBar.setHidden(next, "fade");
-
+ 
     if (!next) {
       scale.value = 1;
       translateX.value = 0;
@@ -158,10 +159,10 @@ const videoHeight = fullscreen
       savedX.value = 0;
       savedY.value = 0;
     }
-
+ 
     onToggleFullscreen?.(next);
   }, [fullscreen]);
-
+ 
   useEffect(() => {
     if (fullscreen && Platform.OS === "android") {
       const handler = BackHandler.addEventListener(
@@ -174,13 +175,13 @@ const videoHeight = fullscreen
       return () => handler.remove();
     }
   }, [fullscreen]);
-
+ 
   const updateVolume = (v) => {
     const val = Math.max(0, Math.min(1, v));
     setVolume(val);
     setMuted(val === 0);
   };
-
+ 
   const autoHideVolume = () => {
     if (volumeHideTimer.current)
       clearTimeout(volumeHideTimer.current);
@@ -189,87 +190,93 @@ const videoHeight = fullscreen
       2000
     );
   };
-
+ 
   const toggleVolumeBar = () =>
     setShowVolumeBar((v) => {
       const next = !v;
       if (next) autoHideVolume();
       return next;
     });
-
+ 
   const source = useMemo(() => {
-    if (!activeObject?.original_file_path) return null;
 
-    let uri = activeObject.original_file_path.trim();
-
+    if(Object.hasOwn(activeObject, "original_file_path")) {
+      if (!activeObject?.original_file_path) return null;
+    }
+    if(Object.hasOwn(activeObject, "original_path_url")) {
+      if (!activeObject?.original_path_url) return null;
+    }
+ 
+    let uri = activeObject?.original_file_path?.trim() ?? activeObject?.original_path_url?.trim();
+ 
     if (Platform.OS === "android") {
       uri = uri.replace(/^file:\/+/, "file://");
       uri = uri.replace(/^content:\/+/, "content://");
       if (uri.startsWith("/") && !uri.startsWith("file://"))
         uri = `file://${uri}`;
     }
-
+ 
     if (
       Platform.OS === "ios" &&
       uri.startsWith("/") &&
       !uri.startsWith("file://")
     )
-      uri = `file://${uri}`;
-
+ 
+      if (uri) {
+        setHasError(false);
+        setIsLoading(true);
+        setPaused(true);
+      }
+    // uri = `file://${uri}`;
+ 
+ 
+ 
     return { uri };
   }, [activeObject]);
-
-  useEffect(() => {
-    if (source?.uri) {
-      setHasError(false);
-      setIsLoading(true);
-      setPaused(true);
-    }
-  }, [source]);
-
+ 
   const retryVideo = useCallback(() => {
     setHasError(false);
     setIsLoading(true);
     videoRef.current?.seek(0);
     setPaused(true);
   }, []);
-
+ 
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
   const savedX = useSharedValue(0);
   const savedY = useSharedValue(0);
-
-
-const swipeDownGesture = Gesture.Pan()
-  .onTouchesDown((touches) => {
-    if (!touches || !touches[0]) return false;
-    return touches[0].y < 50;
-  })
-  .onUpdate((e) => {
-    if (e.translationY > 0) {
-      translateY.value = e.translationY;
-    }
-  })
-  .onEnd((e) => {
-    if (e.translationY > 100 && e.velocityY > 500) {
-      runOnJS(toggleFullscreen)(); // ✅ call JS safely
-      translateY.value = withSpring(0);
-    } else {
-      translateY.value = withSpring(0);
-    }
-  });
-
-
-
+ 
+ 
+  const swipeDownGesture = Gesture.Pan()
+    .onTouchesDown((touches) => {
+      if (!touches || !touches[0]) return false;
+      return touches[0].y < 50;
+    })
+    .onUpdate((e) => {
+      if (e.translationY > 0) {
+        translateY.value = e.translationY;
+      }
+    })
+    .onEnd((e) => {
+      if (e.translationY > 100 && e.velocityY > 500) {
+        runOnJS(toggleFullscreen)(); // ✅ call JS safely
+        translateY.value = withSpring(0);
+      } else {
+        translateY.value = withSpring(0);
+      }
+    });
+ 
+ 
+ 
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
       let nextScale = savedScale.value * e.scale;
       if (nextScale < 1) nextScale = 1;
       if (nextScale > 3) nextScale = 3;
       scale.value = nextScale;
-
+ 
       if (scale.value > 1) {
         translateX.value =
           savedX.value +
@@ -283,7 +290,7 @@ const swipeDownGesture = Gesture.Pan()
       savedScale.value = scale.value;
       savedX.value = translateX.value;
       savedY.value = translateY.value;
-
+ 
       if (scale.value === 1) {
         translateX.value = withSpring(0);
         translateY.value = withSpring(0);
@@ -291,7 +298,7 @@ const swipeDownGesture = Gesture.Pan()
         savedY.value = 0;
       }
     });
-
+ 
   const panGesture = Gesture.Pan()
     .onUpdate((e) => {
       if (scale.value > 1) {
@@ -305,7 +312,7 @@ const swipeDownGesture = Gesture.Pan()
       savedX.value = translateX.value;
       savedY.value = translateY.value;
     });
-
+ 
   const doubleTapGesture = Gesture.Tap()
     .numberOfTaps(2)
     .onStart((e) => {
@@ -319,28 +326,28 @@ const swipeDownGesture = Gesture.Pan()
       } else {
         scale.value = withSpring(2);
         savedScale.value = 2;
-
+ 
         const offsetX =
           (videoWidth / 2 - e.x) * 1.3;
         const offsetY =
           (videoHeight / 2 - e.y) * 1.3;
-
+ 
         translateX.value = withSpring(offsetX);
         translateY.value = withSpring(offsetY);
-
+ 
         savedX.value = offsetX;
         savedY.value = offsetY;
       }
     });
-
-const composedGesture = fullscreen
-  ? Gesture.Simultaneous(
+ 
+  const composedGesture = fullscreen
+    ? Gesture.Simultaneous(
       pinchGesture,
       panGesture,
       doubleTapGesture,
       swipeDownGesture
     )
-  : Gesture.Simultaneous(pinchGesture, panGesture, doubleTapGesture);
+    : Gesture.Simultaneous(pinchGesture, panGesture, doubleTapGesture);
   const animatedStyles = useAnimatedStyle(() => ({
     transform: [
       { translateX: translateX.value },
@@ -348,7 +355,7 @@ const composedGesture = fullscreen
       { scale: scale.value },
     ],
   }));
-
+ 
   const videoComponent = (
     <Video
       ref={videoRef}
@@ -358,34 +365,151 @@ const composedGesture = fullscreen
       resizeMode="contain"
       volume={volume}
       muted={muted}
+      progressUpdateInterval={500}
       playInBackground
       playWhenInactive
       ignoreSilentSwitch="ignore"
       controls={false}
+ 
       onLoadStart={() => setIsLoading(true)}
+ 
       onLoad={(e) => {
         setIsLoading(false);
         setDuration(e.duration || 1);
-        setCurrent(0);
-        setBuffered(0);
+ 
+        currentRef.current = 0;
+        bufferedRef.current = 0;
       }}
+ 
       onProgress={(e) => {
         if (!isDragging && !hasError) {
-          setCurrent(e.currentTime);
-          setBuffered(e.playableDuration);
+          currentRef.current = e.currentTime;
+          bufferedRef.current = e.playableDuration;
         }
       }}
+ 
       onEnd={() => {
         setPaused(true);
-        setCurrent(duration);
+        currentRef.current = duration;
       }}
+ 
       onError={() => {
         setHasError(true);
         setIsLoading(false);
       }}
     />
   );
-
+ 
+ 
+  const CurrentTimeText = React.memo(function CurrentTimeText({
+    getTime,       // function that returns currentRef.current
+    isDragging,
+    dragTime,
+    isVisible,     // optional: update only when controls shown
+  }) {
+    const [t, setT] = useState(0);
+ 
+    useEffect(() => {
+      if (isDragging) {
+        setT(dragTime);
+        return;
+      }
+      if (isVisible === false) return;
+ 
+      let alive = true;
+      let last = 0;
+ 
+      const tick = () => {
+        if (!alive) return;
+ 
+        const now = Date.now();
+        // throttle to ~4fps (250ms). adjust if you want.
+        if (now - last > 250) {
+          last = now;
+          setT(getTime());
+        }
+        raf = requestAnimationFrame(tick);
+      };
+ 
+      let raf = requestAnimationFrame(tick);
+      return () => {
+        alive = false;
+        cancelAnimationFrame(raf);
+      };
+    }, [getTime, isDragging, dragTime, isVisible]);
+ 
+    return (
+      <>    
+ 
+       <Text style={styles.timeText}>{formatTime(isDragging ? dragTime : t)}</Text>
+   
+        <View
+          style={styles.seekTouchable}
+          onLayout={(e) =>
+            setSeekBarWidth(
+              e.nativeEvent.layout.width
+            )
+          }
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => {
+            setIsDragging(true);
+            const x =
+              e.nativeEvent.locationX;
+            const pct = Math.max(
+              0,
+              Math.min(1, x / seekBarWidth)
+            );
+            setDragTime(pct * duration);
+          }}
+          onResponderMove={(e) => {
+            const x =
+              e.nativeEvent.locationX;
+            const pct = Math.max(
+              0,
+              Math.min(1, x / seekBarWidth)
+            );
+            setDragTime(pct * duration);
+          }}
+          onResponderRelease={() => {
+            videoRef.current?.seek(dragTime);
+            currentRef.current = dragTime;
+            setIsDragging(false);
+          }}
+        >
+          <View style={styles.seekTrack}>
+            <View
+              style={[
+                styles.seekBuffered,
+                {
+                  width: `${(bufferedRef.current / duration) *
+                    100
+                    }%`,
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.seekPlayed,
+                {
+                  width: `${((isDragging
+                    ? dragTime
+                    : currentRef.current) /
+                    duration) *
+                    100
+                    }%`,
+                },
+              ]}
+            />
+          </View>
+        </View></>
+ 
+    );
+  });
+ 
+ 
+  const getTime = useCallback(() => currentRef.current, []);
+ 
+ 
   const renderVideoElement = () => {
     return (
       <View
@@ -416,19 +540,20 @@ const composedGesture = fullscreen
               </View>
             ) : (
               <View style={styles.loadingContent}>
-                <Icon
+                {/* <Icon
                   name="play"
                   size={48}
                   color="#fff"
                 />
                 <Text style={styles.loadingText}>
                   Loading video...
-                </Text>
+                </Text> */}
+                <Loader/>
               </View>
             )}
           </View>
         )}
-
+ 
         {fullscreen ? (
           <GestureDetector gesture={composedGesture}>
             <Animated.View
@@ -439,7 +564,7 @@ const composedGesture = fullscreen
               ]}
             >
               {videoComponent}
-
+ 
               {isAudio && (
                 <View style={styles.circleContainer}>
                   <View style={styles.centerDot} />
@@ -448,14 +573,14 @@ const composedGesture = fullscreen
                   ))}
                 </View>
               )}
-
+ 
             </Animated.View>
           </GestureDetector>
         ) : (
           videoComponent
         )}
-
-        {showControls && !hasError && (
+ 
+        {!isLoading && showControls && !hasError && (
           <View style={[
             styles.controlsContainer,
             fullscreen && isLandscape && { paddingBottom: 40 },
@@ -463,9 +588,9 @@ const composedGesture = fullscreen
             {paused && (
               <Pressable
                 onPress={() => {
-                  if (current >= duration - 0.3) {
+                  if (currentRef.current >= duration - 0.3) {
                     videoRef.current?.seek(0);
-                    setCurrent(0);
+                    currentRef.current = 0;
                   }
                   setPaused(false);
                   resetControlsTimeout();
@@ -479,7 +604,7 @@ const composedGesture = fullscreen
                 />
               </Pressable>
             )}
-
+ 
             <View style={styles.bottomControls}>
               <Pressable
                 onPress={() => setPaused((p) => !p)}
@@ -491,75 +616,21 @@ const composedGesture = fullscreen
                   color="#fff"
                 />
               </Pressable>
-
-              <Text style={styles.timeText}>
-                {formatTime(current)}
-              </Text>
-
-              <View
-                style={styles.seekTouchable}
-                onLayout={(e) =>
-                  setSeekBarWidth(
-                    e.nativeEvent.layout.width
-                  )
-                }
-                onStartShouldSetResponder={() => true}
-                onResponderGrant={(e) => {
-                  setIsDragging(true);
-                  const x =
-                    e.nativeEvent.locationX;
-                  const pct = Math.max(
-                    0,
-                    Math.min(1, x / seekBarWidth)
-                  );
-                  setDragTime(pct * duration);
-                }}
-                onResponderMove={(e) => {
-                  const x =
-                    e.nativeEvent.locationX;
-                  const pct = Math.max(
-                    0,
-                    Math.min(1, x / seekBarWidth)
-                  );
-                  setDragTime(pct * duration);
-                }}
-                onResponderRelease={() => {
-                  videoRef.current?.seek(dragTime);
-                  setCurrent(dragTime);
-                  setIsDragging(false);
-                }}
-              >
-                <View style={styles.seekTrack}>
-                  <View
-                    style={[
-                      styles.seekBuffered,
-                      {
-                        width: `${(buffered / duration) *
-                          100
-                          }%`,
-                      },
-                    ]}
-                  />
-                  <View
-                    style={[
-                      styles.seekPlayed,
-                      {
-                        width: `${((isDragging
-                          ? dragTime
-                          : current) /
-                          duration) *
-                          100
-                          }%`,
-                      },
-                    ]}
-                  />
-                </View>
-              </View>
-
+ 
+ 
+              <CurrentTimeText
+                getTime={getTime}
+                isDragging={isDragging}
+                dragTime={dragTime}
+                isVisible={showControls}   // optional: stops updating when hidden
+              />
+ 
+ 
+ 
               <Text style={styles.timeText}>
                 {formatTime(duration)}
               </Text>
-
+ 
               <Pressable
                 onPress={toggleVolumeBar}
                 hitSlop={20}
@@ -577,7 +648,7 @@ const composedGesture = fullscreen
                   color="#fff"
                 />
               </Pressable>
-
+ 
               {showVolumeBar && (
                 <View style={styles.volumeBox}>
                   <View style={styles.volumeTrack}>
@@ -592,7 +663,7 @@ const composedGesture = fullscreen
                       }}
                     />
                   </View>
-
+ 
                   <View
                     style={styles.volumeTouchArea}
                     onStartShouldSetResponder={() => true}
@@ -607,7 +678,7 @@ const composedGesture = fullscreen
                   />
                 </View>
               )}
-
+ 
               <Pressable
                 onPress={toggleFullscreen}
                 hitSlop={20}
@@ -628,20 +699,20 @@ const composedGesture = fullscreen
       </View>
     );
   };
-
+ 
   return (
     <View style={styles.container}>
       {!fullscreen && renderVideoElement()}
-
+ 
       <Modal
         visible={fullscreen}
         animationType="none"
-     supportedOrientations={["portrait", "landscape"]}
+        supportedOrientations={["portrait", "landscape"]}
         onRequestClose={toggleFullscreen}
         presentationStyle="fullScreen"
       >
         <GestureHandlerRootView style={{ flex: 1 }} >
-          <SafeAreaView style={styles.fullscreenContainer} edges={["top","left", "right", "bottom"]}>
+          <SafeAreaView style={styles.fullscreenContainer} edges={["top", "left", "right", "bottom"]}>
             <Pressable
               style={[
                 styles.closeButton,
@@ -655,7 +726,7 @@ const composedGesture = fullscreen
                 color="#fff"
               />
             </Pressable>
-
+ 
             {renderVideoElement()}
           </SafeAreaView>
         </GestureHandlerRootView>
@@ -663,9 +734,9 @@ const composedGesture = fullscreen
     </View>
   );
 });
-
+ 
 export default VideoComponent;
-
+ 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -673,15 +744,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
-
-fullscreenContainer: {
-  flex: 1,
-  backgroundColor: "#000",
-  alignItems: "center",
-  justifyContent: "center",
-  overflow: "hidden", // ✅ prevents going outside
-},
+ 
+ 
+  fullscreenContainer: {
+    flex: 1,
+    backgroundColor: "#000",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden", // ✅ prevents going outside
+  },
   videoWrapper: {
     backgroundColor: "#000",
     overflow: "hidden",
@@ -703,11 +774,11 @@ fullscreenContainer: {
   //   paddingHorizontal: 10,
   // },
   controlsContainer: {
-  ...StyleSheet.absoluteFillObject,
-  justifyContent: "flex-end",
-  paddingBottom: 40, // safe bottom space
-  paddingHorizontal: 16,
-},
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
+    paddingBottom: 40, // safe bottom space
+    paddingHorizontal: 16,
+  },
   centerPlay: {
     position: "absolute",
     alignSelf: "center",
@@ -728,7 +799,7 @@ fullscreenContainer: {
     backgroundColor: "rgba(0,0,0,0.7)",
     borderRadius: 25,
   },
-
+ 
   timeText: {
     color: "#fff",
     width: 50,
@@ -764,6 +835,7 @@ fullscreenContainer: {
   },
   loadingContent: {
     alignItems: "center",
+    zIndex:9
   },
   loadingText: {
     color: "#fff",
@@ -789,7 +861,7 @@ fullscreenContainer: {
     color: "#fff",
     fontSize: 16,
   },
-
+ 
   audioBar: {
     width: 10,
     backgroundColor: "#0af",
@@ -830,7 +902,7 @@ fullscreenContainer: {
     justifyContent: "center",
     alignItems: "center",
   },
-
+ 
   radialBar: {
     position: "absolute",
     width: 4,
@@ -845,5 +917,5 @@ fullscreenContainer: {
     borderRadius: 30,
     backgroundColor: "rgba(0,170,255,0.3)",
   },
-
+ 
 });

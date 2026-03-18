@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState } from 'react';
+import React, {useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import {
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
+  APIMETHODS,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -45,7 +46,7 @@ import {
 } from '../organisms/CompressFunction';
 import {Video} from 'react-native-compressor';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
@@ -59,6 +60,7 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
  
  
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -82,7 +84,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const isConnected = useIsConnected();
   const { width, height } = useWindowDimensions();
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
- 
+  const recordingTimeoutRef = useRef(null);
+  const isRecordingRef = useRef(false);
  
  
   const handleIconPress = () => {
@@ -98,65 +101,164 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     if (cameraRef.current) {
       try {
         setRecVideo(true);
+
+        // ⏱ Auto stop after 180 seconds (180000 ms)
+        recordingTimeoutRef.current = setTimeout(() => {
+          if (cameraRef.current) {
+            cameraRef.current.stopRecording();
+            Alert.alert('Recording stopped', 'Max 3 minutes reached');
+          }
+        }, 180000);
+        isRecordingRef.current = true;
+
         await cameraRef.current.startRecording({
           flash: 'off',
           videoCodec: 'h265',
-          onRecordingError: _error => {
-            setRecVideo(false);
+          onRecordingError: (err) => {
+            clearTimeout(recordingTimeoutRef.current);
+            stopRecordingHandler();
           },
           onRecordingFinished: video => {
+            clearTimeout(recordingTimeoutRef.current); // ✅ important
             handleMediaCaptured(video, 'video');
-            setRecVideo(false);
+            stopRecordingHandler();
           },
         });
+
       } catch (error) {
-        setRecVideo(false);
+        clearTimeout(recordingTimeoutRef.current);
+        stopRecordingHandler();
       }
     }
   };
  
+  const stopRecordingHandler = () => {
+    setRecVideo(false)
+  }
  
   const handleMediaCaptured = async (video, type) => {
-    if (type === 'video') {
-      try {
-        const uri = video.path;
-        const fileInfo = await RNFS.stat(uri);
-        const fileSizeInBytes = fileInfo.size;
- 
-        const maxFileSize = 20 * 1024 * 1024;
-        if (fileSizeInBytes > maxFileSize) {
-          Alert.alert(
-            'File Size Exceeded',
-            'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress: () => setRecVideo(false)}],
-          );
-          return;
-        }
- 
-        const base64Original = await RNFS.readFile(uri, 'base64');
-        const compressedUri = await Video.compress(uri, {
-          compressionMethod: 'manual',
+    if (type !== 'video') return; // keep image flow as-is if needed
+    setcameraLoading(true);
+    try {
+      const originalUri = decodeURIComponent(video.path);
+
+      // Quick size check (optional – you can raise limit a lot now)
+      const stat = await RNFS.stat(originalUri);
+      const fileSizeMB = stat.size / (1024 * 1024);
+      if (fileSizeMB > 1500) { // e.g. 1.5 GB – adjust as you like
+        Alert.alert('Video too large', 'Please record shorter video (max ~1.5 GB).');
+        setcameraLoading(false);
+        return;
+      }
+
+      // Optional: compress only if very large (test without!)
+      let uploadUri = originalUri;
+      let shouldCompress = fileSizeMB > 80; // example threshold
+
+      if (shouldCompress) {
+        uploadUri = await Video.compress(originalUri, {
+          compressionMethod: 'auto', // or 'manual' + bitrate: 2000 * 1000
         });
-        const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
-        const data = {
-          base64Original: base64Original,
-          base64Compressed: base64Compressed,
-          base64: base64Original,
-          uri: uri,
-        };
- 
-        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {}
+      }
+
+      // Generate unique filename (match your backend convention)
+      const uuid = await generateUuidGlobal(); // your helper
+      const woOrRefId = route?.custItem;
+      const fileName = `${woOrRefId}_${uuid}_video.mp4`; // adjust pattern
+      // Step 1: Get SAS from your backend
+      const responseData = await postVideoAttachByUrl(fileName);
+
+      const { upload_url, blob_url, filename } = responseData;
+
+      const finalBlobUrl = await uploadVideoToAzureBlob({
+        videoUri: uploadUri,
+        sasBlobUrl: upload_url,       // ← this is the full blob SAS URL
+        blobName: filename,           // or extract from upload_url if needed
+      });
+
+      // Step 3: Notify backend / save locally (replaces old base64 POST)
+      const attachmentData = {
+        file_type: 'video/mp4',
+        filename: filename,
+        work_order_id: 0,
+        reference_id: route?.custItem,
+        reference_type: notesTagsTypes.customer,
+        uuid_uuid: uuid,
+        created_date: `${new Date()}`,
+        attachment_id: 0,
+        path_url: blob_url,
+        device_local_db_id: "2",
+        action: APIMETHODS.POST,
+      };
+
+      const res = await postVideoAttachForBlob(attachmentData);
+      // Call your old endpoint but without content/base64
+      // OR better: create new endpoint like /api/Attachment/RegisterAfterUpload
+
+      if (res?.success) {
+        const attachmentRecord = res?.data?.attachment;
+        const attachmentlinkRecords = res?.data?.attachment_link;
+        const ifFileExists = await checkWorkOrderAttachmentExists(
+          attachmentRecord.reference_id,
+          attachmentRecord.file_name,
+        );
+        if (ifFileExists) {
+          Alert.alert('File Already Exsits!');
+          return;
+        } else {
+          let sasUrl = null;
+          try {
+            sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url, attachmentRecord?.attachment_id);
+          } catch (e) {
+            console.warn(e, 'Failed to get SAS URL....');
+          }
+          setvideoModalVisible(false);
+          setcameraLoading(false);
+          setVideoSwitch(false);
+          await insertAttachment(
+            attachmentRecord,
+            attachmentRecord?.path_url,
+            sasUrl,
+          );
+           if (Array.isArray(attachmentlinkRecords)) {
+          for (const attachLink of attachmentlinkRecords) {
+            await insertAttachmentLink(attachLink);
+          }
+        }
+          EventRegister.emit('EventListener for Customer Library add', {
+            ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+           attachment_type: attachmentRecord?.file_type,
+          id: attachmentRecord.attachment_id,
+          });
+        }
+
+      }
+
+
+      // Success
+      Alert.alert('Success', 'Video uploaded!');
+      // clean up local files if wanted
+      await RNFS.unlink(originalUri).catch(() => { });
+      if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => { });
+
+    } catch (error) {
+      console.error('Video upload failed:', error);
+      Alert.alert('Upload failed', 'Please try again.');
+    } finally {
+      setcameraLoading(false);
     }
   };
  
-  const stopRecording = async cameraRef => {
-    if (cameraRef.current) {
-      try {
-        await cameraRef.current.stopRecording();
-        setRecVideo(false);
-      } catch (error) { }
+  const stopRecording = (cameraRef) => {
+    if (!isRecordingRef.current) return;
+    if (recordingTimeoutRef.current) {
+      clearTimeout(recordingTimeoutRef.current);
     }
+    cameraRef?.current?.stopRecording();
+    isRecordingRef.current = false;
+    stopRecordingHandler()
   };
   const refreshnewEquipment = () => {
     navigation.goBack();
@@ -223,8 +325,14 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       EventRegister.emit('EventListener for Customer Library add', inpObj);
  
       const res = await PostAttachMediaAsync(inpObj);
- 
+     
       if (res.success) {
+         const serverImgObj = res?.data?.attachment?.attachResponses;
+       const serverObj = { 
+        ...inpObj, 
+        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+      };
+ EventRegister.emit('EventListener for Customer Library add', serverObj);
         return true;
       } else {
         return false;
@@ -325,9 +433,19 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     localinpObj,
     companyId,
   ) => {
+    if (inpObj?.type?.includes('video/')) {
+      await handleMediaCaptured(inpObj, 'video');
+      return;
+    }
     EventRegister.emit('EventListener for Customer Library add', inpObj);
     setDetailsHeaderModalVisable(false);
-    await PostAttachMediaAsync({...inpObj, work_order_id: 0});
+    const res = await PostAttachMediaAsync({...inpObj, work_order_id: 0});
+    const serverImgObj = res?.data?.attachment?.attachResponses;
+       const serverObj = { 
+        ...inpObj, 
+        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
+      };
+ EventRegister.emit('EventListener for Customer Library add', serverObj);
   };
  
   const handleTakeaPhoto = () => {
@@ -674,6 +792,7 @@ const closeSyncErrorModal = () => {
           stopRecording={stopRecording}
           RecVideo={RecVideo}
           cameraFlip={videoSwitch}
+          isSaving={cameraLoading}
         />
           {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
