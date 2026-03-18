@@ -442,7 +442,6 @@ export const getwoAttachmentDetails = async work_order_id => {
            getAttachmentByWoId,
           [MathTruncHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
-            console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id,'dfgsgsdfg',results)
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
@@ -1012,7 +1011,7 @@ export async function fetchDetails(
       equipments,
       notesres,
       woWorkflowResponse,
-      attachmentsResponse,
+      // attachmentsResponse,
       resAddFields,
     ] = await Promise.all([
       fetchWorkOrders(workorder), //done
@@ -1021,7 +1020,7 @@ export async function fetchDetails(
       fetchEquipmentDetails(workorder),
       fetchDetailsPageNotes(workorder),
       fetchWorkOrderWorkflowDetails(workorder), //done
-      getwoAttachmentDetails(workorder),
+      // getwoAttachmentDetails(workorder),
       getWoAdditionalFieldsAync(workorder),
     ]);
     const woDetailsObj = woDetails[0];
@@ -1071,7 +1070,7 @@ export async function fetchDetails(
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
       equipment_count: equipments.length,
-      library_count: attachmentsResponse.length,
+      // library_count: attachmentsResponse.length,
       workflow_count: woWorkflowResponse.length,
       assignmentId: MathTruncStringHandler(assignmentId) || '',
       interface_number: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
@@ -1091,7 +1090,7 @@ export async function fetchDetails(
           country: customers?.country || '',
         },
       },
-      attachments: attachmentsResponse,
+      // attachments: attachmentsResponse,
       isRecentViewExist: isRecentView,
       tags: tags?.map(tagdetail => (
         tagdetail.tag_id &&

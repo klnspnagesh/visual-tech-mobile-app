@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { View, Pressable, Text, Image } from 'react-native';
 import styles from './WoCardStyles';
 import { saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
@@ -14,17 +14,18 @@ import WoListAttachments from '../WoListAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../../utils/Values';
 import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 
 const WoCardStatsRow = ({
   item,
   assignId,
-  navigateTo
+  navigateTo,
+  navigation
 }) => {
   
-  const [attachCount, setAttachCount] = useState(
-    item?.attachments_count ?? (item?.attachments ? item?.attachments.length : 0),
-  );
+  const [attachments, setAttachments] = useState([]);
+  const [attachCount, setAttachCount] = useState(0);
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const HandleAttachCount = count => {
@@ -35,6 +36,22 @@ const WoCardStatsRow = ({
       shallow
     ).length;
    const workflowCount = item?.workflow_count ?? (item?.workflows ? item.workflows.length : 0);
+
+  const fetchAttachments = async () => {
+    try {
+      const res = await getwoAttachmentDetails(item?.id);
+      setAttachments(res || []);
+      setAttachCount(res?.length || 0);
+    } catch (error) {
+      console.error('Failed to fetch attachments:', error);
+    }
+  };
+
+    useLayoutEffect(() => {
+    // Update attachCount if item.attachments changes
+    fetchAttachments();
+  }, []);
+   
 
   return (
     <View style={styles.statsRow}>
@@ -111,17 +128,15 @@ const WoCardStatsRow = ({
       ) : (
         ''
       )}
-      {/* <View style={{ marginTop: 4 }}>
+
+      <View style={{ marginTop: 4 }}>
         <WoListAttachments
-          attachmentList={item?.attachments}
+          attachmentList={attachments}
           data={item}
-          imageViewExpanded={imageViewExpanded}
-          setimageViewExpanded={setimageViewExpanded}
           navigation={navigation}
           HandleAttachCount={HandleAttachCount}
-
         />
-      </View> */}
+      </View>
     </View>
   );
 };

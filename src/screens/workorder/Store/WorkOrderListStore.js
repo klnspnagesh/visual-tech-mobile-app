@@ -14,10 +14,11 @@ export const useWorkOrderListStore = create(
     contactsById: {},
     equipmentsById: {},
     notesById: {},
-    attachmentsById: {},
+    // attachmentsById: {},
     techniciansById: {},
     additionalFieldsById: {},
     tagsById: {},
+    workflowsCount: {},
 
 
     /**
@@ -57,7 +58,6 @@ export const useWorkOrderListStore = create(
         // 2️⃣ Store pure work order
         state.workOrdersById[assignmentId] = metaFields;
 
-      
         // 3️⃣ Store assignment reference
         state.assignments[assignmentId] = {
           woId,
@@ -90,9 +90,9 @@ export const useWorkOrderListStore = create(
           state.notesById[n.note_id] = n;
         });
 
-        attachments.forEach(a => {
-          state.attachmentsById[a.id] = a;
-        });
+        // attachments.forEach(a => {
+        //   state.attachmentsById[a.id] = a;
+        // });
 
         Technician.forEach(t => {
           state.techniciansById[t.assignment_id] = t;
@@ -101,7 +101,7 @@ export const useWorkOrderListStore = create(
         additional_fields.forEach(f => {
           state.additionalFieldsById[f.id] = f;
         });
-
+        // state.workflowsCount[woId] = wo.workflow_count || 0;
       }),
 
 
@@ -132,6 +132,7 @@ export const useWorkOrderListStore = create(
         delete wo[key];
       }),
 
+      
 
 upsertNotesById: (notesArray) =>
   set((state) => {
@@ -310,11 +311,12 @@ deleteNoteById: (noteId) =>
         state.contactsById = {};
         state.equipmentsById = {};
         state.notesById = {};
-        state.attachmentsById = {};
+        // state.attachmentsById = {};
         state.techniciansById = {};
         state.additionalFieldsById = {};
         state.tagsById = {};
         state.allWoAssignAndWoIds = [];
+        state.workflowsCount = 0;
       });
     },
   }))
