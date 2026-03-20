@@ -9,20 +9,15 @@ import {
   useWindowDimensions,
   StyleSheet,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
 import {
   FontsFamily,
   FontsValues,
-  IconSizes,
-  ModalPositions,
   increaseFontSize,
   increaseIconSize,
+  ModalPositions,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
-import {
-  Varaitions,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+import {Varaitions} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Colors from '../../utils/Colors';
@@ -49,10 +44,8 @@ const modalWidth =
     if (!name) return '';
     const nameArray = name.trim().toUpperCase().split(/\s+/);
     if (nameArray.length > 1) {
-      // Take first letter of first two words
       return `${nameArray[0][0]}${nameArray[1][0]}`;
     } else {
-      // Take first two letters of single word
       return nameArray[0].substring(0, 2);
     }
   };
@@ -72,40 +65,23 @@ const modalWidth =
 
         <TouchableWithoutFeedback>
           <View style={styles.modalView(modalWidth)}>
-            {/* header */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                marginBottom: width * 0.02,
-              }}>
 
+            {/* Header */}
+            <View style={styles.headerRow(width)}>
               <Avatar.Text
                 size={30}
                 label={getNameInitials(
                   props?.technicianName,
                 )}
-                style={{
-                  backgroundColor:
-                    Colors.tochableColor,
-                }}
-                labelStyle={{
-                  color: Colors.black,
-                }}
+                style={styles.avatar}
+                labelStyle={styles.avatarLabel}
               />
 
-              <View
-                style={{
-                  flex: 1,
-                  marginLeft: width * 0.01,
-                }}>
+              <View style={styles.nameWrapper(width)}>
                 <CustomText
-                  txtStyle={{
-                    fontSize: increaseFontSize(
-                      FontsValues.MEDIUM,
-                      fontSize,
-                    ),
-                  }}
+                  txtStyle={styles.nameText(
+                    fontSize,
+                  )}
                   text={props.technicianName}
                 />
               </View>
@@ -116,75 +92,56 @@ const modalWidth =
                 />
               </Pressable>
             </View>
-            {/* buttons */}
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-              }}>
+
+
+            
+            {/* Buttons */}
+            <View style={styles.buttonsRow}>
               <Pressable
                 onPress={() => {
                   Linking.openURL(`tel:${props.Phone}`);
                 }}>
                 <View
-                  style={{
-                    height: 34,
-                    paddingHorizontal:
-                      props?.techItem?.length === 1
-                        ? modalWidth * 0.1
-                        : 12,
-                    borderWidth: 1,
-                    borderRadius: 6,
-                    borderColor: Colors.gray4,
-                    borderBottomWidth: 3,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    // marginRight: 10,
-                  }}>
+                  style={styles.callBtn(
+                    modalWidth,
+                    props,
+                  )}
+                >
                   <Text
-                    style={{
-                      fontSize: increaseFontSize(
-                        FontsValues.SMALL,
-                        fontSize,
-                      ),
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      color: Colors.black
-                    }}>
+                    style={styles.btnText(
+                      fontSize,
+                    )}
+                  >
                     Call
                   </Text>
                   <PhoneIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
-                    style={{ marginLeft: 5 }}
+                    style={styles.iconMargin}
                   />
                 </View>
               </Pressable>
-               {props.techItem.length === 1 ? null : ( 
-              <Pressable
-                onPress={
-                  props.deleteTechFormDetails}>
-                <View
-                  style={styles.removeWo}>
-                  <Text
-                    style={{
-                      fontSize: increaseFontSize(
-                        FontsValues.SMALL,
+              {props.techItem.length === 1 ? null : (
+                <Pressable
+                  onPress={
+                    props.deleteTechFormDetails}
+                >
+                  <View style={styles.removeWo}>
+                    <Text
+                      style={styles.btnText(
                         fontSize,
-                      ),
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      color: Colors.black
-                    }}>
-                    Remove From Wo
-                  </Text>
-                  <LogOutIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
-                    style={{ marginLeft: 8 }}
-                  />
-                </View>
-              </Pressable>
-             )}
+                      )}
+                    >
+                      Remove From Wo
+                    </Text>
+                    <LogOutIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={styles.iconMarginBig}
+                    />
+                  </View>
+                </Pressable>
+              )}
             </View>
           </View>
         </TouchableWithoutFeedback>
@@ -194,6 +151,68 @@ const modalWidth =
 };
 export default TechnicianModal;
 const styles = StyleSheet.create({
+
+  mainView: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  modalView: modalWidth => ({
+    width: modalWidth,
+    maxWidth: 500,
+    backgroundColor: Colors.white,
+    borderRadius: 8,
+    padding: 10,
+  }),
+
+  headerRow: width => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: width * 0.02,
+  }),
+
+  avatar: {
+    backgroundColor: Colors.tochableColor,
+  },
+
+  avatarLabel: {
+    color: Colors.black,
+  },
+
+  nameWrapper: width => ({
+    flex: 1,
+    marginLeft: width * 0.01,
+  }),
+
+  nameText: fontSize => ({
+    fontSize: increaseFontSize(
+      FontsValues.MEDIUM,
+      fontSize,
+    ),
+  }),
+
+  buttonsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+
+  callBtn: (modalWidth, props) => ({
+    height: 34,
+    paddingHorizontal:
+      props?.techItem?.length === 1
+        ? modalWidth * 0.1
+        : 12,
+    borderWidth: 1,
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  }),
+
   removeWo: {
     height: 34,
     paddingHorizontal: 12,
@@ -204,21 +223,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft:10
+    marginLeft: 10,
   },
-  mainView: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
+
+  btnText: fontSize => ({
+    fontSize: increaseFontSize(
+      FontsValues.SMALL,
+      fontSize,
+    ),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+  }),
+
+  iconMargin: {
+    marginLeft: 5,
   },
-  modalView: (modalWidth) => ({
-    width: modalWidth,
-    maxWidth: 500,
-    backgroundColor: Colors.white,
-    borderRadius: 8,
-    padding: 10,
-  })
+
+  iconMarginBig: {
+    marginLeft: 8,
+  },
 });
 
  
