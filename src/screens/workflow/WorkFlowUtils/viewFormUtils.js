@@ -88,16 +88,20 @@ const buildFieldMaps = (localFields, calculationFields, remoteFields) => ({
   ),
 });
 
-const preparePdfFile = async (mappings, wostepid) => {
+const preparePdfFile = async (mappings, wostepid, selectedstep) => {
   const baseDir =
     Platform.OS === 'android'
       ? RNFS.ExternalDirectoryPath
       : RNFS.DocumentDirectoryPath;
 
   const folderPath = `${baseDir}/ninepack`;
-  const originalPath = `${folderPath}/original_${mappings.name}`;
-
-  const newFileName = `original_${MathTruncHandler(wostepid)}_${mappings.name}`;
+  const originalPath = `${folderPath}/original_${mappings?.name}`;
+  let newFileName;
+  if (selectedstep?.attachment_list?.length > 0) {
+    newFileName = selectedstep?.attachment_list?.[0]?.attachment_name || selectedstep?.attachment_list?.[0]?.filename;
+  } else {
+    newFileName = `original_${MathTruncStringHandler(wostepid)}_${mappings?.name}`;
+  }
   const newFilePath = `${folderPath}/${newFileName}`;
 
   if (!(await RNFS.exists(newFilePath))) {
@@ -344,6 +348,7 @@ export const getPdfmapping_fields = async (
       const { newFileName, newFilePath } = await preparePdfFile(
         mappings,
         wostepid,
+        selectedstep,
       );
 
       const pdfDoc = await PDFDocument.load(
@@ -387,7 +392,7 @@ export const getPdfmapping_fields = async (
         to: PDFCOMVIEW,
         navigation,
         params: {
-          fileName: mappings.name,
+          fileName: newFileName,
           filePath: newFilePath,
           workorder: workorderId,
           workflow_step_id: step,
@@ -464,7 +469,7 @@ const master_form = matchedViewFormStep?.choice_attribute['master_form']
       [master_form[0]?.master_form_id],
     );
 
-    if (!mappings) return;
+    if (!mappings && viewFormStep?.attachment_list?.length <= 0) return;
 
     const signatureStep = workflowSteps.find(
       s => String(s.woStepId) === String(workorder_step_id),
@@ -480,15 +485,19 @@ const master_form = matchedViewFormStep?.choice_attribute['master_form']
 
   const originalFilePath = `${folderPath}/${originalFileName}`;
 
-  const newFileName = 'original_' + `${MathTruncHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`;
-
+  let newFileName;
+  if(viewFormStep?.attachment_list?.length > 0){
+    newFileName = viewFormStep?.attachment_list?.[0]?.attachment_name || viewFormStep?.attachment_list?.[0]?.filename;
+  }else{
+    newFileName = 'original_' + `${MathTruncStringHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`;
+  }
   const newFilePath = `${folderPath}/${newFileName}`;
 
-  const originalExists = await RNFS.exists(originalFilePath);
+  // const originalExists = await RNFS.exists(originalFilePath);
 
-  if (!originalExists) {
-    return;
-  }
+  // if (!originalExists) {
+  //   return;
+  // }
   const newFileExists = await RNFS.exists(newFilePath);
 
   if (!newFileExists) {
