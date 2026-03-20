@@ -6,6 +6,7 @@ import {
   Text,
   TouchableWithoutFeedback,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import React, { useState } from 'react';
 import {
@@ -17,7 +18,6 @@ import {
   ModalPositions,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import { WINDOWWIDTH } from '../../../../utils/constants';
 import QRGenerateModal from './QRGenerateModal';
 import { shareFun } from '../../../../services/WorkOrderService';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -29,6 +29,14 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { ModalTestIds } from '../../../../utils/AutomationTestId';
 
 const SharingOptionsModal = ({ visible, close, url, item }) => {
+
+  const { width, height } = useWindowDimensions();
+
+  const isLandscape = width > height;
+
+
+  const modalWidth = isLandscape ? width * 0.6 : width * 0.9;
+
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const { iconSize, fontSize } = useFontSize();
@@ -61,107 +69,92 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
-    <View>
-      <Modal
-        supportedOrientations={['portrait', 'landscape']}
-        animationType={ModalPositions.FADE}
-        transparent={true}
-        propagateSwipe={true}
-        visible={visible}
-        onRequestClose={close}>
-        <Pressable style={styles.maindateView} onPress={close}>
-          <TouchableWithoutFeedback>
-            <View style={styles.mainView}>
-              <View style={styles.modalView}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                  }}>
-                  <View>
-                    <Text style={styles.textStyleHeading(fontSize)}>Share</Text>
-                  </View>
+    <Modal
+      supportedOrientations={['portrait', 'landscape']}
+      animationType={ModalPositions.FADE}
+      transparent={true}
+      propagateSwipe={true}
+      visible={visible}
+      hardwareAccelerated={true}
+      statusBarTranslucent={true}
+      onRequestClose={close}>
+      <Pressable style={styles.maindateView} onPress={close}>
+        <TouchableWithoutFeedback>
+          <View style={{ width: modalWidth }}>
+            <View style={[styles.modalView, { width: modalWidth }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <View>
+                  <Text style={styles.textStyleHeading(fontSize)}>Share</Text>
+                </View>
 
-                  <Pressable testID={ModalTestIds.shareModalClose}
-                    onPress={close}
-                    style={({ pressed }) => ({
-                      opacity: pressed ? 0.6 : 1,
-                    })}
-                    hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </Pressable>
-                </View>
-                <View style={styles.copyContainer}>
-                  <Pressable
-                    onPress={() => handleCopyToClipboard(url)}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    style={styles.textclipStyle}>
-                    <View>
-                      <Text style={styles.SharelinkTextinput(fontSize)}>
-                        {url}
-                      </Text>
-                    </View>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => handleCopyToClipboard(url)}
-                    style={{ alignSelf: 'center' }}>
-                    <Icon
-                      name={isCopied ? 'check-circle' : 'content-copy'}
-                      size={24}
-                      color={isCopied ? 'green' : 'black'}
-                      style={styles.clipboardIcon}
-                    />
-                  </Pressable>
-                </View>
-                <View style={styles.buttonsView}>
-                  <Pressable
-                    style={styles.btnView}
-                    onPress={() => shareFun(item)}>
-                    <Image
-                      source={require('../../../../assets/Images/Shareimg.png')}
-                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                    />
-                    <Text style={styles.textStyle(fontSize)}>Quick Share</Text>
-                  </Pressable>
-                  <Pressable
-                    style={styles.btnView}
-                    onPress={generateQRFun}>
-                    <Image
-                      source={require('../../../../assets/Images/qrimage.jpeg')}
-                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                    />
-                    <Text style={styles.textStyle(fontSize)}>
-                      Generate QR Code
+                <Pressable testID={ModalTestIds.shareModalClose}
+                  onPress={close}
+                  style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+                  hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                </Pressable>
+              </View>
+              <View style={styles.copyContainer}>
+                <Pressable
+                  onPress={() => handleCopyToClipboard(url)}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  style={styles.textclipStyle}>
+                  <View>
+                    <Text style={styles.SharelinkTextinput(fontSize)}>
+                      {url}
                     </Text>
-                  </Pressable>
-                </View>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() => handleCopyToClipboard(url)}
+                  style={{ alignSelf: 'center' }}>
+                  <Icon
+                    name={isCopied ? 'check-circle' : 'content-copy'}
+                    size={24}
+                    color={isCopied ? 'green' : 'black'}
+                    style={styles.clipboardIcon}
+                  />
+                </Pressable>
+              </View>
+              <View style={styles.buttonsView}>
+                <Pressable
+                  style={styles.btnView}
+                  onPress={() => shareFun(item)}>
+                  <Image
+                    source={require('../../../../assets/Images/Shareimg.png')}
+                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                  />
+                  <Text style={styles.textStyle(fontSize)}>Quick Share</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.btnView}
+                  onPress={generateQRFun}>
+                  <Image
+                    source={require('../../../../assets/Images/qrimage.jpeg')}
+                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                  />
+                  <Text style={styles.textStyle(fontSize)}>
+                    Generate QR Code
+                  </Text>
+                </Pressable>
               </View>
             </View>
-          </TouchableWithoutFeedback>
-        </Pressable>
-        <Toast visible={toastVisible} message={toastMessage} />
-        {url.length > 0 && (
-          <QRGenerateModal
-            isVisible={qrModal}
-            requestClose={() => setQRModal(false)}
-            url={url}
-            close={close}
-            showToast={showToast}
-          />
-        )}
+          </View>
+        </TouchableWithoutFeedback>
+      </Pressable>
+      <Toast visible={toastVisible} message={toastMessage} />
 
-        {typeof url === 'string' && url.length > 0 && (
-          <QRGenerateModal
-            isVisible={qrModal}
-            requestClose={handleQRModalClose}
-            url={url}
-            close={close}
-            showToast={showToast}
-          />
-        )}
+      {typeof url === 'string' && url.length > 0 && (
+        <QRGenerateModal
+          isVisible={qrModal}
+          requestClose={handleQRModalClose}
+          url={url}
+          close={close}
+          showToast={showToast}
+        />
+      )}
 
-      </Modal>
-    </View>
+    </Modal>
   );
 };
 
@@ -174,12 +167,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
     justifyContent: 'center',
   },
-  mainView: {
-    width: (WINDOWWIDTH * 90) / 100,
-    height: 'auto',
-  },
   modalView: {
-    width: (WINDOWWIDTH * 90) / 100,
     height: 'auto',
     backgroundColor: Colors.white,
     borderRadius: 8,

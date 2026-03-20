@@ -6,13 +6,14 @@ import {
   Pressable,
   TouchableWithoutFeedback,
   Linking,
+  useWindowDimensions,
   StyleSheet,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
 import {
   FontsFamily,
   FontsValues,
+  IconSizes,
   ModalPositions,
   increaseFontSize,
   increaseIconSize,
@@ -33,11 +34,16 @@ import { Avatar } from 'react-native-paper';
 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
-  const navigation = useNavigation();
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
+
+  const {width, height} = useWindowDimensions();
 
   const iconSizeValue = increaseIconSize(20, iconSize);
 
+const modalWidth =
+  orientation === Varaitions.LANDSCAPE
+    ? width * 0.6
+    : width * 0.95;
 
     const getNameInitials = (name) => {
     if (!name) return '';
@@ -55,149 +61,164 @@ const TechnicianModal = ({...props}) => {
     <Modal
       animationType={ModalPositions.FADE}
       supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
-      onRequestClose={props.props}
-      propagateSwipe={true}
-      visible={props.props3}>
+      transparent
+      visible={props.props3}
+      onRequestClose={props.props}>
+
+      {/* overlay */}
       <Pressable
-        style={CustomerModalStyles.mainView}
-        onPress={props.props}>
-        <View style={{width: '100%'}}>
-          <TouchableWithoutFeedback style={{width: '100%'}}>
-            <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
-              <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
-                <View
-                  style={CustomerModalStyles.viewAligncustomer3(orientation)}>
-                  <View style={[CustomerModalStyles.fisrttechnicianView(orientation)]}>
-                    <Avatar.Text
-                      size={30}
-                      label={getNameInitials(props?.technicianName)}
-                      style={styles.avatar}
-                      labelStyle={styles.labelStyles}
-                    />
-                    <View style={CustomerModalStyles.techWidth(orientation)}>
-                      <CustomText
-                        txtStyle={CustomerModalStyles.ImageTechGallerytxt(fontSize)}
-                        text={props.technicianName}
-                      />
-                    </View>
-                      <Pressable
-                        onPress={props.props}>
-                        <CloseIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                  </View>
-                </View>
+        onPress={props.props}
+        style={styles.mainView}>
+
+        <TouchableWithoutFeedback>
+          <View style={styles.modalView(modalWidth)}>
+            {/* header */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginBottom: width * 0.02,
+              }}>
+
+              <Avatar.Text
+                size={30}
+                label={getNameInitials(
+                  props?.technicianName,
+                )}
+                style={{
+                  backgroundColor:
+                    Colors.tochableColor,
+                }}
+                labelStyle={{
+                  color: Colors.black,
+                }}
+              />
+
+              <View
+                style={{
+                  flex: 1,
+                  marginLeft: width * 0.01,
+                }}>
+                <CustomText
+                  txtStyle={{
+                    fontSize: increaseFontSize(
+                      FontsValues.MEDIUM,
+                      fontSize,
+                    ),
+                  }}
+                  text={props.technicianName}
+                />
+              </View>
+              <Pressable onPress={props.props}>
+                <CloseIcon
+                  width={iconSizeValue}
+                  height={iconSizeValue}
+                />
+              </Pressable>
+            </View>
+            {/* buttons */}
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+              }}>
+              <Pressable
+                onPress={() => {
+                  Linking.openURL(`tel:${props.Phone}`);
+                }}>
                 <View
                   style={{
+                    height: 34,
+                    paddingHorizontal:
+                      props?.techItem?.length === 1
+                        ? modalWidth * 0.1
+                        : 12,
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    borderColor: Colors.gray4,
+                    borderBottomWidth: 3,
                     flexDirection: 'row',
+                    alignItems: 'center',
                     justifyContent: 'center',
-                    marginTop: 5,
+                    // marginRight: 10,
                   }}>
-                  <Pressable
-                    onPress={() => {
-                      Linking.openURL(`tel:${props.Phone}`);
+                  <Text
+                    style={{
+                      fontSize: increaseFontSize(
+                        FontsValues.SMALL,
+                        fontSize,
+                      ),
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      color: Colors.black
                     }}>
-                    <View
-                      style={{
-                        height: 30,
-                        paddingHorizontal:
-                          props?.techItem?.length === 1
-                            ? orientation === Varaitions.LANDSCAPE
-                              ? 20
-                              : (WINDOWWIDTH * 10) / 100 // Adjust these values as needed
-                            : orientation === Varaitions.LANDSCAPE
-                            ? 10
-                            : 10, // Adjust these values as needed
-                        borderWidth: 1,
-                        borderRadius: 6,
-                        borderColor: Colors.gray4,
-                        marginBottom: 8,
-                        flexDirection: 'row',
-                        marginRight: 10,
-                        borderBottomWidth: 3,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <Text
-                        style={{
-                          textAlign: 'center',
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALL,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                          color: Colors.black
-                        }}>
-                        Call
-                      </Text>
-                      <PhoneIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={{marginLeft: 5}}
-                      />
-                    </View>
-                  </Pressable>
-                
-                  {props.techItem.length === 1 ? (
-                    ''
-                  ) : (
-                    <Pressable onPress={props.deleteTechFormDetails}>
-                      <View
-                        style={{
-                          height: 30,
-                          paddingHorizontal:
-                            orientation === Varaitions.LANDSCAPE ? 10 : 8,
-                          borderWidth: 1,
-                          borderRadius: 6,
-                          borderColor: Colors.gray4,
-                          marginBottom: 8,
-                          borderBottomWidth: 3,
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Text
-                          style={{
-                            textAlign: 'center',
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            color:Colors.black
-                          }}>
-                          Remove From Wo
-                        </Text>
-                        <LogOutIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                          style={{marginLeft: 8}}
-                        />
-                      </View>
-                    </Pressable>
-                  )}
+                    Call
+                  </Text>
+                  <PhoneIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                    style={{ marginLeft: 5 }}
+                  />
                 </View>
-              </View>
+              </Pressable>
+               {props.techItem.length === 1 ? null : ( 
+              <Pressable
+                onPress={
+                  props.deleteTechFormDetails}>
+                <View
+                  style={styles.removeWo}>
+                  <Text
+                    style={{
+                      fontSize: increaseFontSize(
+                        FontsValues.SMALL,
+                        fontSize,
+                      ),
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      color: Colors.black
+                    }}>
+                    Remove From Wo
+                  </Text>
+                  <LogOutIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                    style={{ marginLeft: 8 }}
+                  />
+                </View>
+              </Pressable>
+             )}
             </View>
-          </TouchableWithoutFeedback>
-        </View>
+          </View>
+        </TouchableWithoutFeedback>
       </Pressable>
     </Modal>
   );
 };
- 
 export default TechnicianModal;
-
-
-
 const styles = StyleSheet.create({
-  avatar: {
-    backgroundColor: Colors.tochableColor,// customize color
-    height: 30, width: 30,
-    justifyContent: 'center', alignItems: 'center'
+  removeWo: {
+    height: 34,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft:10
   },
- labelStyles:{color:Colors.black}
+  mainView: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalView: (modalWidth) => ({
+    width: modalWidth,
+    maxWidth: 500,
+    backgroundColor: Colors.white,
+    borderRadius: 8,
+    padding: 10,
+  })
 });
+
+ 
