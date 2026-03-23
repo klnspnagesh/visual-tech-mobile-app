@@ -363,6 +363,8 @@ const DetailHeaderModal = ({
     localinpObj,
     companyId,
   ) => {
+  const local_id = Date.now().toString();
+  const tempObj = { ...inpObj, local_id };
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -370,14 +372,15 @@ const DetailHeaderModal = ({
       created_date: '',
       modified_date: '',
     };
-    EventRegister.emit('EventListener for Library add', inpObj);
+    EventRegister.emit('EventListener for Library add', tempObj);
     const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
         if(res.success){
         const serverImgObj = res?.data?.attachment?.attachResponses;
-               const serverObj = { 
-                ...inpObj, 
-                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-              };
+               const serverObj = {
+      ...inpObj,
+      local_id,                          
+      id: serverImgObj?.attachment_id,      
+    };
         EventRegister.emit('EventListener for Library add', serverObj);
         }  
     setSelectedDocPickerModalVisible(false);

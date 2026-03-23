@@ -438,7 +438,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
         tx.executeSql(
            getAttachmentByWoId,
-          [MathTruncHandler(work_order_id),notesTagsTypes.work_order],
+          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
             console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id,'dfgsgsdfg',results)
             if (results.rows.length > 0) {
