@@ -35,11 +35,12 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
-const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
+const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
-
+  console.log(attachmentList, 'attachmentList in WoListAttachments');
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -50,19 +51,20 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [isItLongPress, setisItLongPress] = React.useState(false);
 
-  const ignoreFirstEvent = React.useRef(true);   
+      
 
   const getAttachemetnsList = React.useCallback(async () => {
-    if (attachmentList) {
+      const TechData = useAssignmentTechnicians(assignId);
+    if (attachmentList.length > 0) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else if (!isConnected) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
-    } else {
-      if(data?.Technician?.work_order_id !== 0 && data?.Technician?.reference_type !==  notesTagsTypes.unapplied_time){
-      fetchImagesapi(data.id);
+    }  else {
+      if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
+      fetchImagesapi(TechData[0]?.work_order_id);
       }
     }
-  }, [attachmentList, data.id, isConnected]);
+  }, [attachmentList, assignId, isConnected]);
 
   React.useEffect(() => {
     getAttachemetnsList();
@@ -71,7 +73,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-     
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);

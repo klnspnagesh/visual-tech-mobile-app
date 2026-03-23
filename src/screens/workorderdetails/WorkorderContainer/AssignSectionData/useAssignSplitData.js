@@ -80,7 +80,7 @@ export const useAssignmentTechnicians = (assignmentId) => {
     if (!technicianIds || !techniciansById) return [];
     return technicianIds
       .map(techId => techniciansById[techId])
-      .filter(tech => tech !== undefined);
+      .filter(tech => tech.assignment_id == assignmentId);
   }, [technicianIds, techniciansById]);
 }
 

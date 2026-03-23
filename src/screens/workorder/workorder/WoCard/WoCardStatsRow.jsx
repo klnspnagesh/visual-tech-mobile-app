@@ -131,8 +131,8 @@ const WoCardStatsRow = ({
 
       <View style={{ marginTop: 4 }}>
         <WoListAttachments
+          assignId={assignId}
           attachmentList={attachments}
-          data={item}
           navigation={navigation}
           HandleAttachCount={HandleAttachCount}
         />
