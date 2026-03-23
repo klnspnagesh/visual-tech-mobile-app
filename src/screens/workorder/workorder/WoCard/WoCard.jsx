@@ -281,7 +281,7 @@ const navigateTo = (screen) =>
                   iconStyle={Workorderstyles.iconHorizontal}
                   onLongPressTag={handlerLongClick}
                 />
-                <WoCardStatsRow item={item} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo}/>
+                <WoCardStatsRow woId={item?.id} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo} description={item?.description}/>
               </View>
             )}
           </View>

@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { View, Pressable, Text, Image } from 'react-native';
 import styles from './WoCardStyles';
 import { saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
@@ -14,14 +14,15 @@ import WoListAttachments from '../WoListAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../../utils/Values';
 import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
-import { getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 
 const WoCardStatsRow = ({
-  item,
+  woId,
   assignId,
   navigateTo,
-  navigation
+  navigation,
+  description
 }) => {
   
   const [attachments, setAttachments] = useState([]);
@@ -35,23 +36,54 @@ const WoCardStatsRow = ({
       state => state.assignments[assignId]?.equipmentIds || [],
       shallow
     ).length;
-   const workflowCount = item?.workflow_count ?? (item?.workflows ? item.workflows.length : 0);
 
-  const fetchAttachments = async () => {
-    try {
-      const res = await getwoAttachmentDetails(item?.id);
-      setAttachments(res || []);
-      setAttachCount(res?.length || 0);
-    } catch (error) {
-      console.error('Failed to fetch attachments:', error);
+  const workflowCount = useWorkOrderListStore(state => state.workOrdersById[assignId]?.workflow_count || 0);
+
+  const woStatFlags = useWorkOrderListStore(
+  state => state.woStatRenderFlagsById[woId],
+  shallow
+);
+
+const fetchStatCount = async (id, flags) => {
+  const { updateWorkOrderField, getWoStatsBasedOnId } =
+    useWorkOrderListStore.getState();
+
+  try {
+    const [attachmentDetails, workflowRes] = await Promise.all([
+      flags.attachment ? getwoAttachmentDetails(id) : null,
+      flags.workflow ? fetchWorkOrderWorkflowDetails(id) : null
+    ]);
+    if (flags.attachment) {
+      setAttachments(attachmentDetails || []);
+      setAttachCount(attachmentDetails?.length || 0);
     }
-  };
 
-    useLayoutEffect(() => {
-    // Update attachCount if item.attachments changes
-    fetchAttachments();
-  }, []);
-   
+    if (flags.workflow) {
+      updateWorkOrderField(assignId, 'workflow_count', workflowRes);
+    }
+
+    getWoStatsBasedOnId(id, {
+      ...(flags.attachment && { attachment: false }),
+      ...(flags.workflow && { workflow: false }),
+    });
+
+  } catch (error) {
+    console.error('Failed to fetch stats:', error);
+  }
+};
+
+
+useEffect(() => {
+  fetchStatCount(woId, { attachment: true, workflow: false });
+}, [woId]);
+
+useEffect(() => {
+  if (!woStatFlags) return;
+
+  if (woStatFlags.attachment || woStatFlags.workflow) {
+    fetchStatCount(woId, woStatFlags);
+  }
+}, [woStatFlags]);
 
   return (
     <View style={styles.statsRow}>
@@ -118,11 +150,11 @@ const WoCardStatsRow = ({
           </View>
         </Pressable>
       </View>
-      {item?.description ? (
+      {description ? (
         <View style={Workorderstyles.descriptionView}>
           <CustomText
             txtStyle={Workorderstyles.reqDate(fontSize)}
-            text={item?.description}
+            text={description}
           />
         </View>
       ) : (

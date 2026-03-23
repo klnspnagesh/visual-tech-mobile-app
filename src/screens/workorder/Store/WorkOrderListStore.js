@@ -2,6 +2,7 @@ import { tags } from 'react-native-svg/lib/typescript/xmlTags';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
+import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 
 export const useWorkOrderListStore = create(
@@ -18,8 +19,7 @@ export const useWorkOrderListStore = create(
     techniciansById: {},
     additionalFieldsById: {},
     tagsById: {},
-    workflowsCount: {},
-
+    woStatRenderFlagsById: {},
 
     /**
      * Insert or replace multiple work orders
@@ -101,7 +101,7 @@ export const useWorkOrderListStore = create(
         additional_fields.forEach(f => {
           state.additionalFieldsById[f.id] = f;
         });
-        // state.workflowsCount[woId] = wo.workflow_count || 0;
+        state.woStatRenderFlagsById[woId] = { workflow: false, attachment: false };
       }),
 
 
@@ -112,10 +112,11 @@ export const useWorkOrderListStore = create(
         if (!assignmentId || !key) return;
 
         const wo = state.workOrdersById[assignmentId];
-        if (!wo) return; // or create: state.workOrdersById[assignmentId] = {}
+        if (!wo) return;
 
-        if (wo[key] === value) return;
+        if (wo[key] === value) return; 
         wo[key] = value;
+        state.workOrdersById[assignmentId] = wo;
       }),
 
     // ------------------------------------------
@@ -130,6 +131,7 @@ export const useWorkOrderListStore = create(
 
         if (!(key in wo)) return; // nothing to delete, avoid update
         delete wo[key];
+        state.workOrdersById[assignmentId] = wo;
       }),
 
       
@@ -300,6 +302,18 @@ deleteNoteById: (noteId) =>
     );
   }),
 
+    getWoStatsBasedOnId: (id, updates) => {
+      set((state) => ({
+        woStatRenderFlagsById: {
+          ...state.woStatRenderFlagsById,
+          [id]: {
+            ...state.woStatRenderFlagsById[id],
+            ...updates,
+          },
+        },
+      }));
+    },
+
     /**
      * Reset everything
      */
@@ -316,7 +330,7 @@ deleteNoteById: (noteId) =>
         state.additionalFieldsById = {};
         state.tagsById = {};
         state.allWoAssignAndWoIds = [];
-        state.workflowsCount = 0;
+        state.woStatRenderFlagsById = {};
       });
     },
   }))

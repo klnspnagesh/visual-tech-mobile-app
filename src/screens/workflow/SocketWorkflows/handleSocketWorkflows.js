@@ -5,6 +5,7 @@ import { deleteWorkflowEquipFun } from '../../equipment/workflows/workflowEquipU
 import { fetchSingleNormalizedWorkflow } from '../WorkflowStore/Services/workflowDbService';
 import useWorkflowDataStore from '../WorkflowStore/stores/WorkflowDataStore';
 import { normalizeChoiceResult } from '../WorkflowStore/stores/StoreHelpers';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 
 
@@ -160,6 +161,8 @@ const handleWorkflowSocket = async (
   assignmentId,
 ) => {
   const setNewWorkflow = useWorkflowDataStore.getState().setNewWorkflow;
+    const {  getWoStatsBasedOnId } =
+      useWorkOrderListStore.getState();
   try {
     const normalizeId = (v) => {
       const n = Number(v);
@@ -252,6 +255,7 @@ const handleWorkflowSocket = async (
         {}
       ),
     });
+    getWoStatsBasedOnId(Number(sono), { workflow: true });
   } catch (err) {
     console.error("Error processing workflow socket:", err);
   }

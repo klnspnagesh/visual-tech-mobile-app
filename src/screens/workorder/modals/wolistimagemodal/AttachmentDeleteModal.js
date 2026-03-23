@@ -30,6 +30,8 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 import { deleteVideoAttachmentById } from '../../../../services/AttachServices';
+import { notesTagsTypes } from '../../../../utils/constants';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -58,7 +60,8 @@ const AttachmentDeleteModal = ({
         file_type,
         attachment_name,
         file_name,
-        filename
+        filename,
+        work_order_id
       } = attachmentItem || {};
 
       const attachId = id ?? attachment_id;
@@ -116,6 +119,10 @@ const AttachmentDeleteModal = ({
           DeleteAttachmentLinkFromDb(attachmentDbId),
           DeleteAttachmentsRecordInTransactionList(attachmentDbId),
         ]);
+      }
+      if (referenceType === notesTagsTypes.work_order_step || referenceType === notesTagsTypes.work_order) {
+        const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+        getWoStatsBasedOnId(Number(work_order_id), { attachment: true });
       }
 
       // -------- COMMON CLEANUP --------

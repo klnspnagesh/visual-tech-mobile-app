@@ -34,6 +34,7 @@ import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncH
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -237,8 +238,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       }
     }
     if (res?.success) {
+      const attachmentData = res?.data?.attachment?.attachResponses;
       await updateAttachment(
-        res?.data?.attachment?.attachResponses,
+        attachmentData,
         inpObj?.uuid_uuid,
         handleAttachmentTable,
       );
@@ -247,10 +249,14 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
            await updateAttachmentLink(attachLink,inpObj?.uuid_uuid);
          }
        }
+      if (attachmentData?.reference_type === notesTagsTypes.work_order_step || attachmentData?.reference_type === notesTagsTypes.work_order) {
+        const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+        getWoStatsBasedOnId(attachmentData?.work_order_id, { attachment: true });
+      }
       await UpdateTransactionFun(
         inpObj?.isConnected,
-        res?.data?.attachment?.attachResponses?.attachment_id != null
-          ? Number(res?.data?.attachment?.attachResponses?.attachment_id)
+        attachmentData?.attachment_id != null
+          ? Number(attachmentData?.attachment_id)
           : 0,
         inpObj?.uuid_uuid,
         res?.data ? JSON.stringify(res?.data) : null,

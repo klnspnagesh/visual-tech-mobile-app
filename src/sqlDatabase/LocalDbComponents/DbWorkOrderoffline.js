@@ -318,7 +318,7 @@ export async function fetchEquipmentDetails(workorderId) {
 //   }
 // }
 
-async function fetchWorkOrderWorkflowDetails(workorderId) {
+export async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -335,7 +335,7 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
               for (let i = 0; i < res.rows.length; i++) {
                 woWorkflowResponse.push(res.rows.item(i));
               }
-              resolve(woWorkflowResponse);
+              resolve(woWorkflowResponse.length || 0);
             },
             (_, error) => {
               reject(error);
@@ -432,7 +432,6 @@ export const equipmentDataDuplicateDetails = async equipId => {
 };
 
 export const getwoAttachmentDetails = async work_order_id => {
-              console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id)
 
   return new Promise((resolve, reject) => {
     try {
@@ -1012,7 +1011,7 @@ export async function fetchDetails(
       notesres,
       woWorkflowResponse,
       // attachmentsResponse,
-      resAddFields,
+      // resAddFields,
     ] = await Promise.all([
       fetchWorkOrders(workorder), //done
       fetchCustomerDetails(customer), //done
@@ -1021,7 +1020,7 @@ export async function fetchDetails(
       fetchDetailsPageNotes(workorder),
       fetchWorkOrderWorkflowDetails(workorder), //done
       // getwoAttachmentDetails(workorder),
-      getWoAdditionalFieldsAync(workorder),
+      // getWoAdditionalFieldsAync(workorder),
     ]);
     const woDetailsObj = woDetails[0];
 
@@ -1070,8 +1069,8 @@ export async function fetchDetails(
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
       equipment_count: equipments.length,
-      // library_count: attachmentsResponse.length,
-      workflow_count: woWorkflowResponse.length,
+      // library_count: attachmentsResponse,
+      workflow_count: woWorkflowResponse,
       assignmentId: MathTruncStringHandler(assignmentId) || '',
       interface_number: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
       Customer: {

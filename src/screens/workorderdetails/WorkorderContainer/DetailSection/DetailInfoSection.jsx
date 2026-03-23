@@ -63,17 +63,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
       ? TechData[0]?.scheduled
       : TechData?.scheduled || '';
 
-      const {
-        // woDetails,
-        // woScheduledDate,
-        // selectedItem,
-        // setSelectedItem,
-        // showHideFields,
-        // workodrDetailsTags,
-        // WoTechinicians,
-        // setWoTechinicians,
-        // setworkodrDetailsTags
-      } = useTabData();
     const avatariconSizeValue = increaseIconSize(30, iconSize);
     const iconSizeValue = increaseIconSize(20, iconSize);
     const orientation = HandleModeChange();

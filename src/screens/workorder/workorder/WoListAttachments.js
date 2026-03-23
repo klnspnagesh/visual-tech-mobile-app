@@ -40,7 +40,6 @@ import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContai
 const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
-  console.log(attachmentList, 'attachmentList in WoListAttachments');
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -50,18 +49,17 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [isItLongPress, setisItLongPress] = React.useState(false);
-
+  const TechData = useAssignmentTechnicians(assignId);
       
 
-  const getAttachemetnsList = React.useCallback(async () => {
-      const TechData = useAssignmentTechnicians(assignId);
+  const getAttachemetnsList = React.useCallback(async() => {
     if (attachmentList.length > 0) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else if (!isConnected) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     }  else {
       if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
-      fetchImagesapi(TechData[0]?.work_order_id);
+      await fetchImagesapi(TechData[0]?.work_order_id);
       }
     }
   }, [attachmentList, assignId, isConnected]);
@@ -84,10 +82,10 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
             );
             return originalImage
               ? {
-                  ...attachment,
-                  content: originalImage.content,
-                  work_order_id: Number(woId),
-                }
+                ...attachment,
+                content: originalImage.content,
+                work_order_id: Number(woId),
+              }
               : attachment;
           });
         } else {
@@ -97,27 +95,28 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
             );
             return originalImage
               ? {
-                  ...attachment,
-                  content: originalImage.content,
-                  work_order_id: Number(woId),
-                }
+                ...attachment,
+                content: originalImage.content,
+                work_order_id: Number(woId),
+              }
               : attachment;
           });
         }
-             
-       try {
-  if (Array.isArray(WoAttachmentLinks?.data)) {
-    for (const attachLink of WoAttachmentLinks.data) {
-      await insertAttachmentLink(attachLink);
-    }
-  }
-} catch (error) {
-  console.log(error, 'insertAttachmentLink error');
-}
-     const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
-         setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
-      } catch (bgError) {}
-    } catch (error) {}
+
+
+        const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
+        try {
+          if (Array.isArray(WoAttachmentLinks?.data)) {
+            for (const attachLink of WoAttachmentLinks.data) {
+              await insertAttachmentLink(attachLink);
+            }
+          }
+        } catch (error) {
+          console.log(error, 'insertAttachmentLink error');
+        }
+        setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
+      } catch (bgError) { }
+    } catch (error) { }
   };
 
   const getAttachementsFromLocalDB = work_order_id => {

@@ -1,15 +1,20 @@
 import { View, Text } from 'react-native'
-import React, { useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo } from 'react'
 import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
       const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
 
-    useEffect(() => {
-        clearZustData()
-    }, []);
+    useFocusEffect(
+       useCallback(() => {
+          clearZustData();
+
+        }, [clearZustData])
+      );
+
   // useEffect(() => {
   //     const {fetchFlag, workOrderData} = getFlagForSocketRender();
   //   if (fetchFlag) {

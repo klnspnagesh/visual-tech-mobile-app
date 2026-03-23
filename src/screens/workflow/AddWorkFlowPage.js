@@ -114,6 +114,7 @@ import WorkflowErrorAlert from './WorkflowErrorAlert';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../components/KeyboardDoneOverlay';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkOrderList,setWorkorderAttachments
@@ -434,7 +435,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       const result = await insertDataOffline(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
     }
-
+    if (newWorkflowIds.length > 0 || removeIds.length > 0) {
+      const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+      getWoStatsBasedOnId(Number(sono), { workflow: true });
+    }
     // 5️⃣ Batch update
     await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds, assignmentId });
     handleLineNumberUpdate(newdragarray);

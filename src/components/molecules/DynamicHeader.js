@@ -80,6 +80,7 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 const DynamicHeader = ({
   route,
   navigation,
@@ -279,7 +280,6 @@ const DynamicHeader = ({
           },
           onRecordingFinished: video => {
             clearTimeout(recordingTimeoutRef.current); // ✅ important
-            console.log('Recording finished:', video);
             handleMediaCaptured(video, 'video');
             stopRecordingHandler();
           },
@@ -387,6 +387,10 @@ const handleMediaCaptured = async (video, type) => {
           for (const attachLink of attachmentlinkRecords) {
             await insertAttachmentLink(attachLink);
           }
+        }
+        if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+          const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+          getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
         }
       }
 
