@@ -185,7 +185,7 @@ if (!beforeLockTime) {
 const res = await getModifiedWoByDate(0, beforeLockTime);
 console.log(res,'ajfsafhsakjghusahg')
         if (res?.data) {
-          await insertOrReplaceBulkObjects(res);
+          await insertOrReplaceBulkObjects(res?.data);
           await saveFlagRef.current({       
             flag: true,
             data: [{

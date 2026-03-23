@@ -24,6 +24,7 @@ import {
   BottomTabValues,
 } from '../utils/constants';
 import {
+  getCurrentTimeWithOffset,
   getLoginTimeStampStorageAsync,
   saveUserInLocalStorageAsync,
 } from './LocalStorage';
@@ -579,43 +580,52 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
   }
 };
 
-export const getModifiedWoByDate = async workOrderNum => {
+export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
   try {
     const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
     const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const TechncianDate = await getLoginTimeStampStorageAsync(
-      Strings.FORMATTEDLOGINDATE,
-    );
     const token = await getUserFromStorageAsync(TOKEN);
-
-    const inpObj = {
-      TechCode: Tech_Id,
-      TechDate: TechncianDate,
-      SponsorId: Sponsor,
-      WoNo: workOrderNum ? Number(workOrderNum) : 0,
-    };
-
+ 
+    const TechncianDate = beforeLockTime
+      ? beforeLockTime
+      : getCurrentTimeWithOffset();
+ 
+    const bodyData = `{
+      "TechCode": "${Tech_Id}",
+      "TechDate": "${TechncianDate}",
+      "SponsorId": ${Number(Sponsor)},
+      "WoNo": ${workOrderNum ? Number(workOrderNum) : 0}
+    }`;
+ 
+    console.log("FINAL BODY =>", bodyData);
+    console.log("TOKEN =>", token,Environment.middleWareUrl + `/CommonData/GetWobydate`);
+ 
     const response = await fetch(
       Environment.middleWareUrl + `/CommonData/GetWobydate`,
       {
-        method: APIMETHODS.POST,
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+          Accept: "application/json",
+          "Content-Type": "application/json; charset=utf-8", 
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(inpObj),
-      },
+        body: bodyData, 
+      }
     );
-
+ 
+    // 🔍 Debug response
+    const text = await response.text();
+    console.log("RESPONSE TEXT =>", text);
+ 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Network response not ok: ${response.status}`);
+      throw new Error(`API Error: ${response.status}`);
     }
-
-    const responseData = await response.json();
-    return responseData?.data;
+ 
+    const responseData = JSON.parse(text);
+    return responseData;
+ 
   } catch (error) {
+    console.error("ERROR =>", error);
     throw error;
   }
 };
