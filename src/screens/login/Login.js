@@ -379,7 +379,13 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     setisvalid(false);
     seterrTxt('');
   };
-
+ const handleForgotPassword = () => {
+  SubNavigation({
+                to: FORGET_PASSWORD,
+                params: '',
+                navigation: navigation,
+              });
+ }
   return (
     <View style={{flex: 1,}} edges={['left', 'right',]}>
       {!isLoading ? (
@@ -479,13 +485,7 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
             )} */}
              <Pressable
             disabled={isLoading}
-            onPress={() => {
-              SubNavigation({
-                to: FORGET_PASSWORD,
-                params: '',
-                navigation: navigation,
-              });
-            }}>
+            onPress={handleForgotPassword}>
             <Text style={LoginStyles.fogotpasTxt(fontSize)}>
               {Strings.FORGOTPASSWORD}
             </Text>
