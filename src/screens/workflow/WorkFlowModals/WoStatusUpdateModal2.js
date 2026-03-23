@@ -10,6 +10,7 @@ import {
   FlatList,
   useWindowDimensions,
   Pressable,
+  Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -76,6 +77,7 @@ const WoStatusUpdateModal2 = ({
   const [search, setSearch] = useState('');
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const {woDetails,setWoDetails} = useTabData();
   const {width: screenWidth} = useWindowDimensions();
   const ITEM_WIDTH = 120;
@@ -84,6 +86,23 @@ const WoStatusUpdateModal2 = ({
   const flatListKey = `flatlist-${numColumns}`;
 
   const iconSizeValue = increaseIconSize(24, iconSize);
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardWillShow', e => setKeyboardHeight(e.endCoordinates.height));
+    const hideSub = Keyboard.addListener('keyboardWillHide', () => setKeyboardHeight(0));
+    // Android fallback
+    const showSubDid = Keyboard.addListener('keyboardDidShow', e => setKeyboardHeight(e.endCoordinates.height));
+    const hideSubDid = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+      showSubDid.remove();
+      hideSubDid.remove();
+    };
+  }, []);
+  useEffect(() => {
+    Keyboard.dismiss();
+    setKeyboardHeight(0);
+  }, [orientation]);
 
   const handleLayout = e => {
     const { height } = e.nativeEvent.layout;
@@ -321,6 +340,8 @@ const WoStatusUpdateModal2 = ({
     );
   };
 
+  const isPortrait = orientation !== Varaitions.LANDSCAPE;
+  const modalBottomOffset = isPortrait ? keyboardHeight : 0;
 
   return (
     <>
@@ -330,9 +351,8 @@ const WoStatusUpdateModal2 = ({
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <KeyboardAvoidingView style={{flex:1}} behavior='height'>
         <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
-          <View style={styles.centeredView}>
+          <View style={[styles.centeredView, {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={styles.statusupdatemodalView(orientation)}>
                 <WoStatusModalHeader
@@ -344,10 +364,9 @@ const WoStatusUpdateModal2 = ({
                   onLayout={handleLayout}
                   style={{
                     maxHeight:
-                      orientation === Varaitions.LANDSCAPE ? '75%' : '85%',
+                      orientation === Varaitions.LANDSCAPE ? '70%' : '85%',
                     height: 'auto',
                   }}>
-
                   {allStatus?.length > 10 &&
                     <Search
                       onChangeText={text => searchFilterFunction(text)}
@@ -366,34 +385,35 @@ const WoStatusUpdateModal2 = ({
                     />
                   }
 
-                  <FlatList
-                    key={flatListKey}
-                    data={filteredStatus}
-                    numColumns={numColumns}
-                    keyExtractor={(item, index) => index.toString()}
-                    contentContainerStyle={{
-                      paddingBottom: 16,
-                      flexGrow: 1,
-                    }}
-                    ListEmptyComponent={renderEmptyList}
-                    renderItem={renderStatusItem}
-                  />
-
+                  <View style={{ flexShrink: 1 }}>
+                    <FlatList
+                      key={flatListKey}
+                      data={filteredStatus}
+                      numColumns={numColumns}
+                      keyExtractor={(item, index) => index.toString()}
+                      renderItem={renderStatusItem}
+                      contentContainerStyle={{
+                        paddingBottom: 16,
+                        flexGrow: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                      ListEmptyComponent={renderEmptyList}
+                    />
+                    <WoStatusBottomButtons
+                      fontSize={fontSize}
+                      loading={loading}
+                      onCancel={handleCloseModal}
+                      onChangeStatus={() => handleStatusChange(prvStatus, true)}
+                      disabled={isChangeStatusDisabled}
+                    />
+                  </View>
                 </View>
-
-                <WoStatusBottomButtons
-                  fontSize={fontSize}
-                  loading={loading}
-                  onCancel={handleCloseModal}
-                  onChangeStatus={() => handleStatusChange(prvStatus, true)}
-                  disabled={isChangeStatusDisabled}
-                />
 
               </View>
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
-        </KeyboardAvoidingView>
         <StatusChangeAlert
           props={async () => {
             setStatusChangeAlertVisible(false);
@@ -413,9 +433,6 @@ const WoStatusUpdateModal2 = ({
 export default WoStatusUpdateModal2;
 
 const styles = StyleSheet.create({
-  statusView: {
-    marginLeft: 40,
-  },
   iconStyle: { paddingRight: 5, marginLeft: 10 },
   modalfirst: {
     flex: 1,
@@ -439,46 +456,25 @@ const styles = StyleSheet.create({
     height: 'auto',
     maxHeight: '90%',
     paddingVertical: 5,
-    width: '90%',
+    width:'95%',
     borderRadius: 5,
-    // padding:10
   }),
-   headerTextView: {
-     justifyContent: JustifyContentProps.SPACEEVENLY 
-  },
   changeStatusText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: JustifyContentProps.CONTENTCENTER,
   },
-  filterIcon: {
-    marginTop: 3,
-    marginRight: 5,
-    marginLeft: 40,
-    resizeMode: 'contain',
-    width: 20,
-    height: 20,
-  },
+  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  searchInputStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
-    height: 42,
-    marginTop: 2,
-  },  
   fixedBottomButtons: {
-    position: 'absolute',
-    bottom: 15,
-    left: 0,
-    right: 0,
     flexDirection:FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   alignItems: alignProps.ITEMSCENTER,
@@ -514,23 +510,28 @@ const styles = StyleSheet.create({
   stauschangebtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    margin: 7,
+    marginHorizontal: 10,
     marginVertical: 5,
+  },
+  searchInputStyle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 15,
+    height: 42,
+    marginTop: 2,
   },
   noDataFoundView: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 20
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
   },
   noDataText: {
-    color: '#666',
-    fontSize: 14
+    textAlign:'center',
+    fontFamily:FontsFamily.SOFIAPROREGULAR
   },
   statusView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER
   }
-
 });
