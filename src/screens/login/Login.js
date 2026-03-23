@@ -458,7 +458,7 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </View>
-            {true && (
+            {/* {true && (
               <View>
                 <Pressable
                   disabled={isLoading}
@@ -476,7 +476,20 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
                   />
                 </Pressable>
               </View>
-            )}
+            )} */}
+             <Pressable
+            disabled={isLoading}
+            onPress={() => {
+              SubNavigation({
+                to: FORGET_PASSWORD,
+                params: '',
+                navigation: navigation,
+              });
+            }}>
+            <Text style={LoginStyles.fogotpasTxt(fontSize)}>
+              {Strings.FORGOTPASSWORD}
+            </Text>
+          </Pressable>
           </View>
             <View style={LoginStyles.signinbutton}>
               {!signInLoad ? (
@@ -498,19 +511,7 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
               )}
             </View>
 
-          <Pressable
-            disabled={isLoading}
-            onPress={() => {
-              SubNavigation({
-                to: FORGET_PASSWORD,
-                params: '',
-                navigation: navigation,
-              });
-            }}>
-            <Text style={LoginStyles.fogotpasTxt(fontSize)}>
-              {Strings.FORGOTPASSWORD}
-            </Text>
-          </Pressable>
+         
         </View>
 
         <View style={LoginStyles.poweredByStyles}>
