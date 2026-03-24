@@ -92,7 +92,6 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
       const {fetchFlag, workOrderData} = getFlagForSocketRender();
-      console.log(fetchFlag, workOrderData, 'getFlagForSocketRender values in Workorder useEffect::::::::>>>>>>');
     if (fetchFlag) {
       setSocketUpdate(fetchFlag, workOrderData);
     }
@@ -500,12 +499,9 @@ await Promise.all(
   const setSocketUpdate = useCallback(
   async (fetchFlag, workOrderData) => {
     if (!fetchFlag) return;
-
-    console.log(workOrderData, 'WorkorderData from socket updateEvent:>>>>>>');
     
     if (Array.isArray(workOrderData) && workOrderData.length > 0) {
       const entry = workOrderData[0];
-      console.log(entry, 'First entry in workOrderData::::::::>>>>>>');
       const table = Array.isArray(entry) ? entry[0]?.tableName : entry?.tableName;
       const operation = Array.isArray(entry) ? entry[0]?.operation : entry?.operation;
       const obj = Array.isArray(entry) ? entry[0]?.objects?.[0] : entry?.objects?.[0];
@@ -515,7 +511,6 @@ await Promise.all(
         table === 'work_order_equipment' ||
         (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
         table === 'attachment' || table === 'tag' && obj?.reference_type === notesTagsTypes.work_order;
-console.log(needsFetch, '><<<<<>>>>>>>>::::::::>');
       if (needsFetch) {
         try {
           await getWorkOrdersList();

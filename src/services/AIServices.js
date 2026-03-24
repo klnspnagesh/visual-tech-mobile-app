@@ -1,7 +1,6 @@
 import axios from 'axios';
 import Environment from '../config/Environment';
 import { getToken } from '../store/globalStore';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 export const paraphraseFields = async fields => {
   try {
