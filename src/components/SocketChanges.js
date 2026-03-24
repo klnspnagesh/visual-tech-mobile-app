@@ -19,6 +19,12 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     return false; // or handle offline case as required
   }
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
+    if(data[0].tableName === 'attachment_link'){
+      const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
+      if(Number(device_id) === data?.[0]?.objects?.[0]?.created_by) {
+        return;
+      }
+    }
     const socketData = await socketInsertBulkObjects(
       data,
       saveFlagForSocketRender,
