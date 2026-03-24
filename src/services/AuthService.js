@@ -217,7 +217,7 @@ export const reportBugApi = async (payload) => {
     const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
     const user_id = await getUserFromStorageAsync(Strings.USER_ID);
 
-console.log(device_id,'device_iddevice_id')
+
     const response = await fetch(requestUrl, {
       method: 'POST',
       headers: {
@@ -243,7 +243,7 @@ console.log(device_id,'device_iddevice_id')
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
-    console.log(jsonResponse,'jsonResponsejsonResponse')
+    
     return jsonResponse;
   } catch (error) {
     throw error;
