@@ -214,9 +214,10 @@ export const reportBugApi = async (payload) => {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
     const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const token = await getUserFromStorageAsync(TOKEN);
-    const device_id = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+    const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
     const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-    
+
+
     const response = await fetch(requestUrl, {
       method: 'POST',
       headers: {
@@ -242,6 +243,7 @@ export const reportBugApi = async (payload) => {
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
+    
     return jsonResponse;
   } catch (error) {
     throw error;

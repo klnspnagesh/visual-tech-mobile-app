@@ -37,6 +37,7 @@ import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { moderateScale, isTablet, scale } from '../../../../utils/Responsive';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -98,8 +99,12 @@ const closeSyncErrorModal = () => {
       <View style={styles.mainView}>
         <View style={styles.backButtonView}>
           <Pressable
-            hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
-
+            hitSlop={{
+              top: scale(30),
+              bottom: scale(30),
+              left: scale(30),
+              right: scale(30),
+            }}
             onPress={() => {
               navigation.goBack();
             }}
@@ -112,7 +117,7 @@ const closeSyncErrorModal = () => {
         {!isConnected && <CommonSyncIcon
           SyncErrorMsgModal={handleSyncPress}
         />}   
-        <View style={styles.headerView(orientation)}>
+        <View style={styles.headerView}>
           <Text style={styles.headerTextView(fontSize)}>
             {Strings.CREATE_WO}
           </Text>
@@ -131,24 +136,9 @@ const closeSyncErrorModal = () => {
             navigation: navigation,
           });
         }}>
-        <View style={{paddingHorizontal: 10}}>
-          <View
-            style={{
-              flexDirection: 'row',
-              width: orientation === Strings.LANDSCAPE ? 'auto' : 'auto',
-              paddingHorizontal: 10,
-              borderColor: 'gray',
-              borderWidth: 1,
-              borderRadius: 8,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
-            <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                flexDirection: 'row',
-              }}>
+        <View style={{paddingHorizontal: scale(10)}}>
+          <View style={styles.createBtnContainer}>
+            <View style={styles.createBtnInner}>
               <Icon
                 name={'add'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -170,11 +160,7 @@ const closeSyncErrorModal = () => {
       </View>
 
       <ScrollView
-        contentContainerStyle={{
-          paddingBottom: 20,
-        }}
-        showsVerticalScrollIndicator={true}
-      >
+        contentContainerStyle={{paddingBottom: scale(20)}}    showsVerticalScrollIndicator={true}>
   {loading ? (
     <WorkOrderSkeleton />
   ) : (
@@ -206,8 +192,7 @@ const closeSyncErrorModal = () => {
             </View>
           </View>
 
-          <View style={styles.woCustNameandstatusView}>
-            <View style={styles.wocustNameView}>
+          <View style={styles.woCustNameandstatusView}><View style={styles.wocustNameView}>
               <Text style={styles.customerTextHeading(fontSize)}>
                 Description:
                 <Text
@@ -257,30 +242,43 @@ const styles = StyleSheet.create({
   mainView: {
     height: 30,
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(5),              // was: 5
   },
-  headerView: orientation => ({
+  headerView: {
     flex: 0.95,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-  }),
+  },
   headerTextView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-
-  innerView: {
-    flexDirection: FlexProps.DIRECTIONROW,
+  createBtnContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: scale(10),             // was: 10
+    borderColor: 'gray',
+    borderWidth: 1,
+    borderRadius: moderateScale(8),           // was: 8
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  createBtnInner: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
   },
   wobtn: fontSize => ({
-    marginLeft: 4,
+    marginLeft: scale(4),                     // was: 4
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
   }),
-  descView: {paddingHorizontal: 10, marginTop: 4},
+  descView: {
+    paddingHorizontal: scale(10),             // was: 10
+    marginTop: scale(4),                      // was: 4
+  },
   descTextView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -288,27 +286,30 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   woViewcreate: orientation => ({
-    width: orientation === Strings.LANDSCAPE ? '98%' : '98%',
-    paddingVertical: 5,
-    marginTop: 3,
+    width: isTablet() ? '99%' : '98%',        // tablet-aware width
+    paddingVertical: scale(5),                // was: 5
+    marginTop: scale(3),                      // was: 3
     borderWidth: 1,
     borderColor: Colors.gray4,
-    borderRadius: 10,
-    paddingRight: 5,
+    borderRadius: moderateScale(10),          // was: 10
+    paddingRight: scale(5),                   // was: 5
   }),
   woNameText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
-    marginLeft: 5,
+    marginLeft: scale(5),                     // was: 5
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   woCustNameandstatusView: {
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(5),              // was: 5
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
+  wocustNameView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginLeft: scale(3),                     // was: 3
+  },
   customerTextHeading: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
@@ -318,9 +319,9 @@ const styles = StyleSheet.create({
   customerText: (fontSize, orientation) => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black,
-    marginTop: 2,
-    width: '60%',
-    paddingHorizontal: 5,
+    marginTop: scale(2),                      // was: 2
+    width: isTablet() ? '70%' : '60%',        // tablet gets more room
+    paddingHorizontal: scale(5),              // was: 5
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
@@ -330,8 +331,11 @@ const styles = StyleSheet.create({
   },
   borderLine: {
     width: '100%',
-    height: 2,
+    height: 2,                         // was: 2
     backgroundColor: Colors.blue7,
-    marginVertical: 5,
+    marginVertical: scale(5),                 // was: 5
+  },
+  innerView: {
+    flexDirection: FlexProps.DIRECTIONROW,
   },
 });
