@@ -30,6 +30,7 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 import { deleteVideoAttachmentById } from '../../../../services/AttachServices';
+import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -42,11 +43,13 @@ const AttachmentDeleteModal = ({
   contactProfileDelete,
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
+    const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const orientation = HandleModeChange();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
 
   const attachmentsDelete = async () => {
+    let showingMessage = false; 
     try {
       setAttachDeleteProgress(true);
 
@@ -69,7 +72,9 @@ const AttachmentDeleteModal = ({
       const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
 
       if (deleteReferenceType !== referenceType) {
-        Alert.alert("This file can only be deleted from its original location.");
+        showingMessage = true;
+        setMessageModalVisible(true);
+        // Alert.alert("This file can only be deleted from its original location.");
         return;
       }
 
@@ -129,7 +134,9 @@ const AttachmentDeleteModal = ({
       console.error(error, "attachmentsDelete error");
     } finally {
       setAttachDeleteProgress(false);
+       if (!showingMessage) { 
       AttachmentCloseModal();
+    }
     }
   };
 
@@ -224,6 +231,15 @@ const AttachmentDeleteModal = ({
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
+        {messageModalVisible && <ShowMessageModal
+                  handleMessageModal={()=>{setMessageModalVisible(false);AttachmentCloseModal();}}
+                  messageModalVisible={messageModalVisible}
+                  showMessage={'This file can only be deleted from its original location.'}
+                  multipleActions={false}
+                  primaryResponseButton={"Ok"}
+                  // secondaryResponseButton={"Cancel"}
+                  // closeModal={handleCancel}
+                />}
       </Modal>
     </View>
   );
